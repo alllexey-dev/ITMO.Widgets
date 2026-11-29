@@ -87,8 +87,10 @@ class SheetScoresViewModel(
     private var aiJob: Job? = null
     /** The AI rule's own row and totals over this workbook while its result is known. */
     private var proposal: Pair<SheetRowMatch, SheetTotalPick>? = null
-    /** The connected formula when the AI made it: the same rule read again is that total, not another variant. */
+    /** The connected formula when the AI made it: the same rule read again is that total, not another one. */
     private var connectedAi: SheetFormula? = null
+    /** The columns of the connected hand-made sum: the same columns added again are that total, not another one. */
+    private var connectedSum: List<SheetCell> = emptyList()
 
     init {
         start()
@@ -116,7 +118,7 @@ class SheetScoresViewModel(
         _state.value = SheetScoresUiState.PickTabRow(tab, SheetRows.options(grid))
     }
 
-    /** A variant of the overview becomes the total on top; nothing is saved before [save]. */
+    /** A total of the overview (a row or the AI card) becomes the chosen one; nothing is saved before [save]. */
     fun select(option: TotalOption) = review { it.copy(selection = option) }
 
     /** `Выбрать столбец`: every column of the own row. */
@@ -125,9 +127,9 @@ class SheetScoresViewModel(
     /** `Сложить столбцы`: the columns with points to add up. */
     fun openSum() = review { it.copy(page = TotalPage.SUM) }
 
-    /** A column of the list becomes the total on top and the overview returns. */
+    /** A column of the list joins the totals of the overview as the chosen one and the overview returns. */
     fun pickColumn(cell: SheetCell) = review {
-        it.copy(selection = TotalOption.Column(cell), picked = cell, page = TotalPage.OVERVIEW)
+        it.copy(selection = TotalOption.Column(cell), picked = (it.picked + cell).distinct(), page = TotalPage.OVERVIEW)
     }
 
     /** Adds [cell] to the sum being made or takes it out; the own sum follows live. */
@@ -135,10 +137,13 @@ class SheetScoresViewModel(
         review.withSum(if (cell in review.summed) review.summed - cell else review.summed + cell)
     }
 
-    /** `Готово` of the sum page: the sum becomes the total on top and the overview returns. */
+    /** `Готово` of the sum page: the sum joins the totals of the overview as the chosen one and the overview returns. */
     fun finishSum() = review { review ->
         val text = review.sumText
         if (!review.canFinishSum || text == null) return@review review
+        if (review.current == TotalOption.Saved && review.summed.toSet() == connectedSum.toSet()) {
+            return@review review.copy(selection = TotalOption.Saved, page = TotalPage.OVERVIEW)
+        }
         val made = TotalOption.Sum(review.summed, review.sum, text)
         review.copy(selection = made, made = made, page = TotalPage.OVERVIEW)
     }
@@ -155,7 +160,7 @@ class SheetScoresViewModel(
         }
     }
 
-    /** The footer's button: saves the total on top, or closes when it is what is saved already. */
+    /** The footer's button: saves the chosen total, or closes when it is what is saved already. */
     fun save() = act {
         val review = _state.value as? SheetScoresUiState.PickTotal ?: return@act
         when (review.action) {
@@ -181,7 +186,7 @@ class SheetScoresViewModel(
     /**
      * `Посчитать с ИИ` or `Пересчитать с ИИ`, the only way to ask Backend for an analysis (`POST`): polls until the rule
      * is ready and no longer being checked, it fails or [AI_TIMEOUT] passes (a stale rule then stays). Choosing the AI's
-     * variant or opening the sheet again never asks: the stored rule is read on opening ([readStoredRule]).
+     * total or opening the sheet again never asks: the stored rule is read on opening ([readStoredRule]).
      */
     fun analyze() {
         val link = linkId ?: return
@@ -226,8 +231,8 @@ class SheetScoresViewModel(
         get() = this == SheetRuleResult.Pending || (this is SheetRuleResult.Ready && checking)
 
     /**
-     * The rule Backend already has for this sheet (`GET`, never an analysis): a known rule is a variant at once, or the
-     * total on top while nothing is chosen. Anything else leaves the offer as it is, quietly.
+     * The rule Backend already has for this sheet (`GET`, never an analysis): a known rule is on the AI card at once,
+     * and the chosen total while nothing else is. Anything else leaves the offer as it is, quietly.
      */
     private fun readStoredRule() {
         val link = linkId ?: return
@@ -243,8 +248,9 @@ class SheetScoresViewModel(
     }
 
     /**
-     * The answer to an ask goes on top at once: the viewer asked for it (the connected total when it is the same rule).
-     * A failure keeps the rule known before; [known] tells a formula that did not change.
+     * The answer to the first ask is chosen at once: the viewer asked for it. Asking again keeps the choice: the AI's
+     * total stays chosen (the connected total when it is the same rule), another total stays as it is. A failure keeps
+     * the rule known before; [known] tells a formula that did not change.
      */
     private fun asked(result: SheetRuleResult, known: SheetFormula?) {
         val rule = (result as? SheetRuleResult.Ready)?.rule
@@ -252,12 +258,16 @@ class SheetScoresViewModel(
         _state.update { state ->
             if (state !is SheetScoresUiState.PickTotal) return@update state
             when {
-                proposed != null -> state.copy(
-                    ai = SheetAiState.Offer,
-                    aiRule = proposed,
-                    aiUnchanged = known != null && known == proposal?.second?.formula,
-                    selection = if (proposed.connected) state.current else TotalOption.Ai,
-                )
+                proposed != null -> {
+                    val before = state.aiOption
+                    val answered = state.copy(
+                        ai = SheetAiState.Offer,
+                        aiRule = proposed,
+                        aiUnchanged = known != null && known == proposal?.second?.formula,
+                    )
+                    val other = before != null && state.selection != null && state.selection != before
+                    answered.copy(selection = if (other) state.selection else answered.aiOption)
+                }
                 rule != null -> state.copy(ai = failed(RecordbookStrings.sheet_ai_not_applicable))
                 else -> state.copy(ai = failure(result))
             }
@@ -312,6 +322,7 @@ class SheetScoresViewModel(
                 val tab = cells.filter { it.tab.gid == ref.gid }
                 tab.firstOrNull { it.headerPath == ref.column.headerPath } ?: tab.firstOrNull { it.column == ref.column.index }
             }
+        connectedSum = summed.takeIf { it.size == computed?.cells?.size }.orEmpty()
         _state.value = review(book, cells, current, decide(book, matches), score.choice, saved).withSum(summed)
         readStoredRule()
     }

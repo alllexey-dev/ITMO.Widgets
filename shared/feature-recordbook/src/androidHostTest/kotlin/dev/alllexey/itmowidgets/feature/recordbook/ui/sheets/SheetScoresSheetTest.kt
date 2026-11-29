@@ -18,7 +18,10 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isNotSelected
 import androidx.compose.ui.test.isOn
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -55,8 +58,9 @@ import kotlin.test.assertTrue
 /**
  * The Compose sheet at 320 dp and font scale 1.3 in at most the sheet's 867 dp: loading and every failure in one area
  * with the retry only for the network, the own row among several, the tab and its rows with the name search, the total
- * on top with its variants and ways, the column and sum pages, the AI offer, wait, result and failure. Its looks live in
- * the `SheetScoresSheet_*` goldens; closing on `Done`, Back and the save snackbar stay in the shell's sheet entry.
+ * on top over the AI card, the list of totals and the ways (choosing one moves nothing), the column and sum pages, the
+ * AI offer, wait, rule and failure. Its looks live in the `SheetScoresSheet_*` goldens; closing on `Done`, Back and the
+ * save snackbar stay in the shell's sheet entry.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -183,16 +187,19 @@ class SheetScoresSheetTest {
     }
 
     @Test
-    fun theTotalIsOnTopOnceWithItsSourceAndDoneClosesWhenNothingChanges() = runComposeUiTest {
+    fun theChosenTotalIsOnTopAndMarkedInTheListAndDoneClosesWhenNothingChanges() = runComposeUiTest {
         setContent { Sheet(SheetScoresPreviewSamples.pickTotal) }
 
         assertShown("Ваш итог")
         assertShown("Столбец «${SheetScoresPreviewSamples.TOTAL_HEADER}», лист «P3110»")
-        // The chosen value is shown once; the grade is no variant.
-        onAllNodesWithText("66,3", useUnmergedTree = true).assertCountEquals(1)
+        // The chosen value is on top and on its row; the grade is no total.
+        onAllNodesWithText("66,3", useUnmergedTree = true).assertCountEquals(2)
         onAllNodesWithText("5A", useUnmergedTree = true).assertCountEquals(0)
-        scrollTo("Другой итог")
+        onAllNodesWithTag(SheetScoresSheetTestTags.AI).assertCountEquals(0)
+        scrollTo("Откуда брать итог")
         scrollTo("ЛР › Итог")
+        onNode(isSelected() and hasText(SheetScoresPreviewSamples.TOTAL_HEADER)).assertExists()
+        onAllNodes(isSelected()).assertCountEquals(1)
         assertNoTextOverflow()
         assertTouchTargets()
 
@@ -200,37 +207,68 @@ class SheetScoresSheetTest {
         onNodeWithText("ЛР › Итог").performClick()
         val labs = SheetScoresPreviewSamples.ownRow.single { it.headerPath == "ЛР · Итог" }
         assertEquals(listOf<Any>("save", TotalOption.Column(labs)), calls)
+        scrollTo("Выбрать другой столбец")
+    }
+
+    @Test
+    fun choosingATotalMovesNothing() = runComposeUiTest {
+        var state: SheetScoresUiState by mutableStateOf(SheetScoresPreviewSamples.pickTotalAiKnown)
+        setContent { Sheet(state) }
+        val labs = SheetScoresPreviewSamples.ownRow.single { it.headerPath == "ЛР · Итог" }
+        val choices = listOf(TotalOption.Column(SheetScoresPreviewSamples.total), TotalOption.Column(labs), TotalOption.Ai)
+
+        // Whatever is chosen, the block on top, the AI card and every row are as tall as before: nothing under them moves.
+        val sizes = choices.map { choice ->
+            state = SheetScoresPreviewSamples.pickTotalAiKnown.copy(selection = choice)
+            waitForIdle()
+            val tagged = listOf(SheetScoresSheetTestTags.HERO, SheetScoresSheetTestTags.AI).map { tag ->
+                scrollToTag(tag)
+                onNodeWithTag(tag).fetchSemanticsNode().size
+            }
+            val rows = listOf(SheetScoresPreviewSamples.TOTAL_HEADER, "ЛР › Итог").map { title ->
+                onNodeWithTag(SheetScoresSheetTestTags.LIST).performScrollToNode(hasText(title))
+                onNodeWithText(title).fetchSemanticsNode().size
+            }
+            onAllNodes(isSelected()).assertCountEquals(if (choice == TotalOption.Ai) 0 else 1)
+            tagged + rows
+        }
+
+        assertEquals(1, sizes.distinct().size, sizes.toString())
     }
 
     @Test
     fun anUnsureTotalSaysWhatToCheckAndSaveConfirmsIt() = runComposeUiTest {
         setContent { Sheet(SheetScoresPreviewSamples.pickTotalCheck) }
 
-        assertShown("Проверьте: на другом листе у вас другой итог")
-        // The other tab's total is a variant named by its tab.
-        scrollTo("Лист «${SheetScoresPreviewSamples.englishTab.name}»")
+        scrollTo("Проверьте: на другом листе у вас другой итог")
+        // The other tab's total is a row named by its tab.
+        scrollTo("Столбец таблицы, лист «${SheetScoresPreviewSamples.englishTab.name}»")
+        assertNoTextOverflow()
         onNodeWithTag(SheetScoresSheetTestTags.SAVE).assertTextEquals("Сохранить")
     }
 
     @Test
-    fun aHandPickedTotalKeepsTheAutomaticOneAsAVariant() = runComposeUiTest {
+    fun aHandPickedTotalKeepsTheAutomaticOneInTheList() = runComposeUiTest {
         setContent { Sheet(SheetScoresPreviewSamples.pickTotalManual) }
 
         assertShown("Столбец «Тест к видеолекциям», лист «P3110»")
         scrollTo("Найден автоматически")
         onNodeWithText(SheetScoresPreviewSamples.TOTAL_HEADER, substring = true).performClick()
         assertEquals(listOf<Any>(TotalOption.Column(SheetScoresPreviewSamples.total)), calls)
+        scrollTo("Столбец таблицы")
+        onNode(isSelected() and hasText("Тест к видеолекциям")).assertExists()
     }
 
     @Test
-    fun withoutATotalNothingIsOnTopAndTheWaysLeadOn() = runComposeUiTest {
+    fun withoutATotalADashSaysWhyAndTheWaysLeadOn() = runComposeUiTest {
         setContent { Sheet(SheetScoresPreviewSamples.pickTotalNone) }
 
-        assertShown("Итог не найден")
+        assertShown("Ваш итог")
         assertShown("В таблице нет столбца «Итог»")
-        assertShown("Как найти итог")
+        assertShown("Откуда брать итог")
         onAllNodesWithTag(SheetScoresSheetTestTags.SAVE).assertCountEquals(0)
         onNodeWithTag(SheetScoresSheetTestTags.LIST).performScrollToNode(hasTestTag(SheetScoresSheetTestTags.SUM))
+        onNodeWithText("Выбрать столбец").assertExists()
         onNodeWithTag(SheetScoresSheetTestTags.COLUMNS).performClick()
         onNodeWithTag(SheetScoresSheetTestTags.SUM).performClick()
         assertEquals(listOf<Any>("columns", "sum"), calls)
@@ -310,53 +348,76 @@ class SheetScoresSheetTest {
     }
 
     @Test
-    fun aSharedSheetOffersAiItsResultGoesOnTopWithItsDetails() = runComposeUiTest {
+    fun aSharedSheetOffersAiOnItsCardAndTheRuleIsATotalToChoose() = runComposeUiTest {
         var state: SheetScoresUiState by mutableStateOf(SheetScoresPreviewSamples.pickTotalAiOffer)
         setContent { Sheet(state) }
 
-        onNodeWithTag(SheetScoresSheetTestTags.LIST).performScrollToNode(hasTestTag(SheetScoresSheetTestTags.AI))
-        assertShown("ИИ найдёт, как считается итог")
-        assertTrue(onAllNodesWithText("листы, заголовки и формулы", substring = true).fetchSemanticsNodes().isNotEmpty())
-        scrollTo("Посчитать с ИИ")
-        onNodeWithText("Посчитать с ИИ", useUnmergedTree = true).performClick()
+        scrollToTag(SheetScoresSheetTestTags.AI)
+        assertShown("Формула ИИ")
+        assertTrue(onAllNodesWithText("листы, заголовки и формулы", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        // Without a rule the card is no total to choose.
+        onAllNodes(isSelectable() and hasTestTag(SheetScoresSheetTestTags.AI)).assertCountEquals(0)
+        assertNoTextOverflow()
+        assertTouchTargets()
+        scrollToTag(SheetScoresSheetTestTags.AI_ANALYZE)
+        onNodeWithTag(SheetScoresSheetTestTags.AI_ANALYZE).performClick()
         assertEquals(listOf<Any>("analyze"), calls)
+
         state = SheetScoresPreviewSamples.pickTotalAiRunning
         waitForIdle()
-        onNodeWithTag(SheetScoresSheetTestTags.LIST).performScrollToNode(hasTestTag(SheetScoresSheetTestTags.AI))
+        scrollToTag(SheetScoresSheetTestTags.AI)
         assertShown("Разбираем таблицу, обычно до минуты")
         // A tap while it runs asks nothing again.
-        onNodeWithText("Посчитать с ИИ", useUnmergedTree = true).performClick()
+        scrollToTag(SheetScoresSheetTestTags.AI_ANALYZE)
+        onNodeWithTag(SheetScoresSheetTestTags.AI_ANALYZE).performClick()
+        assertEquals(listOf<Any>("analyze"), calls)
 
         state = SheetScoresPreviewSamples.pickTotalAi
         waitForIdle()
         onNodeWithTag(SheetScoresSheetTestTags.LIST).performScrollToIndex(0)
-        listOf("45", "Сумма 5 столбцов", "Итог преподавателя: 0", "Посчитано по формуле ИИ — сверьте с таблицей").forEach { assertShown(it) }
-        onAllNodesWithTag(SheetScoresSheetTestTags.AI).assertCountEquals(0)
-        assertTrue(onAllNodesWithText("Итог может быть 0 до допуска").fetchSemanticsNodes().isEmpty())
-        onNodeWithTag(SheetScoresSheetTestTags.LIST).performScrollToNode(hasTestTag(SheetScoresSheetTestTags.AI_DETAILS))
+        listOf("45", "Сумма 5 столбцов").forEach { assertShown(it) }
+        scrollToTag(SheetScoresSheetTestTags.AI)
+        onNode(isSelected() and hasTestTag(SheetScoresSheetTestTags.AI)).assertExists()
+        onAllNodes(isSelected()).assertCountEquals(1)
+        scrollTo("Итог преподавателя: 0")
+        // The caution and the model's words open on demand.
+        listOf("Посчитано по формуле ИИ — сверьте с таблицей", "Итог может быть 0 до допуска").forEach {
+            assertTrue(onAllNodesWithText(it, useUnmergedTree = true).fetchSemanticsNodes().isEmpty(), it)
+        }
+        scrollToTag(SheetScoresSheetTestTags.AI_DETAILS)
         onNodeWithTag(SheetScoresSheetTestTags.AI_DETAILS).performClick()
+        waitForIdle()
+        scrollTo("Посчитано по формуле ИИ — сверьте с таблицей")
         scrollTo("Итог может быть 0 до допуска")
         assertNoTextOverflow()
         assertTouchTargets()
-        onNodeWithTag(SheetScoresSheetTestTags.LIST).performScrollToNode(hasTestTag(SheetScoresSheetTestTags.AI_RECOMPUTE))
+        scrollToTag(SheetScoresSheetTestTags.AI_RECOMPUTE)
         onNodeWithTag(SheetScoresSheetTestTags.AI_RECOMPUTE).performClick()
         onNodeWithTag(SheetScoresSheetTestTags.SAVE).assertTextEquals("Сохранить").performClick()
         assertEquals(listOf<Any>("analyze", "analyze", "save"), calls)
 
         state = SheetScoresPreviewSamples.pickTotalAiFailed
         waitForIdle()
-        onNodeWithTag(SheetScoresSheetTestTags.LIST).performScrollToNode(hasTestTag(SheetScoresSheetTestTags.AI))
+        scrollToTag(SheetScoresSheetTestTags.AI)
         assertShown("ИИ не понял, как считаются баллы")
+        onAllNodesWithTag(SheetScoresSheetTestTags.AI_ANALYZE).assertCountEquals(1)
     }
 
     @Test
-    fun aKnownRuleIsAVariantWithoutTheCard() = runComposeUiTest {
+    fun aKnownRuleWaitsOnItsCardAndATapChoosesIt() = runComposeUiTest {
         setContent { Sheet(SheetScoresPreviewSamples.pickTotalAiKnown) }
 
-        onAllNodesWithTag(SheetScoresSheetTestTags.AI).assertCountEquals(0)
-        scrollTo("Формула ИИ")
-        onNodeWithText("Формула ИИ", substring = true).performClick()
+        scrollToTag(SheetScoresSheetTestTags.AI)
+        // The rule is on the card with its value, never a row of the list, and the connected total stays chosen.
+        onNode(isSelectable() and isNotSelected() and hasTestTag(SheetScoresSheetTestTags.AI)).assertExists()
+        onAllNodesWithText("Формула ИИ", useUnmergedTree = true).assertCountEquals(1)
+        onAllNodesWithTag(SheetScoresSheetTestTags.AI_ANALYZE).assertCountEquals(0)
+        onNodeWithText("Сумма 5 столбцов", useUnmergedTree = true).performClick()
         assertEquals(listOf<Any>(TotalOption.Ai), calls)
+    }
+
+    private fun ComposeUiTest.scrollToTag(tag: String) {
+        onNodeWithTag(SheetScoresSheetTestTags.LIST).performScrollToNode(hasTestTag(tag))
     }
 
     private fun ComposeUiTest.scrollTo(text: String) {

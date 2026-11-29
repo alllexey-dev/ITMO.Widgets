@@ -1,15 +1,19 @@
 package dev.alllexey.itmowidgets.feature.recordbook.ui.sheets
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -17,6 +21,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -25,7 +30,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -45,7 +52,6 @@ import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
-import dev.alllexey.itmowidgets.designsystem.kit.ActionCard
 import dev.alllexey.itmowidgets.designsystem.kit.ChipSpec
 import dev.alllexey.itmowidgets.designsystem.kit.FilterChips
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
@@ -62,9 +68,10 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetRowMatch
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetStatus
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetTab
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetText
-import dev.alllexey.itmowidgets.feature.recordbook.presentation.sheets.SheetAiState
+import dev.alllexey.itmowidgets.feature.recordbook.presentation.sheets.SheetAiCard
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.sheets.SheetScoresUiState
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.sheets.SheetTotalHero
+import dev.alllexey.itmowidgets.feature.recordbook.presentation.sheets.SheetTotalRow
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.sheets.TotalAction
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.sheets.TotalOption
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.sheets.TotalPage
@@ -79,10 +86,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.common_retry
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_ai_analyze
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_ai_less
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_ai_more
-import dev.alllexey.itmowidgets.shared.compose.strings.sheet_ai_offer_note
-import dev.alllexey.itmowidgets.shared.compose.strings.sheet_ai_offer_title
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_ai_recompute
-import dev.alllexey.itmowidgets.shared.compose.strings.sheet_ai_running
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_scores_empty_cell
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_scores_empty_columns
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_scores_offline
@@ -99,11 +103,11 @@ import dev.alllexey.itmowidgets.shared.compose.strings.sheet_scores_sum_mode
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_scores_tab_untitled
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_scores_title
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_total_done
-import dev.alllexey.itmowidgets.shared.compose.strings.sheet_total_find
+import dev.alllexey.itmowidgets.shared.compose.strings.sheet_total_ai
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_total_label
-import dev.alllexey.itmowidgets.shared.compose.strings.sheet_total_none
-import dev.alllexey.itmowidgets.shared.compose.strings.sheet_total_other
+import dev.alllexey.itmowidgets.shared.compose.strings.sheet_total_other_column
 import dev.alllexey.itmowidgets.shared.compose.strings.sheet_total_pick_column
+import dev.alllexey.itmowidgets.shared.compose.strings.sheet_total_source
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
 import dev.alllexey.itmowidgets.shared.designsystem.ic_add
 import dev.alllexey.itmowidgets.shared.designsystem.ic_auto_awesome
@@ -143,6 +147,7 @@ object SheetScoresSheetTestTags {
     const val COLUMNS = "sheet_scores_columns"
     const val SUM = "sheet_scores_sum"
     const val AI = "sheet_scores_ai"
+    const val AI_ANALYZE = "sheet_scores_ai_analyze"
     const val AI_RECOMPUTE = "sheet_scores_ai_recompute"
     const val AI_DETAILS = "sheet_scores_ai_details"
     const val EMPTY_COLUMNS = "sheet_scores_empty_columns"
@@ -151,8 +156,8 @@ object SheetScoresSheetTestTags {
 /**
  * The scores sheet (`sheet_scores_title`): one question per step in one bounded area, so loading, a failure and the
  * steps take turns without moving the sheet. The own row among several, the tab to look in and its rows (with a name
- * search over eight); then the total: the chosen one on top with where it comes from, the other ready totals and the
- * ways to another one (a column, a sum, the AI), one button under the area. The column list and the sum are pages
+ * search over eight); then the total: `Ваш итог` on top with where it comes from, the AI's card, the ready totals as
+ * one list with a mark on the chosen one and the ways to another one (a column, a sum), one button under the area. The column list and the sum are pages
  * with a back arrow. The host owns the container, [SheetScoresUiState.Done] (it closes the sheet), Back and the save
  * failure.
  */
@@ -271,48 +276,40 @@ private fun ColumnScope.Tabs(tabs: List<SheetTab>, onPick: (SheetTab) -> Unit) {
 }
 
 /**
- * The total: the chosen one on top (or why there is none), the AI's explained offer under it for a shared sheet whose
- * rule is not known yet, then under «Другой итог» the other ready totals with their values and the ways to another
- * one: a column or a sum.
+ * The total: `Ваш итог` on top (the chosen value and its source, or a dash and why there is none), then under
+ * `Откуда брать итог` the AI's card for a shared sheet, the ready totals as one list with a mark on the chosen one,
+ * and the ways to another one: a column or a sum. Every total keeps its place whatever is chosen.
  */
 @Composable
 private fun ColumnScope.Overview(state: SheetScoresUiState.PickTotal, actions: SheetScoresActions) {
     val hero = state.hero
-    val variants = state.variants
+    val card = state.aiCard
+    val totals = state.totals
     val ways = listOf(Way.COLUMN, Way.SUM)
-    val heading = stringResource(if (hero == null) Res.string.sheet_total_find else Res.string.sheet_total_other)
-    val missing = state.missing.asString()
-    val entry = state.aiEntry
+    val heading = stringResource(Res.string.sheet_total_source)
+    val anotherColumn = totals.any { it.option is TotalOption.Column }
     Body {
-        item(key = "hero") { if (hero != null) Hero(hero, actions.onAnalyze) else Missing(missing) }
-        if (entry != null) {
-            gap("ai")
-            item(key = "ai") { AiEntry(entry, actions.onAnalyze) }
-        }
+        item(key = "hero") { Hero(hero) }
         gap("heading") { ItmoTheme.spacing.group }
         item(key = "heading") { SectionHeader(heading) }
-        gap("variants") { ItmoTheme.spacing.compact }
-        group(variants, key = { variantKey(it.option) }) { variant, position ->
-            ListRow(
-                variant.title.asString(),
-                position.semantics(mergeDescendants = true) {},
-                subtitle = variant.subtitle?.asString(),
-                accessory = { Value(variant.value) },
-                onClick = { actions.onSelect(variant.option) },
-            )
+        gap("totals") { ItmoTheme.spacing.compact }
+        if (card != null) {
+            item(key = "ai") { AiCard(card, actions) }
+            gap("ai")
         }
-        if (variants.isNotEmpty()) gap("ways")
-        group(ways, key = { it.name }) { way, position -> WayRow(way, actions, position) }
+        group(totals, key = { totalKey(it.option) }) { total, position -> TotalRow(total, position, actions.onSelect) }
+        if (totals.isNotEmpty()) gap("ways")
+        group(ways, key = { it.name }) { way, position -> WayRow(way, anotherColumn, actions, position) }
     }
 }
 
 private enum class Way { COLUMN, SUM }
 
 @Composable
-private fun WayRow(way: Way, actions: SheetScoresActions, modifier: Modifier) {
+private fun WayRow(way: Way, anotherColumn: Boolean, actions: SheetScoresActions, modifier: Modifier) {
     when (way) {
         Way.COLUMN -> ListRow(
-            stringResource(Res.string.sheet_total_pick_column),
+            stringResource(if (anotherColumn) Res.string.sheet_total_other_column else Res.string.sheet_total_pick_column),
             modifier.testTag(SheetScoresSheetTestTags.COLUMNS),
             icon = painterResource(KitRes.drawable.ic_table),
             iconTone = Tone.Neutral,
@@ -330,34 +327,104 @@ private fun WayRow(way: Way, actions: SheetScoresActions, modifier: Modifier) {
     }
 }
 
-/**
- * `Посчитать с ИИ` as an action card under the total: what the AI does and what it never sees, one tonal button with
- * its own progress; while it runs or after a failure the line says so.
- */
+/** A ready total: a radio mark, what it is, its value; an unsure automatic total says what to check. */
 @Composable
-private fun AiEntry(ai: SheetAiState, onAnalyze: () -> Unit) {
-    ActionCard(
-        title = stringResource(Res.string.sheet_ai_offer_title),
-        reason = when (ai) {
-            SheetAiState.Running -> stringResource(Res.string.sheet_ai_running)
-            is SheetAiState.Failed -> ai.text.asString()
-            else -> stringResource(Res.string.sheet_ai_offer_note)
+private fun TotalRow(total: SheetTotalRow, modifier: Modifier, onSelect: (TotalOption) -> Unit) {
+    ListRow(
+        total.title.asString(),
+        modifier.selectable(total.selected, role = Role.RadioButton) { onSelect(total.option) },
+        subtitle = total.subtitle?.asString(),
+        leading = { RadioButton(selected = total.selected, onClick = null) },
+        accessory = { Value(total.value) },
+        below = total.check?.let { check ->
+            { Text(check.asString(), color = Tone.Warning.ink(), style = ItmoTheme.typography.bodyMedium) }
         },
-        action = stringResource(Res.string.sheet_ai_analyze),
-        onAction = onAnalyze,
-        icon = painterResource(KitRes.drawable.ic_auto_awesome),
-        modifier = Modifier.testTag(SheetScoresSheetTestTags.AI),
-        inProgress = ai == SheetAiState.Running,
     )
 }
 
 /**
- * The chosen total: `Ваш итог`, the number, where it comes from, one note, the teacher's total; an AI total adds its
- * details on demand and `Пересчитать с ИИ` with its line.
+ * `Формула ИИ`, the one tinted card of the step. Without a rule: what the AI does (or that it runs, or why it gave
+ * nothing) and `Посчитать с ИИ` with its own progress. With one the card is a total to choose: a radio mark, the
+ * formula in words and the own value, then the teacher's total, a line about an ask, `Как считает` and `Пересчитать`.
  */
 @Composable
-private fun Hero(hero: SheetTotalHero, onAnalyze: () -> Unit) {
+private fun AiCard(card: SheetAiCard, actions: SheetScoresActions) {
     var details by rememberSaveable { mutableStateOf(false) }
+    val option = card.option
+    val choose = if (option != null) {
+        Modifier
+            .clip(ItmoTheme.shapes.cardContent)
+            .selectable(card.selected, role = Role.RadioButton) { actions.onSelect(option) }
+    } else {
+        Modifier
+    }
+    val accent = ItmoTheme.colorScheme.primary
+    val quiet = ItmoTheme.colorScheme.onSurfaceVariant
+    ItmoCard(Modifier.testTag(SheetScoresSheetTestTags.AI).then(choose), tone = Tone.Primary, wash = true) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AiGap)) {
+            Box(Modifier.size(AiLeading), contentAlignment = Alignment.Center) {
+                if (option != null) {
+                    RadioButton(selected = card.selected, onClick = null)
+                } else {
+                    Icon(painterResource(KitRes.drawable.ic_auto_awesome), contentDescription = null, tint = accent)
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related)) {
+                    if (option != null) {
+                        Icon(painterResource(KitRes.drawable.ic_auto_awesome), contentDescription = null, Modifier.size(AiMark), tint = accent)
+                    }
+                    Text(stringResource(Res.string.sheet_total_ai), color = accent, style = ItmoTheme.typography.titleMedium)
+                }
+                Text(card.subtitle.asString(), color = quiet, style = ItmoTheme.typography.bodyMedium)
+            }
+            if (option != null) {
+                Text(card.value ?: stringResource(Res.string.sheet_scores_empty_cell), style = ItmoTheme.typography.titleMedium.tabular())
+            }
+        }
+        Column(Modifier.padding(start = AiLeading + AiGap), verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related)) {
+            card.official?.let { Text(it.asString(), color = quiet, style = ItmoTheme.typography.bodyMedium) }
+            card.status?.let { Text(it.asString(), color = quiet, style = ItmoTheme.typography.bodyMedium) }
+            if (details) card.details.forEach { Text(it.asString(), color = quiet, style = ItmoTheme.typography.bodySmall) }
+            val ask = card.ask
+            when {
+                ask != null && !ask.again -> ProgressButton(
+                    label = stringResource(Res.string.sheet_ai_analyze),
+                    onClick = actions.onAnalyze,
+                    style = ProgressButtonStyle.Tonal,
+                    inProgress = ask.running,
+                    modifier = Modifier.testTag(SheetScoresSheetTestTags.AI_ANALYZE),
+                )
+                option != null -> FlowRow(Modifier.offset(x = -TextButtonInset)) {
+                    if (card.details.isNotEmpty()) {
+                        ProgressButton(
+                            label = stringResource(if (details) Res.string.sheet_ai_less else Res.string.sheet_ai_more),
+                            onClick = { details = !details },
+                            style = ProgressButtonStyle.Text,
+                            modifier = Modifier.testTag(SheetScoresSheetTestTags.AI_DETAILS),
+                        )
+                    }
+                    if (ask != null) {
+                        ProgressButton(
+                            label = stringResource(Res.string.sheet_ai_recompute),
+                            onClick = actions.onAnalyze,
+                            style = ProgressButtonStyle.Text,
+                            inProgress = ask.running,
+                            modifier = Modifier.testTag(SheetScoresSheetTestTags.AI_RECOMPUTE),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * `Ваш итог`: the number over where it comes from. The source keeps two lines, so the card is as tall for a short
+ * column as for a long one and nothing under it moves when another total is chosen.
+ */
+@Composable
+private fun Hero(hero: SheetTotalHero) {
     ItmoCard(Modifier.testTag(SheetScoresSheetTestTags.HERO)) {
         Column(Modifier.semantics(mergeDescendants = true) {}) {
             Text(stringResource(Res.string.sheet_total_label), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.labelLarge)
@@ -366,52 +433,7 @@ private fun Hero(hero: SheetTotalHero, onAnalyze: () -> Unit) {
                 color = ItmoTheme.colorScheme.onSurface,
                 style = ItmoTheme.typography.displaySmall.tabular(),
             )
-            Text(hero.source.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
-        }
-        hero.note?.let { note ->
-            Text(
-                note.asString(),
-                color = if (hero.warning) Tone.Warning.ink() else ItmoTheme.colorScheme.onSurfaceVariant,
-                style = ItmoTheme.typography.bodyMedium,
-            )
-        }
-        hero.official?.let { Text(it.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium) }
-        if (details) {
-            hero.details.forEach { Text(it, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodySmall) }
-        }
-        hero.ai?.line?.let { Text(it.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodySmall) }
-        if (hero.details.isNotEmpty() || hero.ai != null) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related)) {
-                if (hero.details.isNotEmpty()) {
-                    ProgressButton(
-                        label = stringResource(if (details) Res.string.sheet_ai_less else Res.string.sheet_ai_more),
-                        onClick = { details = !details },
-                        style = ProgressButtonStyle.Text,
-                        modifier = Modifier.testTag(SheetScoresSheetTestTags.AI_DETAILS),
-                    )
-                }
-                hero.ai?.let { ai ->
-                    ProgressButton(
-                        label = stringResource(Res.string.sheet_ai_recompute),
-                        onClick = onAnalyze,
-                        style = ProgressButtonStyle.Text,
-                        inProgress = ai.running,
-                        icon = painterResource(KitRes.drawable.ic_auto_awesome),
-                        modifier = Modifier.testTag(SheetScoresSheetTestTags.AI_RECOMPUTE),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** Nothing chosen yet: `Итог не найден` and why. */
-@Composable
-private fun Missing(reason: String) {
-    ItmoCard(Modifier.testTag(SheetScoresSheetTestTags.HERO)) {
-        Column(Modifier.semantics(mergeDescendants = true) {}) {
-            Text(stringResource(Res.string.sheet_total_none), color = ItmoTheme.colorScheme.onSurface, style = ItmoTheme.typography.titleMedium)
-            Text(reason, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+            Text(hero.source.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium, minLines = SOURCE_LINES)
         }
     }
 }
@@ -583,12 +605,25 @@ private fun <T> LazyListScope.group(rows: List<T>, key: (T) -> Any, row: @Compos
     }
 }
 
-private fun variantKey(option: TotalOption): String = when (option) {
-    is TotalOption.Column -> "variant:${option.cell.tab.gid}:${option.cell.column}"
-    is TotalOption.Sum -> "variant:sum"
-    TotalOption.Saved -> "variant:saved"
-    TotalOption.Ai -> "variant:ai"
+private fun totalKey(option: TotalOption): String = when (option) {
+    is TotalOption.Column -> "total:${option.cell.tab.gid}:${option.cell.column}"
+    is TotalOption.Sum -> "total:sum"
+    TotalOption.Saved -> "total:saved"
+    TotalOption.Ai -> "total:ai"
 }
+
+/** The source under `Ваш итог` keeps this many lines. */
+private const val SOURCE_LINES = 2
+
+/** The AI card's mark slot (a radio button or the AI icon), as wide as a row's radio button, and its gap to the text. */
+private val AiLeading = 24.dp
+private val AiGap = 14.dp
+
+/** The AI icon beside the card's title once the slot holds the radio button. */
+private val AiMark = 18.dp
+
+/** A text button pads its label 12 dp: the card's buttons step back by it, so their labels start where its text does. */
+private val TextButtonInset = 12.dp
 
 /** More people than this get the name search. */
 private const val SEARCH_FROM = 8

@@ -1256,7 +1256,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как считает ИИ"
+            "value" : "Как считает"
           }
         }
       }
@@ -1280,19 +1280,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИИ разберёт, как устроена таблица: листы, заголовки и формулы."
-          }
-        }
-      }
-    },
-    "sheet_ai_offer_title" : {
-      "comment" : "Generated from strings_recordbook.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ИИ найдёт, как считается итог"
+            "value" : "ИИ разберёт листы, заголовки и формулы и найдёт, как считается итог"
           }
         }
       }
@@ -1316,7 +1304,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пересчитать с ИИ"
+            "value" : "Пересчитать"
           }
         }
       }
@@ -1909,6 +1897,18 @@
         }
       }
     },
+    "sheet_total_ai_previous" : {
+      "comment" : "Generated from strings_recordbook.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежняя формула ИИ"
+          }
+        }
+      }
+    },
     "sheet_total_auto" : {
       "comment" : "Generated from strings_recordbook.xml",
       "extractionState" : "manual",
@@ -1993,14 +1993,26 @@
         }
       }
     },
-    "sheet_total_find" : {
+    "sheet_total_kind_column" : {
       "comment" : "Generated from strings_recordbook.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как найти итог"
+            "value" : "Столбец таблицы"
+          }
+        }
+      }
+    },
+    "sheet_total_kind_sum" : {
+      "comment" : "Generated from strings_recordbook.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша сумма"
           }
         }
       }
@@ -2013,18 +2025,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваш итог"
-          }
-        }
-      }
-    },
-    "sheet_total_none" : {
-      "comment" : "Generated from strings_recordbook.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Итог не найден"
           }
         }
       }
@@ -2053,14 +2053,14 @@
         }
       }
     },
-    "sheet_total_other" : {
+    "sheet_total_other_column" : {
       "comment" : "Generated from strings_recordbook.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Другой итог"
+            "value" : "Выбрать другой столбец"
           }
         }
       }
@@ -2073,6 +2073,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбрать столбец"
+          }
+        }
+      }
+    },
+    "sheet_total_source" : {
+      "comment" : "Generated from strings_recordbook.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откуда брать итог"
           }
         }
       }

@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -32,13 +33,15 @@ import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
 
 /**
  * A card with one topic (`Card.Content`, 20 dp, no stroke): [cardSurface] by default, a [tone]'s container to stand
- * out. [hero] is the one hero of a screen (`Card.Hero`, 28 dp, 20 dp padding); at most one per screen. [onClickLabel]
- * names what a tap does for TalkBack.
+ * out. With [wash] the tone is a 12 % wash over the card's own surface and the content keeps the surface's colours: a
+ * card marked among its neighbours without outweighing them. [hero] is the one hero of a screen (`Card.Hero`, 28 dp,
+ * 20 dp padding); at most one per screen. [onClickLabel] names what a tap does for TalkBack.
  */
 @Composable
 fun ItmoCard(
     modifier: Modifier = Modifier,
     tone: Tone? = null,
+    wash: Boolean = false,
     hero: Boolean = false,
     onClick: (() -> Unit)? = null,
     onClickLabel: String? = null,
@@ -51,8 +54,12 @@ fun ItmoCard(
             .clip(shape)
             .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else Modifier),
         shape = shape,
-        color = tone?.container() ?: cardSurface(),
-        contentColor = if (tone == null || tone == Tone.Neutral) ItmoTheme.colorScheme.onSurface else tone.onContainer(),
+        color = when {
+            tone == null -> cardSurface()
+            wash -> tone.ink().copy(alpha = WASH_ALPHA).compositeOver(cardSurface())
+            else -> tone.container()
+        },
+        contentColor = if (tone == null || tone == Tone.Neutral || wash) ItmoTheme.colorScheme.onSurface else tone.onContainer(),
     ) {
         Column(
             Modifier.padding(if (hero) ItmoTheme.spacing.summaryPadding else ItmoTheme.spacing.cardPadding),
@@ -183,6 +190,9 @@ fun StaleContent(label: String, modifier: Modifier = Modifier, content: @Composa
 /** The progress inside a notice card's button, as `ProgressButton` draws it. */
 private val ButtonIndicator = 14.dp
 private val ButtonIndicatorStroke = 2.dp
+
+/** A washed card's tone over its surface, as a status pill's wash. */
+private const val WASH_ALPHA = 31f / 255f
 
 /** Between the lines of a card. */
 private val CardContentGap = 6.dp

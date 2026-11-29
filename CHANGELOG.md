@@ -6,6 +6,15 @@ publication or deployment.
 
 ## Unreleased
 
+- Sheet scores: the total's step no longer moves when a total is chosen. `Откуда брать итог` lists every total in its
+  own place with a mark on the chosen one (a radio button on Android, a check on iOS); a tap moves the mark and the
+  number in `Ваш итог`, whose card is now the same height for every total. Before, the chosen total left `Другой итог`
+  for the block on top, the previous one fell back into the list and the block changed its height. The AI has one
+  washed card `Формула ИИ` that is always first: `Посчитать с ИИ` while there is no rule, then the rule as a total to
+  choose with `Итог преподавателя`, `Как считает` and `Пересчитать`; it was a card, a plain row or the block on top
+  depending on the state. `Пересчитать` keeps a total chosen by hand, a picked column stays in the list when another
+  one is picked, the same sum finished again is the saved total, and `Проверьте: …` stands on the automatic total's
+  row. `ItmoCard` has `wash` for a 12 % wash of its tone.
 - Texts about a person take the form of their gender, on Android and iOS: «Мария приняла вашу заявку» in the
   friendship notification, «записана» for a friend on a sport lesson, «а вы — её» in the question before removing a
   friend. The gender is the one Backend already returns in `UserData` (from ITMO.ID); a person without it keeps the
