@@ -202,6 +202,10 @@ through constraints, wrapping, font metrics and insets, never with a fixed heigh
   instructions for standard gestures (pull to refresh, tap), no descriptions or
   footers that repeat the title, no internals (matching rules, token handling,
   sync mechanics) outside the consent and privacy screens.
+- A text about a person takes the form of their gender: `Gender.form(masculine, feminine)` picks the key, the
+  feminine one is the same key with `_female` (`notification_friend_accepted_female`, «приняла вашу заявку»). Backend
+  gives the gender in `UserData` (`UserSummary.gender`); without it the masculine form stays. A text that can be
+  phrased without a gendered word is phrased so, and needs no second key.
 - Fixed names: the university site is `My ITMO`; the project server and its
   settings page are `Сервер ITMO.Widgets` (not "сервисы").
 - Grade codes are contiguous: `2FX`, `3E`, `3D`. Short status plus number pairs

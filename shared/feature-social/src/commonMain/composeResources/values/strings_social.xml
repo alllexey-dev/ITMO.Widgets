@@ -14,6 +14,7 @@
     <string name="friends_action_failed">Не получилось: %1$s</string>
     <string name="friends_remove_confirm_title">Удалить из друзей?</string>
     <string name="friends_remove_confirm_message">%1$s перестанет видеть ваши данные для друзей, а вы — его.</string>
+    <string name="friends_remove_confirm_message_female">%1$s перестанет видеть ваши данные для друзей, а вы — её.</string>
 
     <!-- User row actions -->
     <string name="user_action_add">Добавить</string>

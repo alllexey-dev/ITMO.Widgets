@@ -40,6 +40,19 @@ class FriendshipPushHandlerTest {
         }
     }
 
+    @Test fun `an acceptance by a woman takes the feminine form`() = runTest {
+        fun shown(event: String, gender: String?): String {
+            val fixture = Fixture()
+            kotlinx.coroutines.runBlocking { fixture.handler.handle(payload(event, gender = gender), fixture.notifier) }
+            return (fixture.notifier.shown.single().text as UiText.Res).key
+        }
+        assertEquals(CoreStrings.notification_friend_accepted_female, shown("REQUEST_ACCEPTED", "female"))
+        assertEquals(CoreStrings.notification_friend_accepted, shown("REQUEST_ACCEPTED", "male"))
+        assertEquals(CoreStrings.notification_friend_accepted, shown("REQUEST_ACCEPTED", null))
+        assertEquals(CoreStrings.notification_friend_accepted, shown("REQUEST_ACCEPTED", "other"))
+        assertEquals(CoreStrings.notification_friend_request, shown("REQUEST_RECEIVED", "female"))
+    }
+
     @Test fun `blank name falls back to the isu`() = runTest {
         val fixture = Fixture()
         fixture.handler.handle(payload("REQUEST_ACCEPTED", name = "   "), fixture.notifier)
@@ -107,7 +120,12 @@ class FriendshipPushHandlerTest {
         assertEquals(0, fixture.refreshes)
     }
 
-    private fun payload(event: String, isu: Int = 100001, name: String = "  Тестовый пользователь  "): JsonElement =
+    private fun payload(
+        event: String,
+        isu: Int = 100001,
+        name: String = "  Тестовый пользователь  ",
+        gender: String? = null,
+    ): JsonElement =
         Json.parseToJsonElement("""
             {
               "event": "$event",
@@ -115,6 +133,7 @@ class FriendshipPushHandlerTest {
                 "isu": $isu,
                 "name": "$name",
                 "pictureUrl": null,
+                "gender": ${gender?.let { "\"$it\"" }},
                 "groups": [{"name": "К3240", "course": 2, "facultyShortName": "ФИТИП"}],
                 "capabilities": {"canViewSchedule": false, "canViewSport": false, "canViewFriends": true}
               },

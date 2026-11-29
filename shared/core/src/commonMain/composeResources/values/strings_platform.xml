@@ -87,6 +87,7 @@
     <string name="notification_sport_lesson">%1$s, %2$s</string>
     <string name="notification_friend_request">%1$s хочет добавить вас в друзья</string>
     <string name="notification_friend_accepted">%1$s принял вашу заявку</string>
+    <string name="notification_friend_accepted_female">%1$s приняла вашу заявку</string>
     <string name="qr_tile_label">QR-пропуск</string>
     <string name="shortcut_qr_short">QR-пропуск</string>
     <string name="shortcut_qr_long">Открыть QR-пропуск</string>

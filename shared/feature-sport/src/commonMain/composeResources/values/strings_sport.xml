@@ -143,6 +143,7 @@
     <string name="sport_check_queue_closes">Очередь закроется в %1$s</string>
     <string name="sport_check_queue_late">Очередь закрылась за час до начала</string>
     <string name="sport_friend_signed_short">записан</string>
+    <string name="sport_friend_signed_short_female">записана</string>
     <string name="sport_friend_queued">в очереди %1$d из %2$d</string>
     <plurals name="sport_points_visits">
         <item quantity="one">%1$d посещение</item>

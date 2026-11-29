@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.feature.social.presentation
 
 import androidx.lifecycle.SavedStateHandle
+import dev.alllexey.itmowidgets.core.model.Gender
 import dev.alllexey.itmowidgets.core.model.RelationshipState
 import dev.alllexey.itmowidgets.core.model.UserProfile
 import dev.alllexey.itmowidgets.core.navigation.UserScreenArgs
@@ -27,6 +28,7 @@ import dev.alllexey.itmowidgets.feature.social.domain.PersonRepository
 import dev.alllexey.itmowidgets.feature.social.domain.model.PersonEducation
 import dev.alllexey.itmowidgets.feature.social.domain.model.PersonPosition
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
+import dev.alllexey.itmowidgets.shared.feature.social.SocialStrings
 import dev.alllexey.itmowidgets.testkit.TestMainDispatcher
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -152,7 +154,7 @@ class UserProfileViewModelTest {
         runCurrent()
         assertEquals(RelationshipState.FRIENDS, viewModel.relationship())
         assertEquals(false, viewModel.content().busy)
-        assertEquals(listOf(UserProfileEvent.ConfirmRemove(UiText.Dynamic("Пользователь 5")), UserProfileEvent.ActionFailed(AppError.Network)), events)
+        assertEquals(listOf(confirmRemove(UiText.Dynamic("Пользователь 5")), UserProfileEvent.ActionFailed(AppError.Network)), events)
     }
 
     @Test
@@ -793,13 +795,13 @@ class UserProfileViewModelTest {
         runCurrent()
         viewModel.requestRemoveFriend()
         runCurrent()
-        assertEquals(listOf<UserProfileEvent>(UserProfileEvent.ConfirmRemove(UiText.Dynamic("Персона 5"))), events)
+        assertEquals(listOf<UserProfileEvent>(confirmRemove(UiText.Dynamic("Персона 5"))), events)
         assertEquals(emptyList<String>(), social.actions)
         viewModel.removeFriend()
         runCurrent()
         assertEquals(listOf("remove:5"), social.actions)
         assertEquals(RelationshipState.NONE, viewModel.relationship())
-        assertEquals(listOf<UserProfileEvent>(UserProfileEvent.ConfirmRemove(UiText.Dynamic("Персона 5"))), events)
+        assertEquals(listOf<UserProfileEvent>(confirmRemove(UiText.Dynamic("Персона 5"))), events)
     }
 
     @Test
@@ -814,7 +816,27 @@ class UserProfileViewModelTest {
         viewModel.requestRemoveFriend()
         runCurrent()
 
-        assertEquals(listOf<UserProfileEvent>(UserProfileEvent.ConfirmRemove(placeholder)), events)
+        assertEquals(listOf<UserProfileEvent>(confirmRemove(placeholder)), events)
+    }
+
+    @Test
+    fun theRemovalOfAWomanIsConfirmedInTheFeminineForm() = runTest(main.dispatcher) {
+        val woman = profile(5, RelationshipState.FRIENDS).let { it.copy(user = it.user.copy(gender = Gender.FEMALE)) }
+        val viewModel = viewModel(FakeSocialRepository().apply { profiles = mapOf(5 to woman) })
+        val events = events(viewModel)
+        runCurrent()
+
+        viewModel.requestRemoveFriend()
+        runCurrent()
+
+        assertEquals(
+            listOf<UserProfileEvent>(
+                UserProfileEvent.ConfirmRemove(
+                    UiText.Res(SocialStrings.friends_remove_confirm_message_female, listOf(viewModel.content().displayName)),
+                ),
+            ),
+            events,
+        )
     }
 
     @Test
@@ -1175,6 +1197,10 @@ class UserProfileViewModelTest {
         assertEquals(listOf(5), asked)
         assertEquals(null, student.content().teaching)
     }
+
+    /** The question about a friend whose gender Backend does not know: the masculine form. */
+    private fun confirmRemove(name: UiText): UserProfileEvent =
+        UserProfileEvent.ConfirmRemove(UiText.Res(SocialStrings.friends_remove_confirm_message, listOf(name)))
 
     private fun sampleTeacher() = samplePerson(5).copy(positions = listOf(PersonPosition("доцент", "Кафедра физики")))
 

@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- Texts about a person take the form of their gender, on Android and iOS: «Мария приняла вашу заявку» in the
+  friendship notification, «записана» for a friend on a sport lesson, «а вы — её» in the question before removing a
+  friend. The gender is the one Backend already returns in `UserData` (from ITMO.ID); a person without it keeps the
+  masculine form. On iOS the notification service rewrites the body of a woman's acceptance, since Backend's alert
+  is masculine. The demo students have a gender.
 - iOS tests: `scripts/ios/test.sh` builds a `custom` build whatever `Signing.local.xcconfig` sets, so the about page's
   version row (`2.3.3 (1) · своя сборка`) is the same in a worktree, in CI and in the owner's checkout. Its snapshot
   was recorded as an official build since 2.3.1 and failed everywhere else, on `master` too.

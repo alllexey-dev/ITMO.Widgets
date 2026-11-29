@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.sport.presentation.common
 
+import dev.alllexey.itmowidgets.core.model.Gender
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignEntry
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportCommon
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportLesson
@@ -74,6 +75,7 @@ data class SportFriendDetailsArgs(
     val registrationStatus: SportRegistrationStatus,
     val familyName: String? = null,
     val givenName: String? = null,
+    val gender: Gender? = null,
 )
 
 private val DetailsJson = Json { ignoreUnknownKeys = true }
@@ -99,6 +101,7 @@ fun SportCommon.toDetailsArgs(): SportCommonDetailsArgs {
                 registrationStatus = SportRegistrationStatus.from(booking.entry == null, booking.entry),
                 familyName = booking.friend.familyName,
                 givenName = booking.friend.givenName,
+                gender = booking.friend.gender,
             )
         },
         bookingConditions = lesson?.bookingConditions(),

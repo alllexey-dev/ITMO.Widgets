@@ -625,6 +625,18 @@
         }
       }
     },
+    "notification_friend_accepted_female" : {
+      "comment" : "Generated from strings_platform.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ приняла вашу заявку"
+          }
+        }
+      }
+    },
     "notification_friend_request" : {
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",

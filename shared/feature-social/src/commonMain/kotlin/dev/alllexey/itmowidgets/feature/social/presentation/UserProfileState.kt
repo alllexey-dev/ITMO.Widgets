@@ -114,7 +114,8 @@ sealed interface UserProfileUiState {
 
 sealed interface UserProfileEvent {
     data class ActionFailed(val error: AppError) : UserProfileEvent
-    data class ConfirmRemove(val name: UiText) : UserProfileEvent
+    /** [message] is the whole question, in the form of the friend's gender. */
+    data class ConfirmRemove(val message: UiText) : UserProfileEvent
     data object LoadFailed : UserProfileEvent
     data object ConfirmDeleteReview : UserProfileEvent
 }

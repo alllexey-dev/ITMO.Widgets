@@ -85,6 +85,18 @@
         }
       }
     },
+    "friends_remove_confirm_message_female" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ перестанет видеть ваши данные для друзей, а вы — её."
+          }
+        }
+      }
+    },
     "friends_remove_confirm_title" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",

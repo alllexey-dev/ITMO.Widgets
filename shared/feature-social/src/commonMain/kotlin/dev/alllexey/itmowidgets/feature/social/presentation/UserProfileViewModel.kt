@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.alllexey.itmowidgets.core.model.RelationshipState
 import dev.alllexey.itmowidgets.core.model.UserProfile
+import dev.alllexey.itmowidgets.core.model.form
 import dev.alllexey.itmowidgets.core.navigation.UserScreenArgs
 import dev.alllexey.itmowidgets.core.presentation.EventQueue
 import dev.alllexey.itmowidgets.core.presentation.RefreshMode
@@ -18,6 +19,8 @@ import dev.alllexey.itmowidgets.core.schedule.TeacherLessons
 import dev.alllexey.itmowidgets.core.schedule.TeacherLessonsGateway
 import dev.alllexey.itmowidgets.core.schedule.TeacherNowGateway
 import dev.alllexey.itmowidgets.core.schedule.TeacherNowLesson
+import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.shared.feature.social.SocialStrings
 import kotlinx.coroutines.async
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.social.SocialRepository
@@ -272,9 +275,16 @@ class UserProfileViewModel(
 
     /** `Удалить из друзей`: the host confirms, then calls [removeFriend]. */
     fun requestRemoveFriend() {
-        if (socialBlock()?.profile?.relationship != RelationshipState.FRIENDS) return
+        val profile = socialBlock()?.profile?.takeIf { it.relationship == RelationshipState.FRIENDS } ?: return
         val content = uiState.value as? UserProfileUiState.Content ?: return
-        viewModelScope.launch { eventQueue.send(UserProfileEvent.ConfirmRemove(content.displayName)) }
+        val message = UiText.Res(
+            profile.user.gender.form(
+                masculine = SocialStrings.friends_remove_confirm_message,
+                feminine = SocialStrings.friends_remove_confirm_message_female,
+            ),
+            listOf(content.displayName),
+        )
+        viewModelScope.launch { eventQueue.send(UserProfileEvent.ConfirmRemove(message)) }
     }
 
     fun removeFriend() = act { social.removeFriend(isu) }

@@ -390,7 +390,7 @@ calendar sync), keeps Android's periods in
   cold-start tap waits for the shell.
 - Notification service (Swift micro-client). `PushHandler` drops pushes for another ISU, signed out or the demo;
   it ignores the types switched off in the app (`disabledPushes`) until `honorsDisabledPushes` comes with the
-  filtering entitlement (a sport push would still book first); shows friendship pushes as Backend sent them; books sport pushes through `SportPushBooker` on MyITMO and reports
+  filtering entitlement (a sport push would still book first); shows friendship pushes as Backend sent them, but a woman's acceptance of a request, whose body it rewrites in the feminine form (`notification_friend_accepted_female`, by the actor's `gender` in the payload; Backend's alert is masculine); books sport pushes through `SportPushBooker` on MyITMO and reports
   the outcome to Backend with the app's `X-App-Version` and `X-Client` (the install id from session-v1.json).
   `MyItmoAccess` refreshes the token under the `myitmo-refresh` lock. Tests replay the Kotlin
   golden fixtures (`NotificationServiceTests`), since `simctl push` never runs an extension.
