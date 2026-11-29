@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.sport.presentation.common
 
+import dev.alllexey.itmowidgets.core.model.Gender
 import dev.alllexey.itmowidgets.core.model.UserSharing
 import dev.alllexey.itmowidgets.core.model.UserSummary
 import dev.alllexey.itmowidgets.core.reviews.TeacherLevel
@@ -138,6 +139,12 @@ class SportLessonSheetPresenterTest {
         val friends = listOf(
             FriendSportBooking(UserSummary(900001, "Первый", "https://example.invalid/avatar.jpg", emptyList(), UserSharing(true, true)), 1, null),
             FriendSportBooking(UserSummary(900002, "Второй", null, emptyList(), UserSharing(true, true)), 1, SportCardFixtures.entry()),
+            FriendSportBooking(
+                UserSummary(900003, "Третья", null, emptyList(), UserSharing(true, true), gender = Gender.FEMALE), 1, null,
+            ),
+            FriendSportBooking(
+                UserSummary(900004, "Четвёртый", null, emptyList(), UserSharing(true, true), gender = Gender.MALE), 1, null,
+            ),
         )
         val sheet = sheet(lesson.copy(friendsBookings = friends, roomName = "Кронверкский пр., 49, спортивный зал"))
         assertEquals(
@@ -150,6 +157,8 @@ class SportLessonSheetPresenterTest {
             listOf(
                 SportFriendUi("Первый", res(SportStrings.sport_friend_signed_short), 900001, "https://example.invalid/avatar.jpg"),
                 SportFriendUi("Второй", res(SportStrings.sport_friend_queued, 3, 12), 900002),
+                SportFriendUi("Третья", res(SportStrings.sport_friend_signed_short_female), 900003),
+                SportFriendUi("Четвёртый", res(SportStrings.sport_friend_signed_short), 900004),
             ),
             sheet.friends,
         )

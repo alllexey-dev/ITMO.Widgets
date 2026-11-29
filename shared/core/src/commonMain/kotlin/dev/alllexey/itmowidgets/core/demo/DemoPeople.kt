@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.core.demo
 
+import dev.alllexey.itmowidgets.core.model.Gender
 import dev.alllexey.itmowidgets.core.model.UserGroup
 import dev.alllexey.itmowidgets.core.model.UserSharing
 import dev.alllexey.itmowidgets.core.model.UserSummary
@@ -7,13 +8,15 @@ import dev.alllexey.itmowidgets.core.session.CurrentUser
 
 /**
  * A fictional person of the demo set; ISUs live in the 999xxx range no real student has. Students have a [group] and
- * a [pictureUrl] from [DemoAvatars]; teachers keep their initials.
+ * a [pictureUrl] from [DemoAvatars]; teachers keep their initials. Students have a [gender] as Backend would know
+ * it from ITMO.ID.
  */
 data class DemoPerson(
     val isu: Int,
     val name: String,
     val group: String? = null,
-    val pictureUrl: String? = null
+    val pictureUrl: String? = null,
+    val gender: Gender? = null,
 ) {
     /** The faculty a group letter belongs to: K — ФИКТ, M — ФИТиП. */
     val faculty: String? get() = group?.let { if (it.startsWith("K")) "ФИКТ" else "ФИТиП" }
@@ -24,7 +27,8 @@ data class DemoPerson(
         name = name,
         pictureUrl = pictureUrl,
         groups = listOfNotNull(group?.let { UserGroup(it, DemoPeople.ME_COURSE, faculty.orEmpty()) }),
-        sharing = sharing
+        sharing = sharing,
+        gender = gender,
     )
 }
 
@@ -37,18 +41,18 @@ object DemoPeople {
     const val ME_COURSE = 2
 
     val ME = CurrentUser(isu = ME_ISU, name = ME_NAME, pictureUrl = DemoAvatars.ANNA)
-    val ME_PERSON = DemoPerson(ME_ISU, ME_NAME, ME_GROUP, DemoAvatars.ANNA)
+    val ME_PERSON = DemoPerson(ME_ISU, ME_NAME, ME_GROUP, DemoAvatars.ANNA, Gender.FEMALE)
 
-    val IVAN = DemoPerson(999002, "Кузнецов Иван", ME_GROUP, DemoAvatars.IVAN)
-    val MARIA = DemoPerson(999003, "Волкова Мария", ME_GROUP, DemoAvatars.MARIA)
-    val DMITRY = DemoPerson(999004, "Орлов Дмитрий", "M3205", DemoAvatars.DMITRY)
-    val POLINA = DemoPerson(999005, "Егорова Полина", "K3220", DemoAvatars.POLINA)
+    val IVAN = DemoPerson(999002, "Кузнецов Иван", ME_GROUP, DemoAvatars.IVAN, Gender.MALE)
+    val MARIA = DemoPerson(999003, "Волкова Мария", ME_GROUP, DemoAvatars.MARIA, Gender.FEMALE)
+    val DMITRY = DemoPerson(999004, "Орлов Дмитрий", "M3205", DemoAvatars.DMITRY, Gender.MALE)
+    val POLINA = DemoPerson(999005, "Егорова Полина", "K3220", DemoAvatars.POLINA, Gender.FEMALE)
 
     /** Sent Anna a friend request. */
-    val SOFIA = DemoPerson(999006, "Лебедева София", "K3222", DemoAvatars.SOFIA)
+    val SOFIA = DemoPerson(999006, "Лебедева София", "K3222", DemoAvatars.SOFIA, Gender.FEMALE)
 
     /** Anna sent him a friend request. */
-    val ARTEM = DemoPerson(999007, "Новиков Артём", "M3205", DemoAvatars.ARTEM)
+    val ARTEM = DemoPerson(999007, "Новиков Артём", "M3205", DemoAvatars.ARTEM, Gender.MALE)
 
     val FRIENDS = listOf(IVAN, MARIA, DMITRY, POLINA)
 

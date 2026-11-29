@@ -7,7 +7,8 @@ import UserNotifications
 /// - Signed out, the demo or a push for another ISU (`recipient_isu` against session-v1.json): dropped; a sport
 ///   push without the services opt-in too.
 /// - Friendship and a new connection (`notification_device_connected_*`): shown as Backend wrote it (`loc-key`,
-///   `loc-args`).
+///   `loc-args`), but for a woman's acceptance of a friend request, whose body takes the feminine form
+///   (`notification_friend_accepted_female`), as Android shows it.
 /// - The user's agent booked a lesson: Backend's sport alert with the agent named in the body
 ///   (`notification_sport_agent_booked`), as Android shows it; nothing is booked here.
 /// - Sport: booked as Android's handler books; a booking or MyITMO's refusal retitles the alert with
@@ -34,7 +35,11 @@ struct PushHandler {
         let muted = honorsDisabledPushes && (message.channel.map(session.disabledPushes.contains) ?? false)
         guard let queue = SportQueue(pushType: message.type) else {
             if muted { return Self.dropped }
-            return message.type == PushMessage.agentBooked ? Self.agentBooked(content, payload: message.payload) : content
+            switch message.type {
+            case PushMessage.agentBooked: return Self.agentBooked(content, payload: message.payload)
+            case PushMessage.friendship: return Self.friendship(content, payload: message.payload)
+            default: return content
+            }
         }
         guard session.servicesEnabled else { return Self.dropped }
 
@@ -69,6 +74,22 @@ struct PushHandler {
         let section = lesson.sectionName.trimmingCharacters(in: .whitespacesAndNewlines)
         mutable.title = String(localized: .notificationSportSuccess)
         mutable.body = String(localized: .notificationSportAgentBooked(section, lessonTime.string(from: lesson.start), agent))
+        return mutable
+    }
+
+    /// Android's `FriendshipPushHandler`: the acceptance of a request by a woman takes the feminine form
+    /// (`notification_friend_accepted_female`), and she is named as Android names her (her name, else her ISU).
+    /// Backend's alert is in the masculine form, which also stands for an unknown gender; a request received, a man
+    /// or a payload without the actor keeps it.
+    static func friendship(_ content: UNNotificationContent, payload: [String: Any]) -> UNNotificationContent {
+        guard payload["event"] as? String == "REQUEST_ACCEPTED",
+              let user = payload["user"] as? [String: Any],
+              (user["gender"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "female",
+              let isu = (user["isu"] as? NSNumber)?.intValue, isu > 0,
+              let mutable = content.mutableCopy() as? UNMutableNotificationContent
+        else { return content }
+        let name = (user["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        mutable.body = String(localized: .notificationFriendAcceptedFemale(name.isEmpty ? String(isu) : name))
         return mutable
     }
 

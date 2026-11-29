@@ -5,6 +5,8 @@ import dev.alllexey.itmowidgets.client.push.FcmDecoder
 import dev.alllexey.itmowidgets.client.push.FriendshipEvent
 import dev.alllexey.itmowidgets.client.push.FriendshipEventPayload
 import dev.alllexey.itmowidgets.core.diagnostics.AppDiagnostics
+import dev.alllexey.itmowidgets.core.model.Gender
+import dev.alllexey.itmowidgets.core.model.form
 import dev.alllexey.itmowidgets.core.notification.AppNotification
 import dev.alllexey.itmowidgets.core.notification.AppNotificationChannels
 import dev.alllexey.itmowidgets.core.notification.AppNotifier
@@ -45,7 +47,10 @@ class FriendshipPushHandler(
                 title = UiText.Res(CoreStrings.notification_channel_friends),
                 text = UiText.Res(when (event.event) {
                     FriendshipEvent.REQUEST_RECEIVED -> CoreStrings.notification_friend_request
-                    FriendshipEvent.REQUEST_ACCEPTED -> CoreStrings.notification_friend_accepted
+                    FriendshipEvent.REQUEST_ACCEPTED -> Gender.fromWire(actor.gender).form(
+                        masculine = CoreStrings.notification_friend_accepted,
+                        feminine = CoreStrings.notification_friend_accepted_female,
+                    )
                 }, listOf(name)),
                 destination = NotificationDestination.UserProfile(actor.isu)
             ))

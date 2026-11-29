@@ -11,6 +11,8 @@ data class UserSummary(
     /** ITMO.ID's `family_name` and `given_name` from Backend; null for accounts that have not uploaded them. */
     val familyName: String? = null,
     val givenName: String? = null,
+    /** For the form of texts about the person ([form]); null for accounts that have not uploaded the id token. */
+    val gender: Gender? = null,
 ) {
     /** The avatar letters: [familyName] and [givenName] when Backend has them, else words 1 and 2 of [name]. */
     val initials: String get() = personInitials(name, familyName, givenName)

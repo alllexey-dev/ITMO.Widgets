@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.sport.presentation.common
 
+import dev.alllexey.itmowidgets.core.model.form
 import dev.alllexey.itmowidgets.core.reviews.TeacherLevel
 import dev.alllexey.itmowidgets.core.reviews.TeacherLevelsRepository
 import dev.alllexey.itmowidgets.core.reviews.tone
@@ -152,7 +153,12 @@ object SportLessonSheetPresenter {
                 SportFriendUi(
                     name = friend.name,
                     status = when (friend.registrationStatus) {
-                        SportRegistrationStatus.SIGNED, SportRegistrationStatus.AUTO_SIGNED -> UiText.Res(SportStrings.sport_friend_signed_short)
+                        SportRegistrationStatus.SIGNED, SportRegistrationStatus.AUTO_SIGNED -> UiText.Res(
+                            friend.gender.form(
+                                masculine = SportStrings.sport_friend_signed_short,
+                                feminine = SportStrings.sport_friend_signed_short_female,
+                            ),
+                        )
                         SportRegistrationStatus.WAITING, SportRegistrationStatus.NOTIFIED -> friend.entry?.let {
                             UiText.Res(SportStrings.sport_friend_queued, listOf(it.position, it.total))
                         }

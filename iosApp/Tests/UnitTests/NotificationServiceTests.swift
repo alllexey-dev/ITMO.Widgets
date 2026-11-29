@@ -184,6 +184,23 @@ final class NotificationServiceTests: XCTestCase {
         XCTAssertTrue(transport.requests.isEmpty)
     }
 
+    func testAWomansAcceptanceTakesTheFeminineForm() async throws {
+        let accepted = try friendship(event: "REQUEST_ACCEPTED", gender: "female")
+        let shown = await handler().handle(accepted)
+        XCTAssertEqual(shown.body, "Друг Первый приняла вашу заявку")
+        XCTAssertEqual(shown.title, accepted.title)
+        XCTAssertEqual(shown.threadIdentifier, accepted.threadIdentifier)
+        XCTAssertTrue(transport.requests.isEmpty)
+    }
+
+    func testAMansAcceptanceAndAnUnknownGenderKeepBackendsAlert() async throws {
+        for gender in ["male", "other", nil] {
+            let accepted = try friendship(event: "REQUEST_ACCEPTED", gender: gender)
+            let shown = await handler().handle(accepted)
+            XCTAssertTrue(shown === accepted, gender ?? "no gender")
+        }
+    }
+
     func testANewConnectionPassesThroughWithBackendsLocKeys() async throws {
         let content = try push("DEVICE_CONNECTED_PAYLOAD")
         let shown = await handler().handle(content)
@@ -453,6 +470,22 @@ final class NotificationServiceTests: XCTestCase {
             "data": String(decoding: data, as: UTF8.self),
             "recipient_isu": fixture["recipient_isu"] ?? ""
         ]
+        return content
+    }
+
+    /// The friendship fixture with another [event] and the actor's [gender]; nil leaves the gender out.
+    private func friendship(event: String, gender: String?) throws -> UNMutableNotificationContent {
+        let content = try push("FRIENDSHIP_EVENT_PAYLOAD")
+        let text = try XCTUnwrap(content.userInfo["data"] as? String)
+        var envelope = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+        var payload = try XCTUnwrap(envelope["payload"] as? [String: Any])
+        var user = try XCTUnwrap(payload["user"] as? [String: Any])
+        user["gender"] = gender
+        payload["user"] = user
+        payload["event"] = event
+        envelope["payload"] = payload
+        let data = try JSONSerialization.data(withJSONObject: envelope)
+        content.userInfo["data"] = String(decoding: data, as: UTF8.self)
         return content
     }
 

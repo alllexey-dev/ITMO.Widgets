@@ -43,6 +43,26 @@ class ClientUserMappingTest {
     }
 
     @Test
+    fun genderIsItmoIdsMaleOrFemaleAndNothingElse() {
+        val source = user(UserCapabilities(false, false, false))
+
+        assertNull(source.toUserSummary().gender)
+        assertEquals(Gender.MALE, source.copy(gender = "male").toUserSummary().gender)
+        assertEquals(Gender.FEMALE, source.copy(gender = " Female ").toUserSummary().gender)
+        assertNull(source.copy(gender = "other").toUserSummary().gender)
+        assertNull(source.copy(gender = "").toUserSummary().gender)
+    }
+
+    @Test
+    fun aTextTakesTheFeminineFormOnlyForAWoman() {
+        val unknown: Gender? = null
+
+        assertEquals("приняла", Gender.FEMALE.form(masculine = "принял", feminine = "приняла"))
+        assertEquals("принял", Gender.MALE.form(masculine = "принял", feminine = "приняла"))
+        assertEquals("принял", unknown.form(masculine = "принял", feminine = "приняла"))
+    }
+
+    @Test
     fun absentAndBlankPicturesStayAbsentAndEmptyGroupsStayEmpty() {
         for (picture in listOf(null, "", "  \t\n")) {
             val source = user(UserCapabilities(false, false, false)).copy(pictureUrl = picture, groups = emptyList())

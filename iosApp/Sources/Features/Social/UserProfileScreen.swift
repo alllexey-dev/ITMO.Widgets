@@ -45,8 +45,8 @@ struct UserProfileScreen: View {
                     Text(verbatim: AppStrings.string("user_action_remove"))
                 }
                 Button(role: .cancel) {} label: { Text(verbatim: AppStrings.string("common_cancel")) }
-            } message: { name in
-                Text(verbatim: AppStrings.string("friends_remove_confirm_message", [name]))
+            } message: { message in
+                Text(verbatim: message)
             }
             .alert(Text(verbatim: AppStrings.string("teacher_review_delete_confirm")), isPresented: $deletingReview) {
                 Button(role: .destructive) { model.viewModel.deleteOwnReview() } label: {
@@ -63,7 +63,7 @@ struct UserProfileScreen: View {
             .onEvents(of: model, \.events) { event in
                 switch onEnum(of: event) {
                 case let .actionFailed(failed): messages.failed(failed.error)
-                case let .confirmRemove(confirm): removing = confirm.name.resolved
+                case let .confirmRemove(confirm): removing = confirm.message.resolved
                 case .loadFailed: partialFailure = true
                 case .confirmDeleteReview: deletingReview = true
                 }

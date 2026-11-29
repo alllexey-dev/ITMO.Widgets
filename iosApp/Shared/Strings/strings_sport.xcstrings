@@ -781,6 +781,18 @@
         }
       }
     },
+    "sport_friend_signed_short_female" : {
+      "comment" : "Generated from strings_sport.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "записана"
+          }
+        }
+      }
+    },
     "sport_join_full_step_1" : {
       "comment" : "Generated from strings_sport.xml",
       "extractionState" : "manual",
