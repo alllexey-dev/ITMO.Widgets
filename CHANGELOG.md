@@ -4,7 +4,7 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
-## Unreleased
+## 2.3.4 — 2026-11-29
 
 - Sheet scores: the total's step no longer moves when a total is chosen. `Откуда брать итог` lists every total in its
   own place with a mark on the chosen one (a radio button on Android, a check on iOS); a tap moves the mark and the

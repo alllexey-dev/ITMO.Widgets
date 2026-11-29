@@ -3,11 +3,12 @@
 The current line is 2.3: Android moves onto Kotlin Multiplatform with the
 Material 3 Expressive look (a 2.2 install upgrades in place), and iOS 2.3 is
 the first iOS client, native SwiftUI screens over the shared Kotlin code
-(decisions 0023, 0031, 0035): minimum iOS 26.1, marketing version 2.3.0,
+(decisions 0023, 0031, 0035): minimum iOS 26.1, marketing version 2.3.4,
 bundle ID `dev.alllexey.itmowidgets`. Development happens on `master`; the
-latest release is `2.3.0` (version code 20300); released versions are the `v*`
+latest release is `2.3.4` (version code 20304); released versions are the `v*`
 tags and GitHub releases, the history is in [CHANGELOG](../../CHANGELOG.md),
-the steps of a release are in [release](../release.md).
+the steps of a release are in [release](../release.md). `2.3.1`-`2.3.3`
+(20301-20303) were TestFlight builds only, with no tag and no Android release.
 
 Achievements, messaging, posts, followers and free-window discovery are out of
 scope. Do not add them opportunistically.
@@ -69,6 +70,7 @@ minimum Backend it needs.
 
 | Client | Backend client | Backend | MyItmoApi |
 |---|---|---|---|
+| 2.3.4, Android and iOS | Core 2.0, built in | 1.20.0 (pairing protocol 2 and verified clients, moderation outcome notices, sheets from Google Drive, the flows of a link) | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.3.0, Android and iOS | Core 2.0, built in (`:shared:backend-client`, decision 0026) | 1.8.0 (`platform` parameter, alert pushes, account deletion); new request fields are optional | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.2 | Core 1.7.0 (Maven Central) | 1.7.0 or later | 1.8.2 |
 | 2.1, 2.1.1 | Core 1.2.0 | 1.2.0 or later | 1.8.1 |
