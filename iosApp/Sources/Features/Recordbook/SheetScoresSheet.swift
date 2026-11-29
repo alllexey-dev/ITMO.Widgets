@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The scores sheet (`AppRoutes.SheetScores`, `sheet_scores_title`, docs/features/sheet-scores.md) over the shared
 /// `SheetScoresViewModel`: one question per step, the own row among several, the tab to look in and its rows, then
-/// the total with its variants and ways, the column list and the sum. It closes itself once a total is saved or
+/// the total with the AI card, the list of totals and the ways, the column list and the sum. It closes itself once a total is saved or
 /// nothing changes; a failed save says why over it.
 struct SheetScoresSheetView: View {
     let scores: SheetScoresArgs
@@ -193,59 +193,35 @@ private struct SheetRowChoice: View {
     }
 }
 
-/// The total: the chosen one on top (or why there is none), the AI's explained offer under it for a shared sheet whose
-/// rule is not known yet, then under `sheet_total_other` the other ready totals with their values and the ways to
-/// another one; `sheet_scores_save` or `sheet_total_done` in the bar.
+/// The total: `sheet_total_label` on top (the chosen value and its source, or a dash and why there is none), then
+/// under `sheet_total_source` the AI's card for a shared sheet, the ready totals as one list with a check on the chosen
+/// one and the ways to another one. Every total keeps its place whatever is chosen; `sheet_scores_save` or
+/// `sheet_total_done` in the bar.
 private struct SheetTotalOverview: View {
     let state: SheetScoresUiStatePickTotal
     let actions: SheetScoresContentActions
 
     var body: some View {
+        let totals = state.totals
         VStack(alignment: .leading, spacing: ItmoSpacing.content) {
-            if let hero = state.hero {
-                SheetTotalCard(
-                    value: hero.value,
-                    source: hero.source.resolved,
-                    note: hero.note?.resolved,
-                    warning: hero.warning,
-                    official: hero.official?.resolved,
-                    details: hero.details,
-                    ai: hero.ai,
-                    recompute: actions.analyze
-                )
-            } else {
-                ItmoCard {
-                    Text(verbatim: AppStrings.string("sheet_total_none")).font(.itmo(.titleMedium, emphasized: true))
-                    Text(verbatim: state.missing.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("sheetScores.hero")
+            SheetTotalCard(value: state.hero.value, source: state.hero.source.resolved, sourceLines: 2)
+            ItmoSectionHeader(title: AppStrings.string("sheet_total_source"))
+            if let card = state.aiCard {
+                SheetAiCardView(card: card, select: actions.select, analyze: actions.analyze)
             }
-            if let entry = state.aiEntry {
-                ItmoActionCard(
-                    title: AppStrings.string("sheet_ai_offer_title"),
-                    reason: aiReason(entry),
-                    action: (AppStrings.string("sheet_ai_analyze"), actions.analyze),
-                    symbol: .autoAwesome,
-                    isInProgress: entry is SheetAiStateRunning
-                )
-                .accessibilityIdentifier("sheetScores.ai")
-            }
-            ItmoSectionHeader(title: AppStrings.string(state.hero == nil ? "sheet_total_find" : "sheet_total_other"))
-            let variants = state.variants
-            if !variants.isEmpty {
+            if !totals.isEmpty {
                 ItmoListGroup(inset: 16) {
-                    ForEach(variants.indices, id: \.self) { index in
-                        let variant = variants[index]
-                        ItmoRow(title: variant.title.resolved, subtitle: variant.subtitle?.resolved, trailing: variant.value) {
-                            actions.select(variant.option)
-                        }
+                    ForEach(totals.indices, id: \.self) { index in
+                        SheetTotalRowView(total: totals[index], select: actions.select)
                     }
                 }
             }
             ItmoListGroup {
                 ItmoRow(
-                    title: AppStrings.string("sheet_total_pick_column"), symbol: .table, tone: .neutral, chevron: true,
+                    title: AppStrings.string(
+                        totals.contains { $0.option is TotalOptionColumn } ? "sheet_total_other_column" : "sheet_total_pick_column"
+                    ),
+                    symbol: .table, tone: .neutral, chevron: true,
                     action: actions.openColumns
                 )
                 .accessibilityIdentifier("sheetScores.columns")
@@ -265,29 +241,161 @@ private struct SheetTotalOverview: View {
             }
         }
     }
+}
 
-    /// The AI card's line: what the AI does and never sees, that it runs, or why the last ask gave nothing.
-    private func aiReason(_ ai: SheetAiState) -> String {
-        switch onEnum(of: ai) {
-        case .running: AppStrings.string("sheet_ai_running")
-        case let .failed(failed): failed.text.resolved
-        case .offer, .hidden: AppStrings.string("sheet_ai_offer_note")
-        }
+/// The check of the chosen total: drawn on every row and card, so a choice changes no width.
+private struct SheetChosenMark: View {
+    let chosen: Bool
+
+    var body: some View {
+        AppSymbol.check.image
+            .font(.itmo(.bodyLarge, emphasized: true))
+            .foregroundStyle(ItmoColor.primary)
+            .opacity(chosen ? 1 : 0)
+            .accessibilityHidden(true)
     }
 }
 
-/// The chosen total: `sheet_total_label`, the number, where it comes from, one note, the teacher's total; an AI total
-/// adds its details on demand and `sheet_ai_recompute` with its line.
+/// A ready total: what it is, its value and the check when it is the chosen one; an unsure automatic total says what
+/// to check in the warning colour.
+private struct SheetTotalRowView: View {
+    let total: SheetTotalRow
+    let select: (TotalOption) -> Void
+
+    var body: some View {
+        Button { select(total.option) } label: {
+            HStack(spacing: ItmoSpacing.content) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: total.title.resolved).font(.itmo(.bodyLarge))
+                    if let subtitle = total.subtitle {
+                        Text(verbatim: subtitle.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+                    }
+                    if let check = total.check {
+                        Text(verbatim: check.resolved).font(.itmo(.bodyMedium)).foregroundStyle(ItmoColor.warning)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: ItmoSpacing.compact)
+                Text(verbatim: total.value).font(.itmo(.bodyLarge)).monospacedDigit().foregroundStyle(.secondary)
+                SheetChosenMark(chosen: total.selected)
+            }
+            .padding(.horizontal, ItmoKit.padding)
+            .padding(.vertical, 11)
+            .frame(minHeight: 52)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(total.selected ? .isSelected : [])
+    }
+}
+
+/// `sheet_total_ai`, the one tinted card of the step. Without a rule: what the AI does (or that it runs, or why it gave
+/// nothing) and `sheet_ai_analyze` with its own progress. With one the card is a total to choose: the formula in
+/// words, the own value and the check, then the teacher's total, a line about an ask, `sheet_ai_more` and
+/// `sheet_ai_recompute`.
+private struct SheetAiCardView: View {
+    let card: SheetAiCard
+    let select: (TotalOption) -> Void
+    let analyze: () -> Void
+    @State private var showsDetails = false
+
+    var body: some View {
+        ItmoCard(tone: .primary) {
+            if let option = card.option {
+                Button { select(option) } label: { header.contentShape(.rect) }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(card.selected ? .isSelected : [])
+                    .accessibilityIdentifier("sheetScores.ai.total")
+            } else {
+                header.accessibilityElement(children: .combine)
+            }
+            if let official = card.official {
+                Text(verbatim: official.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+            }
+            if let status = card.status {
+                Text(verbatim: status.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+            }
+            if showsDetails {
+                ForEach(card.details.indices, id: \.self) { index in
+                    Text(verbatim: card.details[index].resolved).font(.itmo(.bodySmall)).foregroundStyle(.secondary)
+                }
+            }
+            if let ask = card.ask, !ask.again {
+                askButton(title: "sheet_ai_analyze", running: ask.running, identifier: "sheetScores.ai.analyze")
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .itmoTint()
+                    .padding(.top, ItmoSpacing.related)
+            } else if card.option != nil {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: ItmoSpacing.group) { links }
+                    VStack(alignment: .leading, spacing: 0) { links }
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("sheetScores.ai")
+    }
+
+    private var header: some View {
+        HStack(spacing: ItmoSpacing.content) {
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: ItmoSpacing.related) {
+                    AppSymbol.autoAwesome.image.accessibilityHidden(true)
+                    Text(verbatim: AppStrings.string("sheet_total_ai"))
+                }
+                .font(.itmo(.bodyLarge, emphasized: true))
+                .foregroundStyle(ItmoColor.primary)
+                Text(verbatim: card.subtitle.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: ItmoSpacing.compact)
+            if card.option != nil {
+                Text(verbatim: card.value ?? AppStrings.string("sheet_scores_empty_cell"))
+                    .font(.itmo(.bodyLarge))
+                    .monospacedDigit()
+                SheetChosenMark(chosen: card.selected)
+            }
+        }
+    }
+
+    @ViewBuilder private var links: some View {
+        if !card.details.isEmpty {
+            Button(AppStrings.string(showsDetails ? "sheet_ai_less" : "sheet_ai_more")) { showsDetails.toggle() }
+                .buttonStyle(.borderless)
+                .itmoTint()
+                .frame(minHeight: ItmoMetrics.touchTarget)
+                .accessibilityIdentifier("sheetScores.ai.details")
+        }
+        if let ask = card.ask {
+            askButton(title: "sheet_ai_recompute", running: ask.running, identifier: "sheetScores.ai.recompute")
+                .buttonStyle(.borderless)
+                .itmoTint()
+                .frame(minHeight: ItmoMetrics.touchTarget)
+        }
+    }
+
+    /// The button that asks the AI: while it runs a spinner stands in place of its title and taps are ignored.
+    private func askButton(title: String, running: Bool, identifier: String) -> some View {
+        Button(action: analyze) {
+            Text(verbatim: AppStrings.string(title))
+                .opacity(running ? 0 : 1)
+                .overlay { if running { ProgressView().controlSize(.small) } }
+        }
+        .allowsHitTesting(!running)
+        .accessibilityLabel(Text(verbatim: AppStrings.string(title)))
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+/// `sheet_total_label`: the number over where it comes from. On the overview the source keeps `sourceLines` lines, so
+/// the card is as tall for a short column as for a long one and nothing under it moves when another total is chosen.
 private struct SheetTotalCard: View {
     let value: String?
     let source: String
-    var note: String?
-    var warning = false
-    var official: String?
-    var details: [String] = []
-    var ai: SheetHeroAi?
-    var recompute: () -> Void = {}
-    @State private var showsDetails = false
+    var sourceLines = 1
 
     var body: some View {
         ItmoCard {
@@ -296,54 +404,14 @@ private struct SheetTotalCard: View {
                 Text(verbatim: value ?? AppStrings.string("sheet_scores_empty_cell"))
                     .font(.itmo(.displaySmall))
                     .monospacedDigit()
-                Text(verbatim: source).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+                Text(verbatim: source)
+                    .font(.itmo(.bodyMedium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(sourceLines...)
             }
             .accessibilityElement(children: .combine)
-            if let note {
-                Text(verbatim: note).font(.itmo(.bodyMedium)).foregroundStyle(warning ? ItmoColor.warning : .secondary)
-            }
-            if let official {
-                Text(verbatim: official).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
-            }
-            if showsDetails {
-                ForEach(details, id: \.self) { line in
-                    Text(verbatim: line).font(.itmo(.bodySmall)).foregroundStyle(.secondary)
-                }
-            }
-            if let line = ai?.line {
-                Text(verbatim: line.resolved).font(.itmo(.bodySmall)).foregroundStyle(.secondary)
-            }
-            if !details.isEmpty || ai != nil {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: ItmoSpacing.content) { aiButtons }
-                    VStack(alignment: .leading, spacing: 0) { aiButtons }
-                }
-            }
         }
         .accessibilityIdentifier("sheetScores.hero")
-    }
-
-    @ViewBuilder private var aiButtons: some View {
-        if !details.isEmpty {
-            Button(AppStrings.string(showsDetails ? "sheet_ai_less" : "sheet_ai_more")) { showsDetails.toggle() }
-                .buttonStyle(.borderless)
-                .itmoTint()
-                .frame(minHeight: ItmoMetrics.touchTarget)
-                .accessibilityIdentifier("sheetScores.ai.details")
-        }
-        if let ai {
-            Button(action: recompute) {
-                Label { Text(verbatim: AppStrings.string("sheet_ai_recompute")) } icon: { AppSymbol.autoAwesome.image }
-                    .opacity(ai.running ? 0 : 1)
-                    .overlay { if ai.running { ProgressView().controlSize(.small) } }
-            }
-            .buttonStyle(.borderless)
-            .itmoTint()
-            .frame(minHeight: ItmoMetrics.touchTarget)
-            .allowsHitTesting(!ai.running)
-            .accessibilityLabel(Text(verbatim: AppStrings.string("sheet_ai_recompute")))
-            .accessibilityIdentifier("sheetScores.ai.recompute")
-        }
     }
 }
 
@@ -420,13 +488,7 @@ private struct SheetColumnsPage: View {
             trailing: cell.value.isEmpty ? AppStrings.string("sheet_scores_empty_cell") : cell.value,
             action: { pick(cell) }
         )
-        .accessory {
-            AppSymbol.check.image
-                .font(.itmo(.bodyLarge, emphasized: true))
-                .foregroundStyle(ItmoColor.primary)
-                .opacity(chosen ? 1 : 0)
-                .accessibilityHidden(true)
-        }
+        .accessory { SheetChosenMark(chosen: chosen) }
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
@@ -471,13 +533,7 @@ private struct SheetSumPage: View {
             trailing: cell.value.isEmpty ? AppStrings.string("sheet_scores_empty_cell") : cell.value,
             action: { actions.toggleSum(cell) }
         )
-        .accessory {
-            AppSymbol.check.image
-                .font(.itmo(.bodyLarge, emphasized: true))
-                .foregroundStyle(ItmoColor.primary)
-                .opacity(checked ? 1 : 0)
-                .accessibilityHidden(true)
-        }
+        .accessory { SheetChosenMark(chosen: checked) }
         .accessibilityAddTraits(checked ? .isSelected : [])
     }
 }

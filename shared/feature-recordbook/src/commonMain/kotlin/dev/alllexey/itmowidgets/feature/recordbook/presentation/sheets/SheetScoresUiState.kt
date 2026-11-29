@@ -28,8 +28,8 @@ sealed interface SheetScoresUiState {
      * The total: what is [selection] now (null while nothing is), what is [current]ly saved (null while connecting),
      * how the current one was [choice]n, the automatic [decision] (null without a total header) and a saved computed
      * total in words ([saved]). [page] is the overview, the column list or the columns to add: [summed] is the sum
-     * being made there with its own [sum] and [sumText], [made] the last finished one and [picked] the last column
-     * picked from the list, both variants until the sheet closes. [cells] is the own row by tab, [columns] describe
+     * being made there with its own [sum] and [sumText], [made] the last finished one and [picked] the columns picked
+     * from the list, all rows of the overview until the sheet closes. [cells] is the own row by tab, [columns] describe
      * each cell. [ai] is where asking the AI stands, [aiRule] its last result over this sheet (the stored rule read on
      * opening, or the answer to the last ask), kept when a later ask fails; [aiUnchanged] when the last ask gave the
      * formula already known.
@@ -50,7 +50,7 @@ sealed interface SheetScoresUiState {
         val sum: String? = null,
         val sumText: UiText? = null,
         val made: TotalOption.Sum? = null,
-        val picked: SheetCell? = null,
+        val picked: List<SheetCell> = emptyList(),
     ) : SheetScoresUiState {
 
         /** The automatic total while it waits for a check: connected as one, or unsure and not confirmed. */
@@ -59,98 +59,110 @@ sealed interface SheetScoresUiState {
                 choice == TotalChoice.AUTO_CHECK || (it.confidence == TotalConfidence.LOW && choice != TotalChoice.AUTO)
             }?.total
 
-        /** The AI's total is on top: its result, or the connected AI rule. */
-        val aiOnTop: Boolean
-            get() = selection != null && (selection == TotalOption.Ai || (selection == current && choice == TotalChoice.AI))
-
         /**
-         * The AI entry under the total (`Посчитать с ИИ`, explained): offered, running or failed while no rule is known
-         * for this sheet and no AI total is on top; null hides it. A known rule is a variant instead, and an AI total on
-         * top asks again from its own card ([SheetTotalHero.ai]).
+         * The total the AI card stands for: the AI's last rule, or the connected total when the AI made it (the same
+         * rule read again is that total); null while the AI has nothing to choose.
          */
-        val aiEntry: SheetAiState?
-            get() = ai.takeIf { it != SheetAiState.Hidden && aiRule == null && !aiOnTop }
-
-        /** The selection on top: its value, where it comes from and at most one note. */
-        val hero: SheetTotalHero?
-            get() {
-                val hero = when (val option = selection) {
-                    null -> return null
-                    is TotalOption.Column -> {
-                        val check = REASONS[decision?.reason]?.takeIf { option.cell == unsureTotal }
-                        SheetTotalHero(option.cell.value.ifEmpty { null }, columnSource(option.cell), check?.let(UiText::Res), warning = check != null)
-                    }
-                    is TotalOption.Sum -> SheetTotalHero(option.value, option.text)
-                    TotalOption.Saved -> saved?.let { saved ->
-                        SheetTotalHero(
-                            value = saved.value,
-                            source = saved.formula,
-                            note = UiText.Res(RecordbookStrings.sheet_total_ai_note).takeIf { choice == TotalChoice.AI },
-                            official = saved.official?.let { UiText.Res(RecordbookStrings.sheet_scores_official, listOf(it)) },
-                        )
-                    }
-                    TotalOption.Ai -> aiRule?.let { rule ->
-                        SheetTotalHero(
-                            value = rule.value,
-                            source = rule.formula,
-                            note = UiText.Res(RecordbookStrings.sheet_total_ai_note),
-                            official = if (rule.hasOfficial) {
-                                UiText.Res(RecordbookStrings.sheet_scores_official, listOf(rule.official ?: EMPTY))
-                            } else {
-                                null
-                            },
-                        )
-                    }
-                } ?: return null
-                if (!aiOnTop) return hero
-                // The connected AI rule shows the summary of the same rule read again.
-                val rule = aiRule?.takeIf { selection == TotalOption.Ai || it.connected }
-                return hero.copy(
-                    details = rule?.let { listOf(it.summary).filter(String::isNotBlank) + it.warnings }.orEmpty(),
-                    ai = heroAi(),
-                )
+        val aiOption: TotalOption?
+            get() = when {
+                aiRule?.connected == false -> TotalOption.Ai
+                choice == TotalChoice.AI -> current
+                else -> null
             }
 
-        /** `Пересчитать с ИИ` on an AI total on top: running, why the last ask failed, or that it gave the same formula. */
-        private fun heroAi(): SheetHeroAi? = when (val state = ai) {
-            SheetAiState.Hidden -> null
-            SheetAiState.Running -> SheetHeroAi(running = true, line = UiText.Res(RecordbookStrings.sheet_ai_running))
-            is SheetAiState.Failed -> SheetHeroAi(running = false, line = state.text)
-            SheetAiState.Offer -> SheetHeroAi(running = false, line = UiText.Res(RecordbookStrings.sheet_ai_unchanged).takeIf { aiUnchanged })
-        }
-
-        /** Why nothing is on top: the own row is empty, or the sheet has no total header. */
-        val missing: UiText
-            get() = UiText.Res(
-                if (cells.none { it.value.isNotEmpty() }) RecordbookStrings.sheet_total_none_empty else RecordbookStrings.sheet_total_none_reason,
+        /**
+         * `Ваш итог` on top, always the same three lines: the value of the selection and where it comes from, or a
+         * dash and why nothing is chosen (the own row is empty, or the sheet has no total header).
+         */
+        val hero: SheetTotalHero
+            get() = when (val option = selection) {
+                is TotalOption.Column -> SheetTotalHero(option.cell.value.ifEmpty { null }, columnSource(option.cell))
+                is TotalOption.Sum -> SheetTotalHero(option.value, option.text)
+                TotalOption.Saved -> saved?.let { SheetTotalHero(it.value, it.formula) }
+                TotalOption.Ai -> aiRule?.let { SheetTotalHero(it.value, it.formula) }
+                null -> null
+            } ?: SheetTotalHero(
+                value = null,
+                source = UiText.Res(
+                    if (cells.none { it.value.isNotEmpty() }) RecordbookStrings.sheet_total_none_empty else RecordbookStrings.sheet_total_none_reason,
+                ),
             )
 
         /**
-         * The other ready totals, never the selected one: the automatic total and other total columns with points,
-         * the current and the picked column, the saved computed total, the sum made here and the AI's.
+         * The AI's card, first under `Откуда брать итог` and never among the rows: the offer, the wait or why an ask
+         * gave nothing while there is no rule, then the rule as a total to choose with its details and `Пересчитать`.
+         * Null without the AI for this sheet and without a connected AI total.
          */
-        val variants: List<SheetTotalVariant>
+        val aiCard: SheetAiCard?
             get() {
-                val columns = (
-                    listOfNotNull(decision?.total) +
-                        decision?.candidates.orEmpty().filter { SheetTotals.number(it.value) != null } +
-                        listOfNotNull((current as? TotalOption.Column)?.cell, picked)
-                    ).filter { it.value.isNotEmpty() }.distinctBy { it.tab to it.column }.take(CANDIDATES)
-                val spansTabs = columns.map { it.tab }.distinct().size > 1
-                val options = columns.map { cell ->
+                val option = aiOption
+                val running = ai == SheetAiState.Running
+                val failure = (ai as? SheetAiState.Failed)?.text
+                val ask = SheetAiAsk(again = option != null, running = running).takeIf { ai != SheetAiState.Hidden }
+                if (option == null) {
+                    if (ask == null) return null
+                    val line = failure ?: UiText.Res(if (running) RecordbookStrings.sheet_ai_running else RecordbookStrings.sheet_ai_offer_note)
+                    return SheetAiCard(option = null, selected = false, subtitle = line, value = null, ask = ask)
+                }
+                val rule = aiRule
+                val cell = (option as? TotalOption.Column)?.cell
+                val official = if (rule != null) (rule.official ?: EMPTY).takeIf { rule.hasOfficial } else saved?.official
+                return SheetAiCard(
+                    option = option,
+                    selected = option == selection,
+                    subtitle = rule?.formula ?: cell?.let(::title) ?: saved?.formula ?: return null,
+                    value = if (rule != null) rule.value else if (cell != null) cell.value.ifEmpty { null } else saved?.value,
+                    official = official?.let { UiText.Res(RecordbookStrings.sheet_scores_official, listOf(it)) },
+                    status = when {
+                        running -> UiText.Res(RecordbookStrings.sheet_ai_running)
+                        failure != null -> failure
+                        aiUnchanged -> UiText.Res(RecordbookStrings.sheet_ai_unchanged)
+                        else -> null
+                    },
+                    details = listOf(UiText.Res(RecordbookStrings.sheet_total_ai_note)) +
+                        (listOfNotNull(rule?.summary?.takeIf(String::isNotBlank)) + rule?.warnings.orEmpty()).map(UiText::Dynamic),
+                    ask = ask,
+                )
+            }
+
+        /**
+         * The ready totals under the AI card, each in its place whatever is selected: the automatic total and other
+         * total columns with points, the connected and the picked columns, the saved computed total and the sum made
+         * here. A tap moves the mark and nothing else.
+         */
+        val totals: List<SheetTotalRow>
+            get() {
+                val ai = aiOption
+                val found = (listOfNotNull(decision?.total) + decision?.candidates.orEmpty().filter { SheetTotals.number(it.value) != null })
+                    .filter { it.value.isNotEmpty() }
+                    .distinctBy { it.tab to it.column }
+                    .take(CANDIDATES)
+                val cells = (found + listOfNotNull((current as? TotalOption.Column)?.cell) + picked + listOfNotNull((selection as? TotalOption.Column)?.cell))
+                    .distinctBy { it.tab to it.column }
+                    .filter { TotalOption.Column(it) != ai }
+                val spansTabs = cells.map { it.tab }.distinct().size > 1
+                val unsure = unsureTotal
+                val columns = cells.map { cell ->
                     val parts = listOfNotNull(
-                        UiText.Res(RecordbookStrings.sheet_total_auto).takeIf { cell == decision?.total },
+                        UiText.Res(if (cell == decision?.total) RecordbookStrings.sheet_total_auto else RecordbookStrings.sheet_total_kind_column),
                         cell.tab.name.takeIf { spansTabs && it.isNotBlank() }?.let { UiText.Res(RecordbookStrings.sheet_total_tab, listOf(it)) },
                     )
-                    SheetTotalVariant(TotalOption.Column(cell), title(cell), parts.joined(), cell.value)
-                } + listOfNotNull(
-                    saved?.takeIf { current == TotalOption.Saved }?.let {
-                        SheetTotalVariant(TotalOption.Saved, it.formula, AI_MARK.takeIf { choice == TotalChoice.AI }, it.value ?: EMPTY)
+                    SheetTotalRow(
+                        option = TotalOption.Column(cell),
+                        title = title(cell),
+                        subtitle = parts.joined(),
+                        value = cell.value.ifEmpty { EMPTY },
+                        check = REASONS[decision?.reason]?.takeIf { cell == unsure }?.let(UiText::Res),
+                    )
+                }
+                val computed = listOfNotNull(
+                    saved?.takeIf { current == TotalOption.Saved && ai != TotalOption.Saved }?.let {
+                        val kind = if (choice == TotalChoice.AI) RecordbookStrings.sheet_total_ai_previous else RecordbookStrings.sheet_total_kind_sum
+                        SheetTotalRow(TotalOption.Saved, it.formula, UiText.Res(kind), it.value ?: EMPTY)
                     },
-                    made?.let { SheetTotalVariant(it, it.text, null, it.value ?: EMPTY) },
-                    aiRule?.takeIf { !it.connected }?.let { SheetTotalVariant(TotalOption.Ai, it.formula, AI_MARK, it.value ?: EMPTY) },
+                    made?.let { SheetTotalRow(it, it.text, UiText.Res(RecordbookStrings.sheet_total_kind_sum), it.value ?: EMPTY) },
                 )
-                return options.filter { it.option != selection }
+                return (columns + computed).map { it.copy(selected = it.option == selection) }
             }
 
         /** The footer: save a new choice, close when nothing changes, finish a sum; none while nothing is chosen. */
@@ -181,7 +193,6 @@ sealed interface SheetScoresUiState {
         private companion object {
             const val CANDIDATES = 4
             const val MIN_SUM = 2
-            val AI_MARK = UiText.Res(RecordbookStrings.sheet_total_ai)
             val REASONS = mapOf(
                 TotalReason.SEVERAL_TABS to RecordbookStrings.sheet_total_check_tabs,
                 TotalReason.EMPTY_FOR_ALL to RecordbookStrings.sheet_total_check_empty,
@@ -212,29 +223,45 @@ sealed interface TotalOption {
     data class Sum(val cells: List<SheetCell>, val value: String?, val text: UiText) : TotalOption
     /** The computed total saved before: a hand-made sum or an AI rule. */
     data object Saved : TotalOption
-    /** The AI rule's proposal ([SheetAiState.Proposal]). */
+    /** The AI's last rule over this sheet ([SheetScoresUiState.PickTotal.aiRule]). */
     data object Ai : TotalOption
 }
 
+/** `Ваш итог` on top: the [value] (null is a dash) and its [source], or why there is none, in one line. */
+data class SheetTotalHero(val value: String?, val source: UiText)
+
 /**
- * The chosen total on top: [value] (null is a dash), its [source] in one line, a [note] ([warning] when it asks to
- * check), the teacher's [official] total and the AI's [details] shown on demand.
+ * A ready total of the list: what it is ([title], [subtitle]), its [value] as shown, whether it is the [selected] one
+ * and what to [check] about an automatic total that is not sure.
  */
-data class SheetTotalHero(
-    val value: String?,
-    val source: UiText,
-    val note: UiText? = null,
-    val warning: Boolean = false,
-    val official: UiText? = null,
-    val details: List<String> = emptyList(),
-    val ai: SheetHeroAi? = null,
+data class SheetTotalRow(
+    val option: TotalOption,
+    val title: UiText,
+    val subtitle: UiText?,
+    val value: String,
+    val check: UiText? = null,
+    val selected: Boolean = false,
 )
 
-/** `Пересчитать с ИИ` under an AI total: [running] while Backend answers, and one [line] (why it failed, or no change). */
-data class SheetHeroAi(val running: Boolean, val line: UiText?)
+/**
+ * The AI's card (`Формула ИИ`). Without a rule [option] is null: [subtitle] is the offer, the wait or why the last ask
+ * gave nothing. With one it is a total to choose: [subtitle] is the formula in words, [value] the own value (null is
+ * a dash), [official] the teacher's total, [status] one line about an ask over the known rule (running, failed, the
+ * same formula) and [details] what `Как считает` opens. [ask] is the card's button; null when the AI cannot be asked.
+ */
+data class SheetAiCard(
+    val option: TotalOption?,
+    val selected: Boolean,
+    val subtitle: UiText,
+    val value: String?,
+    val official: UiText? = null,
+    val status: UiText? = null,
+    val details: List<UiText> = emptyList(),
+    val ask: SheetAiAsk? = null,
+)
 
-/** Another ready total: what it is ([title], [subtitle]) and its [value] as shown. */
-data class SheetTotalVariant(val option: TotalOption, val title: UiText, val subtitle: UiText?, val value: String)
+/** The AI card's button: `Посчитать с ИИ`, or `Пересчитать` when a rule is known ([again]); [running] while Backend answers. */
+data class SheetAiAsk(val again: Boolean, val running: Boolean)
 
 /** What a failed reading says; null for [SheetStatus.OK]. */
 fun SheetStatus.text(): UiText? = when (this) {

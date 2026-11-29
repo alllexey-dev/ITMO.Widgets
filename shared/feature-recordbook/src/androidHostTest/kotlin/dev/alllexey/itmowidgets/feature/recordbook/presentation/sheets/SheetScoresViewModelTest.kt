@@ -113,7 +113,8 @@ class SheetScoresViewModelTest {
 
         val picker = vm.pickTotal()
         assertNull(picker.selection)
-        assertNull(picker.hero)
+        assertEquals(SheetTotalHero(null, UiText.Res(RecordbookStrings.sheet_total_none_reason)), picker.hero)
+        assertTrue(picker.totals.isEmpty())
         assertNull(picker.action)
         assertEquals(listOf(2 to "8", 4 to "9"), picker.cells.filter { it.value.isNotEmpty() }.map { it.column to it.value })
         assertNull(picker.decision)
@@ -189,7 +190,7 @@ class SheetScoresViewModelTest {
         assertTrue(vm.uiState.value is SheetScoresUiState.PickTotal)
     }
 
-    @Test fun `the current total is on top, done closes and another one is saved as a change`() = runTest(main.dispatcher) {
+    @Test fun `the current total is the chosen one, done closes and another one is saved as a change`() = runTest(main.dispatcher) {
         repository.scores.value = listOf(sheetScore(scope = scope))
         repository.inspections += ready(testWorkbook())
 
@@ -200,9 +201,10 @@ class SheetScoresViewModelTest {
         val total = TotalOption.Column(SheetCell(grades, 11, "ИТОГО баллов", "66,3"))
         assertEquals(total, picker.current)
         assertEquals(total, picker.selection)
-        assertEquals("66,3", picker.hero?.value)
-        assertNull(picker.hero?.note)
-        assertTrue(picker.variants.none { it.option == total })
+        assertEquals("66,3", picker.hero.value)
+        assertEquals(listOf(total), picker.totals.filter { it.selected }.map { it.option })
+        assertNull(picker.totals.first().check)
+        assertNull(picker.aiCard)
         assertEquals(TotalAction.DONE, picker.action)
         assertTrue(picker.cells.any { it.tab.gid == 11L })
         val grade = picker.cells.single { it.tab == grades && it.column == 12 }
@@ -233,7 +235,7 @@ class SheetScoresViewModelTest {
         assertEquals(TotalChoice.AUTO, repository.totals.single().choice)
     }
 
-    @Test fun `the automatic total stays a variant beside a hand-picked one and is saved as automatic`() = runTest(main.dispatcher) {
+    @Test fun `the automatic total stays in the list over a hand-picked one and is saved as automatic`() = runTest(main.dispatcher) {
         val grade = SheetColumnRef("Оценка · 60-100", 12)
         repository.scores.value = listOf(sheetScore(scope = scope, column = grade).copy(choice = TotalChoice.MANUAL))
         repository.inspections += ready(testWorkbook())
@@ -241,9 +243,13 @@ class SheetScoresViewModelTest {
         runCurrent()
         val picker = vm.pickTotal()
         assertEquals(12, (picker.selection as TotalOption.Column).cell.column)
-        val auto = picker.variants.first()
+        val auto = picker.totals.first()
         assertEquals(TotalOption.Column(picker.decision!!.total), auto.option)
         assertEquals(UiText.Res(RecordbookStrings.sheet_total_auto), auto.subtitle)
+        assertFalse(auto.selected)
+        val picked = picker.totals.single { it.selected }
+        assertEquals(picker.selection, picked.option)
+        assertEquals(UiText.Res(RecordbookStrings.sheet_total_kind_column), picked.subtitle)
 
         vm.select(auto.option)
         assertEquals(TotalAction.SAVE, vm.pickTotal().action)
@@ -324,8 +330,12 @@ class SheetScoresViewModelTest {
         vm.finishSum()
         val made = vm.pickTotal()
         assertEquals(TotalPage.OVERVIEW, made.page)
-        assertEquals("14", made.hero?.value)
+        assertEquals("14", made.hero.value)
         assertTrue(made.selection is TotalOption.Sum)
+        val row = made.totals.last()
+        assertEquals(made.selection, row.option)
+        assertEquals(UiText.Res(RecordbookStrings.sheet_total_kind_sum), row.subtitle)
+        assertTrue(row.selected)
         assertTrue(repository.totals.isEmpty())
         vm.save()
         runCurrent()
@@ -392,8 +402,13 @@ class SheetScoresViewModelTest {
         assertEquals("Сумма работ", proposal.summary)
         assertEquals(listOf("Итог может быть 0"), proposal.warnings)
         assertEquals(TotalOption.Ai, vm.pickTotal().selection)
-        assertEquals("18", vm.pickTotal().hero?.value)
-        assertEquals(UiText.Res(RecordbookStrings.sheet_scores_official, listOf("66,3")), vm.pickTotal().hero?.official)
+        assertEquals("18", vm.pickTotal().hero.value)
+        val card = vm.pickTotal().aiCard!!
+        assertEquals(TotalOption.Ai, card.option)
+        assertTrue(card.selected)
+        assertEquals("18", card.value)
+        assertEquals(UiText.Res(RecordbookStrings.sheet_scores_official, listOf("66,3")), card.official)
+        assertEquals(SheetAiAsk(again = true, running = false), card.ask)
         assertEquals(TotalAction.SAVE, vm.pickTotal().action)
         assertTrue(repository.totals.isEmpty())
 
@@ -408,7 +423,7 @@ class SheetScoresViewModelTest {
         assertEquals(SheetScoresUiState.Done, vm.uiState.value)
     }
 
-    @Test fun `another variant over the AI result saves nothing of it`() = runTest(main.dispatcher) {
+    @Test fun `another total chosen over the AI result saves nothing of it`() = runTest(main.dispatcher) {
         repository.scores.value = listOf(sheetScore(scope = scope))
         repository.inspections += ready(testWorkbook())
         rules.requestResult = SheetRuleResult.Ready(rule)
@@ -420,7 +435,8 @@ class SheetScoresViewModelTest {
         assertTrue(vm.pickTotal().aiRule != null)
         assertEquals(TotalOption.Ai, vm.pickTotal().selection)
         vm.select(vm.pickTotal().current!!)
-        assertTrue(vm.pickTotal().variants.any { it.option == TotalOption.Ai })
+        assertEquals(TotalOption.Ai, vm.pickTotal().aiCard?.option)
+        assertFalse(vm.pickTotal().aiCard!!.selected)
         vm.save()
         runCurrent()
 
@@ -509,17 +525,21 @@ class SheetScoresViewModelTest {
         val vm = model(Step.TOTAL, link = linkId)
         runCurrent()
 
-        // The stored rule is a variant at once; the connected total stays on top and the card is gone.
+        // The stored rule is on the AI card at once, never among the rows; the connected total stays chosen.
         val picker = vm.pickTotal()
         assertEquals(1, rules.reads)
         assertEquals("18", picker.aiRule?.value)
         assertEquals(picker.current, picker.selection)
-        assertTrue(picker.variants.any { it.option == TotalOption.Ai })
-        assertNull(picker.aiEntry)
+        assertEquals(TotalOption.Ai, picker.aiCard?.option)
+        assertEquals("18", picker.aiCard?.value)
+        assertFalse(picker.aiCard!!.selected)
+        assertTrue(picker.totals.none { it.option == TotalOption.Ai })
 
         vm.select(TotalOption.Ai)
         runCurrent()
-        assertEquals("18", vm.pickTotal().hero?.value)
+        assertEquals("18", vm.pickTotal().hero.value)
+        assertTrue(vm.pickTotal().aiCard!!.selected)
+        assertTrue(vm.pickTotal().totals.none { it.selected })
         assertEquals(SheetAiState.Offer, vm.pickTotal().ai)
         assertEquals(TotalAction.SAVE, vm.pickTotal().action)
 
@@ -529,7 +549,7 @@ class SheetScoresViewModelTest {
         assertTrue(rules.requests.isEmpty())
     }
 
-    @Test fun `a stored rule goes on top while nothing else is chosen`() = runTest(main.dispatcher) {
+    @Test fun `a stored rule is chosen while nothing else is`() = runTest(main.dispatcher) {
         repository.inspections += ready(only("no_total.csv"))
         val tab = SheetRuleTab("P3110", 22)
         val test = SheetRuleRoute(SheetRulePurpose.CURRENT, tab, direct = true, SheetRuleNode.Cell(tab, 4), BlankPolicy.PRESERVE, "Тест", emptyList())
@@ -538,7 +558,7 @@ class SheetScoresViewModelTest {
         runCurrent()
 
         assertEquals(TotalOption.Ai, vm.pickTotal().selection)
-        assertEquals("9", vm.pickTotal().hero?.value)
+        assertEquals("9", vm.pickTotal().hero.value)
         assertEquals(TotalAction.SAVE, vm.pickTotal().action)
         assertTrue(rules.requests.isEmpty())
     }
@@ -564,20 +584,25 @@ class SheetScoresViewModelTest {
         val picker = vm.pickTotal()
         assertEquals(TotalOption.Saved, picker.selection)
         assertTrue(picker.aiRule!!.connected)
-        assertTrue(picker.variants.none { it.option == TotalOption.Ai })
-        assertTrue(picker.aiOnTop)
-        assertNull(picker.aiEntry)
-        assertEquals(listOf("Сумма работ", "Итог может быть 0"), picker.hero?.details)
-        assertEquals(SheetHeroAi(running = false, line = null), picker.hero?.ai)
+        assertTrue(picker.totals.none { it.option == TotalOption.Ai || it.option == TotalOption.Saved })
+        val card = picker.aiCard!!
+        assertEquals(TotalOption.Saved, card.option)
+        assertTrue(card.selected)
+        assertEquals(
+            listOf(UiText.Res(RecordbookStrings.sheet_total_ai_note), UiText.Dynamic("Сумма работ"), UiText.Dynamic("Итог может быть 0")),
+            card.details,
+        )
+        assertEquals(SheetAiAsk(again = true, running = false), card.ask)
+        assertNull(card.status)
 
-        // `Пересчитать с ИИ` is the explicit ask: the same rule keeps the connected total and says so.
+        // `Пересчитать` is the explicit ask: the same rule keeps the connected total and says so.
         rules.requestResult = SheetRuleResult.Ready(rule)
         vm.analyze()
         runCurrent()
         assertEquals(listOf(linkId), rules.requests)
         assertEquals(TotalOption.Saved, vm.pickTotal().selection)
         assertTrue(vm.pickTotal().aiUnchanged)
-        assertEquals(UiText.Res(RecordbookStrings.sheet_ai_unchanged), vm.pickTotal().hero?.ai?.line)
+        assertEquals(UiText.Res(RecordbookStrings.sheet_ai_unchanged), vm.pickTotal().aiCard?.status)
         assertEquals(TotalAction.DONE, vm.pickTotal().action)
     }
 
@@ -597,20 +622,70 @@ class SheetScoresViewModelTest {
         vm.analyze()
         runCurrent()
         assertEquals(SheetAiState.Running, vm.pickTotal().ai)
-        assertEquals(SheetHeroAi(running = true, line = UiText.Res(RecordbookStrings.sheet_ai_running)), vm.pickTotal().hero?.ai)
+        assertEquals(SheetAiAsk(again = true, running = true), vm.pickTotal().aiCard?.ask)
+        assertEquals(UiText.Res(RecordbookStrings.sheet_ai_running), vm.pickTotal().aiCard?.status)
         advanceTimeBy(9.seconds)
         runCurrent()
         assertEquals(2, rules.polls)
         assertEquals(SheetAiState.Offer, vm.pickTotal().ai)
         assertFalse(vm.pickTotal().aiUnchanged)
-        assertEquals("2", vm.pickTotal().hero?.value)
+        assertEquals("2", vm.pickTotal().hero.value)
 
         rules.requestResult = SheetRuleResult.Offline
         vm.analyze()
         runCurrent()
         assertEquals(SheetAiState.Failed(UiText.Res(RecordbookStrings.sheet_scores_offline)), vm.pickTotal().ai)
-        assertEquals("2", vm.pickTotal().hero?.value)
-        assertEquals(UiText.Res(RecordbookStrings.sheet_scores_offline), vm.pickTotal().hero?.ai?.line)
+        assertEquals("2", vm.pickTotal().hero.value)
+        assertEquals(UiText.Res(RecordbookStrings.sheet_scores_offline), vm.pickTotal().aiCard?.status)
+    }
+
+    @Test fun `asking again keeps a total chosen by hand and only renews the AI card`() = runTest(main.dispatcher) {
+        repository.scores.value = listOf(sheetScore(scope = scope))
+        repository.inspections += ready(testWorkbook())
+        rules.stored = SheetRuleResult.Ready(rule)
+        val vm = model(Step.TOTAL, link = linkId)
+        runCurrent()
+        val current = vm.pickTotal().current
+        assertEquals("18", vm.pickTotal().aiCard?.value)
+
+        val fewer = rule.copy(routes = listOf(rule.routes.first().copy(node = SheetRuleNode.Cell(SheetRuleTab("P3110", 22), 3))) + rule.routes.drop(1))
+        rules.requestResult = SheetRuleResult.Ready(fewer)
+        vm.analyze()
+        runCurrent()
+
+        assertEquals(current, vm.pickTotal().selection)
+        assertEquals("2", vm.pickTotal().aiCard?.value)
+        assertFalse(vm.pickTotal().aiCard!!.selected)
+        assertEquals(TotalAction.DONE, vm.pickTotal().action)
+    }
+
+    @Test fun `every total keeps its place whatever is chosen and a picked column joins the end`() = runTest(main.dispatcher) {
+        repository.scores.value = listOf(sheetScore(scope = scope))
+        repository.inspections += ready(testWorkbook())
+        rules.stored = SheetRuleResult.Ready(rule)
+        val vm = model(Step.TOTAL, link = linkId)
+        runCurrent()
+        val cells = vm.pickTotal().cells.filter { it.tab == grades }
+        val before = vm.pickTotal().totals.map { it.option }
+        val first = TotalOption.Column(cells.single { it.column == 3 })
+        val second = TotalOption.Column(cells.single { it.column == 4 })
+
+        vm.openColumns()
+        vm.pickColumn(first.cell)
+        vm.openColumns()
+        vm.pickColumn(second.cell)
+        val order = vm.pickTotal().totals.map { it.option }
+        assertEquals(before + first + second, order)
+        assertEquals(second, vm.pickTotal().selection)
+
+        (order + TotalOption.Ai).forEach { option ->
+            vm.select(option)
+            val picker = vm.pickTotal()
+            assertEquals(order, picker.totals.map { it.option })
+            assertEquals(listOf(option).filter { it != TotalOption.Ai }, picker.totals.filter { it.selected }.map { it.option })
+            assertEquals(TotalOption.Ai, picker.aiCard?.option)
+            assertEquals(option == TotalOption.Ai, picker.aiCard?.selected)
+        }
     }
 
     @Test fun `a saved computed total shows in words with its value`() = runTest(main.dispatcher) {
@@ -623,12 +698,21 @@ class SheetScoresViewModelTest {
         val picker = vm.pickTotal()
         assertEquals(TotalOption.Saved, picker.selection)
         assertEquals(TotalOption.Saved, picker.current)
-        assertEquals("14", picker.hero?.value)
+        assertEquals("14", picker.hero.value)
         assertEquals(TotalAction.DONE, picker.action)
         assertEquals(SheetAiState.Offer, picker.ai)
+        val row = picker.totals.single { it.option == TotalOption.Saved }
+        assertEquals(UiText.Res(RecordbookStrings.sheet_total_kind_sum), row.subtitle)
+        assertTrue(row.selected)
         // The hand-made sum opens again on the sum page.
         assertEquals(listOf(3, 10), picker.summed.map { it.column })
         assertEquals("14", picker.sum)
+        // The same columns added again are the saved total, not a second row.
+        vm.openSum()
+        vm.finishSum()
+        assertEquals(TotalOption.Saved, vm.pickTotal().selection)
+        assertNull(vm.pickTotal().made)
+        assertEquals(TotalAction.DONE, vm.pickTotal().action)
     }
 
     @Test fun `back leaves a column page and a tab's rows`() = runTest(main.dispatcher) {
@@ -658,9 +742,9 @@ class SheetScoresViewModelTest {
         val vm = model(Step.TOTAL)
         runCurrent()
 
-        val hero = vm.pickTotal().hero!!
-        assertEquals(UiText.Res(RecordbookStrings.sheet_total_check_weak), hero.note)
-        assertTrue(hero.warning)
+        val row = vm.pickTotal().totals.single { it.selected }
+        assertEquals(TotalOption.Column(vm.pickTotal().decision!!.total), row.option)
+        assertEquals(UiText.Res(RecordbookStrings.sheet_total_check_weak), row.check)
         assertEquals(TotalAction.SAVE, vm.pickTotal().action)
     }
 

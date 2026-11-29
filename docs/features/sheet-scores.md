@@ -126,25 +126,30 @@ the subject's sheet links (several ask which); the BARS offer stays at the end o
 `Изменить итог` (the menu or a tap on the hero), `Проверьте итог` and a row without a total header open the total (`SheetScoresUiState.PickTotal`),
 one screen that saves and two pages (`TotalPage`):
 
-- On top (`hero`): `Ваш итог`, the chosen value as the sheet shows it (a sum or a rule as the app writes numbers),
-  one source line (`Столбец «ИТОГО баллов», лист «P3110»`, `Сумма: ЛР3 + ЛР4 + ЛР5`, the rule in words) and at most
-  one note: the automatic total waiting for a check in the warning colour (`Проверьте: на другом листе у вас другой
-  итог`, `... этот столбец пока пуст у всех`, `... в таблице нет столбца «Итог»`, `... в этом столбце не баллы`), or for
-  an AI rule `Посчитано по формуле ИИ — сверьте с таблицей` with `Итог преподавателя: 0` and `Как считает ИИ` (the
-  rule's summary and warnings) and `Пересчитать с ИИ`. The choice starts at the connected total, else the automatic
-  one, else a rule Backend already has; nothing chosen shows `Итог не найден` with `В таблице нет столбца «Итог»` or
-  `В вашей строке пока нет баллов`.
-- Right under it, for a shared sheet whose rule is not known yet, the AI's action card (`ActionCard`, iOS
-  `ItmoActionCard`, `auto_awesome`): `ИИ найдёт, как считается итог`, what it does (`ИИ разберёт, как устроена
-  таблица: листы, заголовки и формулы.`) and the tonal `Посчитать с ИИ`. While Backend answers the button shows its progress and the line says
-  `Разбираем таблицу, обычно до минуты`; a failure takes the line (`ИИ не понял, как считаются баллы`) and the button
-  asks again. The card is gone once a rule is known (it is a variant then) and while an AI total is on top.
-- `Другой итог` (`Как найти итог` while nothing is chosen): the other ready totals (`variants`), never the one on
-  top: the automatic total (`Найден автоматически`), up to 4 total columns whose own value is a number, the
-  connected and the last picked column, the saved sum or AI rule, the sum made here and the AI's rule (unless it is
-  the connected one), each with its value; the tab joins the caption when they span tabs. A tap puts it on top and
+- On top (`hero`): `Ваш итог`, the chosen value as the sheet shows it (a sum or a rule as the app writes numbers)
+  and one source line (`Столбец «ИТОГО баллов», лист «P3110»`, `Сумма: ЛР3 + ЛР4 + ЛР5`, the rule in words). Nothing
+  chosen is a dash over `В таблице нет столбца «Итог»` or `В вашей строке пока нет баллов`. The source keeps two
+  lines, so the card is the same height for every total and has no notes or buttons. The choice starts at the
+  connected total, else the automatic one, else a rule Backend already has.
+- `Откуда брать итог`: everything that can be the total, each in its own place whatever is chosen. A tap moves the
+  mark (a radio button on Android, a check on iOS), changes the number on top and the button, and nothing else; it
   never asks Backend.
-- Then `Выбрать столбец` and `Сложить столбцы`.
+- First the AI's card (`aiCard`, `Формула ИИ`, `auto_awesome`), the one card with a 12 % wash of the primary colour;
+  it is there for a shared sheet and for a connected AI total, and never among the rows:
+  - without a rule: `ИИ разберёт листы, заголовки и формулы и найдёт, как считается итог` and the tonal
+    `Посчитать с ИИ`; while Backend answers the button shows its progress over `Разбираем таблицу, обычно до минуты`;
+    a failure takes the line (`ИИ не понял, как считаются баллы`) and the button asks again;
+  - with a rule the card is a total to choose: the formula in words, the own value and the mark, `Итог преподавателя:
+    0`, one line about an ask over the known rule (running, why it failed, `Формула не изменилась`), `Как считает`
+    (`Посчитано по формуле ИИ — сверьте с таблицей`, the rule's summary and warnings) and `Пересчитать`.
+- Then the ready totals as one group (`totals`): the automatic total (`Найден автоматически`), up to 4 total columns
+  whose own value is a number, the connected column and every column picked from the list (`Столбец таблицы`), the
+  saved sum and the sum made here (`Ваша сумма`), each with its value; the tab joins the caption when they span
+  tabs. An automatic total waiting for a check says what to check on its row in the warning colour (`Проверьте: на
+  другом листе у вас другой итог`, `... этот столбец пока пуст у всех`, `... в таблице нет столбца «Итог»`, `... в этом
+  столбце не баллы`). A connected AI rule that a later ask replaced stays a row (`Прежняя формула ИИ`). A picked
+  column or a finished sum joins the end of the group; nothing leaves it until the sheet closes.
+- Then `Выбрать другой столбец` (`Выбрать столбец` while the group has no column) and `Сложить столбцы`.
 - One button (`action`): `Сохранить` when the choice differs from the connected total or confirms one waiting for a
   check (choice `AUTO` for the automatic column, else `MANUAL`, `AI` for the rule); `Готово` closes without a
   write when nothing changes; none while nothing is chosen. On iOS it is the bar's confirmation button.
@@ -153,22 +158,23 @@ one screen that saves and two pages (`TotalPage`):
   has a value in fold under `Пустые у всех`. A tap chooses it and returns.
 - `Сложить столбцы` (back arrow): the live sum on top with the columns in words (`Отметьте два столбца или больше`
   below two), then only the columns that can be added: the own value is a number, or empty in a column of numbers
-  for others (no grades, percentages or text). `Готово` puts the sum on top and returns. A hand-made sum opens with
-  its columns checked. The sum is `SheetFormula.sum` with `ignore_blank_inputs`.
+  for others (no grades, percentages or text). `Готово` makes the sum the chosen total and returns. A hand-made sum
+  opens with its columns checked; the same columns finished again are the saved total, not a second row. The sum is
+  `SheetFormula.sum` with `ignore_blank_inputs`.
 
 ## AI rule
 
 - The AI shows only with a link id and `SheetRulesRepository.available()` (the services opt-in, or the demo session).
 - Opening the total reads the rule Backend already has: `GET /api/links/{id}/sheet-rule` once, which never starts an
-  analysis. A usable rule (`READY`, or a stale one sent with `PENDING`/`RUNNING` while Backend checks it) is a variant
-  at once, the total on top only while nothing else is chosen; anything else (none yet, a failure, no connection)
+  analysis. A usable rule (`READY`, or a stale one sent with `PENDING`/`RUNNING` while Backend checks it) is on the AI
+  card at once, and the chosen total only while nothing else is; anything else (none yet, a failure, no connection)
   leaves the card as it is, without a message. Backend keeps one rule per sheet, so every student of the flow and
   every later opening reuse it.
-- Only an explicit tap asks for an analysis: `Посчитать с ИИ` on the card, or `Пересчитать с ИИ` under an AI total on
-  top. It posts `POST /api/links/{id}/sheet-rule` (Backend queues an analysis only for a sheet without a verdict or
+- Only an explicit tap asks for an analysis: `Посчитать с ИИ` on the card without a rule, or `Пересчитать` on the
+  card with one. It posts `POST /api/links/{id}/sheet-rule` (Backend queues an analysis only for a sheet without a verdict or
   with one checked over a day ago, else answers the stored rule), then polls `GET` every 4 s while Backend answers
   `PENDING`/`RUNNING`, a stale rule included, up to 3 minutes (a stale rule then stays); leaving the sheet stops it.
-  Choosing the AI's variant, reopening the sheet or saving never posts. While it runs the rest of the screen stays
+  Choosing the AI's total, reopening the sheet or saving never posts. While it runs the rest of the screen stays
   usable; an answer with the formula already known says `Формула не изменилась`, a failure keeps the rule known
   before.
 - `SheetRulesRepositoryImpl` holds the client: the demo session calls nothing, has no stored rule (`state` is pending)
@@ -176,14 +182,15 @@ one screen that saves and two pages (`TotalPage`):
   route with an unknown purpose, kind, policy or node is dropped; no route left is a failure.
 - READY: the route of the tab holding the own row (a workbook with a tab per group has a route per tab;
   `current_accumulated` first) is resolved against the downloaded tabs (gid, else tab name; each cell takes its header
-  path there) and read over the own row. The result goes on top at once: the own value, the formula in words (a sum
-  of more than 4 columns only as `Сумма 12 столбцов`), `Итог преподавателя` from the `official_total` route; the
-  rule's summary and the routes' warnings stay under `Как считает ИИ`. `Сохранить` saves it (choice `AI`); another
-  variant on top drops nothing and saves nothing of it. The connected AI rule read again is that total, not another
-  variant: on top it shows the rule's summary and `Пересчитать с ИИ`, and `Готово` closes.
+  path there) and read over the own row. The card shows the own value, the formula in words (a sum of more than 4
+  columns only as `Сумма 12 столбцов`) and `Итог преподавателя` from the `official_total` route; the rule's summary
+  and the routes' warnings stay under `Как считает`. The answer to the first ask is the chosen total at once; asking
+  again keeps the choice (the AI's total stays chosen, a total chosen by hand stays as it is). `Сохранить` saves it
+  (choice `AI`); another total chosen over it drops nothing and saves nothing of it. The connected AI rule read again
+  is that total, not another one: the card stands for the connected total, and `Готово` closes.
 - INSUFFICIENT, FAILED, 404 or 409 (not shared, not a sheet, the feature off), 429, no connection, a rule naming what
-  the device does not see, or still pending after 3 minutes: a short Russian line on the AI card (or under the AI
-  total), whose button asks again.
+  the device does not see, or still pending after 3 minutes: a short Russian line on the AI card, whose button asks
+  again.
 
 ## In the recordbook list
 

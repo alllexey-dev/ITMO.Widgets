@@ -77,7 +77,7 @@ object SheetScoresPreviewSamples {
     private val labs = ownRow.single { it.headerPath == "ЛР · Итог" }
     private val test = ownRow.single { it.headerPath == "Тест к видеолекциям" }
 
-    /** The connected automatic total, sure of itself: on top, the module total as the other variant; nothing to save. */
+    /** The connected automatic total, sure of itself: chosen, the module total as the other row; nothing to save. */
     val pickTotal = SheetScoresUiState.PickTotal(
         cells = ownRow,
         selection = TotalOption.Column(total),
@@ -87,7 +87,7 @@ object SheetScoresPreviewSamples {
         columns = columns(ownRow),
     )
 
-    /** The AI offer of a shared sheet beside the automatic total: an explained card under it. */
+    /** The AI offer of a shared sheet: its card over the totals, with what the AI does and `Посчитать с ИИ`. */
     val pickTotalAiOffer = pickTotal.copy(ai = SheetAiState.Offer)
 
     /** Backend's analysis running: the card's button shows its progress. */
@@ -105,13 +105,13 @@ object SheetScoresPreviewSamples {
         warnings = listOf("Итог может быть 0 до допуска"),
     )
 
-    /** The AI's result on top, `Пересчитать с ИИ` under it. */
+    /** The AI's rule chosen: the mark on its card, its value on top; `Сохранить`. */
     val pickTotalAi = pickTotal.copy(selection = TotalOption.Ai, ai = SheetAiState.Offer, aiRule = aiRule)
 
-    /** The rule Backend already had for this sheet, read on opening: a variant, no card and no new analysis. */
+    /** The rule Backend already had for this sheet, read on opening: on the AI card, not chosen, no new analysis. */
     val pickTotalAiKnown = pickTotal.copy(ai = SheetAiState.Offer, aiRule = aiRule)
 
-    /** The AI analysis found nothing; the automatic total stays on top. */
+    /** The AI analysis found nothing: the card says why and asks again; the automatic total stays chosen. */
     val pickTotalAiFailed = pickTotal.copy(ai = SheetAiState.Failed(UiText.Res(RecordbookStrings.sheet_ai_insufficient)))
 
     /** An automatic total to check: the row is in another tab too, with another total there. */
@@ -120,7 +120,7 @@ object SheetScoresPreviewSamples {
         choice = TotalChoice.AUTO_CHECK,
     )
 
-    /** A total the viewer picked earlier: on top, the automatic one among the variants. */
+    /** A total the viewer picked earlier: chosen, under the automatic one in the list. */
     val pickTotalManual = pickTotal.copy(selection = TotalOption.Column(test), current = TotalOption.Column(test), choice = TotalChoice.MANUAL)
 
     /** Two tabs of fifteen cells: a long header path, a column without a header, values as the sheet has them. */
@@ -130,7 +130,7 @@ object SheetScoresPreviewSamples {
         ordered.mapIndexed { index, value -> SheetCell(tab, index + 1, header(index), value) }
     }
 
-    /** No total header while connecting: nothing on top, the ways to find the total. */
+    /** No total header while connecting: a dash on top with the reason, the ways to find the total. */
     val pickTotalNone = SheetScoresUiState.PickTotal(manyCells, selection = null, columns = columns(manyCells, empty = 4))
 
     /** `Выбрать столбец`: the first of two tabs, a long header path, a column letter, an empty column folded. */

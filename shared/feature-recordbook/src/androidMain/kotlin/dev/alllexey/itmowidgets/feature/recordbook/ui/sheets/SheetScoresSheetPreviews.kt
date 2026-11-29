@@ -81,28 +81,28 @@ internal class SheetScoresSheetPickTabRowPreview {
     fun SheetScoresSheet() = SheetPreview(SheetScoresPreviewSamples.pickTabRow)
 }
 
-/** The connected automatic total on top, the module total as the other one, the ways; `Готово`. */
+/** The connected automatic total chosen in the list, the module total under it, the ways; `Готово`. */
 internal class SheetScoresSheetPickTotalPreview {
     @Preview(name = "pick-total")
     @Composable
     fun SheetScoresSheet() = SheetPreview(SheetScoresPreviewSamples.pickTotal)
 }
 
-/** An unsure automatic total: what to check in the warning colour, the other tab's total below; `Сохранить` confirms. */
+/** An unsure automatic total: what to check in the warning colour on its row, the other tab's total below; `Сохранить` confirms. */
 internal class SheetScoresSheetPickTotalCheckPreview {
     @Preview(name = "pick-total-check")
     @Composable
     fun SheetScoresSheet() = SheetPreview(SheetScoresPreviewSamples.pickTotalCheck)
 }
 
-/** A total picked earlier on top, the automatic one among the others. */
+/** A total picked earlier chosen, the automatic one over it in the list. */
 internal class SheetScoresSheetPickTotalManualPreview {
     @Preview(name = "pick-total-manual")
     @Composable
     fun SheetScoresSheet() = SheetPreview(SheetScoresPreviewSamples.pickTotalManual)
 }
 
-/** No total header: `Итог не найден` and the ways to find it; no button yet. */
+/** No total header: a dash with the reason and the ways to find the total; no button yet. */
 internal class SheetScoresSheetPickTotalNonePreview {
     @Preview(name = "pick-total-none")
     @Composable
@@ -126,7 +126,7 @@ internal class SheetScoresSheetSumPreview {
     fun SheetScoresSheet() = SheetPreview(SheetScoresPreviewSamples.pickSum)
 }
 
-/** A shared sheet without a known rule: the AI's explained card under the total. */
+/** A shared sheet without a known rule: the AI's card over the totals with what it does and `Посчитать с ИИ`. */
 internal class SheetScoresSheetAiOfferPreview {
     @Preview(name = "ai-offer")
     @Composable
@@ -140,14 +140,14 @@ internal class SheetScoresSheetAiRunningPreview {
     fun SheetScoresSheet() = SheetPreview(SheetScoresPreviewSamples.pickTotalAiRunning)
 }
 
-/** The AI result on top: the own value, the formula in words, the caution, the teacher's total and `Пересчитать с ИИ`. */
+/** The AI's rule chosen: the mark on its card, the formula in words, the teacher's total, `Как считает` and `Пересчитать`. */
 internal class SheetScoresSheetAiProposalPreview {
     @Preview(name = "ai-proposal")
     @Composable
     fun SheetScoresSheet() = SheetPreview(SheetScoresPreviewSamples.pickTotalAi)
 }
 
-/** The rule Backend already had, read on opening: a variant under `Другой итог`, no card, no new analysis. */
+/** The rule Backend already had, read on opening: on the AI card with its value, not chosen, no new analysis. */
 internal class SheetScoresSheetAiKnownPreview {
     @Preview(name = "ai-known")
     @Composable
