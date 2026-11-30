@@ -45,12 +45,18 @@ struct ScheduleTimeline: Equatable, Decodable {
 
     /// Every moment the drawing changes, in order: each entry's `validFrom` with its snapshot, then each of its
     /// `nowTicks` with the day widget's `now` at the tick's minute.
-    var moments: [ScheduleMoment] {
+    var moments: [ScheduleMoment] { moments(tickSpacing: 0) }
+
+    /// The moments with the ticks thinned: inside an entry a tick is kept only when it is at least `tickSpacing`
+    /// after the moment kept before it, so the now line and the progress move in larger steps. Every entry's own
+    /// `validFrom` stays, so no switch of a lesson is lost. Zero keeps every tick.
+    func moments(tickSpacing: TimeInterval) -> [ScheduleMoment] {
         entries.flatMap { entry in
-            [ScheduleMoment(date: entry.validFrom, snapshot: entry.snapshot)]
-                + entry.nowTicks.map { tick in
-                    ScheduleMoment(date: tick.at, snapshot: entry.snapshot.withNow(tick.minute))
-                }
+            var kept = [ScheduleMoment(date: entry.validFrom, snapshot: entry.snapshot)]
+            for tick in entry.nowTicks where tick.at.timeIntervalSince(kept[kept.count - 1].date) >= tickSpacing {
+                kept.append(ScheduleMoment(date: tick.at, snapshot: entry.snapshot.withNow(tick.minute)))
+            }
+            return kept
         }
     }
 

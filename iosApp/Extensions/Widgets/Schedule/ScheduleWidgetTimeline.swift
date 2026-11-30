@@ -35,9 +35,18 @@ enum ScheduleWidgetTimeline {
     /// How soon a widget without a timeline asks again, Android's widget update period.
     static let refreshInterval: TimeInterval = 60 * 60
 
+    /// How far apart the now ticks of a timeline are kept: every tick on an iPhone and an iPad. A Mac draws iOS
+    /// widgets through an archive of every entry, made at once inside the extension; with a tick every five minutes
+    /// that was about 140 drawings per widget and timeline, more processor time than macOS allows the extension
+    /// (16 s of 20), and the widgets stayed on the system placeholder. There a tick is kept every half hour.
+    static let tickSpacing: TimeInterval = ProcessInfo.processInfo.isiOSAppOnMac ? macTickSpacing : 0
+    static let macTickSpacing: TimeInterval = 30 * 60
+
     /// The entries from `now`: the moment's snapshot, every later moment, and the unavailable state from
-    /// `validUntil`.
-    static func entries(now: Date, session: SessionFile?, timeline: ScheduleTimeline?) -> [ScheduleWidgetEntry] {
+    /// `validUntil`. The snapshot at `now` is always the exact one; `tickSpacing` thins only the later ticks.
+    static func entries(
+        now: Date, session: SessionFile?, timeline: ScheduleTimeline?, tickSpacing: TimeInterval = tickSpacing
+    ) -> [ScheduleWidgetEntry] {
         let palette = timeline?.palette
         func entry(_ date: Date, _ content: ScheduleWidgetContent) -> ScheduleWidgetEntry {
             ScheduleWidgetEntry(date: date, content: content, palette: palette)
@@ -46,10 +55,11 @@ enum ScheduleWidgetTimeline {
         guard !session.demo else { return [entry(now, .placeholder(.demo))] }
         guard let timeline, now < timeline.validUntil else { return [entry(now, .placeholder(.unavailable))] }
 
-        let moments = timeline.moments
-        let current = moments.last { $0.date <= now }
-        return [entry(now, current.map { .snapshot($0.snapshot) } ?? .placeholder(.unavailable))]
-            + moments.filter { $0.date > now && $0.date < timeline.validUntil }.map { entry($0.date, .snapshot($0.snapshot)) }
+        let current = timeline.snapshot(at: now)
+        return [entry(now, current.map { .snapshot($0) } ?? .placeholder(.unavailable))]
+            + timeline.moments(tickSpacing: tickSpacing)
+            .filter { $0.date > now && $0.date < timeline.validUntil }
+            .map { entry($0.date, .snapshot($0.snapshot)) }
             + [entry(timeline.validUntil, .placeholder(.unavailable))]
     }
 
