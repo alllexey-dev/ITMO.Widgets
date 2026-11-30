@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- The 2.2 line is closed: the `release/2.2` branch, which never left the `v2.2` tag, is deleted, and
+  `scripts/ship-check.sh` checks that the head installs over the tag instead of the branch.
 - Release tooling: `scripts/check-play-policy.sh` checks every `github` release APK that is there, the universal one
   or the per-ABI ones, and `docs/release.md` runs it with `SKIP_BUILD=1` after the release builds. Without that the
   script built the universal APK itself and replaced the per-ABI APKs of the release.
