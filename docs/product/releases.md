@@ -42,9 +42,9 @@ either updates the other:
   permission or foreground service in the merged release manifests, `targetSdk`
   36, 16 KB aligned native libraries, no GitHub update link in the `play`
   bundle.
-- `release/2.2` starts at the `v2.2` tag and carries only 2.2.x fixes and Play
-  uploads while 2.3 is in development; its version codes continue 7, 8, ... below
-  100, and every fix is ported to `master` by hand (the ledger is kept locally).
+- The 2.2 line is closed: the `release/2.2` branch never left the `v2.2` tag
+  (version code 6) and was deleted on 2026-11-30; the tag stays. Version codes
+  below 100 belong to 2.2 and older.
 - From 2.3 the version code is `major*10000 + minor*100 + patch`: 2.3.0 = 20300,
   `2.3.0-beta.N` = 20290 + N with N <= 9, development builds 20290, or the last
   beta's code once a beta is tagged. 2.3 betas are published as regular GitHub

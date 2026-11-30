@@ -45,6 +45,9 @@ device: hence dual reads, markers and the upgrade check.
 **Supersedes.** versionCode as a running counter ("a release takes the next free
 number").
 
+**Since.** 2026-11-30: the 2.2 line is closed. `release/2.2` got no commit after
+`v2.2` and was deleted; `scripts/ship-check.sh` reads the tag.
+
 **Revisit when.** A tenth beta is needed (use `-rc` or compare suffixes numerically
 first); a minor nears patch 99; 2.2.x nears code 100; a stored format cannot be
 read dual (a one-time migration then).

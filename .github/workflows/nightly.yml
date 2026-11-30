@@ -291,7 +291,7 @@ jobs:
           echo "SHIP_DIR=$RUNNER_TEMP/ship" >> "$GITHUB_ENV"
           echo "DEBUG_KEY_DIRS=$HOME/.config/.android $HOME/.android" >> "$GITHUB_ENV"
 
-      # Full history: stage 1 reads the beta tags and origin/release/2.2, stage 5 builds the v2.2 tag.
+      # Full history: stage 1 reads the beta tags and the v2.2 tag, stage 5 builds the v2.2 tag.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0

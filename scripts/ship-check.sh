@@ -5,7 +5,7 @@
 # stages 1, 3, 5 and 6 nightly on master; locally run it before tagging a release (docs/release.md).
 #
 # Stages, each PASS or FAIL in $SHIP_DIR/summary/<sha7>/summary.md with its log beside it:
-#   1 version   versionCode/versionName per ADR 0030; origin/release/2.2 stays below 100
+#   1 version   versionCode/versionName per ADR 0030; the head installs over the v2.2 tag (code below 100)
 #   2 full      ./gradlew verifyFull (unit tests incl. StableIdentifiersTest and Konsist, both lints, assembles)
 #   3 release   unsigned :app:assembleGithubRelease :app:bundlePlayRelease and both process*ReleaseManifest, then
 #               SKIP_BUILD=1 scripts/check-play-policy.sh
@@ -215,18 +215,19 @@ stage_version() {
     ok=1
   fi
 
-  git fetch -q origin release/2.2 2> /dev/null || echo "note: fetch of origin release/2.2 failed, using the local ref"
-  if ! rel=$(git show origin/release/2.2:app/build.gradle.kts 2> /dev/null); then
-    echo "FAIL: no origin/release/2.2"
+  # The 2.2 line is closed (no release/2.2 branch since 2026-11-30): the v2.2 tag is its last build.
+  git fetch -q origin tag v2.2 2> /dev/null || echo "note: fetch of the v2.2 tag failed, using the local ref"
+  if ! rel=$(git show v2.2:app/build.gradle.kts 2> /dev/null); then
+    echo "FAIL: no v2.2 tag"
     return 1
   fi
   rel_code=$(gradle_value "$rel" versionCode)
-  echo "origin/release/2.2: versionName=$(gradle_value "$rel" versionName) versionCode=$rel_code"
+  echo "v2.2: versionName=$(gradle_value "$rel" versionName) versionCode=$rel_code"
   if ! [[ $rel_code =~ ^[0-9]+$ ]] || [ "$rel_code" -ge 100 ]; then
-    echo "FAIL: origin/release/2.2 versionCode must stay below 100"
+    echo "FAIL: the v2.2 versionCode must be below 100"
     ok=1
   elif [ "$rel_code" -ge "$code" ]; then
-    echo "FAIL: head versionCode $code does not install over release/2.2's $rel_code"
+    echo "FAIL: head versionCode $code does not install over v2.2's $rel_code"
     ok=1
   fi
   return "$ok"

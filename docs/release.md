@@ -135,14 +135,16 @@ published; Core 1.x stays at 1.7.0.
    ```bash
    ./gradlew clean :app:assembleGithubRelease -Pitmo.abiSplit=true
    ./gradlew :app:bundlePlayRelease
-   scripts/check-play-policy.sh
+   SKIP_BUILD=1 scripts/check-play-policy.sh
    ```
 
    `-Pitmo.abiSplit=true` gives one APK per phone ABI (`arm64-v8a`, `armeabi-v7a`) instead of the universal one
    ([releases](product/releases.md#distribution)). The bundle is built without it, in its own call: with the flag
    `:app:buildPlayReleasePreBundle` fails on `Multiple shrunk-resources files`. The flag is sometimes ignored
    (configuration cache, a running daemon): check `native-code` of each APK before publishing. Nothing in the working
-   tree may change between the two calls, or the bundle gets the `-dirty` build identity.
+   tree may change between the two calls, or the bundle gets the `-dirty` build identity. The policy check runs with
+   `SKIP_BUILD=1`, on the outputs just built: without it the script builds `:app:assembleGithubRelease` itself,
+   without the flag, and the universal APK replaces the per-ABI ones.
 
 3. Sign with the release key (`keystore.properties`, never committed). Verify
    the APK:
