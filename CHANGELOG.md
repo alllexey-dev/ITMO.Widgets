@@ -6,6 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
+- Person profile: a long press on a contact copies the value the row shows, on Android at once (with a haptic; the
+  system or a toast confirms it) and on iOS through a `Скопировать` menu; a tap still opens its destination. Plain
+  text contacts (Skype, unknown shapes) can be copied too. Kit: `ListRow` takes `onLongClick` and `onLongClickLabel`.
 - The 2.2 line is closed: the `release/2.2` branch, which never left the `v2.2` tag, is deleted, and
   `scripts/ship-check.sh` checks that the head installs over the tag instead of the branch.
 - Release tooling: `scripts/check-play-policy.sh` checks every `github` release APK that is there, the universal one

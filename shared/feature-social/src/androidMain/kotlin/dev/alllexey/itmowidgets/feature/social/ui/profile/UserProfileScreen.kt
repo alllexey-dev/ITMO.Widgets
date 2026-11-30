@@ -113,6 +113,7 @@ class UserProfileActions(
     val onSport: () -> Unit = {},
     val onToggleSummary: () -> Unit = {},
     val onContact: (String) -> Unit = {},
+    val onCopyContact: (String) -> Unit = {},
     val review: TeacherReviewActions = TeacherReviewActions(),
 )
 
@@ -415,7 +416,10 @@ private fun LazyListScope.teaching(state: UserProfileUiState.Content, actions: U
     }
 }
 
-/** `Контакты`: a row per My ITMO contact; one with a destination opens it, the rest are plain text. */
+/**
+ * `Контакты`: a row per My ITMO contact; one with a destination opens it, the rest are plain text. A long press on
+ * any of them copies the value the row shows.
+ */
 private fun LazyListScope.contacts(contacts: List<ProfileContact>, actions: UserProfileActions) {
     if (contacts.isEmpty()) return
     item(key = "contacts:title", contentType = "title") {
@@ -431,6 +435,8 @@ private fun LazyListScope.contacts(contacts: List<ProfileContact>, actions: User
                         icon = painterResource(contact.icon.drawable),
                         iconTone = if (contact.url == null) Tone.Neutral else Tone.Primary,
                         onClick = contact.url?.let { url -> { actions.onContact(url) } },
+                        onLongClick = { actions.onCopyContact(contact.value) },
+                        onLongClickLabel = text(SocialStrings.person_contact_copy),
                     )
                 }
             }

@@ -24,6 +24,7 @@ import dev.alllexey.itmowidgets.core.platform.PlatformActions
 import dev.alllexey.itmowidgets.core.ui.resolve
 import dev.alllexey.itmowidgets.designsystem.host.LocalPlatformActions
 import dev.alllexey.itmowidgets.di.KoinStarter
+import dev.alllexey.itmowidgets.feature.social.ui.copyPersonContact
 import dev.alllexey.itmowidgets.feature.social.ui.copyPersonIsu
 import dev.alllexey.itmowidgets.feature.me.ui.shareOwnProfile
 import dev.alllexey.itmowidgets.feature.social.ui.friends.FriendsExits
@@ -126,6 +127,7 @@ private fun userProfileExits(
     onOpenProfile = navigator::openUserProfile,
     onSource = onSource,
     onContact = onContact,
+    onCopyContact = { value -> context.copyPersonContact(value) },
 )
 
 /** A review's source page outside the app; without a handler a snackbar says so. */

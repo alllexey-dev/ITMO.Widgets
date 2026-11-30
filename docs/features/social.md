@@ -168,7 +168,10 @@ builds it:
   trailing slash dropped (shown as the slug); `https://www.facebook.com/<h>`; a `web` or `lj` value that is a single host-like token gets `https://`.
   They open externally with the icon of where they lead (`mail`, `call`, the Telegram or VK mark, also for a `web`
   value on `t.me` or `vk.com`, else `link`). Skype (shut down), values with spaces and unknown shapes stay plain text
-  with the neutral `info` icon and no action. An empty list has no section.
+  with the neutral `info` icon and no action. A long press on any contact, with a destination or not, copies the value the row shows
+  (`person_contact_copy`, `person_contact_copied`): Android copies at once with a haptic, and the system (Android 13
+  and newer) or a toast confirms it; iOS offers `Скопировать` in the row's context menu. A tap still opens the
+  destination when there is one. An empty list has no section.
 - `Удалить из друзей` is the card's last row for a friend; `requestRemoveFriend` asks first (`ConfirmRemove`).
 - Someone else's hidden data is simply absent: no hint, no lock.
 - The entry (`UserProfileExits`) shares the profile link (only with a `Content` page), copies the ISU and opens user

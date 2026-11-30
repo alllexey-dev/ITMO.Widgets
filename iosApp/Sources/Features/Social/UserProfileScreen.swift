@@ -91,6 +91,7 @@ struct UserProfileScreen: View {
             friends: { open(AppRoutes.UserFriends(isu: $0.isu, name: $0.displayName.resolved)) },
             toggleSummary: { viewModel.toggleSummaryScales() },
             contact: { openURL.link($0) { messages.show(AppStrings.string("link_open_failed")) } },
+            copyContact: { messages.copy(contact: $0) },
             review: TeacherReviewActions(
                 vote: { viewModel.vote(reviewId: $0, up: $1) },
                 report: { page, id in open(AppRoutes.ReportReview(args: page.reviewArgs, reviewId: id)) },
@@ -142,6 +143,7 @@ struct UserProfileContentActions {
     var friends: (UserProfileUiStateContent) -> Void = { _ in }
     var toggleSummary: () -> Void = {}
     var contact: (String) -> Void = { _ in }
+    var copyContact: (String) -> Void = { _ in }
     var review = TeacherReviewActions()
 }
 
@@ -244,7 +246,7 @@ struct UserProfileContent: View {
         }
     }
 
-    /// Contacts: a row per My ITMO contact; one with a destination opens it, the rest are plain text.
+    /// Contacts open their destination on tap and copy their displayed value from the context menu.
     @ViewBuilder
     private func contacts(_ page: UserProfileUiStateContent) -> some View {
         if !page.contacts.isEmpty {
@@ -259,6 +261,11 @@ struct UserProfileContent: View {
                         tone: contact.url == nil ? .neutral : .primary,
                         action: contact.url.map { url in { actions.contact(url) } }
                     )
+                    .contextMenu {
+                        Button { actions.copyContact(contact.value) } label: {
+                            Label(AppStrings.string("person_contact_copy"), systemImage: AppSymbol.contentCopy.systemName)
+                        }
+                    }
                 }
             }
         }

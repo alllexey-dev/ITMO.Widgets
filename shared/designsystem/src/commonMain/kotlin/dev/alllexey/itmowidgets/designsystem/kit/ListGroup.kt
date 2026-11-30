@@ -1,6 +1,8 @@
 package dev.alllexey.itmowidgets.designsystem.kit
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,11 +21,19 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.presentation.GroupPosition
@@ -64,7 +74,9 @@ fun ListGroup(modifier: Modifier = Modifier, build: ListGroupScope.() -> Unit) {
  * A list row: an optional [icon] (in a tile when [iconTone] is set) or a custom [leading] such as an avatar, the
  * [title] in `bodyLarge` over an optional [subtitle] and any lines [below] it, then a [badge] count, a [trailing] value,
  * an [accessory] (a check, a lock, a small button) and a chevron when [chevron]. [danger] turns the title and icon to
- * the error colour (`Удалить аккаунт`). With [onClick] the whole row is the target.
+ * the error colour (`Удалить аккаунт`). With [onClick] the whole row is the target. [onLongClick] is a second action of
+ * the row on a long press, named for accessibility services by [onLongClickLabel]; it works without [onClick] too,
+ * and then the row is no button.
  */
 @Composable
 fun ListRow(
@@ -81,11 +93,27 @@ fun ListRow(
     danger: Boolean = false,
     below: (@Composable ColumnScope.() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
 ) {
+    val haptic = LocalHapticFeedback.current
+    val longClick by rememberUpdatedState(onLongClick)
     Row(
         modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(
+                when {
+                    onLongClick != null && onClick != null ->
+                        Modifier.combinedClickable(
+                            onLongClickLabel = onLongClickLabel,
+                            onLongClick = onLongClick,
+                            onClick = onClick,
+                        )
+                    onLongClick != null -> Modifier.longPress(onLongClickLabel, haptic) { longClick?.invoke() }
+                    onClick != null -> Modifier.clickable(onClick = onClick)
+                    else -> Modifier
+                },
+            )
             .heightIn(min = RowMinHeight)
             .padding(horizontal = ItmoTheme.spacing.cardPadding, vertical = ItmoTheme.spacing.content),
         verticalAlignment = Alignment.CenterVertically,
@@ -208,3 +236,19 @@ private val TrailingMaxWidth = 160.dp
 private val NoteTopPadding = 2.dp
 private const val DISABLED_ALPHA = 0.38f
 
+/** A long press on a row that has no click of its own: the gesture with its haptic, and the action for accessibility. */
+private fun Modifier.longPress(label: String?, haptic: HapticFeedback, onLongClick: () -> Unit): Modifier =
+    pointerInput(Unit) {
+        detectTapGestures(
+            onLongPress = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onLongClick()
+            },
+        )
+    }.semantics(mergeDescendants = true) {
+        // Merged, so the row is one node that carries the action, as a clickable row is.
+        onLongClick(label) {
+            onLongClick()
+            true
+        }
+    }

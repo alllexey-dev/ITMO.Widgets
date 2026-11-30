@@ -32,6 +32,13 @@ fun Context.copyPersonIsu(isu: Int) {
     }
 }
 
+/** Puts the shown value of a person's contact on the clipboard, confirmed the same way as [copyPersonIsu]. */
+fun Context.copyPersonContact(value: String) {
+    copyToClipboard(getString(R.string.person_section_contacts), value) {
+        Toast.makeText(this, R.string.person_contact_copied, Toast.LENGTH_SHORT).show()
+    }
+}
+
 /** Shares the invitation with the download link of this distribution; the Compose shell's search entry calls it. */
 fun Context.shareSocialInvitation() {
     val text = getString(R.string.user_search_invite_text, BuildConfig.DOWNLOAD_URL)

@@ -80,6 +80,8 @@
     <string name="person_section_education">Учёба</string>
     <string name="person_isu_copy">Номер ИСУ %1$d, скопировать</string>
     <string name="person_isu_copied">Номер ИСУ скопирован</string>
+    <string name="person_contact_copy">Скопировать</string>
+    <string name="person_contact_copied">Контакт скопирован</string>
     <string name="person_isu_label">Номер ИСУ</string>
     <string name="teacher_reviews_title">Отзывы</string>
     <string name="teacher_review_before_year">До %1$d</string>

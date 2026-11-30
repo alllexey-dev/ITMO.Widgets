@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.feature.social.ui.profile
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHasNoClickAction
@@ -11,10 +12,12 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.social.presentation.CardAction
@@ -24,9 +27,9 @@ import dev.alllexey.itmowidgets.testkit.RobolectricTestRunner
 import dev.alllexey.itmowidgets.testkit.RunWith
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
 import kotlin.test.Test
-import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -203,6 +206,33 @@ class UserProfileScreenTest {
         onNodeWithText("karimov@niuitmo.ru").performClick()
         onNodeWithText("Староста потока").assertHasNoClickAction()
         assertEquals(listOf("mailto:karimov@niuitmo.ru"), opened)
+    }
+
+    @Test
+    fun aLongPressOnAnyContactCopiesWhatTheRowShowsAndOpensNothing() = runComposeUiTest {
+        val opened = mutableListOf<String>()
+        val copied = mutableListOf<String>()
+        setContent {
+            ItmoTheme {
+                UserProfileScreen(
+                    SocialSamples.card(),
+                    UserProfileActions(onContact = { opened += it }, onCopyContact = { copied += it }),
+                )
+            }
+        }
+
+        onNodeWithTag(UserProfileTestTags.LIST).performScrollToNode(hasText("Староста потока"))
+        onNodeWithText("karimov@niuitmo.ru").performTouchInput { longClick() }
+        onNodeWithText("Староста потока").performTouchInput { longClick() }
+
+        assertEquals(listOf("karimov@niuitmo.ru", "Староста потока"), copied)
+        assertEquals(emptyList(), opened)
+        // The plain row stays no button, and both rows offer the copy to accessibility services by name.
+        onNodeWithText("Староста потока").assertHasNoClickAction()
+        for (value in listOf("karimov@niuitmo.ru", "Староста потока")) {
+            val action = onNodeWithText(value).fetchSemanticsNode().config[SemanticsActions.OnLongClick]
+            assertEquals("Скопировать", action.label)
+        }
     }
 
     private fun ComposeUiTest.scrollTo(tag: String) {

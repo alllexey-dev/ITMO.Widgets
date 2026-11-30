@@ -21,6 +21,11 @@ final class SocialMessages {
         show(AppStrings.string("person_isu_copied"))
     }
 
+    func copy(contact: String) {
+        UIPasteboard.general.string = contact
+        show(AppStrings.string("person_contact_copied"))
+    }
+
     /// A failed friendship or review action: `friends_action_failed` with the reason.
     func failed(_ error: any AppError) {
         show(AppStrings.string("friends_action_failed", [AppErrorTextsKt.toUiText(error).resolved]))
