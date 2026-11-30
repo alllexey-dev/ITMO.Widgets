@@ -5,11 +5,14 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
@@ -48,6 +51,54 @@ class FileCrossProcessLockTest {
             assertEquals(EWOULDBLOCK, tryLockFromAnotherDescriptor(file.toString()))
         }
         assertEquals(0, tryLockFromAnotherDescriptor((locks / "myitmo-refresh.lock").toString()))
+    }
+
+    /** The file is locked only while the background time is held: taken after it began, free before it is given back. */
+    @Test
+    fun takesTheFileOnlyInsideTheBackgroundTime() = runTest {
+        val time = RecordingBackgroundTime()
+        val file = (locks / "myitmo-refresh.lock").toString()
+        var lockAtEnd = -1
+        time.beforeEnd = { lockAtEnd = tryLockFromAnotherDescriptor(file) }
+
+        FileCrossProcessLock(locks, suspension = ExpiringSuspensionGuard(time)).withLock("myitmo-refresh") {
+            assertEquals(listOf("begin lock myitmo-refresh"), time.events)
+            assertEquals(EWOULDBLOCK, tryLockFromAnotherDescriptor(file))
+        }
+
+        assertEquals(0, lockAtEnd)
+        assertEquals(listOf("begin lock myitmo-refresh", "end"), time.events)
+    }
+
+    /**
+     * The 0xdead10cc case: the app is about to be suspended while a holder still waits (for the network). The holder
+     * is cancelled, and by the time the background time is given back no descriptor holds the file.
+     */
+    @Test
+    fun releasesTheFileBeforeAnExpiredBackgroundTimeIsGivenBack() = runTest {
+        val time = RecordingBackgroundTime()
+        val file = (locks / "myitmo-refresh.lock").toString()
+        var lockAtEnd = -1
+        time.beforeEnd = { lockAtEnd = tryLockFromAnotherDescriptor(file) }
+        val lock = FileCrossProcessLock(locks, suspension = ExpiringSuspensionGuard(time))
+        val holding = CompletableDeferred<Unit>()
+        val call = async {
+            runCatching {
+                lock.withLock("myitmo-refresh") {
+                    holding.complete(Unit)
+                    awaitCancellation()
+                }
+            }
+        }
+        holding.await()
+        assertEquals(EWOULDBLOCK, tryLockFromAnotherDescriptor(file))
+
+        time.expire()
+
+        assertIs<ProcessSuspendingException>(call.await().exceptionOrNull())
+        assertEquals(0, lockAtEnd)
+        // The next holder gets the lock at once: nothing of the stopped one is left.
+        assertEquals(1, lock.withLock("myitmo-refresh") { 1 })
     }
 
     @Test

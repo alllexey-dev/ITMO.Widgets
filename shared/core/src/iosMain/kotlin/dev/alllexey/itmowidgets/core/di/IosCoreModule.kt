@@ -53,7 +53,10 @@ import dev.alllexey.itmowidgets.core.storage.DeviceHintPreferences
 import dev.alllexey.itmowidgets.core.storage.SignInLabelPreferences
 import dev.alllexey.itmowidgets.core.connections.SignInLabel
 import dev.alllexey.itmowidgets.core.text.APP_LANGUAGE
+import dev.alllexey.itmowidgets.core.storage.ExpiringSuspensionGuard
 import dev.alllexey.itmowidgets.core.storage.FileCrossProcessLock
+import dev.alllexey.itmowidgets.core.storage.SuspensionGuard
+import dev.alllexey.itmowidgets.core.storage.UiBackgroundTime
 import dev.alllexey.itmowidgets.core.storage.BackendUploadPreferences
 import dev.alllexey.itmowidgets.core.storage.InstallIdPreferences
 import dev.alllexey.itmowidgets.core.storage.BellPreferences
@@ -136,7 +139,9 @@ fun iosCoreModule(
     single { AppGroupDirectory.resolve(get(), get(), get()) }
     single { AppGroupSnapshotWriter(get(), get()) }
     singleOf(::SessionSnapshotWriter)
-    single<CrossProcessLock> { FileCrossProcessLock(get<AppGroupDirectory>().locks) }
+    // The file lock is held only under a background task, so iOS never suspends the app with it taken (0xdead10cc).
+    single<SuspensionGuard> { ExpiringSuspensionGuard(UiBackgroundTime()) }
+    single<CrossProcessLock> { FileCrossProcessLock(get<AppGroupDirectory>().locks, suspension = get()) }
     single { KeychainSecureStore(get<BundleIdentifiers>().keychainGroup, get()) } binds arrayOf(SecureStore::class)
     // DataStore is single-process: only the app opens `app_preferences`; extensions read App Group files.
     single<DataStore<Preferences>> {
