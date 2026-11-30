@@ -263,7 +263,7 @@ struct UserProfileContent: View {
                     )
                     .contextMenu {
                         Button { actions.copyContact(contact.value) } label: {
-                            Label(AppStrings.string("person_contact_copy"), systemImage: "doc.on.doc")
+                            Label(AppStrings.string("person_contact_copy"), systemImage: AppSymbol.contentCopy.systemName)
                         }
                     }
                 }

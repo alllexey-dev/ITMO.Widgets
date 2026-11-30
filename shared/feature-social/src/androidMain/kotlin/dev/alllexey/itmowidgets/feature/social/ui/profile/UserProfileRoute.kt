@@ -63,6 +63,8 @@ class UserProfileExits(
     val onSource: (url: String) -> Unit = {},
     /** A contact's `mailto:`, `tel:` or https destination. */
     val onContact: (url: String) -> Unit = {},
+    /** A long press on a contact: its shown value goes to the clipboard. */
+    val onCopyContact: (value: String) -> Unit = {},
 )
 
 /**
@@ -128,6 +130,7 @@ fun UserProfileRoute(exits: UserProfileExits, viewModel: UserProfileViewModel = 
         onSport = { withPage(exits.onSport) },
         onToggleSummary = viewModel::toggleSummaryScales,
         onContact = exits.onContact,
+        onCopyContact = exits.onCopyContact,
         review = TeacherReviewActions(
             onVote = viewModel::vote,
             onReport = { id -> withPage { exits.onReport(it, id) } },
