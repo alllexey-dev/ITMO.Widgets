@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS on a Mac: the schedule widgets (day, cards, next lesson, the classic list) no longer stay on the grey system
+  placeholder. macOS draws and archives every entry of a widget timeline at once, and the timeline's tick every five
+  minutes (about 140 entries per widget) took more processor time than the extension is allowed (16 s of 20, four
+  `cpu_resource` reports on 2.3.3 and 2.3.4). On a Mac one tick per half hour is kept: the now line and the lesson
+  progress move in half-hour steps there, the countdown stays live, and an iPhone and an iPad keep every tick.
 - iOS: the app is no longer killed in the background with `0xdead10cc` (TestFlight crash reports of 2.3.0-2.3.3:
   launched by the system after the phone was switched on, or left overnight, and killed while a token refresh
   waited for the network). iOS kills a process that is suspended with a lock on an App Group file, and

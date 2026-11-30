@@ -339,7 +339,12 @@ The widget extension reads App Group files on each timeline request and makes no
   ones leave first) and the end. All three read schedule-timeline-v2.json in `Extensions/Widgets/Schedule/`: Swift picks the entry
   whose `validFrom` has passed and, inside it, the last `nowTicks` minute; countdowns are the system's live text on
   `until` (`WidgetCountdown`) and the lesson's progress is drawn at each entry's date (`WidgetLessonProgress`), so
-  Swift computes no time.
+  Swift computes no time. On a Mac (the iPhone app from TestFlight or the App Store, `isiOSAppOnMac`) the ticks are
+  thinned to one per half hour (`ScheduleWidgetTimeline.macTickSpacing`): macOS archives every entry of a timeline
+  at once inside the extension, and a tick every five minutes (about 140 drawings per widget) took more processor
+  time than it allows, so the schedule widgets stayed on the system placeholder. The entry at the moment of the
+  request is exact and every switch of a lesson stays; between them the now line and the progress move in half-hour
+  steps there, while the countdown stays live.
 - Cards widget (`CardsWidget`, kind `.widget.cards`, medium and large): Android's `Карточки` on the same timeline.
   Its pages are `cardsPages` (the day widget's day, then the snapshot's `week`); the cards that fit in the size the
   widget gets (`CardsLayout.fit`, Android's rule) and the row folding the rest; the current lesson's wavy progress

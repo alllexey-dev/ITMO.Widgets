@@ -177,6 +177,37 @@ final class ScheduleTimelineTests: XCTestCase {
         )
     }
 
+    /// A Mac archives every entry of a timeline at once, so the ticks are thinned there: every switch of a lesson
+    /// stays, the entry at `now` is the exact one, what is kept is drawn as before, and inside a timeline entry no
+    /// two kept moments are closer than the spacing.
+    func testThinnedTicksKeepEverySwitchAndTheExactNow() throws {
+        let timeline = try fixture()
+        let spacing = ScheduleWidgetTimeline.macTickSpacing
+        let now = instant("2026-09-07T10:12:30Z")
+
+        let all = ScheduleWidgetTimeline.entries(now: now, session: session, timeline: timeline, tickSpacing: 0)
+        let thinned = ScheduleWidgetTimeline.entries(now: now, session: session, timeline: timeline, tickSpacing: spacing)
+
+        XCTAssertLessThan(thinned.count, all.count)
+        XCTAssertEqual(thinned.first, all.first)
+        XCTAssertEqual(thinned.last, all.last)
+        XCTAssertTrue(thinned.allSatisfy { all.contains($0) })
+        for entry in timeline.entries where entry.validFrom > now {
+            XCTAssertTrue(thinned.contains { $0.date == entry.validFrom }, "\(entry.validFrom)")
+        }
+
+        let moments = timeline.moments(tickSpacing: spacing).map(\.date)
+        let bounds = timeline.entries.map(\.validFrom) + [timeline.validUntil]
+        for (from, until) in zip(bounds, bounds.dropFirst()) {
+            let inside = moments.filter { $0 >= from && $0 < until }
+            XCTAssertEqual(inside.first, from)
+            for (earlier, later) in zip(inside, inside.dropFirst()) {
+                XCTAssertGreaterThanOrEqual(later.timeIntervalSince(earlier), spacing)
+            }
+        }
+        XCTAssertEqual(timeline.moments(tickSpacing: 0), timeline.moments)
+    }
+
     func testEveryEntryCarriesTheTimelinesPalette() throws {
         let roles = #"{"surface": 16055288, "surfaceContainer": 15331309, "onSurface": 1449244, "onSurfaceVariant": 4147527, "outlineVariant": 12503494, "primary": 27232}"#
         let themed = try fixtureText().replacingOccurrences(
