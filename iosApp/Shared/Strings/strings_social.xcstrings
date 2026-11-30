@@ -169,6 +169,30 @@
         }
       }
     },
+    "person_contact_copied" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контакт скопирован"
+          }
+        }
+      }
+    },
+    "person_contact_copy" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать"
+          }
+        }
+      }
+    },
     "person_contact_email" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",

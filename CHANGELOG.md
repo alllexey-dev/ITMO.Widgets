@@ -4,6 +4,10 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
+## Unreleased
+
+- iOS: a long press on a person's contact offers to copy its displayed value; a tap still opens its destination.
+
 ## 2.3.4 — 2026-11-29
 
 - Sheet scores: the total's step no longer moves when a total is chosen. `Откуда брать итог` lists every total in its
