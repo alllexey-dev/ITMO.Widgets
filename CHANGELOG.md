@@ -4,6 +4,12 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
+## Unreleased
+
+- Release tooling: `scripts/check-play-policy.sh` checks every `github` release APK that is there, the universal one
+  or the per-ABI ones, and `docs/release.md` runs it with `SKIP_BUILD=1` after the release builds. Without that the
+  script built the universal APK itself and replaced the per-ABI APKs of the release.
+
 ## 2.3.4 — 2026-11-29
 
 - Sheet scores: the total's step no longer moves when a total is chosen. `Откуда брать итог` lists every total in its
