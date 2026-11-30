@@ -307,7 +307,7 @@ placeholder state (`AppGroupSnapshot`, `SnapshotReaderTests`).
 | cards-widget-v1.json | `TurnCardsPageIntent` in the widget extension | cards widget |
 | schedule-timeline-v2.json | `ScheduleTimelineWriter` (`:shared:feature-schedule`) on the session, widget options, foreground, cached schedule and after a booking | next-lesson, day, classic list and cards widgets |
 | sport-widget-v1.json | `SportWidgetWriter` (`:shared:feature-sport`) on the session and widget theme, after a booking and as the `sport-widget` refresh step | sport widget |
-| `locks/<name>.lock` | `FileCrossProcessLock` (`flock`), held only around the guarded call | app, notification service |
+| `locks/<name>.lock` | `FileCrossProcessLock` (`flock`), held only around the guarded call and, in the app, only under a background task | app, notification service |
 | `sport-results/<lesson>-<millis>.json` | `SportResultInbox` in the notification service, one per booked or refused queue lesson, moved in place whole | `AppGroupSportResultInbox` (`:shared:feature-sport`), which moves each into the bell's `SportResultLog` and deletes it |
 
 Keychain (`KeychainSecureStore`, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, never synchronised or restored
@@ -315,6 +315,15 @@ from a backup on another device): `myitmo_tokens` (app and
 notification service; refreshed inside the `myitmo-refresh` lock), `bars_tokens.enc` and `itmo_id_cookies` (app);
 `wifi_credentials.enc`, which earlier builds kept, is deleted on the Wi-Fi sheet's first read and on sign-out.
 Sign-out clears the Keychain items, the App Group files (keeping `locks` and system metadata) and WebKit's data.
+
+iOS kills a process that is suspended while it holds a `flock` on an App Group file (termination `0xdead10cc`), and
+a token refresh waits for the network with `locks/myitmo-refresh.lock` taken. So in the app `FileCrossProcessLock`
+takes and releases the file inside a `SuspensionGuard` (`ExpiringSuspensionGuard` over `UiBackgroundTime`, a UIKit
+background task, wired in `IosCoreModule`): the app is not suspended while the file is locked, also when the system
+launched it in the background, and when the background time runs out the guarded call is cancelled, the file is
+unlocked and only then the task is ended. The stopped call fails with `ProcessSuspendingException`, an `IOException`,
+so a refresh is tried again later and the session is not dropped. The notification service takes the same file with
+its own Swift `FileLock` for the length of one push.
 
 ## Widgets
 

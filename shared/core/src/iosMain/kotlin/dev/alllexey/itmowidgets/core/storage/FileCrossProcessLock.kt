@@ -28,11 +28,16 @@ import platform.posix.strerror
  * first takes a per-name in-process lock, then polls the file lock without blocking a thread, so waiting suspends.
  *
  * Trap (0xdead10cc): iOS kills a suspended process that holds a lock on a file in a shared container. Hold the lock
- * only around the guarded call, never across work that can outlive the app's time in the foreground.
+ * only around the guarded call. That alone is not enough: a call that waits for the network (a token refresh) can
+ * be frozen with the lock taken when the app is launched in the background or leaves the screen, which TestFlight
+ * showed as crashes of 2.3.0-2.3.3. So the lock is taken and released inside [suspension]: the app holds a
+ * background task for as long as the file is locked, and when that time runs out the guarded call is cancelled and
+ * the lock released before the process may be suspended.
  */
 class FileCrossProcessLock(
     private val locks: Path,
-    private val fileSystem: FileSystem = SystemFileSystem
+    private val fileSystem: FileSystem = SystemFileSystem,
+    private val suspension: SuspensionGuard = NoSuspensionGuard,
 ) : CrossProcessLock {
 
     private val inProcess = SingleProcessLock()
@@ -40,11 +45,13 @@ class FileCrossProcessLock(
     override suspend fun <T> withLock(name: String, action: suspend () -> T): T {
         require(name.isNotEmpty() && NAME.matches(name)) { "'$name' is not a lock name" }
         return inProcess.withLock(name) {
-            val descriptor = acquire(locks / "$name.lock")
-            try {
-                action()
-            } finally {
-                release(descriptor)
+            suspension.hold("lock $name") {
+                val descriptor = acquire(locks / "$name.lock")
+                try {
+                    action()
+                } finally {
+                    release(descriptor)
+                }
             }
         }
     }

@@ -11,6 +11,13 @@ publication or deployment.
   minutes (about 140 entries per widget) took more processor time than the extension is allowed (16 s of 20, four
   `cpu_resource` reports on 2.3.3 and 2.3.4). On a Mac one tick per half hour is kept: the now line and the lesson
   progress move in half-hour steps there, the countdown stays live, and an iPhone and an iPad keep every tick.
+- iOS: the app is no longer killed in the background with `0xdead10cc` (TestFlight crash reports of 2.3.0-2.3.3:
+  launched by the system after the phone was switched on, or left overnight, and killed while a token refresh
+  waited for the network). iOS kills a process that is suspended with a lock on an App Group file, and
+  `locks/myitmo-refresh.lock` was held across the refresh request with nothing keeping the app awake. The file lock
+  is now taken inside a UIKit background task (`SuspensionGuard`, `ExpiringSuspensionGuard`, `UiBackgroundTime`): the
+  app stays awake while the file is locked, and when that time runs out the refresh is cancelled and the lock
+  released before the app is suspended; the refresh then fails like a network error and is tried again later.
 - Person profile: a long press on a contact copies the value the row shows, on Android at once (with a haptic; the
   system or a toast confirms it) and on iOS through a `Скопировать` menu; a tap still opens its destination. Plain
   text contacts (Skype, unknown shapes) can be copied too. Kit: `ListRow` takes `onLongClick` and `onLongClickLabel`.
