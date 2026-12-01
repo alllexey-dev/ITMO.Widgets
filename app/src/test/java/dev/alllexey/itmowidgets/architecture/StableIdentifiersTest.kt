@@ -289,6 +289,7 @@ class StableIdentifiersTest {
             "dev.alllexey.itmowidgets.feature.qr.work.QrWidgetUpdateWorker",
             "dev.alllexey.itmowidgets.core.notification.FcmTokenWorker",
             "dev.alllexey.itmowidgets.core.notification.FcmMessageWorker",
+            "dev.alllexey.itmowidgets.feature.sport.work.SportAttemptReportWorker",
             "dev.alllexey.itmowidgets.feature.schedule.work.ScheduleWidgetUpdateWorker",
             "dev.alllexey.itmowidgets.feature.schedule.work.CalendarSyncWorker",
             "dev.alllexey.itmowidgets.feature.schedule.work.ScheduleChangesWorker",

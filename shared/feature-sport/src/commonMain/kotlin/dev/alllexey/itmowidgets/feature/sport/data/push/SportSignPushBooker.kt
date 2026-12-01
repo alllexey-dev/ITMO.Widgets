@@ -5,10 +5,14 @@ import dev.alllexey.itmoapi.myitmo.sport.SportSignResult
 import dev.alllexey.itmowidgets.client.error.BackendException
 import dev.alllexey.itmowidgets.client.push.FcmDecoder
 import dev.alllexey.itmowidgets.client.sport.SportApi
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptOutcome
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptReasons
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptReportRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportLessonDto
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
 import dev.alllexey.itmowidgets.core.diagnostics.AppDiagnostics
+import dev.alllexey.itmowidgets.core.notification.PushReceipt
 import dev.alllexey.itmowidgets.core.schedule.ScheduleWidgetRefreshRequester
 import dev.alllexey.itmowidgets.core.services.BackendGate
 import dev.alllexey.itmowidgets.core.sport.PendingSportBooking.QueueKind
@@ -16,11 +20,14 @@ import dev.alllexey.itmowidgets.core.sport.PendingSportBookingsRepository
 import dev.alllexey.itmowidgets.feature.sport.data.bell.SportResultLog
 import dev.alllexey.itmowidgets.feature.sport.domain.repository.SportBookingRepository
 import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 /**
  * The booking decision of a free or auto queue push, the same on every platform: Android's FCM handler
@@ -31,6 +38,12 @@ import kotlinx.serialization.json.JsonObject
  * MyITMO's refusal is reported and cancels the queue entry; both go to the bell's [SportResultLog]; a full lesson stays queued; any other failure is retried
  * by Backend later. Afterwards the bookings and the pending queues refresh. The demo session and a missing opt-in
  * book nothing.
+ *
+ * A push with Backend's attempt key ([PushReceipt.attempt]) also leaves one attempt report per lesson in the given
+ * [SportAttemptReportQueue] once its outcome is known: BOOKED, REJECTED and FULL by MyITMO's answer, FAILED with the
+ * reason of a missing answer ([failureReason]), SKIPPED for an ended (`lesson_ended`) or malformed (`malformed`) lesson.
+ * A lesson without a usable id, a repeated one and a booking the opt-in stopped midway leave none. Submitting never
+ * delays the booking's own calls and a failure of it is only logged.
  */
 class SportSignPushBooker(
     private val myItmo: MyItmoClient,
@@ -48,11 +61,19 @@ class SportSignPushBooker(
 
     /**
      * Books the lessons of [payload], a push of the [queue]'s type, and hands each booking or refusal to [report];
-     * a failing [report] never undoes the booking.
+     * a failing [report] never undoes the booking. With [receipt]'s attempt key each lesson's attempt report goes to
+     * [attempts].
      */
-    suspend fun book(queue: QueueKind, payload: JsonElement, report: suspend (SportSignNotice) -> Unit) {
+    suspend fun book(
+        queue: QueueKind,
+        payload: JsonElement,
+        receipt: PushReceipt = PushReceipt.NONE,
+        attempts: SportAttemptReportQueue = SportAttemptReportQueue.None,
+        report: suspend (SportSignNotice) -> Unit,
+    ) {
         if (demo.isActive() || !backend.mayCallBackend()) return
         val lessons = (payload as? JsonObject)?.get(LESSONS) as? JsonArray ?: return
+        val attempt = AttemptReporter(receipt, attempts)
         val seen = mutableSetOf<Long>()
         for (element in lessons.take(MAX_LESSONS)) {
             safely {
@@ -61,13 +82,28 @@ class SportSignPushBooker(
                 } catch (_: BackendException) {
                     // The decoder's cause may quote the payload, which names people: log only the fact.
                     diagnostics.warn(TAG, "Malformed sport push lesson skipped")
+                    rawLessonId(element)?.let { attempt.skipped(it, SportAttemptReasons.MALFORMED) }
                     return@safely
                 }
                 // Delayed work must not book an expired or malformed lesson.
-                if (lesson.id <= 0 || !seen.add(lesson.id) || lesson.end <= clock.now()) return@safely
-                val section = lesson.sectionName.trim().takeIf { it.isNotEmpty() } ?: return@safely
+                if (lesson.id <= 0 || !seen.add(lesson.id)) return@safely
+                if (lesson.end <= clock.now()) return@safely attempt.skipped(lesson.id, SportAttemptReasons.LESSON_ENDED)
+                val section = lesson.sectionName.trim().takeIf { it.isNotEmpty() }
+                    ?: return@safely attempt.skipped(lesson.id, SportAttemptReasons.MALFORMED)
+                // The opt-in turned off midway: no right to call Backend, the report included.
                 if (!backend.mayCallBackend()) return@safely
-                when (withContext(dispatchers.io) { myItmo.sport.signInLesson(lesson.id) }) {
+                val result = try {
+                    withContext(dispatchers.io) { myItmo.sport.signInLesson(lesson.id) }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    // Not MyItmoApi's classified answer (a token store failing, say): no decision, as before.
+                    diagnostics.warn(TAG, "Sport push booking failed for lesson ${lesson.id}", failure)
+                    attempt.answered(lesson.id, AttemptVerdict(SportAttemptOutcome.FAILED, failureReason(failure)))
+                    return@safely
+                }
+                val answeredAt = clock.now()
+                when (result) {
                     SportSignResult.Booked -> {
                         val notice = SportSignNotice(lesson.id, section, lesson.start, booked = true)
                         // A failed report must never turn a successful booking into a cancellation.
@@ -87,6 +123,8 @@ class SportSignPushBooker(
                     is SportSignResult.RetryLater ->
                         diagnostics.warn(TAG, "Sport push booking deferred for lesson ${lesson.id}")
                 }
+                // After the booking's own calls: the report waits for them, never the other way round.
+                attempt.answered(lesson.id, result.attemptVerdict(), answeredAt)
             }
         }
         safely { bookings.refreshSportBookings() }
@@ -114,6 +152,37 @@ class SportSignPushBooker(
     private suspend fun cancel(queue: QueueKind, id: Long) = when (queue) {
         QueueKind.AUTO -> api.cancelSportAutoSignEntryByLesson(id)
         QueueKind.FREE -> api.cancelSportFreeSignEntryByLesson(id)
+    }
+
+    /** The lesson id of a payload entry the decoder refused, when it still has a usable one. */
+    private fun rawLessonId(element: JsonElement): Long? =
+        ((element as? JsonObject)?.get("id") as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 }
+
+    /** Builds and submits the attempt reports of one push; nothing without an attempt key or a receive time. */
+    private inner class AttemptReporter(private val receipt: PushReceipt, private val queue: SportAttemptReportQueue) {
+
+        suspend fun skipped(lessonId: Long, reason: String) =
+            answered(lessonId, AttemptVerdict(SportAttemptOutcome.SKIPPED, reason))
+
+        suspend fun answered(lessonId: Long, verdict: AttemptVerdict, finishedAt: Instant = clock.now()) {
+            val attempt = receipt.attempt ?: return
+            val receivedAt = receipt.receivedAt ?: return
+            safely {
+                queue.submit(
+                    SportAttemptReportRequest(
+                        attempt = attempt,
+                        lessonId = lessonId,
+                        outcome = verdict.outcome,
+                        reason = verdict.reason,
+                        receivedAt = receivedAt,
+                        startedAt = receipt.startedAt,
+                        finishedAt = finishedAt,
+                        priority = receipt.priority,
+                        originalPriority = receipt.originalPriority,
+                    )
+                )
+            }
+        }
     }
 
     private suspend fun safely(block: suspend () -> Unit) {

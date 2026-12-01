@@ -1,11 +1,13 @@
 import Foundation
 
 /// A push's custom keys (Backend `docs/contracts/notifications.md`): `data`, the JSON envelope `{type, payload}` as a
-/// string, and `recipient_isu`, the ISU of the account it is for.
+/// string, `recipient_isu`, the ISU of the account it is for, and on a sport queue push `attempt`, the key of the
+/// attempt it is, which the attempt report sends back (nil from an older Backend: nothing is reported).
 struct PushMessage {
     let type: String
     let payload: [String: Any]
     let recipientIsu: Int?
+    let attempt: String?
 
     static let friendship = "FRIENDSHIP_EVENT_PAYLOAD"
     static let agentBooked = "SPORT_AGENT_BOOKED_PAYLOAD"
@@ -35,6 +37,7 @@ struct PushMessage {
         case let isu as NSNumber: recipientIsu = isu.intValue
         default: recipientIsu = nil
         }
+        attempt = (userInfo["attempt"] as? String).flatMap { (1...64).contains($0.count) ? $0 : nil }
     }
 }
 
@@ -58,6 +61,12 @@ struct PushedLesson: Equatable {
     let sectionName: String
     let start: Date
     let end: Date
+
+    /// The id of an entry `init` refuses, when it still has a usable one: its malformed lesson is reported.
+    static func rawId(_ value: Any) -> Int64? {
+        guard let id = ((value as? [String: Any])?["id"] as? NSNumber)?.int64Value, id > 0 else { return nil }
+        return id
+    }
 
     /// Nil for a malformed entry, which costs only itself.
     init?(_ value: Any) {
@@ -120,6 +129,71 @@ enum SportSignOutcome: String {
     }
 }
 
+/// MyITMO's answer to one sign-up and, without an answer, why (`network`, `timeout`, `auth`, `myitmo_error`): the
+/// outcome and reason of the attempt report.
+struct SportSignAnswer: Equatable {
+    let outcome: SportSignOutcome
+    var reason: String? = nil
+
+    /// A transport failure: `timeout` when the request timed out, else `network`.
+    static func noAnswer(_ error: Error) -> SportSignAnswer {
+        SportSignAnswer(outcome: .retryLater, reason: (error as? URLError)?.code == .timedOut ? "timeout" : "network")
+    }
+
+    /// An answer that decides nothing: MyITMO refused the session on HTTP 401 (`auth`), anything else is `myitmo_error`.
+    init(status: Int, body: Data) {
+        outcome = SportSignOutcome(status: status, body: body)
+        if outcome == .retryLater { reason = status == 401 ? "auth" : "myitmo_error" }
+    }
+
+    init(outcome: SportSignOutcome, reason: String? = nil) {
+        self.outcome = outcome
+        self.reason = reason
+    }
+
+    /// The attempt report's `outcome`.
+    var reported: String {
+        switch outcome {
+        case .signedIn: "BOOKED"
+        case .rejected: "REJECTED"
+        case .noCapacity: "FULL"
+        case .retryLater: "FAILED"
+        }
+    }
+}
+
+/// One attempt report (Backend's "Attempt reports", `POST /api/sport/attempts/report`), Android's
+/// `SportAttemptReportRequest` without the FCM priorities, which iOS does not have.
+struct SportAttemptReport: Equatable {
+    let attempt: String
+    let lessonId: Int64
+    let outcome: String
+    let reason: String?
+    let receivedAt: Date
+    let startedAt: Date
+    let finishedAt: Date
+
+    /// The JSON body: the instants in UTC with milliseconds, a nil reason left out.
+    var body: Data {
+        var json: [String: Any] = [
+            "attempt": attempt,
+            "lessonId": lessonId,
+            "outcome": outcome,
+            "receivedAt": Self.instant(receivedAt),
+            "startedAt": Self.instant(startedAt),
+            "finishedAt": Self.instant(finishedAt),
+        ]
+        if let reason { json["reason"] = reason }
+        return (try? JSONSerialization.data(withJSONObject: json, options: [.sortedKeys])) ?? Data()
+    }
+
+    private static func instant(_ date: Date) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.string(from: date)
+    }
+}
+
 /// A booked or refused lesson: what the notification tells.
 struct SportSignNotice: Equatable {
     let lessonId: Int64
@@ -139,14 +213,36 @@ struct SportPushCalls {
     static let myItmo = URL(string: "https://my.itmo.ru")!
 
     /// POST `/api/sport/sign/schedule/lessons` with `[id]`; a transport failure is `retryLater`.
-    func signIn(_ lesson: Int64, token: String) async -> SportSignOutcome {
+    func signIn(_ lesson: Int64, token: String) async -> SportSignAnswer {
         var request = URLRequest.push(
             "POST", Self.myItmo.appendingPathComponent("api/sport/sign/schedule/lessons"),
             body: Data("[\(lesson)]".utf8), contentType: "application/json"
         )
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        guard let answer = try? await transport.send(request) else { return .retryLater }
-        return SportSignOutcome(status: answer.status, body: answer.body)
+        do {
+            let answer = try await transport.send(request)
+            return SportSignAnswer(status: answer.status, body: answer.body)
+        } catch {
+            return .noAnswer(error)
+        }
+    }
+
+    /// POST `/api/sport/attempts/report` on Backend; best effort: whatever the answer or a failure, the report is
+    /// done, never retried or kept.
+    func report(_ report: SportAttemptReport, token: String) async {
+        guard let backend else { return }
+        var request = URLRequest.push(
+            "POST", backend.appendingPathComponent("api/sport/attempts/report"), body: report.body,
+            contentType: "application/json"
+        )
+        authorize(&request, token: token)
+        _ = try? await transport.send(request)
+    }
+
+    private func authorize(_ request: inout URLRequest, token: String) {
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue(appVersion, forHTTPHeaderField: "X-App-Version")
+        request.setValue(client(), forHTTPHeaderField: "X-Client")
     }
 
     /// POST `/api/sport/<queue>/lesson/<id>/<action>` on Backend (`mark-satisfied` or `cancel`); best effort, as
@@ -156,9 +252,7 @@ struct SportPushCalls {
         var request = URLRequest.push(
             "POST", backend.appendingPathComponent("api/sport/\(queue.rawValue)/lesson/\(lesson)/\(action)")
         )
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.setValue(appVersion, forHTTPHeaderField: "X-App-Version")
-        request.setValue(client(), forHTTPHeaderField: "X-Client")
+        authorize(&request, token: token)
         _ = try? await transport.send(request)
     }
 }
@@ -167,6 +261,11 @@ struct SportPushCalls {
 /// when malformed, unnamed, repeated or already ended, then booked on MyITMO. A booking is reported and marked
 /// satisfied on Backend, MyITMO's refusal is reported and cancels the queue entry, a full lesson stays queued, any
 /// other failure is retried by Backend. Bookings, pending queues and widgets refresh when the app runs next.
+///
+/// With Backend's `attempt` key each lesson also gets its attempt report, as Android's: BOOKED, REJECTED, FULL,
+/// FAILED with the reason of a missing answer, SKIPPED for an ended (`lesson_ended`) or malformed (`malformed`) lesson.
+/// It goes out with the lesson's settle, concurrently, or alone, best effort inside the extension's time: no token,
+/// a failed request or the time limit drop it, nothing is kept for later.
 struct SportPushBooker {
     let access: MyItmoAccess
     let calls: SportPushCalls
@@ -177,17 +276,44 @@ struct SportPushBooker {
         var retryLater = false
     }
 
-    func book(_ queue: SportQueue, payload: [String: Any]) async -> Booking {
+    /// The push's attempt key and when it was handed to the extension; without a key nothing is reported.
+    struct Attempt {
+        let key: String?
+        let receivedAt: Date
+    }
+
+    func book(_ queue: SportQueue, payload: [String: Any], attempt: Attempt? = nil) async -> Booking {
         var result = Booking()
         guard let lessons = payload["sportLessons"] as? [Any] else { return result }
+        let startedAt = now()
+        func report(_ lesson: Int64, _ outcome: String, _ reason: String?) -> SportAttemptReport? {
+            guard let attempt, let key = attempt.key else { return nil }
+            return SportAttemptReport(
+                attempt: key, lessonId: lesson, outcome: outcome, reason: reason,
+                receivedAt: attempt.receivedAt, startedAt: startedAt, finishedAt: now()
+            )
+        }
+        func skipped(_ lesson: Int64, _ reason: String) async {
+            await send(report(lesson, "SKIPPED", reason), token: nil)
+        }
         var seen = Set<Int64>()
         for value in lessons.prefix(100) {
             guard !Task.isCancelled else { break }
-            guard let lesson = PushedLesson(value), lesson.id > 0, seen.insert(lesson.id).inserted,
-                  lesson.end > now()
-            else { continue }
+            guard let lesson = PushedLesson(value) else {
+                if let id = PushedLesson.rawId(value) { await skipped(id, "malformed") }
+                continue
+            }
+            guard lesson.id > 0, seen.insert(lesson.id).inserted else { continue }
+            guard lesson.end > now() else {
+                await skipped(lesson.id, "lesson_ended")
+                continue
+            }
             let section = lesson.sectionName.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !section.isEmpty else { continue }
+            guard !section.isEmpty else {
+                await skipped(lesson.id, "malformed")
+                continue
+            }
+            // Without a token neither MyITMO nor Backend can be asked: the attempt goes unreported.
             guard let token = try? await access.validAccessToken() else {
                 result.retryLater = true
                 continue
@@ -195,19 +321,34 @@ struct SportPushBooker {
             func notice(booked: Bool) -> SportSignNotice {
                 SportSignNotice(lessonId: lesson.id, sectionName: section, start: lesson.start, booked: booked)
             }
-            switch await calls.signIn(lesson.id, token: token) {
+            let answer = await calls.signIn(lesson.id, token: token)
+            let attemptReport = report(lesson.id, answer.reported, answer.reason)
+            switch answer.outcome {
             case .signedIn:
                 result.notices.append(notice(booked: true))
-                await calls.settle(queue, lesson: lesson.id, action: "mark-satisfied", token: token)
+                async let settled: Void = calls.settle(queue, lesson: lesson.id, action: "mark-satisfied", token: token)
+                await send(attemptReport, token: token)
+                await settled
             case .rejected:
                 result.notices.append(notice(booked: false))
-                await calls.settle(queue, lesson: lesson.id, action: "cancel", token: token)
+                async let settled: Void = calls.settle(queue, lesson: lesson.id, action: "cancel", token: token)
+                await send(attemptReport, token: token)
+                await settled
             case .noCapacity:
-                break
+                await send(attemptReport, token: token)
             case .retryLater:
                 result.retryLater = true
+                await send(attemptReport, token: token)
             }
         }
         return result
+    }
+
+    /// Sends `report` with `token`, or with a fresh one when nil; nothing once the time limit cancelled the push.
+    private func send(_ report: SportAttemptReport?, token: String?) async {
+        guard let report, !Task.isCancelled else { return }
+        let bearer: String? = if let token { token } else { try? await access.validAccessToken() }
+        guard let bearer else { return }
+        await calls.report(report, token: bearer)
     }
 }

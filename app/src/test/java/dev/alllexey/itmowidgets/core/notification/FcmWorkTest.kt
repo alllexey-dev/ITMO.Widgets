@@ -16,6 +16,7 @@ import androidx.work.impl.WorkManagerImpl
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.google.firebase.messaging.RemoteMessage
+import dev.alllexey.itmowidgets.client.sport.model.PushPriority
 import dev.alllexey.itmowidgets.core.diagnostics.AppLog
 import dev.alllexey.itmowidgets.core.work.startWorkerGraph
 import dev.alllexey.itmowidgets.di.bridge.StopKoinRule
@@ -110,6 +111,48 @@ class FcmWorkTest {
         assertEquals(RECEIVED, FcmWork.receivedAt(inputs.single()))
     }
 
+    @Test
+    fun `the service carries a sport push's attempt key and FCM priorities into the work`() {
+        val context = startWorkerGraph(
+            module {
+                single<Clock> { FixedClock(RECEIVED) }
+                single<AppLog> { SilentLog }
+            }
+        )
+        val inputs = mutableListOf<Data>()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, capturingConfiguration(inputs))
+        val service = Robolectric.buildService(MyFirebaseMessagingService::class.java).create().get()
+        val data = mapOf("data" to PAYLOAD, "recipient_isu" to "100001", "attempt" to "sport-free:42:3")
+
+        service.onMessageReceived(RemoteMessage.Builder("test").setData(data).build())
+
+        val info = WorkManager.getInstance(context).getWorkInfosForUniqueWork(FcmWork.MESSAGES).get().single()
+        WorkManagerTestInitHelper.getTestDriver(context)!!.setAllConstraintsMet(info.id)
+        val receipt = FcmWork.receipt(inputs.single(), STARTED)
+        assertEquals("sport-free:42:3", receipt.attempt)
+        assertEquals(RECEIVED, receipt.receivedAt)
+        assertEquals(STARTED, receipt.startedAt)
+        // A message built without a priority reads as FCM's unknown one.
+        assertEquals(PushPriority.UNKNOWN, receipt.priority)
+        assertEquals(PushPriority.UNKNOWN, receipt.originalPriority)
+    }
+
+    @Test
+    fun `priorities are Firebase's or unknown, and a key Backend never issues is not kept`() {
+        assertEquals(PushPriority.HIGH, pushPriorityOf(RemoteMessage.PRIORITY_HIGH))
+        assertEquals(PushPriority.NORMAL, pushPriorityOf(RemoteMessage.PRIORITY_NORMAL))
+        assertEquals(PushPriority.UNKNOWN, pushPriorityOf(RemoteMessage.PRIORITY_UNKNOWN))
+        assertEquals(PushPriority.UNKNOWN, pushPriorityOf(7))
+
+        val input = FcmWork.messageRequest(PAYLOAD, 100001, RECEIVED, "x".repeat(65), PushPriority.HIGH, null)
+            .workSpec.input
+        assertEquals(
+            PushReceipt(attempt = null, receivedAt = RECEIVED, startedAt = STARTED, priority = PushPriority.HIGH),
+            FcmWork.receipt(input, STARTED),
+        )
+        assertEquals(PushReceipt(null, null, STARTED), FcmWork.receipt(Data.EMPTY, STARTED))
+    }
+
     /** Runs every work as a no-op that records its input, synchronously as the test WorkManager does. */
     private fun capturingConfiguration(inputs: MutableList<Data>) = Configuration.Builder()
         .setExecutor(SynchronousExecutor())
@@ -137,5 +180,6 @@ class FcmWorkTest {
     private companion object {
         const val PAYLOAD = """{"type":"known","payload":{}}"""
         val RECEIVED = Instant.fromEpochMilliseconds(1_764_536_400_000)
+        val STARTED = Instant.fromEpochMilliseconds(1_764_536_402_000)
     }
 }

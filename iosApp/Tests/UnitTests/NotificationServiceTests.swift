@@ -50,8 +50,8 @@ final class NotificationServiceTests: XCTestCase {
             let parts = line.components(separatedBy: ": ")
             let answer = try XCTUnwrap(answers[parts[0]], "no Swift case for \(parts[0])")
             transport.answers[Self.signUp] = answer
-            let outcome = await calls().signIn(9001, token: "synthetic-access")
-            XCTAssertEqual(outcome.rawValue, parts[1], parts[0])
+            let signIn = await calls().signIn(9001, token: "synthetic-access")
+            XCTAssertEqual(signIn.outcome.rawValue, parts[1], parts[0])
         }
     }
 
@@ -82,7 +82,11 @@ final class NotificationServiceTests: XCTestCase {
                 let calls = trace.filter {
                     $0.hasPrefix(Self.signUp) || $0.hasPrefix("backend POST /api/sport/\(kind)-sign/")
                 }
-                XCTAssertEqual(transport.requests, calls, "\(kind) \(name)")
+                XCTAssertEqual(transport.requests.filter { $0 != Self.attemptReport }, calls, "\(kind) \(name)")
+                let reports = try trace.filter { $0.hasPrefix("report ") }.map {
+                    try XCTUnwrap(JSONSerialization.jsonObject(with: Data($0.dropFirst(7).utf8)) as? [String: Any])
+                }
+                XCTAssertEqual(transport.reports.map(Self.comparable), reports.map(Self.comparable), "\(kind) \(name)")
                 let notices = trace.filter { $0.hasPrefix("success [") || $0.hasPrefix("failure [") }
                 if let first = notices.first {
                     let text = first[first.index(after: first.firstIndex(of: "[")!)..<first.firstIndex(of: "]")!]
@@ -125,7 +129,8 @@ final class NotificationServiceTests: XCTestCase {
         _ = await handler().handle(try push("SPORT_FREE_SIGN_LESSONS_PAYLOAD"))
 
         XCTAssertFalse(transport.clients.isEmpty)
-        XCTAssertEqual(transport.clients.filter { $0.service == "backend" }.map { $0.value }, [Self.client])
+        // The settle and the attempt report.
+        XCTAssertEqual(transport.clients.filter { $0.service == "backend" }.map { $0.value }, [Self.client, Self.client])
         XCTAssertTrue(transport.clients.filter { $0.service != "backend" }.allSatisfy { $0.value == nil })
     }
 
@@ -288,11 +293,66 @@ final class NotificationServiceTests: XCTestCase {
         XCTAssertEqual(sport.title, "Вы записаны на спорт")
     }
 
-    func testAnEndedLessonIsNotBooked() async throws {
+    func testAnEndedLessonIsNotBookedButReportedSkipped() async throws {
         let later = Self.now.addingTimeInterval(7 * 86_400)
+        tokens.value = MyItmoTokens(
+            accessToken: "synthetic-access", accessExpiresAt: later.addingTimeInterval(3600),
+            refreshToken: "synthetic-refresh", refreshExpiresAt: later.addingTimeInterval(86_400), idToken: "synthetic-id"
+        ).serialized
         let shown = await handler(now: later).handle(try push("SPORT_AUTO_SIGN_LESSONS_PAYLOAD"))
         XCTAssertTrue(shown.title.isEmpty && shown.body.isEmpty)
-        XCTAssertTrue(transport.requests.isEmpty)
+        XCTAssertEqual(transport.requests, [Self.attemptReport, Self.attemptReport], "no MyITMO call, one report per lesson")
+        XCTAssertEqual(transport.reports.map { $0["lessonId"] as? Int }, [9001, 9002])
+        XCTAssertTrue(transport.reports.allSatisfy { $0["outcome"] as? String == "SKIPPED" })
+        XCTAssertTrue(transport.reports.allSatisfy { $0["reason"] as? String == "lesson_ended" })
+    }
+
+    // MARK: Attempt reports
+
+    /// Each missing answer is FAILED with what tells it apart: no connection, a timeout, a refused session, any other.
+    func testAFailedSignUpIsReportedWithItsReason() async throws {
+        for (answer, reason) in [
+            (FakeTransport.Answer.network, "network"),
+            (.timeout, "timeout"),
+            (.reply(401, Data()), "auth"),
+            (.reply(502, Data("<html>Bad Gateway</html>".utf8)), "myitmo_error"),
+            (.reply(200, Data(#"{"error_code":0,"error_message":null,"result":null}"#.utf8)), "myitmo_error"),
+        ] {
+            transport = FakeTransport()
+            transport.answers[Self.signUp] = answer
+
+            _ = await handler().handle(try push("SPORT_FREE_SIGN_LESSONS_PAYLOAD"))
+
+            XCTAssertEqual(transport.reports.map { $0["outcome"] as? String }, ["FAILED"], reason)
+            XCTAssertEqual(transport.reports.map { $0["reason"] as? String }, [reason], reason)
+        }
+    }
+
+    /// `receivedAt` is when the extension got the push; iOS has no FCM priority, so neither field is sent.
+    func testAReportCarriesTheReceiveTimeAndNoPriority() async throws {
+        transport.answers[Self.signUp] = .reply(200, try fixture("lessons", "json"))
+        let received = Self.now.addingTimeInterval(-2.5)
+
+        _ = await handler().handle(try push("SPORT_FREE_SIGN_LESSONS_PAYLOAD"), receivedAt: received)
+
+        let report = try XCTUnwrap(transport.reports.first)
+        XCTAssertEqual(report["receivedAt"] as? String, "2026-10-05T23:59:57.500Z")
+        XCTAssertEqual(report["startedAt"] as? String, "2026-10-06T00:00:00.000Z")
+        XCTAssertNil(report["priority"])
+        XCTAssertNil(report["originalPriority"])
+        XCTAssertNil(report["reason"])
+    }
+
+    /// A push from an older Backend has no attempt key: it books as before and reports nothing.
+    func testAPushWithoutAnAttemptKeyReportsNothing() async throws {
+        transport.answers[Self.signUp] = .reply(200, try fixture("lessons", "json"))
+        let content = try push("SPORT_FREE_SIGN_LESSONS_PAYLOAD")
+        content.userInfo["attempt"] = nil
+
+        let shown = await handler().handle(content)
+
+        XCTAssertEqual(shown.title, "Вы записаны на спорт")
+        XCTAssertFalse(transport.requests.contains(Self.attemptReport))
     }
 
     // MARK: Session
@@ -414,6 +474,20 @@ final class NotificationServiceTests: XCTestCase {
     // MARK: Fixtures
 
     private static let signUp = "my POST /api/sport/sign/schedule/lessons"
+    fileprivate static let attemptReport = "backend POST /api/sport/attempts/report"
+
+    /// A report with its instants as dates: Kotlin writes `...:00Z`, the extension `...:00.000Z`.
+    private static func comparable(_ report: [String: Any]) -> [String: String] {
+        let instant = ISO8601DateFormatter()
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return report.mapValues { value in
+            if let text = value as? String, let date = fractional.date(from: text) ?? instant.date(from: text) {
+                return String(date.timeIntervalSince1970)
+            }
+            return "\(value)"
+        }
+    }
     private static let tokenRefresh = "itmoid POST /auth/realms/itmo/protocol/openid-connect/token"
 
     private static let signedIn = SessionFile(isu: recipient, demo: false, alertsAllowed: true, servicesEnabled: true)
@@ -470,6 +544,7 @@ final class NotificationServiceTests: XCTestCase {
             "data": String(decoding: data, as: UTF8.self),
             "recipient_isu": fixture["recipient_isu"] ?? ""
         ]
+        if let attempt = fixture["attempt"] { content.userInfo["attempt"] = attempt }
         return content
     }
 
@@ -515,13 +590,26 @@ private final class FakeTransport: PushTransport {
     enum Answer {
         case reply(Int, Data)
         case network
+        case timeout
         case hang
     }
 
     var answers: [String: Answer] = [:]
-    private(set) var requests: [String] = []
-    private(set) var bodies: [String] = []
-    private(set) var clients: [(service: String, value: String?)] = []
+    // Locked: a settle and an attempt report run concurrently.
+    private let lock = NSLock()
+    private var log: [(request: String, body: String, client: (service: String, value: String?))] = []
+    var requests: [String] { lock.withLock { log.map(\.request) } }
+    var bodies: [String] { lock.withLock { log.map(\.body) } }
+    var clients: [(service: String, value: String?)] { lock.withLock { log.map(\.client) } }
+
+    /// The attempt reports sent to Backend, as JSON objects.
+    var reports: [[String: Any]] {
+        lock.withLock {
+            log.filter { $0.request == NotificationServiceTests.attemptReport }.compactMap {
+                (try? JSONSerialization.jsonObject(with: Data($0.body.utf8))) as? [String: Any]
+            }
+        }
+    }
 
     func send(_ request: URLRequest) async throws -> (status: Int, body: Data) {
         let service = switch request.url?.host {
@@ -531,12 +619,13 @@ private final class FakeTransport: PushTransport {
         }
         let key = "\(service) \(request.httpMethod ?? "") \(request.url?.path ?? "")"
         let body = request.httpBody.map { String(decoding: $0, as: UTF8.self) }
-        requests.append(service == "my" ? "\(key) \(body ?? "")" : key)
-        bodies.append(body ?? "")
-        clients.append((service, request.value(forHTTPHeaderField: "X-Client")))
+        let entry = (service == "my" ? "\(key) \(body ?? "")" : key, body ?? "",
+                     (service, request.value(forHTTPHeaderField: "X-Client")))
+        lock.withLock { log.append(entry) }
         switch answers[key] ?? .reply(200, Data("{}".utf8)) {
         case let .reply(status, data): return (status, data)
         case .network: throw URLError(.notConnectedToInternet)
+        case .timeout: throw URLError(.timedOut)
         case .hang:
             try await Task.sleep(nanoseconds: 60_000_000_000)
             throw URLError(.timedOut)

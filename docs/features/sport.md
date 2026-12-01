@@ -124,6 +124,10 @@ waits for the viewer's queues and friends that only the sport tab refreshes.
   stay silent, the queue keeps waiting; network, auth and other failures -> log only, Backend retries later. The demo
   and a missing opt-in book nothing. Reports go to the `sport` channel and to `SportResultLog`
   (the JSON file sport_results.json in the no-backup directory), which the bell reads.
+- With Backend's `attempt` key ([`PushReceipt`](notifications.md#attempt-reports)) each lesson also leaves an attempt
+  report for Backend in a `SportAttemptReportQueue`, after the lesson's own calls: `Booked`, `Rejected` and `Full` as
+  they are, `RetryLater` (and an unclassified failure) as `FAILED` with the reason its cause tells, an ended or
+  malformed lesson as `SKIPPED`. Mapping and delivery: [notifications](notifications.md#attempt-reports).
 - Android adapter: `SportSignPushHandler` (free and auto instances as named `FcmPayloadHandler`s, run by
   `FcmMessageWorker`). See [notifications](notifications.md).
 

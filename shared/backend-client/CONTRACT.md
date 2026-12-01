@@ -31,7 +31,7 @@ push decoder needs no client instance.
 |---|---|---|---|
 | `users` | `users`, `UsersApi` | `GET /api/users/{isu}`, `GET /api/users/{isu}/friends`, `POST /api/users/lookup`, `GET` and `PUT /api/users/me/privacy`, `PUT /api/users/me/id-token`, `GET /api/users/me/data`, `PUT /api/users/me/consent`, `DELETE /api/users/me` | `B/docs/contracts/privacy.md`, `B/docs/contracts/friendships.md`, `B/docs/contracts/connections.md` |
 | `friends` | `friends`, `FriendsApi` | `GET /api/friends`, `GET /api/friends/requests/incoming` and `outgoing`, `POST /api/friends/{isu}/request`, `accept`, `reject` and `cancel`, `DELETE /api/friends/{isu}` | `B/docs/contracts/friendships.md` |
-| `sport` | `sport`, `SportApi` | `POST /api/sport/sign/sync`, `GET /api/sport/friends/sport-bookings`, `GET /api/sport/users/{isu}/bookings`, `GET /api/sport/auto-sign/limits`; under `/api/sport/free-sign` and `/api/sport/auto-sign` each: `GET entry/my`, `POST entry/create`, `entry/{id}/cancel`, `lesson/{lessonId}/cancel` and `lesson/{lessonId}/mark-satisfied`, `queue/current` (`GET` for free-sign, `POST` for auto-sign); under `/api/sport/sections`: `GET my`, `GET slots`, `POST create`, `{id}/occurrence` and `{id}/stop` | `B/docs/contracts/sport-automation.md`, `B/docs/contracts/privacy.md` |
+| `sport` | `sport`, `SportApi` | `POST /api/sport/sign/sync`, `POST /api/sport/attempts/report`, `GET /api/sport/friends/sport-bookings`, `GET /api/sport/users/{isu}/bookings`, `GET /api/sport/auto-sign/limits`; under `/api/sport/free-sign` and `/api/sport/auto-sign` each: `GET entry/my`, `POST entry/create`, `entry/{id}/cancel`, `lesson/{lessonId}/cancel` and `lesson/{lessonId}/mark-satisfied`, `queue/current` (`GET` for free-sign, `POST` for auto-sign); under `/api/sport/sections`: `GET my`, `GET slots`, `POST create`, `{id}/occurrence` and `{id}/stop` | `B/docs/contracts/sport-automation.md`, `B/docs/contracts/privacy.md` |
 | `links` | `links`, `SubjectLinksApi` | `GET /api/subjects/{subjectId}/links`, `PUT /api/subjects/{subjectId}/links/pin`, `PUT` and `DELETE /api/links/{id}`, `PUT /api/links/{id}/vote`, `POST /api/links/{id}/report`, `GET /api/users/me/restrictions` | `B/docs/contracts/subject-links.md` |
 | `sheets` | `sheets`, `SheetRulesApi` | `GET` and `POST /api/links/{id}/sheet-rule` | `B/docs/contracts/sheet-rules.md` |
 | `reviews` | `reviews`, `TeacherReviewsApi` | `GET /api/teachers/{isu}/reviews`, `PUT` and `DELETE /api/teachers/{isu}/reviews/mine`, `GET /api/teachers/{isu}/reviews/hints`, `GET /api/teachers/summary-levels`, `PUT /api/reviews/{id}/vote`, `POST /api/reviews/{id}/report` | `B/docs/contracts/teacher-reviews.md` |
@@ -78,7 +78,7 @@ serializer in the `json` package (13 Q7 (b)):
 
 | Policy | Serializer | Unknown value | Enums |
 |---|---|---|---|
-| Strict | `StrictEnumSerializer` | fails decoding | `RelationshipState`, `SharingVisibility`, `LinkVisibility`, `FriendshipEvent`, the request-only enums (`ReportReason`) |
+| Strict | `StrictEnumSerializer` | fails decoding | `RelationshipState`, `SharingVisibility`, `LinkVisibility`, `FriendshipEvent`, the request-only enums (`ReportReason`, `SportAttemptOutcome`, `PushPriority`) |
 | Most restrictive | `FallbackEnumSerializer` | decodes as `ALL` | `RestrictionCapability` |
 | Display | `UnknownTolerantEnumSerializer` | decodes as `UNKNOWN` | `QueueEntryStatus`, `SportSectionOccurrenceState`, `LinkCategory`, `SubjectLinkStatus`, `TeacherReviewKind`, `TeacherReviewStatus`, `SummaryLevel`, `SummaryConfidence`, `SummaryScaleKind`, `SummaryScaleValue`, `PairingKind`, `ConnectionClient`, `ConnectionScope`, `ItmoStatus`, `ClientDeployment` |
 
@@ -220,7 +220,8 @@ and an OpenAPI snapshot (`B/docs/openapi.json`). This module tests against a ven
   matches an operation.
 - Models: every type in `WireModels` matches the component schema of the same name: the same property names, a
   non-null property without a default is `required`, a property Backend may send as `null` is nullable, enum
-  constants except `UNKNOWN` equal the schema's `enum`, a nested model names the same schema, and the sealed sport
+  constants except `UNKNOWN` equal the schema's `enum` (all of them when Backend's enum names `UNKNOWN` too, as
+  `PushPriority`), a nested model names the same schema, and the sealed sport
   types have the schema's `oneOf` with the `type` values `free` and `auto`. A model that reaches an unlisted model
   or enum fails, so a new top-level request or answer type joins `WireModels`.
 - `PendingBackendFields` lists the client fields Backend has not shipped yet, each with its reason;

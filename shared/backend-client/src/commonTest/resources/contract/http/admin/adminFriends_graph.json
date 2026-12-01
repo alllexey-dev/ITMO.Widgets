@@ -1,0 +1,48 @@
+{
+  "success": true,
+  "data": {
+    "users": [
+      {
+        "isu": 100001,
+        "name": "Студент Тестовый",
+        "pictureUrl": null,
+        "group": null
+      },
+      {
+        "isu": 100002,
+        "name": "Друг Первый",
+        "pictureUrl": "https://example.org/avatars/100002.jpg",
+        "group": {
+          "name": "К3240",
+          "course": 2,
+          "facultyShortName": "ФИТИП"
+        }
+      },
+      {
+        "isu": 100003,
+        "name": "Студент Третий",
+        "pictureUrl": null,
+        "group": null
+      },
+      {
+        "isu": 100004,
+        "name": "",
+        "pictureUrl": null,
+        "group": null
+      }
+    ],
+    "friendships": [
+      {
+        "from": 100001,
+        "to": 100002
+      }
+    ],
+    "requests": [
+      {
+        "from": 100003,
+        "to": 100001
+      }
+    ]
+  },
+  "error": null
+}

@@ -6,6 +6,12 @@ publication or deployment.
 
 ## Unreleased
 
+- Sport queue pushes: the phone tells Backend what became of each pushed attempt (`POST /api/sport/attempts/report`:
+  booked, refused, full, failed with `network`, `timeout`, `auth` or `myitmo_error`, skipped as `lesson_ended` or
+  `malformed`, with the receive, start and finish times and, on Android, the FCM priorities), so a push that never
+  arrived can be told from one that could not book. Android queues each report as its own network-bound work outside
+  the push chain (kept two days, at most 50); the iOS notification service sends it best effort and drops it when it
+  fails. Diagnostics only: booking is unchanged. The consent list now names the attempt results.
 - Android: the work that handles a push (a sport booking, a friendship event, every type) is expedited from
   Android 12 (API 31), so it starts at once and finishes on an idle phone at night. As ordinary work it ran in Doze
   only for the few seconds a high-priority push allows and was then stopped until the phone woke up: 42 auto-sign

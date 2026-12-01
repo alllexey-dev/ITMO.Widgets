@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.client.sport
 import dev.alllexey.itmowidgets.client.error.BackendException
 import dev.alllexey.itmowidgets.client.sport.model.FriendsSportBookingsResponse
 import dev.alllexey.itmowidgets.client.sport.model.MySportSection
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptReportRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignEntry
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignQueue
@@ -53,6 +54,15 @@ interface SportApi {
      */
     @Throws(BackendException::class, CancellationException::class)
     suspend fun userSportBookings(isu: Int): UserSportBookingsResponse
+
+    /**
+     * `POST /api/sport/attempts/report`: what this device did with one queue push ([SportAttemptReportRequest]).
+     * Diagnostics only, never a queue change. A repeat from the same install is 200 and keeps the first report; `404`
+     * when the attempt is unknown, not the caller's or past Backend's retention; `400` for a key Backend never issues,
+     * another lesson, a broken reason or an instant outside 2000-2100.
+     */
+    @Throws(BackendException::class, CancellationException::class)
+    suspend fun reportSportAttempt(request: SportAttemptReportRequest)
 
     /** `GET /api/sport/free-sign/entry/my`: the viewer's free-sign entries. */
     @Throws(BackendException::class, CancellationException::class)

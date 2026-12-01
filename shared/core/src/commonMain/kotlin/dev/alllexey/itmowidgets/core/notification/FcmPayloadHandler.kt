@@ -10,4 +10,7 @@ interface FcmPayloadHandler {
 
     /** Handles one push and posts through [notifier] only, which drops everything while [channel] is off. */
     suspend fun handle(payload: JsonElement, notifier: AppNotifier)
+
+    /** [handle] with what the platform knew about the push; only the sport queue handlers read [receipt]. */
+    suspend fun handle(payload: JsonElement, notifier: AppNotifier, receipt: PushReceipt) = handle(payload, notifier)
 }

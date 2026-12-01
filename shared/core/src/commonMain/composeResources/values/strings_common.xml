@@ -163,7 +163,7 @@
     <string name="services_stored_identity">ИСУ, имя и фото из ITMO.ID</string>
     <string name="services_stored_group">Учебная группа</string>
     <string name="services_stored_schedule">Расписание на ближайшие недели</string>
-    <string name="services_stored_sport">Записи и очереди на спорт</string>
+    <string name="services_stored_sport">Записи и очереди на спорт, итоги попыток записи</string>
     <string name="services_stored_links">Ваши ссылки к предметам</string>
     <string name="services_stored_device">Токен уведомлений этого устройства</string>
     <string name="services_stored_identity_short">ИСУ, имя и фото</string>

@@ -1,5 +1,7 @@
 # The sport fixtures SportVendoredFixturesTest checks (scripts/sync-backend-contract.sh vendors them). Not
 # mirrored: http/sport-*-sign/mark*EntrySatisfied.json (by entry ID, no app caller).
+http/sport-attempts/reportSportAttempt.json
+http/sport-attempts/reportSportAttemptAndroid.json
 http/sport-auto-sign/cancelSportAutoSignEntry.json
 http/sport-auto-sign/cancelSportAutoSignEntryByLesson.json
 http/sport-auto-sign/createSportAutoSignEntry.json
@@ -21,6 +23,8 @@ http/sport-sections/updateSportSectionOccurrence.json
 http/sport/friendsSportBookings.json
 http/sport/syncSportLessons.json
 http/sport/userSportBookings.json
+requests/SportAttemptReportRequest.json
+requests/SportAttemptReportRequestAndroid.json
 requests/SportAutoSignRequest.json
 requests/SportFreeSignRequest.json
 requests/SportLessonIds.json

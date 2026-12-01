@@ -5,6 +5,7 @@ import dev.alllexey.itmowidgets.client.contract.ResponseClaim
 import dev.alllexey.itmowidgets.client.contract.assertAreaClaims
 import dev.alllexey.itmowidgets.client.sport.model.FriendsSportBookingsResponse
 import dev.alllexey.itmowidgets.client.sport.model.MySportSection
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptReportRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignRequest
@@ -32,6 +33,12 @@ class SportVendoredFixturesTest {
 
     private val responses = listOf(
         ResponseClaim("http/sport/syncSportLessons.json", null) { sport.syncSportLessons(SportRouteCases.lessonIds) },
+        ResponseClaim("http/sport-attempts/reportSportAttempt.json", null) {
+            sport.reportSportAttempt(SportRouteCases.attemptReport)
+        },
+        ResponseClaim("http/sport-attempts/reportSportAttemptAndroid.json", null) {
+            sport.reportSportAttempt(SportRouteCases.androidAttemptReport)
+        },
         ResponseClaim("http/sport/friendsSportBookings.json", FriendsSportBookingsResponse.serializer()) {
             sport.friendsSportBookings()
         },
@@ -90,6 +97,8 @@ class SportVendoredFixturesTest {
 
     private val requests = listOf(
         RequestClaim("requests/SportLessonIds.json", ListSerializer(Long.serializer())),
+        RequestClaim("requests/SportAttemptReportRequest.json", SportAttemptReportRequest.serializer()),
+        RequestClaim("requests/SportAttemptReportRequestAndroid.json", SportAttemptReportRequest.serializer()),
         RequestClaim("requests/SportFreeSignRequest.json", SportFreeSignRequest.serializer()),
         RequestClaim("requests/SportAutoSignRequest.json", SportAutoSignRequest.serializer()),
         RequestClaim("requests/SportSectionRequest.json", SportSectionRequest.serializer()),

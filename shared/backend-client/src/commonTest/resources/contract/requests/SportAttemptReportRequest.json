@@ -1,0 +1,9 @@
+{
+  "attempt": "sport-free:11:3",
+  "lessonId": 9001,
+  "outcome": "FAILED",
+  "reason": "timeout",
+  "receivedAt": "2026-10-07T06:00:01Z",
+  "startedAt": "2026-10-07T06:04:30Z",
+  "finishedAt": "2026-10-07T06:04:45Z"
+}

@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.client.sport
 
 import dev.alllexey.itmowidgets.client.contract.VendoredContract
 import dev.alllexey.itmowidgets.client.json.BackendJson
+import dev.alllexey.itmowidgets.client.support.RouteCase
 import dev.alllexey.itmowidgets.client.support.assertRequest
 import dev.alllexey.itmowidgets.client.support.record
 import dev.alllexey.itmowidgets.client.support.runSuspend
@@ -19,7 +20,7 @@ class SportRequestTest {
 
     @Test
     fun everyPublicFunctionHasOneCase() {
-        assertEquals(21, SportRouteCases.all.size)
+        assertEquals(22, SportRouteCases.all.size)
         assertEquals(SportRouteCases.all.size, SportRouteCases.all.map { it.name }.toSet().size)
     }
 
@@ -30,6 +31,25 @@ class SportRequestTest {
             "/api/sport/sign/sync",
             body = VendoredContract.read("requests/SportLessonIds.json"),
         )
+    }
+
+    @Test
+    fun reportSportAttemptSendsBackendsRequest() = runSuspend {
+        SportRouteCases.reportSportAttempt.assertRequest(
+            HttpMethod.Post,
+            "/api/sport/attempts/report",
+            body = VendoredContract.read("requests/SportAttemptReportRequest.json"),
+        )
+    }
+
+    @Test
+    fun anAndroidReportSendsBackendsRequestWithThePriorities() = runSuspend {
+        RouteCase("reportSportAttemptAndroid") { sport.reportSportAttempt(SportRouteCases.androidAttemptReport) }
+            .assertRequest(
+                HttpMethod.Post,
+                "/api/sport/attempts/report",
+                body = VendoredContract.read("requests/SportAttemptReportRequestAndroid.json"),
+            )
     }
 
     @Test
