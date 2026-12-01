@@ -11,6 +11,10 @@ publication or deployment.
   only for the few seconds a high-priority push allows and was then stopped until the phone woke up: 42 auto-sign
   entries used all ten night pushes without booking. Out of expedited quota the push still runs as ordinary work;
   below API 31 nothing changes (no foreground service). The work's input also keeps the time the push arrived.
+- Self-hosted agents are open to every user (alllexey-dev/itmo-widgets-backend#84): the README no longer calls itmo-widgets-agent a
+  closed beta, and the pairing error for a 403 says «Сервер сейчас не подключает такие устройства» instead of
+  «Такие устройства пока недоступны для вашего аккаунта», since Backend no longer gates agents per account. The
+  error stays for a client kind switched off on the server or a suspended client app.
 - iOS on a Mac: the schedule widgets (day, cards, next lesson, the classic list) no longer stay on the grey system
   placeholder. macOS draws and archives every entry of a widget timeline at once, and the timeline's tick every five
   minutes (about 140 entries per widget) took more processor time than the extension is allowed (16 s of 20, four
