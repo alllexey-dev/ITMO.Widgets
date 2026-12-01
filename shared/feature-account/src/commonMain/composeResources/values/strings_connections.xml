@@ -159,7 +159,7 @@
     <string name="pair_link_mismatch">QR не совпадает с запросом. Запустите подключение на устройстве заново</string>
     <string name="pair_unsupported">Обновите приложение, чтобы подключить это устройство</string>
     <string name="pair_too_many">Подключено слишком много устройств этого типа. Отключите одно в «Устройствах»</string>
-    <string name="pair_client_unavailable">Такие устройства пока недоступны для вашего аккаунта</string>
+    <string name="pair_client_unavailable">Сервер сейчас не подключает такие устройства</string>
     <string name="pair_services_disabled">Нужно подключение к серверу ITMO.Widgets</string>
     <string name="pair_lock_required">Включите блокировку экрана, чтобы подключать устройства</string>
     <string name="pair_cancelled">Вход не завершён, устройство не подключено</string>
