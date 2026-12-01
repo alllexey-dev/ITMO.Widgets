@@ -85,7 +85,10 @@ The app opens every code with `?protocol=2`, so Backend answers both protocols (
 a protocol-1 challenge (a client that sent `scopes`: today's agent, itmo-mcp without `--itmo-cookie`, the web) gets the
 card with scope switches and the v1 bundle byte for byte; a protocol-2 one (a client that sent `grants`) gets the
 grant card and the v2 bundle. The preview's `protocol` decides; a newer protocol, or a protocol-2 request that
-requires an ITMO grant this version cannot mint, is «Обновите приложение, чтобы подключить это устройство».
+requires an ITMO grant this version cannot mint, is «Обновите приложение, чтобы подключить это устройство». A 403
+(`Forbidden`) on open or approve means Backend has this kind of client switched off for everyone or the client app
+suspended: «Сервер сейчас не подключает такие устройства» (`pair_client_unavailable`). Agents and MCP servers need no
+per-user access; a Backend before the agents opened also answered 403 to a user outside the closed agent beta.
 
 1. The link (scanner, paste or App Link) is parsed by `PairLink`; `open` returns the request, shown only when
    Backend's `keyCommitment` equals `SHA-256("iw-pair-commit-v1" || pk || s)` of the link.

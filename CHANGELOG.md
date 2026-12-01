@@ -6,6 +6,15 @@ publication or deployment.
 
 ## Unreleased
 
+- Android: the work that handles a push (a sport booking, a friendship event, every type) is expedited from
+  Android 12 (API 31), so it starts at once and finishes on an idle phone at night. As ordinary work it ran in Doze
+  only for the few seconds a high-priority push allows and was then stopped until the phone woke up: 42 auto-sign
+  entries used all ten night pushes without booking. Out of expedited quota the push still runs as ordinary work;
+  below API 31 nothing changes (no foreground service). The work's input also keeps the time the push arrived.
+- Self-hosted agents are open to every user (alllexey-dev/itmo-widgets-backend#84): the README no longer calls itmo-widgets-agent a
+  closed beta, and the pairing error for a 403 says «Сервер сейчас не подключает такие устройства» instead of
+  «Такие устройства пока недоступны для вашего аккаунта», since Backend no longer gates agents per account. The
+  error stays for a client kind switched off on the server or a suspended client app.
 - Copy: 21 strings no longer join two sentences with a dash (sport queue sheets, new-device notifications, sign-in,
   the unsupported-version screen, a few hints); the dormitory texts name the site `My ITMO` instead of `my.itmo`.
 - iOS on a Mac: the schedule widgets (day, cards, next lesson, the classic list) no longer stay on the grey system
