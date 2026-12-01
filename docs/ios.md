@@ -406,6 +406,14 @@ calendar sync), keeps Android's periods in
   it ignores the types switched off in the app (`disabledPushes`) until `honorsDisabledPushes` comes with the
   filtering entitlement (a sport push would still book first); shows friendship pushes as Backend sent them, but a woman's acceptance of a request, whose body it rewrites in the feminine form (`notification_friend_accepted_female`, by the actor's `gender` in the payload; Backend's alert is masculine); books sport pushes through `SportPushBooker` on MyITMO and reports
   the outcome to Backend with the app's `X-App-Version` and `X-Client` (the install id from session-v1.json).
+- Attempt reports. A sport push's `attempt` key (read by name, like `recipient_isu`) makes the extension send one
+  attempt report per lesson ([notifications](features/notifications.md#attempt-reports)): `receivedAt` is when
+  `didReceive` ran, `priority` and `originalPriority` are left out (APNs has no FCM priority), the reason of a failed
+  sign-up comes from `SportSignAnswer` (`URLError.timedOut` is `timeout`, another transport failure `network`, HTTP 401
+  `auth`, any other answer without a decision `myitmo_error`). It goes out concurrently with the settle call, or alone,
+  and is dropped when it fails, when no ITMO.ID token can be had or when the extension's time runs out: nothing is
+  left for the app, so a phone offline during the push reports nothing (Android queues it). Tests replay the Kotlin
+  golden `report` lines of `push.txt`.
   `MyItmoAccess` refreshes the token under the `myitmo-refresh` lock. Tests replay the Kotlin
   golden fixtures (`NotificationServiceTests`), since `simctl push` never runs an extension.
 

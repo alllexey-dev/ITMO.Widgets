@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.core.notification
 
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import dev.alllexey.itmowidgets.client.sport.model.PushPriority
 import dev.alllexey.itmowidgets.core.diagnostics.AppLog
 import dev.alllexey.itmowidgets.di.KoinStarter
 import kotlin.time.Clock
@@ -26,9 +27,21 @@ class MyFirebaseMessagingService : FirebaseMessagingService(), KoinComponent {
             val receivedAt = clock.now()
             val json = message.data["data"] ?: return
             val recipientIsu = message.data["recipient_isu"]?.toIntOrNull()?.takeIf { it > 0 } ?: return
-            FcmWork.receive(this, json, recipientIsu, receivedAt)
+            FcmWork.receive(
+                this, json, recipientIsu, receivedAt,
+                attempt = message.data["attempt"],
+                priority = pushPriorityOf(message.priority),
+                originalPriority = pushPriorityOf(message.originalPriority),
+            )
         } catch (error: Exception) {
             log.warn("FirebaseMessaging", "FCM enqueue failed: ${error.javaClass.simpleName}")
         }
     }
+}
+
+/** Firebase's `RemoteMessage.PRIORITY_*` as the attempt report names it; any other value is [PushPriority.UNKNOWN]. */
+internal fun pushPriorityOf(priority: Int): PushPriority = when (priority) {
+    RemoteMessage.PRIORITY_HIGH -> PushPriority.HIGH
+    RemoteMessage.PRIORITY_NORMAL -> PushPriority.NORMAL
+    else -> PushPriority.UNKNOWN
 }

@@ -19,6 +19,7 @@ import dev.alllexey.itmowidgets.feature.schedule.ui.widget.ScheduleWidgetProvide
 import dev.alllexey.itmowidgets.feature.schedule.work.ScheduleWidgetWork
 import dev.alllexey.itmowidgets.feature.sport.domain.widget.SportWidgetSnapshotStore
 import dev.alllexey.itmowidgets.feature.sport.ui.widget.SportWidgetProviders
+import dev.alllexey.itmowidgets.feature.sport.work.SportAttemptReportWork
 import dev.alllexey.itmowidgets.feature.sport.work.SportWidgetWork
 
 class AndroidSessionLifecycleEffects(
@@ -36,6 +37,8 @@ class AndroidSessionLifecycleEffects(
 
     override suspend fun prepareForSessionChange() {
         FcmWork.cancelMessages(context)
+        // A report queued for this account must not go out under the next one's bearer.
+        SportAttemptReportWork.cancelAll(context)
         notifier.clear()
         QrWidgetWork.cancelAll(context)
         ScheduleWidgetWork.cancelAll(context)

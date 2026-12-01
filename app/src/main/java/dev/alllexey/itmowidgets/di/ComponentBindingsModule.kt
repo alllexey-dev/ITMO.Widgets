@@ -13,11 +13,14 @@ import dev.alllexey.itmowidgets.feature.schedule.domain.widget.CardsWidgetPageSt
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSnapshotStore
 import dev.alllexey.itmowidgets.feature.social.data.push.FriendshipPushHandler
 import dev.alllexey.itmowidgets.feature.sport.data.push.SportAgentBookedPushHandler
+import dev.alllexey.itmowidgets.feature.sport.data.push.SportAttemptReportQueue
 import dev.alllexey.itmowidgets.feature.sport.data.push.SportSignPushHandler
+import dev.alllexey.itmowidgets.feature.sport.work.WorkManagerSportAttemptReportQueue
 import dev.alllexey.itmowidgets.feature.sport.data.widget.SportWidgetSnapshotStoreImpl
 import dev.alllexey.itmowidgets.feature.sport.domain.widget.SportWidgetSnapshotStore
 import dev.alllexey.itmowidgets.feature.connections.data.push.DeviceConnectedPushHandler
 import dev.alllexey.itmowidgets.feature.me.moderation.data.push.ModerationNoticePushHandler
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -41,8 +44,9 @@ val componentBindingsModule = module {
 
     // An open set: each handler carries its own qualifier, the dispatcher reads them all.
     singleOf(::FriendshipPushHandler) { named("friendship"); bind<FcmPayloadHandler>() }
-    single<FcmPayloadHandler>(named("sport-free")) { SportSignPushHandler(QueueKind.FREE, get()) }
-    single<FcmPayloadHandler>(named("sport-auto")) { SportSignPushHandler(QueueKind.AUTO, get()) }
+    single<SportAttemptReportQueue> { WorkManagerSportAttemptReportQueue(androidContext(), get()) }
+    single<FcmPayloadHandler>(named("sport-free")) { SportSignPushHandler(QueueKind.FREE, get(), get()) }
+    single<FcmPayloadHandler>(named("sport-auto")) { SportSignPushHandler(QueueKind.AUTO, get(), get()) }
     singleOf(::SportAgentBookedPushHandler) { named("sport-agent"); bind<FcmPayloadHandler>() }
     singleOf(::DeviceConnectedPushHandler) { named("device-connected"); bind<FcmPayloadHandler>() }
     singleOf(::ModerationNoticePushHandler) { named("moderation-notice"); bind<FcmPayloadHandler>() }

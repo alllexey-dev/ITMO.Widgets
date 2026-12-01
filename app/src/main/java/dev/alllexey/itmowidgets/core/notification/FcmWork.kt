@@ -12,10 +12,13 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import dev.alllexey.itmowidgets.client.sport.model.PushPriority
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptReportRequest
 import dev.alllexey.itmowidgets.core.services.BackendGate
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.session.SessionTokenStore
 import dev.alllexey.itmowidgets.di.KoinStarter
+import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import org.koin.core.Koin
@@ -28,6 +31,9 @@ object FcmWork {
     internal const val PAYLOAD = "payload"
     internal const val RECIPIENT = "recipient_isu"
     internal const val RECEIVED_AT = "received_at_ms"
+    internal const val ATTEMPT = "attempt"
+    internal const val PRIORITY = "priority"
+    internal const val ORIGINAL_PRIORITY = "original_priority"
     internal const val MESSAGES = "fcm-messages"
 
     /** KEEP: every process start calls this, and a waiting sync reads the current token when it runs anyway. */
@@ -38,12 +44,23 @@ object FcmWork {
 
     /**
      * One push becomes one link of the serialized `fcm-messages` chain, so two pushes never book concurrently and
-     * a booking outlives Firebase's short callback. [receivedAt] is the device time Firebase handed the message over.
+     * a booking outlives Firebase's short callback. [receivedAt] is the device time Firebase handed the message over;
+     * [attempt] is a sport queue push's attempt key and [priority] and [originalPriority] the FCM priorities it
+     * arrived and was sent with, all three for the attempt report.
      */
-    fun receive(context: Context, json: String, recipientIsu: Int, receivedAt: Instant) {
+    fun receive(
+        context: Context,
+        json: String,
+        recipientIsu: Int,
+        receivedAt: Instant,
+        attempt: String? = null,
+        priority: PushPriority? = null,
+        originalPriority: PushPriority? = null,
+    ) {
         if (json.toByteArray(Charsets.UTF_8).size > FcmPayloadDispatcher.MAX_PAYLOAD_BYTES) return
         WorkManager.getInstance(context).enqueueUniqueWork(
-            MESSAGES, ExistingWorkPolicy.APPEND_OR_REPLACE, messageRequest(json, recipientIsu, receivedAt)
+            MESSAGES, ExistingWorkPolicy.APPEND_OR_REPLACE,
+            messageRequest(json, recipientIsu, receivedAt, attempt, priority, originalPriority)
         )
     }
 
@@ -59,6 +76,9 @@ object FcmWork {
         json: String,
         recipientIsu: Int,
         receivedAt: Instant,
+        attempt: String? = null,
+        priority: PushPriority? = null,
+        originalPriority: PushPriority? = null,
         sdkInt: Int = Build.VERSION.SDK_INT,
     ): OneTimeWorkRequest {
         val builder = OneTimeWorkRequestBuilder<FcmMessageWorker>()
@@ -67,6 +87,9 @@ object FcmWork {
                     .putString(PAYLOAD, json)
                     .putInt(RECIPIENT, recipientIsu)
                     .putLong(RECEIVED_AT, receivedAt.toEpochMilliseconds())
+                    .putString(ATTEMPT, attempt?.takeIf { it.length in 1..SportAttemptReportRequest.MAX_ATTEMPT_LENGTH })
+                    .putString(PRIORITY, priority?.name)
+                    .putString(ORIGINAL_PRIORITY, originalPriority?.name)
                     .build()
             )
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -79,6 +102,19 @@ object FcmWork {
     internal fun receivedAt(input: Data): Instant? =
         input.getLong(RECEIVED_AT, 0L).takeIf { it > 0L }?.let(Instant::fromEpochMilliseconds)
 
+    /**
+     * What the work of [input] knows about its push for the attempt report; [startedAt] is when the work began. Work
+     * enqueued by an older build has no attempt key and so reports nothing.
+     */
+    internal fun receipt(input: Data, startedAt: Instant) = PushReceipt(
+        attempt = input.getString(ATTEMPT),
+        receivedAt = receivedAt(input),
+        startedAt = startedAt,
+        priority = input.getString(PRIORITY)?.let { name -> PushPriority.entries.firstOrNull { it.name == name } },
+        originalPriority = input.getString(ORIGINAL_PRIORITY)
+            ?.let { name -> PushPriority.entries.firstOrNull { it.name == name } },
+    )
+
     fun cancelMessages(context: Context) {
         WorkManager.getInstance(context).cancelAllWorkByTag(TAG)
     }
@@ -89,11 +125,15 @@ class FcmMessageWorker(context: Context, params: WorkerParameters) : CoroutineWo
     private val sessionTokens: SessionTokenStore by inject()
     private val backendGate: BackendGate by inject()
     private val dispatcher: FcmPayloadDispatcher by inject()
+    private val clock: Clock by inject()
 
     /** WorkManager can run a worker before `Application.onCreate()` has started Koin. */
     override fun getKoin(): Koin = KoinStarter.ensureStarted(applicationContext)
 
     override suspend fun doWork(): Result {
+        val startedAt = clock.now()
+        // A push for another account, signed out or without the opt-in is dropped unreported: the device has no
+        // right or no credentials to tell Backend about it.
         if (!FcmDeliveryGuard.canDeliver(
                 inputData.getInt(FcmWork.RECIPIENT, 0), currentUser.getCurrentUser()?.isu,
                 sessionTokens.hasRefreshToken(),
@@ -101,7 +141,7 @@ class FcmMessageWorker(context: Context, params: WorkerParameters) : CoroutineWo
             )
         ) return Result.success()
         val json = inputData.getString(FcmWork.PAYLOAD) ?: return Result.success()
-        dispatcher.dispatch(json)
+        dispatcher.dispatch(json, FcmWork.receipt(inputData, startedAt))
         // Booking retries are reserved by Backend, never blindly replay a complete push.
         return Result.success()
     }

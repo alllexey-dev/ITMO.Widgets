@@ -14,7 +14,8 @@ import UserNotifications
 /// - Sport: booked as Android's handler books; a booking or MyITMO's refusal retitles the alert with
 ///   `notification_sport_success` or `_failure` over Android's text; a failure before MyITMO's answer keeps Backend's
 ///   "a place is free"; a full lesson, or nothing left to book, is dropped, as Android shows nothing. Every booking
-///   and refusal is also left for the bell in the App Group.
+///   and refusal is also left for the bell in the App Group. With Backend's `attempt` key the booking's attempt report
+///   goes to Backend too (`SportPushBooker`); a push dropped above is never reported.
 /// - A type the user turned off in the app (`disabledPushes` of session-v1.json), with `honorsDisabledPushes` only:
 ///   dropped; a sport push still books and leaves its result for the bell.
 struct PushHandler {
@@ -27,7 +28,9 @@ struct PushHandler {
     /// Leaves each booking or refusal for the bell (`SportResultInbox`).
     var record: (SportSignNotice) -> Void = { _ in }
 
-    func handle(_ content: UNNotificationContent) async -> UNNotificationContent {
+    /// `receivedAt` is when the system handed the push to the extension (`didReceive`), the attempt report's
+    /// `receivedAt`; nil reads the booker's clock.
+    func handle(_ content: UNNotificationContent, receivedAt: Date? = nil) async -> UNNotificationContent {
         guard let message = PushMessage(userInfo: content.userInfo) else { return content }
         guard let session = session(), !session.demo, let isu = session.isu, isu == message.recipientIsu else {
             return Self.dropped
@@ -43,7 +46,8 @@ struct PushHandler {
         }
         guard session.servicesEnabled else { return Self.dropped }
 
-        let booking = await booker.book(queue, payload: message.payload)
+        let attempt = SportPushBooker.Attempt(key: message.attempt, receivedAt: receivedAt ?? booker.now())
+        let booking = await booker.book(queue, payload: message.payload, attempt: attempt)
         booking.notices.forEach(record)
         if muted { return Self.dropped }
         if let notice = booking.notices.first { return Self.rewritten(content, with: notice) }

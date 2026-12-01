@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -234,7 +235,10 @@ class SportGoldenTest {
         val traces = linkedMapOf<String, Any?>()
         for (auto in listOf(false, true)) {
             val kind = if (auto) "auto" else "free"
-            val payload = fcmPayload(if (auto) "SPORT_AUTO_SIGN_LESSONS_PAYLOAD" else "SPORT_FREE_SIGN_LESSONS_PAYLOAD")
+            val type = if (auto) "SPORT_AUTO_SIGN_LESSONS_PAYLOAD" else "SPORT_FREE_SIGN_LESSONS_PAYLOAD"
+            val payload = fcmPayload(type)
+            val attempt = Json.parseToJsonElement(contractFixture("fcm/$type.json")).jsonObject.getValue("attempt")
+                .jsonPrimitive.content
             for ((case, answer) in listOf(
                 "signed in" to myItmoFixture("lessons.json"),
                 "rejected" to myItmoFixture("sign-in-error.json"),
@@ -256,7 +260,7 @@ class SportGoldenTest {
                         )
                     }
                 }
-                harness.push(if (auto) QueueKind.AUTO else QueueKind.FREE, payload)
+                harness.push(if (auto) QueueKind.AUTO else QueueKind.FREE, payload, attempt)
                 traces["$kind $case"] = harness.requests + harness.notifications
             }
         }

@@ -5,6 +5,7 @@ import dev.alllexey.itmowidgets.client.http.BackendRoute
 import dev.alllexey.itmowidgets.client.http.jsonBody
 import dev.alllexey.itmowidgets.client.sport.model.FriendsSportBookingsResponse
 import dev.alllexey.itmowidgets.client.sport.model.MySportSection
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptReportRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignEntry
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignQueue
@@ -37,6 +38,9 @@ internal class KtorSportApi(private val http: BackendHttp) : SportApi {
             BackendRoute(HttpMethod.Get, sport("users", isu.toString(), "bookings")),
             UserSportBookingsResponse.serializer(),
         )
+
+    override suspend fun reportSportAttempt(request: SportAttemptReportRequest) =
+        http.callUnit(BackendRoute(HttpMethod.Post, sport("attempts", "report"), body = jsonBody(request)))
 
     override suspend fun mySportFreeSignEntries(): List<SportFreeSignEntry> =
         http.call(BackendRoute(HttpMethod.Get, free("entry", "my")), ListSerializer(freeEntry))

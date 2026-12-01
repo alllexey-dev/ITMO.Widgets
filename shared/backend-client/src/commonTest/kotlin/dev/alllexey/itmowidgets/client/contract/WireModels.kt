@@ -82,8 +82,13 @@ import dev.alllexey.itmowidgets.client.sheets.SheetRuleStatusSerializer
 import dev.alllexey.itmowidgets.client.sport.model.FriendSportBooking
 import dev.alllexey.itmowidgets.client.sport.model.FriendsSportBookingsResponse
 import dev.alllexey.itmowidgets.client.sport.model.MySportSection
+import dev.alllexey.itmowidgets.client.sport.model.PushPriority
+import dev.alllexey.itmowidgets.client.sport.model.PushPrioritySerializer
 import dev.alllexey.itmowidgets.client.sport.model.QueueEntryStatus
 import dev.alllexey.itmowidgets.client.sport.model.QueueEntryStatusSerializer
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptOutcome
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptOutcomeSerializer
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptReportRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignEntry
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignQueue
@@ -190,6 +195,7 @@ object WireModels {
         model<SportSectionOccurrenceRequest>(),
         model<FriendsSportBookingsResponse>(),
         model<UserSportBookingsResponse>(),
+        model<SportAttemptReportRequest>(),
     )
 
     val enums: List<WireEnum> = listOf(
@@ -216,6 +222,8 @@ object WireModels {
         wireEnum(ConnectionScopeSerializer, ConnectionScope.entries),
         wireEnum(ItmoStatusSerializer, ItmoStatus.entries),
         wireEnum(ClientDeploymentSerializer, ClientDeployment.entries),
+        wireEnum(SportAttemptOutcomeSerializer, SportAttemptOutcome.entries),
+        wireEnum(PushPrioritySerializer, PushPriority.entries),
     )
 
     private inline fun <reified T : Any> model(): WireModel = WireModel(T::class.simpleName!!, serializer<T>())

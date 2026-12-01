@@ -83,7 +83,7 @@ object ContractConformance {
     /**
      * Every model matches its component schema: the same property names except [pending] fields, a non-null
      * property without a default is `required`, a property Backend may send as `null` is nullable, enum constants
-     * except `UNKNOWN` equal the schema's `enum`, a nested model refers to the same schema, and a sealed model has
+     * except `UNKNOWN` (or all of them, when Backend's enum names `UNKNOWN` too) equal the schema's `enum`, a nested model refers to the same schema, and a sealed model has
      * the schema's `oneOf` with the same discriminator values. A model may only reach listed models and enums.
      */
     fun modelProblems(
@@ -221,8 +221,9 @@ private class ModelCheck(
         val enum = enumsBySerialName[target.serialName]
         when {
             enum != null -> {
+                // `UNKNOWN` is the client's decode-only fallback, unless Backend names it too (`PushPriority`).
                 val constants = enum.constants.toSet() - UNKNOWN
-                if (constants != property.enum) {
+                if (constants != property.enum && enum.constants.toSet() != property.enum) {
                     problems += "$label: ${enum.name} has ${constants.sorted()}, Backend ${property.enum?.sorted()}"
                 }
             }
