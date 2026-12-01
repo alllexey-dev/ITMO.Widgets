@@ -22,10 +22,21 @@ type only and ignored; payloads above 4 KB (`FcmPayloadDispatcher.MAX_PAYLOAD_BY
 
 ## Flow
 
-1. `MyFirebaseMessagingService.onMessageReceived` enqueues `FcmMessageWorker`:
-   a serialized unique chain with a network constraint, so Firebase's short
-   callback cannot interrupt a booking and two pushes never book the same
-   lesson concurrently.
+1. `MyFirebaseMessagingService.onMessageReceived` enqueues `FcmMessageWorker`
+   (`FcmWork.receive`): a serialized unique chain (`fcm-messages`, append) with
+   a network constraint, so Firebase's short callback cannot interrupt a
+   booking and two pushes never book the same lesson concurrently. The input
+   carries the payload, `recipient_isu` and the device time the message was
+   handed over (`received_at_ms`, `FcmWork.receivedAt`).
+   - From API 31 every push's work is expedited; out of quota it falls back to
+     ordinary work. An expedited job starts at once and keeps running in Doze
+     and in any standby bucket. Ordinary work runs in Doze only while the
+     temporary allowlist of a high-priority push lasts (seconds): JobScheduler
+     stopped it there after 10 s on an API 35 emulator, and it then waited for
+     the end of Doze, which matches the night pushes that never booked.
+   - Below API 31 the work stays ordinary: WorkManager would run expedited work
+     there as a foreground service, which the app does not declare
+     (`scripts/check-play-policy.sh`).
 2. `FcmDeliveryGuard`: services enabled, a signed-in session, and
    `recipient_isu` equal to the current user's ISU. Token rotation inside the
    same account never drops a queued message (Backend decision

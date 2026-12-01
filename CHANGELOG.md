@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- Android: the work that handles a push (a sport booking, a friendship event, every type) is expedited from
+  Android 12 (API 31), so it starts at once and finishes on an idle phone at night. As ordinary work it ran in Doze
+  only for the few seconds a high-priority push allows and was then stopped until the phone woke up: 42 auto-sign
+  entries used all ten night pushes without booking. Out of expedited quota the push still runs as ordinary work;
+  below API 31 nothing changes (no foreground service). The work's input also keeps the time the push arrived.
 - iOS on a Mac: the schedule widgets (day, cards, next lesson, the classic list) no longer stay on the grey system
   placeholder. macOS draws and archives every entry of a widget timeline at once, and the timeline's tick every five
   minutes (about 140 entries per widget) took more processor time than the extension is allowed (16 s of 20, four
