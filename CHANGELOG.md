@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- Copy: 21 strings no longer join two sentences with a dash (sport queue sheets, new-device notifications, sign-in,
+  the unsupported-version screen, a few hints); the dormitory texts name the site `My ITMO` instead of `my.itmo`.
 - iOS on a Mac: the schedule widgets (day, cards, next lesson, the classic list) no longer stay on the grey system
   placeholder. macOS draws and archives every entry of a widget timeline at once, and the timeline's tick every five
   minutes (about 140 entries per widget) took more processor time than the extension is allowed (16 s of 20, four

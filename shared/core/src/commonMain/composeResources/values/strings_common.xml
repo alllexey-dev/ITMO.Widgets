@@ -7,7 +7,7 @@
     <string name="today_notifications">Уведомления</string>
     <string name="title_recordbook">Зачётка</string>
     <string name="common_error_network">Нет связи. Проверьте интернет.</string>
-    <string name="common_error_unauthorized">Сессия истекла — войдите снова.</string>
+    <string name="common_error_unauthorized">Сессия истекла. Войдите снова.</string>
     <string name="common_error_forbidden">Нет доступа к этим данным.</string>
     <string name="common_error_not_found">Данные не найдены.</string>
     <string name="common_error_unknown">Причина неизвестна. Попробуйте ещё раз.</string>

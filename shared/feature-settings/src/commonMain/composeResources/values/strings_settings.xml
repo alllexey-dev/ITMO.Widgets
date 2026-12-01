@@ -94,7 +94,7 @@
     <string name="ics_range_until">до %1$s</string>
     <string name="ics_preparing">Готовим файл…</string>
     <string name="ics_ready_summary">%1$s, %2$s</string>
-    <string name="ics_ready_hint">Импортируйте в отдельный календарь — так его легко удалить или заменить свежим файлом</string>
+    <string name="ics_ready_hint">Импортируйте в отдельный календарь: так его легко удалить или заменить свежим файлом</string>
     <string name="ics_pick_other">Выбрать другой период</string>
     <string name="settings_accent_color_wallpaper">Как обои</string>
     <string name="settings_accent_color_brand">Фирменный</string>
@@ -109,7 +109,7 @@
     <string name="settings_appearance_color">Цвет</string>
     <string name="settings_appearance_palette">Палитра</string>
     <string name="settings_appearance_wallpaper_note">Цвет берётся из обоев телефона и меняется вместе с ними</string>
-    <string name="settings_appearance_monochrome_note">В палитре «Монохром» цвет не используется — выберите другую палитру</string>
+    <string name="settings_appearance_monochrome_note">В палитре «Монохром» цвет не используется, выберите другую палитру</string>
     <string name="settings_appearance_contrast_note">Высокий контраст делает текст и кнопки заметнее</string>
     <string name="settings_appearance_widgets_note">Виджеты берут эти цвета, если в разделе «Виджеты» включено «Виджеты в цвет темы»</string>
     <string name="settings_appearance_widgets_only_note">На iPhone приложение остаётся в системных цветах. Эти цвета получают виджеты, если в разделе «Виджеты» включено «Виджеты в цвет темы»</string>
