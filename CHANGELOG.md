@@ -6,6 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS: `AppStoreScreenshotsUITests` captures the App Store screenshots from the demo in Russian, and the Debug launch
+  argument `-itmoStoreScreenshots` hides the demo banner for them, as the Play screenshots hide it.
+
 ## 2.3.6 — 2026-12-02
 
 - Sport queue pushes: the phone tells Backend what became of each pushed attempt (`POST /api/sport/attempts/report`:
