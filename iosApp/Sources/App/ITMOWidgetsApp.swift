@@ -58,6 +58,19 @@ struct ITMOWidgetsApp: App {
     /// tests of the sign-in screen and its five taps.
     static let signedOutArgument = "-itmoSignedOut"
 
+    /// The launch argument of a Debug build that hides the demo banner, for the App Store screenshots of the demo
+    /// (`AppStoreScreenshotsUITests`), as the Play screenshots hide it.
+    static let storeScreenshotsArgument = "-itmoStoreScreenshots"
+
+    /// Whether the demo banner stays hidden (`storeScreenshotsArgument`); always false in a Release build.
+    static var hidesDemoBanner: Bool {
+        #if DEBUG
+        CommandLine.arguments.contains(storeScreenshotsArgument)
+        #else
+        false
+        #endif
+    }
+
     /// The launch argument of a Debug build that pins the academic date, `-itmoAcademicDate 2026-10-14`, at the real
     /// wall time, as Android's debug tools do: the UI tests run on a known weekday.
     static let academicDateArgument = "itmoAcademicDate"
