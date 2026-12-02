@@ -52,12 +52,13 @@ import org.jetbrains.compose.resources.painterResource
  * is never loaded but goes to [onCallback], with the profile's `KEYCLOAK_IDENTITY` read at that moment when
  * [readIdentity] (the profile is deleted right after). Without `MULTI_PROFILE` there is no fallback: [onUnsupported].
  * A new [url] loads in the same page and profile: the silent authorize for a further ITMO OIDC client; [busy] covers
- * the page with a progress indicator between those steps.
+ * the page with a progress indicator between those steps. A null [userAgent] keeps the WebView's own (the account
+ * deletion's sign-in, which is this phone's).
  */
 @Composable
 internal fun ClientSignInPage(
     url: String,
-    userAgent: String,
+    userAgent: String?,
     title: String,
     readIdentity: Boolean,
     busy: Boolean = false,
@@ -107,7 +108,7 @@ internal fun ClientSignInPage(
 
 
 @SuppressLint("SetJavaScriptEnabled")
-private fun isolatedWebView(context: Context, userAgent: String, onNavigation: (String) -> Boolean): WebView {
+private fun isolatedWebView(context: Context, userAgent: String?, onNavigation: (String) -> Boolean): WebView {
     // A profile left by a killed process still holds that sign-in's cookies: start empty.
     runCatching { ProfileStore.getInstance().deleteProfile(PROFILE) }
     ProfileStore.getInstance().getOrCreateProfile(PROFILE)
@@ -124,7 +125,7 @@ private fun isolatedWebView(context: Context, userAgent: String, onNavigation: (
             setSupportMultipleWindows(false)
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             cacheMode = WebSettings.LOAD_NO_CACHE
-            userAgentString = userAgent
+            if (userAgent != null) userAgentString = userAgent
         }
         webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {

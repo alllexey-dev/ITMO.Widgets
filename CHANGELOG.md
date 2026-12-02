@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- Account deletion in the app (App Store 5.1.1(v)): `Удалить аккаунт ITMO.Widgets` opens a screen with what is
+  deleted and what stays, a fresh ITMO.ID sign-in of the same account confirms it, then `DELETE /api/users/me` with
+  that sign-in's token, the opt-in off and the ordinary sign-out; the site page stays for requests without the app.
+
 ## 2.3.6 — 2026-12-02
 
 - Sport queue pushes: the phone tells Backend what became of each pushed attempt (`POST /api/sport/attempts/report`:

@@ -138,13 +138,13 @@ class ConnectionViewModelTest {
     }
 
     @Test
-    fun deletingTheAccountOpensTheSitePageEvenWhileNotConnected() = runTest(main.dispatcher) {
+    fun deletingTheAccountOpensItsScreenEvenWhileNotConnected() = runTest(main.dispatcher) {
         val fixture = fixture(connected = false)
         advanceUntilIdle()
 
         fixture.viewModel.deleteAccount()
 
-        assertEquals(ConnectionEvent.OpenWebPage("/delete-account"), fixture.viewModel.events.first())
+        assertEquals(ConnectionEvent.OpenAccountDeletion, fixture.viewModel.events.first())
     }
 
     private companion object {

@@ -5,13 +5,19 @@ import WebKit
 /// The official ITMO.ID page for a client (UX spec section 5, step 3), full screen: the inline title
 /// (`pair_sign_in_title`) over id.itmo.ru with the close button. The page runs on its own
 /// `WKWebsiteDataStore.nonPersistent()`, so the client's sign-in never touches the app's cookies and leaves nothing
-/// behind, with the User-Agent the ViewModel chose. Every main-frame navigation goes to `isCallback` first: the
-/// callback is the ViewModel's and never loads, it goes to `callback` with the store's `KEYCLOAK_IDENTITY` when the
-/// state asks for it (`readIdentity`, an `itmo:sso` grant); anything else loads only over https. A new `url` of the
-/// state loads in the same page and store: the silent authorize for a further ITMO OIDC client; `busy` covers the page
-/// with a spinner between those steps.
+/// behind, with the User-Agent the ViewModel chose (nil keeps WebKit's own: the account deletion's sign-in, which is
+/// this phone's). Every main-frame navigation goes to `isCallback` first: the callback is the ViewModel's and never
+/// loads, it goes to `callback` with the store's `KEYCLOAK_IDENTITY` when asked (`readIdentity`, an `itmo:sso`
+/// grant); anything else loads only over https. A new `url` loads in the same page and store: the silent authorize for
+/// a further ITMO OIDC client; `busy` covers the page with a spinner between those steps. `identifier` prefixes the
+/// accessibility identifiers (`pairing.signIn` for pairing).
 struct ClientSignInPage: View {
-    let state: PairingUiStateSigningIn
+    let url: String
+    let userAgent: String?
+    let title: String
+    var readIdentity = false
+    var busy = false
+    var identifier = "pairing.signIn"
     let isCallback: (String) -> Bool
     let callback: (String, String?) -> Void
     let close: () -> Void
@@ -20,43 +26,66 @@ struct ClientSignInPage: View {
         NavigationStack {
             VStack(spacing: 0) {
                 ClientSignInWebView(
-                    url: state.url,
-                    userAgent: state.userAgent,
-                    readIdentity: state.readIdentity,
+                    url: url,
+                    userAgent: userAgent,
+                    readIdentity: readIdentity,
+                    identifier: identifier,
                     isCallback: isCallback,
                     callback: callback
                 )
                     .ignoresSafeArea(edges: .bottom)
                     .overlay {
-                        if state.busy {
+                        if busy {
                             ItmoLoadingView()
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .background(Color(.systemBackground))
-                                .accessibilityIdentifier("pairing.signIn.progress")
+                                .accessibilityIdentifier("\(identifier).progress")
                         }
                     }
             }
-            .navigationTitle(Text(verbatim: state.title.resolved))
+            .navigationTitle(Text(verbatim: title))
             .navigationSubtitle(Text(verbatim: AppStrings.string("pair_sign_in_host")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(role: .close, action: close)
                         .accessibilityLabel(Text(verbatim: AppStrings.string("common_close")))
-                        .accessibilityIdentifier("pairing.signIn.close")
+                        .accessibilityIdentifier("\(identifier).close")
                 }
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("pairing.signIn")
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+extension ClientSignInPage {
+    /// The pairing sheet's page for its `SigningIn` state.
+    init(
+        state: PairingUiStateSigningIn,
+        isCallback: @escaping (String) -> Bool,
+        callback: @escaping (String, String?) -> Void,
+        close: @escaping () -> Void
+    ) {
+        self.init(
+            url: state.url,
+            userAgent: state.userAgent,
+            title: state.title.resolved,
+            readIdentity: state.readIdentity,
+            busy: state.busy,
+            isCallback: isCallback,
+            callback: callback,
+            close: close
+        )
     }
 }
 
 /// The isolated page in SwiftUI: made once, loaded once per step's URL, emptied when it leaves.
 private struct ClientSignInWebView: UIViewRepresentable {
     let url: String
-    let userAgent: String
+    let userAgent: String?
     let readIdentity: Bool
+    let identifier: String
     let isCallback: (String) -> Bool
     let callback: (String, String?) -> Void
 
@@ -71,7 +100,7 @@ private struct ClientSignInWebView: UIViewRepresentable {
         let page = WKWebView(frame: .zero, configuration: configuration)
         page.customUserAgent = userAgent
         page.navigationDelegate = context.coordinator
-        page.accessibilityIdentifier = "pairing.signIn.web"
+        page.accessibilityIdentifier = "\(identifier).web"
         load(url, in: page, coordinator: context.coordinator)
         return page
     }

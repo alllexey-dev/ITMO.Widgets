@@ -4,13 +4,14 @@ import SwiftUI
 /// the connection page (`connection_title`) (`AppRoutes.Settings` `SERVICES`, also `PRIVACY`) over the shared
 /// `ConnectionViewModel`, as Android's `ConnectionScreen`: the status with its switch,
 /// then while connected who sees what, before it what the connection gives; what the server keeps opens in a sheet,
-/// and the account deletion comes last. Turning it on always goes through `ServicesConsentSheet`. The devices live in
-/// the devices screen (`devices_title`) of the profile.
+/// and the account deletion comes last (it pushes `AccountDeletionScreen`). Turning it on always goes through
+/// `ServicesConsentSheet`. The devices live in the devices screen (`devices_title`) of the profile.
 struct ConnectionDataScreen: View {
     @State private var model = ObservableViewModel(ConnectionViewModel.self, state: \.uiState)
     @State private var showsConsent = false
     @State private var showsStoredData = false
     @State private var message: SettingsMessage?
+    @Environment(AppRouter.self) private var router
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -34,8 +35,8 @@ struct ConnectionDataScreen: View {
                 let text = AppErrorTextsKt.toUiText(failure.error).resolved
                 message = SettingsMessage(text: text)
                 AccessibilityNotification.Announcement(text).post()
-            case let .openWebPage(page):
-                if let url = SettingsLinks.webPage(page.path) { openURL(url) }
+            case .openAccountDeletion:
+                router.open(AppRoutes.AccountDeletion.shared)
             }
         }
         .sheet(isPresented: $showsConsent) {
