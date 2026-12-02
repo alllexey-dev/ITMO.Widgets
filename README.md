@@ -50,8 +50,8 @@
 
 | | Версия | Требования |
 |---|---|---|
-| **Android** | [Google Play](https://play.google.com/store/apps/details?id=dev.alllexey.itmowidgets) или APK [2.3.4](https://github.com/alllexey-dev/ITMO.Widgets/releases/tag/v2.3.4): `arm64` для большинства телефонов, `armv7` для старых | Android 8.0+ |
-| **iPhone** | [2.3.4](https://github.com/alllexey-dev/ITMO.Widgets/releases/tag/v2.3.4): `.ipa` без подписи | iOS 26.1+, ставить через [AltStore](https://altstore.io): с SideStore и Sideloadly виджеты не работают |
+| **Android** | [Google Play](https://play.google.com/store/apps/details?id=dev.alllexey.itmowidgets) или APK [2.3.6](https://github.com/alllexey-dev/ITMO.Widgets/releases/tag/v2.3.6): `arm64` для большинства телефонов, `armv7` для старых | Android 8.0+ |
+| **iPhone** | [2.3.6](https://github.com/alllexey-dev/ITMO.Widgets/releases/tag/v2.3.6): `.ipa` без подписи | iOS 26.1+, ставить через [AltStore](https://altstore.io): с SideStore и Sideloadly виджеты не работают |
 
 - 2.3 ставится поверх 2.2 с сохранением данных; вернуться на 2.2 можно только переустановкой.
 - На iPhone пока нет push-уведомлений, поэтому автозапись на спорт там работает только через [itmo-widgets-agent](https://github.com/alllexey-dev/itmo-widgets-agent): его может подключить любой пользователь.

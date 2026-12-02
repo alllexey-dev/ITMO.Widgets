@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+## 2.3.6 — 2026-12-02
+
 - Sport queue pushes: the phone tells Backend what became of each pushed attempt (`POST /api/sport/attempts/report`:
   booked, refused, full, failed with `network`, `timeout`, `auth` or `myitmo_error`, skipped as `lesson_ended` or
   `malformed`, with the receive, start and finish times and, on Android, the FCM priorities), so a push that never
