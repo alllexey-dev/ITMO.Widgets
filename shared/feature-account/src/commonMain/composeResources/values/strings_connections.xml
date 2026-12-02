@@ -195,7 +195,7 @@
     <string name="delete_devices">Устройства</string>
     <string name="delete_devices_text">Уведомления, подключённые устройства и вход на сайт</string>
     <string name="delete_schedule">Расписание и спорт</string>
-    <string name="delete_schedule_text">Расписание на сервере, записи и очереди на спорт</string>
+    <string name="delete_schedule_text">Расписание на сервере, записи, очереди и итоги попыток записи на спорт</string>
     <string name="delete_content">Ссылки, отзывы и голоса</string>
     <string name="delete_content_text">Личные и неопубликованные ссылки и отзывы, все ваши голоса</string>
     <string name="delete_section_kept">Останется без вашего имени</string>
