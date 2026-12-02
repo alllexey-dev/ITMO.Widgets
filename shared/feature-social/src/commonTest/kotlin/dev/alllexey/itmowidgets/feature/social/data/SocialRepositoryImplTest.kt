@@ -665,7 +665,7 @@ class SocialRepositoryImplTest {
 
             override suspend fun updateConsent(request: ConsentRequest): Unit = unexpected("updateConsent")
 
-            override suspend fun deleteMe(): Unit = unexpected("deleteMe")
+            override suspend fun deleteMe(accessToken: String): Unit = unexpected("deleteMe")
         }
 
         val friendships: FriendsApi = object : FriendsApi {

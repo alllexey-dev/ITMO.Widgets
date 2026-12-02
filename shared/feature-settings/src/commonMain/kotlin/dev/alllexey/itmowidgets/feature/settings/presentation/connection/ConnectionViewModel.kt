@@ -129,9 +129,12 @@ class ConnectionViewModel(
         viewModelScope.launch { refreshPrivacy() }
     }
 
-    /** `Удалить аккаунт ITMO.Widgets`: the deletion page of the site, shown with the connection off too. */
+    /**
+     * `Удалить аккаунт ITMO.Widgets`: the deletion screen, shown with the connection off too, since an account may
+     * remain from an earlier connection.
+     */
     fun deleteAccount() {
-        viewModelScope.launch { eventQueue.send(ConnectionEvent.OpenWebPage(DELETE_ACCOUNT_PATH)) }
+        viewModelScope.launch { eventQueue.send(ConnectionEvent.OpenAccountDeletion) }
     }
 
     private suspend fun refreshPrivacy() {
@@ -161,7 +164,6 @@ class ConnectionViewModel(
     }
 
     companion object {
-        const val DELETE_ACCOUNT_PATH = "/delete-account"
         private const val MIN_PRIVACY_LOADING_MS = 300L
     }
 }

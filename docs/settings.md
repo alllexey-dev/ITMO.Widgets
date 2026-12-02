@@ -156,15 +156,67 @@ ITMO.Widgets (`ConnectionViewModel`):
 - `Что хранит сервер` opens a sheet (`ServicesStoredData`) that mirrors the
   Backend tables, with a link to the server code.
 - `Удалить аккаунт ITMO.Widgets` is shown with the switch off too, since an
-  account may remain from an earlier connection, and opens
-  `<WIDGETS_BASE_URL>/delete-account` in the browser. Deletion is a request
-  handled by hand (Backend `docs/ops/account-deletion.md`); the app has no
-  deletion screen.
+  account may remain from an earlier connection, and opens the account
+  deletion (below). The site's `/delete-account` stays the public request page
+  the stores link to.
 - BARS is not part of the connection: its state and sign-in are the root's
   `БАРС` row.
 - `Выйти` is an account action in the profile and requires confirmation.
   ITMO.ID login and refresh-token entry exist only on the signed-out screen;
   tokens are never editable settings.
+
+## Account deletion
+
+`AppRoutes.AccountDeletion` (`AccountDeletionScreen` on both platforms over
+`AccountDeletionViewModel`, `feature/connections`) deletes the account with
+Backend's `DELETE /api/users/me`:
+
+1. `Удаление аккаунта`: what is deleted, what stays without the name and what
+   is not touched, as Backend's `docs/ops/account-deletion.md` lists it, then
+   `Продолжить`.
+2. A fresh ITMO.ID sign-in on the official page (`ClientSignInPage`, the
+   isolated store of pairing: Android a deleted-afterwards `androidx.webkit`
+   profile, iOS `WKWebsiteDataStore.nonPersistent()`), PKCE for the app's own
+   client `student-personal-cabinet` with `prompt=login`. The empty store and
+   the forced login make ITMO.ID ask for the credentials again, so the tokens
+   carry a new `auth_time`; Backend deletes only when the bearer's `auth_time`
+   is within `itmowidgets.account.recent-auth` (10 minutes), and a refresh keeps
+   the old one. The app's session and web store are not touched.
+3. The tokens must name the phone's ISU; another ISU ends that session at once
+   (`logout`) and says `Это другой аккаунт ИТМО`, nothing is sent to Backend.
+4. `Удалить аккаунт ITMO.Widgets?` (`Удалить` / `Отмена`; cancel ends the fresh
+   session). `UsersApi.deleteMe` sends the fresh access token instead of the
+   session's; the fresh session is logged out whatever the answer.
+5. After 200: the opt-in goes off (so the next device registration does not
+   enroll the ISU again) and the screen says `Аккаунт удалён`; `Выйти`, or back,
+   runs the ordinary `SessionRepository.signOut()`. Back is ignored while a
+   request runs. iOS hides the back button then and on `Аккаунт удалён` instead,
+   and confirms the deletion with a haptic and a VoiceOver announcement.
+
+Answers that end without a deletion, each a card above `Продолжить`:
+
+| Case | Card | Then |
+|---|---|---|
+| Page closed | none | nothing changed |
+| Another ISU | `Это другой аккаунт ИТМО` | its session ended |
+| Exchange failed | `Не получилось войти в ИТМО` | nothing changed |
+| 403 `recent_sign_in_required`, 401 | `Вход устарел` | sign in again |
+| 403 `not_enrolled` | `Аккаунта на сервере нет` (neutral) | opt-in off, still signed in |
+| No answer, 5xx, broken 2xx | `Нет ответа от сервера`: unknown whether deleted | a later `not_enrolled` counts as the deletion |
+| Other refusal | `Аккаунт не удалён` with the error | nothing changed |
+| Old Android WebView | `Обновите Android System WebView...` | nothing changed |
+
+- The demo opens the screen; `Продолжить` says `Недоступно в демо` and opens
+  no page.
+- The opt-in is not required: with the switch off the flow is the same, since an
+  account may remain from an earlier connection. This is the one Backend call
+  outside `BackendGate.mayCallBackend()`: it sends only the fresh token and
+  removes data, and Backend creates nothing for an unknown ISU
+  (`not_enrolled`), which a user who never connected gets as
+  `Аккаунта на сервере нет`.
+- Known gap: if the app is closed on `Аккаунт удалён`, the phone stays signed
+  in until the next sign-out; the account is gone and the opt-in off, so
+  nothing recreates it.
 
 ## Privacy
 

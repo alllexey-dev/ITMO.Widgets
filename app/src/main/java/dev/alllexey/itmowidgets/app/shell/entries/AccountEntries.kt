@@ -82,9 +82,11 @@ import dev.alllexey.itmowidgets.feature.wifi.ui.WifiRoute
 import dev.alllexey.itmowidgets.feature.connections.data.BiometricDeviceUnlock
 import dev.alllexey.itmowidgets.feature.connections.domain.DeviceUnlock
 import dev.alllexey.itmowidgets.feature.connections.domain.DeviceUnlockResult
+import dev.alllexey.itmowidgets.feature.connections.presentation.AccountDeletionViewModel
 import dev.alllexey.itmowidgets.feature.connections.presentation.ConnectedClientViewModel
 import dev.alllexey.itmowidgets.feature.connections.presentation.DevicesViewModel
 import dev.alllexey.itmowidgets.feature.connections.presentation.PairingViewModel
+import dev.alllexey.itmowidgets.feature.connections.ui.AccountDeletionRoute
 import dev.alllexey.itmowidgets.feature.connections.ui.ConnectionRoute
 import dev.alllexey.itmowidgets.feature.connections.ui.DevicesRoute
 import dev.alllexey.itmowidgets.feature.connections.ui.PairingSheetRoute
@@ -94,7 +96,7 @@ import org.koin.core.parameter.parametersOf
 
 /**
  * The account keys: sign-in and the first-run flow (the gate
- * surfaces), «Устройства», a client's screen and the «Подключить устройство» sheet, My ITMO in the browser, `ИСУ` and its Wi-Fi sheet, the update offer keyed by the feature's
+ * surfaces), «Устройства», a client's screen and the «Подключить устройство» sheet, the account deletion, My ITMO in the browser, `ИСУ` and its Wi-Fi sheet, the update offer keyed by the feature's
  * [UpdateRoutes.AppUpdate], and the debug tools when [debugTools] (debug builds only, as the Me row that opens them).
  * The shell's guard refuses pairing, «Устройства» and My ITMO in the demo session before they open.
  */
@@ -113,6 +115,10 @@ internal fun EntryRegistry.Builder.accountEntries(debugTools: Boolean) {
         )
     }
     entry<AppRoutes.Connection> { key, navigator -> ConnectionEntry(key.id, navigator, onBack = { navigator.close(key) }) }
+    entry<AppRoutes.AccountDeletion> { key, navigator ->
+        val viewModel: AccountDeletionViewModel = entryViewModel()
+        AccountDeletionRoute(viewModel, onBack = { navigator.close(key) })
+    }
     entry<AppRoutes.MyItmoWeb> { key, navigator -> MyItmoWebEntry(key.path, onClose = { navigator.close(key) }) }
     entry<AppRoutes.Isu> { key, navigator ->
         IsuHubScreen(

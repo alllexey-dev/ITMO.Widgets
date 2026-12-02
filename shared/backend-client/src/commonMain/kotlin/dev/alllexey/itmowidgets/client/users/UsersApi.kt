@@ -65,10 +65,12 @@ interface UsersApi {
     /**
      * `DELETE /api/users/me`: deletes the caller's account; Backend's confirmation text is not returned. Backend
      * takes only a recent sign-in (ITMO.ID `auth_time` within `itmowidgets.account.recent-auth`, default 10 minutes),
-     * so the caller runs a fresh ITMO.ID sign-in right before the call and signs out after it. An older sign-in or a
-     * token without `auth_time` is 403 `recent_sign_in_required`; a missing or invalid token is
-     * [BackendException.Unauthorized]. No app calls it yet: Android and iOS open the website request flow.
+     * and a refresh keeps the first sign-in's `auth_time`, so the call is sent with [accessToken] of a fresh ITMO.ID
+     * sign-in made right before it instead of the session's token; the caller signs out after it. An older sign-in or
+     * a token without `auth_time` is 403 `recent_sign_in_required`, an account that does not exist (or never turned
+     * the services on) 403 `not_enrolled`, a missing or invalid token [BackendException.Unauthorized]. A blank
+     * [accessToken] goes without a token and is that 401; the session's token is never sent instead.
      */
     @Throws(BackendException::class, CancellationException::class)
-    suspend fun deleteMe()
+    suspend fun deleteMe(accessToken: String)
 }

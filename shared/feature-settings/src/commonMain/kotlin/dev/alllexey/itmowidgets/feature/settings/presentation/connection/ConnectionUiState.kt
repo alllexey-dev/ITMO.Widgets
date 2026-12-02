@@ -36,6 +36,6 @@ enum class PrivacyTopic { SCHEDULE, SPORT, FRIENDS }
 sealed interface ConnectionEvent {
     data class ShowError(val error: AppError) : ConnectionEvent
 
-    /** A page of the ITMO.Widgets site, [path] relative to its base address (`/delete-account`). */
-    data class OpenWebPage(val path: String) : ConnectionEvent
+    /** The account deletion screen (`AppRoutes.AccountDeletion`). */
+    data object OpenAccountDeletion : ConnectionEvent
 }

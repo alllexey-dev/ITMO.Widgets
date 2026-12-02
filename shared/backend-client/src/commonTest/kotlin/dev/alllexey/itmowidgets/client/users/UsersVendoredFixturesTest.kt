@@ -34,7 +34,7 @@ class UsersVendoredFixturesTest {
         },
         ResponseClaim("http/users/myUserData.json", UserData.serializer()) { users.myUserData() },
         ResponseClaim("http/users/updateConsent.json", null) { users.updateConsent(ConsentRequest(1)) },
-        ResponseClaim("http/users/deleteMyAccount.json", null) { users.deleteMe() },
+        ResponseClaim("http/users/deleteMyAccount.json", null) { users.deleteMe("fresh.access.token") },
     )
 
     private val requests = listOf(

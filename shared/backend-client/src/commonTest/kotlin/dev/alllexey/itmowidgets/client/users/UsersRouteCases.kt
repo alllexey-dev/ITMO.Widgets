@@ -18,7 +18,7 @@ object UsersRouteCases {
     }
     val myUserData = RouteCase("myUserData") { users.myUserData() }
     val updateConsent = RouteCase("updateConsent") { users.updateConsent(ConsentRequest(1)) }
-    val deleteMe = RouteCase("deleteMe") { users.deleteMe() }
+    val deleteMe = RouteCase("deleteMe") { users.deleteMe(SyntheticUsers.FRESH_ACCESS_TOKEN) }
 
     val all: List<RouteCase> = listOf(
         userProfile,
