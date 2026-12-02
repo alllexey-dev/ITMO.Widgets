@@ -105,7 +105,7 @@ class AppearanceScreenTest {
     fun underMonochromeTheColoursSayWhyAndDoNothing() = runComposeUiTest {
         show(AppearanceSamples.state(AppearanceSamples.MONOCHROME))
 
-        onNodeWithText("В палитре «Монохром» цвет не используется — выберите другую палитру").assertExists()
+        onNodeWithText("В палитре «Монохром» цвет не используется, выберите другую палитру").assertExists()
         onNodeWithTag(AppearanceTags.accent(AccentColor.BRAND)).performClick()
         assertEquals(emptyList<Any>(), calls)
     }

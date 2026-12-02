@@ -64,8 +64,8 @@ class AppUpdateScreenTest {
 
         onNodeWithTag(AppUpdateTestTags.TITLE).assertTextEquals("Эта версия устарела")
         onNodeWithTag(AppUpdateTestTags.DESCRIPTION).assertTextEquals(
-            "ITMO.Widgets больше не поддерживает установленную версию — часть возможностей может не работать. " +
-                "Обновитесь, и всё снова заработает."
+            "ITMO.Widgets больше не поддерживает установленную версию, и часть возможностей может не работать. " +
+                "После обновления они вернутся."
         )
         // Skipping an unsupported build would leave nothing that works.
         onNodeWithTag(AppUpdateTestTags.SKIP).assertDoesNotExist()
@@ -92,8 +92,8 @@ class AppUpdateScreenTest {
 
         onNodeWithTag(AppUpdateTestTags.TITLE).assertTextEquals("Эта версия устарела")
         onNodeWithTag(AppUpdateTestTags.DESCRIPTION).assertTextEquals(
-            "ITMO.Widgets больше не поддерживает установленную версию — часть возможностей может не работать. " +
-                "Обновитесь, и всё снова заработает."
+            "ITMO.Widgets больше не поддерживает установленную версию, и часть возможностей может не работать. " +
+                "После обновления они вернутся."
         )
         onNodeWithTag(AppUpdateTestTags.SKIP).assertDoesNotExist()
     }
