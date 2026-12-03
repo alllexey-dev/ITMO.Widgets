@@ -6,12 +6,6 @@ plugins {
 }
 
 kotlin {
-    // The sign-in logo is an Android drawable (R.drawable.auth_logo); the iOS app bundles the same file by path.
-    android {
-        androidResources {
-            enable = true
-        }
-    }
     sourceSets {
         commonMain.dependencies {
             implementation(project(":shared:core"))

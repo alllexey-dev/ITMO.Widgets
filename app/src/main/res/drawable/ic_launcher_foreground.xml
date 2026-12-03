@@ -1,38 +1,28 @@
+<!-- The app mark in its colours, on ic_launcher_background.xml. Keep ic_launcher_monochrome.xml equal in geometry. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="142"
-    android:viewportHeight="142">
-  <group android:scaleX="0.67"
-      android:scaleY="0.67"
-      android:translateX="23.43"
-      android:translateY="23.43">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <group android:scaleX="0.6667"
+      android:scaleY="0.6667"
+      android:translateX="18"
+      android:translateY="18">
     <path
-        android:pathData="M89,29L89,41A12,12 0,0 1,101 53L113,53A24,24 0,0 0,89 29z"
-        android:fillColor="#f3be2f"/>
+        android:pathData="M36,36m-14,0a14,14 0,1 1,28 0a14,14 0,1 1,-28 0"
+        android:fillColor="#EE215B"/>
     <path
-        android:pathData="M89,35m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0"
-        android:fillColor="#f3be2f"/>
+        android:pathData="M63,27A18,18 0,0 1,81 45"
+        android:strokeColor="#F7B500"
+        android:strokeWidth="12"
+        android:strokeLineCap="round"/>
     <path
-        android:pathData="M107,53m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0"
-        android:fillColor="#f3be2f"/>
+        android:pathData="M27,63A18,18 0,0 0,45 81"
+        android:strokeColor="#22B217"
+        android:strokeWidth="12"
+        android:strokeLineCap="round"/>
     <path
-        android:pathData="M29.01,89A24,24 0,0 0,53.01 113L53.01,101A12,12 0,0 1,41.01 89L29.01,89z"
-        android:fillColor="#5bcf61"/>
-    <path
-        android:pathData="M53.01,107m6,-0a6,6 0,1 1,-12 -0a6,6 0,1 1,12 -0"
-        android:fillColor="#5bcf61"/>
-    <path
-        android:pathData="M35.01,89m6,-0a6,6 0,1 1,-12 -0a6,6 0,1 1,12 -0"
-        android:fillColor="#5bcf61"/>
-    <path
-        android:pathData="M38,38m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0"
-        android:fillColor="#f14f7b"/>
-    <path
-        android:pathData="M95,95m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0"
-        android:fillColor="#4984e2"/>
-    <path
-        android:pathData="M63,63m-13.5,0a13.5,13.5 0,1 1,27 0a13.5,13.5 0,1 1,-27 0"
-        android:fillColor="#8a5be1"/>
+        android:pathData="M72,72m-14,0a14,14 0,1 1,28 0a14,14 0,1 1,-28 0"
+        android:fillColor="#1846C7"/>
   </group>
 </vector>
