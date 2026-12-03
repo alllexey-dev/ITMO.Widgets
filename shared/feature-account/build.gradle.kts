@@ -33,3 +33,9 @@ kotlin {
         }
     }
 }
+
+// The sign-in reminder (ConnectionsBellSource) is also a system notification, whose texts :app resolves through
+// Android resources (R.string).
+itmowidgetsStrings {
+    androidExport("values/strings_connections.xml")
+}
