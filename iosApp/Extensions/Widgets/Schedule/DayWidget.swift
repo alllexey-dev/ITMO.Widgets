@@ -25,8 +25,10 @@ struct DayWidget: Widget {
 struct DayEntryView: View {
     let entry: ScheduleWidgetEntry
 
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
     var body: some View {
-        let colors = WidgetColors(palette: entry.palette)
+        let colors = WidgetColors(palette: entry.palette, renderingMode: renderingMode)
         content
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .widgetTile(colors.background)
@@ -123,11 +125,13 @@ private struct DayTimeline: View {
                             .offset(x: Layout.axisWidth, y: (top + bottom) / 2 - Layout.gapPill * unit * scale / 2)
                     }
                 }
-                // The line runs under the blocks; the current block draws its part up to its text.
+                // The line runs under the blocks; the current block draws its part up to its text. Outside full colour
+                // the blocks are washes that would show it through the text, so it stops at a lesson's edge there.
                 if let now = day.now {
+                    let underLesson = day.lessons.contains { $0.startMinute <= now && now < $0.endMinute }
                     Rectangle()
-                        .fill(WidgetColors.nowLine)
-                        .frame(width: lessonsWidth + 2, height: 1.5)
+                        .fill(colors.error)
+                        .frame(width: colors.fullColor || !underLesson ? lessonsWidth + 2 : 2, height: 1.5)
                         .offset(x: Layout.axisWidth - 2, y: axis.y(now) - 0.75)
                 }
                 ForEach(Array(day.lessons.enumerated()), id: \.offset) { _, lesson in
@@ -141,10 +145,10 @@ private struct DayTimeline: View {
                 if let now = day.now {
                     Text(verbatim: WidgetText.clock(minute: now))
                         .widgetFont(10, weight: .bold, monospacedDigits: true)
-                        .foregroundStyle(ItmoColor.onError)
+                        .foregroundStyle(colors.onNowChip)
                         .padding(.horizontal, 3)
                         .padding(.vertical, 1)
-                        .background(WidgetColors.nowLine, in: .capsule)
+                        .background(colors.nowChip, in: .capsule)
                         .fixedSize()
                         .offset(x: -4, y: axis.y(now) - 7 * unit * scale)
                 }
@@ -248,7 +252,7 @@ private struct DayBlock: View {
         .overlay(alignment: .topLeading) {
             // The now line inside the block runs across the colour bar up to the text, never through it.
             if current, let now {
-                WidgetColors.nowLine
+                colors.error
                     .frame(width: Self.gutter, height: 1.5)
                     .offset(y: min(max(elapsed(now) - 0.75, 0), height - 1.5))
             }
@@ -285,16 +289,16 @@ private struct DayBlock: View {
             }
         }
         .widgetFont(12, weight: .bold)
-        .foregroundStyle(lesson.changed ? WidgetColors.warning : colors.primaryText)
+        .foregroundStyle(lesson.changed ? colors.warning : colors.primaryText)
         .layoutPriority(1)
     }
 
     @ViewBuilder
     private var pill: some View {
         if lesson.cancelled {
-            WidgetPill(text: String(localized: .StringsCommon.lessonPillCancelled), color: ItmoColor.error, size: 10)
+            WidgetPill(text: String(localized: .StringsCommon.lessonPillCancelled), color: colors.error, size: 10)
         } else if lesson.queued {
-            WidgetPill(text: ScheduleWidgetText.queue(of: lesson), color: WidgetColors.warning, size: 10)
+            WidgetPill(text: ScheduleWidgetText.queue(of: lesson), color: colors.warning, size: 10)
         }
     }
 }

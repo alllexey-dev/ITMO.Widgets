@@ -11,7 +11,8 @@ import XCTest
 /// large, the sport widget's states, the pass widget's options, the placeholders, and each in the app's theme (the
 /// teal preset). Time is frozen at the moment, so nothing moves.
 /// WidgetKit's container background is ignored outside a widget, so the tests ask each entry view to paint its own tile
-/// (`paintsWidgetTile`), as the widgets gallery does; the home screen clips the corners.
+/// (`paintsWidgetTile`), as the widgets gallery does; the home screen clips the corners. Outside full colour each
+/// widget is drawn as the system treats it (`SystemWidgetLook`).
 @MainActor
 final class WidgetSnapshotTests: XCTestCase {
     /// The fixture's generation time: 2026-09-01T08:00:30Z.
@@ -226,16 +227,6 @@ final class WidgetSnapshotTests: XCTestCase {
         )
     }
 
-    /// The tinted home screen keeps only alpha: the code is holes in a light plate, without the tile's background.
-    func testQrRevealedOnATintedHomeScreen() throws {
-        assertQr(
-            .revealed(matrix: try fixtureMatrix(), demo: false),
-            renderingMode: .accented,
-            named: "accented",
-            appearances: [.dark]
-        )
-    }
-
     /// `settings_widgets_theme_title` with the teal preset: the code and the spoiler in the app's palette.
     func testQrInTheAppTheme() throws {
         var themed = ITMOWidgets.QrWidgetAppearance.standard
@@ -253,6 +244,72 @@ final class WidgetSnapshotTests: XCTestCase {
 
     func testQrSignedOut() {
         assertQr(.signedOut, named: "signed-out")
+    }
+
+    // MARK: Outside full colour
+
+    /// The tinted and clear home screens (accented) and a Mac desktop behind another window or the Lock Screen
+    /// (vibrant): no filled shape hides its text, the current lesson stands out, the buttons stay buttons.
+    private static let monochrome: [(mode: WidgetRenderingMode, name: String)] = [(.accented, "accented"), (.vibrant, "vibrant")]
+
+    func testNextOutsideFullColour() async throws {
+        let now = try await schedule(at: .lesson)
+        for look in Self.monochrome {
+            assertNext(now, family: .systemSmall, renderingMode: look.mode, named: "now-\(look.name)")
+            assertNext(now, family: .systemMedium, renderingMode: look.mode, named: "now-medium-\(look.name)")
+            assertNext(now, family: .accessoryRectangular, renderingMode: look.mode, named: "rectangular-\(look.name)")
+            assertNext(now, family: .accessoryInline, renderingMode: look.mode, named: "inline-\(look.name)")
+            assertNext(now, family: .accessoryCircular, renderingMode: look.mode, named: "circular-\(look.name)")
+        }
+    }
+
+    func testDayOutsideFullColour() async throws {
+        let now = try await schedule(at: .lesson)
+        for look in Self.monochrome {
+            assertDay(now, renderingMode: look.mode, named: "now-\(look.name)")
+        }
+    }
+
+    func testCardsOutsideFullColour() async throws {
+        let now = try await schedule(at: .lesson)
+        for look in Self.monochrome {
+            assertCards(now, family: .systemLarge, renderingMode: look.mode, named: "now-\(look.name)")
+            assertCards(now, family: .systemMedium, renderingMode: look.mode, named: "now-medium-\(look.name)")
+        }
+    }
+
+    func testListOutsideFullColour() async throws {
+        let now = try await schedule(at: .lesson)
+        for look in Self.monochrome {
+            assertList(now, family: .systemLarge, renderingMode: look.mode, named: "now-large-\(look.name)")
+        }
+    }
+
+    func testSportOutsideFullColour() async throws {
+        let queue = try await sport(.queue)
+        let done = try await sport(.done)
+        for look in Self.monochrome {
+            assertSport(queue, family: .systemMedium, renderingMode: look.mode, named: "queue-\(look.name)")
+            assertSport(done, family: .systemMedium, renderingMode: look.mode, named: "done-\(look.name)")
+            assertSport(queue, family: .systemSmall, renderingMode: look.mode, named: "queue-small-\(look.name)")
+        }
+    }
+
+    func testQrOutsideFullColour() throws {
+        let matrix = try fixtureMatrix()
+        for look in Self.monochrome {
+            assertQr(.spoiler, renderingMode: look.mode, named: "spoiler-\(look.name)", appearances: [.light, .dark])
+            assertQr(
+                .revealed(matrix: matrix, demo: true), renderingMode: look.mode, named: "demo-\(look.name)",
+                appearances: [.light, .dark]
+            )
+        }
+    }
+
+    func testPlaceholderOutsideFullColour() {
+        for look in Self.monochrome {
+            assertNext(entry(.placeholder(.unavailable)), family: .systemSmall, renderingMode: look.mode, named: "unavailable-\(look.name)")
+        }
     }
 
     // MARK: Samples
@@ -296,6 +353,7 @@ final class WidgetSnapshotTests: XCTestCase {
         _ entry: ScheduleWidgetEntry,
         family: WidgetFamily,
         size: CGSize? = nil,
+        renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
         appearances: [SnapshotAppearance] = [.light, .dark],
         file: StaticString = #filePath,
@@ -304,7 +362,9 @@ final class WidgetSnapshotTests: XCTestCase {
     ) {
         let size = size ?? Self.size(of: family)
         assertAppearances(
-            of: NextLessonEntryView(entry: entry, family: family).environment(\.paintsWidgetTile, true),
+            of: SystemWidgetLook(mode: renderingMode) {
+                NextLessonEntryView(entry: entry, family: family)
+            },
             named: name, appearances: appearances, width: size.width, height: size.height,
             file: file, testName: testName, line: line
         )
@@ -313,6 +373,7 @@ final class WidgetSnapshotTests: XCTestCase {
     private func assertDay(
         _ entry: ScheduleWidgetEntry,
         size: CGSize = WidgetSizes.large,
+        renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
         appearances: [SnapshotAppearance] = [.light, .dark],
         file: StaticString = #filePath,
@@ -320,7 +381,7 @@ final class WidgetSnapshotTests: XCTestCase {
         line: UInt = #line
     ) {
         assertAppearances(
-            of: DayEntryView(entry: entry).environment(\.paintsWidgetTile, true),
+            of: SystemWidgetLook(mode: renderingMode) { DayEntryView(entry: entry) },
             named: name, appearances: appearances, width: size.width, height: size.height,
             file: file, testName: testName, line: line
         )
@@ -329,6 +390,7 @@ final class WidgetSnapshotTests: XCTestCase {
     private func assertCards(
         _ entry: ScheduleWidgetEntry,
         family: WidgetFamily,
+        renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
         appearances: [SnapshotAppearance] = [.light, .dark],
         file: StaticString = #filePath,
@@ -337,7 +399,7 @@ final class WidgetSnapshotTests: XCTestCase {
     ) {
         let size = Self.size(of: family)
         assertAppearances(
-            of: CardsEntryView(entry: entry).environment(\.paintsWidgetTile, true),
+            of: SystemWidgetLook(mode: renderingMode) { CardsEntryView(entry: entry) },
             named: name, appearances: appearances, width: size.width, height: size.height,
             file: file, testName: testName, line: line
         )
@@ -346,6 +408,7 @@ final class WidgetSnapshotTests: XCTestCase {
     private func assertList(
         _ entry: ScheduleWidgetEntry,
         family: WidgetFamily,
+        renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
         appearances: [SnapshotAppearance] = [.light, .dark],
         file: StaticString = #filePath,
@@ -354,7 +417,9 @@ final class WidgetSnapshotTests: XCTestCase {
     ) {
         let size = Self.size(of: family)
         assertAppearances(
-            of: ClassicListEntryView(entry: entry, family: family).environment(\.paintsWidgetTile, true),
+            of: SystemWidgetLook(mode: renderingMode) {
+                ClassicListEntryView(entry: entry, family: family)
+            },
             named: name, appearances: appearances, width: size.width, height: size.height,
             file: file, testName: testName, line: line
         )
@@ -363,6 +428,7 @@ final class WidgetSnapshotTests: XCTestCase {
     private func assertSport(
         _ entry: SportWidgetEntry,
         family: WidgetFamily,
+        renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
         appearances: [SnapshotAppearance] = [.light, .dark],
         file: StaticString = #filePath,
@@ -371,7 +437,9 @@ final class WidgetSnapshotTests: XCTestCase {
     ) {
         let size = Self.size(of: family)
         assertAppearances(
-            of: SportEntryView(entry: entry, family: family).environment(\.paintsWidgetTile, true),
+            of: SystemWidgetLook(mode: renderingMode) {
+                SportEntryView(entry: entry, family: family)
+            },
             named: name, appearances: appearances, width: size.width, height: size.height,
             file: file, testName: testName, line: line
         )
@@ -399,9 +467,9 @@ final class WidgetSnapshotTests: XCTestCase {
         line: UInt = #line
     ) {
         assertAppearances(
-            of: QrWidgetEntryView(entry: QrWidgetEntry(date: date, content: content, appearance: appearance))
-                .environment(\.widgetRenderingMode, renderingMode)
-                .environment(\.paintsWidgetTile, true),
+            of: SystemWidgetLook(mode: renderingMode) {
+                QrWidgetEntryView(entry: QrWidgetEntry(date: date, content: content, appearance: appearance))
+            },
             named: name,
             appearances: appearances,
             width: WidgetSizes.small.width,
@@ -436,4 +504,29 @@ enum WidgetPaletteFixtures {
             onSurfaceVariant: 0xBEC9C6, outlineVariant: 0x3F4947, primary: 0x82D5C8
         )
     )
+}
+
+/// A widget as the system draws it in `mode`, as far as a snapshot can show it. In full colour the system changes
+/// nothing, and neither does this. Outside it WidgetKit replaces every pixel's colour and keeps its alpha (accented:
+/// "preserving the view's alpha channel"; the Mac desktop behind another window, vibrant, turned the opaque fills into
+/// solid light plates the same way) and removes the container background: here the entry view's alpha, without the
+/// painted tile (`paintsWidgetTile`), in white over a wallpaper. In full colour the tile is painted, as the gallery does.
+/// It draws neither the glass nor the vibrant blur; it shows whether a shape covers its own text.
+struct SystemWidgetLook<Content: View>: View {
+    let mode: WidgetRenderingMode
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if mode == .fullColor {
+            content.environment(\.widgetRenderingMode, mode).environment(\.paintsWidgetTile, true)
+        } else {
+            ZStack {
+                LinearGradient(
+                    colors: [Color(red: 0.16, green: 0.33, blue: 0.12), Color(red: 0.04, green: 0.14, blue: 0.05)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                )
+                Color.white.mask { content.environment(\.widgetRenderingMode, mode) }
+            }
+        }
+    }
 }

@@ -62,8 +62,10 @@ struct NextLessonEntryView: View {
     let entry: ScheduleWidgetEntry
     let family: WidgetFamily
 
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
     var body: some View {
-        let colors = WidgetColors(palette: entry.palette)
+        let colors = WidgetColors(palette: entry.palette, renderingMode: renderingMode)
         let display = NextLessonDisplay(entry.content)
         Group {
             switch family {
@@ -204,7 +206,7 @@ private struct NextLessonPlace: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .foregroundStyle(lesson.changed ? WidgetColors.warning : colors.primaryText)
+        .foregroundStyle(lesson.changed ? colors.warning : colors.primaryText)
     }
 }
 
@@ -319,7 +321,7 @@ private struct NextLessonRestRow: View {
                     }
                 }
                 .widgetFont(11)
-                .foregroundStyle(lesson.queued || lesson.changed ? WidgetColors.warning : colors.secondaryText)
+                .foregroundStyle(lesson.queued || lesson.changed ? colors.warning : colors.secondaryText)
             }
             .lineLimit(1)
         }

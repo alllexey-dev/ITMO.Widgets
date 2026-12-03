@@ -21,6 +21,11 @@ publication or deployment.
 - Account deletion in the app (App Store 5.1.1(v)): `Удалить аккаунт ITMO.Widgets` opens a screen with what is
   deleted and what stays, a fresh ITMO.ID sign-in of the same account confirms it, then `DELETE /api/users/me` with
   that sign-in's token, the opt-in off and the ordinary sign-out; the site page stays for requests without the app.
+- iOS widgets outside full colour: on a Mac desktop behind another window (vibrant) and on the tinted and clear Home
+  Screen (accented) the system keeps only each pixel's strength, so the current lesson card, the cards arrow, the day
+  widget's now chip and the sport row became solid light plates that hid their text. The widgets now draw white at a
+  few opacities there: text opaque, cards and buttons as faint washes, the current lesson a stronger one; full colour
+  is unchanged. Snapshot tests draw each widget in both modes with the alpha treatment.
 
 ## 2.3.6 — 2026-12-02
 
