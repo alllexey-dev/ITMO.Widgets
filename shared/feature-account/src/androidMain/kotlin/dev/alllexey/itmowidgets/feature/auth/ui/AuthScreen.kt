@@ -1,6 +1,5 @@
 package dev.alllexey.itmowidgets.feature.auth.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +42,7 @@ import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
 import dev.alllexey.itmowidgets.designsystem.components.expressive.ItmoLoadingIndicator
+import dev.alllexey.itmowidgets.designsystem.components.expressive.ItmoMark
 import dev.alllexey.itmowidgets.designsystem.components.expressive.ItmoMarkTile
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetClose
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
@@ -73,7 +73,6 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_content_paste
 import dev.alllexey.itmowidgets.shared.designsystem.ic_key
 import dev.alllexey.itmowidgets.shared.designsystem.ic_lock
 import dev.alllexey.itmowidgets.shared.designsystem.ic_login
-import dev.alllexey.itmowidgets.shared.feature.account.R
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -235,11 +234,7 @@ private fun Logo(onTap: () -> Unit) {
             .testTag(AuthTestTags.LOGO)
             .pointerInput(Unit) { detectTapGestures(onTap = { currentOnTap() }) },
     ) {
-        Image(
-            androidx.compose.ui.res.painterResource(R.drawable.auth_logo),
-            contentDescription = null,
-            modifier = Modifier.size(LogoSize),
-        )
+        ItmoMark(Modifier.size(LogoSize))
     }
 }
 
@@ -356,7 +351,7 @@ object AuthTestTags {
 }
 
 private val LogoTileSize = 132.dp
-private val LogoSize = 96.dp
+private val LogoSize = 108.dp
 private val ScreenPadding = 24.dp
 private val TopSpace = 96.dp
 private val ButtonsTopSpace = 72.dp

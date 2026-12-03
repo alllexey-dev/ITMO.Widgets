@@ -50,7 +50,7 @@ struct AuthContent: View {
     let signIn: () -> Void
     let signInWithRefreshToken: () -> Void
 
-    @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 92
+    @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 108
 
     var body: some View {
         Group {
@@ -92,12 +92,13 @@ struct AuthContent: View {
     private var content: some View {
         VStack(spacing: 0) {
             Spacer(minLength: ItmoSpacing.statePadding)
-            AuthLogo()
+            ItmoMark()
                 .frame(width: logoSize, height: logoSize)
-                .padding(20)
+                .padding(12)
                 .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 34))
                 .contentShape(.rect(cornerRadius: 34))
                 .onTapGesture(perform: logoTapped)
+                .accessibilityElement(children: .ignore)
                 .accessibilityHidden(!Self.logoFindable)
                 .accessibilityIdentifier("auth.logo")
             Text(verbatim: AppStrings.string("app_name"))
@@ -220,22 +221,5 @@ struct AuthOtherWaysSheet: View {
             }
         }
         .onDisappear { token = "" }
-    }
-}
-
-/// The shared `auth_logo`, bundled by path from `:shared:feature-account`'s Android `res/drawable` (`project.yml`,
-/// no copy).
-private struct AuthLogo: View {
-    private static let image = Bundle.main.path(forResource: "auth_logo", ofType: "webp")
-        .flatMap(UIImage.init(contentsOfFile:))
-
-    var body: some View {
-        if let image = Self.image {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-        } else {
-            Circle().fill(ItmoColor.surfaceContainerHigh)
-        }
     }
 }

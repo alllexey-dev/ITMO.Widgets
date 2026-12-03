@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- A new app icon on Android and iOS: the old shapes put on a grid, a dot, two arcs and a circle, in My ITMO's
+  colours. The sign-in screen draws it on its tile without the white disc, lighter in the dark theme. Android: the
+  launcher icon has a monochrome layer, so it follows the wallpaper's colours where the launcher offers themed
+  icons (Android 13+).
 - Account deletion in the app (App Store 5.1.1(v)): `Удалить аккаунт ITMO.Widgets` opens a screen with what is
   deleted and what stays, a fresh ITMO.ID sign-in of the same account confirms it, then `DELETE /api/users/me` with
   that sign-in's token, the opt-in off and the ordinary sign-out; the site page stays for requests without the app.
