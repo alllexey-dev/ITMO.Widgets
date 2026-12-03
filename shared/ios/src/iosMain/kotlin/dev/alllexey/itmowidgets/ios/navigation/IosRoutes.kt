@@ -97,6 +97,7 @@ object IosRoutes {
         AppRoutes.Pairing::class to RouteFeature.ACCOUNT,
         AppRoutes.Devices::class to RouteFeature.ACCOUNT,
         AppRoutes.Connection::class to RouteFeature.ACCOUNT,
+        AppRoutes.AccountDeletion::class to RouteFeature.ACCOUNT,
         AppRoutes.Wifi::class to RouteFeature.ACCOUNT,
         AppRoutes.Isu::class to RouteFeature.ACCOUNT,
         AppRoutes.Settings::class to RouteFeature.SETTINGS,

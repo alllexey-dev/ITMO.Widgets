@@ -6,6 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS: `Удалить аккаунт ITMO.Widgets` opens the deletion screen. The route had its SwiftUI screen but no feature
+  in `IosRoutes`, so the router treated it as a key without an iOS screen and the tap did nothing; this is how
+  2.3.7 (20307) was built. `RouterTests` caught it on `master`, where the run was already red.
 - A new app icon on Android and iOS: the old shapes put on a grid, a dot, two arcs and a circle, in My ITMO's
   colours. The sign-in screen draws it on its tile without the white disc, lighter in the dark theme. Android: the
   launcher icon has a monochrome layer, so it follows the wallpaper's colours where the launcher offers themed
