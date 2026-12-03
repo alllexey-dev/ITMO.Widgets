@@ -107,8 +107,9 @@ iOS `systemColorScheme`; [widgets](features/widgets.md#previews)).
 Every style and contrast keeps `onSurface` on `surface` at 4.5:1 or more (7:1
 at `Высокий`) and the on-primary pairs at 3:1 or more (`ThemeSchemesTest`).
 The View screens that remain, the QR tile, notifications and the launcher
-icon keep their colours. `AccentSamplesPreview`, `ThemeStylesPreview` and
-`ThemeContrastPreview` show a sample screen across seeds, styles and contrasts.
+icon keep their colours (a themed launcher icon is the launcher's own).
+`AccentSamplesPreview`, `ThemeStylesPreview` and `ThemeContrastPreview` show a
+sample screen across seeds, styles and contrasts.
 
 | Role | Rule |
 |---|---|
@@ -412,7 +413,7 @@ one switch; heroes read `ItmoTheme.heroMotionScheme`. Where each is used:
 | `ItmoLoadingIndicator` | A wait shorter than about 5 s outside a button; `contained` in pull-to-refresh |
 | `ItmoButtonGroup` | A single choice of two to four short options with a selection required; under expressive the kit's `SegmentedChoice` |
 | `ItmoWavyProgress` | Determinate progress of a hero only, linear or circular |
-| `ItmoMarkTile` | The app mark's tile on the sign-in screen, the twelve-sided cookie |
+| `ItmoMarkTile`, `ItmoMark` | The app mark's tile on the sign-in screen, the twelve-sided cookie; the mark drawn on it |
 | `ServicesConsentSheet`, `StoredDataGroup` | The consent before connecting to ITMO.Widgets and the list of what the server keeps (`ServicesStoredData`), shared by «Сервер ITMO.Widgets» and the first-run flow |
 | `ItmoSplitButton` | A primary action with a menu of its variants |
 | `ItmoFabMenu` | A FAB that opens a menu of actions above it |
@@ -565,6 +566,14 @@ rules do not apply to them.
   radius. The cards widget adds lesson type chips (the type colour faint behind its name, the name darkened on
   light and lightened on dark) and M3 Expressive's wavy progress on the current lesson (ADR 0021, amended).
   Rules in [Widgets](features/widgets.md).
+- The app mark: four shapes on a 2 x 2 grid in a 108 x 108 box, a dot (`#EE215B`), an arc (`#F7B500`), an arc
+  (`#22B217`) and a circle (`#1846C7`), My ITMO's colours. The launcher icon is an adaptive icon: the mark on white
+  (`ic_launcher_foreground.xml`, `ic_launcher_background.xml`) and the same shapes in one colour as the
+  `monochrome` layer (`ic_launcher_monochrome.xml`), which the launcher tints from the wallpaper when the user
+  turns themed icons on (Android 13+). The two drawables keep one geometry. iOS has light, dark (lighter colours on
+  a transparent background) and tinted (greys) images (`iosApp/Resources/AppIcon.xcassets`). The sign-in screens
+  draw the mark on their tile, with no plate of its own and in the lighter colours on a dark surface: the kit's
+  `ItmoMark`, iOS `ItmoMark.swift`. The README shows `docs/images/readme/icon.png`.
 - The quick-settings tile icon `res/drawable/ic_tile_qr.xml` (Material Symbols
   `qr_code`, white, no theme tint: SystemUI colours tile icons and resolves no
   app theme attributes).

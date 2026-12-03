@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- A new app icon on Android and iOS: the old shapes put on a grid, a dot, two arcs and a circle, in My ITMO's
+  colours. The sign-in screen draws it on its tile without the white disc, lighter in the dark theme. Android: the
+  launcher icon has a monochrome layer, so it follows the wallpaper's colours where the launcher offers themed
+  icons (Android 13+).
 - Android: the app no longer crashes on launch when a connected client's ITMO sign-in ends within 7 days or is
   closed. The reminder notification resolved its texts through Android resources, and `strings_connections.xml` was
   not exported to them (`No exported string "connection_reminder_closed"`), on every launch since 2.3.0. The file
