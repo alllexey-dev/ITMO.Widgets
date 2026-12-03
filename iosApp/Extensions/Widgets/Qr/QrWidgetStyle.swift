@@ -5,12 +5,20 @@ import SwiftUI
 struct QrWidgetStyle: Equatable {
     /// The tile's background and foreground in full colour.
     let tile: QrWidgetTile
-    /// False on the tinted and clear home screens (`widgetRenderingMode` accented): the system keeps only each
-    /// pixel's alpha there, so the tile paints no background and the code is drawn as holes in a light plate
-    /// (`QrPlateShape`), which keeps it dark on light for a scanner.
+    /// False on the tinted and clear home screens (`widgetRenderingMode` accented) and on a Mac desktop behind another
+    /// window (vibrant): the system keeps only each pixel's alpha (and, vibrant, its brightness) there, so the tile
+    /// paints no background and the code is drawn as holes in a light plate (`QrPlateShape`), which keeps it dark on
+    /// light for a scanner.
     let fullColor: Bool
     /// How the code replaces the spoiler when a tap reveals it.
     let revealTransition: QrRevealTransition
+
+    /// The symbols and texts: the tile's foreground in full colour; white otherwise, where the system replaces the
+    /// colour and keeps the alpha (accented) or makes the brightness the strength of its vibrant effect (vibrant),
+    /// so a dark foreground would fade there.
+    var foreground: Color {
+        fullColor ? tile.foreground : .white
+    }
 
     /// `dark` is the widget's colour scheme; `fullColor` whether the system renders the widget in full colour.
     init(entry: QrWidgetEntry, dark: Bool, fullColor: Bool) {

@@ -45,9 +45,9 @@ struct QrWidgetEntryView: View {
         VStack(spacing: Layout.captionPadding) {
             Image(systemName: AppSymbol.qrCode.systemName)
                 .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(tile.foreground)
+                .foregroundStyle(style.foreground)
                 .frame(width: 56, height: 56)
-                .background(tile.foreground.opacity(0.12), in: .circle)
+                .background(style.foreground.opacity(0.12), in: .circle)
                 .accessibilityHidden(true)
             caption(Text(.StringsSettings.settingsWidgetPassTitle))
         }
@@ -85,6 +85,7 @@ struct QrWidgetEntryView: View {
         VStack(spacing: Layout.captionPadding) {
             Image(systemName: symbol.systemName)
                 .font(.title2)
+                .foregroundStyle(style.foreground)
                 .accessibilityHidden(true)
             caption(text)
         }
@@ -95,7 +96,7 @@ struct QrWidgetEntryView: View {
     private func caption(_ text: Text) -> some View {
         text
             .font(.caption.weight(.semibold))
-            .foregroundStyle(tile.foreground)
+            .foregroundStyle(style.foreground)
             .multilineTextAlignment(.center)
             .lineLimit(3)
             .minimumScaleFactor(0.8)
