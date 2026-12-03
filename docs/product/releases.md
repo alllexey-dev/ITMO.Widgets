@@ -3,7 +3,7 @@
 The current line is 2.3: Android moves onto Kotlin Multiplatform with the
 Material 3 Expressive look (a 2.2 install upgrades in place), and iOS 2.3 is
 the first iOS client, native SwiftUI screens over the shared Kotlin code
-(decisions 0023, 0031, 0035): minimum iOS 26.1, marketing version 2.3.7,
+(decisions 0023, 0031, 0035): minimum iOS 26.1, marketing version 2.3.8,
 bundle ID `dev.alllexey.itmowidgets`. Development happens on `master`; the
 latest release is `2.3.6` (version code 20306); released versions are the `v*`
 tags and GitHub releases, the history is in [CHANGELOG](../../CHANGELOG.md),
