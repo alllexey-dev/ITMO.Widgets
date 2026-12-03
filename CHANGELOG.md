@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- Android: the app no longer crashes on launch when a connected client's ITMO sign-in ends within 7 days or is
+  closed. The reminder notification resolved its texts through Android resources, and `strings_connections.xml` was
+  not exported to them (`No exported string "connection_reminder_closed"`), on every launch since 2.3.0. The file
+  is exported now, and `NotificationStringsTest` fails when a file that builds a notification uses a key Android
+  cannot resolve. iOS was not affected.
 - Account deletion in the app (App Store 5.1.1(v)): `Удалить аккаунт ITMO.Widgets` opens a screen with what is
   deleted and what stays, a fresh ITMO.ID sign-in of the same account confirms it, then `DELETE /api/users/me` with
   that sign-in's token, the opt-in off and the ordinary sign-out; the site page stays for requests without the app.
