@@ -665,6 +665,7 @@ final class RouterTests: XCTestCase {
             (AppRoutes.Pairing(link: nil, appLink: false), .swiftUISheet),
             (AppRoutes.Devices.shared, .swiftUI),
             (AppRoutes.Connection(id: "0190f1a2-3b4c-7d5e-8f60-718293a4b5c6"), .swiftUI),
+            (AppRoutes.AccountDeletion.shared, .swiftUI),
             (AppRoutes.ReviewEditor(args: teacher), .swiftUISheet),
             (AppRoutes.SubjectLinks(args: links), .swiftUISheet),
             (AppRoutes.LinkEditor(args: links, linkId: nil), .swiftUISheet),

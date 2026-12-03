@@ -6,6 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS: `Удалить аккаунт ITMO.Widgets` opens the deletion screen. The route had its SwiftUI screen but no feature
+  in `IosRoutes`, so the router treated it as a key without an iOS screen and the tap did nothing; this is how
+  2.3.7 (20307) was built. `RouterTests` caught it on `master`, where the run was already red.
 - Android: the app no longer crashes on launch when a connected client's ITMO sign-in ends within 7 days or is
   closed. The reminder notification resolved its texts through Android resources, and `strings_connections.xml` was
   not exported to them (`No exported string "connection_reminder_closed"`), on every launch since 2.3.0. The file
