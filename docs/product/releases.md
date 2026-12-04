@@ -58,6 +58,12 @@ either updates the other:
 - The Play listing is public since 2.3.0 (production, 2026-11-24, after the
   closed test): the README and the site link to Google Play next to the GitHub
   release.
+- The iPhone app is in the App Store since 2.3.8 (released 2026-12-04, every
+  country or region except China mainland): the README and the site link to
+  `https://apps.apple.com/app/id6838850366`, and the unsigned `.ipa` of the
+  GitHub release stays for AltStore. Backend's iOS `latestVersion` rises only
+  when the version is live in the store, since the App Store page is the only
+  update channel on iOS ([update offer](../features/update.md)).
 - Backend's `app.latest` is one value for both variants and follows the GitHub
   release. A `play` install ignores it until Google Play serves that device an
   update ([update offer](../features/update.md#google-play-decides-for-the-play-variant)),
