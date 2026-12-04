@@ -6,6 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
+- README: iPhone installs from the App Store (2.3.8 was released there on 2026-12-04); the unsigned `.ipa` stays as
+  the second option, and the note about missing push and sport auto-booking through the agent now speaks only of
+  that build. `docs/product/releases.md` records the App Store listing.
 - Nightly `build-health` runs again: the dependency-analysis plugin goes from 3.20.1 to 3.21.0. 3.20.1 crashed in
   `:shared:core:computeActualUsageAndroidMain` (`Empty collection can't be reduced` in its new search for the lowest
   common ancestor of KMP source sets), so the advisory report was missing in every nightly since 2026-11-11.
