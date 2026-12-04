@@ -40,7 +40,7 @@ roborazzi = "1.77.0"
 composablePreviewScanner = "0.10.0"
 turbine = "1.2.1"
 # Advisory buildHealth in nightly.yml only.
-dependencyAnalysis = "3.20.1"
+dependencyAnalysis = "3.21.0"
 
 androidImageCropper = "4.7.0"
 gson = "2.15.0"

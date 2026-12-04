@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- Nightly `build-health` runs again: the dependency-analysis plugin goes from 3.20.1 to 3.21.0. 3.20.1 crashed in
+  `:shared:core:computeActualUsageAndroidMain` (`Empty collection can't be reduced` in its new search for the lowest
+  common ancestor of KMP source sets), so the advisory report was missing in every nightly since 2026-11-11.
+
 ## 2.3.8 — 2026-12-04
 
 - iOS: `Удалить аккаунт ITMO.Widgets` opens the deletion screen. The route had its SwiftUI screen but no feature
