@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+## 2.3.8 — 2026-12-04
+
 - iOS: `Удалить аккаунт ITMO.Widgets` opens the deletion screen. The route had its SwiftUI screen but no feature
   in `IosRoutes`, so the router treated it as a key without an iOS screen and the tap did nothing; this is how
   2.3.7 (20307) was built. `RouterTests` caught it on `master`, where the run was already red.
