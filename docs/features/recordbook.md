@@ -69,8 +69,8 @@ programme, newest first), and the body.
   (or orange for sport points).
 - A row's number and its quiet source: [which number is shown](#which-number-is-shown). A final result is a pill
   (`4C`, `Зачёт`, `2FX`, `Неявка`); a missing number is a dash, never 0.
-- Физкультура shows the sport total in a small ring (visits and bonus) and opens the Спорт tab; its official result
-  still comes only from `rate`.
+- Физкультура shows the sport total in a small ring and opens the Спорт tab. The ring shows visits and bonus below
+  100 credited points and turns solid green at 100 or more, as in Спорт. The official result comes from `rate`.
 - A tap on a source opens `Откуда баллы` (`RecordbookSources`): BARS, My ITMO and the teacher's sheet side by side,
   the shown one first and marked, why that one, and `Открыть предмет`.
 - New-mark dot: `RecordbookTestTags.NEW_MARK` ([mark tracking](marks-tracking.md#in-the-recordbook)).

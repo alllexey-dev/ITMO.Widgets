@@ -80,17 +80,22 @@ fun PointsMeter(text: String, share: Float, tone: Tone, modifier: Modifier = Mod
 }
 
 /**
- * The sport points in a small ring: [visits] and [bonus] as shares of the turn in the sport colours, [text] (the total)
- * in the middle. The big ring of the sport tab is `ScoreRing` itself.
+ * The sport points in a small ring with [text] (the total) in the middle. It shows [visits] and [bonus] in the
+ * sport colours until [goalReached], then a closed ring in the success colour.
  */
 @Composable
-fun SportRing(text: String, visits: Float, bonus: Float, modifier: Modifier = Modifier) {
+fun SportRing(text: String, visits: Float, bonus: Float, goalReached: Boolean, modifier: Modifier = Modifier) {
     val extended = ItmoTheme.extendedColors
-    ScoreRing(
-        sectors = listOf(
+    val sectors = if (goalReached) {
+        listOf(ScoreRingSector(extended.success, PERCENT))
+    } else {
+        listOf(
             ScoreRingSector(extended.sportScoreAttendance, visits * PERCENT),
             ScoreRingSector(extended.sportScoreBonus, bonus * PERCENT),
-        ),
+        )
+    }
+    ScoreRing(
+        sectors = sectors,
         modifier = modifier.size(SportRingSize),
         thickness = SportRingThickness,
     ) {
@@ -120,7 +125,7 @@ private fun ValueWithSourcePreview() = ItmoPreview {
             ValueWithSource("таблица") { PointsMeter("41,5", 0.415f, Tone.Primary) }
             ValueWithSource("БАРС, 4 сент.", stale = true) { PointsMeter("63,5", 0.635f, Tone.Warning) }
             ValueWithSource("My ITMO") { StatusPill("4C", tone = Tone.Success) }
-            ValueWithSource("Спорт") { SportRing("30", 0.15f, 0.15f) }
+            ValueWithSource("Спорт") { SportRing("30", 0.15f, 0.15f, goalReached = false) }
         }
     }
 }

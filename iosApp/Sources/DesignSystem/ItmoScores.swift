@@ -82,12 +82,13 @@ struct ItmoPointsMeter: View {
     }
 }
 
-/// The sport points in a small ring: visits and bonus as shares of the turn in the sport colours, the total in the
-/// middle.
+/// The sport points in a small ring with the total in the middle, visits and bonus in the sport colours,
+/// and a closed ring in the success colour when the goal is reached.
 struct ItmoSportRing: View {
     let text: String
     let visits: Double
     let bonus: Double
+    let goalReached: Bool
     var size: CGFloat = 44
 
     @Environment(\.itmoTrack) private var track
@@ -95,8 +96,12 @@ struct ItmoSportRing: View {
     var body: some View {
         ZStack {
             Circle().stroke(track, lineWidth: 4)
-            arc(from: 0, to: visits, color: ItmoColor.sportScoreAttendance)
-            arc(from: visits, to: visits + bonus, color: ItmoColor.sportScoreBonus)
+            if goalReached {
+                Circle().stroke(ItmoColor.success, lineWidth: 4)
+            } else {
+                arc(from: 0, to: visits, color: ItmoColor.sportScoreAttendance)
+                arc(from: visits, to: visits + bonus, color: ItmoColor.sportScoreBonus)
+            }
             Text(verbatim: text)
                 .font(.itmo(.labelLarge, emphasized: true))
                 .monospacedDigit()

@@ -316,9 +316,9 @@ description and optional action: the kit's `ContentState` and
   cover the line with the day surface. Auto-sign rows use the same row and a
   short text note, not a separate card style. States recompute on return and at
   the minute boundary without network or scroll reset.
-- The sport score ring keeps a constant angular gap between attendance and bonus,
-  a visible minimum for every non-zero sector, identical geometry on the first
-  and later frames, and values above 100 do not remove the gap.
+- On Android, the segmented sport score ring keeps a constant angular gap between attendance and bonus,
+  a visible minimum for every non-zero sector and identical geometry on the first and later frames.
+  The sport tab and recordbook show a closed ring in the success colour at 100 credited points or more.
 - The friend picker is modal: recent chips, bounded search, the whole row as the
   target, explicit confirmation. Selection is a `secondaryContainer` row
   surface; a closed schedule shows a lock and leads to the profile.
