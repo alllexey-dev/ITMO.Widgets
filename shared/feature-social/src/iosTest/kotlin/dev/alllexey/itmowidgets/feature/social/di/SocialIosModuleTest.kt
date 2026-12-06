@@ -117,7 +117,7 @@ class SocialIosModuleTest {
     private fun graph(): Koin = koinApplication {
         allowOverride(true)
         modules(
-            iosCoreModule(FakeHost(), ORIGIN), socialModule, socialIosModule(INVITE_URL), platformTypes(), testDevice(),
+            iosCoreModule(FakeHost(), ORIGIN), socialModule, socialIosModule, platformTypes(), testDevice(),
         )
     }.koin
 
@@ -171,6 +171,5 @@ class SocialIosModuleTest {
 
     private companion object {
         const val ORIGIN = "https://dev.widgets.alllexey.dev"
-        const val INVITE_URL = ORIGIN
     }
 }

@@ -124,8 +124,7 @@ screens through the shared framework) are the first letters of the two parts whe
 - People search, in Друзья: a query searches 300 ms after the last keystroke through `PeopleSearchRepository` and
   stands in place of the lists (`PeopleSearchResults`: `В ITMO.Widgets` first, then `Остальные`, `Показать ещё`);
   clearing the field returns to the lists at once. Actions update the found row from the returned profile without a
-  new search; `Пригласить` sends `FriendsEvent.Invite` and the host shares the invitation (Android with the download
-  link of its distribution).
+  new search. `Пригласить` sends `FriendsEvent.Invite` and the host shares the invitation with the public site URL.
 - Another user's friends (`UserFriendsRoute`, `UserFriendsViewModel`), gated by
   Backend's `canViewFriends`, under `Друзья` with the owner's name. A refresh keeps content on a network failure but
   discards it when authorization is revoked; returning to the screen rechecks access. A hidden list (403) shows as
@@ -233,8 +232,7 @@ to `.swiftUI` targets and the Профиль root is the me tab ([profile tab](m
 - Entries: the Профиль tab, Сегодня's bell, a friendship push and a `/u/<ISU>` route; `https` links do not reach the
   app yet ([degradations](../ios.md#degradations)).
 - The search is the kit's `ItmoSearchField` under the header (the navigation bar's drawer would put it above the title).
-- Sharing goes through `SocialShares` and `PlatformActions`; the invitation
-  names the App Store page, or the site while the app has no App Store record.
+- Sharing goes through `SocialShares` and `PlatformActions`. The invitation links to the public site.
   Copying the ISU shows `person_isu_copied`, since iOS confirms nothing itself.
 - The report of a review is a SwiftUI sheet over `ReportReviewViewModel` (`AppRoutes.ReportReview`), the review
   editor one over `ReviewEditorViewModel` ([reviews](reviews.md#ios)).
