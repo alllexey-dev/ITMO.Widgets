@@ -20,6 +20,7 @@ data class SportScoreSummary(val attendances: Int, val bonus: Int) {
     val total: Int get() = attendances + creditedBonus
     val totalCapped: Int get() = total.coerceAtMost(100)
     val remaining: Int get() = (100 - totalCapped).coerceAtLeast(0)
+    val goalReached: Boolean get() = remaining == 0
 }
 
 interface SportScoreRepository {

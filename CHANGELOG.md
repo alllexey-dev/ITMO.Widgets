@@ -7,6 +7,8 @@ publication or deployment.
 ## Unreleased
 
 - iOS: the widgets gallery keeps its side margins when the Lock Screen preview loads on narrow iPhones.
+- The physical education score ring in the recordbook turns solid green at 100 credited points or more, as in Спорт,
+  on Android and iOS.
 - README: iPhone installs from the App Store (2.3.8 was released there on 2026-12-04); the unsigned `.ipa` stays as
   the second option, and the note about missing push and sport auto-booking through the agent now speaks only of
   that build. `docs/product/releases.md` records the App Store listing.
