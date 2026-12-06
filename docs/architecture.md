@@ -84,6 +84,8 @@ under `dev.alllexey.itmowidgets`. Dependencies point inward:
 
 Not every feature has every layer. A contract two features share lives in
 `:shared:core` (`core/<topic>`); the feature that owns the data implements it.
+For example, the sport tab and recordbook share `SportScoreSummary` in
+`core/sport` for the credited total and whether it meets the goal.
 Wire types of MyItmoApi and the Backend client stop in `data`.
 
 ### Screen state and events
