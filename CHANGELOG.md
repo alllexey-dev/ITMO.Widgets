@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- The invitation button on the person card shows `Пригласить в` followed by the ITMO.Widgets mark on a white disc on
+  Android and iOS. The buttons stack when the invitation and review actions need more room.
 - README: iPhone installs from the App Store (2.3.8 was released there on 2026-12-04); the unsigned `.ipa` stays as
   the second option, and the note about missing push and sport auto-booking through the agent now speaks only of
   that build. `docs/product/releases.md` records the App Store listing.

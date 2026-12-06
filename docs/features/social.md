@@ -149,8 +149,10 @@ builds it:
 - The header: avatar, full name, `roles`, `ИСУ N` with copy, up to two `actions`. `Написать отзыв`
   (`ProfileReviews.canWrite`) comes first for someone who teaches the viewer; the friendship's next step
   (`Добавить в друзья`, `Отменить заявку`, `Принять заявку` + `Отклонить`) is for a user of ITMO.Widgets; a student
-  Backend does not know (`SocialAbsence.NOT_REGISTERED`) gets `Пригласить в ITMO.Widgets`; nothing without the
-  connection, for a pure teacher or on the own card. `onAction` ignores an action the card does not offer.
+  Backend does not know (`SocialAbsence.NOT_REGISTERED`) gets `Пригласить в` followed by the app mark on a white disc. Screen
+  readers say `Пригласить в ITMO.Widgets`. When the review and invite buttons need more width, they stack. The
+  connection is required for friendship and invitations, and neither appears for a pure teacher or on the own card.
+  `onAction` ignores an action the card does not offer.
 - `Преподавание` (`TeachingBlock`) for anyone with a position, lessons with the viewer or reviews: the lesson they
   give now or next today as the card's hero (`TeacherNowLine` from the optional `TeacherNowGateway`, fetched with
   the lessons and dropped with them at the deadline), the subjects they teach the viewer (`Ведёт у вас` in the current term, `Было у вас осенью 2025` or `весной 2026`

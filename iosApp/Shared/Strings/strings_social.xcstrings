@@ -1561,6 +1561,18 @@
         }
       }
     },
+    "user_profile_invite_prefix" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пригласить в"
+          }
+        }
+      }
+    },
     "user_profile_not_found_title" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",
