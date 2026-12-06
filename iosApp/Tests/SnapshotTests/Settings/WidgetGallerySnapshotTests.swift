@@ -32,6 +32,19 @@ final class WidgetGallerySnapshotTests: XCTestCase {
         assertScreenAppearances(of: view, named: "gallery", appearances: [.lightAX1], height: 4000)
     }
 
+    func testLoadedLockScreenPreviewFitsBetweenTheGalleryMargins() async throws {
+        let state = SettingsFixtures.page(.widgets, SettingsFixtures.pageState(notificationsGranted: true))
+        let gallery = try XCTUnwrap(state.gallery)
+        let previews = await WidgetGalleryPreviews.load(gallery.cards)
+        let entry = try XCTUnwrap(previews.next)
+        let cardWidth = SnapshotMatrix.width - 2 * ItmoKit.margin
+        let renderer = ImageRenderer(content: WidgetLockScreenCard(entry: entry))
+        renderer.proposedSize = ProposedViewSize(width: cardWidth, height: nil)
+
+        let image = try XCTUnwrap(renderer.uiImage)
+        XCTAssertEqual(image.size.width, cardWidth, accuracy: 1)
+    }
+
     func testDaySheet() async throws {
         let state = SettingsFixtures.page(
             .widgets,
