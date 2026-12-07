@@ -67,7 +67,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "reports": [
           {
@@ -174,7 +175,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "reports": [
           {
@@ -323,7 +325,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "reports": [],
         "submitterHistory": {
@@ -409,7 +412,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "reports": [],
         "submitterHistory": {
@@ -508,7 +512,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "reports": [],
         "submitterHistory": {
@@ -594,7 +599,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "reports": [],
         "submitterHistory": {

@@ -38,7 +38,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "sourceTitle": null,
         "sourceLink": null

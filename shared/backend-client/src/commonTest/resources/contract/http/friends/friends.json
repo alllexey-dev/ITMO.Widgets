@@ -25,7 +25,8 @@
         },
         "gender": "female",
         "familyName": "Друг",
-        "givenName": "Первый"
+        "givenName": "Первый",
+        "birthday": "02-29"
       },
       "relationship": "FRIENDS",
       "requestedAt": null
@@ -43,7 +44,8 @@
         },
         "gender": null,
         "familyName": null,
-        "givenName": null
+        "givenName": null,
+        "birthday": null
       },
       "relationship": "FRIENDS",
       "requestedAt": null
