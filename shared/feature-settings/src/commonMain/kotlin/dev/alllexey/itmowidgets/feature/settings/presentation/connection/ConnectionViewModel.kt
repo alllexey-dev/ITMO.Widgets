@@ -103,11 +103,14 @@ class ConnectionViewModel(
     fun setAudience(topic: PrivacyTopic, visibility: SharingVisibility) {
         val audiences = uiState.value.privacy as? ConnectionPrivacy.Audiences ?: return
         if (audiences.updating || privacyUpdating.value) return
-        val current = when (topic) {
+        val current: SharingVisibility? = when (topic) {
             PrivacyTopic.SCHEDULE -> audiences.schedule
             PrivacyTopic.SPORT -> audiences.sport
             PrivacyTopic.FRIENDS -> audiences.friends
+            PrivacyTopic.BIRTHDAY -> audiences.birthday
         }
+        if (visibility !in topic.options) return
+        // An unchosen birthday is null here: choosing `Никто` still saves it, which is the owner's answer.
         if (current == visibility) return
         privacyUpdating.value = true
         viewModelScope.launch {
@@ -116,6 +119,7 @@ class ConnectionViewModel(
                     PrivacyTopic.SCHEDULE -> settings.setScheduleVisibility(visibility)
                     PrivacyTopic.SPORT -> settings.setSportVisibility(visibility)
                     PrivacyTopic.FRIENDS -> settings.setFriendsVisibility(visibility)
+                    PrivacyTopic.BIRTHDAY -> settings.setBirthdayVisibility(visibility)
                 }
                 if (result is AppResult.Failure) eventQueue.send(ConnectionEvent.ShowError(result.error))
             } finally {
@@ -159,6 +163,7 @@ class ConnectionViewModel(
             schedule = this.settings.scheduleVisibility,
             sport = this.settings.sportVisibility,
             friends = this.settings.friendsVisibility,
+            birthday = this.settings.birthdayVisibility,
             updating = updating,
         )
     }

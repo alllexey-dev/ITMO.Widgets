@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.social.presentation
 
+import dev.alllexey.itmowidgets.core.model.Birthday
 import dev.alllexey.itmowidgets.core.model.RelationshipState
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.reviews.ReviewOrigin
@@ -152,6 +153,20 @@ class UserProfileStateTest {
             friend.roles.map { it.kind },
         )
         assertEquals(UiText.Res(SocialStrings.person_role_student, listOf("M3206")), friend.roles.first().text)
+    }
+
+    @Test
+    fun theBirthdayPillShowsTheDayBackendSentAndIsAbsentWithoutOne() {
+        fun roles(birthday: Birthday?): List<ProfileRole> {
+            val block = social.copy(profile = social.profile.copy(user = social.profile.user.copy(birthday = birthday)))
+            return content(state(ProfilePart.Ready(student), ProfilePart.Ready(block))).roles
+        }
+
+        assertEquals(
+            ProfileRole(ProfileRoleKind.BIRTHDAY, UiText.Res(SocialStrings.user_profile_birthday, listOf("12 марта"))),
+            roles(Birthday(3, 12)).last(),
+        )
+        assertFalse(roles(null).any { it.kind == ProfileRoleKind.BIRTHDAY })
     }
 
     @Test

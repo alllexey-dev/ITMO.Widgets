@@ -24,7 +24,8 @@
       },
       "gender": "female",
       "familyName": "Друг",
-      "givenName": "Первый"
+      "givenName": "Первый",
+      "birthday": "02-29"
     },
     "relationship": "OUTGOING",
     "requestedAt": "2026-10-04T18:30:00Z"

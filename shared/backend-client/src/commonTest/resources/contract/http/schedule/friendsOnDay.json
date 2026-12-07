@@ -25,7 +25,8 @@
         },
         "gender": "female",
         "familyName": "Друг",
-        "givenName": "Первый"
+        "givenName": "Первый",
+        "birthday": "02-29"
       },
       "lessons": [
         {
@@ -87,7 +88,8 @@
         },
         "gender": null,
         "familyName": null,
-        "givenName": null
+        "givenName": null,
+        "birthday": null
       },
       "lessons": [
         {

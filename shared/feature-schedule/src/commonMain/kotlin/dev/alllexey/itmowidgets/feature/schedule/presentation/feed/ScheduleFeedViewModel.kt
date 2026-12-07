@@ -204,9 +204,12 @@ class ScheduleFeedViewModel(
     fun showToday() = showDate(time.today())
 
     /** The `Сегодня` shortcut: the own schedule on today, whatever was shown. */
-    fun openToday() {
+    fun openToday() = openDay(time.today())
+
+    /** The own schedule on [date], whatever was shown: Сегодня's `Завтра` row. */
+    fun openDay(date: LocalDate) {
         if (owner.value is FeedOwner.Friend) selectUser(null)
-        showToday()
+        showDate(date)
     }
 
     /** The view scrolled to the jump [id]. */

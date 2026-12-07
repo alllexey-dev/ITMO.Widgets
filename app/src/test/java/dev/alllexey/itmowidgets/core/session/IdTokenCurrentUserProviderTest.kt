@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.core.session
 
+import dev.alllexey.itmowidgets.core.model.Birthday
 import dev.alllexey.itmowidgets.core.testing.FakeSessionTokenStore
 import dev.alllexey.itmowidgets.core.testing.MainDispatcherRule
 import dev.alllexey.itmowidgets.core.testing.RecordingAppLog
@@ -51,6 +52,16 @@ class IdTokenCurrentUserProviderTest {
             CurrentUser(isu = 123456, name = "Иванов Иван", pictureUrl = null, givenName = "Иван"),
             provider.getCurrentUser(),
         )
+    }
+
+    @Test
+    fun `the birthday is the day and month of the birthdate and never its year`() = runTest {
+        assertEquals(Birthday(2, 29), provider(token("""{"isu":1,"birthdate":"2004-02-29"}""")).getCurrentUser()?.birthday)
+        assertEquals(Birthday(12, 7), provider(token("""{"isu":1,"birthdate":"1999-12-07"}""")).getCurrentUser()?.birthday)
+        for (birthdate in listOf("2005-02-30", "07.12.1999", "", "2005-13-01")) {
+            assertEquals(birthdate, null, provider(token("""{"isu":1,"birthdate":"$birthdate"}""")).getCurrentUser()?.birthday)
+        }
+        assertEquals(null, provider(token("""{"isu":1}""")).getCurrentUser()?.birthday)
     }
 
     @Test

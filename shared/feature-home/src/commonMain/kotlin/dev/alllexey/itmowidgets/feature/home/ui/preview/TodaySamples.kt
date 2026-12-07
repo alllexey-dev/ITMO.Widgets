@@ -8,6 +8,9 @@ import dev.alllexey.itmowidgets.core.lesson.LessonDay
 import dev.alllexey.itmowidgets.core.lesson.LessonTarget
 import dev.alllexey.itmowidgets.core.lesson.QueuePlace
 import dev.alllexey.itmowidgets.core.lesson.SportMark
+import dev.alllexey.itmowidgets.core.model.Birthday
+import dev.alllexey.itmowidgets.core.model.UserSharing
+import dev.alllexey.itmowidgets.core.model.UserSummary
 import dev.alllexey.itmowidgets.core.navigation.AppTab
 import dev.alllexey.itmowidgets.core.navigation.EntryRoute
 import dev.alllexey.itmowidgets.core.navigation.LessonDetailsArgs
@@ -96,8 +99,27 @@ object TodaySamples {
         target = EntryRoute(AppTab.HOME),
     )
 
-    fun at(time: String, todos: List<TodayTodo> = emptyList(), refresh: TodayRefresh = TodayRefresh.Done): TodayUiState =
-        TodayPresenter.state(LocalDateTime(Monday, LocalTime.parse(time)), days, todos, refresh, refreshing = false, Zone)
+    private fun friend(isu: Int, name: String, month: Int, day: Int) =
+        UserSummary(isu, name, pictureUrl = null, groups = emptyList(), sharing = UserSharing(sport = false, schedule = false), birthday = Birthday(month, day))
+
+    /** Friends with a birthday on Monday, on Tuesday and on Friday, and one outside the week. */
+    val Friends = listOf(
+        friend(100003, "Орлов Дмитрий", 9, 11),
+        friend(100001, "Каримов Тимур", 9, 7),
+        friend(100004, "Белова Анна", 10, 2),
+        friend(100002, "Соколова Вера", 9, 8),
+    )
+
+    fun at(
+        time: String,
+        todos: List<TodayTodo> = emptyList(),
+        refresh: TodayRefresh = TodayRefresh.Done,
+        friends: List<UserSummary> = emptyList(),
+    ): TodayUiState =
+        TodayPresenter.state(LocalDateTime(Monday, LocalTime.parse(time)), days, todos, friends, refresh, refreshing = false, Zone)
+
+    /** The whole feed: a lesson that runs, the rest of the day, a thing to do, birthdays and tomorrow. */
+    val Feed: TodayUiState = at("12:22", todos = listOf(BarsTodo), friends = Friends)
 
     /** The next lesson in a room with a long name: the address goes under it on a narrow phone. */
     val LongRoom: TodayUiState = TodayPresenter.state(
@@ -110,13 +132,19 @@ object TodaySamples {
             ),
         ),
         emptyList(),
+        emptyList(),
         TodayRefresh.Done,
         refreshing = false,
         Zone,
     )
 
     val Empty: TodayUiState = TodayPresenter.state(
-        LocalDateTime(Monday, LocalTime(9, 0)), emptyList(), emptyList(), TodayRefresh.Done, refreshing = false, Zone,
+        LocalDateTime(Monday, LocalTime(9, 0)), emptyList(), emptyList(), emptyList(), TodayRefresh.Done, refreshing = false, Zone,
+    )
+
+    /** A day without lessons that still has a thing to do and birthdays. */
+    val FreeFeed: TodayUiState = TodayPresenter.state(
+        LocalDateTime(Monday, LocalTime(9, 0)), emptyList(), listOf(BarsTodo), Friends, TodayRefresh.Done, refreshing = false, Zone,
     )
 
     val Failed: TodayUiState = TodayUiState.Failed(AppError.Network, retrying = false)
@@ -163,6 +191,19 @@ object TodaySamples {
     )
 
     val BellEmpty = BellUiState(loading = false)
+
+    private val birthdayQuestion = BellItem(
+        id = "ask", kind = BellKind.BIRTHDAY, at = null,
+        title = UiText.Dynamic("Показывать друзьям день рождения?"), text = UiText.Dynamic("12 марта, без года"),
+        lead = "Александрова Мария", initials = "АМ", leading = true,
+    )
+
+    /** The question who sees the own birthday, above an earlier mark. */
+    val BellBirthdayQuestion = BellUiState(
+        loading = false,
+        fresh = listOf(BellRow(birthdayQuestion, new = true)),
+        earlier = listOf(oldMark).map { BellRow(it, new = false, time = UiText.Dynamic("вчера")) },
+    )
 
     /** The events of the check `Общежитие и оплата`: a queue move, an assigned dormitory and a paid Платёж. */
     val BellDormitoryPayments = BellUiState(

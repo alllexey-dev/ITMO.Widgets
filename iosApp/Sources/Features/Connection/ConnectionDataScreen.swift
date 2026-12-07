@@ -187,6 +187,7 @@ struct ConnectionDataContent: View {
                 audienceRow(.schedule, audiences.schedule, enabled: !audiences.updating)
                 audienceRow(.sport, audiences.sport, enabled: !audiences.updating)
                 audienceRow(.friends, audiences.friends, enabled: !audiences.updating)
+                audienceRow(.birthday, audiences.birthday, enabled: !audiences.updating)
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("connection.audiences")
@@ -194,28 +195,30 @@ struct ConnectionDataContent: View {
         }
     }
 
-    /// A privacy choice: a pull-down menu with the current audience, as iOS settings do.
-    private func audienceRow(_ topic: PrivacyTopic, _ value: SharingVisibility, enabled: Bool) -> some View {
+    /// A privacy choice: a pull-down menu with the current audience, as iOS settings do. A nil value is a birthday
+    /// audience the owner has not chosen: `connection_audience_unset`, and no choice is marked.
+    private func audienceRow(_ topic: PrivacyTopic, _ value: SharingVisibility?, enabled: Bool) -> some View {
         let (symbol, key): (AppSymbol, String) = switch topic {
         case .schedule: (.calendarMonth, "connection_audience_schedule")
         case .sport: (.sprint, "connection_audience_sport")
         case .friends: (.group, "connection_audience_friends")
+        case .birthday: (.cake, "connection_audience_birthday")
         }
         return HStack(spacing: ItmoSpacing.content) {
             ItmoRowIcon(symbol: symbol)
             Text(verbatim: AppStrings.string(key)).font(.itmo(.bodyLarge))
             Spacer(minLength: ItmoSpacing.compact)
             Menu {
-                Picker(selection: Binding(get: { value }, set: { actions.audience(topic, $0) })) {
-                    ForEach(SharingVisibility.allCases, id: \.self) { option in
-                        Text(verbatim: Self.label(option)).tag(option)
+                Picker(selection: Binding(get: { value }, set: { if let choice = $0 { actions.audience(topic, choice) } })) {
+                    ForEach(topic.options, id: \.self) { option in
+                        Text(verbatim: Self.label(option)).tag(Optional(option))
                     }
                 } label: {
                     EmptyView()
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Text(verbatim: Self.label(value))
+                    Text(verbatim: value.map(Self.label) ?? AppStrings.string("connection_audience_unset"))
                     Image(systemName: "chevron.up.chevron.down").font(.caption)
                 }
                 .font(.itmo(.bodyLarge))

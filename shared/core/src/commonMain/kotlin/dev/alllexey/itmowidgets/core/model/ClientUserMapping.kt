@@ -24,4 +24,5 @@ fun UserData.toUserSummary(): UserSummary = UserSummary(
     familyName = familyName,
     givenName = givenName,
     gender = Gender.fromWire(gender),
+    birthday = Birthday.fromWire(birthday),
 )

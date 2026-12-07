@@ -7,6 +7,12 @@ publication or deployment.
 ## Unreleased
 
 - iOS: the widgets gallery keeps its side margins when the Lock Screen preview loads on narrow iPhones.
+- Birthdays ([ADR 0041](docs/adr/0041-birthdays.md)), on Android and iOS, with the Backend that serves them: `Кто
+  видит` has a fourth choice, `День рождения` (`Друзья` or `Никто`, `Не выбрано` at first, which hides it); the bell
+  asks once `Показывать друзьям день рождения?`; the person card shows `День рождения 12 марта`; friends' birthdays
+  of the coming week are the section `Дни рождения` of Сегодня. Only the day and month are kept, never the year.
+  The app's copy of Backend's contract is not synced yet (`scripts/sync-backend-contract.sh` needs the Backend
+  commit).
 - The physical education score ring in the recordbook turns solid green at 100 credited points or more, as in Спорт,
   on Android and iOS.
 - README: iPhone installs from the App Store (2.3.8 was released there on 2026-12-04); the unsigned `.ipa` stays as
@@ -15,6 +21,12 @@ publication or deployment.
 - Nightly `build-health` runs again: the dependency-analysis plugin goes from 3.20.1 to 3.21.0. 3.20.1 crashed in
   `:shared:core:computeActualUsageAndroidMain` (`Empty collection can't be reduced` in its new search for the lowest
   common ancestor of KMP source sets), so the advisory report was missing in every nightly since 2026-11-11.
+- Сегодня shows what is left of the day: under the hero only the lessons still ahead (`Дальше сегодня`, `ещё 2 из
+  5`), the hero's lesson is not repeated; then `Нужно сделать`, `Дни рождения` and the row `Завтра 2 пары`, which
+  opens the schedule on tomorrow. A day without lessons is a small `Пар нет` card with the rest of the screen under
+  it. Android and iOS.
+- The bell no longer shows a mark as new after its subject was opened, for example by a tap on the notification: an
+  event read at its home is neither counted on the bell nor listed under `Новое` (`BellItem.read`). Android and iOS.
 
 ## 2.3.8 — 2026-12-04
 

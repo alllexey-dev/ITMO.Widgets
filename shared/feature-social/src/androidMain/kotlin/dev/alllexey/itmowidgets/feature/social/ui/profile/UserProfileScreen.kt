@@ -289,7 +289,7 @@ private fun RolePill(role: ProfileRole) {
         ProfileRoleKind.POSITION -> Tone.Primary
         ProfileRoleKind.STUDY -> Tone.Tertiary
         ProfileRoleKind.FRIEND -> Tone.Success
-        ProfileRoleKind.OWN -> Tone.Neutral
+        ProfileRoleKind.OWN, ProfileRoleKind.BIRTHDAY -> Tone.Neutral
     }
     val icon = if (role.kind == ProfileRoleKind.FRIEND) painterResource(Res.drawable.ic_check) else null
     StatusPill(role.text.asString(), tone = tone, icon = icon)

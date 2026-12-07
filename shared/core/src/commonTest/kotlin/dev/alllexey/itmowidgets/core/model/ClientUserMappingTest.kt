@@ -63,6 +63,17 @@ class ClientUserMappingTest {
     }
 
     @Test
+    fun theBirthdayIsBackendsDayAndMonthAndAnythingElseIsNoBirthday() {
+        val source = user(UserCapabilities(false, false, false))
+
+        assertEquals(Birthday(3, 12), source.copy(birthday = "03-12").toUserSummary().birthday)
+        assertEquals(Birthday(2, 29), source.copy(birthday = "02-29").toUserSummary().birthday)
+        for (other in listOf(null, "", "2004-03-12", "13-01", "02-30", "3-12")) {
+            assertNull(source.copy(birthday = other).toUserSummary().birthday, "$other")
+        }
+    }
+
+    @Test
     fun absentAndBlankPicturesStayAbsentAndEmptyGroupsStayEmpty() {
         for (picture in listOf(null, "", "  \t\n")) {
             val source = user(UserCapabilities(false, false, false)).copy(pictureUrl = picture, groups = emptyList())
