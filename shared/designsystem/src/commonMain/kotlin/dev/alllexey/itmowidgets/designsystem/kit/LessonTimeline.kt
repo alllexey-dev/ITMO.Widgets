@@ -161,11 +161,12 @@ private fun LessonRow(
                     )
                 }
                 val bottom = if (last) size.height - RailEndInset.toPx() else size.height
-                rail(dotY, bottom, row.progress, showNow, rail)
+                val dotRing = (if (now) NowDotRing else DotRing).toPx()
+                rail(dotY, bottom, row.progress, showNow, rail, startDotRadius = dotRing)
                 if (lesson.cancelled) {
                     drawCircle(type, DotRadius.toPx(), center, style = Stroke(RailStroke.toPx()))
                 } else {
-                    drawCircle(rail.under, (if (now) NowDotRing else DotRing).toPx(), center)
+                    drawCircle(rail.under, dotRing, center)
                     drawCircle(
                         if (done) type.copy(alpha = DONE_DOT_ALPHA) else type,
                         (if (now) NowDotRadius else DotRadius).toPx(),
@@ -297,15 +298,22 @@ private fun DrawScope.rail(
     marker: Boolean,
     colors: RailColors,
     dashed: Boolean = false,
+    startDotRadius: Float = 0f,
 ) {
     val x = size.width / 2
     val width = RailStroke.toPx()
     val dash = if (dashed) PathEffect.dashPathEffect(floatArrayOf(DashOn.toPx(), DashOn.toPx())) else null
-    val split = top + (bottom - top) * progress.coerceIn(0f, 1f)
+    val radius = MarkerRadius.toPx()
+    // Keep the entire marker inside its row and clear of the lesson dot, including just after an overlap ends.
+    val markerTop = top + startDotRadius + radius + width
+    val markerBottom = bottom - radius
+    val showMarker = marker && progress > 0f && progress < 1f && markerTop <= markerBottom
+    val elapsed = top + (bottom - top) * progress.coerceIn(0f, 1f)
+    val split = if (showMarker) elapsed.coerceIn(markerTop, markerBottom) else elapsed
     if (split > top) drawLine(colors.passed, Offset(x, top), Offset(x, split), width, pathEffect = dash)
     if (bottom > split) drawLine(colors.ahead, Offset(x, split), Offset(x, bottom), width, pathEffect = dash)
-    if (marker && progress > 0f && progress < 1f) {
-        drawCircle(colors.passed, MarkerRadius.toPx(), Offset(x, split))
+    if (showMarker) {
+        drawCircle(colors.passed, radius, Offset(x, split))
         drawCircle(colors.under, MarkerHole.toPx(), Offset(x, split))
     }
 }
