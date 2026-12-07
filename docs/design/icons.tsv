@@ -15,6 +15,7 @@ book_2_filled	book_2	1	shared	book.closed.fill	Selected bottom navigation tab
 brand_github	-	0	custom	custom.brand_github	GitHub mark; Material Symbols has no brand marks
 brand_telegram	-	0	custom	custom.brand_telegram	Simple Icons Telegram mark; Material Symbols has no brand marks
 brand_vk	-	0	custom	custom.brand_vk	Simple Icons VK mark; Material Symbols has no brand marks
+cake	cake	0	shared	birthday.cake	The birthday audience in Кто видит
 calendar_add	calendar_add_on	0	shared	calendar.badge.plus	id differs from the symbol name
 calendar_month	calendar_month	0	shared	calendar	Bottom navigation tab
 calendar_month_filled	calendar_month	1	shared	calendar	Selected bottom navigation tab; SF Symbols has no filled calendar

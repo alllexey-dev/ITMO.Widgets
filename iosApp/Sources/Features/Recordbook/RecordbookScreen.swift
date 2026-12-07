@@ -439,7 +439,12 @@ struct RecordbookValueView: View {
         case let .result(result):
             ItmoStatusPill(pill: ItmoPill(text: result.text.resolved, tone: result.tone.kit))
         case let .sport(sport):
-            ItmoSportRing(text: sport.text, visits: Double(sport.visits), bonus: Double(sport.bonus))
+            ItmoSportRing(
+                text: sport.text,
+                visits: Double(sport.visits),
+                bonus: Double(sport.bonus),
+                goalReached: sport.goalReached
+            )
         case .none:
             Text(verbatim: AppStrings.string("recordbook_score_pending"))
                 .font(.itmo(.titleLarge))

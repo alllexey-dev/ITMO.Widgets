@@ -431,13 +431,13 @@ extension CardAction {
 }
 
 extension ProfileRole {
-    /// A position in the primary tone, a study group in the tertiary, the friendship with a check.
+    /// A position in the primary tone, a study group in the tertiary, the friendship with a check; the birthday is quiet.
     var pill: ItmoPill {
         switch kind {
         case .position: ItmoPill(text: text.resolved, tone: .primary)
         case .study: ItmoPill(text: text.resolved, tone: .tertiary)
         case .friend: ItmoPill(text: text.resolved, tone: .ok, symbol: .check)
-        case .own: ItmoPill(text: text.resolved, tone: .neutral)
+        case .own, .birthday: ItmoPill(text: text.resolved, tone: .neutral)
         }
     }
 }

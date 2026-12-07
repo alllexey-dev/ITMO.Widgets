@@ -476,7 +476,7 @@ internal fun RowValue(value: RecordbookValue) {
     when (value) {
         is RecordbookValue.Points -> PointsMeter(value.text, value.share, value.tone.kit())
         is RecordbookValue.Result -> StatusPill(value.text.asString(), tone = value.tone.kit())
-        is RecordbookValue.Sport -> SportRing(value.text, value.visits, value.bonus)
+        is RecordbookValue.Sport -> SportRing(value.text, value.visits, value.bonus, goalReached = value.goalReached)
         RecordbookValue.None -> Text(
             stringResource(Res.string.recordbook_score_pending),
             style = ItmoTheme.typography.titleLarge,

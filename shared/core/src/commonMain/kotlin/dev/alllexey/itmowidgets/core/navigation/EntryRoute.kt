@@ -31,6 +31,12 @@ sealed interface TabRequest {
         override val tab get() = AppTab.SCHEDULE
     }
 
+    /** Shows [date] (`2026-09-08`) in the own schedule, whatever was shown: Сегодня's `Завтра` row. */
+    @Serializable
+    data class ScheduleDay(val date: String) : TabRequest {
+        override val tab get() = AppTab.SCHEDULE
+    }
+
     /** Shows one lesson on the sport sign page; with [predicted], [lessonId] is the prototype a prediction repeats. */
     @Serializable
     data class SportLesson(val lessonId: Long, val predicted: Boolean = false) : TabRequest {

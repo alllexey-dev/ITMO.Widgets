@@ -34,7 +34,7 @@ class BellRepositoryImpl(
     override fun observeSeen(): Flow<Set<String>> = preferences.observeSeen()
 
     override fun observeUnseenCount(): Flow<Int> =
-        combine(observeItems(), observeSeen()) { items, seen -> items.count { it.id !in seen } }
+        combine(observeItems(), observeSeen()) { items, seen -> items.count { !it.read && it.id !in seen } }
 
     override suspend fun markSeen(ids: Set<String>) {
         if (ids.isNotEmpty()) preferences.addSeen(ids)
@@ -51,7 +51,10 @@ class BellRepositoryImpl(
         sources.firstNotNullOfOrNull { it.answer(isu, accept) }
 
     private companion object {
-        /** Requests wait for an answer, so they lead; within each part newest first, an unknown moment last. */
-        val ORDER: Comparator<BellItem> = compareBy<BellItem> { it.request == null }.thenByDescending { it.at }
+        /**
+         * Requests wait for an answer, so they lead, with the rows that ask to lead ([BellItem.leading]); within each
+         * part newest first, an unknown moment last.
+         */
+        val ORDER: Comparator<BellItem> = compareBy<BellItem> { it.request == null && !it.leading }.thenByDescending { it.at }
     }
 }

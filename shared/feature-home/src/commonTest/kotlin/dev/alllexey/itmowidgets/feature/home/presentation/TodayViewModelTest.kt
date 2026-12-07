@@ -1,12 +1,19 @@
 package dev.alllexey.itmowidgets.feature.home.presentation
 
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
+import dev.alllexey.itmowidgets.core.model.Birthday
+import dev.alllexey.itmowidgets.core.model.RelationshipState
+import dev.alllexey.itmowidgets.core.model.UserProfile
+import dev.alllexey.itmowidgets.core.model.UserSharing
+import dev.alllexey.itmowidgets.core.model.UserSummary
 import dev.alllexey.itmowidgets.core.navigation.AppTab
 import dev.alllexey.itmowidgets.core.navigation.EntryRoute
 import dev.alllexey.itmowidgets.core.presentation.RefreshMode
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.result.LoadState
 import dev.alllexey.itmowidgets.core.testing.FakeAppForeground
+import dev.alllexey.itmowidgets.core.testing.FakeSocialRepository
 import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
 import dev.alllexey.itmowidgets.core.text.AppIcon
 import dev.alllexey.itmowidgets.core.text.UiText
@@ -43,7 +50,7 @@ class TodayViewModelTest {
     @Test
     fun theFirstShowRefreshesTodayAndTomorrowOnce() = runTest(main.dispatcher) {
         val gateway = FakeDayLessonsGateway(LessonDay(monday, listOf(dayLesson("11:40", "13:10")), null))
-        val vm = TodayViewModel(gateway, emptyList(), time, FakeAppForeground())
+        val vm = TodayViewModel(gateway, emptyList(), FakeSocialRepository(), time, FakeAppForeground())
 
         vm.ensureDataLoaded()
         vm.ensureDataLoaded()
@@ -57,7 +64,7 @@ class TodayViewModelTest {
     fun aFailedFirstRefreshWithoutCacheShowsTheErrorAndARetryLoads() = runTest(main.dispatcher) {
         val gateway = FakeDayLessonsGateway()
         gateway.result = AppResult.Failure(AppError.Network)
-        val vm = TodayViewModel(gateway, emptyList(), time, FakeAppForeground())
+        val vm = TodayViewModel(gateway, emptyList(), FakeSocialRepository(), time, FakeAppForeground())
 
         vm.ensureDataLoaded()
         assertIs<TodayUiState.Failed>(vm.uiState.first { it is TodayUiState.Failed })
@@ -75,7 +82,7 @@ class TodayViewModelTest {
     fun everyTodoSourceAddsItsThingsToDo() = runTest(main.dispatcher) {
         val todo = TodayTodo("bars", AppIcon.LOGIN, UiText.Dynamic("t"), UiText.Dynamic("r"), UiText.Dynamic("a"), EntryRoute(AppTab.HOME))
         val gateway = FakeDayLessonsGateway(LessonDay(monday, emptyList(), null))
-        val vm = TodayViewModel(gateway, listOf(TodayTodoSource { flowOf(listOf(todo)) }), time, FakeAppForeground())
+        val vm = TodayViewModel(gateway, listOf(TodayTodoSource { flowOf(listOf(todo)) }), FakeSocialRepository(), time, FakeAppForeground())
 
         vm.ensureDataLoaded()
         val state = vm.uiState.first { it is TodayUiState.Content && it.todos.isNotEmpty() } as TodayUiState.Content
@@ -84,11 +91,27 @@ class TodayViewModelTest {
     }
 
     @Test
+    fun theFriendsTheAppHasGiveTheBirthdays() = runTest(main.dispatcher) {
+        val gateway = FakeDayLessonsGateway(LessonDay(monday, emptyList(), null))
+        val social = FakeSocialRepository()
+        val vm = TodayViewModel(gateway, emptyList(), social, time, FakeAppForeground())
+        vm.ensureDataLoaded()
+        assertEquals(emptyList(), (vm.uiState.first { it is TodayUiState.Content } as TodayUiState.Content).birthdays)
+
+        val user = UserSummary(7, "Каримов Тимур", null, emptyList(), UserSharing(sport = false, schedule = false), birthday = Birthday(9, 7))
+        social.friends.value = LoadState.Content(listOf(UserProfile(user, RelationshipState.FRIENDS)))
+        val state = vm.uiState.first { it is TodayUiState.Content && it.birthdays.isNotEmpty() } as TodayUiState.Content
+
+        assertEquals(listOf(7), state.birthdays.map { it.isu })
+        assertEquals(0, social.refreshes)
+    }
+
+    @Test
     fun onlyAReturnToTheForegroundRefreshesAndOnlyDataOlderThanFiveMinutes() = runTest(main.dispatcher) {
         val gateway = FakeDayLessonsGateway(LessonDay(monday, emptyList(), null))
         val clock = FixedAcademicTime(LocalDateTime(monday, LocalTime(12, 22)))
         val foreground = FakeAppForeground()
-        val vm = TodayViewModel(gateway, emptyList(), clock, foreground)
+        val vm = TodayViewModel(gateway, emptyList(), FakeSocialRepository(), clock, foreground)
         vm.ensureDataLoaded()
         advanceUntilIdle()
 

@@ -17,7 +17,8 @@ import kotlinx.coroutines.flow.map
 /**
  * New marks in the bell, one row per subject and check, from the local store: the value in the title and the text,
  * the change of points in front, leading to the subject page (or the recordbook when My ITMO has no single such
- * subject). Opening the bell reads them, which also removes the digest notification.
+ * subject). Opening the bell reads them, which also removes the digest notification; a subject the user opened is
+ * read here as well, so a tap on the notification does not leave its row new.
  */
 class MarksBellSource(
     private val repository: MarkTrackingRepository,
@@ -42,6 +43,7 @@ class MarksBellSource(
             lead = MarkNewsTexts.delta(news.value),
             target = subject?.let { EntryRoute(AppTab.HOME, overlay = AppRoutes.RecordbookSubject(it)) }
                 ?: EntryRoute(AppTab.RECORDBOOK),
+            read = news.read,
         )
     }
 }

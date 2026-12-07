@@ -56,10 +56,10 @@ final class TodayUITests: XCTestCase {
         XCTAssertTrue(element(app, "shell.passAccessory").isHittable, "the pass accessory is reachable at AX1")
     }
 
-    /// The today root and its list or its empty state, once the demo's cache answered.
+    /// The today root and its hero, the rest of the day or the "no lessons" card, once the demo's cache answered.
     private func waitForToday(_ app: XCUIApplication) {
         XCTAssertTrue(element(app, "shell.root.home").waitForExistence(timeout: rootTimeout))
-        let shown = NSPredicate(format: "identifier IN %@", ["today.hero", "today.day", "today.empty"])
+        let shown = NSPredicate(format: "identifier IN %@", ["today.hero", "today.day", "today.free"])
         let day = app.descendants(matching: .any).matching(shown).firstMatch
         XCTAssertTrue(day.waitForExistence(timeout: rootTimeout), "Сегодня shows a day or says there is none")
         XCTAssertTrue(day.waitUntilDrawn(timeout: stepTimeout), "the today screen's day is drawn")

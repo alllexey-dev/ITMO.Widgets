@@ -49,6 +49,30 @@
         }
       }
     },
+    "birthday_ask_text" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, без года"
+          }
+        }
+      }
+    },
+    "birthday_ask_title" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать друзьям день рождения?"
+          }
+        }
+      }
+    },
     "calendar_access_allow" : {
       "comment" : "Generated from strings_settings.xml",
       "extractionState" : "manual",
@@ -133,6 +157,18 @@
         }
       }
     },
+    "connection_audience_birthday" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День рождения"
+          }
+        }
+      }
+    },
     "connection_audience_failed" : {
       "comment" : "Generated from strings_settings.xml",
       "extractionState" : "manual",
@@ -164,7 +200,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Имя, группу и ИСУ видят все в ITMO.Widgets: это официальные данные ИТМО."
+            "value" : "Имя, группу и ИСУ видят все в ITMO.Widgets: это официальные данные ИТМО. День рождения показывается без года."
           }
         }
       }
@@ -189,6 +225,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спорт"
+          }
+        }
+      }
+    },
+    "connection_audience_unset" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не выбрано"
           }
         }
       }

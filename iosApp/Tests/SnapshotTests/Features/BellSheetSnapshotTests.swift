@@ -26,6 +26,10 @@ final class BellSheetSnapshotTests: XCTestCase {
         assertBell(samples.BellDormitoryPayments, named: "dormitory-payments", appearances: [.light, .dark])
     }
 
+    func testBirthdayQuestion() {
+        assertBell(samples.BellBirthdayQuestion, named: "birthday-question", appearances: [.light, .dark])
+    }
+
     private func assertBell(
         _ state: BellUiState,
         named name: String,

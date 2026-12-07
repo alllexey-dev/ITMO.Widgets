@@ -160,7 +160,7 @@
     <string name="services_consent_privacy">Расписание и спорт сначала видят только друзья. Выключить и удалить всё можно в настройках, «Сервер ITMO.Widgets».</string>
     <string name="services_consent_connect">Подключить</string>
     <string name="services_consent_later">Не сейчас</string>
-    <string name="services_stored_identity">ИСУ, имя и фото из ITMO.ID</string>
+    <string name="services_stored_identity">ИСУ, имя, фото и день рождения из ITMO.ID</string>
     <string name="services_stored_group">Учебная группа</string>
     <string name="services_stored_schedule">Расписание на ближайшие недели</string>
     <string name="services_stored_sport">Записи и очереди на спорт, итоги попыток записи</string>

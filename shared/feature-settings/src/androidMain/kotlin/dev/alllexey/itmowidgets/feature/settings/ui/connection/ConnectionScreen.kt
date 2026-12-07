@@ -51,6 +51,7 @@ import dev.alllexey.itmowidgets.feature.settings.presentation.connection.Connect
 import dev.alllexey.itmowidgets.feature.settings.presentation.connection.PrivacyTopic
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
+import dev.alllexey.itmowidgets.shared.designsystem.ic_cake
 import dev.alllexey.itmowidgets.shared.designsystem.ic_calendar_month
 import dev.alllexey.itmowidgets.shared.designsystem.ic_cloud_done
 import dev.alllexey.itmowidgets.shared.designsystem.ic_cloud_off
@@ -247,27 +248,32 @@ private fun Audiences(privacy: ConnectionPrivacy, actions: ConnectionActions) {
                 item { AudienceRow(PrivacyTopic.SCHEDULE, privacy.schedule, !privacy.updating, actions) }
                 item { AudienceRow(PrivacyTopic.SPORT, privacy.sport, !privacy.updating, actions) }
                 item { AudienceRow(PrivacyTopic.FRIENDS, privacy.friends, !privacy.updating, actions) }
+                item { AudienceRow(PrivacyTopic.BIRTHDAY, privacy.birthday, !privacy.updating, actions) }
             }
             ListGroupNote(text(SettingsStrings.connection_audience_note))
         }
     }
 }
 
-/** One audience with its value; a tap opens the three choices as a menu under the row. */
+/**
+ * One audience with its value; a tap opens the topic's choices as a menu under the row. A null [value] is a birthday
+ * audience the owner has not chosen: `Не выбрано`, and no choice is marked.
+ */
 @Composable
-private fun AudienceRow(topic: PrivacyTopic, value: SharingVisibility, enabled: Boolean, actions: ConnectionActions) {
+private fun AudienceRow(topic: PrivacyTopic, value: SharingVisibility?, enabled: Boolean, actions: ConnectionActions) {
     var menu by remember { mutableStateOf(false) }
     val (icon, title) = when (topic) {
         PrivacyTopic.SCHEDULE -> Res.drawable.ic_calendar_month to SettingsStrings.connection_audience_schedule
         PrivacyTopic.SPORT -> Res.drawable.ic_sprint to SettingsStrings.connection_audience_sport
         PrivacyTopic.FRIENDS -> Res.drawable.ic_group to SettingsStrings.connection_audience_friends
+        PrivacyTopic.BIRTHDAY -> Res.drawable.ic_cake to SettingsStrings.connection_audience_birthday
     }
     Box {
         ListRow(
             text(title),
             Modifier.testTag("${ConnectionTags.AUDIENCES}_${topic.name.lowercase()}"),
             icon = painterResource(icon),
-            trailing = value.label(),
+            trailing = value?.label() ?: text(SettingsStrings.connection_audience_unset),
             chevron = true,
             onClick = { if (enabled) menu = true },
         )
@@ -276,7 +282,7 @@ private fun AudienceRow(topic: PrivacyTopic, value: SharingVisibility, enabled: 
             onDismissRequest = { menu = false },
             groups = listOf(
                 ItmoMenuGroup(
-                    SharingVisibility.entries.map { option ->
+                    topic.options.map { option ->
                         ItmoMenuItem(option.label(), { actions.onAudience(topic, option) }, selected = option == value)
                     },
                 ),

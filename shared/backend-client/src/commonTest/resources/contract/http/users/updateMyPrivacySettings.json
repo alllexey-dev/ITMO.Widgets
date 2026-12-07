@@ -3,7 +3,8 @@
   "data": {
     "scheduleVisibility": "ALL",
     "sportVisibility": "NOBODY",
-    "friendsVisibility": "FRIENDS"
+    "friendsVisibility": "FRIENDS",
+    "birthdayVisibility": null
   },
   "error": null
 }

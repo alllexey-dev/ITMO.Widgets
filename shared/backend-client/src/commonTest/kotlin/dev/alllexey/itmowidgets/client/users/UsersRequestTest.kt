@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.client.users
 
+import dev.alllexey.itmowidgets.client.support.RouteCase
 import dev.alllexey.itmowidgets.client.support.assertRequest
 import dev.alllexey.itmowidgets.client.support.record
 import dev.alllexey.itmowidgets.client.support.runSuspend
@@ -79,6 +80,18 @@ class UsersRequestTest {
 
         val keys = Regex(""""(\w+)":""").findAll(body).map { it.groupValues[1] }.toList()
         assertEquals(listOf("scheduleVisibility", "sportVisibility", "friendsVisibility"), keys)
+    }
+
+    @Test
+    fun privacyPutBodyCarriesTheBirthdayAudienceOnlyWhenItIsChosen() = runSuspend {
+        val body = RouteCase("updateMyPrivacySettings") { users.updateMyPrivacySettings(UsersRouteCases.birthdaySettings) }
+            .record().body.orEmpty()
+
+        assertEquals(
+            """{"scheduleVisibility":"ALL","sportVisibility":"NOBODY","friendsVisibility":"FRIENDS",""" +
+                """"birthdayVisibility":"FRIENDS"}""",
+            body,
+        )
     }
 
     @Test

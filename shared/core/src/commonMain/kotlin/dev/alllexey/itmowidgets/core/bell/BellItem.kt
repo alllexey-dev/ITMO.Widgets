@@ -25,6 +25,9 @@ enum class BellKind {
 
     /** A moderation decision on the user's teacher review. */
     REVIEW_MODERATION,
+
+    /** The question who sees the own birthday; the row leads with the person. */
+    BIRTHDAY,
 }
 
 /**
@@ -32,7 +35,10 @@ enum class BellKind {
  * [title] carries the value (`Матанализ: контрольная работа 2`), [text] the details (`9 из 10, итого 74`), [was] and
  * [now] a change's `было` and `стало`. [lead] is a mark's delta (`+9`) or the person's name of a request, with
  * [pictureUrl] and the avatar's [initials]. [failed] marks an event that went wrong (a refused booking). [at] is null when the source does not
- * know the moment. [target] is the event's home; a request has the answer buttons instead of a target.
+ * know the moment. [target] is the event's home; a request has the answer buttons instead of a target. [leading]
+ * puts a row without a moment of its own (a question to the user) with the requests at the top.
+ * [read] says the user already saw the event at its home (opened the subject of a mark): the bell neither counts it
+ * nor shows it under `Новое`, whether or not the bell itself was opened since.
  */
 data class BellItem(
     val id: String,
@@ -48,6 +54,8 @@ data class BellItem(
     val target: EntryRoute? = null,
     val request: Int? = null,
     val initials: String? = null,
+    val leading: Boolean = false,
+    val read: Boolean = false,
 )
 
 /**

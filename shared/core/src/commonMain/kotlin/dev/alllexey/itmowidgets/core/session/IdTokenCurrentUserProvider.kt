@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.core.session
 
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.diagnostics.AppLog
+import dev.alllexey.itmowidgets.core.model.Birthday
 import dev.alllexey.itmowidgets.core.text.personName
 import kotlin.io.encoding.Base64
 import kotlinx.coroutines.withContext
@@ -42,6 +43,7 @@ class IdTokenCurrentUserProvider(
                 familyName = claims.familyName?.trim()?.takeIf(String::isNotEmpty),
                 givenName = claims.givenName?.trim()?.takeIf(String::isNotEmpty),
                 middleName = claims.middleName?.trim()?.takeIf(String::isNotEmpty),
+                birthday = Birthday.fromBirthdate(claims.birthdate),
             ).takeIf { it.isu != null || it.name != null }
         } catch (error: Exception) {
             // Never log the token or its payload.
@@ -58,6 +60,7 @@ class IdTokenCurrentUserProvider(
         @SerialName("family_name") val familyName: String? = null,
         @SerialName("given_name") val givenName: String? = null,
         @SerialName("middle_name") val middleName: String? = null,
+        val birthdate: String? = null,
     )
 
     private companion object {

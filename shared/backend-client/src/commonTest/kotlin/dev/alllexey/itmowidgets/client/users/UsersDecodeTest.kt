@@ -10,6 +10,7 @@ import dev.alllexey.itmowidgets.client.users.SyntheticUsers.profile
 import dev.alllexey.itmowidgets.client.users.SyntheticUsers.profileJson
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /** What every [UsersApi] call returns for a synthetic Backend answer. */
 class UsersDecodeTest {
@@ -47,6 +48,16 @@ class UsersDecodeTest {
             UserPrivacySettings(SharingVisibility.FRIENDS, SharingVisibility.ALL, SharingVisibility.NOBODY),
             result,
         )
+    }
+
+    @Test
+    fun theBirthdayAudienceIsAbsentUntilChosenAndReadsWhenBackendSendsIt() = runSuspend {
+        val unchosen = """{"scheduleVisibility":"ALL","sportVisibility":"ALL","friendsVisibility":"ALL",""" +
+            """"birthdayVisibility":null}"""
+        val chosen = unchosen.replace("null", "\"NOBODY\"")
+
+        assertNull(answering(unchosen).client.users.myPrivacySettings().birthdayVisibility)
+        assertEquals(SharingVisibility.NOBODY, answering(chosen).client.users.myPrivacySettings().birthdayVisibility)
     }
 
     @Test

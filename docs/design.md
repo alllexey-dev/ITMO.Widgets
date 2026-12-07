@@ -316,19 +316,20 @@ description and optional action: the kit's `ContentState` and
   cover the line with the day surface. Auto-sign rows use the same row and a
   short text note, not a separate card style. States recompute on return and at
   the minute boundary without network or scroll reset.
-- The sport score ring keeps a constant angular gap between attendance and bonus,
-  a visible minimum for every non-zero sector, identical geometry on the first
-  and later frames, and values above 100 do not remove the gap.
+- On Android, the segmented sport score ring keeps a constant angular gap between attendance and bonus,
+  a visible minimum for every non-zero sector and identical geometry on the first and later frames.
+  The sport tab and recordbook show a closed ring in the success colour at 100 credited points or more.
 - The friend picker is modal: recent chips, bounded search, the whole row as the
   target, explicit confirmation. Selection is a `secondaryContainer` row
   surface; a closed schedule shows a lock and leads to the profile.
 - Settings and the profile use quiet group cards with stable row updates.
 - Widgets and the QR pass keep their own launcher-adapted palette and readability
   rules; sign-in branding is a separate exception.
-- Сегодня is the hero, the day's timeline and `Нужно сделать` only when there is
-  something ([Сегодня](features/home.md#сегодня)); the lesson in progress is
-  the hero with the wavy bar ([Expressive components](#expressive-components))
-  and sits on a light `primary` tint in the timeline, with `ещё 41 мин` beside a bar in place of the `идёт` pill. A list under the `Пропуск` button ends with
+- Сегодня is the hero, then what is left of the day as the timeline, `Нужно сделать`,
+  `Дни рождения` and the `Завтра` row, each only when there is something
+  ([Сегодня](features/home.md#сегодня)); the hero's lesson is never repeated under it. The
+  lesson in progress is the hero with the wavy bar ([Expressive components](#expressive-components));
+  in a day's timeline elsewhere it sits on a light `primary` tint, with `ещё 41 мин` beside a bar in place of the `идёт` pill. A list under the `Пропуск` button ends with
   `ItmoTheme.spacing.fabClearance` of bottom content padding, one under a stack
   of FABs (the schedule) with `fabStackClearance`, so its last item scrolls
   clear of them. `My ITMO` is a row of Профиль.

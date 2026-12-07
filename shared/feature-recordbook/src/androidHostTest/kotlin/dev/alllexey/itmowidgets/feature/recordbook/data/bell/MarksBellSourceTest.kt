@@ -27,6 +27,8 @@ class MarksBellSourceTest {
         val items = MarksBellSource(repository, FakeBarsPreference(enabled = true)).observe().first()
 
         assertEquals(listOf(BellKind.MARK, BellKind.MARK), items.map { it.kind })
+        // The subject the user opened is read in the bell too; the other one is still new.
+        assertEquals(listOf(true, false), items.map { it.read })
         assertEquals("mark:${physics.id}:${physics.detectedAt.toEpochMilliseconds()}", items[0].id)
         assertEquals("+9", items[0].lead)
         assertEquals(

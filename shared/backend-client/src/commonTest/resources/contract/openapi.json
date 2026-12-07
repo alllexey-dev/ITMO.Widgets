@@ -4085,7 +4085,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UserPrivacySettings"
+                "$ref": "#/components/schemas/UserPrivacyUpdate"
               }
             }
           },
@@ -13340,6 +13340,12 @@
       "UserData": {
         "type": "object",
         "properties": {
+          "birthday": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "capabilities": {
             "$ref": "#/components/schemas/UserCapabilities"
           },
@@ -13382,6 +13388,7 @@
           }
         },
         "required": [
+          "birthday",
           "capabilities",
           "familyName",
           "gender",
@@ -13445,6 +13452,63 @@
       "UserPrivacySettings": {
         "type": "object",
         "properties": {
+          "birthdayVisibility": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ALL",
+              "FRIENDS",
+              "NOBODY"
+            ]
+          },
+          "friendsVisibility": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "FRIENDS",
+              "NOBODY"
+            ]
+          },
+          "scheduleVisibility": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "FRIENDS",
+              "NOBODY"
+            ]
+          },
+          "sportVisibility": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "FRIENDS",
+              "NOBODY"
+            ]
+          }
+        },
+        "required": [
+          "birthdayVisibility",
+          "friendsVisibility",
+          "scheduleVisibility",
+          "sportVisibility"
+        ]
+      },
+      "UserPrivacyUpdate": {
+        "type": "object",
+        "properties": {
+          "birthdayVisibility": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ALL",
+              "FRIENDS",
+              "NOBODY"
+            ]
+          },
           "friendsVisibility": {
             "type": "string",
             "enum": [
