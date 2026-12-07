@@ -6,6 +6,7 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS: the widgets gallery keeps its side margins when the Lock Screen preview loads on narrow iPhones.
 - Birthdays ([ADR 0041](docs/adr/0041-birthdays.md)), on Android and iOS, with the Backend that serves them: `Кто
   видит` has a fourth choice, `День рождения` (`Друзья` or `Никто`, `Не выбрано` at first, which hides it); the bell
   asks once `Показывать друзьям день рождения?`; the person card shows `День рождения 12 марта`; friends' birthdays
