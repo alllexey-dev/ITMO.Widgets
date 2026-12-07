@@ -20,7 +20,7 @@ publication or deployment.
   commit).
 - The physical education score ring in the recordbook turns solid green at 100 credited points or more, as in Спорт,
   on Android and iOS.
-- Android: the now marker on the lesson timeline stays fully visible near row boundaries, including when one of
+- Android and iOS: the now marker on the lesson timeline stays fully visible near row boundaries, including when one of
   two overlapping lessons ends.
 - README: iPhone installs from the App Store (2.3.8 was released there on 2026-12-04); the unsigned `.ipa` stays as
   the second option, and the note about missing push and sport auto-booking through the agent now speaks only of
