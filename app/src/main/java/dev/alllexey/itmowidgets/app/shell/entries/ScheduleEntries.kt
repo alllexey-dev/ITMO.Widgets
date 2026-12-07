@@ -90,9 +90,9 @@ internal fun EntryRegistry.Builder.scheduleEntries() {
 private fun AppRoute.sheetArgs() = bundleOf(*LessonSheetArgs.of(this).toList().toTypedArray())
 
 /**
- * The schedule tab's root: the feed of the own schedule (or a friend's). It alone takes [TabRequest.ScheduleToday],
- * once, the picker's [FriendPick] and the month sheet's [DatePick]; the request stays with the back stack until this
- * root hands it on, so it survives recreation, and it is never handed out twice.
+ * The schedule tab's root: the feed of the own schedule (or a friend's). It alone takes [TabRequest.ScheduleToday] and
+ * [TabRequest.ScheduleDay], once, the picker's [FriendPick] and the month sheet's [DatePick]; the request stays with
+ * the back stack until this root hands it on, so it survives recreation, and it is never handed out twice.
  */
 @Composable
 internal fun ScheduleTabRoot(navigator: Nav3AppNavigator) {
@@ -101,10 +101,15 @@ internal fun ScheduleTabRoot(navigator: Nav3AppNavigator) {
 
     val pending = navigator.pendingRequest(AppTab.SCHEDULE)
     LaunchedEffect(pending) {
-        if (pending is TabRequest.ScheduleToday) {
-            requests.trySend(ScheduleFeedRequest.Today)
-            navigator.consume(AppTab.SCHEDULE)
+        val request = when (pending) {
+            TabRequest.ScheduleToday -> ScheduleFeedRequest.Today
+            // A date that does not parse shows today: the request is the app's own and is always a date.
+            is TabRequest.ScheduleDay -> runCatching { LocalDate.parse(pending.date) }
+                .fold(ScheduleFeedRequest::Day) { ScheduleFeedRequest.Today }
+            else -> return@LaunchedEffect
         }
+        requests.trySend(request)
+        navigator.consume(AppTab.SCHEDULE)
     }
     ResultEffect<FriendPick> { requests.trySend(ScheduleFeedRequest.SelectUser(it.user)) }
     ResultEffect<DatePick> { requests.trySend(ScheduleFeedRequest.ShowDate(it.date)) }

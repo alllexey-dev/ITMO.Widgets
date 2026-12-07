@@ -13,10 +13,10 @@ data class StoredDatum(val icon: AppIcon, val text: UiText, val brief: UiText)
 /**
  * What the server keeps, named once for «Сервер ITMO.Widgets», the consent sheet and the first-run step.
  *
- * **The list must match the Backend schema.** It mirrors the tables `users` (ISU, name, photo), `user_groups`,
- * `lessons`, `user_sport_lessons` with `sport_*_sign_entries` and `sport_attempts` with the devices' attempt reports
- * (the sport row), the private links of `resources` and `devices`. A new table with user data adds a line here with
- * its `services_stored_*` and `services_stored_*_short` strings.
+ * **The list must match the Backend schema.** It mirrors the tables `users` (ISU, name, photo, birthday),
+ * `user_groups`, `lessons`, `user_sport_lessons` with `sport_*_sign_entries` and `sport_attempts` with the devices'
+ * attempt reports (the sport row), the private links of `resources` and `devices`. A new table with user data adds a
+ * line here with its `services_stored_*` and `services_stored_*_short` strings.
  */
 object ServicesStoredData {
     val items: List<StoredDatum> = listOf(

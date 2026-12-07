@@ -120,6 +120,8 @@ private class MemorySettings : SettingsRepository {
         AppResult.Success(Unit)
     override suspend fun setSportVisibility(visibility: SharingVisibility): AppResult<Unit> =
         AppResult.Success(Unit)
+    override suspend fun setBirthdayVisibility(visibility: SharingVisibility): AppResult<Unit> =
+        AppResult.Success(Unit)
     override suspend fun setScheduleSportAutoSignEnabled(enabled: Boolean) = Unit
     override suspend fun setBackgroundWorkHintShown() = Unit
     override suspend fun setQrTileAdded(added: Boolean) = Unit

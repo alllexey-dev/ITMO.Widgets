@@ -37,3 +37,9 @@ fun friendPickerParameters(route: AppRoutes.FriendSelector): List<Any> = listOf(
 
 /** The month sheet's `Открыть` in the feed; [isoDate] is `2026-09-17`, since Swift has no `LocalDate`. */
 fun showScheduleDate(viewModel: ScheduleFeedViewModel, isoDate: String) = viewModel.showDate(LocalDate.parse(isoDate))
+
+/** Сегодня's `Завтра` row: the own schedule on [isoDate]; a text that is no date shows today. */
+fun openScheduleDay(viewModel: ScheduleFeedViewModel, isoDate: String) {
+    val date = runCatching { LocalDate.parse(isoDate) }.getOrNull()
+    if (date == null) viewModel.openToday() else viewModel.openDay(date)
+}

@@ -1525,6 +1525,18 @@
         }
       }
     },
+    "user_profile_birthday" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День рождения %1$@"
+          }
+        }
+      }
+    },
     "user_profile_cancel_request" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",

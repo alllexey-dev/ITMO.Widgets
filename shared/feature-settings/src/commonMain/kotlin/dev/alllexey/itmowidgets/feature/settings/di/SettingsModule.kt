@@ -1,10 +1,12 @@
 package dev.alllexey.itmowidgets.feature.settings.di
 
+import dev.alllexey.itmowidgets.core.bell.BellSource
 import dev.alllexey.itmowidgets.core.schedule.SchedulePreferencesRepository
 import dev.alllexey.itmowidgets.core.services.CustomServicesRepository
 import dev.alllexey.itmowidgets.core.settings.WidgetAppearanceRepository
 import dev.alllexey.itmowidgets.feature.settings.data.BarsStatusRepositoryImpl
 import dev.alllexey.itmowidgets.feature.settings.data.CustomServicesRepositoryImpl
+import dev.alllexey.itmowidgets.feature.settings.data.bell.BirthdayAudienceBellSource
 import dev.alllexey.itmowidgets.feature.settings.data.SchedulePreferencesRepositoryImpl
 import dev.alllexey.itmowidgets.feature.settings.data.SettingsRepositoryImpl
 import dev.alllexey.itmowidgets.feature.settings.data.WidgetAppearanceRepositoryImpl
@@ -27,6 +29,8 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.qualifier.Qualifier
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
@@ -41,7 +45,11 @@ val settingsDataModule = module {
     singleOf(::WidgetAppearanceRepositoryImpl) { bind<WidgetAppearanceRepository>() }
     singleOf(::SchedulePreferencesRepositoryImpl) { bind<SchedulePreferencesRepository>() }
     singleOf(::BarsStatusRepositoryImpl) { bind<BarsStatusRepository>() }
+    single<BellSource>(birthdayAudienceBellQualifier) { BirthdayAudienceBellSource(get(), get(), get()) }
 }
+
+/** The birthday audience question's place in the open set of `BellSource`s that Сегодня reads. */
+val birthdayAudienceBellQualifier: Qualifier = named("birthday-audience")
 
 /**
  * The settings screens Koin constructs. The page providers and [SettingsPages] are factories: every [SettingsViewModel]

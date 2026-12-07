@@ -43,9 +43,13 @@ enum class CardAction(private val key: String) {
     val label: UiText get() = UiText.Res(key)
 }
 
-/** A pill under the name: a position, a study group, the friendship, or that the card is the viewer's own. */
-/** Not `SELF`: Objective-C export would turn it into `+self`, which overrides `+[NSObject self]` on iOS. */
-enum class ProfileRoleKind { POSITION, STUDY, FRIEND, OWN }
+/**
+ * A pill under the name: a position, a study group, the friendship, that the card is the viewer's own, or the birthday
+ * (`День рождения 12 марта`, without the year) when Backend lets the viewer see it.
+ *
+ * Not `SELF`: Objective-C export would turn it into `+self`, which overrides `+[NSObject self]` on iOS.
+ */
+enum class ProfileRoleKind { POSITION, STUDY, FRIEND, OWN, BIRTHDAY }
 
 data class ProfileRole(val kind: ProfileRoleKind, val text: UiText)
 
@@ -183,6 +187,9 @@ private fun roles(person: Person?, block: SocialBlock?, isSelf: Boolean, friends
     if (group != null) add(ProfileRole(ProfileRoleKind.STUDY, UiText.Res(SocialStrings.person_role_student, listOf(group))))
     if (isSelf) add(ProfileRole(ProfileRoleKind.OWN, UiText.Res(SocialStrings.user_profile_self)))
     if (friends) add(ProfileRole(ProfileRoleKind.FRIEND, UiText.Res(SocialStrings.user_profile_friend_badge)))
+    block?.profile?.user?.birthday?.let {
+        add(ProfileRole(ProfileRoleKind.BIRTHDAY, UiText.Res(SocialStrings.user_profile_birthday, listOf(it.dayMonth()))))
+    }
 }.distinct()
 
 /**

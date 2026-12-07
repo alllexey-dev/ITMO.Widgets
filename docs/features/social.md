@@ -22,6 +22,7 @@ each `Все`, `Друзья` or `Никто`.
 
 - Name, group and ISU are always visible to authenticated users; nothing in the
   app implies these official identity fields can be hidden.
+- `День рождения` is a fourth audience with its own rules: [birthdays](#birthdays).
 - Defaults: `Друзья` for schedule and sport (new users), `Все` for the friends
   list (existing and new accounts).
 - `Все` allows any authenticated app user, regardless of the viewer's own
@@ -42,6 +43,27 @@ each `Все`, `Друзья` or `Никто`.
   Blocking does not exist and a rejected request is not a block.
 - There is no review-visibility setting: the author chooses `Анонимно` per
   review ([teacher reviews](reviews.md#editor)).
+
+## Birthdays
+
+Decision: [ADR 0041](../adr/0041-birthdays.md). A birthday is a day and a month (`core/model/Birthday`); the year is
+never kept, in the app or on Backend.
+
+- Backend reads it from the id token the app already uploads ([identity publication](#identity-publication)) and
+  sends `UserData.birthday` (`MM-DD`) only to the owner and to friends of an owner who shares it; the mapper turns
+  it into `UserSummary.birthday`. The own one also comes from the local id token (`CurrentUser.birthday`).
+- `Кто видит` -> `День рождения` is `Друзья` or `Никто` (`PrivacyTopic.BIRTHDAY.options`), never `Все`. Until the
+  owner chooses, the row says `Не выбрано`, no choice is marked and nobody sees the birthday; choosing `Никто` then
+  is saved as an answer. A `null` audience is left out of the `PUT` body, so saving another audience never chooses
+  this one.
+- The question: `BirthdayAudienceBellSource` (`feature-settings`) shows `Показывать друзьям день рождения?` with the
+  date (`12 марта, без года`) while the audience is unchosen, only with the connection and for an account whose
+  token has a birthdate. It leads to `Сервер ITMO.Widgets` and goes away with either answer.
+- The person card shows the pill `День рождения 12 марта` (`ProfileRoleKind.BIRTHDAY`) whenever Backend sent one:
+  on the own card always, on a friend's when they share it.
+- The reminder is Сегодня's section `Дни рождения` ([home](home.md#сегодня)): the loaded friends whose
+  `Birthday.daysUntil` the academic day is under seven, the nearest first; a row opens the person. It is not a bell
+  event. 29 February is 28 February in a year without it. There is no push.
 
 ## Repositories
 

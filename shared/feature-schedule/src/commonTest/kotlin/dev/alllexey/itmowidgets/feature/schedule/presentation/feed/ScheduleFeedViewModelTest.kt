@@ -24,9 +24,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.plus
 
 class ScheduleFeedViewModelTest {
 
@@ -130,6 +132,18 @@ class ScheduleFeedViewModelTest {
         restored.openToday()
         val state = restored.uiState.first { it.friend == null && it.jump?.date == monday }
         assertEquals(monday, state.selected)
+    }
+
+    @Test
+    fun aDayAskedFromOutsideIsTheOwnScheduleOnThatDay() = runTest(main.dispatcher) {
+        val vm = viewModel(FakeScheduleDays())
+        vm.selectUser(FRIEND)
+        val tuesday = monday.plus(1, DateTimeUnit.DAY)
+
+        vm.openDay(tuesday)
+
+        val state = vm.uiState.first { it.friend == null && it.jump?.date == tuesday }
+        assertEquals(tuesday, state.selected)
     }
 
     @Test

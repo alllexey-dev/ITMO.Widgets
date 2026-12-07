@@ -36,6 +36,21 @@ class BellRepositoryImplTest {
     }
 
     @Test
+    fun aLeadingRowWithoutAMomentStaysAtTheTopWithTheRequests() = runTest {
+        val bell = BellRepositoryImpl(
+            listOf(
+                Source(bellItem("new", at = Instant.parse("2026-09-07T09:00:00Z"))),
+                Source(bellItem("birthday", at = null).copy(leading = true)),
+                Source(bellItem("unknown-moment", at = null)),
+                Source(bellItem("request", at = Instant.parse("2026-09-01T09:00:00Z"), request = 1)),
+            ),
+            stores.bell,
+        )
+
+        assertEquals(listOf("request", "birthday", "new", "unknown-moment"), bell.observeItems().first().map { it.id })
+    }
+
+    @Test
     fun theBadgeCountsWhatWasNotSeen() = runTest {
         val bell = BellRepositoryImpl(listOf(Source(bellItem("a"), bellItem("b"))), stores.bell)
 
@@ -44,6 +59,13 @@ class BellRepositoryImplTest {
         assertEquals(1, bell.observeUnseenCount().first())
         stores.bell.clearSeen()
         assertEquals(2, bell.observeUnseenCount().first())
+    }
+
+    @Test
+    fun theBadgeSkipsAnEventTheUserReadAtItsHome() = runTest {
+        val bell = BellRepositoryImpl(listOf(Source(bellItem("opened", read = true), bellItem("b"))), stores.bell)
+
+        assertEquals(1, bell.observeUnseenCount().first())
     }
 
     @Test

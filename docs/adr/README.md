@@ -46,3 +46,4 @@ and keep their numbers.
 - [0038 Backend analyses a flow-shared sheet; the device computes the own total](0038-ai-sheet-formula.md) - accepted
 - [0039 Display My ITMO person contacts](0039-person-contacts.md) - accepted
 - [0040 Connections become a platform: registered clients, grants chosen on the phone](0040-client-platform.md) - accepted
+- [0041 Birthdays: day and month from ITMO.ID, shared only after the owner says so](0041-birthdays.md) - accepted

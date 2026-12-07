@@ -39,8 +39,10 @@ import dev.alllexey.itmowidgets.feature.schedule.ui.month.ScheduleMonthTestTags
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.plus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -177,6 +179,17 @@ class ScheduleEntriesTest {
         compose.onNodeWithTag(ScheduleFeedTestTags.BACK_TO_MINE).assertDoesNotExist()
         pickFriend()
         compose.onNodeWithTag(ScheduleFeedTestTags.BACK_TO_MINE).assertIsDisplayed()
+    }
+
+    @Test
+    fun aDayAskedBySegodnyaShowsTheOwnScheduleOnce() {
+        show(Nav3AppNavigator(ShellBackStack(AppTab.SCHEDULE)))
+        pickFriend()
+
+        act { apply(EntryRoute(tab = AppTab.SCHEDULE, request = TabRequest.ScheduleDay(DATE.plus(1, DateTimeUnit.DAY).toString()))) }
+
+        assertNull(navigator.pendingRequest(AppTab.SCHEDULE))
+        compose.onNodeWithTag(ScheduleFeedTestTags.BACK_TO_MINE).assertDoesNotExist()
     }
 
     @Test
