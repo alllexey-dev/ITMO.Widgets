@@ -3,7 +3,6 @@ package dev.alllexey.itmowidgets.ios.di
 import dev.alllexey.itmowidgets.core.di.paymentsCheckIosModule
 import dev.alllexey.itmowidgets.core.di.iosBackgroundModule
 import dev.alllexey.itmowidgets.core.di.iosCoreModule
-import dev.alllexey.itmowidgets.core.network.BackendOrigin
 import dev.alllexey.itmowidgets.core.text.UiTextResolver
 import dev.alllexey.itmowidgets.feature.auth.di.accountIosModule
 import dev.alllexey.itmowidgets.feature.auth.di.authDataModule
@@ -46,12 +45,10 @@ import dev.alllexey.itmowidgets.feature.sport.di.sportModule
 import dev.alllexey.itmowidgets.feature.sport.di.sportWidgetIosModule
 import dev.alllexey.itmowidgets.feature.update.di.updateIosModule
 import dev.alllexey.itmowidgets.feature.update.di.updateModule
-import dev.alllexey.itmowidgets.feature.update.domain.AppStoreListing
 import dev.alllexey.itmowidgets.feature.wifi.di.wifiModule
 import dev.alllexey.itmowidgets.ios.IosPlatform
 import kotlinx.datetime.LocalDate
 import org.koin.core.module.Module
-import platform.Foundation.NSBundle
 
 /**
  * Every Koin module of the iOS app process, what `KoinModules` is on Android. One line per feature: its bindings live
@@ -85,9 +82,8 @@ object IosKoinModules {
         // The notifier with the bundle's string tables as the text resolver, the app refresh task and the schedule
         // change check's iOS ports and step; the runner is `IosBackgroundRefresh`, started after the graph.
         iosBackgroundModule(UiTextResolver { platform.resolveText(it) }), scheduleChangesIosModule,
-        // The me tab, friends, search, profiles and a user's friends; the invitation names the App Store page or the
-        // site.
-        socialModule, socialIosModule(inviteUrl()), meModule,
+        // The me tab, friends, search, profiles and a user's friends.
+        socialModule, socialIosModule, meModule,
         // The Wi-Fi sheet over ISU.
         wifiModule,
         // The schedule feed, another user's schedule, the lesson sheet, the month sheet and the friend picker (over
@@ -112,9 +108,4 @@ object IosKoinModules {
         // The check `Общежитие и оплата` over both parts above, with its iOS notifier and refresh step.
         paymentsCheckIosModule,
     )
-
-    /** The App Store page of the bundle's `AppStoreID` once the app has a record, the build's site until then. */
-    private fun inviteUrl(): String =
-        AppStoreListing.url(NSBundle.mainBundle.objectForInfoDictionaryKey("AppStoreID") as? String)
-            ?: BackendOrigin.fromMainBundle()
 }

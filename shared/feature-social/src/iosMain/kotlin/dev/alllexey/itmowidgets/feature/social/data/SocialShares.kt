@@ -8,16 +8,13 @@ import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.feature.social.SocialStrings
 
 /**
- * What the social screens and the Me tab share on iOS, through the system share sheet ([PlatformActions]): a profile
- * with its app link, as Android's `shareOwnProfile` and `shareUserProfile` send it, and the invitation with
- * [inviteUrl], the App Store page once the app has one, else the site (Android sends its distribution's page); [texts]
- * resolves the catalog texts.
+ * Shares profiles and invitations from the social screens and the Me tab through the system share sheet
+ * ([PlatformActions]). [texts] resolves the catalog texts.
  * Called on the main thread; false when no sheet could be shown.
  */
 class SocialShares(
     private val actions: PlatformActions,
     private val links: ShareLinkFactory,
-    private val inviteUrl: String,
     private val texts: UiTextResolver,
 ) {
 
@@ -28,7 +25,7 @@ class SocialShares(
 
     suspend fun invitation(): Boolean = actions.shareText(
         text(SocialStrings.user_search_invite_chooser),
-        text(SocialStrings.user_search_invite_text, inviteUrl),
+        text(SocialStrings.user_search_invite_text, ShareLinkFactory.INVITATION_URL),
     )
 
     private suspend fun text(key: String, vararg arguments: Any): String =

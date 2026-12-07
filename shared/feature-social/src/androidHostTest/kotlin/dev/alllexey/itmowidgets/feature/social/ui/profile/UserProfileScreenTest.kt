@@ -1,11 +1,14 @@
 package dev.alllexey.itmowidgets.feature.social.ui.profile
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -19,6 +22,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.social.presentation.CardAction
 import dev.alllexey.itmowidgets.feature.social.presentation.UserProfileUiState
@@ -58,7 +63,12 @@ class UserProfileScreenTest {
             val tags = listOf(UserProfileTestTags.PRIMARY, UserProfileTestTags.SECONDARY)
             tags.forEachIndexed { index, tag ->
                 val label = labels.getOrNull(index)
-                if (label == null) onNodeWithTag(tag).assertDoesNotExist() else onNodeWithTag(tag).assertTextEquals(label)
+                val button = onNodeWithTag(tag)
+                when (label) {
+                    null -> button.assertDoesNotExist()
+                    "Пригласить в ITMO.Widgets" -> button.assertContentDescriptionEquals(label)
+                    else -> button.assertTextEquals(label)
+                }
             }
         }
 
@@ -67,6 +77,33 @@ class UserProfileScreenTest {
         onNodeWithTag(UserProfileTestTags.PRIMARY).performClick()
         onNodeWithTag(UserProfileTestTags.SECONDARY).performClick()
         assertEquals(listOf(CardAction.ACCEPT_REQUEST, CardAction.REJECT_REQUEST), tapped)
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp")
+    fun theInvitationFitsWithTheReviewButtonAtLargeTextSize() = runComposeUiTest {
+        val teacher = SocialSamples.card("both", "none", "yes") as UserProfileUiState.Content
+        val state = teacher.copy(actions = listOf(CardAction.WRITE_REVIEW, CardAction.INVITE))
+        var tapped: CardAction? = null
+        setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.5f)) {
+                ItmoTheme { UserProfileScreen(state, UserProfileActions(onAction = { tapped = it })) }
+            }
+        }
+
+        val review = onNodeWithTag(UserProfileTestTags.PRIMARY)
+        val invite = onNodeWithTag(UserProfileTestTags.SECONDARY)
+        assertTrue(invite.getUnclippedBoundsInRoot().top >= review.getUnclippedBoundsInRoot().bottom)
+        val layouts = mutableListOf<TextLayoutResult>()
+        onNodeWithText("Пригласить в", useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val layout = layouts.single()
+        assertEquals(1, layout.lineCount)
+        assertEquals(layout.layoutInput.text.length, layout.getLineEnd(0, visibleEnd = true))
+        assertTrue(layout.getLineRight(0) <= layout.size.width)
+        invite.assertContentDescriptionEquals("Пригласить в ITMO.Widgets").performClick()
+        assertEquals(CardAction.INVITE, tapped)
     }
 
     @Test

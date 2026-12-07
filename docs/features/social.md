@@ -146,8 +146,7 @@ screens through the shared framework) are the first letters of the two parts whe
 - People search, in Друзья: a query searches 300 ms after the last keystroke through `PeopleSearchRepository` and
   stands in place of the lists (`PeopleSearchResults`: `В ITMO.Widgets` first, then `Остальные`, `Показать ещё`);
   clearing the field returns to the lists at once. Actions update the found row from the returned profile without a
-  new search; `Пригласить` sends `FriendsEvent.Invite` and the host shares the invitation (Android with the download
-  link of its distribution).
+  new search. `Пригласить` sends `FriendsEvent.Invite` and the host shares the invitation with the public site URL.
 - Another user's friends (`UserFriendsRoute`, `UserFriendsViewModel`), gated by
   Backend's `canViewFriends`, under `Друзья` with the owner's name. A refresh keeps content on a network failure but
   discards it when authorization is revoked; returning to the screen rechecks access. A hidden list (403) shows as
@@ -171,8 +170,10 @@ builds it:
 - The header: avatar, full name, `roles`, `ИСУ N` with copy, up to two `actions`. `Написать отзыв`
   (`ProfileReviews.canWrite`) comes first for someone who teaches the viewer; the friendship's next step
   (`Добавить в друзья`, `Отменить заявку`, `Принять заявку` + `Отклонить`) is for a user of ITMO.Widgets; a student
-  Backend does not know (`SocialAbsence.NOT_REGISTERED`) gets `Пригласить в ITMO.Widgets`; nothing without the
-  connection, for a pure teacher or on the own card. `onAction` ignores an action the card does not offer.
+  Backend does not know (`SocialAbsence.NOT_REGISTERED`) gets `Пригласить в` followed by the app mark on a white disc. Screen
+  readers say `Пригласить в ITMO.Widgets`. When the review and invite buttons need more width, they stack. The
+  connection is required for friendship and invitations, and neither appears for a pure teacher or on the own card.
+  `onAction` ignores an action the card does not offer.
 - `Преподавание` (`TeachingBlock`) for anyone with a position, lessons with the viewer or reviews: the lesson they
   give now or next today as the card's hero (`TeacherNowLine` from the optional `TeacherNowGateway`, fetched with
   the lessons and dropped with them at the deadline), the subjects they teach the viewer (`Ведёт у вас` in the current term, `Было у вас осенью 2025` or `весной 2026`
@@ -253,8 +254,7 @@ to `.swiftUI` targets and the Профиль root is the me tab ([profile tab](m
 - Entries: the Профиль tab, Сегодня's bell, a friendship push and a `/u/<ISU>` route; `https` links do not reach the
   app yet ([degradations](../ios.md#degradations)).
 - The search is the kit's `ItmoSearchField` under the header (the navigation bar's drawer would put it above the title).
-- Sharing goes through `SocialShares` and `PlatformActions`; the invitation
-  names the App Store page, or the site while the app has no App Store record.
+- Sharing goes through `SocialShares` and `PlatformActions`. The invitation links to the public site.
   Copying the ISU shows `person_isu_copied`, since iOS confirms nothing itself.
 - The report of a review is a SwiftUI sheet over `ReportReviewViewModel` (`AppRoutes.ReportReview`), the review
   editor one over `ReviewEditorViewModel` ([reviews](reviews.md#ios)).

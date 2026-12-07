@@ -6,6 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
+- The invitation button on the person card shows `Пригласить в` followed by the ITMO.Widgets mark on a white disc on
+  Android and iOS. The buttons stack when the invitation and review actions need more room.
+- Invitations from the person card and people search share `https://widgets.alllexey.dev/` on Android and iOS.
 - iOS: the widgets gallery keeps its side margins when the Lock Screen preview loads on narrow iPhones.
 - Birthdays ([ADR 0041](docs/adr/0041-birthdays.md)), on Android and iOS, with the Backend that serves them: `Кто
   видит` has a fourth choice, `День рождения` (`Друзья` or `Никто`, `Не выбрано` at first, which hides it); the bell

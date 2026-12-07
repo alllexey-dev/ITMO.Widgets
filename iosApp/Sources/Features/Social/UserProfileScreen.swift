@@ -301,7 +301,7 @@ struct UserProfileContent: View {
 }
 
 /// One centred block, as a contact card: avatar, full name, roles, the ISU with copy, then up to two full-width
-/// buttons, the prominent one first; a single one carries its icon. At the accessibility sizes the buttons stack.
+/// buttons, the prominent one first. The invitation always carries the app mark.
 struct ProfileHeader: View {
     let page: UserProfileUiStateContent
     let actions: UserProfileContentActions
@@ -327,16 +327,10 @@ struct ProfileHeader: View {
             }
             isu
             if !page.actions.isEmpty {
-                let layout = typeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-                layout {
-                    ForEach(Array(page.actions.enumerated()), id: \.offset) { index, action in
-                        button(action, index: index)
-                    }
-                }
-                .itmoTint()
-                .disabled(page.busy)
-                .padding(.top, 18)
+                actionButtons
+                    .itmoTint()
+                    .disabled(page.busy)
+                    .padding(.top, 18)
             }
         }
         .frame(maxWidth: .infinity)
@@ -364,18 +358,46 @@ struct ProfileHeader: View {
         .accessibilityIdentifier("user_profile_isu")
     }
 
+    @ViewBuilder private var actionButtons: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 10) { buttons() }
+        } else if page.actions.count > 1 && page.actions.contains(.invite) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { buttons(fitOnOneLine: true) }
+                VStack(spacing: 10) { buttons() }
+            }
+        } else {
+            HStack(spacing: 10) { buttons() }
+        }
+    }
+
+    private func buttons(fitOnOneLine: Bool = false) -> some View {
+        ForEach(Array(page.actions.enumerated()), id: \.offset) { index, action in
+            button(action, index: index, fitOnOneLine: fitOnOneLine)
+        }
+    }
+
     @ViewBuilder
-    private func button(_ action: CardAction, index: Int) -> some View {
+    private func button(_ action: CardAction, index: Int, fitOnOneLine: Bool) -> some View {
         let single = page.actions.count == 1
+        let title = action.label.resolved
         let label = Group {
-            if single {
-                Label { Text(verbatim: action.label.resolved) } icon: { action.symbol.image }
+            if action == .invite {
+                HStack(spacing: ItmoSpacing.related) {
+                    Text(verbatim: AppStrings.string("user_profile_invite_prefix"))
+                    ItmoMark()
+                        .frame(width: ItmoSpacing.section, height: ItmoSpacing.section)
+                        .background(.white, in: Circle())
+                }
+            } else if single {
+                Label { Text(verbatim: title) } icon: { action.symbol.image }
             } else {
-                Text(verbatim: action.label.resolved)
+                Text(verbatim: title)
             }
         }
         .font(.itmo(.labelLarge, emphasized: true))
-        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+        .lineLimit(action == .invite || typeSize.isAccessibilitySize ? nil : 1)
+        .fixedSize(horizontal: fitOnOneLine, vertical: action == .invite)
         .frame(maxWidth: .infinity)
         let id = action == .writeReview ? "user_profile_write_review"
             : index == 0 ? "user_profile_primary" : "user_profile_secondary"
@@ -383,11 +405,13 @@ struct ProfileHeader: View {
             Button { actions.act(page, action) } label: { label.foregroundStyle(ItmoColor.onPrimary) }
                 .buttonStyle(.glassProminent)
                 .controlSize(.large)
+                .accessibilityLabel(Text(verbatim: title))
                 .accessibilityIdentifier(id)
         } else {
             Button { actions.act(page, action) } label: { label }
                 .buttonStyle(.glass)
                 .controlSize(.large)
+                .accessibilityLabel(Text(verbatim: title))
                 .accessibilityIdentifier(id)
         }
     }

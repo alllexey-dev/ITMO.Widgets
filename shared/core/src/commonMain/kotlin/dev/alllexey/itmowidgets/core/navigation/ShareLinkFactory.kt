@@ -1,7 +1,7 @@
 package dev.alllexey.itmowidgets.core.navigation
 
 /**
- * Builds the links «Поделиться» sends; [baseUrl] is the site of this build, so they parse back with [AppLinks].
+ * Builds app links from the build's [baseUrl], so they parse back with [AppLinks].
  */
 class ShareLinkFactory(private val baseUrl: String) {
 
@@ -19,5 +19,10 @@ class ShareLinkFactory(private val baseUrl: String) {
     fun predictedSportLesson(prototypeLessonId: Long): String {
         require(prototypeLessonId > 0) { "A shared predicted lesson needs a positive prototype id, got $prototypeLessonId" }
         return "$baseUrl${AppLinks.PREDICTED_SPORT_PREFIX}$prototypeLessonId"
+    }
+
+    companion object {
+        /** The public landing page shared in invitations from all builds. */
+        const val INVITATION_URL = "https://${AppLinks.PROD_HOST}/"
     }
 }

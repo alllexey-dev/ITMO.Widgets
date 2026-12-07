@@ -3,7 +3,6 @@ package dev.alllexey.itmowidgets.feature.social.ui
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
-import dev.alllexey.itmowidgets.BuildConfig
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.navigation.ShareLinkFactory
 import dev.alllexey.itmowidgets.core.navigation.TeacherReviewArgs
@@ -39,9 +38,9 @@ fun Context.copyPersonContact(value: String) {
     }
 }
 
-/** Shares the invitation with the download link of this distribution; the Compose shell's search entry calls it. */
+/** Shares an invitation with a link to the public site. */
 fun Context.shareSocialInvitation() {
-    val text = getString(R.string.user_search_invite_text, BuildConfig.DOWNLOAD_URL)
+    val text = getString(R.string.user_search_invite_text, ShareLinkFactory.INVITATION_URL)
     val intent = Intent(Intent.ACTION_SEND)
         .setType("text/plain")
         .putExtra(Intent.EXTRA_TEXT, text)
