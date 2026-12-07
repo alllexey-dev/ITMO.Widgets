@@ -27,6 +27,15 @@ extension XCUIApplication {
         return app
     }
 
+    /// The shared demo session as the App Store screenshots show it (`AppStoreScreenshotsUITests`): Russian language
+    /// and locale, the demo banner hidden (`-itmoStoreScreenshots`).
+    static func itmoStoreScreenshots() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU", "-itmoUITests", "-itmoAcademicDate",
+                               academicDate, "-itmoDemo", "-itmoStoreScreenshots"]
+        return app
+    }
+
     /// The app on the shared session, signed out first (`-itmoSignedOut`): the sign-in screen, never the demo.
     static func itmoSignedOut() -> XCUIApplication {
         let app = XCUIApplication()

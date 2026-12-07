@@ -126,7 +126,7 @@ struct ShellStack: View {
             }
             // SwiftUI screens open further routes and leave the stack through the router (settings).
             .environment(router)
-            if isDemo, !router.isFullScreen(tab) {
+            if isDemo, !router.isFullScreen(tab), !ITMOWidgetsApp.hidesDemoBanner {
                 ItmoDemoBanner(signIn: leaveDemo)
             }
         }

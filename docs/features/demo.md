@@ -87,3 +87,6 @@ Non-obvious per-area rules:
 - Unlike Android, widgets read the demo from session-v1.json.
 - Debug launch flags: `-itmoDemo`, `-itmoSignedOut`, `-itmoOnboarding`. Most UI
   tests run on the demo session.
+- `-itmoStoreScreenshots` (Debug) hides the demo banner for the App Store screenshots:
+  `AppStoreScreenshotsUITests` launches the demo in Russian with it, one screen per test
+  (`ITMO_SIM_DEVICE_TYPE=<type> scripts/ios/screenshots.sh AppStoreScreenshotsUITests`).

@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS: `AppStoreScreenshotsUITests` captures the App Store screenshots from the demo in Russian, and the Debug launch
+  argument `-itmoStoreScreenshots` hides the demo banner for them, as the Play screenshots hide it.
 - The invitation button on the person card shows `Пригласить в` followed by the ITMO.Widgets mark on a white disc on
   Android and iOS. The buttons stack when the invitation and review actions need more room.
 - Invitations from the person card and people search share `https://widgets.alllexey.dev/` on Android and iOS.
