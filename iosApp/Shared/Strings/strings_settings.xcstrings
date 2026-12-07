@@ -49,6 +49,30 @@
         }
       }
     },
+    "birthday_ask_text" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, без года"
+          }
+        }
+      }
+    },
+    "birthday_ask_title" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать друзьям день рождения?"
+          }
+        }
+      }
+    },
     "calendar_access_allow" : {
       "comment" : "Generated from strings_settings.xml",
       "extractionState" : "manual",
@@ -133,6 +157,18 @@
         }
       }
     },
+    "connection_audience_birthday" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День рождения"
+          }
+        }
+      }
+    },
     "connection_audience_failed" : {
       "comment" : "Generated from strings_settings.xml",
       "extractionState" : "manual",
@@ -164,7 +200,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Имя, группу и ИСУ видят все в ITMO.Widgets: это официальные данные ИТМО."
+            "value" : "Имя, группу и ИСУ видят все в ITMO.Widgets: это официальные данные ИТМО. День рождения показывается без года."
           }
         }
       }
@@ -193,6 +229,18 @@
         }
       }
     },
+    "connection_audience_unset" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не выбрано"
+          }
+        }
+      }
+    },
     "connection_delete" : {
       "comment" : "Generated from strings_settings.xml",
       "extractionState" : "manual",
@@ -212,7 +260,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откроется страница удаления на сайте ITMO.Widgets. Данные ИТМО это не затронет."
+            "value" : "Удаление подтверждается входом в ИТМО. Данные ИТМО это не затронет."
           }
         }
       }
@@ -224,7 +272,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Всё с сервера, без возврата"
+            "value" : "С сервера, без возврата"
           }
         }
       }
@@ -692,7 +740,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Импортируйте в отдельный календарь — так его легко удалить или заменить свежим файлом"
+            "value" : "Импортируйте в отдельный календарь: так его легко удалить или заменить свежим файлом"
           }
         }
       }
@@ -1220,7 +1268,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В палитре «Монохром» цвет не используется — выберите другую палитру"
+            "value" : "В палитре «Монохром» цвет не используется, выберите другую палитру"
           }
         }
       }

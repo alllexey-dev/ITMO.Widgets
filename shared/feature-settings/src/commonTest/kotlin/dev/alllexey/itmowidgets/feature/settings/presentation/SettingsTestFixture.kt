@@ -158,6 +158,7 @@ internal class FakeSettingsRepository(
     val scheduleSharingRequests = mutableListOf<SharingVisibility>()
     val sportSharingRequests = mutableListOf<SharingVisibility>()
     val friendsSharingRequests = mutableListOf<SharingVisibility>()
+    val birthdaySharingRequests = mutableListOf<SharingVisibility>()
     val nextLessonEarlyRequests = mutableListOf<Boolean>()
     val widgetTeacherHiddenRequests = mutableListOf<Boolean>()
     val pastLessonsHiddenRequests = mutableListOf<Boolean>()
@@ -210,6 +211,14 @@ internal class FakeSettingsRepository(
             sharing.value = content.copy(settings = content.settings.copy(scheduleVisibility = visibility))
         }
         return scheduleSharingResult
+    }
+
+    override suspend fun setBirthdayVisibility(visibility: SharingVisibility): AppResult<Unit> {
+        birthdaySharingRequests += visibility
+        sharingWrite()
+        val content = sharing.value as SharingSettingsState.Content
+        sharing.value = content.copy(settings = content.settings.copy(birthdayVisibility = visibility))
+        return AppResult.Success(Unit)
     }
 
     override suspend fun setFriendsVisibility(visibility: SharingVisibility): AppResult<Unit> {

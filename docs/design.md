@@ -107,8 +107,9 @@ iOS `systemColorScheme`; [widgets](features/widgets.md#previews)).
 Every style and contrast keeps `onSurface` on `surface` at 4.5:1 or more (7:1
 at `Высокий`) and the on-primary pairs at 3:1 or more (`ThemeSchemesTest`).
 The View screens that remain, the QR tile, notifications and the launcher
-icon keep their colours. `AccentSamplesPreview`, `ThemeStylesPreview` and
-`ThemeContrastPreview` show a sample screen across seeds, styles and contrasts.
+icon keep their colours (a themed launcher icon is the launcher's own).
+`AccentSamplesPreview`, `ThemeStylesPreview` and `ThemeContrastPreview` show a
+sample screen across seeds, styles and contrasts.
 
 | Role | Rule |
 |---|---|
@@ -315,19 +316,20 @@ description and optional action: the kit's `ContentState` and
   cover the line with the day surface. Auto-sign rows use the same row and a
   short text note, not a separate card style. States recompute on return and at
   the minute boundary without network or scroll reset.
-- The sport score ring keeps a constant angular gap between attendance and bonus,
-  a visible minimum for every non-zero sector, identical geometry on the first
-  and later frames, and values above 100 do not remove the gap.
+- On Android, the segmented sport score ring keeps a constant angular gap between attendance and bonus,
+  a visible minimum for every non-zero sector and identical geometry on the first and later frames.
+  The sport tab and recordbook show a closed ring in the success colour at 100 credited points or more.
 - The friend picker is modal: recent chips, bounded search, the whole row as the
   target, explicit confirmation. Selection is a `secondaryContainer` row
   surface; a closed schedule shows a lock and leads to the profile.
 - Settings and the profile use quiet group cards with stable row updates.
 - Widgets and the QR pass keep their own launcher-adapted palette and readability
   rules; sign-in branding is a separate exception.
-- Сегодня is the hero, the day's timeline and `Нужно сделать` only when there is
-  something ([Сегодня](features/home.md#сегодня)); the lesson in progress is
-  the hero with the wavy bar ([Expressive components](#expressive-components))
-  and sits on a light `primary` tint in the timeline, with `ещё 41 мин` beside a bar in place of the `идёт` pill. A list under the `Пропуск` button ends with
+- Сегодня is the hero, then what is left of the day as the timeline, `Нужно сделать`,
+  `Дни рождения` and the `Завтра` row, each only when there is something
+  ([Сегодня](features/home.md#сегодня)); the hero's lesson is never repeated under it. The
+  lesson in progress is the hero with the wavy bar ([Expressive components](#expressive-components));
+  in a day's timeline elsewhere it sits on a light `primary` tint, with `ещё 41 мин` beside a bar in place of the `идёт` pill. A list under the `Пропуск` button ends with
   `ItmoTheme.spacing.fabClearance` of bottom content padding, one under a stack
   of FABs (the schedule) with `fabStackClearance`, so its last item scrolls
   clear of them. `My ITMO` is a row of Профиль.
@@ -412,7 +414,7 @@ one switch; heroes read `ItmoTheme.heroMotionScheme`. Where each is used:
 | `ItmoLoadingIndicator` | A wait shorter than about 5 s outside a button; `contained` in pull-to-refresh |
 | `ItmoButtonGroup` | A single choice of two to four short options with a selection required; under expressive the kit's `SegmentedChoice` |
 | `ItmoWavyProgress` | Determinate progress of a hero only, linear or circular |
-| `ItmoMarkTile` | The app mark's tile on the sign-in screen, the twelve-sided cookie |
+| `ItmoMarkTile`, `ItmoMark` | The app mark's tile on the sign-in screen, the twelve-sided cookie; the mark drawn on it |
 | `ServicesConsentSheet`, `StoredDataGroup` | The consent before connecting to ITMO.Widgets and the list of what the server keeps (`ServicesStoredData`), shared by «Сервер ITMO.Widgets» and the first-run flow |
 | `ItmoSplitButton` | A primary action with a menu of its variants |
 | `ItmoFabMenu` | A FAB that opens a menu of actions above it |
@@ -565,6 +567,14 @@ rules do not apply to them.
   radius. The cards widget adds lesson type chips (the type colour faint behind its name, the name darkened on
   light and lightened on dark) and M3 Expressive's wavy progress on the current lesson (ADR 0021, amended).
   Rules in [Widgets](features/widgets.md).
+- The app mark: four shapes on a 2 x 2 grid in a 108 x 108 box, a dot (`#EE215B`), an arc (`#F7B500`), an arc
+  (`#22B217`) and a circle (`#1846C7`), My ITMO's colours. The launcher icon is an adaptive icon: the mark on white
+  (`ic_launcher_foreground.xml`, `ic_launcher_background.xml`) and the same shapes in one colour as the
+  `monochrome` layer (`ic_launcher_monochrome.xml`), which the launcher tints from the wallpaper when the user
+  turns themed icons on (Android 13+). The two drawables keep one geometry. iOS has light, dark (lighter colours on
+  a transparent background) and tinted (greys) images (`iosApp/Resources/AppIcon.xcassets`). The sign-in screens
+  draw the mark on their tile, with no plate of its own and in the lighter colours on a dark surface: the kit's
+  `ItmoMark`, iOS `ItmoMark.swift`. The README shows `docs/images/readme/icon.png`.
 - The quick-settings tile icon `res/drawable/ic_tile_qr.xml` (Material Symbols
   `qr_code`, white, no theme tint: SystemUI colours tile icons and resolves no
   app theme attributes).

@@ -84,6 +84,8 @@ under `dev.alllexey.itmowidgets`. Dependencies point inward:
 
 Not every feature has every layer. A contract two features share lives in
 `:shared:core` (`core/<topic>`); the feature that owns the data implements it.
+For example, the sport tab and recordbook share `SportScoreSummary` in
+`core/sport` for the credited total and whether it meets the goal.
 Wire types of MyItmoApi and the Backend client stop in `data`.
 
 ### Screen state and events
@@ -187,7 +189,9 @@ reader of that switch:
 
 - `mayCallBackend()`: the stored opt-in outside the demo session. Every
   Backend call checks it inside the repository or data source, so no screen
-  can bypass it.
+  can bypass it. The one exception is the account deletion
+  (`AccountDeletionImpl`, [settings](settings.md#account-deletion)): it sends
+  only a fresh sign-in's token, removes data and works with the switch off.
 - `isConnected()`: what settings and social screens show (true in the demo).
 - `isOptedIn()`: the stored opt-in alone, for widgets and push.
 

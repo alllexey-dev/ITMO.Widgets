@@ -3,12 +3,12 @@
 The current line is 2.3: Android moves onto Kotlin Multiplatform with the
 Material 3 Expressive look (a 2.2 install upgrades in place), and iOS 2.3 is
 the first iOS client, native SwiftUI screens over the shared Kotlin code
-(decisions 0023, 0031, 0035): minimum iOS 26.1, marketing version 2.3.5,
+(decisions 0023, 0031, 0035): minimum iOS 26.1, marketing version 2.3.8,
 bundle ID `dev.alllexey.itmowidgets`. Development happens on `master`; the
-latest release is `2.3.4` (version code 20304); released versions are the `v*`
+latest release is `2.3.8` (version code 20308); released versions are the `v*`
 tags and GitHub releases, the history is in [CHANGELOG](../../CHANGELOG.md),
 the steps of a release are in [release](../release.md). `2.3.1`-`2.3.3`
-(20301-20303) and `2.3.5` (20305) are TestFlight builds only, with no tag and no Android release.
+(20301-20303), `2.3.5` (20305) and `2.3.7` (20307) were TestFlight builds only, with no tag and no Android release.
 
 Achievements, messaging, posts, followers and free-window discovery are out of
 scope. Do not add them opportunistically.
@@ -58,6 +58,12 @@ either updates the other:
 - The Play listing is public since 2.3.0 (production, 2026-11-24, after the
   closed test): the README and the site link to Google Play next to the GitHub
   release.
+- The iPhone app is in the App Store since 2.3.8 (released 2026-12-04, every
+  country or region except China mainland): the README and the site link to
+  `https://apps.apple.com/app/id6838850366`, and the unsigned `.ipa` of the
+  GitHub release stays for AltStore. Backend's iOS `latestVersion` rises only
+  when the version is live in the store, since the App Store page is the only
+  update channel on iOS ([update offer](../features/update.md)).
 - Backend's `app.latest` is one value for both variants and follows the GitHub
   release. A `play` install ignores it until Google Play serves that device an
   update ([update offer](../features/update.md#google-play-decides-for-the-play-variant)),
@@ -70,6 +76,7 @@ minimum Backend it needs.
 
 | Client | Backend client | Backend | MyItmoApi |
 |---|---|---|---|
+| 2.3.6, Android and iOS | Core 2.0, built in | 1.21.0 (sport attempt reports: the `attempt` key in sport pushes and `POST /api/sport/attempts/report`; self-hosted agents open to every user) | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.3.4, Android and iOS | Core 2.0, built in | 1.20.0 (pairing protocol 2 and verified clients, moderation outcome notices, sheets from Google Drive, the flows of a link) | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.3.0, Android and iOS | Core 2.0, built in (`:shared:backend-client`, decision 0026) | 1.8.0 (`platform` parameter, alert pushes, account deletion); new request fields are optional | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.2 | Core 1.7.0 (Maven Central) | 1.7.0 or later | 1.8.2 |

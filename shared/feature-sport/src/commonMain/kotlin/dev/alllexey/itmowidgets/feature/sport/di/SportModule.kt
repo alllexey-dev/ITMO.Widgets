@@ -9,6 +9,7 @@ import dev.alllexey.itmowidgets.feature.sport.data.bell.SportBellSource
 import dev.alllexey.itmowidgets.feature.sport.data.bell.SportResultLog
 import dev.alllexey.itmowidgets.feature.sport.data.push.SportSignPushBooker
 import dev.alllexey.itmowidgets.feature.sport.data.repository.PendingSportBookingsRepositoryImpl
+import dev.alllexey.itmowidgets.feature.sport.data.repository.SportAttemptReportSender
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportActionRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportBookingRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportDataRepositoryImpl
@@ -75,6 +76,7 @@ val sportModule = module {
     single<SessionDataCleaner>(named("sport-results")) { get<SportResultLog>() }
     single<BellSource>(qualifier = sportBellQualifier) { SportBellSource(get(), getOrNull()) }
     singleOf(::SportSignPushBooker)
+    singleOf(::SportAttemptReportSender)
 
     // Unscoped: the holder, the sign screen and the auto-sign flow each hold their own delegate.
     factoryOf(::SportBookingDelegate)

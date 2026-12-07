@@ -96,9 +96,9 @@
     <string name="notification_sport_place_free">Освободилось место на занятии</string>
     <string name="notification_sport_agent_booked">%1$s, %2$s — записал «%3$s»</string>
     <string name="notification_device_connected_title">Подключено новое устройство</string>
-    <string name="notification_device_connected_agent">Устройство «%1$s» — если это не вы, отключите его</string>
-    <string name="notification_device_connected_web">Вход на сайт ITMO.Widgets — если это не вы, отключите его</string>
-    <string name="notification_device_connected_other">Новое устройство — если это не вы, отключите его</string>
+    <string name="notification_device_connected_agent">Устройство «%1$s». Если это не вы, отключите его</string>
+    <string name="notification_device_connected_web">Вход на сайт ITMO.Widgets. Если это не вы, отключите его</string>
+    <string name="notification_device_connected_other">Новое устройство. Если это не вы, отключите его</string>
     <!-- A moderation decision on the user's link or review; Backend sends these keys as an iOS alert -->
     <string name="notification_moderation_link_approved">Ссылка опубликована</string>
     <string name="notification_moderation_link_rejected">Ссылка отклонена</string>

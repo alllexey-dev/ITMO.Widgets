@@ -1,0 +1,10 @@
+{
+  "attempt": "sport-auto:21:1",
+  "lessonId": 9001,
+  "outcome": "SKIPPED",
+  "reason": "lesson_ended",
+  "receivedAt": "2026-10-07T07:31Z",
+  "finishedAt": "2026-10-07T07:31:02Z",
+  "priority": "NORMAL",
+  "originalPriority": "HIGH"
+}

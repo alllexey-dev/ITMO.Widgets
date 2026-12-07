@@ -159,7 +159,12 @@ internal object RecordbookPresenter {
         if (subject.isPhysicalEducation) {
             val score = (input.sport as? RecordbookSportState.Content)?.score ?: return RecordbookValue.None
             val scale = maxOf(SPORT_SCALE, score.total).toFloat()
-            return RecordbookValue.Sport(score.total.toString(), score.attendances / scale, score.creditedBonus / scale)
+            return RecordbookValue.Sport(
+                text = score.total.toString(),
+                visits = score.attendances / scale,
+                bonus = score.creditedBonus / scale,
+                goalReached = score.goalReached,
+            )
         }
         val text = entry.points.text ?: return RecordbookValue.None
         return RecordbookValue.Points(text, share(entry.points.points), tone)

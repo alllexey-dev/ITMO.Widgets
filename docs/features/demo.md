@@ -57,6 +57,8 @@ Non-obvious per-area rules:
 - `Синхронизация с календарём` returns `CalendarSyncResult.DEMO_UNAVAILABLE`;
   `.ics` export works on the demo schedule.
 - Sport auto-sign pushes are ignored (`SportSignPushHandler`).
+- `Удалить аккаунт ITMO.Widgets` opens the deletion screen with its facts;
+  `Продолжить` says `Недоступно в демо` and opens no sign-in page.
 - `Общежитие` shows a settled resident of the fictional `Общежитие №1` (`DemoDormitory`) with one Договор найма and
   one upcoming Платёж, 12 days ahead; `Выбрать дату заселения` and `Загрузить` would open My ITMO, which the demo
   refuses.

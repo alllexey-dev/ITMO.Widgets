@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.feature.social.ui.profile
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -30,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,7 +48,9 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.avatar.Avatar
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ButtonRow
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
+import dev.alllexey.itmowidgets.designsystem.components.expressive.ItmoMark
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
@@ -271,12 +276,18 @@ private fun Header(state: UserProfileUiState.Content, actions: UserProfileAction
         }
         IsuLine(state.isu, actions.onCopyIsu)
         if (state.actions.isNotEmpty()) {
-            Row(
-                Modifier.fillMaxWidth().padding(top = ItmoTheme.spacing.content),
-                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
-            ) {
+            val modifier = Modifier.fillMaxWidth().padding(top = ItmoTheme.spacing.content)
+            val single = state.actions.size == 1
+            val buttons: @Composable (Modifier) -> Unit = { buttonModifier ->
                 state.actions.forEachIndexed { index, action ->
-                    HeaderButton(action, index, single = state.actions.size == 1, enabled = !state.busy, actions.onAction)
+                    HeaderButton(action, index, single, !state.busy, actions.onAction, buttonModifier)
+                }
+            }
+            if (!single && CardAction.INVITE in state.actions) {
+                ButtonRow(modifier) { buttons(Modifier) }
+            } else {
+                Row(modifier, horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact)) {
+                    buttons(Modifier.weight(1f))
                 }
             }
         }
@@ -289,7 +300,7 @@ private fun RolePill(role: ProfileRole) {
         ProfileRoleKind.POSITION -> Tone.Primary
         ProfileRoleKind.STUDY -> Tone.Tertiary
         ProfileRoleKind.FRIEND -> Tone.Success
-        ProfileRoleKind.OWN -> Tone.Neutral
+        ProfileRoleKind.OWN, ProfileRoleKind.BIRTHDAY -> Tone.Neutral
     }
     val icon = if (role.kind == ProfileRoleKind.FRIEND) painterResource(Res.drawable.ic_check) else null
     StatusPill(role.text.asString(), tone = tone, icon = icon)
@@ -328,28 +339,40 @@ private fun IsuLine(isu: Int, onCopy: (Int) -> Unit) {
     }
 }
 
-/** The first button is filled, the second tonal; two share the width, so only one alone carries its icon. */
+/** The first button is filled, the second tonal. The invite always carries the app mark. */
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.HeaderButton(
+private fun HeaderButton(
     action: CardAction,
     index: Int,
     single: Boolean,
     enabled: Boolean,
     onAction: (CardAction) -> Unit,
+    modifier: Modifier,
 ) {
     val label = action.label.asString()
-    val modifier = Modifier.weight(1f).testTag(if (index == 0) UserProfileTestTags.PRIMARY else UserProfileTestTags.SECONDARY)
+    val tagged = modifier.testTag(if (index == 0) UserProfileTestTags.PRIMARY else UserProfileTestTags.SECONDARY)
     val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-        if (single) {
-            Icon(painterResource(action.icon()), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+        if (action == CardAction.INVITE) {
+            Row(
+                Modifier.clearAndSetSemantics { contentDescription = label },
+                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(text(SocialStrings.user_profile_invite_prefix), Modifier.weight(1f, fill = false))
+                ItmoMark(Modifier.size(ItmoTheme.spacing.section).background(Color.White, CircleShape))
+            }
+        } else {
+            if (single) {
+                Icon(painterResource(action.icon()), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+            }
+            Text(label, maxLines = 1)
         }
-        Text(label, maxLines = 1)
     }
     if (index == 0) {
-        Button(onClick = { onAction(action) }, modifier = modifier, enabled = enabled, content = content)
+        Button(onClick = { onAction(action) }, modifier = tagged, enabled = enabled, content = content)
     } else {
-        TonalButton(onClick = { onAction(action) }, modifier = modifier, enabled = enabled, content = content)
+        TonalButton(onClick = { onAction(action) }, modifier = tagged, enabled = enabled, content = content)
     }
 }
 

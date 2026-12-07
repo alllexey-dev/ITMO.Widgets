@@ -7,7 +7,7 @@
     <string name="today_notifications">Уведомления</string>
     <string name="title_recordbook">Зачётка</string>
     <string name="common_error_network">Нет связи. Проверьте интернет.</string>
-    <string name="common_error_unauthorized">Сессия истекла — войдите снова.</string>
+    <string name="common_error_unauthorized">Сессия истекла. Войдите снова.</string>
     <string name="common_error_forbidden">Нет доступа к этим данным.</string>
     <string name="common_error_not_found">Данные не найдены.</string>
     <string name="common_error_unknown">Причина неизвестна. Попробуйте ещё раз.</string>
@@ -160,10 +160,10 @@
     <string name="services_consent_privacy">Расписание и спорт сначала видят только друзья. Выключить и удалить всё можно в настройках, «Сервер ITMO.Widgets».</string>
     <string name="services_consent_connect">Подключить</string>
     <string name="services_consent_later">Не сейчас</string>
-    <string name="services_stored_identity">ИСУ, имя и фото из ITMO.ID</string>
+    <string name="services_stored_identity">ИСУ, имя, фото и день рождения из ITMO.ID</string>
     <string name="services_stored_group">Учебная группа</string>
     <string name="services_stored_schedule">Расписание на ближайшие недели</string>
-    <string name="services_stored_sport">Записи и очереди на спорт</string>
+    <string name="services_stored_sport">Записи и очереди на спорт, итоги попыток записи</string>
     <string name="services_stored_links">Ваши ссылки к предметам</string>
     <string name="services_stored_device">Токен уведомлений этого устройства</string>
     <string name="services_stored_identity_short">ИСУ, имя и фото</string>

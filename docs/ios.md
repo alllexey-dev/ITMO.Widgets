@@ -372,7 +372,23 @@ The widget extension reads App Group files on each timeline request and makes no
   counts as none. It offers how to add one, the Lock Screen widgets and the Control.
 - A widget's tile is its `containerBackground` alone (`widgetTile`), which the system draws edge to edge and removes
   in StandBy and the tinted and clear styles. Outside WidgetKit, which ignores it, the gallery's `WidgetStage` and
-  the snapshot tests set `paintsWidgetTile` so the entry view paints the same colour under its content.
+  the snapshot tests set `paintsWidgetTile` so the entry view paints the same colour under its content, in full
+  colour only.
+- Rendering modes (`widgetRenderingMode`): full colour on the light and dark Home Screen and on a focused Mac
+  desktop; accented on the tinted and clear Home Screen (iOS 18 and 26) and in macOS's tinted and clear widget
+  styles; vibrant on the Lock Screen and on a Mac desktop while another window is in front (Apple's "Preparing
+  widgets for additional platforms, contexts, and appearances" and the HIG's Widgets page). Outside full colour the
+  system drops the hues and keeps only each pixel's alpha (accented, then tinted white) or makes alpha and
+  brightness the strength of its vibrant effect, so an opaque card became a solid plate as strong as its text and
+  hid it. The entry views build `WidgetColors(palette:renderingMode:)`: in full colour the theme's roles, otherwise
+  white at a few opacities - text, glyphs, the type bars and the now line opaque, secondary text 0.72, cards,
+  buttons and pills as washes (a lesson 0.14, the current one 0.3, a chip 0.2), so the current lesson still stands
+  out and no fill covers its text; the semantic colours (warning, success, error, the lesson types) go through it
+  too. The QR widget keeps its plate with the code as holes and draws its symbols and captions white
+  (`QrWidgetStyle.foreground`). The Lock Screen families were built for vibrant and stay as they are.
+  `WidgetSnapshotTests` draws every widget in both modes through `SystemWidgetLook`: the entry view's alpha in white
+  over a wallpaper, the accented treatment, which also reproduces the faded Mac desktop the bug was reported on; the
+  real glass and vibrant blur are not drawn.
 - Every Home Screen widget sets `.contentMarginsDisabled()`: the entry views keep their own inset, the same in the
   gallery, the snapshot tests and on the Home Screen.
 
@@ -406,6 +422,14 @@ calendar sync), keeps Android's periods in
   it ignores the types switched off in the app (`disabledPushes`) until `honorsDisabledPushes` comes with the
   filtering entitlement (a sport push would still book first); shows friendship pushes as Backend sent them, but a woman's acceptance of a request, whose body it rewrites in the feminine form (`notification_friend_accepted_female`, by the actor's `gender` in the payload; Backend's alert is masculine); books sport pushes through `SportPushBooker` on MyITMO and reports
   the outcome to Backend with the app's `X-App-Version` and `X-Client` (the install id from session-v1.json).
+- Attempt reports. A sport push's `attempt` key (read by name, like `recipient_isu`) makes the extension send one
+  attempt report per lesson ([notifications](features/notifications.md#attempt-reports)): `receivedAt` is when
+  `didReceive` ran, `priority` and `originalPriority` are left out (APNs has no FCM priority), the reason of a failed
+  sign-up comes from `SportSignAnswer` (`URLError.timedOut` is `timeout`, another transport failure `network`, HTTP 401
+  `auth`, any other answer without a decision `myitmo_error`). It goes out concurrently with the settle call, or alone,
+  and is dropped when it fails, when no ITMO.ID token can be had or when the extension's time runs out: nothing is
+  left for the app, so a phone offline during the push reports nothing (Android queues it). Tests replay the Kotlin
+  golden `report` lines of `push.txt`.
   `MyItmoAccess` refreshes the token under the `myitmo-refresh` lock. Tests replay the Kotlin
   golden fixtures (`NotificationServiceTests`), since `simctl push` never runs an extension.
 

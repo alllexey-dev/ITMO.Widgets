@@ -13,6 +13,8 @@ data class UserSummary(
     val givenName: String? = null,
     /** For the form of texts about the person ([form]); null for accounts that have not uploaded the id token. */
     val gender: Gender? = null,
+    /** Set only where Backend lets the viewer see it: the own one, and a friend's who shares it. */
+    val birthday: Birthday? = null,
 ) {
     /** The avatar letters: [familyName] and [givenName] when Backend has them, else words 1 and 2 of [name]. */
     val initials: String get() = personInitials(name, familyName, givenName)

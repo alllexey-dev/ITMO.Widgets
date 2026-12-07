@@ -23,7 +23,8 @@ import kotlinx.coroutines.launch
 /**
  * The bell's sheet; one instance per opening. Opening reads everything: the events the user had not seen are marked
  * seen at once (the badge goes) and every source reads its own (dots, notifications), while this opening keeps them
- * highlighted. There is no `Прочитать все`. Events that arrive while the sheet is open are new as well.
+ * highlighted. There is no `Прочитать все`. Events that arrive while the sheet is open are new as well; an event the
+ * user already read at its home ([BellItem.read]) is not.
  */
 class BellViewModel(private val bell: BellRepository, private val time: AcademicTimeProvider) : ViewModel() {
 
@@ -44,12 +45,16 @@ class BellViewModel(private val bell: BellRepository, private val time: Academic
 
     init {
         viewModelScope.launch {
-            val seen = bell.observeSeen().first()
+            val known = bell.observeSeen().first().toMutableSet()
             var first = true
             bell.observeItems().collect { items ->
-                val unseen = items.map { it.id }.filterTo(mutableSetOf()) { it !in seen && it !in highlighted.value.orEmpty() }
+                // An event read at its home is not new, and is seen from now on whatever its source says later.
+                val (read, unread) = items.filter { it.id !in known }.partition { it.read }
+                val unseen = unread.mapTo(mutableSetOf()) { it.id }
+                val added = unseen + read.map { it.id }
+                known += added
                 highlighted.update { it.orEmpty() + unseen }
-                bell.markSeen(unseen)
+                bell.markSeen(added)
                 if (first) {
                     first = false
                     bell.readAll()

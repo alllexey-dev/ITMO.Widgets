@@ -256,10 +256,31 @@ class RecordbookViewModelTest {
         sportPeriodEndingOn("2026-12-28")
         val vm = loaded(); advanceUntilIdle()
         val row = vm.uiState.value.row(7)
-        assertEquals(RecordbookValue.Sport("40", 0.3f, 0.1f), row.value)
+        assertEquals(RecordbookValue.Sport("40", 0.3f, 0.1f, goalReached = false), row.value)
         assertEquals(RecordbookTarget.Sport, row.target)
         assertEquals(RecordbookStrings.recordbook_source_sport, row.sourceKey)
         assertFalse(row.hasSources)
+    }
+
+    @Test fun `physical education completes the ring at 100 credited points`() = runTest {
+        repository.subjects = AppResult.Success(listOf(pe))
+        sportPeriodEndingOn("2026-12-28")
+        sport.score = AppResult.Success(SportScoreSummary(59, 45))
+        val vm = loaded(); advanceUntilIdle()
+
+        assertEquals(RecordbookValue.Sport("99", 0.59f, 0.4f, goalReached = false), vm.uiState.value.row(7).value)
+
+        sport.score = AppResult.Success(SportScoreSummary(60, 45))
+        vm.refresh(RefreshMode.Pull); advanceUntilIdle()
+        val atGoal = vm.uiState.value.row(7).value as RecordbookValue.Sport
+        assertEquals("100", atGoal.text)
+        assertTrue(atGoal.goalReached)
+
+        sport.score = AppResult.Success(SportScoreSummary(95, 10))
+        vm.refresh(RefreshMode.Pull); advanceUntilIdle()
+        val aboveGoal = vm.uiState.value.row(7).value as RecordbookValue.Sport
+        assertEquals("105", aboveGoal.text)
+        assertTrue(aboveGoal.goalReached)
     }
 
     @Test fun `sport failure does not hide official grades or mark PE passed`() = runTest {

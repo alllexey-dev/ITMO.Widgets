@@ -6,12 +6,6 @@ plugins {
 }
 
 kotlin {
-    // The sign-in logo is an Android drawable (R.drawable.auth_logo); the iOS app bundles the same file by path.
-    android {
-        androidResources {
-            enable = true
-        }
-    }
     sourceSets {
         commonMain.dependencies {
             implementation(project(":shared:core"))
@@ -38,4 +32,10 @@ kotlin {
             implementation(libs.koin.test)
         }
     }
+}
+
+// The sign-in reminder (ConnectionsBellSource) is also a system notification, whose texts :app resolves through
+// Android resources (R.string).
+itmowidgetsStrings {
+    androidExport("values/strings_connections.xml")
 }

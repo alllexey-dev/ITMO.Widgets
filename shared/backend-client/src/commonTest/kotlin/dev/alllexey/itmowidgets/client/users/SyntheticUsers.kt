@@ -13,6 +13,9 @@ object SyntheticUsers {
     const val ISU = 123456
     const val OTHER_ISU = 456789
 
+    /** The access token of a fresh ITMO.ID sign-in, sent by [UsersApi.deleteMe] instead of the session's. */
+    const val FRESH_ACCESS_TOKEN = "fresh.access.token"
+
     const val CAPABILITIES = """{"canViewSchedule":false,"canViewSport":true,"canViewFriends":false}"""
 
     val capabilities = UserCapabilities(canViewSchedule = false, canViewSport = true, canViewFriends = false)

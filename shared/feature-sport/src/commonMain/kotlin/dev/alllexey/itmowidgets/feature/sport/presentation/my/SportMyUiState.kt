@@ -68,12 +68,12 @@ data class SportScoreUi(
             visits = summary.attendances,
             bonus = summary.creditedBonus,
             formula = UiText.Res(SportStrings.sport_score_formula, listOf(summary.attendances, summary.creditedBonus)),
-            status = if (summary.remaining == 0) {
+            status = if (summary.goalReached) {
                 UiText.Res(SportStrings.sport_score_done)
             } else {
                 UiText.Res(SportStrings.sport_score_remaining, listOf(summary.remaining))
             },
-            done = summary.remaining == 0,
+            done = summary.goalReached,
         )
     }
 }

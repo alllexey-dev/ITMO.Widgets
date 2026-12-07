@@ -104,7 +104,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда вы встанете в очередь в my.itmo, здесь появится ваш этап"
+            "value" : "Когда вы встанете в очередь в My ITMO, здесь появится ваш этап"
           }
         }
       }
@@ -164,7 +164,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите дату заселения в my.itmo — время на выбор ограничено"
+            "value" : "Выберите дату заселения в My ITMO: время на выбор ограничено"
           }
         }
       }
@@ -356,7 +356,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подробности — в my.itmo"
+            "value" : "Подробности — в My ITMO"
           }
         }
       }
@@ -380,7 +380,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Документы загружаются в my.itmo"
+            "value" : "Документы загружаются в My ITMO"
           }
         }
       }

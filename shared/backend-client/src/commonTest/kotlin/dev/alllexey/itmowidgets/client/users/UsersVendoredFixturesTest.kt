@@ -29,18 +29,22 @@ class UsersVendoredFixturesTest {
         ResponseClaim("http/users/updateMyPrivacySettings.json", UserPrivacySettings.serializer()) {
             users.updateMyPrivacySettings(UsersRouteCases.settings)
         },
+        ResponseClaim("http/users/updateMyPrivacySettingsBirthday.json", UserPrivacySettings.serializer()) {
+            users.updateMyPrivacySettings(UsersRouteCases.birthdaySettings)
+        },
         ResponseClaim("http/users/updateIdTokenData.json", null) {
             users.updateIdTokenData(IdTokenRequest("synthetic.id.token"))
         },
         ResponseClaim("http/users/myUserData.json", UserData.serializer()) { users.myUserData() },
         ResponseClaim("http/users/updateConsent.json", null) { users.updateConsent(ConsentRequest(1)) },
-        ResponseClaim("http/users/deleteMyAccount.json", null) { users.deleteMe() },
+        ResponseClaim("http/users/deleteMyAccount.json", null) { users.deleteMe("fresh.access.token") },
     )
 
     private val requests = listOf(
         RequestClaim("requests/IdTokenRequest.json", IdTokenRequest.serializer()),
         RequestClaim("requests/UserLookupRequest.json", UserLookupRequest.serializer()),
         RequestClaim("requests/UserPrivacySettings.json", UserPrivacySettings.serializer()),
+        RequestClaim("requests/UserPrivacySettingsBirthday.json", UserPrivacySettings.serializer()),
     )
 
     @Test

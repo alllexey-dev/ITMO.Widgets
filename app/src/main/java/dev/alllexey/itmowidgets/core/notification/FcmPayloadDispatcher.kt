@@ -22,7 +22,8 @@ class FcmPayloadDispatcher(
         require(it.size == handlers.size) { "Duplicate FCM payload handlers" }
     }
 
-    suspend fun dispatch(json: String) {
+    /** Handles [json], a data message's `data`; [receipt] goes to the handler as it is. */
+    suspend fun dispatch(json: String, receipt: PushReceipt = PushReceipt.NONE) {
         try {
             if (json.isBlank() || json.encodeToByteArray().size > MAX_PAYLOAD_BYTES) return
             val envelope = try {
@@ -38,7 +39,7 @@ class FcmPayloadDispatcher(
                 return
             }
             val posting = if (categories.isEnabled(handler.channel)) notifier else MutedNotifier(notifier)
-            handler.handle(envelope.payload, posting)
+            handler.handle(envelope.payload, posting, receipt)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

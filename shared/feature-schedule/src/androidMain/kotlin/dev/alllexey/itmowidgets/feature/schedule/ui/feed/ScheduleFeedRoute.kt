@@ -27,6 +27,9 @@ sealed interface ScheduleFeedRequest {
     /** The `Сегодня` shortcut: the own schedule on today. */
     data object Today : ScheduleFeedRequest
 
+    /** Сегодня's `Завтра` row: the own schedule on [date]. */
+    data class Day(val date: LocalDate) : ScheduleFeedRequest
+
     /** The friend picker answered: [user]'s schedule, or the own one for null. */
     data class SelectUser(val user: SelectedUser?) : ScheduleFeedRequest
 
@@ -76,6 +79,7 @@ fun ScheduleFeedRoute(
         requests.collect { request ->
             when (request) {
                 ScheduleFeedRequest.Today -> viewModel.openToday()
+                is ScheduleFeedRequest.Day -> viewModel.openDay(request.date)
                 is ScheduleFeedRequest.SelectUser -> viewModel.selectUser(request.user)
                 is ScheduleFeedRequest.ShowDate -> viewModel.showDate(request.date)
             }

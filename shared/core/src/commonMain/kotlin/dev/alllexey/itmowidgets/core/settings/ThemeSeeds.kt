@@ -16,7 +16,7 @@ import com.materialkolor.scheme.SchemeVibrant
 /** The seeds the appearance builds its scheme from (DS-ACC1, DS-ACC2). */
 object ThemeSeeds {
 
-    /** The launcher, shortcut and `lesson_type_lecture` blue: the brand scheme's seed. */
+    /** The shortcut and `lesson_type_lecture` blue: the brand scheme's seed. */
     const val BRAND: Int = 0xFF4984E2.toInt()
 
     /**

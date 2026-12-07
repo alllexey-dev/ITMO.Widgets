@@ -34,8 +34,10 @@ struct SportEntryView: View {
     let entry: SportWidgetEntry
     let family: WidgetFamily
 
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
     var body: some View {
-        let colors = WidgetColors(palette: entry.palette)
+        let colors = WidgetColors(palette: entry.palette, renderingMode: renderingMode)
         Group {
             switch entry.content {
             case let .placeholder(state):
@@ -75,7 +77,7 @@ struct SportRing: View {
         ZStack {
             Group {
                 if snapshot.done {
-                    Circle().stroke(WidgetColors.success, lineWidth: line)
+                    Circle().stroke(colors.success, lineWidth: line)
                 } else if visits + bonus == 0 {
                     Circle().stroke(colors.block, lineWidth: line)
                 } else {
@@ -201,7 +203,7 @@ private struct SportBookingRow: View {
                         .foregroundStyle(colors.secondaryText)
                         .fixedSize()
                     Spacer(minLength: 4)
-                    WidgetPill(text: SportWidgetText.status(item), color: item.status == .booked ? WidgetColors.success : WidgetColors.warning)
+                    WidgetPill(text: SportWidgetText.status(item), color: item.status == .booked ? colors.success : colors.warning)
                         .fixedSize()
                 }
                 Text(verbatim: SportWidgetText.place(item))

@@ -1,5 +1,8 @@
 package dev.alllexey.itmowidgets.client.sport
 
+import dev.alllexey.itmowidgets.client.sport.model.PushPriority
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptOutcome
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptReportRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportSectionOccurrenceRequest
@@ -22,7 +25,31 @@ object SportRouteCases {
     val sectionRequest = SportSectionRequest(lessonId = 9001)
     val occurrenceRequest = SportSectionOccurrenceRequest(start = Instant.parse("2026-11-04T07:00:00Z"), skipped = true)
 
+    /** Backend's `requests/SportAttemptReportRequest.json`. */
+    val attemptReport = SportAttemptReportRequest(
+        attempt = "sport-free:11:3",
+        lessonId = 9001,
+        outcome = SportAttemptOutcome.FAILED,
+        reason = "timeout",
+        receivedAt = Instant.parse("2026-10-07T06:00:01Z"),
+        startedAt = Instant.parse("2026-10-07T06:04:30Z"),
+        finishedAt = Instant.parse("2026-10-07T06:04:45Z"),
+    )
+
+    /** Backend's `requests/SportAttemptReportRequestAndroid.json`: a skip with the FCM priorities. */
+    val androidAttemptReport = SportAttemptReportRequest(
+        attempt = "sport-auto:21:1",
+        lessonId = 9001,
+        outcome = SportAttemptOutcome.SKIPPED,
+        reason = "lesson_ended",
+        receivedAt = Instant.parse("2026-10-07T07:31:00Z"),
+        finishedAt = Instant.parse("2026-10-07T07:31:02Z"),
+        priority = PushPriority.NORMAL,
+        originalPriority = PushPriority.HIGH,
+    )
+
     val syncSportLessons = RouteCase("syncSportLessons") { sport.syncSportLessons(lessonIds) }
+    val reportSportAttempt = RouteCase("reportSportAttempt") { sport.reportSportAttempt(attemptReport) }
     val friendsSportBookings = RouteCase("friendsSportBookings") { sport.friendsSportBookings() }
     val userSportBookings = RouteCase("userSportBookings") { sport.userSportBookings(SyntheticUsers.OTHER_ISU) }
 
@@ -63,6 +90,7 @@ object SportRouteCases {
 
     val all: List<RouteCase> = listOf(
         syncSportLessons,
+        reportSportAttempt,
         friendsSportBookings,
         userSportBookings,
         mySportFreeSignEntries,

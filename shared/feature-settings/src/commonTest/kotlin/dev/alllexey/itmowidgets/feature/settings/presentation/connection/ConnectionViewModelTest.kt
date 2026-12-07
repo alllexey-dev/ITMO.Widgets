@@ -14,6 +14,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -123,6 +124,30 @@ class ConnectionViewModelTest {
     }
 
     @Test
+    fun theBirthdayAudienceStartsUnchosenAndIsNeverForEveryone() = runTest(main.dispatcher) {
+        val fixture = fixture()
+        advanceUntilIdle()
+        assertNull((fixture.viewModel.uiState.value.privacy as ConnectionPrivacy.Audiences).birthday)
+        assertEquals(listOf(SharingVisibility.FRIENDS, SharingVisibility.NOBODY), PrivacyTopic.BIRTHDAY.options)
+        assertEquals(SharingVisibility.entries, PrivacyTopic.FRIENDS.options)
+
+        fixture.viewModel.setAudience(PrivacyTopic.BIRTHDAY, SharingVisibility.ALL)
+        advanceUntilIdle()
+        assertEquals(emptyList(), fixture.settings.birthdaySharingRequests, "a birthday has no ALL")
+
+        // `Никто` on an unchosen audience is an answer, not a repeat of what the row shows.
+        fixture.viewModel.setAudience(PrivacyTopic.BIRTHDAY, SharingVisibility.NOBODY)
+        advanceUntilIdle()
+        assertEquals(listOf(SharingVisibility.NOBODY), fixture.settings.birthdaySharingRequests)
+        assertEquals(SharingVisibility.NOBODY, (fixture.viewModel.uiState.value.privacy as ConnectionPrivacy.Audiences).birthday)
+
+        fixture.viewModel.setAudience(PrivacyTopic.BIRTHDAY, SharingVisibility.NOBODY)
+        fixture.viewModel.setAudience(PrivacyTopic.BIRTHDAY, SharingVisibility.FRIENDS)
+        advanceUntilIdle()
+        assertEquals(listOf(SharingVisibility.NOBODY, SharingVisibility.FRIENDS), fixture.settings.birthdaySharingRequests)
+    }
+
+    @Test
     fun aFailedLoadCanBeRetried() = runTest(main.dispatcher) {
         val fixture = fixture(sharing = SharingSettingsState.Error)
         advanceUntilIdle()
@@ -138,13 +163,13 @@ class ConnectionViewModelTest {
     }
 
     @Test
-    fun deletingTheAccountOpensTheSitePageEvenWhileNotConnected() = runTest(main.dispatcher) {
+    fun deletingTheAccountOpensItsScreenEvenWhileNotConnected() = runTest(main.dispatcher) {
         val fixture = fixture(connected = false)
         advanceUntilIdle()
 
         fixture.viewModel.deleteAccount()
 
-        assertEquals(ConnectionEvent.OpenWebPage("/delete-account"), fixture.viewModel.events.first())
+        assertEquals(ConnectionEvent.OpenAccountDeletion, fixture.viewModel.events.first())
     }
 
     private companion object {

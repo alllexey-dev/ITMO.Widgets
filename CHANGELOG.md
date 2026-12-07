@@ -6,6 +6,73 @@ publication or deployment.
 
 ## Unreleased
 
+- The invitation button on the person card shows `Пригласить в` followed by the ITMO.Widgets mark on a white disc on
+  Android and iOS. The buttons stack when the invitation and review actions need more room.
+- Invitations from the person card and people search share `https://widgets.alllexey.dev/` on Android and iOS.
+- iOS: the widgets gallery keeps its side margins when the Lock Screen preview loads on narrow iPhones.
+- Birthdays ([ADR 0041](docs/adr/0041-birthdays.md)), on Android and iOS, with the Backend that serves them: `Кто
+  видит` has a fourth choice, `День рождения` (`Друзья` or `Никто`, `Не выбрано` at first, which hides it); the bell
+  asks once `Показывать друзьям день рождения?`; the person card shows `День рождения 12 марта`; friends' birthdays
+  of the coming week are the section `Дни рождения` of Сегодня. Only the day and month are kept, never the year.
+  The app's copy of Backend's contract is not synced yet (`scripts/sync-backend-contract.sh` needs the Backend
+  commit).
+- The physical education score ring in the recordbook turns solid green at 100 credited points or more, as in Спорт,
+  on Android and iOS.
+- README: iPhone installs from the App Store (2.3.8 was released there on 2026-12-04); the unsigned `.ipa` stays as
+  the second option, and the note about missing push and sport auto-booking through the agent now speaks only of
+  that build. `docs/product/releases.md` records the App Store listing.
+- Nightly `build-health` runs again: the dependency-analysis plugin goes from 3.20.1 to 3.21.0. 3.20.1 crashed in
+  `:shared:core:computeActualUsageAndroidMain` (`Empty collection can't be reduced` in its new search for the lowest
+  common ancestor of KMP source sets), so the advisory report was missing in every nightly since 2026-11-11.
+- Сегодня shows what is left of the day: under the hero only the lessons still ahead (`Дальше сегодня`, `ещё 2 из
+  5`), the hero's lesson is not repeated; then `Нужно сделать`, `Дни рождения` and the row `Завтра 2 пары`, which
+  opens the schedule on tomorrow. A day without lessons is a small `Пар нет` card with the rest of the screen under
+  it. Android and iOS.
+- The bell no longer shows a mark as new after its subject was opened, for example by a tap on the notification: an
+  event read at its home is neither counted on the bell nor listed under `Новое` (`BellItem.read`). Android and iOS.
+
+## 2.3.8 — 2026-12-04
+
+- iOS: `Удалить аккаунт ITMO.Widgets` opens the deletion screen. The route had its SwiftUI screen but no feature
+  in `IosRoutes`, so the router treated it as a key without an iOS screen and the tap did nothing; this is how
+  2.3.7 (20307) was built. `RouterTests` caught it on `master`, where the run was already red.
+- A new app icon on Android and iOS: the old shapes put on a grid, a dot, two arcs and a circle, in My ITMO's
+  colours. The sign-in screen draws it on its tile without the white disc, lighter in the dark theme. Android: the
+  launcher icon has a monochrome layer, so it follows the wallpaper's colours where the launcher offers themed
+  icons (Android 13+).
+- Android: the app no longer crashes on launch when a connected client's ITMO sign-in ends within 7 days or is
+  closed. The reminder notification resolved its texts through Android resources, and `strings_connections.xml` was
+  not exported to them (`No exported string "connection_reminder_closed"`), on every launch since 2.3.0. The file
+  is exported now, and `NotificationStringsTest` fails when a file that builds a notification uses a key Android
+  cannot resolve. iOS was not affected.
+- Account deletion in the app (App Store 5.1.1(v)): `Удалить аккаунт ITMO.Widgets` opens a screen with what is
+  deleted and what stays, a fresh ITMO.ID sign-in of the same account confirms it, then `DELETE /api/users/me` with
+  that sign-in's token, the opt-in off and the ordinary sign-out; the site page stays for requests without the app.
+- iOS widgets outside full colour: on a Mac desktop behind another window (vibrant) and on the tinted and clear Home
+  Screen (accented) the system keeps only each pixel's strength, so the current lesson card, the cards arrow, the day
+  widget's now chip and the sport row became solid light plates that hid their text. The widgets now draw white at a
+  few opacities there: text opaque, cards and buttons as faint washes, the current lesson a stronger one; full colour
+  is unchanged. Snapshot tests draw each widget in both modes with the alpha treatment.
+
+## 2.3.6 — 2026-12-02
+
+- Sport queue pushes: the phone tells Backend what became of each pushed attempt (`POST /api/sport/attempts/report`:
+  booked, refused, full, failed with `network`, `timeout`, `auth` or `myitmo_error`, skipped as `lesson_ended` or
+  `malformed`, with the receive, start and finish times and, on Android, the FCM priorities), so a push that never
+  arrived can be told from one that could not book. Android queues each report as its own network-bound work outside
+  the push chain (kept two days, at most 50); the iOS notification service sends it best effort and drops it when it
+  fails. Diagnostics only: booking is unchanged. The consent list now names the attempt results.
+- Android: the work that handles a push (a sport booking, a friendship event, every type) is expedited from
+  Android 12 (API 31), so it starts at once and finishes on an idle phone at night. As ordinary work it ran in Doze
+  only for the few seconds a high-priority push allows and was then stopped until the phone woke up: 42 auto-sign
+  entries used all ten night pushes without booking. Out of expedited quota the push still runs as ordinary work;
+  below API 31 nothing changes (no foreground service). The work's input also keeps the time the push arrived.
+- Self-hosted agents are open to every user (alllexey-dev/itmo-widgets-backend#84): the README no longer calls itmo-widgets-agent a
+  closed beta, and the pairing error for a 403 says «Сервер сейчас не подключает такие устройства» instead of
+  «Такие устройства пока недоступны для вашего аккаунта», since Backend no longer gates agents per account. The
+  error stays for a client kind switched off on the server or a suspended client app.
+- Copy: 21 strings no longer join two sentences with a dash (sport queue sheets, new-device notifications, sign-in,
+  the unsupported-version screen, a few hints); the dormitory texts name the site `My ITMO` instead of `my.itmo`.
 - iOS on a Mac: the schedule widgets (day, cards, next lesson, the classic list) no longer stay on the grey system
   placeholder. macOS draws and archives every entry of a widget timeline at once, and the timeline's tick every five
   minutes (about 140 entries per widget) took more processor time than the extension is allowed (16 s of 20, four

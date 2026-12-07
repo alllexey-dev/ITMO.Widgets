@@ -4,6 +4,11 @@ import WidgetKit
 /// The surface colours of every widget but the QR code: the brand scheme's roles, or the app's `palette` while the
 /// widgets follow its theme (`settings_widgets_theme_title`). Each follows the widget's light or dark appearance; the
 /// entry views put them into the environment.
+///
+/// Outside full colour (`widgetRenderingMode` accented on the tinted and clear home screens, vibrant on the Lock
+/// Screen and on a Mac desktop behind another window) the system drops the hues and keeps only how strong each pixel
+/// is, so the colours here become `monochrome`: white at different opacities. Text and glyphs stay opaque and every
+/// filled shape under them is a faint wash, so no shape turns into a plate as strong as the text drawn on it.
 struct WidgetColors {
     let background: Color
     /// A lesson block, a booking row, the ring's track.
@@ -16,8 +21,42 @@ struct WidgetColors {
     let accent: Color
     /// The theme's tertiary role: the ring's visits and the second accent.
     let tertiary: Color
+    /// The colours no theme changes: a changed room and a queue, a booking and the reached credit, the now line and
+    /// a cancelled lesson.
+    let warning: Color
+    let success: Color
+    let error: Color
+    /// The now chip of the day widget and its time.
+    let nowChip: Color
+    let onNowChip: Color
+    /// Whether the system shows these colours as they are (`WidgetRenderingMode.fullColor`).
+    let fullColor: Bool
 
-    init(palette: WidgetPalette?) {
+    init(palette: WidgetPalette?, renderingMode: WidgetRenderingMode = .fullColor) {
+        fullColor = renderingMode == .fullColor
+        guard fullColor else {
+            // The background stays the theme's: it is the container background, which the system removes or
+            // replaces outside full colour.
+            background = palette.map { Color(light: $0.light.surface, dark: $0.dark.surface) } ?? ItmoColor.surface
+            block = Self.ink.opacity(0.14)
+            hero = Self.ink.opacity(0.3)
+            onHero = Self.ink
+            primaryText = Self.ink
+            secondaryText = Self.ink.opacity(0.72)
+            accent = Self.ink
+            tertiary = Self.ink.opacity(0.55)
+            warning = Self.ink
+            success = Self.ink
+            error = Self.ink
+            nowChip = Self.ink.opacity(0.3)
+            onNowChip = Self.ink
+            return
+        }
+        warning = ItmoColor.warning
+        success = ItmoColor.success
+        error = ItmoColor.error
+        nowChip = ItmoColor.error
+        onNowChip = ItmoColor.onError
         guard let palette else {
             background = ItmoColor.surface
             block = ItmoColor.surfaceContainerHigh
@@ -42,13 +81,25 @@ struct WidgetColors {
         tertiary = color(\.tertiary)
     }
 
-    /// The colours no theme changes: a changed room and a queue, a booking, the reached credit, the now line.
-    static let warning = ItmoColor.warning
-    static let success = ItmoColor.success
-    static let nowLine = ItmoColor.error
+    /// The one colour outside full colour. The system replaces it anyway (white on the tinted and clear home screens,
+    /// its vibrant tint elsewhere) and reads only the alpha and, in vibrant, the brightness: white is the brightest.
+    private static let ink = Color.white
 
-    /// `lessonTypeColorRes` of Android: the type bar of a lesson.
-    static func type(_ typeId: Int) -> Color {
+    /// `lessonTypeColorRes` of Android: the type bar of a lesson; outside full colour every type is the text's ink,
+    /// as the type's name says it beside the bar.
+    func type(_ typeId: Int) -> Color {
+        fullColor ? Self.fullColorType(typeId) : primaryText
+    }
+
+    /// A type chip's text and wash: the type's colour mixed towards the text in the widget's appearance over a wash
+    /// of it, or the text's ink over a faint wash outside full colour.
+    func typeChip(_ typeId: Int, dark: Bool) -> (ink: Color, wash: Color) {
+        guard fullColor else { return (primaryText, Self.ink.opacity(0.2)) }
+        let type = Self.fullColorType(typeId)
+        return (dark ? type.mix(with: .white, by: 0.5) : type.mix(with: .black, by: 0.45), type.opacity(0.28))
+    }
+
+    private static func fullColorType(_ typeId: Int) -> Color {
         switch typeId {
         case -1: ItmoColor.lessonTypeFree
         case 1: ItmoColor.lessonTypeLecture
@@ -109,7 +160,7 @@ extension View {
 
     /// The widget's own tile: WidgetKit's container background, which the system draws edge to edge (and removes in
     /// StandBy and the tinted and clear styles); painted under the view too only where a host asks for it
-    /// (`paintsWidgetTile`).
+    /// (`paintsWidgetTile`) and only in full colour, where the system shows it.
     func widgetTile(_ color: Color) -> some View {
         modifier(WidgetTile(color: color))
     }
@@ -126,10 +177,11 @@ private struct WidgetTile: ViewModifier {
     let color: Color
 
     @Environment(\.paintsWidgetTile) private var paintsTile
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
     func body(content: Content) -> some View {
         FiniteProposal { content }
-            .background(paintsTile ? color : .clear)
+            .background(paintsTile && renderingMode == .fullColor ? color : .clear)
             .containerBackground(for: .widget) { color }
     }
 }
@@ -175,9 +227,11 @@ struct WidgetTypeBar: View {
     let typeId: Int
     var width: CGFloat = 3
 
+    @Environment(\.widgetColors) private var colors
+
     var body: some View {
         RoundedRectangle(cornerRadius: width / 2)
-            .fill(WidgetColors.type(typeId))
+            .fill(colors.type(typeId))
             .frame(width: width)
             .accessibilityHidden(true)
     }

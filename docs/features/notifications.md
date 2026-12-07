@@ -10,7 +10,9 @@ contract ([schedule changes](#schedule-changes), [marks](#marks)).
 ## Wire contract
 
 A data message: `data` holds the `{type, payload}` envelope from Core
-(`FcmJsonWrapper`), `recipient_isu` names the target account. Types: `SPORT_FREE_SIGN_LESSONS_PAYLOAD` and `SPORT_AUTO_SIGN_LESSONS_PAYLOAD`
+(`FcmJsonWrapper`), `recipient_isu` names the target account, and a sport queue push carries `attempt`, the key of
+Backend's reserved attempt (`sport-free:42:3`), which the [attempt report](#attempt-reports) sends back; a push from
+an older Backend has none and is booked as before. Types: `SPORT_FREE_SIGN_LESSONS_PAYLOAD` and `SPORT_AUTO_SIGN_LESSONS_PAYLOAD`
 (`SportSignPushHandler`, `QueueKind.FREE`/`AUTO`), `FRIENDSHIP_EVENT_PAYLOAD`
 (`FriendshipPushHandler`; an acceptance by a woman reads «приняла вашу заявку», by the actor's `gender`), `DEVICE_CONNECTED_PAYLOAD` (`DeviceConnectedPushHandler`: `Подключено новое
 устройство`, the client's name or the site, opens `Устройства`) and `SPORT_AGENT_BOOKED_PAYLOAD`
@@ -22,12 +24,27 @@ type only and ignored; payloads above 4 KB (`FcmPayloadDispatcher.MAX_PAYLOAD_BY
 
 ## Flow
 
-1. `MyFirebaseMessagingService.onMessageReceived` enqueues `FcmMessageWorker`:
-   a serialized unique chain with a network constraint, so Firebase's short
-   callback cannot interrupt a booking and two pushes never book the same
-   lesson concurrently.
+1. `MyFirebaseMessagingService.onMessageReceived` enqueues `FcmMessageWorker`
+   (`FcmWork.receive`): a serialized unique chain (`fcm-messages`, append) with
+   a network constraint, so Firebase's short callback cannot interrupt a
+   booking and two pushes never book the same lesson concurrently. The input
+   carries the payload, `recipient_isu`, the device time the message was
+   handed over (`received_at_ms`, `FcmWork.receivedAt`), a sport push's
+   `attempt` key and the FCM priorities it arrived and was sent with
+   (`RemoteMessage.priority`, `originalPriority`); the worker adds the time it
+   started and hands all of them to the handler as a `PushReceipt`.
+   - From API 31 every push's work is expedited; out of quota it falls back to
+     ordinary work. An expedited job starts at once and keeps running in Doze
+     and in any standby bucket. Ordinary work runs in Doze only while the
+     temporary allowlist of a high-priority push lasts (seconds): JobScheduler
+     stopped it there after 10 s on an API 35 emulator, and it then waited for
+     the end of Doze, which matches the night pushes that never booked.
+   - Below API 31 the work stays ordinary: WorkManager would run expedited work
+     there as a foreground service, which the app does not declare
+     (`scripts/check-play-policy.sh`).
 2. `FcmDeliveryGuard`: services enabled, a signed-in session, and
-   `recipient_isu` equal to the current user's ISU. Token rotation inside the
+   `recipient_isu` equal to the current user's ISU. A push it drops is not
+   reported: the device has no right or no credentials to tell Backend. Token rotation inside the
    same account never drops a queued message (Backend decision
    [0007](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0007-push-guard.md)).
    Sign-out cancels queued work and clears shown notifications.
@@ -43,6 +60,49 @@ type only and ignored; payloads above 4 KB (`FcmPayloadDispatcher.MAX_PAYLOAD_BY
    `MainActivity`. Every notification is `VISIBILITY_PRIVATE`; `publicTitle`
    adds a public version with that title only. Taps go through
    `EntryRouteParser` and the `RouteQueue` ([navigation](../architecture.md#navigation)).
+
+## Attempt reports
+
+Each sport queue push with an `attempt` key leaves one report per pushed lesson (Backend's
+[sport automation contract](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/contracts/sport-automation.md#attempt-reports);
+`POST /api/sport/attempts/report`,
+`SportAttemptReportRequest`): diagnostics only, so Backend can tell a push that never reached the phone from one the
+phone could not book. A report never changes the booking or the queue.
+
+- Fields: `attempt` as received, `lessonId`, `outcome`, `reason`, `receivedAt` (Firebase handed the message over, or
+  the iOS extension's `didReceive`), `startedAt` (the push's work began), `finishedAt` (MyITMO's answer or the decision
+  to skip was known), all by the device clock; `priority` and `originalPriority` on Android only
+  (`HIGH`, `NORMAL`, `UNKNOWN` for any other value), so a downgraded high-priority push shows.
+- `SportSignPushBooker` produces them ([sport](sport.md#push-handling)); the iOS extension has the Swift twin.
+
+| Outcome | Reason | When |
+|---|---|---|
+| `BOOKED` | - | MyITMO booked (`SportSignResult.Booked`) |
+| `REJECTED` | - | MyITMO refused by a rule (`Rejected`) |
+| `FULL` | - | no free place (`Full`) |
+| `FAILED` | `timeout` | no answer: a request or read timeout (Ktor's `HttpRequestTimeoutException`, `SocketTimeoutException`; iOS `URLError.timedOut`) |
+| `FAILED` | `network` | no answer: any other I/O failure, a connect timeout included |
+| `FAILED` | `auth` | MyITMO or ITMO.ID refused the session (`MyItmoException.Auth`, envelope code 401; iOS: HTTP 401) |
+| `FAILED` | `myitmo_error` | any other answer that decides nothing: a non-2xx status, a body without `result`, an unreadable one, an unexpected client failure |
+| `SKIPPED` | `lesson_ended` | the lesson ended before the work ran |
+| `SKIPPED` | `malformed` | the lesson entry does not decode or has no section name, but has a positive `id` |
+
+Never sent, by design: `signed_out`, `other_account` and `opt_out` (services off), since those pushes are dropped
+before the booking with no right or no credentials to report (`FcmDeliveryGuard`, `PushHandler`); the demo; an entry
+without a usable id, a repeated lesson, and a lesson whose booking stopped because the opt-in was turned off midway.
+The `sport` notification switch does not stop the booking, so it is no `opt_out` either. On iOS a lesson for which no
+ITMO.ID token could be had (a failed refresh) is not reported, since Backend needs the same bearer.
+
+- Android: the booker hands each report to `SportAttemptReportQueue`, bound to `WorkManagerSportAttemptReportQueue`,
+  after the lesson's own Backend calls. Each report is its own ordinary (never expedited) `SportAttemptReportWorker`
+  with a network constraint, tag `sport-attempt-reports`, unique per attempt and lesson (`KEEP`), outside the
+  `fcm-messages` chain, so a waiting report never delays the next push. `SportAttemptReportSender` (the repository:
+  `DemoMode`, then `BackendGate`) sends it; no connection, a 5xx, 429 or 401 is retried with exponential backoff from
+  one minute, any other refusal (400, 403, 404) drops it. A report is dropped once its `finishedAt` is two days old,
+  after 20 runs, or when 50 already wait; sign-out cancels the waiting ones.
+- iOS: the extension sends the report with the same bearer, `X-App-Version` and `X-Client` as the settle call,
+  concurrently with it after a booking or a refusal, alone otherwise, best effort inside the extension's time. A failed
+  request or the time limit drops it; nothing is kept for the app ([iOS](../ios.md#notifications)).
 
 ## Token sync
 
@@ -123,7 +183,7 @@ Local: `PaymentsCheck` (`shared/core`, `core/payments/check`) runs the parts of 
 [tuition](finances.md#background-check). Channel and tag `dormitory_payments`.
 
 - `Место предоставлено`: once per time the app first saw the stage (a stage that leaves and comes back is told
-  again); text `Выберите дату заселения в my.itmo - время на выбор ограничено`.
+  again); text `Выберите дату заселения в My ITMO: время на выбор ограничено`.
 - A Платёж: `Платёж через 3 дня` (once, within three days of the due date; a Платёж first seen two days ahead gets
   `через 2 дня`) and `Сегодня последний день платежа` (once, on the due day). The text is `Договор найма · Ноябрь
   2026 · 1 000 ₽`, what is left to pay; the lock screen shows the title only (`publicTitle`). Both reminders of one

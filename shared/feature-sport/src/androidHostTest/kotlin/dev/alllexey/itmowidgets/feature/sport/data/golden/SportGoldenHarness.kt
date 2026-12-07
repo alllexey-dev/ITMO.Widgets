@@ -25,7 +25,11 @@ import dev.alllexey.itmowidgets.core.testing.noDemo
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.sport.data.debug.SportLessonTemplateProvider
+import dev.alllexey.itmowidgets.client.sport.model.SportAttemptReportRequest
+import dev.alllexey.itmowidgets.core.notification.PushReceipt
+import dev.alllexey.itmowidgets.feature.sport.data.push.SportAttemptReportQueue
 import dev.alllexey.itmowidgets.feature.sport.data.push.SportSignPushBooker
+import kotlinx.serialization.json.Json
 import dev.alllexey.itmowidgets.feature.sport.data.push.toAppNotification
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportActionRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportBookingRepositoryImpl
@@ -113,8 +117,18 @@ class SportGoldenHarness(
     /** The push booker's MyITMO sign-up of one lesson. */
     suspend fun signInLesson(lessonId: Long) = clients.myItmo.sport.signInLesson(lessonId)
 
-    /** The push of [queue] as the app's FCM handler runs it: each report becomes its notification. */
-    suspend fun push(queue: QueueKind, payload: JsonElement) = booker.book(queue, payload) { notice ->
+    /**
+     * The push of [queue] as the app's FCM handler runs it: each report becomes its notification, and with Backend's
+     * [attempt] key each attempt report a `report <json>` request line, handed over at the wall clock and without
+     * FCM priorities, as the iOS notification service sends it.
+     */
+    suspend fun push(queue: QueueKind, payload: JsonElement, attempt: String? = null) = booker.book(
+        queue, payload,
+        PushReceipt(attempt = attempt, receivedAt = clock.now(), startedAt = clock.now()),
+        SportAttemptReportQueue { report ->
+            requests += "report " + REPORT_JSON.encodeToString(SportAttemptReportRequest.serializer(), report)
+        },
+    ) { notice ->
         notifications += renderNotification(notice.toAppNotification())
     }
 
@@ -141,6 +155,9 @@ class SportGoldenHarness(
     companion object {
         const val NETWORK = "network"
         const val MY_ITMO_HOST = "my.itmo.ru"
+
+        /** The attempt report's body as the client sends it: nulls left out. */
+        private val REPORT_JSON = Json { explicitNulls = false }
 
         /** `"<status>|<body>"` answers with that status, any other answer is HTTP 200. */
         fun status(answer: String): Pair<Int, String> {

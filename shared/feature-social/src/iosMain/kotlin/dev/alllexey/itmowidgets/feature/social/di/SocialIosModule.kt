@@ -9,12 +9,12 @@ import org.koin.dsl.module
 /**
  * The iOS bindings of [socialModule], what the platform's Koin modules and share helpers give Android;
  * load it with that module. Core 2.0's friendships area comes from the one `BackendClient`; the teacher reviews the
- * profile reads are `reviewsModule`'s; [SocialShares] sends the profile links and the invitation with
- * [inviteUrl]. The rest (the Backend gate, the users API, MyItmoApi, the application
+ * profile reads are `reviewsModule`'s. [SocialShares] shares profiles and invitations. The rest
+ * (the Backend gate, the users API, MyItmoApi, the application
  * scope, the share links, `DemoMode`, the current user, the services opt-in) comes from the core, account and
  * settings modules; the text resolver from `iosBackgroundModule`.
  */
-fun socialIosModule(inviteUrl: String): Module = module {
+val socialIosModule: Module = module {
     single<FriendsApi> { get<BackendClient>().friends }
-    single { SocialShares(get(), get(), inviteUrl, get()) }
+    single { SocialShares(get(), get(), get()) }
 }

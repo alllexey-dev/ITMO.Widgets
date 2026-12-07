@@ -11,6 +11,11 @@ import dev.alllexey.itmowidgets.core.notification.FcmPayloadHandler
 import dev.alllexey.itmowidgets.core.notification.FcmTokenSync
 import dev.alllexey.itmowidgets.core.notification.FcmTokenWorker
 import dev.alllexey.itmowidgets.core.notification.FcmWork
+import dev.alllexey.itmowidgets.core.notification.PushReceipt
+import dev.alllexey.itmowidgets.client.sport.model.PushPriority
+import dev.alllexey.itmowidgets.testkit.FakeClock
+import kotlin.time.Clock
+import kotlin.time.Instant
 import dev.alllexey.itmowidgets.core.services.BackendGate
 import dev.alllexey.itmowidgets.core.session.BackendIdentitySync
 import dev.alllexey.itmowidgets.core.session.CurrentUser
@@ -52,6 +57,22 @@ class CoreWorkersKoinTest {
 
         assertEquals(Result.success(), worker.doWork())
         assertEquals(1, handler.received.size)
+    }
+
+    @Test
+    fun `the handler gets the push's attempt, its times and priorities`() = runTest {
+        val handler = RecordingHandler("known")
+        val context = startWorkerGraph(messageGraph(handler, currentIsu = 100001))
+        val input = FcmWork.messageRequest(
+            """{"type":"known","payload":{}}""", 100001, RECEIVED, "sport-free:42:3",
+            PushPriority.NORMAL, PushPriority.HIGH,
+        ).workSpec.input
+
+        assertEquals(Result.success(), buildWorker<FcmMessageWorker>(context, input).doWork())
+        assertEquals(
+            PushReceipt("sport-free:42:3", RECEIVED, STARTED, PushPriority.NORMAL, PushPriority.HIGH),
+            handler.receipts.single(),
+        )
     }
 
     @Test
@@ -101,6 +122,7 @@ class CoreWorkersKoinTest {
         single<CurrentUserProvider> { FixedUser(currentIsu) }
         single<SessionTokenStore> { FakeSessionTokenStore(signedIn = true) }
         single<BackendGate> { FakeBackendGate(optedIn = true) }
+        single<Clock> { FakeClock(STARTED) }
         single<FcmPayloadDispatcher> { FcmPayloadDispatcher(
             listOf(handler),
             RecordingAppNotifier(),
@@ -122,8 +144,15 @@ class CoreWorkersKoinTest {
         val received = mutableListOf<JsonElement>()
         override val channel = AppNotificationChannels.SPORT
 
+        val receipts = mutableListOf<PushReceipt>()
+
         override suspend fun handle(payload: JsonElement, notifier: AppNotifier) {
             received += payload
+        }
+
+        override suspend fun handle(payload: JsonElement, notifier: AppNotifier, receipt: PushReceipt) {
+            receipts += receipt
+            handle(payload, notifier)
         }
     }
 
@@ -131,5 +160,10 @@ class CoreWorkersKoinTest {
         var uploaded = false
 
         override suspend fun sync(scheduleRetry: Boolean): Boolean = uploaded
+    }
+
+    private companion object {
+        val RECEIVED: Instant = Instant.parse("2026-09-15T09:59:50Z")
+        val STARTED: Instant = Instant.parse("2026-09-15T10:00:00Z")
     }
 }

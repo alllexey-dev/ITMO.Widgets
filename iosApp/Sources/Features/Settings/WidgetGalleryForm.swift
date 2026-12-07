@@ -226,7 +226,7 @@ enum WidgetWallpaper {
 }
 
 /// The Lock Screen widgets on the sample (the line beside the date, the rectangle, the ring) and the pass Control.
-private struct WidgetLockScreenCard: View {
+struct WidgetLockScreenCard: View {
     let entry: ScheduleWidgetEntry?
 
     var body: some View {
@@ -238,7 +238,8 @@ private struct WidgetLockScreenCard: View {
                     HStack(spacing: ItmoSpacing.content) {
                         NextLessonEntryView(entry: entry, family: .accessoryRectangular)
                             .padding(.horizontal, 10)
-                            .frame(width: 172, height: 72)
+                            // Let the rectangle shrink so the accessory row fits inside the card on narrow phones.
+                            .frame(minWidth: 0, maxWidth: 172, minHeight: 72, maxHeight: 72)
                             .background(.white.opacity(0.18), in: .rect(cornerRadius: 18, style: .continuous))
                         NextLessonEntryView(entry: entry, family: .accessoryCircular)
                             .frame(width: 72, height: 72)

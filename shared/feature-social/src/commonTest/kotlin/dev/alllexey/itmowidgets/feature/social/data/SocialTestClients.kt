@@ -54,7 +54,7 @@ internal object UnreachableUsers : UsersApi {
     override suspend fun updateIdTokenData(request: IdTokenRequest): Unit = unreachable("updateIdTokenData")
     override suspend fun myUserData(): UserData = unreachable("myUserData")
     override suspend fun updateConsent(request: ConsentRequest): Unit = unreachable("updateConsent")
-    override suspend fun deleteMe(): Unit = unreachable("deleteMe")
+    override suspend fun deleteMe(accessToken: String): Unit = unreachable("deleteMe")
 }
 
 /** Core 2.0's friends area that fails the test on any call. */

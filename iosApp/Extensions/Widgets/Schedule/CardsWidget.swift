@@ -86,8 +86,10 @@ struct CardsWidgetProvider: TimelineProvider {
 struct CardsEntryView: View {
     let entry: ScheduleWidgetEntry
 
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
     var body: some View {
-        let colors = WidgetColors(palette: entry.palette)
+        let colors = WidgetColors(palette: entry.palette, renderingMode: renderingMode)
         content
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .widgetTile(colors.background)
@@ -322,7 +324,7 @@ private struct CardsLessonCard: View {
                         chip
                         Text(verbatim: place)
                             .widgetFont(13)
-                            .foregroundStyle(lesson.changed ? WidgetColors.warning : quiet)
+                            .foregroundStyle(lesson.changed ? colors.warning : quiet)
                     }
                 }
                 .lineLimit(1)
@@ -355,17 +357,17 @@ private struct CardsLessonCard: View {
     @ViewBuilder
     private var chip: some View {
         if lesson.cancelled {
-            WidgetPill(text: String(localized: .StringsCommon.lessonPillCancelled), color: WidgetColors.warning, size: 12)
+            WidgetPill(text: String(localized: .StringsCommon.lessonPillCancelled), color: colors.warning, size: 12)
         } else if lesson.queued {
-            WidgetPill(text: ScheduleWidgetText.queue(of: lesson), color: WidgetColors.warning, size: 12)
+            WidgetPill(text: ScheduleWidgetText.queue(of: lesson), color: colors.warning, size: 12)
         } else {
-            let type = WidgetColors.type(lesson.typeId)
+            let chip = colors.typeChip(lesson.typeId, dark: scheme == .dark)
             Text(ScheduleWidgetText.type(of: lesson))
                 .widgetFont(12, weight: .semibold)
-                .foregroundStyle(scheme == .dark ? type.mix(with: .white, by: 0.5) : type.mix(with: .black, by: 0.45))
+                .foregroundStyle(chip.ink)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 1)
-                .background(type.opacity(0.28), in: .capsule)
+                .background(chip.wash, in: .capsule)
                 .fixedSize()
         }
     }

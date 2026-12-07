@@ -136,6 +136,22 @@
     "minCore": "1.7.0"
   },
   {
+    "id": "SportAttemptReportRequest",
+    "kind": "request",
+    "method": null,
+    "path": null,
+    "file": "requests/SportAttemptReportRequest.json",
+    "minCore": "1.8.0"
+  },
+  {
+    "id": "SportAttemptReportRequestAndroid",
+    "kind": "request",
+    "method": null,
+    "path": null,
+    "file": "requests/SportAttemptReportRequestAndroid.json",
+    "minCore": "1.8.0"
+  },
+  {
     "id": "SportAutoSignRequest",
     "kind": "request",
     "method": null,
@@ -200,6 +216,14 @@
     "minCore": "1.2.0"
   },
   {
+    "id": "UserPrivacySettingsBirthday",
+    "kind": "request",
+    "method": null,
+    "path": null,
+    "file": "requests/UserPrivacySettingsBirthday.json",
+    "minCore": "1.8.0"
+  },
+  {
     "id": "acceptFriendRequest",
     "kind": "http",
     "method": "POST",
@@ -237,6 +261,14 @@
     "method": "GET",
     "path": "/api/admin/dashboard",
     "file": "http/admin/adminDashboard_dashboard.json",
+    "minCore": "1.8.0"
+  },
+  {
+    "id": "adminFriends_graph",
+    "kind": "http",
+    "method": "GET",
+    "path": "/api/admin/friends/graph",
+    "file": "http/admin/adminFriends_graph.json",
     "minCore": "1.8.0"
   },
   {
@@ -1000,6 +1032,22 @@
     "minCore": "1.8.0"
   },
   {
+    "id": "reportSportAttempt",
+    "kind": "http",
+    "method": "POST",
+    "path": "/api/sport/attempts/report",
+    "file": "http/sport-attempts/reportSportAttempt.json",
+    "minCore": "1.8.0"
+  },
+  {
+    "id": "reportSportAttemptAndroid",
+    "kind": "http",
+    "method": "POST",
+    "path": "/api/sport/attempts/report",
+    "file": "http/sport-attempts/reportSportAttemptAndroid.json",
+    "minCore": "1.8.0"
+  },
+  {
     "id": "reportSubjectLink",
     "kind": "http",
     "method": "POST",
@@ -1222,6 +1270,14 @@
     "path": "/api/users/me/privacy",
     "file": "http/users/updateMyPrivacySettings.json",
     "minCore": "1.2.0"
+  },
+  {
+    "id": "updateMyPrivacySettingsBirthday",
+    "kind": "http",
+    "method": "PUT",
+    "path": "/api/users/me/privacy",
+    "file": "http/users/updateMyPrivacySettingsBirthday.json",
+    "minCore": "1.8.0"
   },
   {
     "id": "updateSportSectionOccurrence",

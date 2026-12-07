@@ -26,16 +26,27 @@ sealed interface ConnectionPrivacy {
         val schedule: SharingVisibility,
         val sport: SharingVisibility,
         val friends: SharingVisibility,
+        /** FRIENDS or NOBODY; null while the owner has not chosen: nobody sees it, and the row says `Не выбрано`. */
+        val birthday: SharingVisibility? = null,
         val updating: Boolean = false,
     ) : ConnectionPrivacy
 }
 
 /** One privacy choice of «Кто видит». */
-enum class PrivacyTopic { SCHEDULE, SPORT, FRIENDS }
+enum class PrivacyTopic {
+    SCHEDULE,
+    SPORT,
+    FRIENDS,
+    BIRTHDAY;
+
+    /** The audiences the topic offers, in the menu's order: a birthday is never for everyone. */
+    val options: List<SharingVisibility>
+        get() = if (this == BIRTHDAY) listOf(SharingVisibility.FRIENDS, SharingVisibility.NOBODY) else SharingVisibility.entries
+}
 
 sealed interface ConnectionEvent {
     data class ShowError(val error: AppError) : ConnectionEvent
 
-    /** A page of the ITMO.Widgets site, [path] relative to its base address (`/delete-account`). */
-    data class OpenWebPage(val path: String) : ConnectionEvent
+    /** The account deletion screen (`AppRoutes.AccountDeletion`). */
+    data object OpenAccountDeletion : ConnectionEvent
 }

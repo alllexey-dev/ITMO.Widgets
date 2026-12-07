@@ -93,7 +93,7 @@
     <string name="sheet_total_check_empty">Проверьте: этот столбец пока пуст у всех</string>
     <string name="sheet_total_check_weak">Проверьте: в таблице нет столбца «Итог»</string>
     <string name="sheet_total_check_not_points">Проверьте: в этом столбце не баллы</string>
-    <string name="sheet_total_ai_note">Посчитано по формуле ИИ — сверьте с таблицей</string>
+    <string name="sheet_total_ai_note">Посчитано по формуле ИИ, сверьте с таблицей</string>
     <string name="sheet_total_auto">Найден автоматически</string>
     <string name="sheet_total_ai">Формула ИИ</string>
     <string name="sheet_total_tab">Лист «%1$s»</string>
@@ -218,7 +218,7 @@
     <string name="subject_materials_off_title">Ссылки и чаты недоступны</string>
     <string name="subject_materials_off_text">Их собирают студенты на сервере ITMO.Widgets</string>
     <string name="subject_materials_empty_title">Ссылок пока нет</string>
-    <string name="subject_materials_empty_text">Добавьте таблицу баллов, материалы или чат группы — их увидят однокурсники</string>
+    <string name="subject_materials_empty_text">Добавьте таблицу баллов, материалы или чат группы, и их увидят однокурсники</string>
     <string name="subject_link_add">Добавить ссылку</string>
     <string name="subject_link_more">Действия со ссылкой</string>
     <string name="subject_link_mine">моя</string>

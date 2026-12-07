@@ -46,7 +46,9 @@ enum class SharingVisibility { ALL, FRIENDS, NOBODY }
 data class SharingSettings(
     val scheduleVisibility: SharingVisibility = SharingVisibility.FRIENDS,
     val sportVisibility: SharingVisibility = SharingVisibility.FRIENDS,
-    val friendsVisibility: SharingVisibility = SharingVisibility.ALL
+    val friendsVisibility: SharingVisibility = SharingVisibility.ALL,
+    /** FRIENDS or NOBODY, never ALL; null until the owner chooses, and nobody sees the birthday until then. */
+    val birthdayVisibility: SharingVisibility? = null,
 )
 
 sealed interface SharingSettingsState {
@@ -74,6 +76,9 @@ interface SettingsRepository {
     suspend fun setFriendsVisibility(visibility: SharingVisibility): AppResult<Unit>
 
     suspend fun setSportVisibility(visibility: SharingVisibility): AppResult<Unit>
+
+    /** FRIENDS or NOBODY; Backend refuses ALL. */
+    suspend fun setBirthdayVisibility(visibility: SharingVisibility): AppResult<Unit>
 
     suspend fun setScheduleSportAutoSignEnabled(enabled: Boolean)
 

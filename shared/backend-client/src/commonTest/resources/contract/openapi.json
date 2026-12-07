@@ -251,6 +251,26 @@
         ]
       }
     },
+    "/api/admin/friends/graph": {
+      "get": {
+        "operationId": "adminFriends_graph",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminFriendsGraph"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/moderation/cases": {
       "get": {
         "operationId": "adminModeration_cases",
@@ -1381,6 +1401,7 @@
     },
     "/api/admin/users/{isu}/agent-access": {
       "put": {
+        "deprecated": true,
         "operationId": "adminUsers_setAgentAccess",
         "parameters": [
           {
@@ -2696,6 +2717,36 @@
         },
         "tags": [
           "schedule"
+        ]
+      }
+    },
+    "/api/sport/attempts/report": {
+      "post": {
+        "operationId": "sportAttempt_reportSportAttempt",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SportAttemptReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseString"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "sport"
         ]
       }
     },
@@ -4034,7 +4085,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UserPrivacySettings"
+                "$ref": "#/components/schemas/UserPrivacyUpdate"
               }
             }
           },
@@ -5500,6 +5551,85 @@
           "events",
           "feature",
           "users"
+        ]
+      },
+      "AdminFriendsGraph": {
+        "type": "object",
+        "properties": {
+          "friendships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminGraphLink"
+            }
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminGraphLink"
+            }
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminGraphUser"
+            }
+          }
+        },
+        "required": [
+          "friendships",
+          "requests",
+          "users"
+        ]
+      },
+      "AdminGraphLink": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "to": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "AdminGraphUser": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isu": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pictureUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "group",
+          "isu",
+          "name",
+          "pictureUrl"
         ]
       },
       "AdminLinkSummary": {
@@ -7129,7 +7259,9 @@
         "type": "object",
         "properties": {
           "agentAccess": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true,
+            "description": "The stored grant of the closed agent beta; decides nothing"
           },
           "clients": {
             "type": "array",
@@ -7513,6 +7645,39 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AdminFeatureStats"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "error",
+          "success"
+        ]
+      },
+      "ApiResponseAdminFriendsGraph": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdminFriendsGraph"
               },
               {
                 "type": "null"
@@ -11708,6 +11873,78 @@
           "status"
         ]
       },
+      "SportAttemptReportRequest": {
+        "type": "object",
+        "properties": {
+          "attempt": {
+            "type": "string"
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lessonId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "originalPriority": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "HIGH",
+              "NORMAL",
+              "UNKNOWN"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "BOOKED",
+              "REJECTED",
+              "FULL",
+              "FAILED",
+              "SKIPPED"
+            ]
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "HIGH",
+              "NORMAL",
+              "UNKNOWN"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "attempt",
+          "finishedAt",
+          "lessonId",
+          "outcome",
+          "receivedAt"
+        ]
+      },
       "SportAutoSignEntry": {
         "type": "object",
         "properties": {
@@ -13103,6 +13340,12 @@
       "UserData": {
         "type": "object",
         "properties": {
+          "birthday": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "capabilities": {
             "$ref": "#/components/schemas/UserCapabilities"
           },
@@ -13145,6 +13388,7 @@
           }
         },
         "required": [
+          "birthday",
           "capabilities",
           "familyName",
           "gender",
@@ -13208,6 +13452,63 @@
       "UserPrivacySettings": {
         "type": "object",
         "properties": {
+          "birthdayVisibility": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ALL",
+              "FRIENDS",
+              "NOBODY"
+            ]
+          },
+          "friendsVisibility": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "FRIENDS",
+              "NOBODY"
+            ]
+          },
+          "scheduleVisibility": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "FRIENDS",
+              "NOBODY"
+            ]
+          },
+          "sportVisibility": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "FRIENDS",
+              "NOBODY"
+            ]
+          }
+        },
+        "required": [
+          "birthdayVisibility",
+          "friendsVisibility",
+          "scheduleVisibility",
+          "sportVisibility"
+        ]
+      },
+      "UserPrivacyUpdate": {
+        "type": "object",
+        "properties": {
+          "birthdayVisibility": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ALL",
+              "FRIENDS",
+              "NOBODY"
+            ]
+          },
           "friendsVisibility": {
             "type": "string",
             "enum": [

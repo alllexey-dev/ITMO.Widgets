@@ -2,9 +2,9 @@ import Shared
 import SwiftUI
 import UIKit
 
-/// Today (docs/features/home.md) over the shared `TodayViewModel`: the hero with the lesson to go to now, the day
-/// as the kit's timeline (tomorrow in the evening) and the things to do when there is something, under the root
-/// header of `TodayHeaderViewModel` (the date, the bell with the count of unseen events); the header stays static
+/// Today (docs/features/home.md) over the shared `TodayViewModel`: the hero with the lesson to go to now, what is left
+/// of its day as the kit's timeline, the things to do, the friends' birthdays and the "tomorrow" row, each when there
+/// is something, under the root header of `TodayHeaderViewModel` (the date, the bell with the count of unseen events); the header stays static
 /// while the list scrolls under it. A key the demo refuses says `error_demo_unavailable`, as Android's shell does.
 struct TodayScreen: View {
     let router: AppRouter
@@ -19,7 +19,7 @@ struct TodayScreen: View {
                 lesson: { open(target: $0) },
                 join: { url in URL(string: url).map { UIApplication.shared.open($0) } },
                 route: { opened(router.open($0)) },
-                todo: { router.open(entry: $0) },
+                entry: { router.open(entry: $0) },
                 retry: { model.viewModel.refresh(mode: .force) }
             )
         )
@@ -70,17 +70,19 @@ struct TodayScreen: View {
     }
 }
 
-/// What Today asks its host to do.
+/// What Today asks its host to do: `route` opens a screen over Today (the map, a person), `entry` runs an entry route
+/// (a thing to do, the schedule on tomorrow).
 struct TodayContentActions {
     var lesson: (LessonTarget) -> Void = { _ in }
     var join: (String) -> Void = { _ in }
     var route: (any AppRoute) -> Void = { _ in }
-    var todo: (EntryRoute) -> Void = { _ in }
+    var entry: (EntryRoute) -> Void = { _ in }
     var retry: () -> Void = {}
 }
 
-/// Today's list without the ViewModel: loading, the error with retry, the hero, the day (dimmed under
-/// "data as of 11:44" after a failed refresh), the things to do, or "no lessons today and tomorrow".
+/// Today's list without the ViewModel: loading, the error with retry, the hero (a quiet "no lessons" card in its
+/// place on a free day), the rest of the day (dimmed under "data as of 11:44" after a failed refresh), the things to
+/// do, the birthdays and the "tomorrow" row.
 struct TodayContent: View {
     let state: TodayUiState
     var actions = TodayContentActions()
@@ -112,16 +114,24 @@ struct TodayContent: View {
         if let hero = content.hero {
             TodayHeroCard(hero: hero, actions: actions)
         }
+        if let free = content.free {
+            ItmoCard {
+                Text(verbatim: free.title.resolved).font(.itmo(.titleMedium))
+                Text(verbatim: free.text.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("today.free")
+        }
         if let day = content.day {
-            ItmoSectionHeader(title: day.title.resolved, count: day.count.resolved)
+            ItmoSectionHeader(title: day.title.resolved, count: day.count?.resolved)
             if let stale = content.stale {
                 ItmoStale(since: stale.resolved) { timeline(day) }
             } else {
                 timeline(day)
             }
-        } else if content.hero == nil {
-            ItmoEmptyView(symbol: .today, title: AppStrings.string("today_empty_title"))
-                .accessibilityIdentifier("today.empty")
+        } else if let stale = content.stale {
+            // Nothing of the day is left to dim: the note alone says how old the lessons are.
+            ItmoStale(since: stale.resolved) { EmptyView() }
         }
         if !content.todos.isEmpty {
             ItmoSectionHeader(title: AppStrings.string("today_todo_title"))
@@ -129,7 +139,7 @@ struct TodayContent: View {
                 ItmoActionCard(
                     title: todo.title.resolved,
                     reason: todo.reason.resolved,
-                    action: (todo.action.resolved, { actions.todo(todo.target) }),
+                    action: (todo.action.resolved, { actions.entry(todo.target) }),
                     symbol: todo.icon.symbol,
                     tone: .warn
                 )
@@ -137,6 +147,42 @@ struct TodayContent: View {
                 .accessibilityIdentifier("today.todo.\(todo.id)")
             }
         }
+        if !content.birthdays.isEmpty {
+            ItmoSectionHeader(title: AppStrings.string("today_birthdays_title"))
+            ItmoListGroup(inset: 68) {
+                ForEach(content.birthdays, id: \.isu) { person in birthday(person) }
+            }
+        }
+        if let tomorrow = content.tomorrow {
+            ItmoListGroup {
+                ItmoRow(
+                    title: tomorrow.title.resolved,
+                    subtitle: tomorrow.text.resolved,
+                    symbol: .calendarMonth,
+                    tone: .neutral,
+                    chevron: true,
+                    action: { actions.entry(tomorrow.target) }
+                )
+                .accessibilityIdentifier("today.tomorrow")
+            }
+        }
+    }
+
+    /// A friend whose birthday is within a week: the person, the day, "today" on the day itself; opens the person.
+    private func birthday(_ person: TodayBirthday) -> some View {
+        ItmoRow(
+            title: person.title.resolved,
+            subtitle: person.text.resolved,
+            chevron: true,
+            action: { actions.route(person.target) },
+            leading: { ItmoAvatar(initials: person.initials, pictureUrl: person.pictureUrl) },
+            accessory: {
+                if person.today {
+                    ItmoStatusPill(pill: ItmoPill(text: AppStrings.string("today_birthday_today"), tone: .primary))
+                }
+            }
+        )
+        .accessibilityIdentifier("today.birthday.\(person.isu)")
     }
 
     private func timeline(_ day: TodayDay) -> some View {

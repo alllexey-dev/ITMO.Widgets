@@ -5,15 +5,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetClose
 import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
+import dev.alllexey.itmowidgets.feature.connections.presentation.AccountDeletionStep
+import dev.alllexey.itmowidgets.feature.connections.presentation.AccountDeletionUiState
 import dev.alllexey.itmowidgets.feature.connections.presentation.ConnectedClientUiState
+import dev.alllexey.itmowidgets.feature.connections.presentation.DeletionNotice
 import dev.alllexey.itmowidgets.feature.connections.presentation.DevicesUiState
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
+import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
 
 /*
- * Baselines `DevicesScreen_<state>`, `ConnectionScreen_<state>` and the sheets' contents: each state is a function
+ * Baselines `DevicesScreen_<state>`, `ConnectionScreen_<state>`, `AccountDeletionScreen_<state>` and the sheets' contents: each state is a function
  * of that name in a holder class of its own. Synthetic data only ([ConnectionsSamples]).
  */
 
@@ -148,4 +153,32 @@ internal class PairingSheetOtherAccountPreview {
     @Preview(name = "other-account")
     @Composable
     fun PairingSheet() = ItmoPreview { PairingResultContent(ConnectionsSamples.pairOtherAccount, close) {} }
+}
+
+@Composable
+private fun Deletion(state: AccountDeletionUiState) = ItmoPreview { AccountDeletionScreen(state, AccountDeletionActions()) }
+
+internal class AccountDeletionScreenAboutPreview {
+    @Preview(name = "about", heightDp = 1500)
+    @Composable
+    fun AccountDeletionScreen() = Deletion(AccountDeletionUiState())
+}
+
+internal class AccountDeletionScreenOtherAccountPreview {
+    @Preview(name = "other-account", heightDp = 1700)
+    @Composable
+    fun AccountDeletionScreen() = Deletion(
+        AccountDeletionUiState(
+            notice = DeletionNotice(
+                UiText.Res(AccountStrings.pair_other_account_title),
+                UiText.Res(AccountStrings.delete_other_account_text),
+            ),
+        ),
+    )
+}
+
+internal class AccountDeletionScreenDeletedPreview {
+    @Preview(name = "deleted")
+    @Composable
+    fun AccountDeletionScreen() = Deletion(AccountDeletionUiState(step = AccountDeletionStep.Deleted))
 }

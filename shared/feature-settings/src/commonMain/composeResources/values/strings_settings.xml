@@ -94,7 +94,7 @@
     <string name="ics_range_until">до %1$s</string>
     <string name="ics_preparing">Готовим файл…</string>
     <string name="ics_ready_summary">%1$s, %2$s</string>
-    <string name="ics_ready_hint">Импортируйте в отдельный календарь — так его легко удалить или заменить свежим файлом</string>
+    <string name="ics_ready_hint">Импортируйте в отдельный календарь: так его легко удалить или заменить свежим файлом</string>
     <string name="ics_pick_other">Выбрать другой период</string>
     <string name="settings_accent_color_wallpaper">Как обои</string>
     <string name="settings_accent_color_brand">Фирменный</string>
@@ -109,7 +109,7 @@
     <string name="settings_appearance_color">Цвет</string>
     <string name="settings_appearance_palette">Палитра</string>
     <string name="settings_appearance_wallpaper_note">Цвет берётся из обоев телефона и меняется вместе с ними</string>
-    <string name="settings_appearance_monochrome_note">В палитре «Монохром» цвет не используется — выберите другую палитру</string>
+    <string name="settings_appearance_monochrome_note">В палитре «Монохром» цвет не используется, выберите другую палитру</string>
     <string name="settings_appearance_contrast_note">Высокий контраст делает текст и кнопки заметнее</string>
     <string name="settings_appearance_widgets_note">Виджеты берут эти цвета, если в разделе «Виджеты» включено «Виджеты в цвет темы»</string>
     <string name="settings_appearance_widgets_only_note">На iPhone приложение остаётся в системных цветах. Эти цвета получают виджеты, если в разделе «Виджеты» включено «Виджеты в цвет темы»</string>
@@ -171,11 +171,15 @@
     <string name="connection_audience_schedule">Расписание</string>
     <string name="connection_audience_sport">Спорт</string>
     <string name="connection_audience_friends">Список друзей</string>
-    <string name="connection_audience_note">Имя, группу и ИСУ видят все в ITMO.Widgets: это официальные данные ИТМО.</string>
+    <string name="connection_audience_birthday">День рождения</string>
+    <string name="connection_audience_unset">Не выбрано</string>
+    <string name="connection_audience_note">Имя, группу и ИСУ видят все в ITMO.Widgets: это официальные данные ИТМО. День рождения показывается без года.</string>
+    <string name="birthday_ask_title">Показывать друзьям день рождения?</string>
+    <string name="birthday_ask_text">%1$s, без года</string>
     <string name="connection_audience_failed">Сервер не ответил</string>
     <string name="connection_delete">Удалить аккаунт ITMO.Widgets</string>
-    <string name="connection_delete_text">Всё с сервера, без возврата</string>
-    <string name="connection_delete_note">Откроется страница удаления на сайте ITMO.Widgets. Данные ИТМО это не затронет.</string>
+    <string name="connection_delete_text">С сервера, без возврата</string>
+    <string name="connection_delete_note">Удаление подтверждается входом в ИТМО. Данные ИТМО это не затронет.</string>
     <string name="notifications_title">Уведомления</string>
     <string name="notifications_subtitle_denied">запрещены в системе</string>
     <string name="notifications_subtitle_count">включено %1$d из %2$d</string>
