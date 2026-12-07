@@ -1,10 +1,10 @@
 [versions]
-maplibre-android = "13.7.1"
+maplibre-android = "13.8.0"
 # Toolchain (ADR 0018). AGP, Kotlin, CMP, google-services and Roborazzi reach the build classpath
 # only through build-logic's dependencies below; modules apply them by plugin id without a version.
 agp = "9.3.3"
 kotlin = "2.4.20"
-googleGmsGoogleServices = "4.5.0"
+googleGmsGoogleServices = "4.6.0"
 # androidx.compose 1.12.1 (CMP 1.12.1) AAR metadata requires compileSdk >= 37; targetSdk stays 36.
 android-compileSdk = "37"
 android-minSdk = "26"
@@ -22,8 +22,8 @@ navigation3 = "1.2.0"
 
 # Multiplatform libraries (master §3.1, ADRs 0019, 0025, 0026).
 koin = "4.2.2"
-ktor = "3.6.1"
-kotlinxSerialization = "1.12.0"
+ktor = "3.6.2"
+kotlinxSerialization = "1.13.0"
 atomicfu = "0.33.0"
 kotlinxDatetime = "0.8.0"
 okio = "3.18.2"
@@ -35,9 +35,9 @@ myItmoApi = "2.5.1"
 androidxWebkit = "1.14.0"
 
 # Tests and screenshots (ADR 0022).
-robolectric = "4.17"
-roborazzi = "1.77.0"
-composablePreviewScanner = "0.10.0"
+robolectric = "4.18.1"
+roborazzi = "1.79.0"
+composablePreviewScanner = "0.10.1"
 turbine = "1.2.1"
 # Advisory buildHealth in nightly.yml only.
 dependencyAnalysis = "3.21.0"
@@ -64,7 +64,7 @@ workRuntimeKtx = "2.12.0"
 activity = "1.13.0"
 constraintlayout = "2.2.2"
 swiperefreshlayout = "1.2.0"
-firebaseMessaging = "26.0.1"
+firebaseMessaging = "26.0.2"
 konsist = "0.17.3"
 konsistKotlinCompiler = "2.4.10"
 coroutines = "1.11.0"
@@ -151,9 +151,9 @@ androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "androidxWe
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
-# Robolectric 4.17 runtime for @Config(sdk = [35]); resolved by Gradle so Robolectric never writes ~/.m2.
-robolectric-android-all = { module = "org.robolectric:android-all-instrumented", version = "15-robolectric-13954326-i7" }
-# Robolectric 4.17 runtime for @Config(sdk = [29]), opted in by :app through itmoTesting.extraRobolectricSdks.
+# Robolectric 4.18.1 runtime for @Config(sdk = [35]); resolved by Gradle so Robolectric never writes ~/.m2.
+robolectric-android-all = { module = "org.robolectric:android-all-instrumented", version = "15-robolectric-14663667-2-i7" }
+# Robolectric 4.18.1 runtime for @Config(sdk = [29]), opted in by :app through itmoTesting.extraRobolectricSdks.
 robolectric-android-all-sdk29 = { module = "org.robolectric:android-all-instrumented", version = "10-robolectric-5803371-i7" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
