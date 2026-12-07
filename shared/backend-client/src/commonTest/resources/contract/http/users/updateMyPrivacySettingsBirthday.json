@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "data": {
+    "scheduleVisibility": "ALL",
+    "sportVisibility": "NOBODY",
+    "friendsVisibility": "FRIENDS",
+    "birthdayVisibility": "FRIENDS"
+  },
+  "error": null
+}

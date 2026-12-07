@@ -216,6 +216,14 @@
     "minCore": "1.2.0"
   },
   {
+    "id": "UserPrivacySettingsBirthday",
+    "kind": "request",
+    "method": null,
+    "path": null,
+    "file": "requests/UserPrivacySettingsBirthday.json",
+    "minCore": "1.8.0"
+  },
+  {
     "id": "acceptFriendRequest",
     "kind": "http",
     "method": "POST",
@@ -1262,6 +1270,14 @@
     "path": "/api/users/me/privacy",
     "file": "http/users/updateMyPrivacySettings.json",
     "minCore": "1.2.0"
+  },
+  {
+    "id": "updateMyPrivacySettingsBirthday",
+    "kind": "http",
+    "method": "PUT",
+    "path": "/api/users/me/privacy",
+    "file": "http/users/updateMyPrivacySettingsBirthday.json",
+    "minCore": "1.8.0"
   },
   {
     "id": "updateSportSectionOccurrence",

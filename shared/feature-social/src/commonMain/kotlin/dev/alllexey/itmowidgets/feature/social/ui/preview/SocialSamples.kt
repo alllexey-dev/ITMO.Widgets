@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.social.ui.preview
 
+import dev.alllexey.itmowidgets.core.model.Birthday
 import dev.alllexey.itmowidgets.core.model.RelationshipState
 import dev.alllexey.itmowidgets.core.model.UserGroup
 import dev.alllexey.itmowidgets.core.model.UserProfile
@@ -183,18 +184,20 @@ object SocialSamples {
                         PersonContact(ContactKind.OTHER, "Другое", "Староста потока", null),
                     ),
                 ),
+                // A friend who shares the birthday; a stranger never gets one from Backend.
                 social = UserProfile(
-                    user(288104, "Каримов Тимур", "M3206", sharing = if (friend) open else closed),
+                    user(288104, "Каримов Тимур", "M3206", sharing = if (friend) open else closed)
+                        .copy(birthday = Birthday(12, 8).takeIf { friend }),
                     if (friend) RelationshipState.FRIENDS else RelationshipState.NONE,
                 ),
             )
         }
     }
 
-    /** The viewer's own card: no friendship, every row open. */
+    /** The viewer's own card: no friendship, every row open, the own birthday whoever else sees it. */
     val ownCard: UserProfileUiState = state(
         Person(284731, "Александрова Мария", null, emptyList(), emptyList(), listOf(PersonEducation("M3205", 2, "ФИТиП"))),
-        social = UserProfile(me, RelationshipState.NONE),
+        social = UserProfile(me.copy(birthday = Birthday(3, 12)), RelationshipState.NONE),
         self = true,
     )
 

@@ -325,10 +325,11 @@ description and optional action: the kit's `ContentState` and
 - Settings and the profile use quiet group cards with stable row updates.
 - Widgets and the QR pass keep their own launcher-adapted palette and readability
   rules; sign-in branding is a separate exception.
-- Сегодня is the hero, the day's timeline and `Нужно сделать` only when there is
-  something ([Сегодня](features/home.md#сегодня)); the lesson in progress is
-  the hero with the wavy bar ([Expressive components](#expressive-components))
-  and sits on a light `primary` tint in the timeline, with `ещё 41 мин` beside a bar in place of the `идёт` pill. A list under the `Пропуск` button ends with
+- Сегодня is the hero, then what is left of the day as the timeline, `Нужно сделать`,
+  `Дни рождения` and the `Завтра` row, each only when there is something
+  ([Сегодня](features/home.md#сегодня)); the hero's lesson is never repeated under it. The
+  lesson in progress is the hero with the wavy bar ([Expressive components](#expressive-components));
+  in a day's timeline elsewhere it sits on a light `primary` tint, with `ещё 41 мин` beside a bar in place of the `идёт` pill. A list under the `Пропуск` button ends with
   `ItmoTheme.spacing.fabClearance` of bottom content padding, one under a stack
   of FABs (the schedule) with `fabStackClearance`, so its last item scrolls
   clear of them. `My ITMO` is a row of Профиль.

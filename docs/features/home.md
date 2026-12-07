@@ -3,20 +3,31 @@
 Product behaviour: [Как это работает: расписание](../how-it-works/schedule.md)
 (Сегодня), [QR-пропуск](../how-it-works/qr.md) (tile and shortcuts).
 
-Сегодня is the first tab: under its root header (the date and the bell) the hero with the lesson to go to now, the
-day as the timeline and `Нужно сделать` when there is something, with the `Пропуск` button
-([design](../design.md#shell)). The bell opens its sheet over it.
+Сегодня is the first tab: under its root header (the date and the bell) the hero with the lesson to go to now, what
+is left of the day as the timeline, then `Нужно сделать`, `Дни рождения` and the `Завтра` row, each when there is
+something, with the `Пропуск` button ([design](../design.md#shell)). The bell opens its sheet over it.
 
 ## Сегодня
 
 - `TodayViewModel` (`:shared:feature-home`) reads today and tomorrow from `DayLessonsGateway` (`core/schedule`,
-  implemented by the schedule's `ScheduleDaysImpl`) and every Koin `TodayTodoSource` (`core/today`, an open set read
-  with `getAll()`), re-evaluated every minute by the academic clock. `TodayPresenter` is the pure rule:
-  - while today has a lesson that is not over, the hero is the current one or the next one, and the day is today's
-    whole timeline with the now marker;
-  - once today is over, the hero is tomorrow's first lesson and the day is tomorrow;
-  - a free evening keeps today's finished day without a hero; nothing today and tomorrow is the empty state;
+  implemented by the schedule's `ScheduleDaysImpl`), every Koin `TodayTodoSource` (`core/today`, an open set read
+  with `getAll()`) and the friends `SocialRepository` already has, re-evaluated every minute by the academic clock.
+  `TodayPresenter` is the pure rule:
+  - while today has a lesson that is not over, the hero is the current one or the next one; once today is over, the
+    hero is tomorrow's first lesson;
+  - under the hero is what is left of its day, `Дальше сегодня` or `Дальше завтра` with `ещё 2 из 5`: the timeline
+    without the hero's lesson (it is never repeated), without the lessons that are over and without the windows
+    before the hero. Nothing left means no section;
+  - while the hero is today's and tomorrow has lessons, the row `Завтра 2 пары` with `С 10:00, Алгоритмы, 1404`
+    opens the own schedule on tomorrow (`TabRequest.ScheduleDay`);
+  - without a hero, a sport queue or a cancelled lesson still ahead today stays as that section; else a quiet card
+    takes the hero's place, `Пары закончились` over `Завтра пар нет` after the day's lessons or `Пар нет` over
+    `Сегодня и завтра свободны`, and the rest of Сегодня stays under it;
   - cancelled lessons and sport queues are never the hero and do not count.
+- `Дни рождения` lists the friends whose birthday (`UserSummary.birthday`, sent by Backend only for a friend who
+  shares it, [social](social.md#birthdays)) is today or in the next six days, the nearest first: the person with
+  `7 сентября` and the `сегодня` pill, `Завтра, 8 сентября` or `В пятницу, 11 сентября`; a row opens the person.
+  Computed on the device from the loaded friends, which the bell's request source refreshes.
 - The hero says where to go: the room with the building's full address, or `Онлайн` with `Войти` (the meeting link).
   A placeholder room (`дистант`) means online. The big text never clips and never touches the button: the address or
   the button goes under it when the row is too narrow. `Маршрут` next to the room of an in-person lesson opens the
@@ -34,7 +45,8 @@ day as the timeline and `Нужно сделать` when there is something, wit
   `TuitionTodoSource` ([finances](finances.md#нужно-сделать)) gives the same Платёж and Долг items for the Договор
   об обучении from the stored tuition answer; `Открыть` opens `Оплата обучения`. Both use core's `PaymentTodos`.
 - States: `Loading` while nothing is cached and the first refresh runs; `Failed` when it failed; after a failed
-  refresh over the cache the day is dimmed under `Данные на 11:44`. The first show refreshes once (silent), a pull and
+  refresh over the cache the rest of the day is dimmed under `Данные на 11:44` (the note alone when nothing of the
+  day is left). The first show refreshes once (silent), a pull and
   a return of the app to the foreground (`AppForeground`) after five minutes refresh again; a tab switch or a sheet
   closing over Сегодня does not. Only a pull shows the indicator. The header (`TodayHeaderViewModel`) re-reads the
   date and asks the bell's sources when it is created and on each return.
@@ -52,16 +64,20 @@ day as the timeline and `Нужно сделать` when there is something, wit
 | A schedule change | `ScheduleChangesBellSource` (schedule), the change history | the lesson's sheet |
 | A queue's result | `SportBellSource` over `SportResultLog` (sport), written by the queue push booker | Спорт |
 | An incoming friend request with `Принять` and `Отклонить` | `FriendRequestsBellSource` (social), behind the opt-in | the person |
+| `Показывать друзьям день рождения?` while the owner has not chosen the audience | `BirthdayAudienceBellSource` (settings), behind the opt-in, for an account whose id token has a birthdate | `Сервер ITMO.Widgets` |
 | A dormitory queue place that moved, an assigned dormitory, a paid Платёж of the Договор найма | `DormitoryBellSource` over `DormitoryBellEvents` (dormitory), written by every refresh ([dormitory](dormitory.md#background-check)) | `Общежитие` |
 | A paid Платёж of the Договор об обучении | `TuitionBellSource` over `TuitionBellEvents` (finances) | `Оплата обучения` |
 | A moderation decision on the user's link or review (`Ссылка отклонена`, `Отзыв опубликован`, ...) | `ModerationBellSource` (feature-account, `feature/me/moderation`) over Backend's list, behind the opt-in ([notifications](notifications.md#moderation)) | the subject's links, the teacher's profile |
 
-- `BellRepositoryImpl` joins the sources (requests first, each part newest first, an unknown moment last; a failing
-  source counts as empty) and keeps the seen event ids in `BellPreferences` (`bell_seen`, cleared on sign-out). An
+- `BellRepositoryImpl` joins the sources (requests and the rows marked `leading`, the birthday question, first; each part
+  newest first, an unknown moment last; a failing source counts as empty) and keeps the seen event ids in `BellPreferences` (`bell_seen`, cleared on sign-out). An
   event's id changes with its content, so a new mark of a subject is new again.
 - Opening reads everything (`BellViewModel`): the unseen events are marked seen at once, so the badge goes, and every
   source reads its own (the mark dots, the change dots and their notifications), while this opening keeps them under
   `Новое`; there is no `Прочитать все`. Events that arrive while it is open are new as well.
+- An event the user already read at its home is not new (`BellItem.read`): the badge does not count it and the sheet
+  puts it under `Раньше`. A mark is read by opening its subject, from the recordbook or by a tap on the notification
+  (`MarksBellSource` passes `MarkNews.read`).
 - `Настройки уведомлений` at the end opens the app's notifications page.
 
 ## QR pass

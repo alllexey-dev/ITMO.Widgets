@@ -44,10 +44,16 @@ class FakeBellRepository(vararg initial: BellItem, seen: Set<String> = emptySet(
     }
 }
 
-fun bellItem(id: String, at: Instant? = Instant.parse("2026-09-07T09:05:00Z"), request: Int? = null) = BellItem(
+fun bellItem(
+    id: String,
+    at: Instant? = Instant.parse("2026-09-07T09:05:00Z"),
+    request: Int? = null,
+    read: Boolean = false,
+) = BellItem(
     id = id,
     kind = if (request != null) BellKind.FRIEND_REQUEST else BellKind.MARK,
     at = at,
     title = UiText.Dynamic(id),
     request = request,
+    read = read,
 )

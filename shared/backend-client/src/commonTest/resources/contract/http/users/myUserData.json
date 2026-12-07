@@ -23,7 +23,8 @@
     },
     "gender": "female",
     "familyName": "Студент",
-    "givenName": "Тестовый"
+    "givenName": "Тестовый",
+    "birthday": "03-12"
   },
   "error": null
 }

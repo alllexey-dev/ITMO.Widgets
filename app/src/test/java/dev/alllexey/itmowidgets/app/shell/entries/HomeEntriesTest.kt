@@ -110,7 +110,9 @@ class HomeEntriesTest {
         val koin = startKoin {
             modules(
                 module {
-                    viewModel { TodayViewModel(FakeDays, listOf(TodayTodoSource { flowOf(listOf(TODO)) }), time, FakeAppForeground()) }
+                    viewModel {
+                        TodayViewModel(FakeDays, listOf(TodayTodoSource { flowOf(listOf(TODO)) }), FakeSocialRepository(), time, FakeAppForeground())
+                    }
                     viewModel { TodayHeaderViewModel(time, FakeBell, FakeAppForeground(), HomePassVisibility { passVisible }) }
                     viewModel { BellViewModel(FakeBell, time) }
                     viewModel {

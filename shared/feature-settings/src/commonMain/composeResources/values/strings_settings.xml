@@ -171,7 +171,11 @@
     <string name="connection_audience_schedule">Расписание</string>
     <string name="connection_audience_sport">Спорт</string>
     <string name="connection_audience_friends">Список друзей</string>
-    <string name="connection_audience_note">Имя, группу и ИСУ видят все в ITMO.Widgets: это официальные данные ИТМО.</string>
+    <string name="connection_audience_birthday">День рождения</string>
+    <string name="connection_audience_unset">Не выбрано</string>
+    <string name="connection_audience_note">Имя, группу и ИСУ видят все в ITMO.Widgets: это официальные данные ИТМО. День рождения показывается без года.</string>
+    <string name="birthday_ask_title">Показывать друзьям день рождения?</string>
+    <string name="birthday_ask_text">%1$s, без года</string>
     <string name="connection_audience_failed">Сервер не ответил</string>
     <string name="connection_delete">Удалить аккаунт ITMO.Widgets</string>
     <string name="connection_delete_text">С сервера, без возврата</string>

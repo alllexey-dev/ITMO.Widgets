@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.feature.home.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -15,14 +16,35 @@ import dev.alllexey.itmowidgets.feature.home.ui.preview.TodaySamples
 // Сегодня at the moments of the design lab's axes; the names are `TodayScreen_<moment>`.
 
 @Composable
-private fun TodayPreview(state: TodayUiState) = ItmoPreview {
-    Box(Modifier.background(ItmoTheme.colorScheme.background)) { TodayScreen(state, TodayActions()) }
+private fun TodayPreview(state: TodayUiState, firstItem: Int = 0) = ItmoPreview {
+    Box(Modifier.background(ItmoTheme.colorScheme.background)) {
+        TodayScreen(state, TodayActions(), listState = rememberLazyListState(initialFirstVisibleItemIndex = firstItem))
+    }
 }
 
 internal class TodayScreenNowPreview {
     @Preview(name = "now")
     @Composable
     fun TodayScreen() = TodayPreview(TodaySamples.at("12:22"))
+}
+
+internal class TodayScreenFeedPreview {
+    @Preview(name = "feed")
+    @Composable
+    fun TodayScreen() = TodayPreview(TodaySamples.Feed)
+}
+
+/** The feed from `Нужно сделать` on: the hero, the rest's title and the rest are above. */
+internal class TodayScreenFeedEndPreview {
+    @Preview(name = "feedEnd")
+    @Composable
+    fun TodayScreen() = TodayPreview(TodaySamples.Feed, firstItem = 3)
+}
+
+internal class TodayScreenFreeFeedPreview {
+    @Preview(name = "freeFeed")
+    @Composable
+    fun TodayScreen() = TodayPreview(TodaySamples.FreeFeed)
 }
 
 internal class TodayScreenMorningPreview {

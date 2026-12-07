@@ -51,6 +51,19 @@ class BellViewModelTest {
     }
 
     @Test
+    fun anEventReadAtItsHomeIsNotNewAndStaysSeen() = runTest(main.dispatcher) {
+        val bell = FakeBellRepository(bellItem("opened", read = true), bellItem("new"), seen = emptySet())
+        val vm = BellViewModel(bell, time)
+
+        val state = vm.uiState.first { !it.loading }
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(listOf("new"), state.fresh.map { it.item.id })
+        assertEquals(listOf("opened"), state.earlier.map { it.item.id })
+        assertEquals(setOf("opened", "new"), bell.seen.value)
+    }
+
+    @Test
     fun anEventThatArrivesWhileTheSheetIsOpenIsNewToo() = runTest(main.dispatcher) {
         val bell = FakeBellRepository(seen = emptySet())
         val vm = BellViewModel(bell, time)

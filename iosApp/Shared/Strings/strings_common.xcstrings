@@ -1496,7 +1496,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИСУ, имя и фото из ITMO.ID"
+            "value" : "ИСУ, имя, фото и день рождения из ITMO.ID"
           }
         }
       }
