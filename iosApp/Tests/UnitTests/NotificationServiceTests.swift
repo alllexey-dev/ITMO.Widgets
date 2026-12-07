@@ -35,10 +35,16 @@ final class NotificationServiceTests: XCTestCase {
         let refusal = try fixture("sign-in-error", "json")
         let answers: [String: FakeTransport.Answer] = [
             "signed in": .reply(200, try fixture("lessons", "json")),
-            "rejected with reasons (137)": .reply(200, refusal),
-            "no capacity": .reply(200, Self.noCapacity(" synthetic-context-more-than-20")),
-            "no capacity without context": .reply(200, Self.noCapacity(String(repeating: "x", count: 20))),
-            "HTTP 400 envelope": .reply(400, refusal),
+            "rejected with reasons (137)": .reply(400, refusal),
+            "no capacity": .reply(400, Self.refusal(Self.noCapacity)),
+            "no capacity with context": .reply(400, Self.refusal("\(Self.noCapacity) (student 100001, lesson 500001)")),
+            "no capacity among other reasons": .reply(
+                400, Self.refusal("Выбрано 2 занятия на неделе: 2026-10-05, \(Self.noCapacity)")
+            ),
+            "refusal on HTTP 200": .reply(200, refusal),
+            "session code on HTTP 200": .reply(200, Self.envelope(code: 401)),
+            "HTTP 400 with another code": .reply(400, Self.envelope(code: 94)),
+            "HTTP 500 envelope": .reply(500, Self.envelope(code: 1)),
             "HTTP 502": .reply(502, Data("<html>Bad Gateway</html>".utf8)),
             "missing result": .reply(200, Data(#"{"error_code":0,"error_message":null,"result":null}"#.utf8)),
             "network": .network
@@ -55,32 +61,44 @@ final class NotificationServiceTests: XCTestCase {
         }
     }
 
-    func testTheNoCapacitySignatureIsAndroids() {
-        XCTAssertEqual(SportSignOutcome.noCapacityMessage, "нельзя записать студента: нет свободных мест на занятии")
+    func testTheRefusalWordingIsAndroids() {
+        XCTAssertEqual(SportSignOutcome.refusalPrefix, "нельзя записать студента: ")
+        XCTAssertEqual(SportSignOutcome.noCapacityReason, Self.noCapacity)
     }
 
     // MARK: Golden pushes
 
-    /// Signed in, rejected, no places and a network failure, for both queues: the same MyITMO and Backend calls as
-    /// the golden trace and Android's notice text. The app refreshes bookings, queues and widgets itself.
+    /// Signed in, rejected (with the calendar empty, holding the lesson and unread), no places and a network failure,
+    /// for both queues: the same MyITMO and Backend calls as the golden trace and Android's notice text. The app
+    /// refreshes bookings, queues and widgets itself.
     func testPushesReplayTheKotlinGolden() async throws {
         let golden = try goldenSections("push")
+        let refusal = FakeTransport.Answer.reply(400, try fixture("sign-in-error", "json"))
+        let unanswered = ["network", "rejected, calendar unread"]
         for kind in ["free", "auto"] {
             for (name, answer) in [
                 ("signed in", FakeTransport.Answer.reply(200, try fixture("lessons", "json"))),
-                ("rejected", .reply(200, try fixture("sign-in-error", "json"))),
-                ("no capacity", .reply(200, Self.noCapacity(" synthetic-context-more-than-20"))),
+                ("rejected", refusal),
+                ("rejected, booked already", refusal),
+                ("rejected, calendar unread", refusal),
+                ("no capacity", .reply(400, Self.refusal(Self.noCapacity))),
                 ("network", .network)
             ] {
                 let trace = try XCTUnwrap(golden["\(kind) \(name)"], "golden case \(kind) \(name)")
                 transport = FakeTransport()
                 transport.answers[Self.signUp] = answer
+                if name == "rejected, booked already" {
+                    transport.answers[FakeTransport.calendar] = .reply(200, try fixture("calendar-booked", "json"))
+                } else if name == "rejected, calendar unread" {
+                    transport.answers[FakeTransport.calendar] = .reply(502, Data("<html>Bad Gateway</html>".utf8))
+                }
                 let content = try push("SPORT_\(kind.uppercased())_SIGN_LESSONS_PAYLOAD")
 
                 let shown = await handler().handle(content)
 
                 let calls = trace.filter {
-                    $0.hasPrefix(Self.signUp) || $0.hasPrefix("backend POST /api/sport/\(kind)-sign/")
+                    $0.hasPrefix(Self.signUp) || $0.hasPrefix(FakeTransport.calendar)
+                        || $0.hasPrefix("backend POST /api/sport/\(kind)-sign/")
                 }
                 XCTAssertEqual(transport.requests.filter { $0 != Self.attemptReport }, calls, "\(kind) \(name)")
                 let reports = try trace.filter { $0.hasPrefix("report ") }.map {
@@ -94,24 +112,32 @@ final class NotificationServiceTests: XCTestCase {
                     XCTAssertEqual(shown.title, title, "\(kind) \(name)")
                     XCTAssertEqual(shown.body, String(text), "\(kind) \(name)")
                     XCTAssertEqual(shown.userInfo["data"] as? String, content.userInfo["data"] as? String)
-                } else if name == "network" {
+                } else if unanswered.contains(name) {
                     XCTAssertEqual(shown.title, Self.placeFree, "Backend's alert when MyITMO never answered")
                 } else {
-                    XCTAssertTrue(shown.title.isEmpty && shown.body.isEmpty, "a full lesson shows nothing, as Android")
+                    XCTAssertTrue(
+                        shown.title.isEmpty && shown.body.isEmpty,
+                        "a full lesson and one booked already show nothing, as Android"
+                    )
                 }
             }
         }
     }
 
-    /// A booking and a refusal are left for the bell; a full lesson leaves nothing.
+    /// A booking and a refusal are left for the bell; a full lesson and a refused one that is booked already leave
+    /// nothing.
     func testEveryBookingAndRefusalIsLeftForTheBell() async throws {
-        for (answer, expected) in [
-            (FakeTransport.Answer.reply(200, try fixture("lessons", "json")), [true]),
-            (.reply(200, try fixture("sign-in-error", "json")), [false]),
-            (.reply(200, Self.noCapacity(" synthetic-context-more-than-20")), []),
-        ] {
+        let refusal = FakeTransport.Answer.reply(400, try fixture("sign-in-error", "json"))
+        let booked = FakeTransport.Answer.reply(200, try fixture("calendar-booked", "json"))
+        for (answer, calendar, expected) in [
+            (FakeTransport.Answer.reply(200, try fixture("lessons", "json")), nil, [true]),
+            (refusal, nil, [false]),
+            (refusal, booked, []),
+            (.reply(400, Self.refusal(Self.noCapacity)), nil, []),
+        ] as [(FakeTransport.Answer, FakeTransport.Answer?, [Bool])] {
             transport = FakeTransport()
             transport.answers[Self.signUp] = answer
+            if let calendar { transport.answers[FakeTransport.calendar] = calendar }
             var recorded: [ITMOWidgets.SportSignNotice] = []
             var handler = handler()
             handler.record = { recorded.append($0) }
@@ -495,9 +521,15 @@ final class NotificationServiceTests: XCTestCase {
 
     private var lockFile: URL { container.appendingPathComponent("locks/myitmo-refresh.lock") }
 
-    private static func noCapacity(_ context: String) -> Data {
-        let message = SportSignOutcome.noCapacityMessage + context
-        return Data(#"{"error_code":2,"error_message":"\#(message)","result":null}"#.utf8)
+    private static let noCapacity = "нет свободных мест на занятии"
+
+    /// MyITMO's enrollment refusal: code 137 with the reasons after the prefix, on HTTP 400 on the live server.
+    private static func refusal(_ reasons: String) -> Data {
+        Data(#"{"error_code":137,"error_message":"нельзя записать студента: \#(reasons)","result":null}"#.utf8)
+    }
+
+    private static func envelope(code: Int) -> Data {
+        Data(#"{"error_code":\#(code),"error_message":"synthetic","result":null}"#.utf8)
     }
 
     private static func tokenValue(access: String, expiresIn: TimeInterval) -> String {
@@ -584,9 +616,12 @@ final class NotificationServiceTests: XCTestCase {
     }
 }
 
-/// Records each request as the golden traces write it (`my POST <path> <body>`, `backend POST <path>`) and answers
-/// from `answers`; a request without an answer gets an empty 200.
+/// Records each request as the golden traces write it (`my POST <path> <body>`, `my GET <path>?<query>`,
+/// `backend POST <path>`) and answers from `answers`; a request without an answer gets an empty 200, the personal
+/// calendar an empty calendar.
 private final class FakeTransport: PushTransport {
+    static let calendar = "my GET /api/sport/personal/calendar"
+
     enum Answer {
         case reply(Int, Data)
         case network
@@ -619,10 +654,12 @@ private final class FakeTransport: PushTransport {
         }
         let key = "\(service) \(request.httpMethod ?? "") \(request.url?.path ?? "")"
         let body = request.httpBody.map { String(decoding: $0, as: UTF8.self) }
-        let entry = (service == "my" ? "\(key) \(body ?? "")" : key, body ?? "",
+        let query = request.url?.query.map { "?\($0)" } ?? ""
+        let entry = (service == "my" ? "\(key)\(query)\(body.map { " \($0)" } ?? "")" : key, body ?? "",
                      (service, request.value(forHTTPHeaderField: "X-Client")))
         lock.withLock { log.append(entry) }
-        switch answers[key] ?? .reply(200, Data("{}".utf8)) {
+        let unanswered = key == Self.calendar ? #"{"error_code":0,"error_message":null,"result":[]}"# : "{}"
+        switch answers[key] ?? .reply(200, Data(unanswered.utf8)) {
         case let .reply(status, data): return (status, data)
         case .network: throw URLError(.notConnectedToInternet)
         case .timeout: throw URLError(.timedOut)

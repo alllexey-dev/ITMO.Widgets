@@ -106,26 +106,45 @@ enum SportSignOutcome: String {
     case rejected = "REJECTED"
     case retryLater = "RETRY_LATER"
 
-    /// MyITMO's legacy "no free places" refusal, followed by the student and lesson context.
-    static let noCapacityMessage = "\u{43d}\u{435}\u{43b}\u{44c}\u{437}\u{44f} \u{437}\u{430}\u{43f}\u{438}\u{441}"
-        + "\u{430}\u{442}\u{44c} \u{441}\u{442}\u{443}\u{434}\u{435}\u{43d}\u{442}\u{430}: \u{43d}\u{435}\u{442} "
-        + "\u{441}\u{432}\u{43e}\u{431}\u{43e}\u{434}\u{43d}\u{44b}\u{445} \u{43c}\u{435}\u{441}\u{442} \u{43d}\u{430} "
-        + "\u{437}\u{430}\u{43d}\u{44f}\u{442}\u{438}\u{438}"
+    /// What every MyITMO enrollment refusal starts with; the reasons follow, separated by commas.
+    static let refusalPrefix = "\u{43d}\u{435}\u{43b}\u{44c}\u{437}\u{44f} \u{437}\u{430}\u{43f}\u{438}\u{441}\u{430}"
+        + "\u{442}\u{44c} \u{441}\u{442}\u{443}\u{434}\u{435}\u{43d}\u{442}\u{430}: "
 
-    /// Only MyITMO's own refusal on a 2xx (an error envelope, as code 137) decides about the lesson; another status,
-    /// an unreadable answer or a success without `result` is retried by Backend later.
+    /// The capacity reason.
+    static let noCapacityReason = "\u{43d}\u{435}\u{442} \u{441}\u{432}\u{43e}\u{431}\u{43e}\u{434}\u{43d}\u{44b}"
+        + "\u{445} \u{43c}\u{435}\u{441}\u{442} \u{43d}\u{430} \u{437}\u{430}\u{43d}"
+        + "\u{44f}\u{442}\u{438}\u{438}"
+
+    /// The envelope code of an enrollment refusal.
+    static let refusalCode = 137
+
+    /// MyItmoApi's rule: MyITMO's refusal decides about the lesson, code 137 on HTTP 400 as the server answers, or an
+    /// error envelope on a 2xx whose code is not about the session (401, 403, 404). It is `noCapacity` when "no free
+    /// places" is the only reason (a comma after it starts another reason, any other tail is context), else
+    /// `rejected`. Another status, an unreadable answer or a success without `result` is retried by Backend later.
     init(status: Int, body: Data) {
-        guard (200..<300).contains(status),
+        guard (200..<300).contains(status) || status == 400,
               let envelope = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
         else { self = .retryLater; return }
         let code = (envelope["error_code"] as? NSNumber)?.intValue ?? 0
+        guard status != 400 else {
+            self = code == Self.refusalCode ? Self.refusal(envelope) : .retryLater
+            return
+        }
         guard code != 0 else {
             self = envelope["result"].map { $0 is NSNull ? SportSignOutcome.retryLater : .signedIn } ?? .retryLater
             return
         }
+        self = [401, 403, 404].contains(code) ? .retryLater : Self.refusal(envelope)
+    }
+
+    private static func refusal(_ envelope: [String: Any]) -> SportSignOutcome {
         let message = envelope["error_message"] as? String ?? ""
-        let context = message.replacingOccurrences(of: Self.noCapacityMessage, with: "")
-        self = message.contains(Self.noCapacityMessage) && context.utf16.count > 20 ? .noCapacity : .rejected
+        guard let prefix = message.range(of: refusalPrefix) else { return .rejected }
+        let reasons = message[prefix.upperBound...].trimmingCharacters(in: .whitespaces)
+        guard reasons.hasPrefix(noCapacityReason) else { return .rejected }
+        let tail = reasons.dropFirst(noCapacityReason.count).drop { $0 == " " }
+        return tail.hasPrefix(",") ? .rejected : .noCapacity
     }
 }
 
@@ -202,7 +221,16 @@ struct SportSignNotice: Equatable {
     let booked: Bool
 }
 
-/// The calls of a sport push: MyITMO's sign-up and Backend's settle, both with the ITMO.ID access token.
+/// Whether the personal calendar has a lesson MyITMO refused: it refuses a repeated sign-up like any other, so a
+/// lesson already there was booked by another device of the account or by the student. `unread` carries the attempt
+/// report's reason (`network`, `timeout`, `auth`, `myitmo_error`).
+enum SportCalendarCheck: Equatable {
+    case booked
+    case absent
+    case unread(String)
+}
+
+/// The calls of a sport push: MyITMO's sign-up, its calendar and Backend's settle, all with the ITMO.ID access token.
 struct SportPushCalls {
     let transport: PushTransport
     let backend: URL?
@@ -226,6 +254,45 @@ struct SportPushCalls {
             return .noAnswer(error)
         }
     }
+
+    /// GET `/api/sport/personal/calendar` for the lesson's UTC date and its neighbours, which covers its date in
+    /// Moscow: whether the calendar has the lesson. Android's `SportSignPushBooker.isInCalendar`.
+    func calendarCheck(_ lesson: Int64, start: Date, token: String) async -> SportCalendarCheck {
+        let day = 86_400.0
+        var components = URLComponents(
+            url: Self.myItmo.appendingPathComponent("api/sport/personal/calendar"), resolvingAgainstBaseURL: false
+        )!
+        components.queryItems = [
+            URLQueryItem(name: "date_start", value: Self.date.string(from: start.addingTimeInterval(-day))),
+            URLQueryItem(name: "date_end", value: Self.date.string(from: start.addingTimeInterval(day)))
+        ]
+        var request = URLRequest.push("GET", components.url!)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        do {
+            let answer = try await transport.send(request)
+            guard (200..<300).contains(answer.status),
+                  let envelope = (try? JSONSerialization.jsonObject(with: answer.body)) as? [String: Any],
+                  (envelope["error_code"] as? NSNumber)?.intValue ?? 0 == 0,
+                  let days = envelope["result"] as? [[String: Any]]
+            else { return .unread(answer.status == 401 ? "auth" : "myitmo_error") }
+            let booked = days.contains { day in
+                (day["lessons"] as? [[String: Any]] ?? []).contains { ($0["id"] as? NSNumber)?.int64Value == lesson }
+            }
+            return booked ? .booked : .absent
+        } catch {
+            return .unread(SportSignAnswer.noAnswer(error).reason ?? "network")
+        }
+    }
+
+    /// `yyyy-MM-dd` in UTC, as MyITMO's date parameters.
+    private static let date: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
 
     /// POST `/api/sport/attempts/report` on Backend; best effort: whatever the answer or a failure, the report is
     /// done, never retried or kept.
@@ -260,10 +327,13 @@ struct SportPushCalls {
 /// Android's `SportSignPushBooker` in the notification service: each lesson decoded on its own and skipped
 /// when malformed, unnamed, repeated or already ended, then booked on MyITMO. A booking is reported and marked
 /// satisfied on Backend, MyITMO's refusal is reported and cancels the queue entry, a full lesson stays queued, any
-/// other failure is retried by Backend. Bookings, pending queues and widgets refresh when the app runs next.
+/// other failure is retried by Backend. A refused lesson that the personal calendar already has is marked satisfied
+/// without a notice; when the calendar cannot be read the refusal decides nothing and Backend retries. Bookings,
+/// pending queues and widgets refresh when the app runs next.
 ///
 /// With Backend's `attempt` key each lesson also gets its attempt report, as Android's: BOOKED, REJECTED, FULL,
-/// FAILED with the reason of a missing answer, SKIPPED for an ended (`lesson_ended`) or malformed (`malformed`) lesson.
+/// FAILED with the reason of a missing answer, SKIPPED for an ended (`lesson_ended`) or malformed (`malformed`) lesson
+/// and for a refused one that is booked already (`already_booked`).
 /// It goes out with the lesson's settle, concurrently, or alone, best effort inside the extension's time: no token,
 /// a failed request or the time limit drop it, nothing is kept for later.
 struct SportPushBooker {
@@ -322,23 +392,35 @@ struct SportPushBooker {
                 SportSignNotice(lessonId: lesson.id, sectionName: section, start: lesson.start, booked: booked)
             }
             let answer = await calls.signIn(lesson.id, token: token)
-            let attemptReport = report(lesson.id, answer.reported, answer.reason)
             switch answer.outcome {
             case .signedIn:
                 result.notices.append(notice(booked: true))
                 async let settled: Void = calls.settle(queue, lesson: lesson.id, action: "mark-satisfied", token: token)
-                await send(attemptReport, token: token)
+                await send(report(lesson.id, answer.reported, answer.reason), token: token)
                 await settled
             case .rejected:
-                result.notices.append(notice(booked: false))
-                async let settled: Void = calls.settle(queue, lesson: lesson.id, action: "cancel", token: token)
-                await send(attemptReport, token: token)
-                await settled
+                // MyITMO refuses a repeated sign-up like any other: what is in the calendar already is no refusal.
+                switch await calls.calendarCheck(lesson.id, start: lesson.start, token: token) {
+                case .booked:
+                    async let settled: Void = calls.settle(
+                        queue, lesson: lesson.id, action: "mark-satisfied", token: token
+                    )
+                    await send(report(lesson.id, "SKIPPED", "already_booked"), token: token)
+                    await settled
+                case .absent:
+                    result.notices.append(notice(booked: false))
+                    async let settled: Void = calls.settle(queue, lesson: lesson.id, action: "cancel", token: token)
+                    await send(report(lesson.id, answer.reported, answer.reason), token: token)
+                    await settled
+                case let .unread(reason):
+                    result.retryLater = true
+                    await send(report(lesson.id, "FAILED", reason), token: token)
+                }
             case .noCapacity:
-                await send(attemptReport, token: token)
+                await send(report(lesson.id, answer.reported, answer.reason), token: token)
             case .retryLater:
                 result.retryLater = true
-                await send(attemptReport, token: token)
+                await send(report(lesson.id, answer.reported, answer.reason), token: token)
             }
         }
         return result

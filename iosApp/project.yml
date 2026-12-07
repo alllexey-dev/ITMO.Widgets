@@ -159,6 +159,8 @@ targets:
         buildPhase: resources
       - path: ../shared/feature-sport/src/androidHostTest/resources/myitmo/sport/sign-in-error.json
         buildPhase: resources
+      - path: ../shared/feature-sport/src/androidHostTest/resources/myitmo/sport/calendar-booked.json
+        buildPhase: resources
       - path: ../shared/feature-sport/src/androidHostTest/resources/sport/golden/push.txt
         buildPhase: resources
       - path: ../shared/feature-sport/src/androidHostTest/resources/sport/golden/sign-outcomes.txt
