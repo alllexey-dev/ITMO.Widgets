@@ -59,7 +59,8 @@ object RouteSamples {
         AppRoutes.ReportLink(links, "link-1"),
         AppRoutes.LinkUnavailable,
         AppRoutes.CancelBookingConfirm(42),
-        AppRoutes.Wifi
+        AppRoutes.Wifi,
+        AppRoutes.AccountDeletion
     )
 
     fun ofKind(kind: RouteKind): List<AppRoute> = all.filter { it.kind == kind }

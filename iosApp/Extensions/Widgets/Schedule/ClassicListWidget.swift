@@ -35,8 +35,10 @@ struct ClassicListEntryView: View {
     let entry: ScheduleWidgetEntry
     let family: WidgetFamily
 
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
     var body: some View {
-        let colors = WidgetColors(palette: entry.palette)
+        let colors = WidgetColors(palette: entry.palette, renderingMode: renderingMode)
         content
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .widgetTile(colors.background)
@@ -205,10 +207,10 @@ private struct ClassicListLessonRow: View {
     private var marker: some View {
         let size = 7 * unit * scale
         if lesson.queued {
-            Circle().strokeBorder(WidgetColors.type(lesson.typeId), lineWidth: 1.5).frame(width: size, height: size)
+            Circle().strokeBorder(colors.type(lesson.typeId), lineWidth: 1.5).frame(width: size, height: size)
                 .accessibilityHidden(true)
         } else {
-            Circle().fill(WidgetColors.type(lesson.typeId)).frame(width: size, height: size)
+            Circle().fill(colors.type(lesson.typeId)).frame(width: size, height: size)
                 .accessibilityHidden(true)
         }
     }

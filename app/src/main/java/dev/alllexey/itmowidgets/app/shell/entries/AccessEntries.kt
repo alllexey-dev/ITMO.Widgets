@@ -22,7 +22,6 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.material.snackbar.Snackbar
-import dev.alllexey.itmowidgets.BuildConfig
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.app.shell.Nav3AppNavigator
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
@@ -49,8 +48,8 @@ import dev.alllexey.itmowidgets.feature.settings.ui.openBackgroundWorkSettings
 import org.koin.core.parameter.parametersOf
 
 /**
- * «Сервер ITMO.Widgets» under its settings key (`SERVICES`; the old `PRIVACY` maps to it): the devices row opens
- * their settings page, the code and the site pages open in the browser.
+ * «Сервер ITMO.Widgets» under its settings key (`SERVICES`; the old `PRIVACY` maps to it): the code opens in the
+ * browser, the deletion row opens the account deletion screen.
  */
 @Composable
 internal fun ConnectionEntry(key: AppRoutes.Settings, navigator: Nav3AppNavigator) {
@@ -64,7 +63,7 @@ internal fun ConnectionEntry(key: AppRoutes.Settings, navigator: Nav3AppNavigato
             viewModel.events.collect { event ->
                 when (event) {
                     is ConnectionEvent.ShowError -> Snackbar.make(view, event.error.messageRes(), Snackbar.LENGTH_LONG).show()
-                    is ConnectionEvent.OpenWebPage -> openLink(platform, view, BuildConfig.WIDGETS_BASE_URL + event.path)
+                    ConnectionEvent.OpenAccountDeletion -> navigator.open(AppRoutes.AccountDeletion)
                 }
             }
         }

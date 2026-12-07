@@ -12,16 +12,16 @@ final class TodaySnapshotTests: XCTestCase {
     private let samples = TodaySamples.shared
 
     func testNow() {
-        assertToday(samples.at(time: "12:22", todos: [], refresh: TodayRefreshDone.shared), named: "now")
+        assertToday(at("12:22"), named: "now")
     }
 
     func testMorning() {
-        assertToday(samples.at(time: "08:05", todos: [], refresh: TodayRefreshDone.shared), named: "morning")
+        assertToday(at("08:05"), named: "morning")
     }
 
     /// The room is MyITMO's "дистант" placeholder: no place line. At AX1 "join" goes under "online".
     func testOnline() {
-        assertToday(samples.at(time: "15:30", todos: [], refresh: TodayRefreshDone.shared), named: "online")
+        assertToday(at("15:30"), named: "online")
     }
 
     /// The big room never clips: at AX1 the address goes under it.
@@ -31,12 +31,21 @@ final class TodaySnapshotTests: XCTestCase {
 
     /// Tomorrow in the evening, with the BARS sign-in under it; scrolled to the end, where it sits.
     func testEveningWithAThingToDo() {
-        let state = samples.at(time: "19:40", todos: [samples.BarsTodo], refresh: TodayRefreshDone.shared)
-        assertToday(state, named: "evening", scrolled: true)
+        assertToday(at("19:40", todos: [samples.BarsTodo]), named: "evening", scrolled: true)
+    }
+
+    /// The whole feed under a lesson that runs: the end of it, with the thing to do, the birthdays and tomorrow.
+    func testFeed() {
+        assertToday(samples.Feed, named: "feed", scrolled: true, appearances: [.light, .dark])
+    }
+
+    /// A day without lessons keeps the thing to do and the birthdays under the quiet card.
+    func testFreeFeed() {
+        assertToday(samples.FreeFeed, named: "free-feed", appearances: [.light, .dark])
     }
 
     func testStale() {
-        let state = samples.at(time: "10:30", todos: [], refresh: TodayRefreshFailed(error: AppErrorNetwork.shared))
+        let state = at("10:30", refresh: TodayRefreshFailed(error: AppErrorNetwork.shared))
         assertToday(state, named: "stale", appearances: [.light, .dark])
     }
 
@@ -46,6 +55,10 @@ final class TodaySnapshotTests: XCTestCase {
 
     func testFailed() {
         assertToday(samples.Failed, named: "failed", appearances: [.light, .dark])
+    }
+
+    private func at(_ time: String, todos: [TodayTodo] = [], refresh: TodayRefresh = TodayRefreshDone.shared) -> TodayUiState {
+        samples.at(time: time, todos: todos, refresh: refresh, friends: [])
     }
 
     private func assertToday(

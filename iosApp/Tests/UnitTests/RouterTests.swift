@@ -81,6 +81,18 @@ final class RouterTests: XCTestCase {
         XCTAssertNil(router.consumeRequest(of: .schedule), "today is the schedule root's own signal")
     }
 
+    func testADayOfTheScheduleWaitsForItsRoot() {
+        let router = readyRouter()
+        let day = TabRequestScheduleDay(date: "2026-09-08")
+
+        router.open(entry: EntryRoute(tab: .schedule, overlay: nil, request: day, activity: nil, alert: nil, shortcutId: nil))
+
+        XCTAssertEqual(router.selectedTab, .schedule)
+        XCTAssertEqual(router.todayRequest, 0)
+        XCTAssertEqual(router.consumeRequest(of: .schedule) as? TabRequestScheduleDay, day)
+        XCTAssertNil(router.consumeRequest(of: .schedule), "handed out once")
+    }
+
     func testRootOpensAsItIs() {
         let router = readyRouter()
         router.selectedTab = .sport
@@ -665,6 +677,7 @@ final class RouterTests: XCTestCase {
             (AppRoutes.Pairing(link: nil, appLink: false), .swiftUISheet),
             (AppRoutes.Devices.shared, .swiftUI),
             (AppRoutes.Connection(id: "0190f1a2-3b4c-7d5e-8f60-718293a4b5c6"), .swiftUI),
+            (AppRoutes.AccountDeletion.shared, .swiftUI),
             (AppRoutes.ReviewEditor(args: teacher), .swiftUISheet),
             (AppRoutes.SubjectLinks(args: links), .swiftUISheet),
             (AppRoutes.LinkEditor(args: links, linkId: nil), .swiftUISheet),

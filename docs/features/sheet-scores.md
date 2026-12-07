@@ -141,7 +141,7 @@ one screen that saves and two pages (`TotalPage`):
     a failure takes the line (`ИИ не понял, как считаются баллы`) and the button asks again;
   - with a rule the card is a total to choose: the formula in words, the own value and the mark, `Итог преподавателя:
     0`, one line about an ask over the known rule (running, why it failed, `Формула не изменилась`), `Как считает`
-    (`Посчитано по формуле ИИ — сверьте с таблицей`, the rule's summary and warnings) and `Пересчитать`.
+    (`Посчитано по формуле ИИ, сверьте с таблицей`, the rule's summary and warnings) and `Пересчитать`.
 - Then the ready totals as one group (`totals`): the automatic total (`Найден автоматически`), up to 4 total columns
   whose own value is a number, the connected column and every column picked from the list (`Столбец таблицы`), the
   saved sum and the sum made here (`Ваша сумма`), each with its value; the tab joins the caption when they span

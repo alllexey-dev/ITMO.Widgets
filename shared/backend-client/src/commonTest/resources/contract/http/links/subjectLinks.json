@@ -124,7 +124,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "updatedAt": "2026-10-01T10:00:00Z"
       },
@@ -168,7 +169,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "updatedAt": "2026-10-02T10:00:00Z"
       },
@@ -212,7 +214,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "updatedAt": "2026-10-03T10:00:00Z"
       }
@@ -258,7 +261,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "updatedAt": "2026-10-04T10:00:00Z"
       },
@@ -302,7 +306,8 @@
           },
           "gender": "female",
           "familyName": "Друг",
-          "givenName": "Первый"
+          "givenName": "Первый",
+          "birthday": "02-29"
         },
         "updatedAt": "2026-10-01T10:00:00Z"
       }

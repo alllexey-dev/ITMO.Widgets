@@ -59,9 +59,11 @@ sign-in and first run are done, runs it once and never repeats it from Recents
 
 ## Sharing
 
-`ShareLinkFactory` builds every URL from `BuildConfig.WIDGETS_BASE_URL` (release:
-production host, debug: dev host); `core/ui/ShareText` opens the Sharesheet.
+`ShareLinkFactory` builds profile and lesson links from the build's site
+(production in release builds and dev in debug builds). Android opens the
+system Sharesheet.
 
+- Invitations from a person card or people search share `https://widgets.alllexey.dev/` on Android and iOS.
 - Profile: from the `AppRoutes.UserProfile` top bar (only a `Content` page, the
   own profile too) and from the profile tab once the ISU is known.
 - Sport lesson: from the lesson sheet's `Поделиться` while the lesson has not ended (a real

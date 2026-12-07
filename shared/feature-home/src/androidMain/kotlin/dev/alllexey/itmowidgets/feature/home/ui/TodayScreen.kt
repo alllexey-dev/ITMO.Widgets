@@ -43,25 +43,33 @@ import dev.alllexey.itmowidgets.designsystem.icons.drawable
 import dev.alllexey.itmowidgets.designsystem.kit.ActionCard
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
 import dev.alllexey.itmowidgets.designsystem.kit.LessonTimeline
+import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
+import dev.alllexey.itmowidgets.designsystem.kit.ListRow
+import dev.alllexey.itmowidgets.designsystem.kit.PersonListRow
 import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.kit.SmallButton
 import dev.alllexey.itmowidgets.designsystem.kit.StaleContent
+import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.kit.toTimelineRows
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
+import dev.alllexey.itmowidgets.feature.home.presentation.TodayBirthday
 import dev.alllexey.itmowidgets.feature.home.presentation.TodayDay
+import dev.alllexey.itmowidgets.feature.home.presentation.TodayFree
 import dev.alllexey.itmowidgets.feature.home.presentation.TodayHero
+import dev.alllexey.itmowidgets.feature.home.presentation.TodayTomorrow
 import dev.alllexey.itmowidgets.feature.home.presentation.TodayUiState
 import dev.alllexey.itmowidgets.shared.compose.strings.Res
 import dev.alllexey.itmowidgets.shared.compose.strings.common_load_error_title
 import dev.alllexey.itmowidgets.shared.compose.strings.common_retry
-import dev.alllexey.itmowidgets.shared.compose.strings.today_empty_title
+import dev.alllexey.itmowidgets.shared.compose.strings.today_birthday_today
+import dev.alllexey.itmowidgets.shared.compose.strings.today_birthdays_title
 import dev.alllexey.itmowidgets.shared.compose.strings.today_join
 import dev.alllexey.itmowidgets.shared.compose.strings.today_online
 import dev.alllexey.itmowidgets.shared.compose.strings.today_route
 import dev.alllexey.itmowidgets.shared.compose.strings.today_todo_title
+import dev.alllexey.itmowidgets.shared.designsystem.ic_calendar_month
 import dev.alllexey.itmowidgets.shared.designsystem.ic_directions
-import dev.alllexey.itmowidgets.shared.designsystem.ic_today
 import dev.alllexey.itmowidgets.shared.designsystem.ic_videocam
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -72,29 +80,36 @@ object TodayTestTags {
     const val LIST = "today:list"
     const val LOADING = "today:loading"
     const val ERROR = "today:error"
-    const val EMPTY = "today:empty"
+    const val FREE = "today:free"
     const val HERO = "today:hero"
     const val JOIN = "today:join"
     const val ROUTE = "today:route"
     const val DAY = "today:day"
+    const val TOMORROW = "today:tomorrow"
 
     fun todo(id: String) = "today:todo:$id"
+
+    fun birthday(isu: Int) = "today:birthday:$isu"
 }
 
-/** What Сегодня asks its host to do; navigation and the meeting link stay with the platform. */
+/**
+ * What Сегодня asks its host to do; navigation and the meeting link stay with the platform. [onRoute] opens a screen
+ * over Сегодня (the map, a person), [onEntry] runs an entry route (a thing to do, the schedule on tomorrow).
+ */
 data class TodayActions(
     val onRefresh: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onLesson: (LessonTarget) -> Unit = {},
     val onJoin: (url: String) -> Unit = {},
     val onRoute: (AppRoute) -> Unit = {},
-    val onTodo: (EntryRoute) -> Unit = {},
+    val onEntry: (EntryRoute) -> Unit = {},
 )
 
 /**
- * Сегодня (docs/features/home.md): the hero with the lesson to go to now, the day as the kit's timeline (tomorrow in
- * the evening), then `Нужно сделать` when there is something. Pull to refresh; the shell's `Пропуск` button floats over
- * the bottom end, so the list keeps clear of it. Stateless; [TodayRoute] feeds it.
+ * Сегодня (docs/features/home.md): the hero with the lesson to go to now, what is left of its day as the kit's
+ * timeline, then `Нужно сделать`, `Дни рождения` and the `Завтра` row, each when there is something; `Пар нет` in
+ * place of the hero on a day without lessons. Pull to refresh; the shell's `Пропуск` button floats over the bottom
+ * end, so the list keeps clear of it. Stateless; [TodayRoute] feeds it.
  */
 @Composable
 fun TodayScreen(
@@ -135,21 +150,17 @@ private fun Content(state: TodayUiState.Content, actions: TodayActions, listStat
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
         state.hero?.let { hero -> item(key = "hero") { Hero(hero, actions) } }
+        state.free?.let { free -> item(key = "free") { Free(free) } }
         val day = state.day
+        val stale = state.stale
         if (day != null) {
-            item(key = "day-title") { SectionHeader(day.title.asString(), count = day.count.asString()) }
+            item(key = "day-title") { SectionHeader(day.title.asString(), count = day.count?.asString()) }
             item(key = "day") {
-                val stale = state.stale
                 if (stale == null) Day(day, actions) else StaleContent(stale.asString()) { Day(day, actions) }
             }
-        } else if (state.hero == null) {
-            item(key = "empty") {
-                ContentState(
-                    title = stringResource(Res.string.today_empty_title),
-                    modifier = Modifier.testTag(TodayTestTags.EMPTY),
-                    icon = painterResource(KitRes.drawable.ic_today),
-                )
-            }
+        } else if (stale != null) {
+            // Nothing of the day is left to dim: the note alone says how old the lessons are.
+            item(key = "stale") { StaleContent(stale.asString()) {} }
         }
         if (state.todos.isNotEmpty()) {
             item(key = "todo-title") { SectionHeader(stringResource(Res.string.today_todo_title)) }
@@ -158,12 +169,71 @@ private fun Content(state: TodayUiState.Content, actions: TodayActions, listStat
                     title = todo.title.asString(),
                     reason = todo.reason.asString(),
                     action = todo.action.asString(),
-                    onAction = { actions.onTodo(todo.target) },
+                    onAction = { actions.onEntry(todo.target) },
                     icon = painterResource(todo.icon.drawable),
                     modifier = Modifier.testTag(TodayTestTags.todo(todo.id)),
                     tone = Tone.Warning,
                 )
             }
+        }
+        if (state.birthdays.isNotEmpty()) {
+            item(key = "birthdays-title") { SectionHeader(stringResource(Res.string.today_birthdays_title)) }
+            item(key = "birthdays") { Birthdays(state.birthdays, actions) }
+        }
+        state.tomorrow?.let { tomorrow -> item(key = "tomorrow") { Tomorrow(tomorrow, actions) } }
+    }
+}
+
+/** A day without lessons: a quiet card where the hero would be, so the rest of Сегодня stays in its place. */
+@Composable
+private fun Free(free: TodayFree) {
+    ItmoCard(modifier = Modifier.testTag(TodayTestTags.FREE)) {
+        Text(free.title.asString(), style = ItmoTheme.typography.titleMedium)
+        Text(free.text.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+    }
+}
+
+/** Friends whose birthday is within a week: the person, the day, `сегодня` on the day itself; a row opens the person. */
+@Composable
+private fun Birthdays(birthdays: List<TodayBirthday>, actions: TodayActions) {
+    val today = stringResource(Res.string.today_birthday_today)
+    ListGroup {
+        birthdays.forEach { person ->
+            item {
+                PersonListRow(
+                    title = person.title.asString(),
+                    pictureUrl = person.pictureUrl,
+                    modifier = Modifier.testTag(TodayTestTags.birthday(person.isu)),
+                    name = person.name,
+                    initials = person.initials,
+                    subtitle = person.text.asString(),
+                    accessory = if (person.today) {
+                        { StatusPill(today, tone = Tone.Primary) }
+                    } else {
+                        null
+                    },
+                    chevron = true,
+                    onClick = { actions.onRoute(person.target) },
+                )
+            }
+        }
+    }
+}
+
+/** `Завтра 2 пары` with tomorrow's first lesson: the schedule on tomorrow. */
+@Composable
+private fun Tomorrow(tomorrow: TodayTomorrow, actions: TodayActions) {
+    ListGroup {
+        item {
+            ListRow(
+                title = tomorrow.title.asString(),
+                modifier = Modifier.testTag(TodayTestTags.TOMORROW),
+                subtitle = tomorrow.text.asString(),
+                icon = painterResource(KitRes.drawable.ic_calendar_month),
+                iconTone = Tone.Neutral,
+                chevron = true,
+                onClick = { actions.onEntry(tomorrow.target) },
+            )
         }
     }
 }

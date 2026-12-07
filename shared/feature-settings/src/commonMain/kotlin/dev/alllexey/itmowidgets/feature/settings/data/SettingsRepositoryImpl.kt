@@ -203,6 +203,9 @@ class SettingsRepositoryImpl(
         }
     }
 
+    override suspend fun setBirthdayVisibility(visibility: SharingVisibility): AppResult<Unit> =
+        updateSharingSettings { current -> current.copy(birthdayVisibility = visibility) }
+
     override suspend fun setScheduleSportAutoSignEnabled(enabled: Boolean) {
         scheduleChecks.setScheduleSportAutoSignEnabled(enabled)
     }
@@ -333,7 +336,8 @@ class SettingsRepositoryImpl(
         return SharingSettings(
             scheduleVisibility = SharingVisibility.valueOf(scheduleVisibility.name),
             sportVisibility = SharingVisibility.valueOf(sportVisibility.name),
-            friendsVisibility = SharingVisibility.valueOf(friendsVisibility.name)
+            friendsVisibility = SharingVisibility.valueOf(friendsVisibility.name),
+            birthdayVisibility = birthdayVisibility?.let { SharingVisibility.valueOf(it.name) },
         )
     }
 
@@ -341,7 +345,9 @@ class SettingsRepositoryImpl(
         return UserPrivacySettings(
             scheduleVisibility = ApiSharingVisibility.valueOf(scheduleVisibility.name),
             sportVisibility = ApiSharingVisibility.valueOf(sportVisibility.name),
-            friendsVisibility = ApiSharingVisibility.valueOf(friendsVisibility.name)
+            friendsVisibility = ApiSharingVisibility.valueOf(friendsVisibility.name),
+            // Null is left out of the body: Backend keeps what it has.
+            birthdayVisibility = birthdayVisibility?.let { ApiSharingVisibility.valueOf(it.name) },
         )
     }
 }

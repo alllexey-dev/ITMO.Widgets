@@ -46,8 +46,10 @@
     <string name="user_profile_remove_friend">Удалить из друзей</string>
     <string name="user_profile_write_review">Написать отзыв</string>
     <string name="user_profile_invite">Пригласить в ITMO.Widgets</string>
+    <string name="user_profile_invite_prefix">Пригласить в</string>
     <string name="user_profile_self">это вы</string>
     <string name="user_profile_friend_badge">в друзьях</string>
+    <string name="user_profile_birthday">День рождения %1$s</string>
     <string name="user_profile_not_found_title">Профиль не найден</string>
 
     <!-- Another user's friends and the person card -->

@@ -252,7 +252,8 @@ private fun Lead(item: BellItem) {
         }
         BellKind.SCHEDULE_CHANGE -> IconTile(painterResource(KitRes.drawable.ic_edit_calendar), Tone.Warning)
         BellKind.SPORT -> IconTile(painterResource(KitRes.drawable.ic_sprint), if (item.failed) Tone.Error else Tone.Success)
-        BellKind.FRIEND_REQUEST -> Avatar(item.lead, item.pictureUrl, size = PersonAvatarSize, initials = item.initials)
+        BellKind.FRIEND_REQUEST, BellKind.BIRTHDAY ->
+            Avatar(item.lead, item.pictureUrl, size = PersonAvatarSize, initials = item.initials)
         BellKind.CONNECTION -> IconTile(painterResource(KitRes.drawable.ic_key), if (item.failed) Tone.Error else Tone.Warning)
         BellKind.DORMITORY -> IconTile(painterResource(KitRes.drawable.ic_apartment), Tone.Primary)
         BellKind.PAYMENT -> IconTile(painterResource(KitRes.drawable.ic_payments), Tone.Success)

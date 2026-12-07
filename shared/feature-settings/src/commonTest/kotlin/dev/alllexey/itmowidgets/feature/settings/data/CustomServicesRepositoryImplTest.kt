@@ -162,6 +162,6 @@ class CustomServicesRepositoryImplTest {
             error("unexpected")
         override suspend fun updateIdTokenData(request: IdTokenRequest) = error("unexpected")
         override suspend fun myUserData(): UserData = error("unexpected")
-        override suspend fun deleteMe() = error("unexpected")
+        override suspend fun deleteMe(accessToken: String) = error("unexpected")
     }
 }

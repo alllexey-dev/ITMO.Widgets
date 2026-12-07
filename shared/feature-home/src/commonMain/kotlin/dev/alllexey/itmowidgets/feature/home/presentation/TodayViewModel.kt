@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import dev.alllexey.itmowidgets.core.platform.AppForeground
 import dev.alllexey.itmowidgets.core.presentation.RefreshMode
 import dev.alllexey.itmowidgets.core.presentation.RefreshTracker
+import dev.alllexey.itmowidgets.core.model.UserSummary
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.result.LoadState
 import dev.alllexey.itmowidgets.core.schedule.DayLessonsGateway
+import dev.alllexey.itmowidgets.core.social.SocialRepository
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.core.today.TodayTodo
 import dev.alllexey.itmowidgets.core.today.TodayTodoSource
@@ -34,15 +37,16 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.plus
 
 /**
- * Сегодня on both platforms: today and tomorrow from the schedule cache ([DayLessonsGateway]) and `Нужно сделать`
- * from every Koin [TodayTodoSource], re-evaluated every minute so the hero and the timeline move with the academic
- * clock. The first show refreshes once; each return of the app to the foreground ([AppForeground]) refreshes data
+ * Сегодня on both platforms: today and tomorrow from the schedule cache ([DayLessonsGateway]), `Нужно сделать` from
+ * every Koin [TodayTodoSource] and `Дни рождения` from the friends [SocialRepository] has, re-evaluated every minute
+ * so the hero, the timeline and the birthdays move with the academic clock. The first show refreshes once; each return of the app to the foreground ([AppForeground]) refreshes data
  * older than five minutes. Nothing else does: a tab switch or a sheet closing over Сегодня leaves the data as it is.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayViewModel(
     private val lessons: DayLessonsGateway,
     todoSources: List<TodayTodoSource>,
+    social: SocialRepository,
     private val time: AcademicTimeProvider,
     foreground: AppForeground,
 ) : ViewModel() {
@@ -69,8 +73,16 @@ class TodayViewModel(
         combine(todoSources.map { it.observe().catch { emit(emptyList()) } }) { lists -> lists.flatMap { it } }
     }
 
-    val uiState: StateFlow<TodayUiState> = combine(clock, days, todos, refresh, tracker.refreshing) { now, days, todos, result, busy ->
-        TodayPresenter.state(now, days, todos, result, busy, time.timeZone)
+    /** The friends the app already has: Backend gives a friend's birthday only when they share it. */
+    private val friends: Flow<List<UserSummary>> = social.observeFriends()
+        .map { state -> (state as? LoadState.Content)?.value.orEmpty().map { it.user } }
+        .catch { emit(emptyList()) }
+        .distinctUntilChanged()
+
+    private val feed = combine(todos, friends, ::Pair)
+
+    val uiState: StateFlow<TodayUiState> = combine(clock, days, feed, refresh, tracker.refreshing) { now, days, feed, result, busy ->
+        TodayPresenter.state(now, days, feed.first, feed.second, result, busy, time.timeZone)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), TodayUiState.Loading)
 
     init {

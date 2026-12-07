@@ -381,13 +381,13 @@ class SheetScoresSheetTest {
         onAllNodes(isSelected()).assertCountEquals(1)
         scrollTo("Итог преподавателя: 0")
         // The caution and the model's words open on demand.
-        listOf("Посчитано по формуле ИИ — сверьте с таблицей", "Итог может быть 0 до допуска").forEach {
+        listOf("Посчитано по формуле ИИ, сверьте с таблицей", "Итог может быть 0 до допуска").forEach {
             assertTrue(onAllNodesWithText(it, useUnmergedTree = true).fetchSemanticsNodes().isEmpty(), it)
         }
         scrollToTag(SheetScoresSheetTestTags.AI_DETAILS)
         onNodeWithTag(SheetScoresSheetTestTags.AI_DETAILS).performClick()
         waitForIdle()
-        scrollTo("Посчитано по формуле ИИ — сверьте с таблицей")
+        scrollTo("Посчитано по формуле ИИ, сверьте с таблицей")
         scrollTo("Итог может быть 0 до допуска")
         assertNoTextOverflow()
         assertTouchTargets()

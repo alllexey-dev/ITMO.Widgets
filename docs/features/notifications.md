@@ -183,7 +183,7 @@ Local: `PaymentsCheck` (`shared/core`, `core/payments/check`) runs the parts of 
 [tuition](finances.md#background-check). Channel and tag `dormitory_payments`.
 
 - `Место предоставлено`: once per time the app first saw the stage (a stage that leaves and comes back is told
-  again); text `Выберите дату заселения в my.itmo - время на выбор ограничено`.
+  again); text `Выберите дату заселения в My ITMO: время на выбор ограничено`.
 - A Платёж: `Платёж через 3 дня` (once, within three days of the due date; a Платёж first seen two days ahead gets
   `через 2 дня`) and `Сегодня последний день платежа` (once, on the due day). The text is `Договор найма · Ноябрь
   2026 · 1 000 ₽`, what is left to pay; the lock screen shows the title only (`publicTitle`). Both reminders of one

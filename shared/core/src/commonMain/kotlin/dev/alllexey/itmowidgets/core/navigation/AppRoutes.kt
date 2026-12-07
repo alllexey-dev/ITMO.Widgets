@@ -170,6 +170,15 @@ object AppRoutes {
         override val kind get() = RouteKind.SCREEN
     }
 
+    /**
+     * The account deletion of «Сервер ITMO.Widgets»: the facts, a fresh ITMO.ID sign-in and the last question. Open
+     * in the demo session, where it shows the facts and answers `error_demo_unavailable`.
+     */
+    @Serializable
+    data object AccountDeletion : AppRoute {
+        override val kind get() = RouteKind.SCREEN
+    }
+
     /** The Wi-Fi sheet of Профиль: ITMO-Corp, the login and the password from ISU, and the quick connect. */
     @Serializable
     data object Wifi : AppRoute {
@@ -327,6 +336,7 @@ object AppRoutes {
         subclass(LinkUnavailable::class)
         subclass(CancelBookingConfirm::class)
         subclass(Wifi::class)
+        subclass(AccountDeletion::class)
     }
 }
 

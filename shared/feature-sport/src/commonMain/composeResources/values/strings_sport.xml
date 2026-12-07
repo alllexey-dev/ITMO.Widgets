@@ -4,7 +4,7 @@
     <string name="sport_score_title">Баллы за семестр</string>
     <string name="sport_score_bonus">бонусы</string>
     <string name="sport_bookings_empty_title">Записей нет</string>
-    <string name="sport_bookings_empty_description">Запишитесь на занятие, а если мест нет — встаньте в очередь</string>
+    <string name="sport_bookings_empty_description">Запишитесь на занятие, а если мест нет, встаньте в очередь</string>
     <string name="sport_bookings_open_schedule">Найти занятие</string>
     <string name="sport_filter_type">Вид спорта</string>
     <string name="sport_filter_building">Корпус</string>
@@ -17,7 +17,7 @@
     <string name="sport_lesson_additional">Дополнительное</string>
     <string name="sport_lesson_unknown">Вид не указан</string>
     <string name="sport_lesson_sign_up">Записаться</string>
-    <string name="debug_sport_lesson_action_disabled">Занятие тестовое — на сервер ничего не ушло</string>
+    <string name="debug_sport_lesson_action_disabled">Занятие тестовое, на сервер ничего не ушло</string>
     <string name="common_ok">Хорошо</string>
     <string name="sport_sign_success">Записали</string>
     <string name="sport_unsign_success">Запись отменена</string>
@@ -66,11 +66,11 @@
     <string name="sport_queue_left">Вы вышли из очереди</string>
     <string name="sport_join_full_step_1">Сейчас мест нет: занято %1$d из %2$d.</string>
     <string name="sport_join_full_step_1_plain">Сейчас мест нет.</string>
-    <string name="sport_join_full_step_2">Кто-то отпишется — приложение само запишет вас в My ITMO.</string>
-    <string name="sport_join_full_step_3">Придёт уведомление. Не вышло до %1$s — очередь закроется.</string>
+    <string name="sport_join_full_step_2">Когда кто-то отпишется, приложение само запишет вас в My ITMO.</string>
+    <string name="sport_join_full_step_3">Придёт уведомление. Если до %1$s записать не выйдет, очередь закроется.</string>
     <string name="sport_join_future_step_1">Занятия ещё нет в My ITMO: его публикуют примерно за неделю.</string>
-    <string name="sport_join_future_step_2">Как только появится — запишем вас первыми, если есть места.</string>
-    <string name="sport_join_future_step_3">Мест не хватит — останетесь в очереди, как на полное занятие.</string>
+    <string name="sport_join_future_step_2">Как только оно появится, запишем вас первыми, если будут места.</string>
+    <string name="sport_join_future_step_3">Если мест не хватит, останетесь в очереди, как на полное занятие.</string>
     <string name="sport_join_late_hint">До %1$s, а не до %2$s</string>
     <string name="sport_lesson_gone">Занятие уже недоступно</string>
     <string name="sport_chip_available">Доступные</string>
@@ -123,9 +123,9 @@
     <string name="sport_action_queue">Встать в очередь</string>
     <string name="sport_action_cancel">Отменить запись</string>
     <string name="sport_action_leave_queue">Выйти из очереди</string>
-    <string name="sport_sheet_queue_note">Место освободится — запишем сами</string>
-    <string name="sport_sheet_queue_note_waiting">В очереди уже %1$d. Место освободится — запишем сами</string>
-    <string name="sport_sheet_future_note">Занятие появится в My ITMO примерно за неделю — запишем сами</string>
+    <string name="sport_sheet_queue_note">Запишем сами, когда освободится место</string>
+    <string name="sport_sheet_queue_note_waiting">В очереди уже %1$d. Запишем сами, когда освободится место</string>
+    <string name="sport_sheet_future_note">Занятие появится в My ITMO примерно за неделю, тогда и запишем</string>
     <string name="sport_sheet_booked_note">Занятие уже в вашем расписании</string>
     <string name="sport_sheet_clash">Пересекается с парой %1$s, %2$s</string>
     <string name="sport_sheet_clash_unknown">Пересекается с парой</string>

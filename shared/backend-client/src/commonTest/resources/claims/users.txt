@@ -7,8 +7,10 @@ http/users/myUserData.json
 http/users/updateIdTokenData.json
 http/users/updateConsent.json
 http/users/updateMyPrivacySettings.json
+http/users/updateMyPrivacySettingsBirthday.json
 http/users/userFriends.json
 http/users/userProfile.json
 requests/IdTokenRequest.json
 requests/UserLookupRequest.json
 requests/UserPrivacySettings.json
+requests/UserPrivacySettingsBirthday.json

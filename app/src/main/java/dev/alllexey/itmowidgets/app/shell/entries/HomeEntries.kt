@@ -48,7 +48,7 @@ internal fun EntryRegistry.Builder.homeEntries() {
 /**
  * Сегодня's root: `TodayRoute` with its ViewModel from Koin, kept in the root's own store. A lesson opens the lesson
  * sheet (a sport lesson through [SportDetailsRedirect], which opens the sport tab's sheet when it finds the booking),
- * `Войти` the meeting link, a thing to do its route.
+ * `Войти` the meeting link, a thing to do its route, a birthday the person, `Завтра` the schedule on tomorrow.
  */
 @Composable
 internal fun HomeTabRoot(navigator: Nav3AppNavigator) {
@@ -65,7 +65,7 @@ internal fun HomeTabRoot(navigator: Nav3AppNavigator) {
             },
             onJoin = { url -> context.openUrl(url) },
             onRoute = { route -> navigator.open(route) },
-            onTodo = { route -> navigator.run(context, route) },
+            onEntry = { route -> navigator.run(context, route) },
         )
     }
     TodayRoute(actions, viewModel)

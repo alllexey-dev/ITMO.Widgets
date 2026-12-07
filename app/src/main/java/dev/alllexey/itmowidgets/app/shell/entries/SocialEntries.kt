@@ -64,7 +64,7 @@ internal fun Nav3AppNavigator.openUserProfile(isu: Int) {
     UserScreenArgs.profileIsu(isu.toLong())?.let { open(AppRoutes.UserProfile(it)) }
 }
 
-/** Друзья: sharing the own profile and the invitation (with this distribution's download link) stay on this activity. */
+/** Друзья: sharing the own profile and the invitation stay on this activity. */
 @Composable
 private fun FriendsEntry(onBack: () -> Unit, navigator: Nav3AppNavigator) {
     val context = LocalContext.current

@@ -35,7 +35,8 @@ internal class KtorUsersApi(private val http: BackendHttp) : UsersApi {
     override suspend fun updateConsent(request: ConsentRequest) =
         http.callUnit(route(HttpMethod.Put, "me", "consent", body = jsonBody(request)))
 
-    override suspend fun deleteMe() = http.callUnit(route(HttpMethod.Delete, "me"))
+    override suspend fun deleteMe(accessToken: String) =
+        http.callUnit(BackendRoute(HttpMethod.Delete, listOf("api", "users", "me"), bearer = accessToken))
 
     private fun route(method: HttpMethod, vararg segments: String, body: BackendBody? = null) =
         BackendRoute(method, listOf("api", "users") + segments, body = body)

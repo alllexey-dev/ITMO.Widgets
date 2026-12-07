@@ -25,7 +25,8 @@
         },
         "gender": "female",
         "familyName": "Однокурсник",
-        "givenName": "Четвёртый"
+        "givenName": "Четвёртый",
+        "birthday": null
       },
       "relationship": "OUTGOING",
       "requestedAt": "2026-10-04T18:30:00Z"

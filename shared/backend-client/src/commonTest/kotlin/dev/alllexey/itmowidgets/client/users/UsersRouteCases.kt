@@ -6,6 +6,9 @@ import dev.alllexey.itmowidgets.client.support.RouteCase
 object UsersRouteCases {
     val settings = UserPrivacySettings(SharingVisibility.ALL, SharingVisibility.NOBODY, SharingVisibility.FRIENDS)
 
+    /** The same three audiences with the birthday audience chosen: the fourth key goes out only then. */
+    val birthdaySettings = settings.copy(birthdayVisibility = SharingVisibility.FRIENDS)
+
     val userProfile = RouteCase("userProfile") { users.userProfile(SyntheticUsers.ISU) }
     val userFriends = RouteCase("userFriends") { users.userFriends(SyntheticUsers.OTHER_ISU) }
     val lookupUsers = RouteCase("lookupUsers") {
@@ -18,7 +21,7 @@ object UsersRouteCases {
     }
     val myUserData = RouteCase("myUserData") { users.myUserData() }
     val updateConsent = RouteCase("updateConsent") { users.updateConsent(ConsentRequest(1)) }
-    val deleteMe = RouteCase("deleteMe") { users.deleteMe() }
+    val deleteMe = RouteCase("deleteMe") { users.deleteMe(SyntheticUsers.FRESH_ACCESS_TOKEN) }
 
     val all: List<RouteCase> = listOf(
         userProfile,

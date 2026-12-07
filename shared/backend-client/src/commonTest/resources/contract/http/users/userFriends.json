@@ -25,7 +25,8 @@
         },
         "gender": "female",
         "familyName": "Друг",
-        "givenName": "Первый"
+        "givenName": "Первый",
+        "birthday": "02-29"
       },
       "relationship": "FRIENDS",
       "requestedAt": null
@@ -54,7 +55,8 @@
         },
         "gender": "female",
         "familyName": "Однокурсник",
-        "givenName": "Третий"
+        "givenName": "Третий",
+        "birthday": null
       },
       "relationship": "INCOMING",
       "requestedAt": "2026-10-04T18:30:00Z"
@@ -83,7 +85,8 @@
         },
         "gender": "female",
         "familyName": "Однокурсник",
-        "givenName": "Четвёртый"
+        "givenName": "Четвёртый",
+        "birthday": null
       },
       "relationship": "OUTGOING",
       "requestedAt": "2026-10-04T18:30:00Z"
@@ -101,7 +104,8 @@
         },
         "gender": null,
         "familyName": null,
-        "givenName": null
+        "givenName": null,
+        "birthday": null
       },
       "relationship": "NONE",
       "requestedAt": null

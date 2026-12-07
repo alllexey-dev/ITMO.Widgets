@@ -372,7 +372,23 @@ The widget extension reads App Group files on each timeline request and makes no
   counts as none. It offers how to add one, the Lock Screen widgets and the Control.
 - A widget's tile is its `containerBackground` alone (`widgetTile`), which the system draws edge to edge and removes
   in StandBy and the tinted and clear styles. Outside WidgetKit, which ignores it, the gallery's `WidgetStage` and
-  the snapshot tests set `paintsWidgetTile` so the entry view paints the same colour under its content.
+  the snapshot tests set `paintsWidgetTile` so the entry view paints the same colour under its content, in full
+  colour only.
+- Rendering modes (`widgetRenderingMode`): full colour on the light and dark Home Screen and on a focused Mac
+  desktop; accented on the tinted and clear Home Screen (iOS 18 and 26) and in macOS's tinted and clear widget
+  styles; vibrant on the Lock Screen and on a Mac desktop while another window is in front (Apple's "Preparing
+  widgets for additional platforms, contexts, and appearances" and the HIG's Widgets page). Outside full colour the
+  system drops the hues and keeps only each pixel's alpha (accented, then tinted white) or makes alpha and
+  brightness the strength of its vibrant effect, so an opaque card became a solid plate as strong as its text and
+  hid it. The entry views build `WidgetColors(palette:renderingMode:)`: in full colour the theme's roles, otherwise
+  white at a few opacities - text, glyphs, the type bars and the now line opaque, secondary text 0.72, cards,
+  buttons and pills as washes (a lesson 0.14, the current one 0.3, a chip 0.2), so the current lesson still stands
+  out and no fill covers its text; the semantic colours (warning, success, error, the lesson types) go through it
+  too. The QR widget keeps its plate with the code as holes and draws its symbols and captions white
+  (`QrWidgetStyle.foreground`). The Lock Screen families were built for vibrant and stay as they are.
+  `WidgetSnapshotTests` draws every widget in both modes through `SystemWidgetLook`: the entry view's alpha in white
+  over a wallpaper, the accented treatment, which also reproduces the faded Mac desktop the bug was reported on; the
+  real glass and vibrant blur are not drawn.
 - Every Home Screen widget sets `.contentMarginsDisabled()`: the entry views keep their own inset, the same in the
   gallery, the snapshot tests and on the Home Screen.
 

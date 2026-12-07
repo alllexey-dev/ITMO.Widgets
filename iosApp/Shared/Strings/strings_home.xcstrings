@@ -97,26 +97,146 @@
         }
       }
     },
-    "today_day_title" : {
+    "today_birthday_friday" : {
       "comment" : "Generated from strings_home.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пары"
+            "value" : "В пятницу, %1$@"
           }
         }
       }
     },
-    "today_empty_title" : {
+    "today_birthday_monday" : {
       "comment" : "Generated from strings_home.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сегодня и завтра пар нет"
+            "value" : "В понедельник, %1$@"
+          }
+        }
+      }
+    },
+    "today_birthday_saturday" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В субботу, %1$@"
+          }
+        }
+      }
+    },
+    "today_birthday_sunday" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В воскресенье, %1$@"
+          }
+        }
+      }
+    },
+    "today_birthday_thursday" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В четверг, %1$@"
+          }
+        }
+      }
+    },
+    "today_birthday_today" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сегодня"
+          }
+        }
+      }
+    },
+    "today_birthday_tomorrow" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра, %1$@"
+          }
+        }
+      }
+    },
+    "today_birthday_tuesday" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во вторник, %1$@"
+          }
+        }
+      }
+    },
+    "today_birthday_wednesday" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В среду, %1$@"
+          }
+        }
+      }
+    },
+    "today_birthdays_title" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дни рождения"
+          }
+        }
+      }
+    },
+    "today_free_text" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня и завтра свободны"
+          }
+        }
+      }
+    },
+    "today_free_title" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пар нет"
           }
         }
       }
@@ -217,6 +337,66 @@
         }
       }
     },
+    "today_over_text" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра пар нет"
+          }
+        }
+      }
+    },
+    "today_over_title" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пары закончились"
+          }
+        }
+      }
+    },
+    "today_rest_count" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ещё %1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "today_rest_title" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дальше сегодня"
+          }
+        }
+      }
+    },
+    "today_rest_tomorrow_title" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дальше завтра"
+          }
+        }
+      }
+    },
     "today_route" : {
       "comment" : "Generated from strings_home.xml",
       "extractionState" : "manual",
@@ -253,14 +433,26 @@
         }
       }
     },
-    "today_tomorrow_title" : {
+    "today_tomorrow_from" : {
       "comment" : "Generated from strings_home.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завтра"
+            "value" : "С %1$@"
+          }
+        }
+      }
+    },
+    "today_tomorrow_row" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра %1$@"
           }
         }
       }

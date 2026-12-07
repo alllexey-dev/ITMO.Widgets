@@ -106,8 +106,8 @@ sealed interface RecordbookValue {
     /** The result of a passed or failed subject as a pill: `4C`, `Зачёт`, `2FX`, `Неявка`. */
     data class Result(val text: UiText, val tone: RecordbookTone) : RecordbookValue
 
-    /** Physical education: the sport total in a small ring of [visits] and [bonus] shares of the turn. */
-    data class Sport(val text: String, val visits: Float, val bonus: Float) : RecordbookValue
+    /** Physical education: a small ring with [visits] and [bonus] shares, or a full ring when [goalReached]. */
+    data class Sport(val text: String, val visits: Float, val bonus: Float, val goalReached: Boolean) : RecordbookValue
 
     /** No number yet: a dash. */
     data object None : RecordbookValue

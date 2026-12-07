@@ -34,6 +34,27 @@ final class SettingsUITests: XCTestCase {
         attachScreenshot(named: "connection")
     }
 
+    /// App Review 5.1.1(v): the last row of the connection screen opens the account deletion. The demo has no
+    /// account, so the screen opens and stops at its first step.
+    func testTheConnectionScreenOpensTheAccountDeletion() {
+        let app = XCUIApplication.itmo(session: .demo)
+        app.launch()
+        openSettings(app)
+        element(app, "settings.row.page_services").tap()
+        XCTAssertTrue(element(app, "connection.screen").waitForExistence(timeout: stepTimeout))
+
+        let delete = element(app, "connection.delete")
+        XCTAssertTrue(delete.waitForExistence(timeout: stepTimeout))
+        for _ in 0..<4 where !delete.isHittable {
+            element(app, "connection.screen").swipeUp()
+        }
+        delete.tap()
+
+        XCTAssertTrue(element(app, "accountDeletion.screen").waitForExistence(timeout: stepTimeout))
+        XCTAssertTrue(element(app, "accountDeletion.continue").waitForExistence(timeout: stepTimeout))
+        attachScreenshot(named: "account-deletion")
+    }
+
     func testASwitchKeepsItsValueAcrossARelaunch() {
         let app = XCUIApplication.itmo(session: .demo)
         app.launch()
