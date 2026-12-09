@@ -58,6 +58,23 @@ class TodayPresenterTest {
     }
 
     @Test
+    fun theGroupedDayIncludesBothCurrentLessonsUntilTheFirstEnds() {
+        val lessons = listOf(dayLesson("17:10", "18:40", "Лекция"), dayLesson("18:30", "20:00", "Велоспорт"))
+        val days = listOf(LessonDay(monday, lessons, null))
+
+        val overlapping = state(at("18:38"), days)
+        assertEquals("Лекция", overlapping.hero?.subject)
+        assertEquals(listOf("Велоспорт"), subjects(overlapping.day!!))
+        val group = overlapping.dayWithConcurrentLessons!!
+        assertEquals(listOf("Лекция", "Велоспорт"), subjects(group))
+        assertTrue(group.items.filterIsInstance<TimelineItem.Lesson>().all { it.lesson.state == LessonState.NOW })
+
+        val later = state(at("18:40"), days)
+        assertEquals("Велоспорт", later.hero?.subject)
+        assertNull(later.dayWithConcurrentLessons)
+    }
+
+    @Test
     fun underTheHeroIsWhatIsLeftOfTheDayWithoutTheHerosLesson() {
         val day = content("12:22").day!!
 

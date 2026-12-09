@@ -149,9 +149,11 @@ private fun Content(state: TodayUiState.Content, actions: TodayActions, listStat
         ),
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
-        state.hero?.let { hero -> item(key = "hero") { Hero(hero, actions) } }
+        if (state.dayWithConcurrentLessons == null) {
+            state.hero?.let { hero -> item(key = "hero") { Hero(hero, actions) } }
+        }
         state.free?.let { free -> item(key = "free") { Free(free) } }
-        val day = state.day
+        val day = state.dayWithConcurrentLessons ?: state.day
         val stale = state.stale
         if (day != null) {
             item(key = "day-title") { SectionHeader(day.title.asString(), count = day.count?.asString()) }

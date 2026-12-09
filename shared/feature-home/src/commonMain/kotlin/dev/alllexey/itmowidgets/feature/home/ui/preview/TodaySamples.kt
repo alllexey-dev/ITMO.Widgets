@@ -121,6 +121,28 @@ object TodaySamples {
     /** The whole feed: a lesson that runs, the rest of the day, a thing to do, birthdays and tomorrow. */
     val Feed: TodayUiState = at("12:22", todos = listOf(BarsTodo), friends = Friends)
 
+    val Overlap: TodayUiState = TodayPresenter.state(
+        LocalDateTime(Monday, LocalTime(18, 38)),
+        listOf(
+            LessonDay(
+                Monday,
+                listOf(
+                    lesson("17:10", "18:40", "Языки программирования", 1, "Белов Павел Игоревич", null, null, online = true),
+                    lesson(
+                        "18:30", "20:00", "Велоспорт", 11, "Захаров Николай Иванович", "спортзал", "Ломоносова ул., 9",
+                        sport = SportMark.BOOKED,
+                    ),
+                ),
+                null,
+            ),
+        ),
+        emptyList(),
+        emptyList(),
+        TodayRefresh.Done,
+        refreshing = false,
+        Zone,
+    )
+
     /** The next lesson in a room with a long name: the address goes under it on a narrow phone. */
     val LongRoom: TodayUiState = TodayPresenter.state(
         LocalDateTime(Monday, LocalTime(9, 30)),

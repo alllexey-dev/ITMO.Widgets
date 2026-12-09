@@ -2,7 +2,6 @@ package dev.alllexey.itmowidgets.designsystem.kit
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -75,7 +76,8 @@ sealed interface TimelineRow {
  * The lessons of one day on a time rail, the app's one day list: the time column, a rail with a dot per lesson in
  * its type's colour, the elapsed part of the day in `primary`, and the lesson's lines without a card around them; a
  * [TimelineRow.End] closes the rail with the time the day ends, which the lesson above it then leaves out;
- * done lessons are dimmed, the current one sits on a `primary` tint with the time left. With [showNow] the `сейчас`
+ * done lessons are dimmed, and adjacent current lessons share a `primary` tint with a divider and separate times left.
+ * With [showNow] the `сейчас`
  * marker stands where
  * the elapsed part ends inside the current lesson or gap (today); without it another day shows no marker. With
  * [onLessonClick] each lesson is a target that reports its index in [rows] (the lesson sheet); [lessonTag] names it
@@ -104,6 +106,8 @@ fun LessonTimeline(
                     showNow,
                     onLessonClick?.let { click -> { click(index) } },
                     lessonTag?.invoke(index),
+                    joinsPrevious = row.isCurrent && rows.getOrNull(index - 1).isCurrent,
+                    joinsNext = row.isCurrent && rows.getOrNull(index + 1).isCurrent,
                 )
                 is TimelineRow.Gap -> GapRow(row, showNow)
                 is TimelineRow.End -> EndRow(row)
@@ -111,6 +115,9 @@ fun LessonTimeline(
         }
     }
 }
+
+private val TimelineRow?.isCurrent: Boolean
+    get() = this is TimelineRow.Lesson && lesson.state == LessonState.Now
 
 @Composable
 private fun LessonRow(
@@ -121,21 +128,40 @@ private fun LessonRow(
     showNow: Boolean,
     onClick: (() -> Unit)?,
     tag: String?,
+    joinsPrevious: Boolean,
+    joinsNext: Boolean,
 ) {
     val lesson = row.lesson
-    val now = lesson.state == LessonState.Now
+    val now = row.isCurrent
     val done = lesson.state == LessonState.Done
     val rail = railColors()
     val type = lesson.accent
+    val grouped = joinsPrevious || joinsNext
+    val cardShape = ItmoTheme.shapes.cardContent
+    val shape = if (grouped) {
+        cardShape.copy(
+            topStart = if (joinsPrevious) CornerSize(0.dp) else cardShape.topStart,
+            topEnd = if (joinsPrevious) CornerSize(0.dp) else cardShape.topEnd,
+            bottomStart = if (joinsNext) CornerSize(0.dp) else cardShape.bottomStart,
+            bottomEnd = if (joinsNext) CornerSize(0.dp) else cardShape.bottomEnd,
+        )
+    } else {
+        cardShape
+    }
+    val typography = ItmoTheme.typography
+    val contentInset = ItmoTheme.spacing.content
+    val dividerColor = ItmoTheme.colorScheme.primary.copy(alpha = TRACK_ALPHA)
+    // A row joined to the one above starts its text lower (the divider's inset), so its dot and time follow it.
+    val shift = if (joinsPrevious) contentInset - LessonTopGap - ItmoTheme.spacing.compact else 0.dp
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        // The column grows with a large font instead of breaking `10:00`.
+        // Tabular digits keep joined edges aligned even when the time column grows with a large font.
         Column(
-            Modifier.widthIn(min = TimeColumn).padding(top = ItmoTheme.spacing.content).alpha(if (done) DONE_ALPHA else 1f),
+            Modifier.widthIn(min = TimeColumn).padding(top = ItmoTheme.spacing.content + shift).alpha(if (done) DONE_ALPHA else 1f),
         ) {
             Text(
                 lesson.start,
                 color = if (now) ItmoTheme.colorScheme.primary else ItmoTheme.colorScheme.onSurface,
-                style = ItmoTheme.typography.titleSmall,
+                style = if (grouped) typography.titleSmall.copy(fontFeatureSettings = "tnum") else typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 softWrap = false,
             )
@@ -143,14 +169,14 @@ private fun LessonRow(
                 Text(
                     lesson.end,
                     color = ItmoTheme.colorScheme.onSurfaceVariant,
-                    style = ItmoTheme.typography.bodySmall,
+                    style = if (grouped) typography.bodySmall.copy(fontFeatureSettings = "tnum") else typography.bodySmall,
                     softWrap = false,
                 )
             }
         }
         Box(
             Modifier.width(RailWidth).fillMaxHeight().drawBehind {
-                val dotY = DotY.toPx()
+                val dotY = (DotY + shift).toPx()
                 val center = Offset(size.width / 2, dotY)
                 if (!first) {
                     drawLine(
@@ -178,16 +204,34 @@ private fun LessonRow(
         Surface(
             Modifier
                 .weight(1f)
-                .padding(start = ItmoTheme.spacing.related, top = LessonTopGap, bottom = LessonBottomGap)
+                .padding(
+                    start = ItmoTheme.spacing.related,
+                    top = if (joinsPrevious) 0.dp else LessonTopGap,
+                    bottom = if (joinsNext) 0.dp else LessonBottomGap,
+                )
                 .alpha(if (done) DONE_ALPHA else 1f)
-                .then(if (onClick != null) Modifier.clip(ItmoTheme.shapes.cardContent).clickable(onClick = onClick) else Modifier)
+                .then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier)
                 .then(if (tag != null) Modifier.testTag(tag) else Modifier),
-            shape = ItmoTheme.shapes.cardContent,
+            shape = shape,
             color = if (now) ItmoTheme.colorScheme.primary.copy(alpha = NOW_TINT_ALPHA) else Color.Transparent,
             contentColor = ItmoTheme.colorScheme.onSurface,
         ) {
             Column(
-                Modifier.padding(horizontal = ItmoTheme.spacing.content, vertical = ItmoTheme.spacing.compact),
+                Modifier
+                    .drawBehind {
+                        if (joinsNext) {
+                            val inset = contentInset.toPx()
+                            val thickness = 1.dp.toPx()
+                            val y = size.height - thickness / 2
+                            drawLine(dividerColor, Offset(inset, y), Offset(size.width - inset, y), thickness)
+                        }
+                    }
+                    .padding(
+                        start = contentInset,
+                        end = contentInset,
+                        top = if (joinsPrevious) contentInset else ItmoTheme.spacing.compact,
+                        bottom = if (joinsNext) contentInset else ItmoTheme.spacing.compact,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
             ) {
                 LessonLines(lesson, onContainer = false)
@@ -214,7 +258,7 @@ private fun LessonRow(
                         )
                     }
                 }
-                if (row.overlapNote != null) {
+                if (!grouped && row.overlapNote != null) {
                     Text(row.overlapNote, color = secondary(false), style = ItmoTheme.typography.bodySmall)
                 }
                 if (row.changeNote != null) {
