@@ -166,6 +166,7 @@
     <string name="recordbook_source_sport">Спорт</string>
     <string name="recordbook_source_since">%1$s, %2$s</string>
     <string name="recordbook_sport_meta">%1$s, баллы за спорт</string>
+    <string name="recordbook_sport_credit_earned">Условия зачёта выполнены</string>
     <string name="recordbook_bars_offer">Контрольные и минимумы из БАРС</string>
     <string name="recordbook_bars_connect">Подключить</string>
     <string name="recordbook_bars_hide">Скрыть</string>

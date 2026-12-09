@@ -7,6 +7,7 @@ import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookBarsMerge
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSessionWindow
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSportState
+import dev.alllexey.itmowidgets.feature.recordbook.domain.earnsCreditFor
 import dev.alllexey.itmowidgets.feature.recordbook.domain.formatRecordbookNumber
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookAssessmentKind
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookProgram
@@ -91,7 +92,12 @@ internal object RecordbookPresenter {
         }
         val shown = journals?.let { RecordbookBarsMerge.apply(input.official, it) } ?: input.official
         val entries = input.official.zip(shown) { official, merged ->
-            Entry(official, merged, RecordbookPointsRule.pick(official, merged, input.sheets[official.disciplineId]))
+            Entry(
+                official = official,
+                shown = merged,
+                points = RecordbookPointsRule.pick(official, merged, input.sheets[official.disciplineId]),
+                sportCreditEarned = input.sport.earnsCreditFor(merged),
+            )
         }
         val sections = listOfNotNull(
             section(RecordbookStrings.recordbook_attention_section, entries.filter { it.official.key in input.attention }, input),
@@ -114,7 +120,12 @@ internal object RecordbookPresenter {
     }
 
     /** A subject as My ITMO lists it, as the list shows it (BARS laid over when it has a journal) and its [points]. */
-    private data class Entry(val official: RecordbookSubject, val shown: RecordbookSubject, val points: RecordbookPoints) {
+    private data class Entry(
+        val official: RecordbookSubject,
+        val shown: RecordbookSubject,
+        val points: RecordbookPoints,
+        val sportCreditEarned: Boolean,
+    ) {
         val fromBars: Boolean get() = shown.barsJournal != null
     }
 
@@ -125,10 +136,16 @@ internal object RecordbookPresenter {
     private fun row(entry: Entry, input: RecordbookInput): RecordbookRow {
         val subject = entry.shown
         val reason = input.attention[entry.official.key]
-        val metaTone = when (reason) {
-            null -> RecordbookTone.NEUTRAL
-            is RecordbookAttentionReason.SportShort -> RecordbookTone.WARN
+        val metaTone = when {
+            entry.sportCreditEarned -> RecordbookTone.OK
+            reason == null -> RecordbookTone.NEUTRAL
+            reason is RecordbookAttentionReason.SportShort -> RecordbookTone.WARN
             else -> RecordbookTone.BAD
+        }
+        val metaText = when {
+            entry.sportCreditEarned -> UiText.Res(RecordbookStrings.recordbook_sport_credit_earned)
+            reason != null -> reasonText(reason)
+            else -> meta(subject, input)
         }
         val stale = source(entry) == RecordbookSource.BARS && input.bars is RecordbookBarsData.Expired
         val source = source(entry)
@@ -136,7 +153,7 @@ internal object RecordbookPresenter {
             id = subject.entryId,
             key = entry.official.key,
             name = subject.name,
-            meta = reason?.let(::reasonText) ?: meta(subject, input),
+            meta = metaText,
             metaTone = metaTone,
             value = value(entry, input, if (reason == null) RecordbookTone.PRIMARY else metaTone),
             source = sourceLabel(source, if (stale) (input.bars as RecordbookBarsData.Expired).at else null, input),
@@ -222,7 +239,7 @@ internal object RecordbookPresenter {
         else "${at.date.format(DateTexts.DAY)} ${at.date.format(DateTexts.MONTH_SHORT)}"
 
     private fun summary(entries: List<Entry>): RecordbookSummary {
-        val passed = entries.filter { it.shown.status == RecordbookSubjectStatus.PASSED }
+        val passed = entries.filter { it.sportCreditEarned || it.shown.status == RecordbookSubjectStatus.PASSED }
         val graded = passed.filter { !it.official.isPhysicalEducation && it.shown.assessmentKind != RecordbookAssessmentKind.CREDIT }
             .mapNotNull { it.points.points }
         return RecordbookSummary(
