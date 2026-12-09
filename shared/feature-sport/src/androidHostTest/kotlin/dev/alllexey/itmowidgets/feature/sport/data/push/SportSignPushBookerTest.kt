@@ -63,29 +63,76 @@ class SportSignPushBookerTest {
         }
     }
 
-    @Test fun `legacy capacity signature leaves the queue active without notification`() = runTest {
-        val fixture = Fixture(false)
-        fixture.response = errorJson(NO_CAPACITY_MESSAGE + " synthetic-context-more-than-20")
-        fixture.run()
-        assertTrue(fixture.queue.isEmpty())
-        assertTrue(fixture.notifications.isEmpty())
-        assertTrue(fixture.results.observe().first().isEmpty())
+    @Test fun `no capacity leaves the queue active without notification`() = runTest {
+        val cases = listOf(
+            setUp { refuse(NO_CAPACITY) },
+            // What MyITMO answered before: HTTP 200 and the lesson after the reason.
+            setUp { response = errorJson("$REFUSAL$NO_CAPACITY synthetic-context-more-than-20") },
+        )
+        for (setUp in cases) {
+            val fixture = Fixture(false).apply(setUp)
+            fixture.run()
+            assertTrue(fixture.queue.isEmpty())
+            assertTrue(fixture.notifications.isEmpty())
+            assertTrue(fixture.results.observe().first().isEmpty())
+            assertEquals(0, fixture.calendarCalls)
+        }
     }
 
     @Test fun `other MyITMO rejections cancel only the matching kind and notify failure`() = runTest {
         for (auto in listOf(false, true)) {
             val fixture = Fixture(auto)
-            fixture.response = errorJson("Synthetic booking rule rejection")
+            fixture.refuse(DAY_LIMIT)
             fixture.run()
             assertEquals(listOf("/api/sport/${if (auto) "auto" else "free"}-sign/lesson/42/cancel"), fixture.queue)
             assertEquals(UiText.Res(CoreStrings.notification_sport_failure), fixture.notifications.single().title)
             assertEquals(listOf(42L to false), fixture.results.observe().first().map { it.lessonId to it.booked })
+            assertEquals(1, fixture.calendarCalls)
         }
-        // Preserve the legacy signature's context-length condition, not a generic substring test.
-        val shortContext = Fixture(false)
-        shortContext.response = errorJson(NO_CAPACITY_MESSAGE + "x".repeat(20))
-        shortContext.run()
-        assertTrue(shortContext.queue.single().endsWith("/cancel"))
+        // No capacity next to another reason is that other reason's refusal: a free place would not help.
+        val mixed = Fixture(false)
+        mixed.refuse("$NO_CAPACITY, Занятие в прошлом")
+        mixed.run()
+        assertTrue(mixed.queue.single().endsWith("/cancel"))
+        // An error envelope on HTTP 200 is still a refusal.
+        val legacy = Fixture(false)
+        legacy.response = errorJson("Synthetic booking rule rejection")
+        legacy.run()
+        assertTrue(legacy.queue.single().endsWith("/cancel"))
+    }
+
+    @Test fun `a refusal of a lesson already in the calendar satisfies the entry without a notice`() = runTest {
+        for (auto in listOf(false, true)) {
+            val fixture = Fixture(auto)
+            fixture.refuse("$DAY_LIMIT, Есть запись на занятия в это время: Секция в 2026-09-21")
+            fixture.calendar = calendarOf(42)
+            fixture.run()
+            assertEquals(listOf("/api/sport/${if (auto) "auto" else "free"}-sign/lesson/42/mark-satisfied"), fixture.queue)
+            assertTrue(fixture.notifications.isEmpty())
+            assertTrue(fixture.results.observe().first().isEmpty())
+            assertEquals(1, fixture.widgetRefresh)
+            assertEquals(
+                listOf(SportAttemptOutcome.SKIPPED to "already_booked"),
+                fixture.reports.map { it.outcome to it.reason },
+            )
+            assertEquals("date_start=2026-09-20&date_end=2026-09-22", fixture.calendarQuery)
+        }
+    }
+
+    @Test fun `a refusal with an unread calendar decides nothing`() = runTest {
+        val cases = listOf(
+            setUp { calendarStatus = 502; calendar = "<html>Bad Gateway</html>" } to "myitmo_error",
+            setUp { calendarFailure = SocketTimeoutException("Synthetic read timeout") } to "timeout",
+        )
+        for ((setUp, reason) in cases) {
+            val fixture = Fixture(false).apply(setUp)
+            fixture.refuse(DAY_LIMIT)
+            fixture.run()
+            assertTrue(fixture.queue.isEmpty())
+            assertTrue(fixture.notifications.isEmpty())
+            assertTrue(fixture.results.observe().first().isEmpty())
+            assertEquals(listOf(SportAttemptOutcome.FAILED to reason), fixture.reports.map { it.outcome to it.reason })
+        }
     }
 
     @Test fun `network and malformed responses never cancel or notify`() = runTest {
@@ -119,13 +166,18 @@ class SportSignPushBookerTest {
         assertEquals(listOf("WARNING:SportSignPush:Malformed sport push lesson skipped"), fixture.diagnostics.messages.take(2).distinct())
     }
 
-    @Test fun `an envelope on a non-2xx status is retried later, never cancelled`() = runTest {
-        val fixture = Fixture(false)
-        fixture.status = 400
-        fixture.response = errorJson("Synthetic booking rule rejection")
-        fixture.run()
-        assertTrue(fixture.queue.isEmpty())
-        assertTrue(fixture.notifications.isEmpty())
+    @Test fun `an envelope that is not the sign-up refusal is retried later, never cancelled`() = runTest {
+        val cases = listOf(
+            setUp { status = 400; response = errorJson("Synthetic booking rule rejection") },
+            setUp { status = 500; response = errorJson("$REFUSAL$DAY_LIMIT", code = 137) },
+        )
+        for (setUp in cases) {
+            val fixture = Fixture(false).apply(setUp)
+            fixture.run()
+            assertTrue(fixture.queue.isEmpty())
+            assertTrue(fixture.notifications.isEmpty())
+            assertEquals(0, fixture.calendarCalls)
+        }
     }
 
     @Test fun `disabled community services do not book or refresh`() = runTest {
@@ -156,11 +208,11 @@ class SportSignPushBookerTest {
             ),
             booked.reports,
         )
-        for ((response, outcome) in listOf(
-            errorJson("Synthetic booking rule rejection") to SportAttemptOutcome.REJECTED,
-            errorJson(NO_CAPACITY_MESSAGE + " synthetic-context-more-than-20") to SportAttemptOutcome.FULL,
+        for ((reasons, outcome) in listOf(
+            DAY_LIMIT to SportAttemptOutcome.REJECTED,
+            NO_CAPACITY to SportAttemptOutcome.FULL,
         )) {
-            val fixture = Fixture(true).apply { this.response = response; run() }
+            val fixture = Fixture(true).apply { refuse(reasons); run() }
             assertEquals(listOf(outcome to null), fixture.reports.map { it.outcome to it.reason })
         }
     }
@@ -259,6 +311,11 @@ class SportSignPushBookerTest {
         var status = 200
         var networkFailure = false
         var failure: Exception? = null
+        var calendar = calendarOf()
+        var calendarStatus = 200
+        var calendarFailure: Exception? = null
+        var calendarCalls = 0
+        var calendarQuery: String? = null
         var failQueue = false
         val reports = mutableListOf<SportAttemptReportRequest>()
         var failFirst = false
@@ -268,7 +325,12 @@ class SportSignPushBookerTest {
         var pendingRefresh = 0
         var widgetRefresh = 0
         private val clients = Core2Harness(Core2Harness.session()) { request ->
-            if (request.url.host == "my.itmo.ru") {
+            if (request.url.encodedPath == "/api/sport/personal/calendar") {
+                calendarCalls++
+                calendarQuery = request.url.encodedQuery
+                calendarFailure?.let { throw it }
+                respondJson(calendar, io.ktor.http.HttpStatusCode.fromValue(calendarStatus))
+            } else if (request.url.host == "my.itmo.ru") {
                 signCalls++
                 if (networkFailure || (failFirst && signCalls == 1)) throw IOException("Synthetic network failure")
                 failure?.let { throw it }
@@ -299,6 +361,12 @@ class SportSignPushBookerTest {
             reports += report
         }
 
+        /** MyITMO's sign-up refusal as it comes now: HTTP 400, code 137, the reasons after one prefix. */
+        fun refuse(reasons: String) {
+            status = 400
+            response = errorJson(REFUSAL + reasons, code = 137)
+        }
+
         suspend fun run(vararg lessons: String, enabled: Boolean = true, receipt: PushReceipt = RECEIPT) {
             gate.optedIn.value = enabled
             val payload = "{\"sportLessons\":[${lessons.ifEmpty { arrayOf(lesson(42)) }.joinToString(",")}] }"
@@ -321,9 +389,21 @@ class SportSignPushBookerTest {
             priority = PushPriority.NORMAL, originalPriority = PushPriority.HIGH,
         )
 
-        private const val NO_CAPACITY_MESSAGE = "нельзя записать студента: нет свободных мест на занятии"
+        private const val REFUSAL = "нельзя записать студента: "
+        private const val NO_CAPACITY = "нет свободных мест на занятии"
+        private const val DAY_LIMIT = "Выбрано 1 занятие в этот день"
 
-        private fun errorJson(message: String) = """{"error_code":2,"error_message":"$message","result":null}"""
+        private fun errorJson(message: String, code: Int = 2) =
+            """{"error_code":$code,"error_message":"$message","result":null}"""
+
+        /** The personal calendar of 2026-09-21 with these lessons. */
+        private fun calendarOf(vararg lessons: Long): String {
+            val entries = lessons.joinToString(",") {
+                """{"id":$it,"date":"2026-09-21T12:00:00+03:00","date_end":"2026-09-21T13:00:00+03:00",""" +
+                    """"section_id":2,"section_name":"Секция","section_level":1}"""
+            }
+            return """{"error_code":0,"error_message":null,"result":[{"date":"2026-09-21","lessons":[$entries]}]}"""
+        }
         private fun lesson(id: Long, expired: Boolean = false, section: String = "  Секция  "): String {
             val date = if (expired) "2026-09-01" else "2026-09-21"
             return """{"id":$id,"sectionId":2,"sectionName":"$section","sectionLevel":1,"level":1,"typeId":2,""" +

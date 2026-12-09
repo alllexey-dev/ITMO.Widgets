@@ -180,7 +180,7 @@ class SportGoldenTest {
     fun `MyITMO sign-up and Backend queue actions`() = runTest {
         val harness = harness().apply {
             myItmo["POST /api/sport/sign/schedule/lessons"] = myItmoFixture("lessons.json")
-            myItmo["DELETE /api/sport/sign/schedule/lessons"] = myItmoFixture("lessons.json")
+            myItmo["DELETE /api/sport/sign/schedule/lessons"] = myItmoFixture("sign-out.json")
             backend["POST /api/sport/free-sign/entry/create"] = contractFixture("http/sport-free-sign/createSportFreeSignEntry.json")
             backend["POST /api/sport/free-sign/entry/11/cancel"] = contractFixture("http/sport-free-sign/cancelSportFreeSignEntry.json")
             backend["POST /api/sport/auto-sign/entry/create"] = contractFixture("http/sport-auto-sign/createSportAutoSignEntry.json")
@@ -195,8 +195,8 @@ class SportGoldenTest {
             "auto create" to harness.actions.createAutoSignEntry(9101),
             "auto cancel" to harness.actions.cancelAutoSignEntry(21)
         )
-        harness.myItmo["POST /api/sport/sign/schedule/lessons"] = myItmoFixture("sign-in-error.json")
-        harness.myItmo["DELETE /api/sport/sign/schedule/lessons"] = myItmoFixture("sign-out-error.json")
+        harness.myItmo["POST /api/sport/sign/schedule/lessons"] = "400|" + myItmoFixture("sign-in-error.json")
+        harness.myItmo["DELETE /api/sport/sign/schedule/lessons"] = "400|" + myItmoFixture("sign-out-error.json")
         results["sign in rejected"] = harness.actions.signIn(500001)
         results["sign out rejected"] = harness.actions.signOut(500001)
 
@@ -207,10 +207,14 @@ class SportGoldenTest {
     fun `sign-up outcomes keep the MyITMO message and the network distinction`() = runTest {
         val answers = linkedMapOf(
             "signed in" to myItmoFixture("lessons.json"),
-            "rejected with reasons (137)" to myItmoFixture("sign-in-error.json"),
-            "no capacity" to noCapacity(" synthetic-context-more-than-20"),
-            "no capacity without context" to noCapacity("x".repeat(20)),
-            "HTTP 400 envelope" to "400|" + myItmoFixture("sign-in-error.json"),
+            "rejected with reasons (137)" to "400|" + myItmoFixture("sign-in-error.json"),
+            "no capacity" to "400|" + refusal(NO_CAPACITY),
+            "no capacity with context" to "400|" + refusal("$NO_CAPACITY (student 100001, lesson 500001)"),
+            "no capacity among other reasons" to "400|" + refusal("Выбрано 2 занятия на неделе: 2026-10-05, $NO_CAPACITY"),
+            "refusal on HTTP 200" to myItmoFixture("sign-in-error.json"),
+            "session code on HTTP 200" to """{"error_code":401,"error_message":"synthetic","result":null}""",
+            "HTTP 400 with another code" to """400|{"error_code":94,"error_message":"synthetic","result":null}""",
+            "HTTP 500 envelope" to """500|{"error_code":1,"error_message":"synthetic","result":null}""",
             "HTTP 502" to "502|<html>Bad Gateway</html>",
             "missing result" to """{"error_code":0,"error_message":null,"result":null}""",
             "network" to NETWORK
@@ -241,12 +245,19 @@ class SportGoldenTest {
                 .jsonPrimitive.content
             for ((case, answer) in listOf(
                 "signed in" to myItmoFixture("lessons.json"),
-                "rejected" to myItmoFixture("sign-in-error.json"),
-                "no capacity" to noCapacity(" synthetic-context-more-than-20"),
+                "rejected" to "400|" + myItmoFixture("sign-in-error.json"),
+                "rejected, booked already" to "400|" + myItmoFixture("sign-in-error.json"),
+                "rejected, calendar unread" to "400|" + myItmoFixture("sign-in-error.json"),
+                "no capacity" to "400|" + refusal(NO_CAPACITY),
                 "network" to NETWORK
             )) {
                 val harness = harness().apply {
                     myItmo["POST /api/sport/sign/schedule/lessons"] = answer
+                    myItmo["GET /api/sport/personal/calendar"] = when (case) {
+                        "rejected, booked already" -> myItmoFixture("calendar-booked.json")
+                        "rejected, calendar unread" -> "502|<html>Bad Gateway</html>"
+                        else -> myItmoFixture("empty.json")
+                    }
                     myItmo["GET /api/sport/sign/chosen"] = myItmoFixture("empty.json")
                     backend["POST /api/sport/sign/sync"] = contractFixture("http/sport/syncSportLessons.json")
                     for (lesson in listOf(9001, 9002)) {
@@ -268,8 +279,9 @@ class SportGoldenTest {
         assertGolden("push", *traces.map { (case, trace) -> case to trace }.toTypedArray())
     }
 
-    private fun noCapacity(context: String) =
-        """{"error_code":2,"error_message":"$NO_CAPACITY_MESSAGE$context","result":null}"""
+    /** MyITMO's enrollment refusal: code 137 with the reasons after the prefix, on HTTP 400 on the live server. */
+    private fun refusal(reasons: String) =
+        """{"error_code":137,"error_message":"нельзя записать студента: $reasons","result":null}"""
 
     private fun fcmPayload(type: String) =
         Json.parseToJsonElement(contractFixture("fcm/$type.json")).jsonObject.getValue("data").jsonObject.getValue("payload")
@@ -287,7 +299,7 @@ class SportGoldenTest {
     private companion object {
         const val TIMETABLE_LESSON = 500001L
         const val STANDARDS_LESSON = 500003L
-        const val NO_CAPACITY_MESSAGE = "нельзя записать студента: нет свободных мест на занятии"
+        const val NO_CAPACITY = "нет свободных мест на занятии"
         val WALL_CLOCK: Instant = Instant.parse("2026-10-06T00:00:00Z")
     }
 }

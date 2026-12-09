@@ -78,14 +78,18 @@ phone could not book. A report never changes the booking or the queue.
 | Outcome | Reason | When |
 |---|---|---|
 | `BOOKED` | - | MyITMO booked (`SportSignResult.Booked`) |
-| `REJECTED` | - | MyITMO refused by a rule (`Rejected`) |
-| `FULL` | - | no free place (`Full`) |
+| `REJECTED` | - | MyITMO refused by a rule (`Rejected`) and the personal calendar does not have the lesson |
+| `FULL` | - | no free place as the only reason (`Full`) |
 | `FAILED` | `timeout` | no answer: a request or read timeout (Ktor's `HttpRequestTimeoutException`, `SocketTimeoutException`; iOS `URLError.timedOut`) |
 | `FAILED` | `network` | no answer: any other I/O failure, a connect timeout included |
 | `FAILED` | `auth` | MyITMO or ITMO.ID refused the session (`MyItmoException.Auth`, envelope code 401; iOS: HTTP 401) |
-| `FAILED` | `myitmo_error` | any other answer that decides nothing: a non-2xx status, a body without `result`, an unreadable one, an unexpected client failure |
+| `FAILED` | `myitmo_error` | any other answer that decides nothing: a status that is neither 2xx nor MyITMO's refusal (code 137 on HTTP 400), a body without `result`, an unreadable one, an unexpected client failure |
 | `SKIPPED` | `lesson_ended` | the lesson ended before the work ran |
 | `SKIPPED` | `malformed` | the lesson entry does not decode or has no section name, but has a positive `id` |
+| `SKIPPED` | `already_booked` | MyITMO refused and the personal calendar has the lesson: another device of the account or the student booked it first |
+
+A refusal whose calendar check fails is `FAILED` with the reason of that failure. `already_booked` is not among the
+codes Backend's contract lists; Backend stores any code of the pattern.
 
 Never sent, by design: `signed_out`, `other_account` and `opt_out` (services off), since those pushes are dropped
 before the booking with no right or no credentials to report (`FcmDeliveryGuard`, `PushHandler`); the demo; an entry

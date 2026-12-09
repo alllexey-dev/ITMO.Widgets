@@ -1,5 +1,5 @@
 {
   "error_code": 137,
-  "error_message": "[cannot enroll student: [daily limit], [overlapping enrollment], [weekly limit]]",
+  "error_message": "нельзя записать студента: Выбрано 1 занятие в этот день, Есть запись на занятия в это время: Синтетика в 2026-01-15",
   "result": null
 }
