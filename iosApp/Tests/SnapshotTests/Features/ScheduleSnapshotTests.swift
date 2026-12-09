@@ -42,7 +42,7 @@ final class ScheduleSnapshotTests: XCTestCase {
         assertFeed(samples.Failed, named: "failed", appearances: [.light, .dark])
     }
 
-    /// Two lessons at once: one now marker, a monotonic rail and the later one's `одновременно с` note.
+    /// Two lessons at once: one tinted card, a divider, separate countdowns and one now marker.
     func testOverlap() {
         assertFeed(samples.Overlap, named: "overlap")
     }

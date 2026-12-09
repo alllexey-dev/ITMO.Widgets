@@ -19,9 +19,9 @@ enum ItmoTimelineRow: Identifiable {
 }
 
 /// The lessons of one day on a time rail, the app's only day list (a single lesson is an `ItmoLessonCard`): the time
-/// column, a rail with a dot per lesson in its type colour and the lesson's details without a card; done lessons are
-/// dimmed, the current one tinted, with the time left beside a bar; an end row closes the rail with the time the day ends, which the lesson above it
-/// then leaves out. The rows arrive computed (`ItmoTimelineRow`); `showsNow` puts the now marker where
+/// column, a rail with a dot per lesson in its type colour and the lesson's details. Done lessons are dimmed and
+/// adjacent current lessons share a tint with a divider and separate times left. An end row closes the rail with the
+/// time the day ends, which the lesson above it leaves out. `showsNow` puts the now marker where
 /// the elapsed part ends inside the current lesson or gap (today), another day shows none. With `onLesson` every
 /// lesson is a button that reports its index in `rows` (the lesson sheet).
 struct ItmoLessonTimeline: View {
@@ -44,7 +44,9 @@ struct ItmoLessonTimeline: View {
                         lesson: lesson, first: index == lessons.first, last: index == lessons.last && end == nil,
                         // The mark right under the last lesson says this time.
                         showsEnd: !(index == lessons.last && lesson.end == end), reached: reached,
-                        progress: progress, marker: showsNow
+                        progress: progress, marker: showsNow,
+                        joinsPrevious: lesson.phase == .now && isCurrentLesson(at: index - 1),
+                        joinsNext: lesson.phase == .now && isCurrentLesson(at: index + 1)
                     )
                     if let onLesson {
                         Button { onLesson(index) } label: { row.contentShape(.rect) }
@@ -56,6 +58,11 @@ struct ItmoLessonTimeline: View {
                 }
             }
         }
+    }
+
+    private func isCurrentLesson(at index: Int) -> Bool {
+        guard rows.indices.contains(index), case let .lesson(lesson, _, _) = rows[index] else { return false }
+        return lesson.phase == .now
     }
 }
 
@@ -103,6 +110,8 @@ private struct TimelineLessonRow: View {
     let reached: Bool
     let progress: CGFloat
     let marker: Bool
+    let joinsPrevious: Bool
+    let joinsNext: Bool
 
     @ScaledMetric(relativeTo: .subheadline) private var timeColumn = ItmoLessonTimes.column
     /// The dot sits on the first line of the start time.
@@ -144,7 +153,7 @@ private struct TimelineLessonRow: View {
                             .monospacedDigit()
                     }
                 }
-                if let overlapNote = lesson.overlapNote {
+                if !joinsPrevious, !joinsNext, let overlapNote = lesson.overlapNote {
                     Text(verbatim: overlapNote).font(.itmo(.labelMedium)).foregroundStyle(.secondary)
                 }
                 if let changeNote = lesson.changeNote {
@@ -157,14 +166,44 @@ private struct TimelineLessonRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, ItmoSpacing.content)
-            .padding(.vertical, ItmoSpacing.compact)
-            .background(now ? ItmoColor.primary.opacity(0.14) : .clear, in: .rect(cornerRadius: 20))
+            .padding(.top, joinsPrevious ? ItmoSpacing.content : ItmoSpacing.compact)
+            .padding(.bottom, joinsNext ? ItmoSpacing.content : ItmoSpacing.compact)
+            .overlay(alignment: .bottom) {
+                if joinsNext {
+                    Rectangle()
+                        .fill(ItmoColor.primary.opacity(0.2))
+                        .frame(height: 1)
+                        .padding(.horizontal, ItmoSpacing.content)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                }
+            }
+            .background { currentBackground }
             .opacity(done ? 0.6 : 1)
             .padding(.leading, ItmoSpacing.related)
-            .padding(.bottom, 6)
+            .padding(.bottom, joinsNext ? 0 : 6)
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var currentBackground: some View {
+        if lesson.phase == .now {
+            let tint = ItmoColor.primary.opacity(0.14)
+            let radius: CGFloat = 20
+            if joinsPrevious || joinsNext {
+                UnevenRoundedRectangle(
+                    topLeadingRadius: joinsPrevious ? 0 : radius,
+                    bottomLeadingRadius: joinsNext ? 0 : radius,
+                    bottomTrailingRadius: joinsNext ? 0 : radius,
+                    topTrailingRadius: joinsPrevious ? 0 : radius
+                )
+                .fill(tint)
+            } else {
+                RoundedRectangle(cornerRadius: radius).fill(tint)
+            }
+        }
     }
 }
 

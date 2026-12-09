@@ -111,7 +111,8 @@ struct TodayContent: View {
 
     @ViewBuilder
     private func body(of content: TodayUiStateContent) -> some View {
-        if let hero = content.hero {
+        let groupedDay = content.dayWithConcurrentLessons
+        if groupedDay == nil, let hero = content.hero {
             TodayHeroCard(hero: hero, actions: actions)
         }
         if let free = content.free {
@@ -122,7 +123,7 @@ struct TodayContent: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("today.free")
         }
-        if let day = content.day {
+        if let day = groupedDay ?? content.day {
             ItmoSectionHeader(title: day.title.resolved, count: day.count?.resolved)
             if let stale = content.stale {
                 ItmoStale(since: stale.resolved) { timeline(day) }

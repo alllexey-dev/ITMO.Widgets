@@ -37,7 +37,7 @@ something, with the `Пропуск` button ([design](../design.md#shell)). The 
   sheet ([Лист пары](schedule.md#lesson-sheet)). Overlapping lessons have rows in start order with no window between
   them. The rail fills once with one `сейчас` marker on the earliest lesson going on. Outside a shared card, the
   later row says `одновременно с «…»`.
-- On Android, adjacent current lessons share a tinted card in the timeline. When this includes the hero's lesson,
+- Adjacent current lessons share a tinted card in the timeline. When this includes the hero's lesson,
   Сегодня shows that lesson in the timeline with the others. Meeting links and routes are available in the lesson sheet.
 - `Нужно сделать`: `BarsTodoSource` (recordbook) while the background mark check found the BARS session ended
   (`BarsLoginPrompt` not `NONE`); `Войти` opens the BARS sign-in.

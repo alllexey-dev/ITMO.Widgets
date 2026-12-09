@@ -19,8 +19,8 @@ sealed interface TodayUiState {
      * The [hero] (the lesson to go to now, or tomorrow's first in the evening), under it what is left of its [day],
      * `Нужно сделать` ([todos]), `Дни рождения` ([birthdays]) and the [tomorrow] row, each only when there is
      * something. Without a hero and a day the [free] card says that there are no lessons. [stale] (`Данные на 11:44`)
-     * dims the day after a failed refresh; [refreshing] is a pull's indicator. Android uses
-     * [dayWithConcurrentLessons] in place of the hero and day when the hero can share the current highlight.
+     * dims the day after a failed refresh; [refreshing] is a pull's indicator. [dayWithConcurrentLessons] replaces
+     * the hero and day when the hero's lesson can share the current highlight.
      */
     data class Content(
         val hero: TodayHero?,
