@@ -76,11 +76,18 @@ private enum Rail {
     /// A stretch from `top` to `bottom`: elapsed up to `progress`, the now marker at the split when `marker`.
     static func draw(
         _ context: GraphicsContext, _ size: CGSize, _ top: CGFloat, _ bottom: CGFloat, _ progress: CGFloat,
-        marker: Bool, dashed: Bool = false
+        marker: Bool, dashed: Bool = false, startDotRadius: CGFloat = 0
     ) {
         let x = size.width / 2
-        let split = top + (bottom - top) * progress
-        let style = StrokeStyle(lineWidth: 2, dash: dashed ? [3, 3] : [])
+        let lineWidth: CGFloat = 2
+        let radius: CGFloat = 5
+        // Keep the entire marker inside the canvas and clear of the lesson dot as the rail advances into this row.
+        let markerTop = top + startDotRadius + radius + lineWidth
+        let markerBottom = bottom - radius
+        let showMarker = marker && progress > 0 && progress < 1 && markerTop <= markerBottom
+        let elapsed = top + (bottom - top) * progress
+        let split = showMarker ? min(max(elapsed, markerTop), markerBottom) : elapsed
+        let style = StrokeStyle(lineWidth: lineWidth, dash: dashed ? [3, 3] : [])
         func line(_ from: CGFloat, _ to: CGFloat, _ color: Color) {
             guard to > from else { return }
             var path = Path()
@@ -90,8 +97,8 @@ private enum Rail {
         }
         line(top, split, passed)
         line(split, bottom, ahead)
-        if marker, progress > 0, progress < 1 {
-            dot(context, CGPoint(x: x, y: split), 5, passed)
+        if showMarker {
+            dot(context, CGPoint(x: x, y: split), radius, passed)
             dot(context, CGPoint(x: x, y: split), 2, under)
         }
     }
@@ -119,6 +126,7 @@ private struct TimelineLessonRow: View {
 
     var body: some View {
         let now = lesson.phase == .now
+        let dotRing: CGFloat = now ? 9 : 7
         let dotY = dotY
         let done = lesson.phase == .done
         HStack(alignment: .top, spacing: 0) {
@@ -128,13 +136,16 @@ private struct TimelineLessonRow: View {
                 .opacity(done ? 0.6 : 1)
             Canvas { context, size in
                 if !first { Rail.draw(context, size, 0, dotY, reached ? 1 : 0, marker: false) }
-                Rail.draw(context, size, dotY, last ? size.height - 6 : size.height, progress, marker: marker)
+                Rail.draw(
+                    context, size, dotY, last ? size.height - 6 : size.height, progress,
+                    marker: marker, startDotRadius: dotRing
+                )
                 let center = CGPoint(x: size.width / 2, y: dotY)
                 if lesson.cancelled {
                     let ring = CGRect(x: center.x - 5, y: center.y - 5, width: 10, height: 10)
                     context.stroke(Path(ellipseIn: ring), with: .color(lesson.type.color), lineWidth: 2)
                 } else {
-                    Rail.dot(context, center, now ? 9 : 7, Rail.under)
+                    Rail.dot(context, center, dotRing, Rail.under)
                     Rail.dot(context, center, now ? 7 : 5, lesson.type.color.opacity(done ? 0.5 : 1))
                 }
             }
