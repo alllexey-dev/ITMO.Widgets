@@ -297,6 +297,17 @@ class RecordbookViewModelTest {
         assertEquals(summary.passed, vm.uiState.value.content.summary?.passed)
     }
 
+    @Test fun `physical education needs attendance points to earn credit from sport`() = runTest {
+        repository.subjects = AppResult.Success(listOf(pe))
+        sportPeriodEndingOn("2026-12-28")
+        sport.score = AppResult.Success(SportScoreSummary(59, 100))
+        val vm = loaded(model(date = "2026-12-09")); advanceUntilIdle()
+
+        assertEquals(RecordbookValue.Sport("99", 0.59f, 0.4f, goalReached = false), vm.uiState.value.row(7).value)
+        assertTrue(vm.uiState.value.attentionIds.contains(7L))
+        assertEquals(UiText.Res(RecordbookStrings.recordbook_session_passed, listOf(0)), vm.uiState.value.content.summary?.passed)
+    }
+
     @Test fun `sport points do not replace a recorded physical education result`() = runTest {
         val failure = pe.copy(rate = "Незачёт")
         val absence = pe.copy(entryId = 8, absent = true)
