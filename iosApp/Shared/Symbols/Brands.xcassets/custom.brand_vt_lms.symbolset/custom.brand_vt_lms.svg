@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from shared/designsystem/src/commonMain/composeResources/drawable/ic_brand_vt_lms.xml (the VT department's duck in a graduation cap; the tassel's stroke outlined) for the AppSymbol row brand_vt_lms. -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+  <g id="Notes">
+    <text id="template-version" x="133.483" y="2117.12" font-size="13">Template v.3.0</text>
+  </g>
+  <g id="Guides">
+    <line id="Baseline-S" x1="263.0" x2="3036.71" y1="696.0" y2="696.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-S" x1="263.0" x2="3036.71" y1="625.541" y2="625.541" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Baseline-M" x1="263.0" x2="3036.71" y1="1126.0" y2="1126.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-M" x1="263.0" x2="3036.71" y1="1055.54" y2="1055.54" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Baseline-L" x1="263.0" x2="3036.71" y1="1556.0" y2="1556.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-L" x1="263.0" x2="3036.71" y1="1485.54" y2="1485.54" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="left-margin-Regular-M" x1="1373.0" x2="1373.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
+    <line id="right-margin-Regular-M" x1="1493.0" x2="1493.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
+  </g>
+  <g id="Symbols">
+    <g id="Regular-M" transform="matrix(5 0 0 5 1373 1030.77)">
+      <path d="M9.99 2.08L15.11 4.24C15.231 4.292 15.327 4.389 15.377 4.51C15.383 4.526 15.389 4.543 15.394 4.559C15.428 4.553 15.464 4.55 15.5 4.55C15.859 4.55 16.15 4.841 16.15 5.2L16.15 8.6C16.15 8.959 15.859 9.25 15.5 9.25C15.141 9.25 14.85 8.959 14.85 8.6L14.85 5.27L12.706 6.174C13.151 6.689 13.45 7.316 13.571 7.991C13.723 8.838 13.587 9.712 13.183 10.472C12.938 11.027 12.637 11.536 12.729 11.999C12.799 12.3 13.076 12.416 13.398 12.476C14.375 12.8 15.437 12.76 16.387 12.361C17.336 11.963 18.109 11.234 18.563 10.31C19.489 11.05 20.531 12.671 20.531 14.638C20.531 17.879 18.679 22 11.271 22C6.872 22 3.84 19.963 3.84 16.49C3.84 14.754 4.789 13.134 6.247 11.675C5.483 11.073 4.465 10.379 3.863 9.592C3.446 9.036 3.307 8.296 3.77 7.971C4.002 7.809 4.442 7.809 4.789 7.809L5.854 7.809C5.993 7.809 6.081 7.717 6.118 7.532C6.275 7.026 6.533 6.562 6.875 6.166L4.49 5.16C4.369 5.108 4.273 5.011 4.223 4.89C4.173 4.768 4.173 4.632 4.223 4.51C4.273 4.389 4.369 4.292 4.49 4.24L9.61 2.08C9.732 2.03 9.868 2.03 9.99 2.08Z"/>
+    </g>
+  </g>
+</svg>

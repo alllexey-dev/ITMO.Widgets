@@ -61,17 +61,19 @@ class UserProfileExits(
     val onOpenProfile: (isu: Int) -> Unit = {},
     /** The source link of a copied review. */
     val onSource: (url: String) -> Unit = {},
-    /** A contact's `mailto:`, `tel:` or https destination. */
+    /** A contact's `mailto:`, `tel:` or https destination: its icon, and `Написать` for the first one. */
     val onContact: (url: String) -> Unit = {},
-    /** A long press on a contact: its shown value goes to the clipboard. */
+    /** A contact's line behind `Подробнее`, or a long press on its icon: the shown value goes to the clipboard. */
     val onCopyContact: (value: String) -> Unit = {},
+    /** A service icon (`My ITMO`, `ИСУ`): the person's page there, for the app's browser. */
+    val onService: (url: String) -> Unit = {},
 )
 
 /**
  * The person profile with its Koin ViewModel, which reads the ISU from the destination's arguments. A page with a part
  * that failed shows the single `Часть данных не загрузилась` snackbar with `Повторить`; a failed action shows a
- * snackbar of its own. Removing a friend and deleting the own review ask in a dialog first. Android hosts it in the
- * Compose shell; iOS draws the same ViewModel in SwiftUI.
+ * snackbar of its own. Removing a friend (a tap on `В друзьях`) and deleting the own review ask in a dialog first.
+ * Android hosts it in the Compose shell; iOS draws the same ViewModel in SwiftUI.
  */
 @Composable
 fun UserProfileRoute(exits: UserProfileExits, viewModel: UserProfileViewModel = koinViewModel()) {
@@ -120,17 +122,20 @@ fun UserProfileRoute(exits: UserProfileExits, viewModel: UserProfileViewModel = 
             when (action) {
                 CardAction.WRITE_REVIEW -> withPage(exits.onReviewEditor)
                 CardAction.INVITE -> exits.onInvite()
+                CardAction.WRITE -> withPage { page -> page.write?.url?.let(exits.onContact) }
                 else -> viewModel.onAction(action)
             }
         },
-        onRemoveFriend = viewModel::requestRemoveFriend,
         onFriends = { withPage(exits.onFriends) },
         onSchedule = { withPage(exits.onSchedule) },
         onTeacherSchedule = { withPage(exits.onTeacherSchedule) },
         onSport = { withPage(exits.onSport) },
         onToggleSummary = viewModel::toggleSummaryScales,
+        onToggleDetails = viewModel::toggleDetails,
+        onMoreContacts = viewModel::expandContacts,
         onContact = exits.onContact,
         onCopyContact = exits.onCopyContact,
+        onService = exits.onService,
         review = TeacherReviewActions(
             onVote = viewModel::vote,
             onReport = { id -> withPage { exits.onReport(it, id) } },

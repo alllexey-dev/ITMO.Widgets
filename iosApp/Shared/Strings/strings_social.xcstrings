@@ -313,6 +313,54 @@
         }
       }
     },
+    "person_details_collapsed" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "свёрнуто"
+          }
+        }
+      }
+    },
+    "person_details_expanded" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "развёрнуто"
+          }
+        }
+      }
+    },
+    "person_details_less" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свернуть"
+          }
+        }
+      }
+    },
+    "person_details_more" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробнее"
+          }
+        }
+      }
+    },
     "person_group_course" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",
@@ -385,38 +433,26 @@
         }
       }
     },
-    "person_next_lesson" : {
+    "person_next_line" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сегодня ещё пара в %1$@"
+            "value" : "Сегодня в %1$@: %2$@"
           }
         }
       }
     },
-    "person_now_teaching" : {
+    "person_now_line" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сейчас ведёт пару до %1$@"
-          }
-        }
-      }
-    },
-    "person_role_student" : {
-      "comment" : "Generated from strings_social.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Студент, %1$@"
+            "value" : "Сейчас: %1$@, до %2$@"
           }
         }
       }
@@ -445,38 +481,38 @@
         }
       }
     },
-    "person_section_education" : {
+    "person_service_isu" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Учёба"
+            "value" : "ИСУ"
           }
         }
       }
     },
-    "person_section_rooms" : {
+    "person_service_my_itmo" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Где найти"
+            "value" : "My ITMO"
           }
         }
       }
     },
-    "person_section_teaching" : {
+    "person_service_profile" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Преподавание"
+            "value" : "Профиль в %1$@"
           }
         }
       }
@@ -1525,6 +1561,18 @@
         }
       }
     },
+    "user_profile_add_friend_short" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В друзья"
+          }
+        }
+      }
+    },
     "user_profile_birthday" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",
@@ -1549,18 +1597,6 @@
         }
       }
     },
-    "user_profile_friend_badge" : {
-      "comment" : "Generated from strings_social.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "в друзьях"
-          }
-        }
-      }
-    },
     "user_profile_invite" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",
@@ -1581,6 +1617,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пригласить в"
+          }
+        }
+      }
+    },
+    "user_profile_more_contacts" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %1$lld контакта"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %1$lld контактов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %1$lld контакт"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %1$lld контакта"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "user_profile_mutual_friends" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld общих"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld общих"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld общий"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld общих"
+                }
+              }
+            }
           }
         }
       }
@@ -1633,6 +1741,18 @@
         }
       }
     },
+    "user_profile_write" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написать"
+          }
+        }
+      }
+    },
     "user_profile_write_review" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",
@@ -1641,6 +1761,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Написать отзыв"
+          }
+        }
+      }
+    },
+    "user_profile_write_via" : {
+      "comment" : "Generated from strings_social.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написать: %1$@"
           }
         }
       }

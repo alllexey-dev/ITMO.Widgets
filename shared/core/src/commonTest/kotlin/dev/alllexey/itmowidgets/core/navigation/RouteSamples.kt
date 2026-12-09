@@ -34,7 +34,8 @@ object RouteSamples {
         AppRoutes.SportPoints,
         AppRoutes.Bell,
         AppRoutes.QrPass,
-        AppRoutes.MyItmoWeb("/services/dormitories"),
+        AppRoutes.ItmoWeb.myItmo("/services/dormitories"),
+        AppRoutes.ItmoServices,
         AppRoutes.FriendSelector(),
         AppRoutes.ScheduleMonth("2026-09-17"),
         AppRoutes.SheetScores(
@@ -60,6 +61,10 @@ object RouteSamples {
         AppRoutes.LinkUnavailable,
         AppRoutes.CancelBookingConfirm(42),
         AppRoutes.Wifi,
+        AppRoutes.SeAccount,
+        AppRoutes.MyContacts,
+        AppRoutes.MyContactEditor(),
+        AppRoutes.MyContactEditor("1001"),
         AppRoutes.AccountDeletion
     )
 

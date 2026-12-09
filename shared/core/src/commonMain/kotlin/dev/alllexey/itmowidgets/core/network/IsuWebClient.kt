@@ -1,44 +1,26 @@
 package dev.alllexey.itmowidgets.core.network
 
+import dev.alllexey.itmowidgets.core.network.ItmoIdWebWalk.Fetched
 import dev.alllexey.itmowidgets.core.session.ItmoIdCookies
-import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.cookies.AcceptAllCookiesStorage
 import io.ktor.client.plugins.cookies.CookiesStorage
-import io.ktor.client.request.forms.FormDataContent
-import io.ktor.client.request.header
-import io.ktor.client.request.request
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsBytes
-import io.ktor.http.ContentType
-import io.ktor.http.Cookie
-import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpMethod
 import io.ktor.http.Parameters
 import io.ktor.http.Url
-import io.ktor.http.contentLength
-import io.ktor.http.contentType
-import io.ktor.http.hostWithPort
 import io.ktor.http.parameters
-import io.ktor.http.renderSetCookieHeader
-import io.ktor.http.setCookie
 
 /**
  * The on-device ISU client: it signs in to ISU (`isu.ifmo.ru`, Oracle APEX) with the phone's own ITMO.ID SSO cookies,
  * as a browser that is already signed in to ITMO.ID would, and reads pages of the user's own cabinet. Nothing leaves
- * the phone and nothing is written in ISU.
+ * the phone. It writes in ISU only what the user changes by hand in the app, with the requests ISU's own page
+ * sends ([IsuSession.call], [IsuSession.submit]; ADR 0037): today the user's own contacts.
  *
- * Redirects are followed by hand: the ITMO.ID cookies ([ItmoIdCookies]) go only to `id.itmo.ru`, the ISU session
+ * [ItmoIdWebWalk] follows the redirects: the ITMO.ID cookies ([ItmoIdCookies]) go only to `id.itmo.ru`, the ISU session
  * cookies live in a jar of one [IsuSession] and go only to ISU, and any other host or plain HTTP is refused.
- * `Set-Cookie` of ITMO.ID goes back to the WebView's store as the WebView would keep it. Cookies, session numbers and
- * page bodies are never logged or put into exceptions.
+ * Cookies, session numbers and page bodies are never logged or put into exceptions.
  */
-class IsuWebClient(engine: HttpClientEngine, private val cookies: ItmoIdCookies) {
-    private val http = HttpClient(engine) {
-        followRedirects = false
-        expectSuccess = false
-    }
+class IsuWebClient(engine: HttpClientEngine, cookies: ItmoIdCookies) {
+    private val walk = ItmoIdWebWalk(engine, cookies, "ISU", ISU_HOSTS, ::IsuException)
 
     /**
      * A fresh ISU session (the portal's start page, `f?p=2143:1`); null when ITMO.ID wants the user: the phone has no
@@ -53,9 +35,12 @@ class IsuWebClient(engine: HttpClientEngine, private val cookies: ItmoIdCookies)
         return IsuSession(this, jar, id)
     }
 
-    /** The page of [app]:[page] in [session]; null when ISU or ITMO.ID wants a new sign-in. */
-    internal suspend fun page(session: IsuSession, app: Int, page: String): Fetched? {
-        val fetched = fetch(session.jar, apexUrl("f?p=$app:$page:${session.id}")) ?: return null
+    /**
+     * The page of [app]:[page] in [session], with the rest of APEX's `f?p` [arguments] after the session (such as
+     * `::NO:RP,26:P26_SETTINGS_TYPE:contact`); null when ISU or ITMO.ID wants a new sign-in.
+     */
+    internal suspend fun page(session: IsuSession, app: Int, page: String, arguments: String = ""): Fetched? {
+        val fetched = fetch(session.jar, apexUrl("f?p=$app:$page:${session.id}$arguments")) ?: return null
         // With a live cookie APEX silently replaces an unknown session number and serves the page.
         return fetched.takeIf { it.sessionOf(app) != null }
     }
@@ -76,125 +61,44 @@ class IsuWebClient(engine: HttpClientEngine, private val cookies: ItmoIdCookies)
         return fetch(session.jar, apexUrl("wwv_flow.show"), form = form)
     }
 
+    /** [post] sent to `wwv_flow.show` or `wwv_flow.accept` ([procedure]); null when ISU or ITMO.ID wants a new sign-in. */
+    internal suspend fun post(session: IsuSession, procedure: String, post: ItmoIdWebWalk.Post): Fetched? =
+        fetch(session.jar, apexUrl(procedure), post = post)
+
     /** The answer of [query] (`f?p=...`) in [session]'s cookies, at most [maxBytes]; null when a new sign-in is needed. */
     internal suspend fun file(session: IsuSession, query: String, maxBytes: Int): Fetched? =
         fetch(session.jar, apexUrl(query), maxBytes = maxBytes)
 
-    /**
-     * Follows redirects from [start] to a page; null when the chain reaches ITMO.ID's sign-in. A [form] is POSTed to
-     * [start]; redirects after it are GETs, as a browser follows them.
-     */
-    private suspend fun fetch(jar: CookiesStorage, start: Url, form: Parameters? = null, maxBytes: Int = MAX_PAGE_BYTES): Fetched? {
-        var url = start
-        var body = form
-        repeat(MAX_REDIRECTS) {
-            val response = request(jar, url, body) ?: return null
-            val location = response.headers[HttpHeaders.Location]
-            if (response.status.value in REDIRECTS && location != null) {
-                url = url.resolve(location)
-                body = null
-                return@repeat
-            }
-            if ((response.contentLength() ?: 0) > maxBytes) throw IsuException("ISU answer is too large")
-            val bytes = response.bodyAsBytes()
-            if (bytes.size > maxBytes) throw IsuException("ISU answer is too large")
-            val html = response.contentType()?.match(ContentType.Text.Html) != false
-            if (url.host == ITMO_ID_HOST || html && LOGIN_FORM in bytes.decodeToString()) return null
-            if (response.status.value != OK || !url.isApex()) {
-                throw IsuException("ISU answered ${response.status.value}")
-            }
-            return Fetched(url, bytes, html)
-        }
-        throw IsuException("ISU redirected more than $MAX_REDIRECTS times")
-    }
-
-    /** One request with the cookies of its host; null when ITMO.ID is asked but the phone has no SSO cookies. */
-    private suspend fun request(jar: CookiesStorage, url: Url, form: Parameters? = null): HttpResponse? {
-        if (url.protocol.name != "https") throw IsuException("ISU redirected to plain HTTP")
-        return when (url.host) {
-            ITMO_ID_HOST -> {
-                val header = cookies.cookieHeader(url.toString())?.takeIf { it.isNotBlank() } ?: return null
-                send(url, header).also { response ->
-                    cookies.store(url.toString(), response.setCookie().map(::setCookieLine))
-                }
-            }
-            in ISU_HOSTS -> {
-                val header = jar.get(url).joinToString("; ") { "${it.name}=${it.value}" }
-                send(url, header.ifEmpty { null }, form).also { response ->
-                    response.setCookie().forEach { jar.addCookie(url, it.withDefaultPath(url)) }
-                }
-            }
-            else -> throw IsuException("ISU redirected to another host")
-        }
-    }
-
-    private suspend fun send(url: Url, cookieHeader: String?, form: Parameters? = null): HttpResponse =
-        http.request(url) {
-            header(HttpHeaders.UserAgent, USER_AGENT)
-            cookieHeader?.let { header(HttpHeaders.Cookie, it) }
-            if (form == null) {
-                method = HttpMethod.Get
-                header(HttpHeaders.Accept, "text/html")
-            } else {
-                method = HttpMethod.Post
-                header("X-Requested-With", "XMLHttpRequest")
-                setBody(FormDataContent(form))
-            }
-        }
-
-    /** [location] against this address: absolute, host-relative (`/...`) or relative to its directory (`f?p=...`). */
-    private fun Url.resolve(location: String): Url = when {
-        "://" in location -> Url(location)
-        location.startsWith("//") -> Url("${protocol.name}:$location")
-        location.startsWith("/") -> Url("${protocol.name}://$hostWithPort$location")
-        else -> Url("${protocol.name}://$hostWithPort${encodedPath.substringBeforeLast('/')}/$location")
-    }
-
-    /**
-     * A cookie without `Path` gets the directory of [url] (RFC 6265 default-path): Ktor's jar would take the whole path,
-     * so ISU's session cookies set on `/pls/apex/f` would never reach `/pls/apex/wwv_flow.show`.
-     */
-    private fun Cookie.withDefaultPath(url: Url): Cookie =
-        if (path?.startsWith("/") == true) this else copy(path = url.encodedPath.substringBeforeLast('/').ifEmpty { "/" })
-
-    /** A parsed cookie back as the `Set-Cookie` line a WebView stores, without Ktor's own `${'$'}x-enc` marker. */
-    private fun setCookieLine(cookie: Cookie): String = with(cookie) {
-        renderSetCookieHeader(name, value, encoding, maxAge, expires, domain, path, secure, httpOnly, extensions, false)
+    /** The APEX answer the redirects from [start] end at; null when the chain reaches ITMO.ID's sign-in. */
+    private suspend fun fetch(
+        jar: CookiesStorage,
+        start: Url,
+        form: Parameters? = null,
+        maxBytes: Int = MAX_PAGE_BYTES,
+        post: ItmoIdWebWalk.Post? = null,
+    ): Fetched? {
+        val fetched = walk.fetch(jar, start, form, maxBytes, post) ?: return null
+        if (fetched.status != OK || !fetched.url.isApex()) throw IsuException("ISU answered ${fetched.status}")
+        return fetched
     }
 
     private fun Url.isApex(): Boolean = host in ISU_HOSTS && encodedPath.startsWith(APEX_PATH)
 
-    /** A page ISU served: where the redirects ended, its bytes and whether it is HTML. */
-    internal class Fetched(val url: Url, val bytes: ByteArray, val html: Boolean) {
-        val body: String by lazy { bytes.decodeToString() }
-
-        /** The APEX session number of `f?p=<app>:<page>:<session>` in the final address. */
-        fun sessionOf(app: Int): String? =
-            Regex("""(?:^|&)p=$app:[^:&]*:([0-9]+)""").find(url.encodedQuery)?.groupValues?.get(1)
-
-        override fun toString(): String = "Fetched(redacted)"
-    }
-
     private companion object {
-        const val ITMO_ID_HOST = "id.itmo.ru"
         val ISU_HOSTS = setOf("isu.ifmo.ru", "isu.itmo.ru")
         const val APEX_PATH = "/pls/apex/"
         const val PORTAL = 2143
-        const val MAX_REDIRECTS = 10
         const val MAX_ARGUMENTS = 10
         const val MAX_PAGE_BYTES = 4 * 1024 * 1024
         const val OK = 200
-        val REDIRECTS = 300..399
-        const val LOGIN_FORM = "id=\"kc-form-login\""
-
-        /** ISU serves its cabinet to browsers; the same one the backend's ISU client sends. */
-        const val USER_AGENT =
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) " +
-                "Chrome/129.0.0.0 Safari/537.36"
 
         fun apexUrl(query: String): Url = Url("https://isu.ifmo.ru$APEX_PATH$query")
     }
 }
+
+/** The APEX session number of `f?p=<app>:<page>:<session>` in the address the redirects ended at. */
+private fun Fetched.sessionOf(app: Int): String? =
+    Regex("""(?:^|&)p=$app:[^:&]*:([0-9]+)""").find(url.encodedQuery)?.groupValues?.get(1)
 
 /**
  * One signed-in ISU session: the APEX session number and the ISU cookies of the sign-in, kept in memory for as long
@@ -209,10 +113,16 @@ class IsuSession internal constructor(
         private set
 
     /** The HTML of `f?p=[app]:[page]`; null when ISU lost the session and wants a new sign-in. */
-    suspend fun page(app: Int, page: String): String? {
-        val fetched = client.page(this, app, page) ?: return null
+    suspend fun page(app: Int, page: String): String? = open(app, page)?.html
+
+    /**
+     * The page `f?p=[app]:[page]:<session>[arguments]` with the address it was served at; null when ISU lost the
+     * session and wants a new sign-in.
+     */
+    suspend fun open(app: Int, page: String, arguments: String = ""): IsuPage? {
+        val fetched = client.page(this, app, page, arguments) ?: return null
         fetched.sessionOf(app)?.let { id = it }
-        return fetched.body
+        return IsuPage(fetched.url.toString(), fetched.body)
     }
 
     /**
@@ -226,6 +136,37 @@ class IsuSession internal constructor(
     }
 
     /**
+     * A request that CHANGES something in ISU, sent to `wwv_flow.show` exactly as the page's own JavaScript builds
+     * it ([ApexCalls]): an on-demand process of the legacy `htmldb_Get`, or a dynamic action's PL/SQL call. Only for
+     * a change the user makes by hand in the app (ADR 0037). The answer is returned as ISU wrote it; null when ISU
+     * lost the session: a page instead of the answer, or the marker of ISU's own scripts, which then sign the user
+     * out. Nothing was changed then.
+     */
+    suspend fun call(call: ApexCall): String? {
+        val fetched = client.post(this, SHOW, ItmoIdWebWalk.Post(call.contentType, call.body.encodeToByteArray(), call.script))
+            ?: return null
+        val answer = fetched.body
+        return answer.takeUnless { it.trimStart().startsWith("<") || SIGNED_OUT in it || EXPIRED_COOKIE in it }
+    }
+
+    /**
+     * Submits a page's own form ([ApexForm.submission]) to `wwv_flow.accept` as a browser does, and follows ISU's
+     * redirect. This CHANGES the user's data in ISU and is only for a change the user makes by hand in the app
+     * (ADR 0037). The page ISU answered with is returned: a page of [app] after APEX's branch, or the answer of
+     * `wwv_flow.accept` itself (an error page, a page with validation messages). Null when ISU lost the session: the
+     * redirects reached ITMO.ID's sign-in, or ended in a session other than this one (APEX signed in anew and ran
+     * nothing of the submit).
+     */
+    suspend fun submit(app: Int, submission: ApexSubmission): IsuPage? {
+        val post = ItmoIdWebWalk.Post(submission.contentType, submission.body, script = false)
+        val fetched = client.post(this, ACCEPT, post) ?: return null
+        val landed = fetched.sessionOf(app)
+        if (landed == null && fetched.url.encodedPath.endsWith("/$ACCEPT").not()) return null
+        if (landed != null && landed != id) return null
+        return IsuPage(fetched.url.toString(), fetched.body)
+    }
+
+    /**
      * A file ISU serves at [query] (`f?p=<app>:0::<download request>...`, as the page links it), at most [maxBytes];
      * null when ISU lost the session (a page instead of the file).
      */
@@ -235,6 +176,19 @@ class IsuSession internal constructor(
     }
 
     override fun toString(): String = "IsuSession(redacted)"
+
+    private companion object {
+        const val SHOW = "wwv_flow.show"
+        const val ACCEPT = "wwv_flow.accept"
+        /** What ISU's `ajax.js` takes for a lost session (`isExitCond`) before it signs the user out. */
+        const val SIGNED_OUT = "c2adf6ecc220f2711801d6e466340183"
+        const val EXPIRED_COOKIE = "expired cookie"
+    }
+}
+
+/** A page ISU served and the address it was served at; it holds the session number and the user's data: never logged. */
+class IsuPage(val url: String, val html: String) {
+    override fun toString(): String = "IsuPage(redacted)"
 }
 
 /** ISU answered something the client does not expect; the message names no cookie, session or page content. */

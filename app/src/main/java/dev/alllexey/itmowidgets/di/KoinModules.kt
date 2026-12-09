@@ -11,6 +11,7 @@ import dev.alllexey.itmowidgets.feature.home.di.homeModule
 import dev.alllexey.itmowidgets.feature.map.di.campusMapModule
 import dev.alllexey.itmowidgets.feature.me.di.meModule
 import dev.alllexey.itmowidgets.feature.messages.di.messagesModule
+import dev.alllexey.itmowidgets.feature.mycontacts.di.myContactsModule
 import dev.alllexey.itmowidgets.feature.onboarding.di.onboardingDataModule
 import dev.alllexey.itmowidgets.feature.onboarding.di.onboardingModule
 import dev.alllexey.itmowidgets.feature.qr.di.qrModule
@@ -19,11 +20,13 @@ import dev.alllexey.itmowidgets.feature.resources.di.resourcesModule
 import dev.alllexey.itmowidgets.feature.reviews.di.reviewsModule
 import dev.alllexey.itmowidgets.feature.schedule.di.scheduleDataModule
 import dev.alllexey.itmowidgets.feature.schedule.di.scheduleModule
+import dev.alllexey.itmowidgets.feature.seaccount.di.seAccountModule
 import dev.alllexey.itmowidgets.feature.settings.di.settingsDataModule
 import dev.alllexey.itmowidgets.feature.settings.di.settingsModule
 import dev.alllexey.itmowidgets.feature.social.di.socialModule
 import dev.alllexey.itmowidgets.feature.sport.di.sportModule
 import dev.alllexey.itmowidgets.feature.update.di.updateModule
+import dev.alllexey.itmowidgets.feature.web.di.itmoServicesModule
 import dev.alllexey.itmowidgets.feature.wifi.di.wifiModule
 import org.koin.core.module.Module
 
@@ -77,6 +80,9 @@ object KoinModules {
         onboardingModule,
         meModule,
         wifiModule,
+        seAccountModule,
+        myContactsModule,
+        itmoServicesModule,
         reviewsModule,
         connectionsDataModule,
         connectionsModule,

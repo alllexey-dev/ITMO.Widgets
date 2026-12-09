@@ -2,8 +2,14 @@ package dev.alllexey.itmowidgets.app.shell.entries
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.webkit.WebChromeClient
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
+import androidx.core.content.FileProvider
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -33,21 +40,39 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.android.material.snackbar.Snackbar
 import dev.alllexey.itmowidgets.BuildConfig
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.app.shell.ActivityRoutes
 import dev.alllexey.itmowidgets.app.shell.EntryRegistry
 import dev.alllexey.itmowidgets.app.shell.Nav3AppNavigator
+import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
+import dev.alllexey.itmowidgets.core.navigation.OpenDecision
 import dev.alllexey.itmowidgets.core.navigation.ShareLinkFactory
+import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.UiTextResolver
+import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.resolve
+import dev.alllexey.itmowidgets.core.ui.messageRes
 import dev.alllexey.itmowidgets.core.ui.permission.RequestNotificationPermission
 import dev.alllexey.itmowidgets.core.ui.spoiler.SpoilerCropResult
 import dev.alllexey.itmowidgets.di.KoinStarter
 import dev.alllexey.itmowidgets.feature.auth.presentation.AuthViewModel
 import dev.alllexey.itmowidgets.feature.auth.ui.AuthRoute
 import dev.alllexey.itmowidgets.feature.auth.ui.confirmDemoEntry
+import dev.alllexey.itmowidgets.feature.connections.data.BiometricDeviceUnlock
+import dev.alllexey.itmowidgets.feature.connections.domain.DeviceUnlock
+import dev.alllexey.itmowidgets.feature.connections.domain.DeviceUnlockResult
+import dev.alllexey.itmowidgets.feature.connections.presentation.AccountDeletionViewModel
+import dev.alllexey.itmowidgets.feature.connections.presentation.ConnectedClientViewModel
+import dev.alllexey.itmowidgets.feature.connections.presentation.DevicesViewModel
+import dev.alllexey.itmowidgets.feature.connections.presentation.PairingViewModel
+import dev.alllexey.itmowidgets.feature.connections.ui.AccountDeletionRoute
+import dev.alllexey.itmowidgets.feature.connections.ui.ConnectionRoute
+import dev.alllexey.itmowidgets.feature.connections.ui.DevicesRoute
+import dev.alllexey.itmowidgets.feature.connections.ui.PairingSheetRoute
+import dev.alllexey.itmowidgets.feature.connections.ui.scanPairingLink
 import dev.alllexey.itmowidgets.feature.debug.presentation.DebugToolsViewModel
 import dev.alllexey.itmowidgets.feature.debug.ui.DebugToolsScreen
 import dev.alllexey.itmowidgets.feature.debug.ui.debugToolsActions
@@ -66,6 +91,12 @@ import dev.alllexey.itmowidgets.feature.onboarding.ui.canStepBack
 import dev.alllexey.itmowidgets.feature.onboarding.ui.handleOnboardingEvent
 import dev.alllexey.itmowidgets.feature.onboarding.ui.onNotificationsEnabled
 import dev.alllexey.itmowidgets.feature.onboarding.ui.onboardingActions
+import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactEditorViewModel
+import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactsViewModel
+import dev.alllexey.itmowidgets.feature.mycontacts.ui.MyContactEditorRoute
+import dev.alllexey.itmowidgets.feature.mycontacts.ui.MyContactsRoute
+import dev.alllexey.itmowidgets.feature.seaccount.presentation.SeAccountViewModel
+import dev.alllexey.itmowidgets.feature.seaccount.ui.SeAccountRoute
 import dev.alllexey.itmowidgets.feature.settings.presentation.SettingsPage
 import dev.alllexey.itmowidgets.feature.settings.ui.CALENDAR_PERMISSIONS
 import dev.alllexey.itmowidgets.feature.update.navigation.UpdateRoutes
@@ -73,24 +104,21 @@ import dev.alllexey.itmowidgets.feature.update.ui.AppUpdateCopy
 import dev.alllexey.itmowidgets.feature.update.ui.AppUpdateRoute
 import dev.alllexey.itmowidgets.feature.update.ui.UpdateAction
 import dev.alllexey.itmowidgets.feature.update.ui.toBundle
-import dev.alllexey.itmowidgets.feature.web.domain.MyItmoWebPolicy
-import dev.alllexey.itmowidgets.feature.web.ui.MyItmoBrowser
-import dev.alllexey.itmowidgets.feature.web.ui.MyItmoWebContent
+import dev.alllexey.itmowidgets.feature.web.data.WebFile
+import dev.alllexey.itmowidgets.feature.web.data.WebFileDownloader
+import dev.alllexey.itmowidgets.feature.web.domain.ItmoSite
+import dev.alllexey.itmowidgets.feature.web.domain.ItmoWebPolicy
+import dev.alllexey.itmowidgets.feature.web.domain.WebDownload
+import dev.alllexey.itmowidgets.feature.web.presentation.ItmoServicesViewModel
+import dev.alllexey.itmowidgets.feature.web.ui.ItmoBrowser
+import dev.alllexey.itmowidgets.feature.web.ui.ItmoServicesActions
+import dev.alllexey.itmowidgets.feature.web.ui.ItmoServicesRoute
+import dev.alllexey.itmowidgets.feature.web.ui.ItmoWebContent
 import dev.alllexey.itmowidgets.feature.web.ui.openExternalPage
+import dev.alllexey.itmowidgets.feature.wifi.domain.ItmoWifi
 import dev.alllexey.itmowidgets.feature.wifi.presentation.WifiViewModel
 import dev.alllexey.itmowidgets.feature.wifi.ui.WifiRoute
-import dev.alllexey.itmowidgets.feature.connections.data.BiometricDeviceUnlock
-import dev.alllexey.itmowidgets.feature.connections.domain.DeviceUnlock
-import dev.alllexey.itmowidgets.feature.connections.domain.DeviceUnlockResult
-import dev.alllexey.itmowidgets.feature.connections.presentation.AccountDeletionViewModel
-import dev.alllexey.itmowidgets.feature.connections.presentation.ConnectedClientViewModel
-import dev.alllexey.itmowidgets.feature.connections.presentation.DevicesViewModel
-import dev.alllexey.itmowidgets.feature.connections.presentation.PairingViewModel
-import dev.alllexey.itmowidgets.feature.connections.ui.AccountDeletionRoute
-import dev.alllexey.itmowidgets.feature.connections.ui.ConnectionRoute
-import dev.alllexey.itmowidgets.feature.connections.ui.DevicesRoute
-import dev.alllexey.itmowidgets.feature.connections.ui.PairingSheetRoute
-import dev.alllexey.itmowidgets.feature.connections.ui.scanPairingLink
+import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
 import kotlinx.coroutines.launch
 import org.koin.core.parameter.parametersOf
 
@@ -98,7 +126,7 @@ import org.koin.core.parameter.parametersOf
  * The account keys: sign-in and the first-run flow (the gate
  * surfaces), «Устройства», a client's screen and the «Подключить устройство» sheet, the account deletion, My ITMO in the browser, `ИСУ` and its Wi-Fi sheet, the update offer keyed by the feature's
  * [UpdateRoutes.AppUpdate], and the debug tools when [debugTools] (debug builds only, as the Me row that opens them).
- * The shell's guard refuses pairing, «Устройства» and My ITMO in the demo session before they open.
+ * The shell's guard refuses pairing, «Устройства» and the websites in the demo session before they open.
  */
 internal fun EntryRegistry.Builder.accountEntries(debugTools: Boolean) {
     entry<AppRoutes.Auth> { _, _ -> AuthEntry() }
@@ -119,17 +147,41 @@ internal fun EntryRegistry.Builder.accountEntries(debugTools: Boolean) {
         val viewModel: AccountDeletionViewModel = entryViewModel()
         AccountDeletionRoute(viewModel, onBack = { navigator.close(key) })
     }
-    entry<AppRoutes.MyItmoWeb> { key, navigator -> MyItmoWebEntry(key.path, onClose = { navigator.close(key) }) }
+    entry<AppRoutes.ItmoWeb> { key, navigator -> ItmoWebEntry(key.url, onClose = { navigator.close(key) }) }
+    entry<AppRoutes.ItmoServices> { key, navigator -> ItmoServicesEntry(navigator, onBack = { navigator.close(key) }) }
     entry<AppRoutes.Isu> { key, navigator ->
         IsuHubScreen(
             IsuHubActions(
                 onBack = { navigator.close(key) },
                 onOpenMessages = { navigator.open(AppRoutes.IsuMessages) },
                 onOpenWifi = { navigator.open(AppRoutes.Wifi) },
+                onOpenSite = { navigator.open(ItmoSite.ISU.route) },
             )
         )
     }
-    entry<AppRoutes.Wifi> { key, navigator -> WifiEntry(onClose = { navigator.close(key) }) }
+    entry<AppRoutes.Wifi> { key, navigator ->
+        WifiEntry(
+            onClose = { navigator.close(key) },
+            // The browser is a screen under the sheet, so the sheet goes once the browser opens.
+            onOpenIsu = {
+                (navigator.open(AppRoutes.ItmoWeb(ItmoWifi.ISU_PAGE_URL)) == OpenDecision.OPEN).also { opened ->
+                    if (opened) navigator.close(key)
+                }
+            },
+        )
+    }
+    entry<AppRoutes.SeAccount> { key, navigator -> SeAccountEntry(onClose = { navigator.close(key) }) }
+    entry<AppRoutes.MyContacts> { key, navigator ->
+        MyContactsEntry(onBack = { navigator.close(key) }, onOpenRoute = { navigator.open(it) })
+    }
+    entry<AppRoutes.MyContactEditor> { key, navigator ->
+        MyContactEditorEntry(
+            id = key.id,
+            onClose = { navigator.close(key) },
+            // ISU's page is a screen under the sheet, so the sheet goes once it opens.
+            onOpenRoute = { route -> if (navigator.open(route) == OpenDecision.OPEN) navigator.close(key) },
+        )
+    }
     entry<UpdateRoutes.AppUpdate>(args = { it.args.toBundle() }) { key, navigator ->
         AppUpdateEntry(onClose = { navigator.close(key) })
     }
@@ -140,8 +192,10 @@ internal fun EntryRegistry.Builder.accountEntries(debugTools: Boolean) {
 
 /**
  * The Me tab's root: `MeRoute` with its ViewModel in the root's own store. Its rows open the
- * social screens, the settings (the privacy page for the privacy row), «Устройства» and, in debug builds,
- * the debug tools through [navigator]; sharing and the project pages go through the Android helpers of `MeHost.kt`.
+ * social screens, the settings (their widgets and about pages for the rows of those names), «Устройства» and, in
+ * debug builds, the debug tools through [navigator], as do the routes the state names: the user's own person card,
+ * `Мои контакты` and the websites of the services row, which the shell's guard refuses in the demo
+ * session. Sharing and the project pages go through the Android helpers of `MeHost.kt`.
  */
 @Composable
 internal fun MeTabRoot(navigator: Nav3AppNavigator) {
@@ -157,9 +211,9 @@ private fun meActions(navigator: Nav3AppNavigator, context: Context) = MeActions
     onOpenDevices = { navigator.open(AppRoutes.Devices) },
     onOpenWidgets = { navigator.open(AppRoutes.Settings(SettingsPage.WIDGETS.name)) },
     onOpenMap = { navigator.open(AppRoutes.CampusMap()) },
-    onOpenIsu = { navigator.open(AppRoutes.Isu) },
-    onOpenMyItmo = { navigator.open(AppRoutes.MyItmoWeb()) },
+    onOpenItmoServices = { navigator.open(AppRoutes.ItmoServices) },
     onOpenSettings = { navigator.open(AppRoutes.Settings()) },
+    onOpenAbout = { navigator.open(AppRoutes.Settings(SettingsPage.ABOUT.name)) },
     onOpenDebugTools = { navigator.open(AppRoutes.DebugTools) },
     onOpenRoute = { route -> navigator.open(route) },
     onShareProfile = { name, isu ->
@@ -280,46 +334,153 @@ private fun rememberDeviceUnlock(): DeviceUnlock {
 }
 
 /**
- * My ITMO in the browser: one [MyItmoBrowser] whose history, page and failure survive recreation in this
- * entry's saved state. Back goes back in the browser's history first; without history the shell's overlay handler
- * takes it, so the predictive gesture previews closing the screen.
+ * `Сервисы ИТМО`: ISU's card opens ISU's own screen, every other site the browser; `Войти через ITMO.ID` runs the
+ * BARS sign-in for its ITMO.ID cookies, as the Wi-Fi sheet does, and the screen looks for the session again after it.
  */
 @Composable
-private fun MyItmoWebEntry(path: String, onClose: () -> Unit) {
+private fun ItmoServicesEntry(navigator: Nav3AppNavigator, onBack: () -> Unit) {
+    val viewModel: ItmoServicesViewModel = entryViewModel()
+    val signIn = rememberBarsLogin(onSignedIn = viewModel::refresh, intent = ActivityRoutes::itmoIdLogin)
+    ItmoServicesRoute(
+        viewModel,
+        ItmoServicesActions(
+            onBack = onBack,
+            onSignIn = signIn,
+            onOpenSite = { site -> navigator.open(if (site == ItmoSite.ISU) AppRoutes.Isu else site.route) },
+            onOpenSeAccount = { navigator.open(AppRoutes.SeAccount) },
+        ),
+    )
+}
+
+/**
+ * A university website in the browser: one [ItmoBrowser] whose history, page and failure survive recreation in this
+ * entry's saved state. Back goes back in the browser's history first; without history the shell's overlay handler
+ * takes it, so the predictive gesture previews closing the screen. A file a page offers is saved by
+ * [WebFileDownloader] and handed to an app that views it; a page's file field opens the system's picker.
+ */
+@Composable
+private fun ItmoWebEntry(url: String, onClose: () -> Unit) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val snackbars = remember { SnackbarHostState() }
-    val openExternal: (String) -> Unit = remember(context, resources, scope, snackbars) {
-        { url ->
-            openExternalPage(context, url) {
-                val message = resources.getString(R.string.link_open_failed)
-                scope.launch { snackbars.showSnackbar(message, duration = SnackbarDuration.Long) }
+    val say: (String) -> Unit = remember(scope, snackbars) {
+        { text -> scope.launch { snackbars.showSnackbar(text, duration = SnackbarDuration.Long) } }
+    }
+    val linkFailed = resources.getString(R.string.link_open_failed)
+    val downloadStarted = UiText.Res(AccountStrings.itmo_web_download_started).asString()
+    val downloadFailed = UiText.Res(AccountStrings.itmo_web_download_failed).asString()
+    val fileOpenFailed = UiText.Res(AccountStrings.itmo_web_file_open_failed).asString()
+    val linkCopied = UiText.Res(AccountStrings.itmo_web_link_copied).asString()
+    val openExternal: (String) -> Unit = remember(context, say, linkFailed) {
+        { page -> openExternalPage(context, page) { say(linkFailed) } }
+    }
+    val downloader = remember(context) { KoinStarter.ensureStarted(context).get<WebFileDownloader>() }
+    val download: (WebDownload) -> Unit = remember(context, scope, downloader, say) {
+        { request ->
+            say(downloadStarted)
+            scope.launch {
+                val file = downloader.download(request)
+                when {
+                    file == null -> say(downloadFailed)
+                    !openDownloadedFile(context, file) -> say(fileOpenFailed)
+                }
             }
         }
     }
-    val startUrl = remember(path) { MyItmoWebPolicy.startUrl(path) }
-    val saver = remember(openExternal, startUrl) {
-        Saver<MyItmoBrowser, Bundle>(
+    // The page's file field waits for exactly one answer: the picker's result, or none when it could not open.
+    var chosen by remember { mutableStateOf<((Array<Uri>?) -> Unit)?>(null) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        chosen?.invoke(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
+        chosen = null
+    }
+    val chooseFiles: (Intent, (Array<Uri>?) -> Unit) -> Boolean = remember(picker) {
+        { intent, onChosen ->
+            chosen?.invoke(null)
+            chosen = onChosen
+            try {
+                picker.launch(intent)
+                true
+            } catch (_: ActivityNotFoundException) {
+                chosen = null
+                false
+            }
+        }
+    }
+    val startUrl = remember(url) { ItmoWebPolicy.startUrl(url) }
+    val saver = remember(openExternal, startUrl, download, chooseFiles) {
+        Saver<ItmoBrowser, Bundle>(
             save = { it.save() },
-            restore = { saved -> MyItmoBrowser(openExternal, startUrl).apply { restore(saved) } },
+            restore = { saved -> ItmoBrowser(openExternal, startUrl, download, chooseFiles).apply { restore(saved) } },
         )
     }
-    val browser = rememberSaveable(saver = saver) { MyItmoBrowser(openExternal, startUrl).apply { restore(null) } }
+    val browser = rememberSaveable(saver = saver) {
+        ItmoBrowser(openExternal, startUrl, download, chooseFiles).apply { restore(null) }
+    }
     BackHandler(enabled = browser.canGoBack) { if (!browser.goBack()) onClose() }
     LifecycleResumeEffect(browser) {
         browser.onResume()
         onPauseOrDispose { browser.onPause() }
     }
-    MyItmoWebContent(browser, onClose, snackbars)
+    ItmoWebContent(
+        browser = browser,
+        onClose = onClose,
+        onCopyLink = { page ->
+            context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(null, page))
+            // Android 13 and later show their own confirmation of a copy.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) say(linkCopied)
+        },
+        onShare = { page -> sharePage(context, page) { say(linkFailed) } },
+        snackbarHostState = snackbars,
+    )
 }
 
-/** The Wi-Fi sheet; `Войти через ITMO.ID` runs the BARS sign-in for its ITMO.ID cookies and reads ISU again after it. */
+/**
+ * The Wi-Fi sheet. `Открыть ИСУ` opens ISU's Wi-Fi page in the app's browser ([onOpenIsu], false when the shell
+ * refuses it, as in the demo: the page then opens outside the app); `Войти через ITMO.ID` runs the BARS sign-in for
+ * its ITMO.ID cookies and reads ISU again after it.
+ */
 @Composable
-private fun WifiEntry(onClose: () -> Unit) {
+private fun WifiEntry(onClose: () -> Unit, onOpenIsu: () -> Boolean) {
     val viewModel: WifiViewModel = entryViewModel()
     val signIn = rememberBarsLogin(onSignedIn = viewModel::start, intent = ActivityRoutes::itmoIdLogin)
-    WifiRoute(onClose = onClose, onSignIn = signIn, viewModel = viewModel)
+    WifiRoute(onClose = onClose, onSignIn = signIn, onOpenIsu = onOpenIsu, viewModel = viewModel)
+}
+
+/**
+ * The sheet `Учётная запись ВТ`. `Войти через ITMO.ID` runs the BARS sign-in for its ITMO.ID cookies, as the Wi-Fi
+ * sheet does, and reads se.ifmo.ru again after it.
+ */
+@Composable
+private fun SeAccountEntry(onClose: () -> Unit) {
+    val viewModel: SeAccountViewModel = entryViewModel()
+    val signIn = rememberBarsLogin(onSignedIn = viewModel::start, intent = ActivityRoutes::itmoIdLogin)
+    SeAccountRoute(onClose = onClose, onSignIn = signIn, viewModel = viewModel)
+}
+
+/**
+ * `Мои контакты`. `Войти через ITMO.ID` runs the BARS sign-in for its ITMO.ID cookies, as the Wi-Fi sheet does, and
+ * reads ISU again after it.
+ */
+@Composable
+private fun MyContactsEntry(onBack: () -> Unit, onOpenRoute: (AppRoute) -> Unit) {
+    val viewModel: MyContactsViewModel = entryViewModel()
+    val signIn = rememberBarsLogin(onSignedIn = viewModel::start, intent = ActivityRoutes::itmoIdLogin)
+    MyContactsRoute(onBack = onBack, onOpenRoute = onOpenRoute, onSignIn = signIn, viewModel = viewModel)
+}
+
+/** The editor of one contact of `Мои контакты`; a failure before ISU answered is a snackbar over the sheet. */
+@Composable
+private fun MyContactEditorEntry(id: String?, onClose: () -> Unit, onOpenRoute: (AppRoute) -> Unit) {
+    val view = LocalView.current
+    val viewModel: MyContactEditorViewModel = entryViewModel()
+    MyContactEditorRoute(
+        id = id,
+        viewModel = viewModel,
+        onClose = onClose,
+        onOpenRoute = onOpenRoute,
+        onFailure = { error -> Snackbar.make(view, error.messageRes(), Snackbar.LENGTH_SHORT).show() },
+    )
 }
 
 /** The update offer in the distribution's wording: its update button runs the `UpdateAction` on this activity. */
@@ -389,3 +550,25 @@ private inline fun <reified VM : ViewModel> entryViewModel(): VM {
 
 /** `SettingsPage.SERVICES`: «Сервер ITMO.Widgets». */
 private const val SERVICES_PAGE = "SERVICES"
+
+/** Hands a file the browser saved to an app that views its type, with a one-off read grant; false when none does. */
+private fun openDownloadedFile(context: Context, file: WebFile): Boolean {
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file.file)
+    val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, file.mimeType).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    return try {
+        context.startActivity(view)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    }
+}
+
+/** The system's share sheet with the page's address; [onFailed] when nothing can take it. */
+private fun sharePage(context: Context, url: String, onFailed: () -> Unit) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+    try {
+        context.startActivity(Intent.createChooser(send, null))
+    } catch (_: ActivityNotFoundException) {
+        onFailed()
+    }
+}

@@ -11,10 +11,14 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 
-/** Web sessions must not survive native sign-out or switching to another account. */
+/**
+ * Web sessions must not survive native sign-out or switching to another account, nor does the file the browser
+ * downloaded last ([downloads]).
+ */
 class WebSessionDataCleaner(
     private val context: Context,
-    private val dispatchers: AppDispatchers
+    private val dispatchers: AppDispatchers,
+    private val downloads: WebFileDownloader,
 ) : WebStoreDataCleaner {
     override suspend fun clearSessionData() {
         val cookies = withContext(Dispatchers.Main.immediate) {
@@ -26,6 +30,9 @@ class WebSessionDataCleaner(
                 }
             }
         }
-        withContext(dispatchers.io) { cookies.flush() }
+        withContext(dispatchers.io) {
+            cookies.flush()
+            downloads.clear()
+        }
     }
 }

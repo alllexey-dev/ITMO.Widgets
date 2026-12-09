@@ -79,6 +79,31 @@ tokens ITMO.ID issues and never sees a password. See also
   sign-out goes on, leaving the session to expire at ITMO.ID. The demo holds no
   tokens and never calls it.
 
+## ID token claims
+
+The id token ITMO.ID issued stays in the token store. The app decodes its payload on the phone, unverified and for
+display only, never for authorization; the token and its payload are never logged.
+
+- `IdTokenCurrentUserProvider` (shared core) builds `CurrentUser`, the user of `SessionState.SignedIn`, when the
+  session starts (`initialize()`, a sign-in):
+  - `isu`;
+  - `family_name`, `given_name`, `middle_name` and `name` (the name and the avatar letters,
+    [Social](social.md#identity-publication));
+  - `picture`;
+  - `birthdate`, of which only the day and month are kept ([ADR 0041](../adr/0041-birthdays.md));
+  - `groups`: an array of `{ name, course, faculty: { short_name } }`, kept as `CurrentUser.groups`
+    (`StudyGroup`: the name, the course, the faculty's short name). An item without a name or that is not an object
+    is skipped, a missing `course` or `faculty` leaves that part null, and an absent, empty or malformed claim is
+    no groups (an employee, an old token); it never costs the user. The groups give the group line of Профиль
+    ([Profile](me.md#screen)) and the VT entries of `Сервисы ИТМО` ([VT entries](itmo-web.md#vt-entries)); the
+    app sends them nowhere. The access token has no such claim.
+- `IdTokenClaims` (`feature/connections`) reads `sid` (`session_state` of older tokens), `isu` and `exp` to tell
+  sessions and accounts apart ([Connections](connections.md)).
+- Every other claim is ignored on the phone. Backend receives the whole token through the identity publication
+  ([Social](social.md#identity-publication)) and reads its own set there; that is behind the opt-in and unchanged
+  by what the phone reads.
+- The demo session has no token: its user is `DemoPeople.ME`, whose one group is the demo person's (`K3221`).
+
 ## iOS
 
 Same shared ViewModels and `SessionRepository` under SwiftUI

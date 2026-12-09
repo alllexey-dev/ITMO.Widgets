@@ -132,6 +132,26 @@ class PersonRepositoryImplTest {
     }
 
     @Test
+    fun aProfileLinkInTheSiteFieldJoinsTheSameHandleOfItsOwnField() = runTest {
+        val repository = repository { respondJson("""{"error_code":0,"result":{"isu":100001,"contacts":[
+            {"contact_alias":"web","contact":["t.me/test_handle","vk.com/test_handle","example.test"]},
+            {"contact_alias":"telegram","contact":["@test_handle"]},
+            {"contact_alias":"Другое","contact":["https://example.test"]},
+            {"contact_alias":"Ещё","contact":["https://example.test"]}]}}""") }
+        val contacts = (repository.person(100001) as AppResult.Success).value.contacts
+        assertEquals(
+            listOf(
+                PersonContact(ContactKind.TELEGRAM, "web", "@test_handle", "https://t.me/test_handle"),
+                PersonContact(ContactKind.VK, "web", "@test_handle", "https://vk.com/test_handle"),
+                PersonContact(ContactKind.WEB, "web", "example.test", "https://example.test"),
+                PersonContact(ContactKind.OTHER, "Другое", "https://example.test", "https://example.test"),
+                PersonContact(ContactKind.OTHER, "Ещё", "https://example.test", "https://example.test"),
+            ),
+            contacts,
+        )
+    }
+
+    @Test
     fun coursesAcceptOnlyPositiveIntegers() = runTest {
         for (course in listOf("abc", "0", "-2", "2.5", "2147483648", "")) {
             val repository = repository {

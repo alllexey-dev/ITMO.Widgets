@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.core.session
 
 import dev.alllexey.itmowidgets.core.model.Birthday
+import dev.alllexey.itmowidgets.core.model.StudyGroup
 import dev.alllexey.itmowidgets.core.testing.FakeSessionTokenStore
 import dev.alllexey.itmowidgets.core.testing.MainDispatcherRule
 import dev.alllexey.itmowidgets.core.testing.RecordingAppLog
@@ -49,8 +50,65 @@ class IdTokenCurrentUserProviderTest {
         )
 
         assertEquals(
-            CurrentUser(isu = 123456, name = "Иванов Иван", pictureUrl = null, givenName = "Иван"),
+            CurrentUser(
+                isu = 123456,
+                name = "Иванов Иван",
+                pictureUrl = null,
+                givenName = "Иван",
+                groups = listOf(StudyGroup("T100")),
+            ),
             provider.getCurrentUser(),
+        )
+    }
+
+    @Test
+    fun `reads the groups with their course and the short name of the faculty`() = runTest {
+        val groups = """[{"name":"T3219","course":2,"qualification":{"code":62,"name":"Бакалавр"},""" +
+            """"faculty":{"id":1,"name":"Синтетический факультет","short_name":"СФ"}},""" +
+            """{"name":" T4100 ","course":"1","faculty":{"id":2,"name":"Другой факультет","short_name":" ДФ "}}]"""
+
+        assertEquals(
+            listOf(StudyGroup("T3219", 2, "СФ"), StudyGroup("T4100", 1, "ДФ")),
+            provider(token("""{"isu":1,"groups":$groups}""")).getCurrentUser()?.groups,
+        )
+    }
+
+    @Test
+    fun `no groups without the claim, with an empty one and with one that is not an array`() = runTest {
+        for (claim in listOf("", ""","groups":[]""", ""","groups":null""", ""","groups":"T3219"""", ""","groups":{"name":"T3219"}""")) {
+            val user = provider(token("""{"isu":1,"name":"Иванов Иван"$claim}""")).getCurrentUser()
+
+            assertEquals(claim, CurrentUser(isu = 1, name = "Иванов Иван", pictureUrl = null), user)
+        }
+    }
+
+    @Test
+    fun `a malformed group is skipped and never costs the user or the other groups`() = runTest {
+        val groups = """["T1000",7,null,[],{},{"course":2},{"name":""},{"name":5},{"name":{"value":"T1001"}},""" +
+            """{"name":"T3219","course":2,"faculty":{"short_name":"СФ"}}]"""
+
+        assertEquals(
+            CurrentUser(isu = 1, name = null, pictureUrl = null, groups = listOf(StudyGroup("T3219", 2, "СФ"))),
+            provider(token("""{"isu":1,"groups":$groups}""")).getCurrentUser(),
+        )
+        assertEquals(emptyList<String>(), log.lines)
+    }
+
+    @Test
+    fun `a group keeps its name without the faculty or the course`() = runTest {
+        val groups = """[{"name":"T3219","course":2},{"name":"T3220","faculty":{"short_name":"СФ"}},""" +
+            """{"name":"T3221","course":"second","faculty":"СФ"},{"name":"T3222","course":null,"faculty":{"id":1}},""" +
+            """{"name":"T3223","course":2.5,"faculty":{"short_name":" "}}]"""
+
+        assertEquals(
+            listOf(
+                StudyGroup("T3219", course = 2),
+                StudyGroup("T3220", facultyShortName = "СФ"),
+                StudyGroup("T3221"),
+                StudyGroup("T3222"),
+                StudyGroup("T3223"),
+            ),
+            provider(token("""{"isu":1,"groups":$groups}""")).getCurrentUser()?.groups,
         )
     }
 

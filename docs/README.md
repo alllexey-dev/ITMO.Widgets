@@ -54,7 +54,9 @@ limits. Start there; the documents below are the developer reference.
 - [Widgets](features/widgets.md) - schedule, sport and QR widgets.
 - [QR pass](features/qr.md) - the pass, its cache, the tile.
 - [Wi-Fi](features/wifi.md) - ITMO-Corp, the password from ISU, the quick connect.
-- [My ITMO in the app](features/my-itmo-web.md) - the web view and its navigation policy.
+- [VT account](features/se-account.md) - the login and password of se.ifmo.ru and helios, read on the device.
+- [My contacts](features/my-contacts.md) - the own ISU contacts, read and changed on the device.
+- [ITMO websites in the app](features/itmo-web.md) - the hub, the browser, its site list and navigation policy.
 - [Update offer](features/update.md) - the version check per distribution variant.
 - [Connected clients](features/connections.md) - «Устройства», pairing agents, MCP servers and the web, ITMO.ID sessions.
 - [Demo session](features/demo.md) - the hidden entry and the gate in the repositories.

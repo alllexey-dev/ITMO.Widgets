@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated from shared/designsystem/src/commonMain/composeResources/drawable/ic_brand_telegram.xml (Simple Icons 16.32.0 Telegram (CC0)) for the AppSymbol row brand_telegram. -->
+<!-- Generated from shared/designsystem/src/commonMain/composeResources/drawable/ic_brand_telegram.xml (Simple Icons 16.32.0 Telegram (CC0), the plane alone) for the AppSymbol row brand_telegram. -->
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
   <g id="Notes">
     <text id="template-version" x="133.483" y="2117.12" font-size="13">Template v.3.0</text>
@@ -11,12 +11,12 @@
     <line id="Capline-M" x1="263.0" x2="3036.71" y1="1055.54" y2="1055.54" stroke="#27aae1" stroke-width="0.5"/>
     <line id="Baseline-L" x1="263.0" x2="3036.71" y1="1556.0" y2="1556.0" stroke="#27aae1" stroke-width="0.5"/>
     <line id="Capline-L" x1="263.0" x2="3036.71" y1="1485.54" y2="1485.54" stroke="#27aae1" stroke-width="0.5"/>
-    <line id="left-margin-Regular-M" x1="1391.0" x2="1391.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
-    <line id="right-margin-Regular-M" x1="1475.0" x2="1475.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
+    <line id="left-margin-Regular-M" x1="1373.0" x2="1373.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
+    <line id="right-margin-Regular-M" x1="1493.0" x2="1493.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
   </g>
   <g id="Symbols">
-    <g id="Regular-M" transform="matrix(3.5 0 0 3.5 1391 1048.77)">
-      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+    <g id="Regular-M" transform="matrix(5 0 0 5 1373 1030.77)">
+      <path d="M19.333 4.545C19.471 4.542 19.777 4.576 19.975 4.738A0.698 0.698 0 0 1 20.211 5.187C20.233 5.315 20.261 5.609 20.239 5.838C19.99 8.458 18.911 14.813 18.362 17.746C18.13 18.989 17.673 19.404 17.23 19.444C16.269 19.534 15.539 18.809 14.607 18.199C13.149 17.243 12.325 16.648 10.91 15.715C9.275 14.638 10.335 14.044 11.267 13.078C11.511 12.824 15.749 8.969 15.831 8.619C15.841 8.575 15.851 8.412 15.754 8.327S15.514 8.27 15.41 8.294C15.264 8.327 12.935 9.867 8.424 12.911C7.762 13.367 7.164 13.587 6.627 13.574C6.036 13.563 4.899 13.241 4.053 12.966C3.015 12.628 2.191 12.45 2.262 11.877C2.3 11.579 2.711 11.274 3.495 10.962C8.324 8.858 11.543 7.471 13.155 6.802C17.754 4.888 18.711 4.556 19.333 4.545Z"/>
     </g>
   </g>
 </svg>

@@ -1,14 +1,17 @@
 import Shared
 import SwiftUI
 
-/// `me_isu_hub` (`AppRoutes.Isu`, docs/features/me.md), pushed from the profile: one group with the ISU messages and the
-/// Wi-Fi sheet, each opened through the router.
+/// `me_isu_hub` (`AppRoutes.Isu`, docs/features/me.md), pushed from `itmo_services_title`: one group with the ISU
+/// messages, the Wi-Fi sheet and the site in the app's browser, each opened through the router; a key the demo
+/// refuses says so.
 struct IsuHubScreen: View {
     @Environment(AppRouter.self) private var router
+    @State private var messages = SocialMessages()
 
     var body: some View {
-        IsuHubContent(open: { router.open($0) })
+        IsuHubContent(open: { messages.opened(router.open($0)) })
             .itmoDetailHeader(title: AppStrings.string("me_isu_hub"), subtitle: nil)
+            .socialMessages(messages)
     }
 }
 
@@ -37,6 +40,15 @@ struct IsuHubContent: View {
                     action: { open(AppRoutes.Wifi.shared) }
                 )
                 .accessibilityIdentifier("wifi_row")
+                ItmoRow(
+                    title: AppStrings.string("me_isu_site"),
+                    subtitle: AppStrings.string("me_isu_site_subtitle"),
+                    symbol: .brandItmo,
+                    tone: .neutral,
+                    chevron: true,
+                    action: { open(AppRoutes.ItmoWeb(url: ItmoSite.isu.url)) }
+                )
+                .accessibilityIdentifier("isu_site_row")
             }
             .padding(.top, ItmoSpacing.compact)
         }

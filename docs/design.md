@@ -150,7 +150,7 @@ their shapes are `ItmoTheme.shapes` tokens.
 | `Card.Content.Tonal` | 20 dp, `surfaceContainerLow`, no stroke | The AI summary of a teacher's reviews above the reviews |
 | `Card.CompactSummary` | `cardContent` 20 dp | The recordbook summary row |
 | `Card.Summary` | `cardSummary` 28 dp, 20 dp padding | The sport score card of `Моё` and the formula of `Откуда баллы` (`ScoreCard`, `ItmoCard(hero = true)`) |
-| `Card.Hero` | `cardHero` 28 dp, `surfaceContainer`, no stroke | The subject result and the person on a profile, above the page's connected groups |
+| `Card.Hero` | `cardHero` 28 dp, `surfaceContainer`, no stroke | The subject result, above the page's connected groups |
 | `Card.ScheduleDay` | `scheduleDay` 16 dp, 16 dp between days | A day of lessons with its timeline (`ScheduleDayCard`) |
 
 ### Connected groups
@@ -226,7 +226,8 @@ through constraints, wrapping, font metrics and insets, never with a fixed heigh
   draw a Material Symbol by hand. Kinds: `shared` (fetched by the script),
   `custom` (drawn by hand, own glyph and fills) and `android` (system-tinted
   masks of shortcuts, notifications and the tile, exempt from the format);
-  `sf_symbol` names the iOS SF Symbol. Code names an icon with `AppIcon`.
+  `sf_symbol` names the iOS SF Symbol, or with `custom.` a symbol image of
+  `Brands.xcassets`. Code names an icon with `AppIcon`.
 - FILL 1 only for a selected or active state (the selected navigation tab).
 - A button may look smaller than 48 dp through insets; its touch area stays 48 dp.
 - Filled button for the strong primary action, tonal (`TonalButton`, the
@@ -240,7 +241,7 @@ through constraints, wrapping, font metrics and insets, never with a fixed heigh
   a long label ellipsizes instead of overlapping its neighbours. Tab roots have
   the root header ([Shell](#shell)); pushed screens use `ItmoDetailScreen`
   (back, the title and its subtitle). `AppTopBar` stays only on the WebView
-  screens with a close button (My ITMO, the web sign-in).
+  screens with a close button (the ITMO websites browser, the web sign-in).
 
 ## Refresh and loading
 
@@ -332,7 +333,7 @@ description and optional action: the kit's `ContentState` and
   in a day's timeline elsewhere it sits on a light `primary` tint, with `ещё 41 мин` beside a bar in place of the `идёт` pill. A list under the `Пропуск` button ends with
   `ItmoTheme.spacing.fabClearance` of bottom content padding, one under a stack
   of FABs (the schedule) with `fabStackClearance`, so its last item scrolls
-  clear of them. `My ITMO` is a row of Профиль.
+  clear of them. The university's websites are behind the `Сервисы ИТМО` row of Профиль.
 
 ### Tab switching and Back
 
@@ -376,7 +377,7 @@ drawing its own variant.
 
 | Component | Use |
 |---|---|
-| `AppTopBar`, `AppTopBarAction` | The WebView screens with a close button (My ITMO, the web sign-in): close, a title of up to two lines (one over an optional one-line subtitle, the page's host), trailing actions; every other pushed screen is `ItmoDetailScreen` |
+| `AppTopBar`, `AppTopBarAction` | The WebView screens with a close button (the ITMO websites browser, the web sign-in): close, a title of up to two lines (one over an optional one-line subtitle, the page's host), trailing actions; every other pushed screen is `ItmoDetailScreen` |
 | `ItmoNavigationBar`, `ItmoNavigationBarItem` | Root tabs: M3E's `ShortNavigationBar`, a label on every tab, the FILL 1 icon on the selected one |
 | `ContentState`, `ContentStateLoading` | Full and compact loading, empty and error states with an optional action |
 | `Skeleton` | First load without a cache, list or cards |
@@ -470,12 +471,15 @@ one, otherwise from [Shared components](#shared-components).
 | `ItmoRootScreen`, `HeaderAction` | A tab root with the static root header (optionally a title menu, `Сентябрь ▾`) and an optional FAB; the body is clipped at the header's edge, so nothing scrolled shows above it; an icon action with an optional badge |
 | `ItmoDetailScreen` | A pushed screen: back, the title (`titleMedium`) and its quiet subtitle as one paragraph that wraps in full, actions; static |
 | `TonalButton`, `tonalButtonColors()` | The kit's tonal button in the primary family (`primaryContainer`): an active secondary action in light and dark (`Записаться` in a sport row, `Повторить`, an action card's fix); `ProgressButton`'s tonal style uses the same colours. Material's `secondaryContainer` default reads as a disabled grey pill under the app's schemes |
-| `SmallButton` | An extra-small filled M3E button with a short label next to a hero's big text (`Войти` on the Сегодня hero) |
+| `SmallButton` | An extra-small M3E button with a short label and an optional icon: filled next to a hero's big text (`Войти` on the Сегодня hero), `tonal` (`tonalButtonColors()`) for a quiet quick action beside other content (`Подключить` in a row) |
+| `CompactButton`, `CompactButtonRow`, `IconTileButton` (`kit/CompactActions.kt`; iOS `ItmoCompactButtonStyle`, `ItmoCompactButtonRow`, `ItmoIconTileButton`) | The dense actions of the person card only. A button that is 36 dp to the eye inside a 48 dp target, filled for the one strong action, else tonal, one line of `labelLarge` with an optional 18 dp icon; the row gives one or two of them equal halves and stacks them at full width when a label does not fit its half, so no label is cut at 320 dp with a large font. An icon-only link: a 40 dp neutral `IconTile` inside a 48 dp target, named for a screen reader, with an optional long press action. This bends two rules on purpose: the button is lower than Material's 40 dp and a link has no caption. The owner accepted the denser card (design lab `profile-2026-12`, take 3); it stays an exception, so other screens keep `ButtonRow`, `TonalButton` and captioned rows. A third rule bends on the same card only: a contact line of its facts copies on a tap and is as dense as a plain fact, so its target is the line and half of the 8 dp gap on each side (28 dp for one line) instead of 48 dp, since a 48 dp row made the contacts twice as tall as the facts beside them; each line still is one button named with its value for a screen reader. The row `Ещё 2 контакта` that opens the contacts beyond the first is such a line too. The card's screenshot previews that show such lines run ATF without `TouchTargetSizeCheck` (`denseTouchTargetExemptions` in `SocialScreenshotTest`), its screen tests skip the lines by their tag (`assertTouchTargets(except = ...)`); every other target of the card stays 48 dp |
+| `RowIconButton`, `AdaptiveListRow` (`kit/RowActions.kt`; iOS `ItmoRowIconButton`, `ItmoActionsRow`, `ItmoRowButton`, `ItmoStatusRow` in `ItmoRowActions.swift`) | The rows of Профиль that act without being opened. `RowIconButton`: a 36 dp circle (`surfaceContainerHighest`, an 18 dp icon, `primary` with `accent`) inside a 48 dp target, a separate element with its own name for a screen reader; the circles stand 12 dp apart because the targets do not overlap. `AdaptiveListRow`: a `ListRow` whose end holds a badge, a status (`bodyMedium`, up to 160 dp), a row of such buttons or a `SmallButton`, and a chevron; they stay beside the title while its longest word fits, otherwise the status becomes a line under the title and the buttons a line under that, so nothing is cut at 320 dp with font scale 1.3 (iOS decides by whether the title, and in `ItmoStatusRow` the status too, fits on one line). The row itself stays one target beside its buttons. This bends three rules on purpose: several targets in one row, buttons lower than 40 dp, and a screen of groups without section headings or subtitles. The owner accepted the denser Профиль (design lab `profile-2026-12`, take 3); it stays an exception, so other screens keep `ListRow` with one target and headed sections |
 | `ItmoTheme.progressTrack` | The track of every progress bar, meter, scale and ring (`ItmoWavyProgress`, `GradeScale`, `ScoreRing`, `PointsMeter`, the score rows): the surrounding content colour (the card's "on" colour, `onBackground` on the screen) at alpha 0.16, a groove in the container's hue in light and dark |
 | `ItmoCard`, `IconTile` | One topic per card (`cardContent`), a tonal card (`wash` for a 12 % wash of the tone over the card's surface: marked among its neighbours, not louder than them, as the AI card of the sheet's total), the one hero (`cardHero`), with `onClick` (and its `onClickLabel` for TalkBack) a target as a whole; an icon in a tone's tile |
 | `StatusPill`, `PillSpec` | `идёт`, `далее`, `изменена`, `отменена`, `очередь 2 из 5`, `записаны`, `онлайн`; `solid` for `идёт` |
 | `SegmentedChoice` | The one choice pattern for two to four options and in-screen tabs: connected toggle buttons, a check on the chosen one up to three options |
 | `ListGroup`, `ListRow`, `SwitchListRow`, `PersonListRow`, `ListGroupNote` | Connected groups of rows: icon tile or avatar, title, subtitle, lines below it, count, value, accessory, chevron, destructive, an optional long press action (`onLongClick`, named by `onLongClickLabel`); a switch row; a person with a 40 dp avatar, the one row for people in every list; a caption |
+| `ValueRow`, `ValueRowButton`, `HiddenValue` | A row of a group that shows a value to read or copy (the logins and passwords of the Wi-Fi and VT account sheets): the label over the value, icon buttons at the end (show, hide, copy); a hidden value is the same eight dots and is not read out |
 | `GateCard`, `ActionCard`, `LockNote`, `StaleContent` | Gated (what, why, one fix), worth doing (its button can show its own progress), locked without a fix, old data dimmed under its date; empty and error stay `ContentState` |
 | `LessonView`, `LessonCard` | One lesson outside a day list: subject; `тип · преподаватель` with the type in its colour (the dot's, pulled towards the text colour); `аудитория, корпус` in the text colour beside a pin (none online); note; pills; friends; with `onClick` the card opens the lesson |
 | `TimelineRow`, `LessonTimeline` | A day's lessons on the rail: a dot per lesson in its type's colour, the elapsed part in `primary` (one clock: it grows monotonically, so overlapping lessons get one `сейчас` marker), `Окно 2 ч 10 мин` rows, a change note and an `одновременно с «…»` note under a lesson; the lesson that runs sits on a light `primary` tint and says `ещё 41 мин` beside a bar of its elapsed share instead of the `идёт` pill (a `LessonCard` keeps the pill); the rail ends in a hollow mark with the time of the day's latest end (the last lesson then leaves its end time out), in `primary` once reached, on today with `Конец пар` and then `Пары закончились`; with `onLessonClick` each lesson is a target |
@@ -594,7 +598,8 @@ The screens that show a rule of this guide best; read them before building a sim
   `LessonTimeline`), `SportScreen` (`:shared:feature-sport`, `Моё` / `Запись`, `SearchField`, `FilterChips`,
   `OccupancyBar`), `RecordbookScreen` (`:shared:feature-recordbook`, `ValueWithSource` rows).
 - Pushed screens on `ItmoDetailScreen`: `RecordbookSubjectScreen` (tabs, the hero with `GradeScale`, `GateCard`),
-  `UserProfileScreen` (`:shared:feature-social`, an empty title under a centred contact header), `SportPointsScreen`.
+  `UserProfileScreen` (`:shared:feature-social`, an empty title; the header at the leading side, two
+  `CompactButton`s, a centred row of `IconTileButton`s, one card of facts as plain lines), `SportPointsScreen`.
 - Sheets on `SheetScaffold`: `BellSheetContent`, `SheetScoresSheet` (one bounded area of at least 288 dp for loading,
   failures and the steps; the chosen value on top, the washed AI card and the totals as radio rows that keep their places, one button, pages with a back arrow), `IcsExportSheetContent`, `SubjectLinksSheetContent`, the lesson sheet (`ui/lesson/LessonSheet.kt`,
   the `Изменения` group with `было -> стало` rows).

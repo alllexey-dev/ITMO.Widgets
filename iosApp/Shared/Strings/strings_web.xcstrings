@@ -1,43 +1,7 @@
 {
   "sourceLanguage" : "ru",
   "strings" : {
-    "my_itmo_web_error_description" : {
-      "comment" : "Generated from strings_web.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проверьте подключение к интернету и попробуйте ещё раз"
-          }
-        }
-      }
-    },
-    "my_itmo_web_error_title" : {
-      "comment" : "Generated from strings_web.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось открыть My ITMO"
-          }
-        }
-      }
-    },
-    "my_itmo_web_external" : {
-      "comment" : "Generated from strings_web.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть в браузере"
-          }
-        }
-      }
-    },
-    "my_itmo_web_more" : {
+    "itmo_services_more" : {
       "comment" : "Generated from strings_web.xml",
       "extractionState" : "manual",
       "localizations" : {
@@ -49,7 +13,355 @@
         }
       }
     },
-    "my_itmo_web_reload" : {
+    "itmo_services_sign_in_text" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На телефоне нет сессии ITMO.ID. Войдите один раз, и сайты будут открываться сразу"
+          }
+        }
+      }
+    },
+    "itmo_services_sign_in_title" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайты попросят войти"
+          }
+        }
+      }
+    },
+    "itmo_services_title" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервисы ИТМО"
+          }
+        }
+      }
+    },
+    "itmo_site_bars" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "БАРС"
+          }
+        }
+      }
+    },
+    "itmo_site_bars_subtitle" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баллы текущего семестра"
+          }
+        }
+      }
+    },
+    "itmo_site_helpdesk" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helpdesk"
+          }
+        }
+      }
+    },
+    "itmo_site_helpdesk_subtitle" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обращения в службы университета"
+          }
+        }
+      }
+    },
+    "itmo_site_isu" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ"
+          }
+        }
+      }
+    },
+    "itmo_site_isu_subtitle" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщения, Wi-Fi и сайт"
+          }
+        }
+      }
+    },
+    "itmo_site_my_itmo" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO"
+          }
+        }
+      }
+    },
+    "itmo_site_my_itmo_subtitle" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявки, справки, выборность"
+          }
+        }
+      }
+    },
+    "itmo_site_physics" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Физика"
+          }
+        }
+      }
+    },
+    "itmo_site_physics_subtitle" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курсы ФТМФ"
+          }
+        }
+      }
+    },
+    "itmo_site_se" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se.ifmo.ru"
+          }
+        }
+      }
+    },
+    "itmo_site_se_lms" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LMS кафедры ВТ"
+          }
+        }
+      }
+    },
+    "itmo_site_se_lms_subtitle" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курсы и учебные материалы"
+          }
+        }
+      }
+    },
+    "itmo_site_se_subtitle" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайт кафедры ВТ"
+          }
+        }
+      }
+    },
+    "itmo_web_back" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад"
+          }
+        }
+      }
+    },
+    "itmo_web_copy_link" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать ссылку"
+          }
+        }
+      }
+    },
+    "itmo_web_dialog_ok" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОК"
+          }
+        }
+      }
+    },
+    "itmo_web_download_failed" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось скачать файл. Попробуйте открыть страницу в браузере"
+          }
+        }
+      }
+    },
+    "itmo_web_download_started" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачиваем файл"
+          }
+        }
+      }
+    },
+    "itmo_web_error_description" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте подключение к интернету и попробуйте ещё раз"
+          }
+        }
+      }
+    },
+    "itmo_web_error_title" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть страницу"
+          }
+        }
+      }
+    },
+    "itmo_web_external" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть в браузере"
+          }
+        }
+      }
+    },
+    "itmo_web_file_open_failed" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет приложения, чтобы открыть файл"
+          }
+        }
+      }
+    },
+    "itmo_web_forward" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вперёд"
+          }
+        }
+      }
+    },
+    "itmo_web_link_copied" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка скопирована"
+          }
+        }
+      }
+    },
+    "itmo_web_more" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё"
+          }
+        }
+      }
+    },
+    "itmo_web_reload" : {
       "comment" : "Generated from strings_web.xml",
       "extractionState" : "manual",
       "localizations" : {
@@ -57,6 +369,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обновить страницу"
+          }
+        }
+      }
+    },
+    "itmo_web_share" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться"
           }
         }
       }

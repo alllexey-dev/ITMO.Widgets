@@ -1,6 +1,54 @@
 {
   "sourceLanguage" : "ru",
   "strings" : {
+    "me_about" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О проекте"
+          }
+        }
+      }
+    },
+    "me_contacts" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мои контакты"
+          }
+        }
+      }
+    },
+    "me_contacts_add" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить"
+          }
+        }
+      }
+    },
+    "me_contacts_edit" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить"
+          }
+        }
+      }
+    },
     "me_feedback" : {
       "comment" : "Generated from strings_me.xml",
       "extractionState" : "manual",
@@ -8,19 +56,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обратная связь"
-          }
-        }
-      }
-    },
-    "me_feedback_subtitle" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Идеи и ошибки"
+            "value" : "Написать нам"
           }
         }
       }
@@ -37,26 +73,14 @@
         }
       }
     },
-    "me_friends_loading" : {
+    "me_friends_no_server" : {
       "comment" : "Generated from strings_me.xml",
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загружаем…"
-          }
-        }
-      }
-    },
-    "me_friends_none" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока никого"
+            "value" : "Сервер не подключён"
           }
         }
       }
@@ -85,30 +109,6 @@
         }
       }
     },
-    "me_gate_reason" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Друзья, приватность и вход на сайт работают через сервер ITMO.Widgets. Расписание, зачётка и спорт работают и без него."
-          }
-        }
-      }
-    },
-    "me_gate_title" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Друзья недоступны"
-          }
-        }
-      }
-    },
     "me_github" : {
       "comment" : "Generated from strings_me.xml",
       "extractionState" : "manual",
@@ -117,18 +117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GitHub"
-          }
-        }
-      }
-    },
-    "me_github_subtitle" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Исходный код приложения"
           }
         }
       }
@@ -145,42 +133,6 @@
         }
       }
     },
-    "me_group_links" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ссылки"
-          }
-        }
-      }
-    },
-    "me_group_people" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Люди"
-          }
-        }
-      }
-    },
-    "me_group_university" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Университет"
-          }
-        }
-      }
-    },
     "me_isu" : {
       "comment" : "Generated from strings_me.xml",
       "extractionState" : "manual",
@@ -193,6 +145,30 @@
         }
       }
     },
+    "me_isu_copied" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Номер ИСУ скопирован"
+          }
+        }
+      }
+    },
+    "me_isu_copy" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Номер ИСУ %1$lld, скопировать"
+          }
+        }
+      }
+    },
     "me_isu_hub" : {
       "comment" : "Generated from strings_me.xml",
       "extractionState" : "manual",
@@ -201,18 +177,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ИСУ"
-          }
-        }
-      }
-    },
-    "me_isu_hub_subtitle" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сообщения и Wi-Fi"
           }
         }
       }
@@ -241,6 +205,42 @@
         }
       }
     },
+    "me_isu_site" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайт ИСУ"
+          }
+        }
+      }
+    },
+    "me_isu_site_subtitle" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Личный кабинет на isu.ifmo.ru"
+          }
+        }
+      }
+    },
+    "me_itmo_services" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервисы ИТМО"
+          }
+        }
+      }
+    },
     "me_map" : {
       "comment" : "Generated from strings_me.xml",
       "extractionState" : "manual",
@@ -249,42 +249,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Карта"
-          }
-        }
-      }
-    },
-    "me_map_subtitle" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Корпуса и аудитории"
-          }
-        }
-      }
-    },
-    "me_my_itmo" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My ITMO"
-          }
-        }
-      }
-    },
-    "me_my_itmo_subtitle" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сайт университета"
           }
         }
       }
@@ -344,19 +308,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telegram"
-          }
-        }
-      }
-    },
-    "me_telegram_subtitle" : {
-      "comment" : "Generated from strings_me.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Канал @itmowidgets"
+            "value" : "Канал в Telegram"
           }
         }
       }
@@ -405,6 +357,426 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Логин и пароль ITMO-Corp"
+          }
+        }
+      }
+    },
+    "my_contacts_add" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить контакт"
+          }
+        }
+      }
+    },
+    "my_contacts_delete" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "my_contacts_delete_text" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» пропадёт из ИСУ."
+          }
+        }
+      }
+    },
+    "my_contacts_delete_title" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить контакт?"
+          }
+        }
+      }
+    },
+    "my_contacts_done" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        }
+      }
+    },
+    "my_contacts_empty_title" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контактов нет"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_email" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почта"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_facebook" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facebook"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_google" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_linkedin" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinkedIn"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_livejournal" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Живой Журнал"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_other" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_phone" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телефон"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_site" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайт"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_skype" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skype"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_telegram" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telegram"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_twitter" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twitter"
+          }
+        }
+      }
+    },
+    "my_contacts_kind_vk" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ВКонтакте"
+          }
+        }
+      }
+    },
+    "my_contacts_more" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё"
+          }
+        }
+      }
+    },
+    "my_contacts_new" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый контакт"
+          }
+        }
+      }
+    },
+    "my_contacts_old_kept" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое значение сохранено, а старое удалить не удалось. Удалите его в списке."
+          }
+        }
+      }
+    },
+    "my_contacts_open_isu" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть в ИСУ"
+          }
+        }
+      }
+    },
+    "my_contacts_other_note" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ не говорит, что это за контакт, поэтому его можно только удалить."
+          }
+        }
+      }
+    },
+    "my_contacts_problem_email" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не адрес почты"
+          }
+        }
+      }
+    },
+    "my_contacts_problem_empty" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заполните поле"
+          }
+        }
+      }
+    },
+    "my_contacts_problem_phone" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен российский номер: +7 и 10 цифр"
+          }
+        }
+      }
+    },
+    "my_contacts_problem_too_long" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не больше 4000 символов"
+          }
+        }
+      }
+    },
+    "my_contacts_save" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
+          }
+        }
+      }
+    },
+    "my_contacts_sign_in_description" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите в ITMO.ID на этом телефоне, и контакты появятся здесь."
+          }
+        }
+      }
+    },
+    "my_contacts_sign_in_title" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ не открылась"
+          }
+        }
+      }
+    },
+    "my_contacts_social_unavailable" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соцсети здесь не показаны: их страница в ИСУ не прочиталась. Они меняются в ИСУ."
+          }
+        }
+      }
+    },
+    "my_contacts_subtitle" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранятся в ИСУ, их видят студенты и сотрудники ИТМО"
+          }
+        }
+      }
+    },
+    "my_contacts_unreadable_change" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ показала незнакомую страницу, поэтому ничего не отправлено. Изменить контакт можно на сайте ИСУ."
+          }
+        }
+      }
+    },
+    "my_contacts_unreadable_description" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контакты можно изменить на сайте ИСУ."
+          }
+        }
+      }
+    },
+    "my_contacts_unreadable_title" : {
+      "comment" : "Generated from strings_me.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ показала незнакомую страницу"
           }
         }
       }

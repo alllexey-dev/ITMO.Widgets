@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- My ITMO's mark in one colour: the two triangles of the site's icon, corners rounded by the stroke.
+     Drawn in the 20dp live area of a 24dp symbol; Material Symbols has no such mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M4.2 5.8L10.01 8.47L7.03 11.19A2.65 2.65 0 0 0 7.71 15.56L9.25 16.27L4.2 20.86Z" />
+    <path android:fillColor="#FF000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M19.8 3.14L19.8 18.2L8.81 13.15Z" />
+</vector>

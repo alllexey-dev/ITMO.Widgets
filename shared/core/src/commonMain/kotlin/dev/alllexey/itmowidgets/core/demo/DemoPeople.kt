@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.core.demo
 
 import dev.alllexey.itmowidgets.core.model.Gender
+import dev.alllexey.itmowidgets.core.model.StudyGroup
 import dev.alllexey.itmowidgets.core.model.UserGroup
 import dev.alllexey.itmowidgets.core.model.UserSharing
 import dev.alllexey.itmowidgets.core.model.UserSummary
@@ -40,8 +41,15 @@ object DemoPeople {
     const val ME_GROUP = "K3221"
     const val ME_COURSE = 2
 
-    val ME = CurrentUser(isu = ME_ISU, name = ME_NAME, pictureUrl = DemoAvatars.ANNA)
     val ME_PERSON = DemoPerson(ME_ISU, ME_NAME, ME_GROUP, DemoAvatars.ANNA, Gender.FEMALE)
+
+    /** The demo session's user; the group is the one an id token would name, the same as [ME_PERSON]'s. */
+    val ME = CurrentUser(
+        isu = ME_ISU,
+        name = ME_NAME,
+        pictureUrl = DemoAvatars.ANNA,
+        groups = listOf(StudyGroup(ME_GROUP, ME_COURSE, ME_PERSON.faculty)),
+    )
 
     val IVAN = DemoPerson(999002, "Кузнецов Иван", ME_GROUP, DemoAvatars.IVAN, Gender.MALE)
     val MARIA = DemoPerson(999003, "Волкова Мария", ME_GROUP, DemoAvatars.MARIA, Gender.FEMALE)

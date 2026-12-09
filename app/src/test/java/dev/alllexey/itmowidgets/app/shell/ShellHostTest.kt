@@ -259,7 +259,7 @@ class ShellHostTest {
 
             compose.onNodeWithText(OPEN_WEB).performClick()
             compose.waitForIdle()
-            assertEquals(listOf<AppRoute>(AppRoutes.MyItmoWeb()), snapshot(scenario).backStack.overlays)
+            assertEquals(listOf<AppRoute>(AppRoutes.ItmoWeb()), snapshot(scenario).backStack.overlays)
 
             sessions.state.value = SessionState.ReauthenticationRequired
             compose.waitForIdle()
@@ -274,7 +274,7 @@ class ShellHostTest {
     }
 
     @Test
-    fun theDemoSessionRefusesMyItmoWebPairingAndTheDevices() {
+    fun theDemoSessionRefusesItmoWebPairingAndTheDevices() {
         sessions.state.value = SessionState.SignedIn(user = null, demo = true)
         launch(entry(Intent.ACTION_MAIN)).use { scenario ->
             listOf(OPEN_WEB, OPEN_PAIRING, OPEN_DEVICES, OPEN_CONNECTION).forEach { button ->
@@ -386,7 +386,7 @@ class ShellHostTestActivity : ComponentActivity() {
             shellHostEntries()
             entry<AppRoutes.TabRoot> { key, navigator ->
                 Column(Modifier.fillMaxSize().testTag("root:${key.tab}")) {
-                    Button(onClick = { navigator.open(AppRoutes.MyItmoWeb()) }) { Text("open:web") }
+                    Button(onClick = { navigator.open(AppRoutes.ItmoWeb()) }) { Text("open:web") }
                     Button(onClick = { navigator.open(AppRoutes.Pairing()) }) { Text("open:pairing") }
                     Button(onClick = { navigator.open(AppRoutes.Devices) }) { Text("open:devices") }
                     Button(onClick = { navigator.open(AppRoutes.Connection("conn-1")) }) { Text("open:connection") }

@@ -114,17 +114,28 @@ object AppRoutes {
     }
 
     /**
-     * my.itmo.ru in the app's browser, starting at [path] of the site (the home page by default, a section such as
-     * `/services/dormitories` otherwise). Refused in the demo session ([ShellGate.check]).
+     * A university website in the app's browser, starting at [url]: my.itmo.ru's home page by default, a section
+     * of it ([myItmo]) or another site of `ItmoSites`. The browser starts at my.itmo.ru instead of a page outside the
+     * official hosts (`ItmoWebPolicy.startUrl`). Refused in the demo session ([ShellGate.check]).
      */
     @Serializable
-    data class MyItmoWeb(val path: String = "/") : AppRoute {
+    data class ItmoWeb(val url: String = MY_ITMO_HOME) : AppRoute {
         override val kind get() = RouteKind.SCREEN
 
         companion object {
-            /** The site's origin, which the browser's start page and the `Оплатить` links of the system browser share. */
-            const val ORIGIN = "https://my.itmo.ru"
+            /** my.itmo.ru's origin, which the browser's start page and the `Оплатить` links of the system browser share. */
+            const val MY_ITMO_ORIGIN = "https://my.itmo.ru"
+            const val MY_ITMO_HOME = "$MY_ITMO_ORIGIN/"
+
+            /** The section [path] of my.itmo.ru, such as `/services/dormitories`. */
+            fun myItmo(path: String): ItmoWeb = ItmoWeb(MY_ITMO_ORIGIN + path)
         }
+    }
+
+    /** `Сервисы ИТМО` of Профиль (docs/features/itmo-web.md): the university websites the browser opens. */
+    @Serializable
+    data object ItmoServices : AppRoute {
+        override val kind get() = RouteKind.SCREEN
     }
 
     /** The schedule's friend picker; [selectedIsu] is [FriendSelectionContract.NO_USER_ISU] for the own schedule. */
@@ -184,6 +195,38 @@ object AppRoutes {
     data object Wifi : AppRoute {
         override val kind get() = RouteKind.SHEET
         override val sheetPolicy get() = SheetPolicy()
+    }
+
+    /**
+     * The sheet `Учётная запись ВТ` of `Сервисы ИТМО` (docs/features/se-account.md): the login and the password of the
+     * VT department's services, read from se.ifmo.ru.
+     */
+    @Serializable
+    data object SeAccount : AppRoute {
+        override val kind get() = RouteKind.SHEET
+        override val sheetPolicy get() = SheetPolicy()
+    }
+
+    /**
+     * `Мои контакты` of Профиль (docs/features/my-contacts.md): the user's own contacts in ISU, read and changed on the
+     * phone. Open in the demo session, which edits a fixture.
+     */
+    @Serializable
+    data object MyContacts : AppRoute {
+        override val kind get() = RouteKind.SCREEN
+
+        /** `Личные данные` of the ISU profile (application 2437, page 7), where ISU's own forms edit the contacts. */
+        const val ISU_PAGE = "https://isu.ifmo.ru/pls/apex/f?p=2437:7"
+    }
+
+    /**
+     * Adds a contact to `Мои контакты` ([id] null) or changes the contact [id]: ISU's own id of an e-mail, phone or
+     * site, or the name of a social network; never a value.
+     */
+    @Serializable
+    data class MyContactEditor(val id: String? = null) : AppRoute {
+        override val kind get() = RouteKind.SHEET
+        override val sheetPolicy get() = SheetPolicy(textInput = true)
     }
 
     /** One connected client of «Устройства» by its connection [id]; refused in the demo session. */
@@ -312,7 +355,8 @@ object AppRoutes {
         subclass(SportPoints::class)
         subclass(Bell::class)
         subclass(QrPass::class)
-        subclass(MyItmoWeb::class)
+        subclass(ItmoWeb::class)
+        subclass(ItmoServices::class)
         subclass(FriendSelector::class)
         subclass(ScheduleMonth::class)
         subclass(SheetScores::class)
@@ -336,6 +380,9 @@ object AppRoutes {
         subclass(LinkUnavailable::class)
         subclass(CancelBookingConfirm::class)
         subclass(Wifi::class)
+        subclass(SeAccount::class)
+        subclass(MyContacts::class)
+        subclass(MyContactEditor::class)
         subclass(AccountDeletion::class)
     }
 }

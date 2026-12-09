@@ -1,35 +1,29 @@
 <resources>
     <string name="me_unknown_user">Профиль не загрузился</string>
     <string name="me_isu">ИСУ %1$d</string>
+    <string name="me_isu_copy">Номер ИСУ %1$d, скопировать</string>
+    <string name="me_isu_copied">Номер ИСУ скопирован</string>
+    <string name="me_contacts">Мои контакты</string>
+    <string name="me_contacts_edit">Изменить</string>
+    <string name="me_contacts_add">Добавить</string>
     <string name="me_sign_out">Выйти</string>
     <string name="me_sign_out_confirm_title">Выйти из аккаунта?</string>
     <string name="me_sign_out_confirm_message">С устройства удалятся данные аккаунта и содержимое виджетов. Настройки приложения останутся.</string>
 
     <!-- Профиль hub -->
-    <string name="me_group_people">Люди</string>
-    <string name="me_group_links">Ссылки</string>
-    <string name="me_group_university">Университет</string>
     <string name="me_friends_title">Друзья</string>
-    <string name="me_friends_none">Пока никого</string>
-    <string name="me_friends_loading">Загружаем…</string>
     <string name="me_friends_error">Не загрузились</string>
     <string name="me_requests_badge_accessibility">Входящих заявок: %1$d</string>
-    <string name="me_gate_title">Друзья недоступны</string>
-    <string name="me_gate_reason">Друзья, приватность и вход на сайт работают через сервер ITMO.Widgets. Расписание, зачётка и спорт работают и без него.</string>
+    <string name="me_friends_no_server">Сервер не подключён</string>
     <string name="me_gate_fix">Подключить</string>
     <string name="me_widgets_title">Виджеты</string>
     <string name="me_map">Карта</string>
-    <string name="me_map_subtitle">Корпуса и аудитории</string>
     <string name="me_isu_hub">ИСУ</string>
-    <string name="me_isu_hub_subtitle">Сообщения и Wi-Fi</string>
-    <string name="me_my_itmo">My ITMO</string>
-    <string name="me_my_itmo_subtitle">Сайт университета</string>
-    <string name="me_telegram">Telegram</string>
-    <string name="me_telegram_subtitle">Канал @itmowidgets</string>
+    <string name="me_itmo_services">Сервисы ИТМО</string>
+    <string name="me_about">О проекте</string>
+    <string name="me_telegram">Канал в Telegram</string>
     <string name="me_github">GitHub</string>
-    <string name="me_github_subtitle">Исходный код приложения</string>
-    <string name="me_feedback">Обратная связь</string>
-    <string name="me_feedback_subtitle">Идеи и ошибки</string>
+    <string name="me_feedback">Написать нам</string>
     <string name="me_group_format">%1$s, %2$d курс, %3$s</string>
 
     <!-- ИСУ, opened from Профиль -->
@@ -37,4 +31,42 @@
     <string name="me_isu_messages_subtitle">Письма преподавателей и деканата</string>
     <string name="me_wifi">Wi-Fi</string>
     <string name="me_wifi_subtitle">Логин и пароль ITMO-Corp</string>
+    <string name="me_isu_site">Сайт ИСУ</string>
+    <string name="me_isu_site_subtitle">Личный кабинет на isu.ifmo.ru</string>
+    <!-- Мои контакты (docs/features/my-contacts.md) -->
+    <string name="my_contacts_subtitle">Хранятся в ИСУ, их видят студенты и сотрудники ИТМО</string>
+    <string name="my_contacts_add">Добавить контакт</string>
+    <string name="my_contacts_open_isu">Открыть в ИСУ</string>
+    <string name="my_contacts_empty_title">Контактов нет</string>
+    <string name="my_contacts_social_unavailable">Соцсети здесь не показаны: их страница в ИСУ не прочиталась. Они меняются в ИСУ.</string>
+    <string name="my_contacts_unreadable_title">ИСУ показала незнакомую страницу</string>
+    <string name="my_contacts_unreadable_description">Контакты можно изменить на сайте ИСУ.</string>
+    <string name="my_contacts_sign_in_title">ИСУ не открылась</string>
+    <string name="my_contacts_sign_in_description">Войдите в ITMO.ID на этом телефоне, и контакты появятся здесь.</string>
+    <string name="my_contacts_kind_email">Почта</string>
+    <string name="my_contacts_kind_phone">Телефон</string>
+    <string name="my_contacts_kind_site">Сайт</string>
+    <string name="my_contacts_kind_telegram">Telegram</string>
+    <string name="my_contacts_kind_vk">ВКонтакте</string>
+    <string name="my_contacts_kind_twitter">Twitter</string>
+    <string name="my_contacts_kind_linkedin">LinkedIn</string>
+    <string name="my_contacts_kind_facebook">Facebook</string>
+    <string name="my_contacts_kind_skype">Skype</string>
+    <string name="my_contacts_kind_google">Google</string>
+    <string name="my_contacts_kind_livejournal">Живой Журнал</string>
+    <string name="my_contacts_kind_other">Другое</string>
+    <string name="my_contacts_new">Новый контакт</string>
+    <string name="my_contacts_more">Ещё</string>
+    <string name="my_contacts_save">Сохранить</string>
+    <string name="my_contacts_delete">Удалить</string>
+    <string name="my_contacts_delete_title">Удалить контакт?</string>
+    <string name="my_contacts_delete_text">«%1$s» пропадёт из ИСУ.</string>
+    <string name="my_contacts_problem_empty">Заполните поле</string>
+    <string name="my_contacts_problem_email">Это не адрес почты</string>
+    <string name="my_contacts_problem_phone">Нужен российский номер: +7 и 10 цифр</string>
+    <string name="my_contacts_problem_too_long">Не больше 4000 символов</string>
+    <string name="my_contacts_old_kept">Новое значение сохранено, а старое удалить не удалось. Удалите его в списке.</string>
+    <string name="my_contacts_unreadable_change">ИСУ показала незнакомую страницу, поэтому ничего не отправлено. Изменить контакт можно на сайте ИСУ.</string>
+    <string name="my_contacts_other_note">ИСУ не говорит, что это за контакт, поэтому его можно только удалить.</string>
+    <string name="my_contacts_done">Готово</string>
 </resources>
