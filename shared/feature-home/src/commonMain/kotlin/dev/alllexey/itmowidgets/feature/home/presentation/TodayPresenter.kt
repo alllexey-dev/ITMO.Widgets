@@ -82,10 +82,17 @@ object TodayPresenter {
             free = lessons.free,
             stale = stale,
             refreshing = refreshing,
+            dayWithConcurrentLessons = lessons.dayWithConcurrentLessons,
         )
     }
 
-    private class Lessons(val hero: TodayHero?, val day: TodayDay?, val tomorrow: TodayTomorrow? = null, val free: TodayFree? = null)
+    private class Lessons(
+        val hero: TodayHero?,
+        val day: TodayDay?,
+        val tomorrow: TodayTomorrow? = null,
+        val free: TodayFree? = null,
+        val dayWithConcurrentLessons: TodayDay? = null,
+    )
 
     /** [today] and [tomorrow] are sorted by start. */
     private fun lessons(now: LocalDateTime, today: List<DayLesson>, tomorrow: List<DayLesson>): Lessons {
@@ -100,10 +107,20 @@ object TodayPresenter {
                 else -> HomeStrings.today_hero_next to inTime(time, lesson.start)
             }
             val progress = current?.let { share(time, it.start, it.end) }
+            val moment = DayMoment.Today(time)
+            val dayWithConcurrentLessons = if (ahead.count { it.start <= time } > 1) {
+                rest(HomeStrings.today_rest_title, today, lesson, moment, now, includeHero = true)?.takeIf { day ->
+                    val firstCurrent = day.items.indexOfFirst { it.isCurrentLesson }
+                    day.items.getOrNull(firstCurrent + 1).isCurrentLesson
+                }
+            } else {
+                null
+            }
             return Lessons(
                 hero = hero(lesson, UiText.Res(label), countdown, progress),
-                day = rest(HomeStrings.today_rest_title, today, lesson, DayMoment.Today(time), now),
+                day = rest(HomeStrings.today_rest_title, today, lesson, moment, now),
                 tomorrow = tomorrowRow(now.date.plus(1, DateTimeUnit.DAY), tomorrow),
+                dayWithConcurrentLessons = dayWithConcurrentLessons,
             )
         }
         val first = tomorrow.firstOrNull(::canLead)
@@ -125,10 +142,17 @@ object TodayPresenter {
     }
 
     /**
-     * What is left of [lessons] (sorted by start) under the [hero]: the day's timeline without the hero's lesson, the
-     * lessons that are over, and the windows before the hero or already over; null when no lesson is left.
+     * What is left of [lessons] (sorted by start): skips finished lessons and windows, and includes the [hero]
+     * only with [includeHero]. A window before the hero is skipped too.
      */
-    private fun rest(title: String, lessons: List<DayLesson>, hero: DayLesson?, moment: DayMoment, now: LocalDateTime): TodayDay? {
+    private fun rest(
+        title: String,
+        lessons: List<DayLesson>,
+        hero: DayLesson?,
+        moment: DayMoment,
+        now: LocalDateTime,
+        includeHero: Boolean = false,
+    ): TodayDay? {
         val heroAt = lessons.indexOfFirst { it === hero }
         val kept = mutableListOf<Int>()
         // The timeline keeps the order of the lessons: the n-th lesson row is the n-th lesson.
@@ -137,7 +161,7 @@ object TodayPresenter {
             when (item) {
                 is TimelineItem.Lesson -> {
                     index++
-                    (index != heroAt && item.lesson.state != LessonState.DONE).also { if (it) kept += index }
+                    ((includeHero || index != heroAt) && item.lesson.state != LessonState.DONE).also { if (it) kept += index }
                 }
                 // A window sits between the lesson before it and the next one.
                 is TimelineItem.Gap -> index >= heroAt && item.progress < 1f
@@ -153,6 +177,9 @@ object TodayPresenter {
             showNow = moment is DayMoment.Today,
         )
     }
+
+    private val TimelineItem?.isCurrentLesson: Boolean
+        get() = this is TimelineItem.Lesson && lesson.state == LessonState.NOW
 
     /** `Завтра 2 пары` over `С 10:00, Алгоритмы, 1404`: the lessons of [date] to go to; null without one. */
     private fun tomorrowRow(date: LocalDate, lessons: List<DayLesson>): TodayTomorrow? {

@@ -34,9 +34,11 @@ something, with the `Пропуск` button ([design](../design.md#shell)). The 
   [campus map](map.md) with the route to it.
 - The day is the shared lesson timeline (`core/lesson/LessonTimelines`) with the found
   [schedule changes](schedule-changes.md), own sport queues and gaps of an hour or more. Every row opens the lesson
-  sheet ([Лист пары](schedule.md#lesson-sheet)). Two lessons that overlap stay separate rows in start order with no
-  window between them; the later one says `одновременно с «…»`, and the rail fills once with one `сейчас` marker (on
-  the earliest lesson going on).
+  sheet ([Лист пары](schedule.md#lesson-sheet)). Overlapping lessons have rows in start order with no window between
+  them. The rail fills once with one `сейчас` marker on the earliest lesson going on. Outside a shared card, the
+  later row says `одновременно с «…»`.
+- Adjacent current lessons share a tinted card in the timeline. When this includes the hero's lesson,
+  Сегодня shows that lesson in the timeline with the others. Meeting links and routes are available in the lesson sheet.
 - `Нужно сделать`: `BarsTodoSource` (recordbook) while the background mark check found the BARS session ended
   (`BarsLoginPrompt` not `NONE`); `Войти` opens the BARS sign-in.
   `DormitoryTodoSource` ([dormitory](dormitory.md#нужно-сделать)) from the stored dormitory answer: `Выберите дату

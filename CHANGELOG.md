@@ -81,6 +81,8 @@ publication or deployment.
 - `IsuWebClient` and the new `SeWebClient` share the redirect walk `ItmoIdWebWalk` (ADR 0037, amended); the rows of
   the Wi-Fi sheet are now the kit's `ValueRow`, `ValueRowButton` and `HiddenValue`, on iOS `ItmoCredentialRow`.
 
+- Android and iOS: adjacent current lessons share one tinted card in Сегодня and the schedule, with a thin divider and a
+  separate countdown for each lesson.
 - iOS: `AppStoreScreenshotsUITests` captures the App Store screenshots from the demo in Russian, and the Debug launch
   argument `-itmoStoreScreenshots` hides the demo banner for them, as the Play screenshots hide it.
 - The invitation button on the person card shows `Пригласить в` followed by the ITMO.Widgets mark on a white disc on
@@ -95,6 +97,8 @@ publication or deployment.
   commit).
 - The physical education score ring in the recordbook turns solid green at 100 credited points or more, as in Спорт,
   on Android and iOS.
+- Android and iOS: the now marker on the lesson timeline stays fully visible near row boundaries, including when one of
+  two overlapping lessons ends.
 - README: iPhone installs from the App Store (2.3.8 was released there on 2026-12-04); the unsigned `.ipa` stays as
   the second option, and the note about missing push and sport auto-booking through the agent now speaks only of
   that build. `docs/product/releases.md` records the App Store listing.
