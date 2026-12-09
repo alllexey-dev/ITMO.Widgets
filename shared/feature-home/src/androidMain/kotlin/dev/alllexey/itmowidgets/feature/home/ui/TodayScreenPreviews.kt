@@ -28,6 +28,12 @@ internal class TodayScreenNowPreview {
     fun TodayScreen() = TodayPreview(TodaySamples.at("12:22"))
 }
 
+internal class TodayScreenOverlapPreview {
+    @Preview(name = "overlap", heightDp = 360)
+    @Composable
+    fun TodayScreen() = TodayPreview(TodaySamples.Overlap)
+}
+
 internal class TodayScreenFeedPreview {
     @Preview(name = "feed")
     @Composable

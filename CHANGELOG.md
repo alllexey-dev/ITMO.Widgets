@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- Android: adjacent current lessons share one tinted card in Сегодня and the schedule, with a thin divider and a
+  separate countdown for each lesson.
 - iOS: `AppStoreScreenshotsUITests` captures the App Store screenshots from the demo in Russian, and the Debug launch
   argument `-itmoStoreScreenshots` hides the demo banner for them, as the Play screenshots hide it.
 - The invitation button on the person card shows `Пригласить в` followed by the ITMO.Widgets mark on a white disc on
