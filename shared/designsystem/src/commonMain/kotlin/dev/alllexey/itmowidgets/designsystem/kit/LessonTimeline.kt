@@ -151,10 +151,12 @@ private fun LessonRow(
     val typography = ItmoTheme.typography
     val contentInset = ItmoTheme.spacing.content
     val dividerColor = ItmoTheme.colorScheme.primary.copy(alpha = TRACK_ALPHA)
+    // A row joined to the one above starts its text lower (the divider's inset), so its dot and time follow it.
+    val shift = if (joinsPrevious) contentInset - LessonTopGap - ItmoTheme.spacing.compact else 0.dp
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         // Tabular digits keep joined edges aligned even when the time column grows with a large font.
         Column(
-            Modifier.widthIn(min = TimeColumn).padding(top = ItmoTheme.spacing.content).alpha(if (done) DONE_ALPHA else 1f),
+            Modifier.widthIn(min = TimeColumn).padding(top = ItmoTheme.spacing.content + shift).alpha(if (done) DONE_ALPHA else 1f),
         ) {
             Text(
                 lesson.start,
@@ -174,7 +176,7 @@ private fun LessonRow(
         }
         Box(
             Modifier.width(RailWidth).fillMaxHeight().drawBehind {
-                val dotY = DotY.toPx()
+                val dotY = (DotY + shift).toPx()
                 val center = Offset(size.width / 2, dotY)
                 if (!first) {
                     drawLine(

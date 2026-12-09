@@ -127,12 +127,14 @@ private struct TimelineLessonRow: View {
     var body: some View {
         let now = lesson.phase == .now
         let dotRing: CGFloat = now ? 9 : 7
-        let dotY = dotY
+        // A row joined to the one above starts its text lower (the divider's inset), so its dot and time follow it.
+        let shift = joinsPrevious ? ItmoSpacing.content - ItmoSpacing.compact : 0
+        let dotY = dotY + shift
         let done = lesson.phase == .done
         HStack(alignment: .top, spacing: 0) {
             ItmoLessonTimes(lesson: lesson, showsEnd: showsEnd)
                 .frame(width: timeColumn, alignment: .leading)
-                .padding(.top, 10)
+                .padding(.top, 10 + shift)
                 .opacity(done ? 0.6 : 1)
             Canvas { context, size in
                 if !first { Rail.draw(context, size, 0, dotY, reached ? 1 : 0, marker: false) }
