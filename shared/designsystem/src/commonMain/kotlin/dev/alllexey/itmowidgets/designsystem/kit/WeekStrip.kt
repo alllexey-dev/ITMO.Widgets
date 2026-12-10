@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,9 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,17 +42,18 @@ import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.designsystem.tokens.rememberReducedMotion
 
 /**
- * A day of a [WeekStrip]: [weekday] `пн` over [number] `7`, a dot per lesson up to [lessons] (at most five), the last
- * in the warning colour when [changed]; [today] in `primary`, [past] quieter.
+ * A day of a [WeekStrip]: [weekday] `пн` over [number] `7`, up to five dots from [lessonTypeIds] in order
+ * or [lessons] when the types are unavailable. When [changed], the last dot carries a warning.
  */
 @Immutable
 data class WeekStripDay(
     val weekday: String,
     val number: String,
-    val lessons: Int,
+    val lessons: Int = 0,
     val changed: Boolean,
     val today: Boolean,
     val past: Boolean,
+    val lessonTypeIds: List<Int> = emptyList(),
 )
 
 /**
@@ -106,7 +109,8 @@ private fun StripDayCell(day: WeekStripDay, selected: Boolean, onClick: () -> Un
         },
         fade,
     )
-    val dot by animateColorAsState(if (selected) colors.onPrimary else colors.primary.copy(alpha = if (day.past) PAST_DOT_ALPHA else DOT_ALPHA), fade)
+    val defaultDot = if (selected) colors.onPrimary else colors.primary.copy(alpha = if (day.past) PAST_DOT_ALPHA else DOT_ALPHA)
+    val warning = ItmoTheme.extendedColors.warning
     Column(
         modifier
             .clip(ItmoTheme.shapes.large)
@@ -128,12 +132,23 @@ private fun StripDayCell(day: WeekStripDay, selected: Boolean, onClick: () -> Un
             Modifier.height(DotSize),
             horizontalArrangement = Arrangement.spacedBy(DotGap),
         ) {
-            val dots = day.lessons.coerceAtMost(MAX_DOTS)
+            val lessonCount = if (day.lessonTypeIds.isEmpty()) day.lessons else day.lessonTypeIds.size
+            val dots = lessonCount.coerceIn(if (day.changed) 1 else 0, MAX_DOTS)
             repeat(dots) { index ->
                 val warn = day.changed && index == dots - 1
-                Box(Modifier.size(DotSize).clip(CircleShape).background(if (warn) ItmoTheme.extendedColors.warning else dot))
+                val typeAccent = day.lessonTypeIds.getOrNull(index)?.let { lessonTypeAccent(it) }
+                val dot by animateColorAsState(
+                    when {
+                        typeAccent == null -> if (warn) warning else defaultDot
+                        selected -> lerp(typeAccent, colors.onPrimary, SELECTED_DOT_BLEND)
+                        day.past -> typeAccent.copy(alpha = PAST_TYPE_DOT_ALPHA)
+                        else -> typeAccent
+                    },
+                    fade,
+                )
+                val outline = if (warn && typeAccent != null) Modifier.border(1.dp, warning, CircleShape) else Modifier
+                Box(Modifier.size(DotSize).clip(CircleShape).background(dot).then(outline))
             }
-            if (dots == 0 && day.changed) Box(Modifier.size(DotSize).clip(CircleShape).background(ItmoTheme.extendedColors.warning))
         }
     }
 }
@@ -141,6 +156,8 @@ private fun StripDayCell(day: WeekStripDay, selected: Boolean, onClick: () -> Un
 private const val MAX_DOTS = 5
 private const val DOT_ALPHA = 0.8f
 private const val PAST_DOT_ALPHA = 0.4f
+private const val PAST_TYPE_DOT_ALPHA = 0.65f
+private const val SELECTED_DOT_BLEND = 0.45f
 private const val PAST_LABEL_ALPHA = 0.65f
 private val DotSize = 5.dp
 private val DotGap = 2.dp

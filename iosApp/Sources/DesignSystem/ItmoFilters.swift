@@ -100,19 +100,20 @@ struct ItmoSearchField: View {
     }
 }
 
-/// A day of `ItmoWeekStrip`: the weekday over the date, a dot per lesson (at most five), the last in the warning
-/// colour when `changed`.
+/// A day of `ItmoWeekStrip`: the weekday over the date, a dot per lesson (at most five) in its type's colour when
+/// available. The last dot carries a warning when `changed`.
 struct ItmoWeekDay: Hashable {
     let id: String
     let weekday: String
     let number: String
-    let lessons: Int
+    var lessons = 0
     var changed = false
     var today = false
     var past = false
     var selected = false
     /// What VoiceOver reads for the day.
     var label: String
+    var lessonTypes: [ItmoLessonType] = []
 }
 
 /// One week as seven equal targets; the selected day sits on the tint. Weeks page sideways in a paging scroll view.
@@ -136,9 +137,19 @@ struct ItmoWeekStrip: View {
                             .font(.itmo(.titleLarge, emphasized: day.today || day.selected))
                             .monospacedDigit()
                         HStack(spacing: 2) {
-                            let dots = max(min(day.lessons, 5), day.changed ? 1 : 0)
+                            let lessonCount = day.lessonTypes.isEmpty ? day.lessons : day.lessonTypes.count
+                            let dots = max(min(lessonCount, 5), day.changed ? 1 : 0)
                             ForEach(0..<dots, id: \.self) { index in
-                                Circle().frame(width: 4, height: 4).foregroundStyle(dotColor(day, warn: day.changed && index == dots - 1))
+                                let type = day.lessonTypes.indices.contains(index) ? day.lessonTypes[index] : nil
+                                let warn = day.changed && index == dots - 1
+                                Circle()
+                                    .fill(dotColor(day, type: type, warn: warn))
+                                    .overlay {
+                                        if warn && type != nil {
+                                            Circle().strokeBorder(ItmoTone.warn.color, lineWidth: 0.75)
+                                        }
+                                    }
+                                    .frame(width: 4, height: 4)
                             }
                         }
                         .frame(height: 5)
@@ -167,7 +178,11 @@ struct ItmoWeekStrip: View {
         .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.8), value: days.firstIndex(where: \.selected))
     }
 
-    private func dotColor(_ day: ItmoWeekDay, warn: Bool) -> Color {
+    private func dotColor(_ day: ItmoWeekDay, type: ItmoLessonType?, warn: Bool) -> Color {
+        if let type {
+            if day.selected { return type.color.mix(with: ItmoColor.onPrimary, by: 0.45) }
+            return day.past ? type.color.opacity(0.65) : type.color
+        }
         if warn { return ItmoTone.warn.color }
         return day.selected ? ItmoColor.onPrimary : ItmoColor.primary.opacity(day.past ? 0.4 : 0.8)
     }

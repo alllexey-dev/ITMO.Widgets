@@ -320,7 +320,16 @@ internal fun ScheduleWeekPager(state: ScheduleFeedUiState, actions: ScheduleFeed
     ) { page ->
         val week = weeks[page]
         WeekStrip(
-            week.days.map { WeekStripDay(it.weekday, it.number, it.lessons, it.changed, it.today, it.past) },
+            week.days.map {
+                WeekStripDay(
+                    weekday = it.weekday,
+                    number = it.number,
+                    changed = it.changed,
+                    today = it.today,
+                    past = it.past,
+                    lessonTypeIds = it.lessonTypeIds,
+                )
+            },
             selected = week.days.indexOfFirst { it.date == state.selected }.takeIf { it >= 0 },
             onDayClick = { index -> actions.onDay(week.days[index].date) },
             modifier = Modifier.padding(vertical = ItmoTheme.spacing.compact).testTag(ScheduleFeedTestTags.week(week.monday)),

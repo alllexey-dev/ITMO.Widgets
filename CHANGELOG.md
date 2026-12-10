@@ -6,6 +6,7 @@ publication or deployment.
 
 ## Unreleased
 
+- Android and iOS: the schedule's week strip colours each lesson dot by its type, in start-time order.
 - The recordbook counts physical education as passed at 100 credited sport points, including at least 60
   from attendance, while the official result is pending.
 - Android and iOS: adjacent current lessons share one tinted card in Сегодня and the schedule, with a thin divider and a

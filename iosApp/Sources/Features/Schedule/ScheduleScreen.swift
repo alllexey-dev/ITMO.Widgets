@@ -288,9 +288,10 @@ struct ScheduleWeekPager: View {
                     ItmoWeekStrip(
                         days: week.days.map {
                             ItmoWeekDay(
-                                id: "\($0.date)", weekday: $0.weekday, number: $0.number, lessons: Int($0.lessons),
+                                id: "\($0.date)", weekday: $0.weekday, number: $0.number,
                                 changed: $0.changed, today: $0.today, past: $0.past,
-                                selected: "\($0.date)" == "\(state.selected)", label: "\($0.weekday) \($0.number)"
+                                selected: "\($0.date)" == "\(state.selected)", label: "\($0.weekday) \($0.number)",
+                                lessonTypes: $0.lessonTypeIds.map { ItmoLessonType(typeId: Int($0.int32Value)) }
                             )
                         },
                         tap: { actions.day(week.days[$0].date) }

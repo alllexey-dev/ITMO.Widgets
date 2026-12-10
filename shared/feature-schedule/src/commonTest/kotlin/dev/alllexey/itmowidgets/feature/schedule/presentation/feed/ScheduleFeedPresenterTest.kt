@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.feature.schedule.presentation.feed
 import dev.alllexey.itmowidgets.core.lesson.LessonChange
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
 import dev.alllexey.itmowidgets.core.lesson.LessonState
+import dev.alllexey.itmowidgets.core.lesson.SportMark
 import dev.alllexey.itmowidgets.core.lesson.TimelineItem
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.UiText
@@ -98,13 +99,18 @@ class ScheduleFeedPresenterTest {
     }
 
     @Test
-    fun theStripCountsTheLessonsThatTakePlaceAndMarksAChange() {
-        val changed = feedLesson("10:00", "11:30").copy(change = LessonChange(now, previousRoom = "1506"))
-        val cancelled = feedLesson("11:40", "13:10").copy(change = LessonChange(now, cancelled = true))
-        val state = ScheduleFeedPresenter.state(input(listOf(LessonDay(day(2), listOf(changed, cancelled), null))))
+    fun theStripListsTypesInStartOrderForLessonsThatTakePlaceAndMarksAChange() {
+        val lecture = feedLesson("08:20", "09:50").copy(typeId = 1)
+        val practice = feedLesson("10:00", "11:30").copy(typeId = 3, change = LessonChange(now, previousRoom = "1506"))
+        val cancelled = feedLesson("11:40", "13:10").copy(typeId = 1, change = LessonChange(now, cancelled = true))
+        val lab = feedLesson("15:20", "16:50").copy(typeId = 2)
+        val queued = feedLesson("15:20", "16:50").copy(typeId = 11, sport = SportMark.QUEUED)
+        val booked = feedLesson("17:00", "18:30").copy(typeId = 11, sport = SportMark.BOOKED)
+        val lessons = listOf(booked, cancelled, practice, lab, queued, lecture)
+        val state = ScheduleFeedPresenter.state(input(listOf(LessonDay(day(2), lessons, null))))
 
         val wednesday = state.weeks[state.selectedWeek].days[2]
-        assertEquals(1, wednesday.lessons)
+        assertEquals(listOf(1, 3, 2, 11), wednesday.lessonTypeIds)
         assertTrue(wednesday.changed)
         assertEquals("ср", wednesday.weekday)
     }

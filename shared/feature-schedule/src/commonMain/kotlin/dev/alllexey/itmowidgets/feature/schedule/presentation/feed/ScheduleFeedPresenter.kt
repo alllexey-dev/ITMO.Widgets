@@ -167,7 +167,7 @@ object ScheduleFeedPresenter {
                 date = date,
                 weekday = DateTexts.shortWeekday(date.dayOfWeek),
                 number = date.format(DateTexts.DAY),
-                lessons = lessons.count { it.counts() },
+                lessonTypeIds = lessons.filter { it.counts() }.sortedBy { it.start }.map { it.typeId },
                 changed = lessons.any { it.change != null },
                 today = date == today,
                 past = date < today,

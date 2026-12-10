@@ -38,14 +38,14 @@ data class ScheduleFeedUiState(
 data class StripWeek(val monday: LocalDate, val days: List<StripDay>)
 
 /**
- * A day of the strip: [weekday] `пн`, [number] `7`, a dot per lesson up to [lessons], [changed] a change on one of
- * them; [today] and [past] colour it.
+ * A day of the strip: [weekday] `пн`, [number] `7`, [lessonTypeIds] for the lessons taking place in start order, and
+ * [changed] if any lesson changed. [today] and [past] affect the day's emphasis.
  */
 data class StripDay(
     val date: LocalDate,
     val weekday: String,
     val number: String,
-    val lessons: Int,
+    val lessonTypeIds: List<Int>,
     val changed: Boolean,
     val today: Boolean,
     val past: Boolean,
