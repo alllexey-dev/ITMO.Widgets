@@ -54,6 +54,18 @@ internal class RecordbookScreenSessionPreview {
     fun RecordbookScreen() = RecordbookPreview(RecordbookSamples.list("session", "on"))
 }
 
+internal class RecordbookScreenSportShortPreview {
+    @Preview(name = "sport-short")
+    @Composable
+    fun RecordbookScreen() = RecordbookPreview(RecordbookSamples.list("sport-short", "off"))
+}
+
+internal class RecordbookScreenSportCreditPreview {
+    @Preview(name = "sport-credit")
+    @Composable
+    fun RecordbookScreen() = RecordbookPreview(RecordbookSamples.list("sport-credit", "off"))
+}
+
 internal class RecordbookScreenLoadingPreview {
     @Preview(name = "loading")
     @Composable

@@ -1033,6 +1033,18 @@
         }
       }
     },
+    "recordbook_sport_credit_earned" : {
+      "comment" : "Generated from strings_recordbook.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Условия зачёта выполнены"
+          }
+        }
+      }
+    },
     "recordbook_sport_error" : {
       "comment" : "Generated from strings_recordbook.xml",
       "extractionState" : "manual",

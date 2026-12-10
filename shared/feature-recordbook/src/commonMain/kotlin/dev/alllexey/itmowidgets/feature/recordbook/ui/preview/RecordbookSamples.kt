@@ -26,6 +26,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetScore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetStatus
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.TotalChoice
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookAttentionReason
+import dev.alllexey.itmowidgets.feature.recordbook.presentation.attentionReason
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookBarsData
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookBody
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookInput
@@ -109,9 +110,25 @@ object RecordbookSamples {
 
     /** The list at [moment] (`mid`, `session`) with BARS `on`, `off`, `loading` (the first answer runs) or `expired`, as the design lab's axes. */
     fun list(moment: String = "mid", bars: String = "on", sources: Long? = null): RecordbookUiState {
-        val today = if (moment == "session") LocalDate(2027, 1, 12) else LocalDate(2026, 9, 7)
-        val official = if (moment == "session") session else midTerm
-        val journals = if (moment == "session") emptyList() else midTermBars
+        val sportCreditSample = moment == "sport-short" || moment == "sport-credit"
+        val today = when (moment) {
+            "session" -> LocalDate(2027, 1, 12)
+            "sport-short", "sport-credit" -> LocalDate(2026, 12, 9)
+            else -> LocalDate(2026, 9, 7)
+        }
+        val official = when {
+            moment == "session" -> session
+            sportCreditSample -> listOf(
+                subject(6, PE, "Зачёт", null),
+                subject(1, MATAN, "Экзамен", 65.0),
+                subject(2, PPRIS, "Дифференцированный зачёт", 58.0),
+                subject(3, ALGO, "Экзамен", 48.0, exam = "2027-01-15"),
+                subject(4, ENGLISH, "Зачёт", 52.0),
+                subject(5, HISTORY, "Экзамен", 61.0, exam = "2027-01-19"),
+            )
+            else -> midTerm
+        }
+        val journals = if (moment == "session" || sportCreditSample) emptyList() else midTermBars
         val barsData = when (bars) {
             "off" -> RecordbookBarsData.Off
             "loading" -> RecordbookBarsData.Pending
@@ -119,6 +136,7 @@ object RecordbookSamples {
             else -> RecordbookBarsData.Applied(journals, at("2026-09-07", "09:40"))
         }
         val attention = when {
+            sportCreditSample -> emptyMap()
             moment == "session" -> mapOf(3L to RecordbookAttentionReason.Failed)
             bars == "off" || bars == "loading" -> emptyMap()
             else -> mapOf(1L to RecordbookAttentionReason.BelowMinimum("Контрольная работа 1"))
@@ -128,8 +146,31 @@ object RecordbookSamples {
                 selection = selection,
                 official = official,
                 bars = barsData,
-                sport = sport,
-                attention = official.mapNotNull { subject -> attention[subject.entryId]?.let { subject.key to it } }.toMap(),
+                sport = if (sportCreditSample) {
+                    RecordbookSportState.Content(
+                        "Осень 2026/2027",
+                        SportScoreSummary(if (moment == "sport-credit") 60 else 59, 40),
+                        at("2026-12-28"),
+                        current = true,
+                    )
+                } else sport,
+                attention = official.mapNotNull { subject ->
+                    val reason = attention[subject.entryId]
+                        ?: if (sportCreditSample) {
+                            attentionReason(
+                                subject,
+                                RecordbookSportState.Content(
+                                    "Осень 2026/2027",
+                                    SportScoreSummary(if (moment == "sport-credit") 60 else 59, 40),
+                                    at("2026-12-28"),
+                                    current = true,
+                                ),
+                                null,
+                                at("2026-12-09", "12:00"),
+                            )
+                        } else null
+                    reason?.let { subject.key to it }
+                }.toMap(),
                 unread = setOf("математический анализ (продвинутый уровень)"),
                 sheets = sheets,
                 offerHidden = false,

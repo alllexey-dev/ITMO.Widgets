@@ -8,6 +8,9 @@ object RecordbookBarsMerge {
         val byName = journals.groupBy { key(it.name) }
         val ambiguous = subjects.groupBy { key(it.name) }.filterValues { it.size > 1 }.keys
         return subjects.map { subject ->
+            if (subject.isPhysicalEducation && (subject.absent || !subject.rate.isNullOrBlank())) {
+                return@map subject
+            }
             val name = key(subject.name)
             val journal = byName[name]?.singleOrNull()?.takeUnless { name in ambiguous }
             if (journal == null) subject else subject.withBars(journal)

@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- The recordbook counts physical education as passed at 100 credited sport points, including at least 60
+  from attendance, while the official result is pending.
 - Android and iOS: adjacent current lessons share one tinted card in Сегодня and the schedule, with a thin divider and a
   separate countdown for each lesson.
 - Sport queue pushes read My ITMO's refusal, on Android and iOS: the server answers it with code 137 on HTTP 400,
