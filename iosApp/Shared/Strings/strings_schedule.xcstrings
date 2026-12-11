@@ -134,7 +134,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The schedule is empty for these weeks"
+            "value" : "No classes scheduled for these weeks"
           }
         },
         "ru" : {
@@ -170,7 +170,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Whose schedule"
+            "value" : "Whose schedule?"
           }
         },
         "ru" : {
@@ -314,7 +314,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "first class in %1$@"
+            "value" : "first class at %1$@"
           }
         },
         "ru" : {
@@ -332,7 +332,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "window to %1$@"
+            "value" : "on a break until %1$@"
           }
         },
         "ru" : {
@@ -386,7 +386,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friends schedule"
+            "value" : "Friends’ schedules"
           }
         },
         "ru" : {
@@ -440,7 +440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friends and requests - in Profile"
+            "value" : "Find friends and requests in Profile"
           }
         },
         "ru" : {
@@ -476,7 +476,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Whose schedule"
+            "value" : "Whose schedule?"
           }
         },
         "ru" : {
@@ -494,7 +494,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Return to yours"
+            "value" : "Back to my schedule"
           }
         },
         "ru" : {
@@ -512,7 +512,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recorded"
+            "value" : "Booked"
           }
         },
         "ru" : {
@@ -530,7 +530,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registration and cancellation - in Sports"
+            "value" : "Manage your booking in Sports"
           }
         },
         "ru" : {
@@ -566,7 +566,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friends %1$lld"
+            "value" : "Friends (%1$lld)"
           }
         },
         "ru" : {
@@ -620,7 +620,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Links %1$lld"
+            "value" : "Links (%1$lld)"
           }
         },
         "ru" : {
@@ -656,7 +656,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "still coming %1$@"
+            "value" : "%1$@ left"
           }
         },
         "ru" : {
@@ -710,7 +710,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queue"
+            "value" : "Waitlist"
           }
         },
         "ru" : {
@@ -728,7 +728,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll make a note when the class opens."
+            "value" : "We’ll book it for you when booking opens."
           }
         },
         "ru" : {
@@ -746,7 +746,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll record it ourselves when space becomes available."
+            "value" : "We’ll book it for you when a spot opens."
           }
         },
         "ru" : {
@@ -782,7 +782,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "via %1$@"
+            "value" : "in %1$@"
           }
         },
         "ru" : {
@@ -800,7 +800,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Item"
+            "value" : "Subject"
           }
         },
         "ru" : {
@@ -890,7 +890,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld -th week"
+            "value" : "Week %1$lld"
           }
         },
         "ru" : {

@@ -944,7 +944,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changed %1$@ to %2$@"
+            "value" : "Updated %1$@ at %2$@"
           }
         },
         "ru" : {
@@ -962,7 +962,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modified today at %1$@"
+            "value" : "Updated today at %1$@"
           }
         },
         "ru" : {
@@ -980,7 +980,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modified yesterday at %1$@"
+            "value" : "Updated yesterday at %1$@"
           }
         },
         "ru" : {
@@ -1034,7 +1034,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Window %1$@"
+            "value" : "Break · %1$@"
           }
         },
         "ru" : {
@@ -1070,7 +1070,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "recorded"
+            "value" : "booked"
           }
         },
         "ru" : {
@@ -1214,7 +1214,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "more %1$@"
+            "value" : "%1$@ left"
           }
         },
         "ru" : {

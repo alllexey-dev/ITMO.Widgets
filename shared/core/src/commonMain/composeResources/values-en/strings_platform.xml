@@ -116,9 +116,9 @@
     <string name="widget_next_first">First class in %1$s</string>
     <string name="widget_next_next">Next to %1$s</string>
     <string name="widget_next_tomorrow">Tomorrow at %1$s</string>
-    <string name="widget_next_left">more %1$s</string>
+    <string name="widget_next_left">%1$s left</string>
     <string name="widget_next_in">via %1$s</string>
-    <string name="widget_next_window">window still %1$s</string>
+    <string name="widget_next_window">Break · %1$s left</string>
     <string name="widget_next_over">that’s all for today</string>
     <string name="widget_next_none_today">no classes today</string>
     <string name="widget_next_rest_next">Next</string>
@@ -126,7 +126,7 @@
     <string name="widget_next_rest_tomorrow">More tomorrow</string>
     <string name="widget_next_last_until">Last before %1$s</string>
     <string name="widget_day_tomorrow">Tomorrow, %1$s</string>
-    <string name="widget_day_remaining">more %1$s to %2$s</string>
+    <string name="widget_day_remaining">%1$s left until %2$s</string>
     <string name="widget_day_planned">%1$s, %2$s–%3$s</string>
     <string name="widget_day_with_sport">%1$s and sports</string>
     <string name="widget_day_sport_only">sport</string>
@@ -134,12 +134,12 @@
         <item quantity="one">%1$d class</item>
         <item quantity="other">%1$d classes</item>
     </plurals>
-    <string name="widget_day_window">window %1$s</string>
+    <string name="widget_day_window">Break · %1$s</string>
     <string name="widget_day_empty">No classes</string>
     <string name="widget_cards_name">Cards (beta)</string>
     <string name="widget_cards_description">Class cards, day by day</string>
     <string name="widget_cards_dot">%1$s · %2$s</string>
-    <string name="widget_cards_remaining">more %1$s</string>
+    <string name="widget_cards_remaining">%1$s left</string>
     <string name="widget_cards_none">no classes</string>
     <plurals name="widget_cards_more">
         <item quantity="one">%1$d more class</item>
