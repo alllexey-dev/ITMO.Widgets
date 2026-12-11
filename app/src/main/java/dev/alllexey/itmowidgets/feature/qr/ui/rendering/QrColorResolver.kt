@@ -2,9 +2,9 @@ package dev.alllexey.itmowidgets.feature.qr.ui.rendering
 
 import android.graphics.Color
 import android.content.Context
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
+import dev.alllexey.itmowidgets.core.settings.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.ui.color
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.ui.widget.inSystemNightMode
 import dev.alllexey.itmowidgets.core.ui.widget.inWidgetNightMode
 import dev.alllexey.itmowidgets.core.ui.widget.rolesFor

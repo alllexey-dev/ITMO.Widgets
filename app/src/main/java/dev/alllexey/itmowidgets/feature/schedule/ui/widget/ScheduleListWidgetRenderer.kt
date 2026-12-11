@@ -16,7 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.widget.RemoteViewsCompat
 import dev.alllexey.itmowidgets.R
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.ui.lessonTypeColorRes
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetColors

@@ -17,6 +17,7 @@ import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.settings.ThemeMode
 import dev.alllexey.itmowidgets.core.settings.WidgetColorRoles
 import dev.alllexey.itmowidgets.core.settings.WidgetPalette
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 
 /**
  * The base context for a widget preview, before applying its mode. AppCompat activities can have an overridden

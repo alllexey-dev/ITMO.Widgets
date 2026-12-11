@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import dev.alllexey.itmowidgets.core.diagnostics.AppDiagnostics
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
+import dev.alllexey.itmowidgets.core.settings.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.di.KoinStarter
 import dev.alllexey.itmowidgets.feature.schedule.data.widget.ScheduleWidgetDataProvider

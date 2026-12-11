@@ -4,7 +4,7 @@ import android.content.Context
 import dev.alllexey.itmowidgets.core.notification.AppNotifier
 import dev.alllexey.itmowidgets.core.notification.FcmWork
 import dev.alllexey.itmowidgets.core.session.SessionLifecycleEffects
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
+import dev.alllexey.itmowidgets.core.settings.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.storage.WidgetSettingsPreferences
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.core.work.BackgroundCheck

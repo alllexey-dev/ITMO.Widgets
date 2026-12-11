@@ -13,12 +13,12 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ApplicationProvider
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.app.AndroidWidgetThemeSource
 import dev.alllexey.itmowidgets.app.WidgetPickerPreviews
 import dev.alllexey.itmowidgets.core.navigation.WidgetProviders
 import dev.alllexey.itmowidgets.core.settings.ThemeMode
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.core.storage.AppearancePreferences
 import dev.alllexey.itmowidgets.core.storage.DeviceHintPreferences
 import dev.alllexey.itmowidgets.core.storage.WidgetSettingsPreferences

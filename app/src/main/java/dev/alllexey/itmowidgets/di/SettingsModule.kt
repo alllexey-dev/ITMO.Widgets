@@ -5,7 +5,7 @@ import dev.alllexey.itmowidgets.app.DefaultWidgetPreviewFactory
 import dev.alllexey.itmowidgets.app.WidgetPickerPreviews
 import dev.alllexey.itmowidgets.app.WidgetPinPreviews
 import dev.alllexey.itmowidgets.core.settings.CustomSpoilerRepository
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
+import dev.alllexey.itmowidgets.core.settings.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetPreviewFactory
 import dev.alllexey.itmowidgets.feature.settings.data.AndroidBackgroundWorkAccess
 import dev.alllexey.itmowidgets.feature.settings.data.AndroidQuickSettingsTileAccess

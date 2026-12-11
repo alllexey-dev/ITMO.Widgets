@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.app.AndroidWidgetThemeSource
 import dev.alllexey.itmowidgets.app.ItmoWidgetsApplication
+import dev.alllexey.itmowidgets.core.settings.WidgetThemeSource
 import dev.alllexey.itmowidgets.feature.settings.data.AndroidBackgroundWorkAccess
 import dev.alllexey.itmowidgets.feature.settings.data.AndroidQuickSettingsTileAccess
 import org.junit.Assert.assertTrue
@@ -20,7 +21,6 @@ import dev.alllexey.itmowidgets.feature.settings.domain.BackgroundWorkAccess
 import dev.alllexey.itmowidgets.feature.settings.domain.QuickSettingsTileAccess
 import dev.alllexey.itmowidgets.feature.settings.domain.SettingsRepository
 import dev.alllexey.itmowidgets.feature.settings.domain.WidgetRefreshRequester
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Rule

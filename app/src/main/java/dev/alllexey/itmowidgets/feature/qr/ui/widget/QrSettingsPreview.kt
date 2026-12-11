@@ -9,8 +9,8 @@ import android.view.View
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.settings.QrWidgetSettings
 import dev.alllexey.itmowidgets.core.settings.WidgetPreviewSettings
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetPreview
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
 import dev.alllexey.itmowidgets.core.ui.widget.widgetTheme
 import dev.alllexey.itmowidgets.databinding.ViewWidgetPreviewQrBinding
 import dev.alllexey.itmowidgets.feature.qr.ui.rendering.QrColorResolver

@@ -2,9 +2,9 @@ package dev.alllexey.itmowidgets.app
 
 import android.content.Context
 import dev.alllexey.itmowidgets.core.settings.ThemeMode
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
+import dev.alllexey.itmowidgets.core.settings.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.storage.AppearancePreferences
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
 import dev.alllexey.itmowidgets.designsystem.theme.widgetPalette
 import kotlinx.coroutines.flow.first
 

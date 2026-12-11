@@ -3,7 +3,7 @@ package dev.alllexey.itmowidgets.feature.sport.ui.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.core.ui.widget.widgetWidth
 import dev.alllexey.itmowidgets.feature.sport.domain.widget.SportWidgetSnapshot
 

@@ -9,7 +9,7 @@ import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import dev.alllexey.itmowidgets.R
-import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.core.ui.lessonTypeColorRes
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetColors
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetIntents
