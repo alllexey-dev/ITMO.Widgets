@@ -6,6 +6,7 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS Home Screen widgets and their previews follow the light, dark or system mode selected in `Оформление`.
 - The recordbook counts physical education as passed at 100 credited sport points, including at least 60
   from attendance, while the official result is pending.
 - Android and iOS: adjacent current lessons share one tinted card in Сегодня and the schedule, with a thin divider and a

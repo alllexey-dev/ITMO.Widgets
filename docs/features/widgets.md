@@ -147,8 +147,10 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
 
 - On, the next-lesson, day, sport and QR widgets draw with the scheme `Оформление` gives (accent or `Свой цвет`,
   style, contrast; with `Как обои` at the default style and contrast the wallpaper's scheme on Android 12+, the brand
-  scheme elsewhere), light or dark as the system is, whatever `Тема` says (the launcher draws them). Only colours
-  change: layouts, shapes and the lesson type colours and status tones (`очередь`, `записаны`) stay the widgets' own.
+  scheme elsewhere). The widgets keep their layouts, shapes, lesson type colours and status tones
+  (`очередь`, `записаны`). The switch controls the palette.
+- Android widgets get their light or dark mode from the system. On iOS, full-colour Home Screen widgets and
+  their previews use `Тема` in `Оформление`. Tinted and clear widgets and the Lock Screen use the system's rendering.
 - `Чёрный фон` does not reach the widgets: a widget is a card on the home screen, so it keeps the surface tone (a black
   tile would vanish on a dark wallpaper).
 - One resolver: `ThemeSpec.widgetPalette()` (`:shared:core`, `core/settings/ThemeSeeds.kt`, built without Compose from
@@ -187,8 +189,6 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
   its launcher size and shrunk as a whole to its card's width; `QrPreviewBitmapCache` holds at most four bitmap
   pairs, off the main thread. Previews never register a host, create PendingIntents, touch the network or write
   snapshots.
-- Every launcher-side preview (the gallery's, the pin dialog's, the picker's) draws in the system's light or dark
-  mode, as the placed widget does, not in the one `Тема` forces on the app: Android wraps the context with
-  `Context.inSystemNightMode()` (`WidgetColors.kt`, the system's night bits over the app theme), iOS's `WidgetStage`
-  takes `systemColorScheme`, which `ShellView` reads from the screen while `Тема` is not `Системная`. The
-  gallery's wallpaper backdrop stays in the app's colours.
+- Android's gallery, pin dialog and picker previews use the system's light or dark mode through
+  `Context.inSystemNightMode()` (`WidgetColors.kt`). On iOS the in-app widget previews inherit the app's appearance.
+  WidgetKit's picker reads the saved mode for the widget preview. iOS draws the picker interface in its own appearance.

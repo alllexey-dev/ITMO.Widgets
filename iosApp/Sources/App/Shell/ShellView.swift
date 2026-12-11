@@ -1,5 +1,6 @@
 import Shared
 import SwiftUI
+import WidgetKit
 
 /// The app's root: the session gate (the sign-in screen while signed out, the first-run flow before the tabs of a
 /// new account), then the tab bar with one `NavigationStack` per tab, the demo banner above the tab bar while the demo
@@ -10,8 +11,6 @@ struct ShellView: View {
     let session: ShellSession
     @State private var showPass = false
     @State private var themeMode = ThemeMode.system
-    @State private var systemColorScheme = ColorScheme.light
-    @Environment(\.scenePhase) private var scenePhase
     @State private var updateOffer = AppUpdateOffer()
     @AppStorage(BetaNotice.shownKey) private var betaNoticeShown = false
 
@@ -35,6 +34,10 @@ struct ShellView: View {
                 guard let appearance = IosKoin.shared.get(type: AppearancePreferences.self) as? AppearancePreferences else { return }
                 for await theme in appearance.observeTheme() {
                     themeMode = theme.mode
+                    if let container = AppGroupSnapshot.container(),
+                       (try? theme.mode.widgetThemeMode.writeIfChanged(in: container)) == true {
+                        WidgetCenter.shared.reloadAllTimelines()
+                    }
                 }
             }
             .sheet(item: $router.sheet) { sheet in
@@ -43,13 +46,6 @@ struct ShellView: View {
                     .id(sheet.id)
                     .environment(router)
             }
-            // The screen keeps the system's mode under the window's forced one; a change made in Control Center or
-            // Settings is read when the app becomes active again.
-            .onChange(of: scenePhase, initial: true) {
-                let screen = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen
-                systemColorScheme = screen?.traitCollection.userInterfaceStyle == .dark ? .dark : .light
-            }
-            .environment(\.systemColorScheme, themeMode == .system ? nil : systemColorScheme)
             // On the root, so the window and every sheet and alert take it.
             .preferredColorScheme(themeMode.colorScheme)
     }
@@ -181,10 +177,14 @@ struct ShellSheetView: View {
 extension ThemeMode {
     /// What `preferredColorScheme` takes: nil follows the system.
     var colorScheme: ColorScheme? {
+        widgetThemeMode.colorScheme
+    }
+
+    var widgetThemeMode: WidgetThemeMode {
         switch self {
         case .light: .light
         case .dark: .dark
-        case .system: nil
+        case .system: .system
         }
     }
 }

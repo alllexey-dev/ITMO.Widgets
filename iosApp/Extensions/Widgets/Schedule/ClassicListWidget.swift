@@ -43,6 +43,7 @@ struct ClassicListEntryView: View {
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .widgetTile(colors.background)
             .environment(\.widgetColors, colors)
+            .widgetTheme(entry.themeMode)
             .widgetURL(WidgetRoute.today)
     }
 

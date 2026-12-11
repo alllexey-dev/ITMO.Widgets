@@ -23,12 +23,13 @@ struct CardsWidget: Widget {
 /// one more entry at its end brings the first page back.
 enum CardsWidgetTimeline {
     static func entries(
-        now: Date, session: SessionFile?, timeline: ScheduleTimeline?, page: CardsWidgetPage?
+        now: Date, session: SessionFile?, timeline: ScheduleTimeline?, page: CardsWidgetPage?,
+        themeMode: WidgetThemeMode = .system
     ) -> [ScheduleWidgetEntry] {
-        var entries = ScheduleWidgetTimeline.entries(now: now, session: session, timeline: timeline)
+        var entries = ScheduleWidgetTimeline.entries(now: now, session: session, timeline: timeline, themeMode: themeMode)
         guard let page, page.until > now else { return entries }
         if let shown = entries.last(where: { $0.date <= page.until }), shown.date < page.until {
-            let reset = ScheduleWidgetEntry(date: page.until, content: shown.content, palette: shown.palette)
+            let reset = ScheduleWidgetEntry(date: page.until, content: shown.content, palette: shown.palette, themeMode: themeMode)
             entries.insert(reset, at: (entries.firstIndex { $0.date > page.until } ?? entries.endIndex))
         }
         return entries.map { entry in
@@ -39,9 +40,10 @@ enum CardsWidgetTimeline {
     }
 
     static func timeline(
-        now: Date, session: SessionFile?, timeline: ScheduleTimeline?, page: CardsWidgetPage?
+        now: Date, session: SessionFile?, timeline: ScheduleTimeline?, page: CardsWidgetPage?,
+        themeMode: WidgetThemeMode = .system
     ) -> Timeline<ScheduleWidgetEntry> {
-        let entries = entries(now: now, session: session, timeline: timeline, page: page)
+        let entries = entries(now: now, session: session, timeline: timeline, page: page, themeMode: themeMode)
         let last = entries.last?.date ?? now
         return Timeline(
             entries: entries, policy: .after(last > now ? last : now.addingTimeInterval(ScheduleWidgetTimeline.refreshInterval))
@@ -59,7 +61,10 @@ private extension ScheduleWidgetEntry {
 /// Reads the App Group files on every request; it links no Kotlin and makes no network call.
 struct CardsWidgetProvider: TimelineProvider {
     func placeholder(in context: Context) -> ScheduleWidgetEntry {
-        ScheduleWidgetEntry(date: Date(), content: .placeholder(.loading))
+        ScheduleWidgetEntry(
+            date: Date(), content: .placeholder(.loading),
+            themeMode: WidgetThemeMode.read(fromContainer: AppGroupSnapshot.container())
+        )
     }
 
     func getSnapshot(in context: Context, completion: @escaping (ScheduleWidgetEntry) -> Void) {
@@ -76,7 +81,8 @@ struct CardsWidgetProvider: TimelineProvider {
             now: now,
             session: SessionFile.read(fromContainer: container),
             timeline: ScheduleTimeline.read(fromContainer: container),
-            page: CardsWidgetPage.read(fromContainer: container)
+            page: CardsWidgetPage.read(fromContainer: container),
+            themeMode: WidgetThemeMode.read(fromContainer: container)
         )
     }
 }
@@ -94,6 +100,7 @@ struct CardsEntryView: View {
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .widgetTile(colors.background)
             .environment(\.widgetColors, colors)
+            .widgetTheme(entry.themeMode)
             .widgetURL(WidgetRoute.today)
     }
 

@@ -11,6 +11,7 @@ struct SportWidgetEntry: TimelineEntry, Equatable {
     let date: Date
     let content: SportWidgetContent
     var palette: WidgetPalette? = nil
+    var themeMode: WidgetThemeMode = .system
 }
 
 /// The sport widget's WidgetKit timeline: each entry of the app's file from now on, then the unavailable state from
@@ -18,10 +19,12 @@ struct SportWidgetEntry: TimelineEntry, Equatable {
 enum SportWidgetTimeline {
     static let refreshInterval: TimeInterval = 60 * 60
 
-    static func entries(now: Date, session: SessionFile?, timeline: SportTimeline?) -> [SportWidgetEntry] {
+    static func entries(
+        now: Date, session: SessionFile?, timeline: SportTimeline?, themeMode: WidgetThemeMode = .system
+    ) -> [SportWidgetEntry] {
         let palette = timeline?.palette
         func entry(_ date: Date, _ content: SportWidgetContent) -> SportWidgetEntry {
-            SportWidgetEntry(date: date, content: content, palette: palette)
+            SportWidgetEntry(date: date, content: content, palette: palette, themeMode: themeMode)
         }
         guard let session else { return [entry(now, .placeholder(.signedOut))] }
         guard !session.demo else { return [entry(now, .placeholder(.demo))] }
@@ -32,8 +35,10 @@ enum SportWidgetTimeline {
             + [entry(timeline.validUntil, .placeholder(.unavailable))]
     }
 
-    static func timeline(now: Date, session: SessionFile?, timeline: SportTimeline?) -> Timeline<SportWidgetEntry> {
-        let entries = entries(now: now, session: session, timeline: timeline)
+    static func timeline(
+        now: Date, session: SessionFile?, timeline: SportTimeline?, themeMode: WidgetThemeMode = .system
+    ) -> Timeline<SportWidgetEntry> {
+        let entries = entries(now: now, session: session, timeline: timeline, themeMode: themeMode)
         let last = entries.last?.date ?? now
         return Timeline(entries: entries, policy: .after(last > now ? last : now.addingTimeInterval(refreshInterval)))
     }
@@ -51,7 +56,10 @@ enum SportWidgetTimeline {
 
 struct SportWidgetProvider: TimelineProvider {
     func placeholder(in context: Context) -> SportWidgetEntry {
-        SportWidgetEntry(date: Date(), content: .placeholder(.sportLoading))
+        SportWidgetEntry(
+            date: Date(), content: .placeholder(.sportLoading),
+            themeMode: WidgetThemeMode.read(fromContainer: AppGroupSnapshot.container())
+        )
     }
 
     func getSnapshot(in context: Context, completion: @escaping (SportWidgetEntry) -> Void) {
@@ -67,7 +75,8 @@ struct SportWidgetProvider: TimelineProvider {
         return SportWidgetTimeline.timeline(
             now: now,
             session: SessionFile.read(fromContainer: container),
-            timeline: SportTimeline.read(fromContainer: container)
+            timeline: SportTimeline.read(fromContainer: container),
+            themeMode: WidgetThemeMode.read(fromContainer: container)
         )
     }
 }

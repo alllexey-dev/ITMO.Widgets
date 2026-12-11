@@ -1,6 +1,36 @@
 import SwiftUI
 import WidgetKit
 
+extension WidgetThemeMode {
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
+
+/// A theme override applies to the widget content only. The system owns the picker and its tinted/clear styles.
+private struct WidgetTheme: ViewModifier {
+    let mode: WidgetThemeMode
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    func body(content: Content) -> some View {
+        if renderingMode == .fullColor, let scheme = mode.colorScheme {
+            content.environment(\.colorScheme, scheme)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    func widgetTheme(_ mode: WidgetThemeMode) -> some View {
+        modifier(WidgetTheme(mode: mode))
+    }
+}
+
 /// The surface colours of every widget but the QR code: the brand scheme's roles, or the app's `palette` while the
 /// widgets follow its theme (`settings_widgets_theme_title`). Each follows the widget's light or dark appearance; the
 /// entry views put them into the environment.

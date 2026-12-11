@@ -24,7 +24,10 @@ struct QrWidget: Widget {
 /// Reads the App Group files on every request; it links no Kotlin and makes no network call.
 struct QrWidgetProvider: TimelineProvider {
     func placeholder(in context: Context) -> QrWidgetEntry {
-        QrWidgetEntry(date: Date(), content: .spoiler)
+        QrWidgetEntry(
+            date: Date(), content: .spoiler,
+            themeMode: WidgetThemeMode.read(fromContainer: AppGroupSnapshot.container())
+        )
     }
 
     /// The gallery shows the spoiler, never a real code.
@@ -46,7 +49,8 @@ struct QrWidgetProvider: TimelineProvider {
             now: now,
             session: SessionFile.read(fromContainer: container),
             pass: QrPassSnapshot.read(fromContainer: container),
-            reveal: QrWidgetReveal.read(fromContainer: container)
+            reveal: QrWidgetReveal.read(fromContainer: container),
+            themeMode: WidgetThemeMode.read(fromContainer: container)
         )
     }
 }
