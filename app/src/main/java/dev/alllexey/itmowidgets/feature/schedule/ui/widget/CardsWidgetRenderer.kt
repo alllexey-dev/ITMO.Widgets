@@ -61,7 +61,6 @@ object CardsWidgetRenderer {
         page: Int,
         widgetId: Int?,
     ): RemoteViews {
-        // Russian plurals whatever the system language (AppLocale).
         val context = base.withAppLocale()
         val colors = WidgetColors(context, palette)
         val texts = ScheduleWidgetTexts(context)

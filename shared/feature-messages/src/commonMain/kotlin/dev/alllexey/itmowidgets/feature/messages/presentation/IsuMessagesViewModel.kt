@@ -28,7 +28,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.format
-import kotlinx.datetime.format.char
 
 /**
  * ISU messages (docs/features/isu-messages.md): Входящие and Архив by month, ten messages a page loaded as the list ends, one
@@ -243,13 +242,12 @@ class IsuMessagesViewModel(
         private val LINE_BREAKS = Regex("\\s*\\n\\s*")
 
         /** `26 окт.` */
-        private val DAY_SHORT_MONTH = LocalDate.Format { date(DateTexts.DAY); char(' '); date(DateTexts.MONTH_SHORT) }
 
         /** The list's date: the time today, `26 окт.` this year, `2 июля 2025` before. */
         fun listDate(date: LocalDate?, time: LocalTime?, today: LocalDate): String = when {
             date == null -> time?.format(DateTexts.TIME).orEmpty()
             date == today && time != null -> time.format(DateTexts.TIME)
-            date.year == today.year -> date.format(DAY_SHORT_MONTH)
+            date.year == today.year -> date.format(DateTexts.DAY_SHORT_MONTH)
             else -> date.format(DateTexts.DAY_MONTH_YEAR)
         }
 

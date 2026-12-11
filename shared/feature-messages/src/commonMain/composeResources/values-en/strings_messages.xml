@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="isu_messages_title">ISU messages</string>
+    <string name="isu_messages_inbox">Inbox</string>
+    <string name="isu_messages_archive">Archive</string>
+    <string name="isu_messages_more_failed">Didn’t load. Repeat</string>
+    <string name="isu_messages_unread">Not read</string>
+    <string name="isu_messages_attachments_accessibility">Attachments: %1$d</string>
+    <plurals name="isu_messages_unread_count">
+        <item quantity="one">%1$d unread</item>
+        <item quantity="other">%1$d unread</item>
+    </plurals>
+    <string name="isu_messages_empty_inbox">No messages</string>
+    <string name="isu_messages_empty_inbox_text">Letters from teachers and dean’s office from ISU for this year will appear here</string>
+    <string name="isu_messages_empty_archive">The archive is empty</string>
+    <string name="isu_messages_empty_archive_text">Messages from previous years are archived by ISU</string>
+    <string name="isu_messages_error">Messages did not load</string>
+    <string name="isu_messages_sign_in">ISU does not recognize the input</string>
+    <string name="isu_messages_sign_in_text">Log in to ITMO.ID on this phone and messages will open.</string>
+    <string name="isu_messages_files">Attachments</string>
+    <string name="isu_messages_unread_note">The message will stay unread in ISU.</string>
+    <string name="isu_messages_kind_pdf">PDF</string>
+    <string name="isu_messages_kind_word">Word document</string>
+    <string name="isu_messages_kind_excel">Excel table</string>
+    <string name="isu_messages_kind_image">Image</string>
+    <string name="isu_messages_kind_archive">Archive</string>
+    <string name="isu_messages_kind_file">File</string>
+    <string name="isu_messages_file_failed">The file did not download</string>
+    <string name="isu_messages_no_viewer">There is no application to open this file</string>
+    <string name="isu_messages_link_failed">Failed to open link</string>
+</resources>

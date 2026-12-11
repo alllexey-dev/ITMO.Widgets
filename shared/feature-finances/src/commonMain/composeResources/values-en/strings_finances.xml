@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tuition_title">Tuition fees</string>
+    <string name="tuition_none_title">No training agreements</string>
+    <string name="tuition_none_text">If you are a paid student, the agreement will appear here when ITMO issues it</string>
+</resources>

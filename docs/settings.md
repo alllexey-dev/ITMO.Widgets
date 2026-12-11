@@ -3,6 +3,13 @@
 The complete user-facing settings surface of the application. An option not
 listed here is not a setting.
 
+## App language
+
+The app supports Russian and English. Choose a language in the operating system's settings for ITMO.Widgets
+on Android 13 or later or on iPhone. Earlier Android versions follow the device's preferred languages.
+Russian is the fallback when the device has no supported language. Names and content supplied by My ITMO
+or other users retain their original language.
+
 ## Navigation and density
 
 The settings root is a compact catalogue, not a scrolling list of every switch.

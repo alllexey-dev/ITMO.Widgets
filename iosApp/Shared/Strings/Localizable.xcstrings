@@ -5,6 +5,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO.Widgets"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17,6 +23,12 @@
       "comment" : "Generated from strings_ios.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background App Refresh is off in iOS settings. Checks may be delayed."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29,6 +41,12 @@
       "comment" : "Generated from strings_ios_settings.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open settings"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +59,12 @@
       "comment" : "Generated from strings_ios.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable due to device restrictions"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53,6 +77,12 @@
       "comment" : "Generated from strings_ios.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background App Refresh"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -65,6 +95,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without notifications, automatic booking requires itmo-widgets-agent on a computer or server"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +113,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic sports booking"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +131,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the Telegram channel ITMO.Widgets"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +149,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questions and bugs"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +167,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -125,6 +185,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not everything works like it does on Android yet"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +203,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta for iPhone"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +221,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bell only updates while the app is open"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -161,6 +239,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notifications yet"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +257,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets require an AltStore installation when sideloaded. SideStore and Sideloadly don’t support them."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +275,12 @@
       "comment" : "Generated from strings_ios_beta.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets ask you to log in"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +293,12 @@
       "comment" : "Generated from strings_ios_calendar.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds classes to the ITMO.Widgets calendar and updates them when your schedule changes"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +311,12 @@
       "comment" : "Generated from strings_ios.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the QR pass"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +329,12 @@
       "comment" : "Generated from strings_ios_settings.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -233,6 +347,12 @@
       "comment" : "Generated from strings_ios_calendar.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +365,12 @@
       "comment" : "Generated from strings_ios_calendar.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last day"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +383,12 @@
       "comment" : "Generated from strings_ios_calendar.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First day"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -269,6 +401,12 @@
       "comment" : "Generated from strings_ios_shortcuts.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open section"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281,6 +419,12 @@
       "comment" : "Generated from strings_ios_shortcuts.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +437,12 @@
       "comment" : "Generated from strings_ios_account.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID confirms that you are connecting the device"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -305,6 +455,12 @@
       "comment" : "Generated from strings_ios_shortcuts.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the QR pass in ${applicationName}"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -317,6 +473,12 @@
       "comment" : "Generated from strings_ios_shortcuts.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the pass of ${applicationName}"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +491,12 @@
       "comment" : "Generated from strings_ios_shortcuts.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lessons today in ${applicationName}"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -341,6 +509,12 @@
       "comment" : "Generated from strings_ios_shortcuts.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today in ${applicationName}"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -353,6 +527,12 @@
       "comment" : "Generated from strings_ios_account.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera is needed to scan QR codes to connect devices"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +545,12 @@
       "comment" : "Generated from strings_ios_account.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point the camera at the QR code on the device screen"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -377,6 +563,12 @@
       "comment" : "Generated from strings_ios.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flip through the days"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -389,6 +581,12 @@
       "comment" : "Generated from strings_ios_widgets.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ at %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +599,12 @@
       "comment" : "Generated from strings_ios_widgets.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ until %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -413,6 +617,12 @@
       "comment" : "Generated from strings_ios.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to refresh"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -425,6 +635,12 @@
       "comment" : "Generated from strings_ios.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to show"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +653,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without input, BARS grades are not checked."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -449,6 +671,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login to BARS"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -461,6 +689,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New ratings"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +707,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and also   %2$lld"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -485,6 +725,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device connections"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -497,6 +743,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dormitory and payment"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +761,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +779,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratings"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +797,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderation of links and reviews"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +815,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule changes"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -557,6 +833,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports: automatic booking"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -569,6 +851,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device \"%1$@\". If it’s not you, turn it off"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +869,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New device. If it’s not you, turn it off"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +887,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New device connected"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +905,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login to the ITMO.Widgets website. If it’s not you, turn it off"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +923,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ accepted your application"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -629,6 +941,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ accepted your application"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +959,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wants to add you as a friend"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +977,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link published"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +995,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» · %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -677,6 +1013,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%1$@\" · %2$@. Reason: %3$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -689,6 +1031,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link hidden by moderator"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -701,6 +1049,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link rejected"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -713,6 +1067,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link is visible again"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +1085,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review published"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -737,6 +1103,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -749,6 +1121,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Reason: %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -761,6 +1139,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review hidden by moderator"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +1157,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason: %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +1175,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review rejected"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -797,6 +1193,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The review is visible again"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -809,6 +1211,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your feedback about the teacher"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -821,6 +1229,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ - wrote down “%3$@”"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -833,6 +1247,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to register for sports"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -845,6 +1265,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -857,6 +1283,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space available in class"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -869,6 +1301,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports booking confirmed"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -881,6 +1319,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR pass"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -893,6 +1337,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic booking: class not published yet"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +1355,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic booking: waiting for a spot"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -917,6 +1373,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exchange"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -929,6 +1391,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seagull"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1409,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mane"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -953,6 +1427,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kronva"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1445,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lomo"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -977,6 +1463,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sandy"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -989,6 +1481,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyazma"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1001,6 +1499,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added: %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1517,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canceled: %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1535,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1037,6 +1553,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ → %3$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1571,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audience"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1061,6 +1589,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teacher"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1073,6 +1607,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1085,6 +1625,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format: %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1097,6 +1643,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1109,6 +1661,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1121,6 +1679,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audience: %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1697,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teacher: %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1145,6 +1715,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1157,6 +1733,24 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schedule changed: %1$lld class"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schedule changed: %1$lld classes"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1193,6 +1787,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Room reservation"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1805,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultation"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1217,6 +1823,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pass/fail assessment"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1229,6 +1841,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Class"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1241,6 +1859,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exam"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1253,6 +1877,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graded assessment"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1895,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lab"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1277,6 +1913,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1289,6 +1931,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practical class"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1301,6 +1949,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No classes"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1313,6 +1967,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Act. hall"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1325,6 +1985,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item not specified"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1337,6 +2003,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1349,6 +2021,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No classes today"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1361,6 +2039,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No classes today or tomorrow"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1373,6 +2057,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s all for today"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1385,6 +2075,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s all for tomorrow"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1397,6 +2093,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to update schedule"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1409,6 +2111,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1421,6 +2129,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We update the schedule"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1433,6 +2147,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "more %1$lld"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1445,6 +2165,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no more pairings for today"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1457,6 +2183,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open schedule"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1469,6 +2201,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorecord · forecast"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1481,6 +2219,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting to book"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1493,6 +2237,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login to the application"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1505,6 +2255,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1517,6 +2273,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1529,6 +2291,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1541,6 +2309,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1553,6 +2327,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1565,6 +2345,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open QR pass"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1577,6 +2363,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR pass"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1589,6 +2381,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule for today"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1601,6 +2399,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1613,6 +2417,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +2435,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Class cards, day by day"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1637,6 +2453,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +2471,24 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld more class"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld more classes"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1685,6 +2525,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards (beta)"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1697,6 +2543,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next day"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1709,6 +2561,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no classes"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1721,6 +2579,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous day"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1733,6 +2597,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "more %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1745,6 +2615,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day with the line \"now\""
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1757,6 +2633,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No classes"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1769,6 +2651,24 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld class"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld classes"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1805,6 +2705,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily schedule (beta)"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1817,6 +2723,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@–%3$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1829,6 +2741,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "more %1$@ to %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1841,6 +2759,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sport"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1853,6 +2777,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow, %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1865,6 +2795,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "window %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1877,6 +2813,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and sports"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1889,6 +2831,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day’s classes in order"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1901,6 +2849,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Class list"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1913,6 +2867,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First class in %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1925,6 +2885,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "via %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1937,6 +2903,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last before %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1949,6 +2921,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "more %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1961,6 +2939,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next to %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1973,6 +2957,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no classes today"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1985,6 +2975,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now, up to %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1997,6 +2993,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "that’s all for today"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2009,6 +3011,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2021,6 +3029,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2033,6 +3047,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More tomorrow"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2045,6 +3065,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow at %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2057,6 +3083,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "window still %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2069,6 +3101,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2081,6 +3119,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mathematical analysis"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2093,6 +3137,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programming"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2105,6 +3155,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR pass to the building"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2117,6 +3173,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pass"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2129,6 +3191,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now and beyond"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2141,6 +3209,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next class (beta)"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2153,6 +3227,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bonuses %1$lld"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2165,6 +3245,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Points and entry"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2177,6 +3263,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The score is scored"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2189,6 +3281,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entries"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2201,6 +3299,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to load points"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2213,6 +3317,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2225,6 +3335,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading points"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2237,6 +3353,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports (beta)"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2249,6 +3371,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %1$lld"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2261,6 +3389,24 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld more point for credit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld more points for credit"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -2297,6 +3443,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2309,6 +3461,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2321,6 +3479,12 @@
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "visits %1$lld"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",

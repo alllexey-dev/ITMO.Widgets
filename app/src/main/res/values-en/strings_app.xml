@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_qr">Pass</string>
+    <string name="update_downloaded">Update downloaded</string>
+    <string name="update_restart">Restart</string>
+    <string name="demo_banner_text">Demo mode · fictitious data</string>
+    <string name="demo_banner_sign_in">Login</string>
+    <string name="auth_title">Login to ITMO.Widgets</string>
+    <string name="app_link_unavailable_title">The link doesn’t open</string>
+    <string name="app_link_unavailable_text">The link is broken. Ask to send it again.</string>
+    <string name="widget_pin_failed">Failed to add widget</string>
+</resources>

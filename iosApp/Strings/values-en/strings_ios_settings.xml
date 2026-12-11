@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ios_background_refresh_open_settings">Open settings</string>
+    <string name="ios_diagnostics_share">Share</string>
+</resources>

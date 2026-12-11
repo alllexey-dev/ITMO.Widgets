@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wifi_title">Wi-Fi</string>
+    <string name="wifi_network">Network</string>
+    <string name="wifi_login">Login</string>
+    <string name="wifi_password">Password</string>
+    <string name="wifi_password_show">Show password</string>
+    <string name="wifi_password_hide">Hide password</string>
+    <string name="wifi_copy_login">Copy login</string>
+    <string name="wifi_copy_password">Copy password</string>
+    <string name="wifi_copied">Copied</string>
+    <string name="wifi_connect">Connect</string>
+    <string name="wifi_manual">Manual: EAP method - PEAP, stage 2 - MSCHAPV2, certificate - system, domain - %1$s</string>
+    <string name="wifi_saved">ITMO-Corp network saved</string>
+    <string name="wifi_save_failed">The network was not preserved. Password copied: select ITMO-Corp in Wi-Fi settings</string>
+    <string name="wifi_copied_open_settings">Password copied: select ITMO-Corp and enter login</string>
+    <string name="wifi_no_password_title">No Wi-Fi password yet</string>
+    <string name="wifi_no_password_description">Get it in the ISU using the “Get or change Wi-Fi password” button and return here.</string>
+    <string name="wifi_sign_in_title">ISU did not open</string>
+    <string name="wifi_sign_in_description">Log in to ITMO.ID on this phone and the password will appear here.</string>
+    <string name="wifi_open_isu">Open ISU</string>
+</resources>

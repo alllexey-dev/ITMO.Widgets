@@ -3,44 +3,34 @@ import Shared
 import UIKit
 import XCTest
 
-/// The catalog on iOS: Russian text and Russian plural rules on an English simulator from the string tables, which
-/// SwiftUI, the extensions and Kotlin (through `AppPlatform.resolveText`) all read, and every icon of the registry.
-///
-/// The app process runs `AppLocale.install()` in `App.init`; checks of the native path put English back first through
-/// `withEnglishLanguages`, as an extension process without Kotlin sees the device.
+/// The shipped string tables, plural rules in both languages and the shared icon registry.
 @MainActor
 final class StringsTests: XCTestCase {
     private let lessonCounts = [5: "5 пар", 21: "21 пара", 2: "2 пары", 11: "11 пар"]
 
-    func testBundleIsRussianOnly() throws {
+    func testBundleContainsBothLanguages() throws {
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
         XCTAssertEqual(info["CFBundleDevelopmentRegion"] as? String, "ru")
-        XCTAssertEqual(Bundle.main.localizations.filter { $0 != "Base" }, ["ru"])
+        XCTAssertEqual(Set(Bundle.main.localizations.filter { $0 != "Base" }), ["en", "ru"])
     }
 
     func testStringCatalogSymbolsUseRussianPluralRules() {
-        withEnglishLanguages {
-            for (count, expected) in lessonCounts {
-                XCTAssertEqual(String(localized: .StringsCommon.scheduleLessonCount(count)), expected)
-            }
+        for (count, expected) in lessonCounts {
+            XCTAssertEqual(String(localized: .StringsCommon.scheduleLessonCount(count)), expected)
         }
     }
 
     func testSwiftResolverUsesRussianPluralRules() {
-        withEnglishLanguages {
-            for (count, expected) in lessonCounts {
-                XCTAssertEqual(AppStrings.plural("schedule_lesson_count", count: count), expected)
-            }
+        for (count, expected) in lessonCounts {
+            XCTAssertEqual(AppStrings.plural("schedule_lesson_count", count: count), expected)
         }
     }
 
     func testPluralWithoutPlaceholderSelectsByCount() {
         // The forms show no number; the `count` substitution still takes argument 1.
-        withEnglishLanguages {
-            XCTAssertEqual(AppStrings.plural("sport_seats_free", count: 5), "мест свободно")
-            XCTAssertEqual(AppStrings.plural("sport_seats_free", count: 21), "место свободно")
-            XCTAssertEqual(String(localized: .StringsSport.sportSeatsFree(count: 2)), "места свободны")
-        }
+        XCTAssertEqual(AppStrings.plural("sport_seats_free", count: 5), "мест свободно")
+        XCTAssertEqual(AppStrings.plural("sport_seats_free", count: 21), "место свободно")
+        XCTAssertEqual(String(localized: .StringsSport.sportSeatsFree(count: 2)), "места свободны")
     }
 
     func testLocKeyResolvesFromLocalizable() {
@@ -104,19 +94,17 @@ final class StringsTests: XCTestCase {
         }
     }
 
-    /// Runs [body] with English as the process's preferred language, then restores the app's override.
-    private func withEnglishLanguages(_ body: () -> Void) {
-        let defaults = UserDefaults.standard
-        let saved = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
-        var english = saved
-        english["AppleLanguages"] = ["en"]
-        defaults.removeVolatileDomain(forName: UserDefaults.argumentDomain)
-        defaults.setVolatileDomain(english, forName: UserDefaults.argumentDomain)
-        defer {
-            defaults.removeVolatileDomain(forName: UserDefaults.argumentDomain)
-            defaults.setVolatileDomain(saved, forName: UserDefaults.argumentDomain)
-        }
-        XCTAssertEqual(Locale.preferredLanguages.first, "en")
-        body()
+    func testEnglishTablesUseEnglishPluralRules() throws {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "en", ofType: "lproj"))
+        let bundle = try XCTUnwrap(Bundle(path: path))
+        XCTAssertEqual(AppStrings.string("tab_today", bundle: bundle), "Today")
+        XCTAssertEqual(AppStrings.plural("schedule_lesson_count", count: 1, bundle: bundle), "1 class")
+        XCTAssertEqual(AppStrings.plural("schedule_lesson_count", count: 21, bundle: bundle), "21 classes")
+        XCTAssertEqual(AppStrings.plural("sport_seats_free", count: 1, bundle: bundle), "Spot available")
+        XCTAssertEqual(AppStrings.plural("sport_seats_free", count: 21, bundle: bundle), "Spots available")
+        XCTAssertEqual(
+            bundle.localizedString(forKey: "notification_sport_success", value: nil, table: nil),
+            "Sports booking confirmed"
+        )
     }
 }

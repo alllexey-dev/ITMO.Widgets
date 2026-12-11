@@ -2,7 +2,7 @@ import XCTest
 
 /// Сегодня on the shared demo session: the SwiftUI screen under the today root header (the bell, the pass
 /// accessory), the bell's sheet that reads everything and closes, the demo's new marks in it, and the list at the
-/// accessibility text size AX1. The texts are Russian on an English iPhone.
+/// accessibility text size AX1.
 final class TodayUITests: XCTestCase {
     private let rootTimeout: TimeInterval = 30
     private let stepTimeout: TimeInterval = 10

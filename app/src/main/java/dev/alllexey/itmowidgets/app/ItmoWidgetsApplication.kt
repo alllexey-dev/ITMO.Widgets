@@ -10,10 +10,14 @@ import dev.alllexey.itmowidgets.core.notification.create
 import dev.alllexey.itmowidgets.core.notification.FcmWork
 import dev.alllexey.itmowidgets.core.settings.ThemeMode
 import dev.alllexey.itmowidgets.core.storage.AppearancePreferences
+import dev.alllexey.itmowidgets.core.text.AppLanguage
 import dev.alllexey.itmowidgets.core.ui.AppLocale
 import dev.alllexey.itmowidgets.core.work.BackgroundCheck
 import dev.alllexey.itmowidgets.designsystem.theme.AppColorSource
 import dev.alllexey.itmowidgets.di.KoinStarter
+import dev.alllexey.itmowidgets.feature.qr.work.QrWidgetWork
+import dev.alllexey.itmowidgets.feature.schedule.work.ScheduleWidgetWork
+import dev.alllexey.itmowidgets.feature.sport.work.SportWidgetWork
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,11 +40,11 @@ class ItmoWidgetsApplication : Application() {
         private set
 
     override fun onCreate() {
+        AppLocale.apply(this)
         val koin = KoinStarter.ensureStarted(this)
         super.onCreate()
         val diagnostics = koin.get<FileAppDiagnostics>()
         val applicationScope = koin.get<CoroutineScope>()
-        AppLocale.apply(this)
         DiagnosticsCrashHandler.install(diagnostics)
         diagnostics.importPendingCrashes()
         AppNotificationChannels.create(this)
@@ -62,9 +66,17 @@ class ItmoWidgetsApplication : Application() {
         koin.get<WidgetPickerPreviews>().publish()
     }
 
-    /** The system's light or dark mode or the wallpaper's colours may have changed the picker's previews. */
+    /** The picker's previews follow the system's appearance and the app's selected language. */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        val language = AppLanguage.current
+        AppLocale.apply(this)
+        if (language != AppLanguage.current) {
+            AppNotificationChannels.create(this)
+            ScheduleWidgetWork.enqueueUpdate(this)
+            SportWidgetWork.enqueueUpdate(this)
+            QrWidgetWork.enqueueUpdate(this)
+        }
         KoinStarter.ensureStarted(this).get<WidgetPickerPreviews>().publish()
     }
 }

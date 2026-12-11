@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_editor_new">New review</string>
+    <string name="review_editor_edit">Edit review</string>
+    <string name="review_editor_close">Close</string>
+    <string name="review_subject_hint">Item</string>
+    <string name="review_text_hint">Review</string>
+    <string name="review_anonymous">Anonymous</string>
+    <string name="review_anonymous_off">The name will be visible to everyone</string>
+    <string name="review_send">Send</string>
+    <string name="review_save">Save</string>
+    <string name="review_text_too_short">No shorter than %1$d characters</string>
+    <string name="review_text_too_long">No more than %1$d characters</string>
+    <string name="review_subject_too_long">No more than %1$d characters</string>
+    <string name="review_discard_title">Don’t save the review?</string>
+    <string name="review_discard">Don’t save</string>
+    <string name="review_report_title">Review complaint</string>
+    <string name="review_report_offensive">Insults</string>
+    <string name="review_report_wrong_teacher">Wrong teacher</string>
+    <string name="review_report_spam">Spam</string>
+    <string name="review_report_other">Other</string>
+    <string name="review_report_comment">Comment</string>
+    <string name="review_report_send">Send</string>
+</resources>

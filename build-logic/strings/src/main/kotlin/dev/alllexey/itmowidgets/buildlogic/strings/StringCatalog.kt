@@ -23,6 +23,14 @@ data class CatalogEntry(
 /** A catalog file in Android resource syntax; [path] is the repository-relative path used in messages. */
 class CatalogFile(val path: String, val entries: List<CatalogEntry>) {
     val fileName: String get() = path.substringAfterLast('/')
+    private val directory get() = path.substringBeforeLast('/', "").substringAfterLast('/')
+    val language: String get() = directory.removePrefix("values-").takeIf { it != directory } ?: SOURCE_LANGUAGE
+    val sourcePath: String
+        get() = when {
+            language == SOURCE_LANGUAGE -> path
+            path.startsWith("iosApp/Strings/") -> "iosApp/Strings/$fileName"
+            else -> path.replace("/$directory/", "/values/")
+        }
 
     companion object {
         fun parse(path: String, file: File): CatalogFile {
@@ -69,23 +77,64 @@ object StringCatalogRules {
         }
     }
 
-    /** Russian needs `one`, `few`, `many` and `other`; a missing form falls back to `other` silently. */
+    /** A missing plural form silently falls back to `other`. */
     fun completePlurals(files: List<CatalogFile>): List<String> = files.flatMap { file ->
+        val required = QUANTITIES[file.language] ?: return@flatMap listOf("Unsupported catalog language: ${file.path}")
         file.entries.filter { it.kind == PLURALS }.mapNotNull { entry ->
-            val missing = RUSSIAN_QUANTITIES - entry.quantities
+            val missing = required - entry.quantities
             if (missing.isEmpty()) null else "${file.path}: ${entry.key} lacks the plural forms ${missing.sorted()}"
         }
     }
 
     /** CMP allows a key once per module only; Android `R` and the flat Apple tables need it once overall. */
     fun uniqueKeys(files: List<CatalogFile>): List<String> =
-        files.flatMap { file -> file.entries.map { it.key to file.path } }
-            .groupBy({ it.first }, { it.second })
-            .filterValues { it.size > 1 }
-            .toSortedMap()
-            .map { (key, paths) -> "$key is defined ${paths.size} times: ${paths.joinToString()}" }
+        files.groupBy { it.language }.values.flatMap { localized ->
+            localized.flatMap { file -> file.entries.map { it.key to file.path } }
+                .groupBy({ it.first }, { it.second })
+                .filterValues { it.size > 1 }
+                .toSortedMap()
+                .map { (key, paths) -> "$key is defined ${paths.size} times: ${paths.joinToString()}" }
+        }
 
-    /** The catalog has one language; `translatable` would only mark URLs and configuration, which stay in code. */
+    fun translations(files: List<CatalogFile>, requiredLanguages: Set<String>): List<String> {
+        val source = files.filter { it.language == SOURCE_LANGUAGE }.associateBy { it.path }
+        val translations = files.filter { it.language != SOURCE_LANGUAGE }
+        val available = translations.groupBy({ it.sourcePath }, { it.language })
+        val missing = source.keys.flatMap { path ->
+            (requiredLanguages - available[path].orEmpty().toSet()).map { "$path is missing its $it translation" }
+        }
+        return missing + translations.flatMap { file ->
+            val original = source[file.sourcePath] ?: return@flatMap listOf("${file.path} has no source ${file.sourcePath}")
+            translationErrors(original, file)
+        }
+    }
+
+    private fun translationErrors(original: CatalogFile, translation: CatalogFile): List<String> = buildList {
+        val source = original.entries.associateBy { it.key }
+        val translated = translation.entries.associateBy { it.key }
+        (source.keys - translated.keys).forEach { add("${translation.path}: missing $it") }
+        (translated.keys - source.keys).forEach { add("${translation.path}: unexpected $it") }
+        (source.keys intersect translated.keys).forEach { key ->
+            val before = source.getValue(key)
+            val after = translated.getValue(key)
+            if (before.kind != after.kind || before.arguments() != after.arguments() ||
+                before.namedArguments() != after.namedArguments()
+            ) {
+                add("${translation.path}: $key must keep the source kind and format arguments")
+            }
+        }
+    }
+
+    private fun CatalogEntry.arguments(): Set<Pair<String, String>> =
+        texts.flatMap { text ->
+            FORMAT_TOKEN.findAll(text).filter { it.value != "%%" }
+                .map { it.groupValues[1] to it.groupValues[2] }.toList()
+        }.toSet()
+
+    private fun CatalogEntry.namedArguments(): Set<String> =
+        texts.flatMap { text -> NAMED_ARGUMENT.findAll(text).map { it.value }.toList() }.toSet()
+
+    /** Every catalog entry is a text resource; URLs and configuration stay in code. */
     fun noTranslatable(files: List<CatalogFile>): List<String> = files.flatMap { file ->
         file.entries.filter { TRANSLATABLE in it.attributes }.map { "${file.path}: ${it.key} has translatable" }
     }
@@ -96,7 +145,8 @@ object StringCatalogRules {
      */
     fun frozenKeys(files: List<CatalogFile>, frozen: List<String>): List<String> {
         val order = if (frozen != frozen.distinct().sorted()) listOf("$FROZEN_KEYS is not sorted and unique") else emptyList()
-        val platformKeys = files.filter { it.fileName == PLATFORM_FILE }.flatMap { file -> file.entries.map { it.key } }.toSet()
+        val platformKeys = files.filter { it.fileName == PLATFORM_FILE && it.language == SOURCE_LANGUAGE }
+            .flatMap { file -> file.entries.map { it.key } }.toSet()
         return order + frozen.distinct().filter { it !in platformKeys }
             .map { "frozen key $it is missing from every $PLATFORM_FILE" }
     }
@@ -107,9 +157,9 @@ object StringCatalogRules {
             .map { "${file.path}: ${it.key} holds a URL; move it to a constant" }
     }
 
-    fun check(files: List<CatalogFile>, frozen: List<String>): List<String> =
+    fun check(files: List<CatalogFile>, frozen: List<String>, requiredLanguages: Set<String> = emptySet()): List<String> =
         positionalPlaceholders(files) + completePlurals(files) + uniqueKeys(files) + noTranslatable(files) +
-            frozenKeys(files, frozen) + noUrls(files)
+            frozenKeys(files, frozen) + noUrls(files) + translations(files, requiredLanguages)
 
     private fun nonPositional(text: String): List<String> {
         val found = mutableListOf<String>()
@@ -129,10 +179,14 @@ object StringCatalogRules {
     const val PLATFORM_FILE = "strings_platform.xml"
     const val FROZEN_KEYS = "scripts/strings-frozen-keys.txt"
     private const val TRANSLATABLE = "translatable"
-    private val RUSSIAN_QUANTITIES = setOf("one", "few", "many", "other")
+    private val QUANTITIES = mapOf(SOURCE_LANGUAGE to setOf("one", "few", "many", "other"), "en" to setOf("one", "other"))
+    val TRANSLATION_LANGUAGES: Set<String> = QUANTITIES.keys - SOURCE_LANGUAGE
     private val POSITIONAL = Regex("""%[1-9]\d*\$[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z]""")
+    private val FORMAT_TOKEN = Regex("""%%|%([1-9]\d*)\$[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z])""")
+    private val NAMED_ARGUMENT = Regex("""\$\{[A-Za-z][A-Za-z0-9]*}""")
     private val URL = Regex("""\b[A-Za-z][A-Za-z0-9+.-]*://[^\s/<"']""")
 }
 
+internal const val SOURCE_LANGUAGE = "ru"
 private const val STRING = "string"
 private const val PLURALS = "plurals"

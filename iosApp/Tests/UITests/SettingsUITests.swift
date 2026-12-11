@@ -2,7 +2,7 @@ import XCTest
 
 /// Settings and the error journal on the shared demo session: opened from the me tab, a sub-page pushed by
 /// its row, a switch that keeps its value across a relaunch, and the journal from «О приложении». The rows carry
-/// `settings.row.<SettingRowId.key>`, a page's form `settings.page.<page>`; texts are Russian on an English iPhone.
+/// `settings.row.<SettingRowId.key>`, a page's form `settings.page.<page>`; the demo uses the Russian catalog.
 final class SettingsUITests: XCTestCase {
     private let rootTimeout: TimeInterval = 30
     private let stepTimeout: TimeInterval = 10

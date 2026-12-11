@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_done">Done</string>
+    <string name="onboarding_step_progress">%1$d of %2$d</string>
+    <string name="onboarding_me_isu">ISU %1$d</string>
+    <string name="onboarding_permissions_title">Permissions</string>
+    <string name="onboarding_permission_granted">allowed</string>
+    <string name="onboarding_notifications_title">Notifications</string>
+    <string name="onboarding_notifications_text">Schedule changes, grades, and waitlist updates</string>
+    <string name="onboarding_notifications_allow">Allow</string>
+    <string name="onboarding_notifications_open_settings">Open settings</string>
+    <string name="onboarding_calendar_title">Calendar</string>
+    <string name="onboarding_calendar_text">Classes in your phone calendar</string>
+    <string name="onboarding_calendar_add">Add classes</string>
+    <string name="onboarding_connection_title">Friends and queue</string>
+    <string name="onboarding_connection_text">They require the ITMO.Widgets server, the rest works without it.</string>
+    <string name="onboarding_connection_details">More details</string>
+    <string name="onboarding_connection_consent">By clicking “Connect”, you agree to the storage of this data. You can delete them in the settings.</string>
+    <string name="onboarding_connection_connect">Connect</string>
+    <string name="onboarding_connection_not_now">Not now</string>
+    <string name="onboarding_connection_connected">Connected</string>
+</resources>

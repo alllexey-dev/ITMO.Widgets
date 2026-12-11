@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ios_web_login_camera_usage">The camera is needed to scan QR codes to connect devices</string>
+    <string name="ios_web_login_scan_hint">Point the camera at the QR code on the device screen</string>
+    <string name="ios_pair_face_id_usage">Face ID confirms that you are connecting the device</string>
+</resources>

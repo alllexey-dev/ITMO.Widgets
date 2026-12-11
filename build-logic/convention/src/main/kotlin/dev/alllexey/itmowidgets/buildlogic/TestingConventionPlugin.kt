@@ -62,7 +62,6 @@ class TestingConventionPlugin : Plugin<Project> {
         // Opt-in extra SDKs for @Config(sdk = [...]).
         extensions.add(ItmoTestingExtension::class.java, "itmoTesting", ItmoTestingExtension(this, robolectricRuntime))
         tasks.withType<Test>().configureEach {
-            // JVM default locale en-US, as on an English-language device (plural forms resolve as there).
             jvmArgs("-Duser.language=en", "-Duser.country=US")
             jvmArgumentProviders.add(
                 objects.newInstance<RobolectricOfflineArguments>().apply {
@@ -95,9 +94,10 @@ class TestingConventionPlugin : Plugin<Project> {
         }
 
         val robolectricProperties = tasks.register<WriteProperties>("robolectricProperties") {
-            description = "Pins the Robolectric SDK of every host test to the one android-all jar Gradle resolves."
+            description = "Pins the Robolectric SDK and the language used by UI fixtures and baselines."
             destinationFile.set(layout.buildDirectory.file("generated/robolectric/robolectric.properties"))
             property("sdk", ROBOLECTRIC_SDK)
+            property("qualifiers", "ru")
         }
         val robolectricPropertiesDir = robolectricProperties.map { it.destinationFile.get().asFile.parentFile }
         pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {

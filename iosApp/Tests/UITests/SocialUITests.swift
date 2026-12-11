@@ -4,7 +4,7 @@ import XCTest
 /// its search, the person card with the demo's refusal of a friendship action and a teacher's reviews section
 /// (`ReviewsLinksUITests` covers its editor and report), a user's friends, the bell's friend request, and the profile
 /// at the accessibility text size AX1. The identifiers are Compose's test tags kept on the SwiftUI views (`MeTestTags`,
-/// `FriendsTestTags`, `UserListTestTags`, `UserProfileTestTags`); the texts are Russian on an English iPhone. The ISUs
+/// `FriendsTestTags`, `UserListTestTags`, `UserProfileTestTags`). The ISUs
 /// are the demo set's (`DemoPeople`).
 final class SocialUITests: XCTestCase {
     private let rootTimeout: TimeInterval = 30
