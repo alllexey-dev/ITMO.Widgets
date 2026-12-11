@@ -6,7 +6,7 @@ import dev.alllexey.itmowidgets.core.text.AppIcon
 /**
  * The university websites the app's browser opens (docs/features/itmo-web.md). [url] is the page a site starts at,
  * [hosts] every host its pages and its sign-in load from in the main frame; `ItmoWebPolicy` keeps the browser on
- * them. [icon] is its mark; the name and the line under it are the string resources `itmo_site_<id>` and `itmo_site_<id>_subtitle`.
+ * them. [icon] is its mark; every site has a name, only the rows under `Ещё` have a subtitle.
  * The list is code: neither a setting nor Backend adds a host.
  */
 enum class ItmoSite(val id: String, val icon: AppIcon, val url: String, val hosts: Set<String>) {
@@ -42,7 +42,7 @@ enum class ItmoSite(val id: String, val icon: AppIcon, val url: String, val host
     /** The browser's route to the site's start page. */
     val route: AppRoutes.ItmoWeb get() = AppRoutes.ItmoWeb(url)
     val titleKey: String get() = "itmo_site_$id"
-    val subtitleKey: String get() = "itmo_site_${id}_subtitle"
+    val subtitleKey: String? get() = if (this in ItmoSites.cards) null else "itmo_site_${id}_subtitle"
 }
 
 /**

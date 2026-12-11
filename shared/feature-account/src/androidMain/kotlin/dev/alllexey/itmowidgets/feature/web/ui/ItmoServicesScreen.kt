@@ -9,19 +9,21 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.icons.drawable
-import dev.alllexey.itmowidgets.designsystem.kit.IconTile
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
@@ -29,6 +31,7 @@ import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.kit.SmallButton
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
+import dev.alllexey.itmowidgets.designsystem.kit.ink
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.web.domain.ItmoSite
 import dev.alllexey.itmowidgets.feature.web.domain.ItmoSites
@@ -98,11 +101,11 @@ fun ItmoServicesScreen(state: ItmoServicesUiState, actions: ItmoServicesActions,
             // One item: the session is read after the first frame, and a notice added as an item of its own above
             // the first visible one would stay scrolled off the top.
             item(key = "top") {
-                Column(verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related)) {
+                Column(verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content)) {
                     if (state.signInNeeded) SignInNotice(actions.onSignIn)
                     Row(
                         Modifier.height(IntrinsicSize.Max),
-                        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
+                        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
                     ) {
                         ItmoSites.cards.forEach { site ->
                             SiteCard(site, Modifier.weight(1f).fillMaxHeight()) { actions.onOpenSite(site) }
@@ -118,7 +121,7 @@ fun ItmoServicesScreen(state: ItmoServicesUiState, actions: ItmoServicesActions,
                             ListRow(
                                 text(site.titleKey),
                                 Modifier.testTag(ItmoServicesTestTags.row(site)),
-                                subtitle = text(site.subtitleKey),
+                                subtitle = site.subtitleKey?.let { text(it) },
                                 icon = painterResource(site.icon.drawable),
                                 iconTone = Tone.Neutral,
                                 chevron = true,
@@ -166,15 +169,19 @@ private fun SignInNotice(onSignIn: () -> Unit) {
 
 @Composable
 private fun SiteCard(site: ItmoSite, modifier: Modifier, onClick: () -> Unit) {
-    ItmoCard(modifier.testTag(ItmoServicesTestTags.card(site)), onClick = onClick) {
-        IconTile(painterResource(site.icon.drawable), Tone.Primary)
-        Text(text(site.titleKey), style = ItmoTheme.typography.titleMedium)
+    val tone = if (site == ItmoSite.ISU) Tone.Tertiary else Tone.Primary
+    ItmoCard(modifier.testTag(ItmoServicesTestTags.card(site)), tone = tone, wash = true, onClick = onClick) {
+        Icon(
+            painterResource(site.icon.drawable),
+            contentDescription = null,
+            modifier = Modifier.align(Alignment.CenterHorizontally).size(ItmoTheme.spacing.touchTarget),
+            tint = tone.ink(),
+        )
         Text(
-            text(site.subtitleKey),
-            style = ItmoTheme.typography.bodyMedium,
-            color = ItmoTheme.colorScheme.onSurfaceVariant,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
+            text(site.titleKey),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            style = ItmoTheme.emphasizedTypography.titleMedium,
+            textAlign = TextAlign.Center,
         )
     }
 }

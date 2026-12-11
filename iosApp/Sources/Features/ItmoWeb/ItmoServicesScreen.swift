@@ -63,7 +63,7 @@ struct ItmoServicesContent: View {
                 ForEach(state.more, id: \.id) { site in
                     ItmoRow(
                         title: AppStrings.string(site.titleKey),
-                        subtitle: AppStrings.string(site.subtitleKey),
+                        subtitle: site.subtitleKey.map { AppStrings.string($0) },
                         symbol: site.icon.symbol,
                         tone: .neutral,
                         chevron: true,
@@ -102,21 +102,22 @@ struct ItmoServicesContent: View {
     }
 
     private func card(_ site: ItmoSite) -> some View {
-        Button {
+        let tone: ItmoTone = site == .isu ? .tertiary : .primary
+        return Button {
             open(site == .isu ? AppRoutes.Isu.shared : site.route)
         } label: {
-            ItmoCard {
-                VStack(alignment: .leading, spacing: ItmoSpacing.compact) {
-                    ItmoIconTile(symbol: site.icon.symbol, tone: .primary)
+            ItmoCard(tone: tone) {
+                VStack(spacing: ItmoSpacing.compact) {
+                    site.icon.symbol.image
+                        .font(.itmo(.headlineLarge))
+                        .foregroundStyle(tone.color)
+                        .accessibilityHidden(true)
                     Text(verbatim: AppStrings.string(site.titleKey))
                         .font(.itmo(.titleMedium, emphasized: true))
                         .foregroundStyle(.primary)
-                    Text(verbatim: AppStrings.string(site.subtitleKey))
-                        .font(.itmo(.bodyMedium))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(3)
+                        .multilineTextAlignment(.center)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(maxHeight: .infinity)
             .contentShape(.rect(cornerRadius: ItmoKit.cardCorner))

@@ -109,18 +109,6 @@
         }
       }
     },
-    "itmo_site_isu_subtitle" : {
-      "comment" : "Generated from strings_web.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сообщения, Wi-Fi и сайт"
-          }
-        }
-      }
-    },
     "itmo_site_my_itmo" : {
       "comment" : "Generated from strings_web.xml",
       "extractionState" : "manual",
@@ -129,18 +117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My ITMO"
-          }
-        }
-      }
-    },
-    "itmo_site_my_itmo_subtitle" : {
-      "comment" : "Generated from strings_web.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Заявки, справки, выборность"
           }
         }
       }

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -48,8 +49,8 @@ class ItmoServicesScreenTest {
         onNodeWithText("Сервисы ИТМО").assertExists()
         onNodeWithTag(ItmoServicesTestTags.SIGN_IN).assertDoesNotExist()
         assertTouchTargets()
-        val myItmo = onNodeWithTag(ItmoServicesTestTags.card(ItmoSite.MY_ITMO)).getBoundsInRoot()
-        val isu = onNodeWithTag(ItmoServicesTestTags.card(ItmoSite.ISU)).getBoundsInRoot()
+        val myItmo = onNodeWithTag(ItmoServicesTestTags.card(ItmoSite.MY_ITMO)).assertTextEquals("My ITMO").getBoundsInRoot()
+        val isu = onNodeWithTag(ItmoServicesTestTags.card(ItmoSite.ISU)).assertTextEquals("ИСУ").getBoundsInRoot()
         assertEquals(myItmo.top, isu.top)
         assertEquals(myItmo.bottom, isu.bottom)
         assertEquals(myItmo.right - myItmo.left, isu.right - isu.left)

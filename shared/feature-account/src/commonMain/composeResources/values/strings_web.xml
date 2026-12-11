@@ -17,9 +17,7 @@
     <string name="itmo_services_sign_in_title">Сайты попросят войти</string>
     <string name="itmo_services_sign_in_text">На телефоне нет сессии ITMO.ID. Войдите один раз, и сайты будут открываться сразу</string>
     <string name="itmo_site_my_itmo">My ITMO</string>
-    <string name="itmo_site_my_itmo_subtitle">Заявки, справки, выборность</string>
     <string name="itmo_site_isu">ИСУ</string>
-    <string name="itmo_site_isu_subtitle">Сообщения, Wi-Fi и сайт</string>
     <string name="itmo_site_bars">БАРС</string>
     <string name="itmo_site_bars_subtitle">Баллы текущего семестра</string>
     <string name="itmo_site_helpdesk">Helpdesk</string>

@@ -30,9 +30,10 @@ image of the same glyph, `custom.signal_cellular_alt`: SF's `chart.bar.fill` is 
 Helpdesk is SF's `lifepreserver`). The hub, the ISU screen and the two buttons of Профиль's `Сервисы ИТМО` row
 ([Profile](me.md#screen)) draw the same ones.
 
-A new site is one `ItmoSite` entry with every host its main frame passes through, the strings `itmo_site_<id>` and
-`itmo_site_<id>_subtitle`, a place in `ItmoSites` and a line here. `ItmoWebPolicyTest` checks that every site's start
-page is internal and pins the host list.
+A new site needs an `ItmoSite` entry with every host its main frame passes through, a place in `ItmoSites` and a
+line here. Each site has a title (`itmo_site_<id>`). The two cards show only the mark and title; only rows under
+`Ещё` need `itmo_site_<id>_subtitle`. `ItmoWebPolicyTest` checks that every site's start page is internal and pins
+the host list.
 
 ### VT entries
 
