@@ -308,4 +308,5 @@ Backend, MyItmoApi and the web version live in their own repositories
 `:shared:backend-client` mirrors its contract (`scripts/sync-backend-contract.sh`,
 [CONTRACT.md](../shared/backend-client/CONTRACT.md)); MyItmoApi is the only client
 of MyITMO and BARS, so extend it instead of adding a second one. ISU pages are read on the device by `IsuWebClient`
-(`core/network`, [ADR 0037](adr/0037-on-device-isu-client.md)) with the phone's ITMO.ID cookies.
+and the VT account page of se.ifmo.ru by `SeWebClient` (`core/network`,
+[ADR 0037](adr/0037-on-device-isu-client.md)) with the phone's ITMO.ID cookies.

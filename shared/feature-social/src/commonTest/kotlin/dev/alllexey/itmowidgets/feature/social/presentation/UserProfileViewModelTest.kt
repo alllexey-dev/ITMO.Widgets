@@ -28,6 +28,8 @@ import dev.alllexey.itmowidgets.feature.social.domain.PersonRepository
 import dev.alllexey.itmowidgets.feature.social.domain.model.PersonEducation
 import dev.alllexey.itmowidgets.feature.social.domain.model.PersonPosition
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
+import dev.alllexey.itmowidgets.core.result.LoadState
+import dev.alllexey.itmowidgets.shared.feature.social.SocialPlurals
 import dev.alllexey.itmowidgets.shared.feature.social.SocialStrings
 import dev.alllexey.itmowidgets.testkit.TestMainDispatcher
 import kotlin.test.AfterTest
@@ -788,6 +790,77 @@ class UserProfileViewModelTest {
     }
 
     @Test
+    fun theFriendsButtonAsksBeforeItRemovesTheFriend() = runTest(main.dispatcher) {
+        val social = FakeSocialRepository().apply { profiles = mapOf(5 to profile(5, RelationshipState.FRIENDS)) }
+        val viewModel = viewModel(social, personRepository())
+        val events = events(viewModel)
+        runCurrent()
+        assertEquals(listOf(CardAction.FRIENDS), viewModel.content().actions)
+
+        viewModel.onAction(CardAction.FRIENDS)
+        runCurrent()
+
+        assertEquals(listOf<UserProfileEvent>(confirmRemove(UiText.Dynamic("Персона 5"))), events)
+        assertEquals(emptyList<String>(), social.actions)
+        assertEquals(RelationshipState.FRIENDS, viewModel.relationship())
+        // `Написать` belongs to the host: the ViewModel has nothing to do for it.
+        viewModel.onAction(CardAction.WRITE)
+        runCurrent()
+        assertEquals(emptyList<String>(), social.actions)
+    }
+
+    @Test
+    fun theDetailsOpenOnATapSurviveARefreshAndAreRestoredFromTheSavedState() = runTest(main.dispatcher) {
+        val social = FakeSocialRepository().apply { profiles = mapOf(5 to profile(5, RelationshipState.FRIENDS)) }
+        val handle = handle(5)
+        val viewModel = UserProfileViewModel(handle, social, personRepository(), FakeTeacherReviewsRepository(), currentUser(1), lessons)
+        runCurrent()
+        assertEquals(false, viewModel.content().detailsExpanded)
+
+        viewModel.toggleDetails()
+        runCurrent()
+        assertEquals(true, viewModel.content().detailsExpanded)
+        assertEquals(true, handle.get<Boolean>(UserProfileViewModel.DETAILS_EXPANDED))
+
+        viewModel.refresh(RefreshMode.Force)
+        runCurrent()
+        assertEquals(true, viewModel.content().detailsExpanded)
+
+        viewModel.toggleDetails()
+        runCurrent()
+        assertEquals(false, viewModel.content().detailsExpanded)
+
+        val restored = SavedStateHandle(mapOf(UserScreenArgs.ISU to 5, UserProfileViewModel.DETAILS_EXPANDED to true))
+        val again = UserProfileViewModel(restored, social, personRepository(), FakeTeacherReviewsRepository(), currentUser(1), lessons)
+        runCurrent()
+        assertEquals(true, again.content().detailsExpanded)
+    }
+
+    @Test
+    fun theContactsOpenOnATapStayOpenAndAreRestoredFromTheSavedState() = runTest(main.dispatcher) {
+        val social = FakeSocialRepository().apply { profiles = mapOf(5 to profile(5, RelationshipState.FRIENDS)) }
+        val handle = handle(5)
+        val viewModel = UserProfileViewModel(handle, social, personRepository(), FakeTeacherReviewsRepository(), currentUser(1), lessons)
+        runCurrent()
+        assertEquals(false, viewModel.content().contactLines.expanded)
+
+        viewModel.expandContacts()
+        runCurrent()
+        assertEquals(true, viewModel.content().contactLines.expanded)
+        assertEquals(true, handle.get<Boolean>(UserProfileViewModel.CONTACTS_EXPANDED))
+        // There is no row to close them again: a second call keeps them open.
+        viewModel.expandContacts()
+        viewModel.refresh(RefreshMode.Force)
+        runCurrent()
+        assertEquals(true, viewModel.content().contactLines.expanded)
+
+        val restored = SavedStateHandle(mapOf(UserScreenArgs.ISU to 5, UserProfileViewModel.CONTACTS_EXPANDED to true))
+        val again = UserProfileViewModel(restored, social, personRepository(), FakeTeacherReviewsRepository(), currentUser(1), lessons)
+        runCurrent()
+        assertEquals(true, again.content().contactLines.expanded)
+    }
+
+    @Test
     fun removeConfirmationUsesMyITMOHeaderNameAndSuccessfulRemovalUpdatesRelationship() = runTest(main.dispatcher) {
         val social = FakeSocialRepository().apply { profiles = mapOf(5 to profile(5, RelationshipState.FRIENDS)) }
         val viewModel = viewModel(social, personRepository())
@@ -1112,6 +1185,119 @@ class UserProfileViewModelTest {
     )
 
     private fun UserProfileViewModel.content() = uiState.value as UserProfileUiState.Content
+
+    /** A profile whose friends Backend lets the viewer open. */
+    private fun openFriends(relationship: RelationshipState = RelationshipState.FRIENDS) =
+        profile(5, relationship).let { it.copy(user = it.user.copy(sharing = it.user.sharing.copy(friends = true))) }
+
+    private fun mutual(count: Int): UiText = UiText.Plural(SocialPlurals.user_profile_mutual_friends, count, listOf(count))
+
+    /** Someone's friends, [mutual] of them the viewer's friends too; built outside a repository's `apply`. */
+    private fun friendList(count: Int, mutual: Int = 0, relationship: RelationshipState = RelationshipState.FRIENDS) =
+        List(count) { index -> profile(11 + index, if (index < mutual) relationship else RelationshipState.NONE) }
+
+    @Test
+    fun theFriendsRowGetsItsNumbersFromThePersonsListWithoutHoldingTheCard() = runTest(main.dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val repository = FakeSocialRepository().apply {
+            profiles = mapOf(5 to openFriends())
+            userFriendsResult = AppResult.Success(friendList(3, mutual = 1))
+            userFriendsGate = { gate.await() }
+        }
+        val viewModel = viewModel(repository)
+        val events = events(viewModel)
+        runCurrent()
+
+        // The card is there while the list is still on its way; the row has no numbers yet.
+        assertEquals(listOf(5), repository.userFriendsCalls)
+        assertTrue(checkNotNull(viewModel.content().study).friends)
+        assertEquals(null, viewModel.content().friendCount)
+
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(3, viewModel.content().friendCount)
+        assertEquals(mutual(1), viewModel.content().mutualFriends)
+
+        // The viewer's own list, once the app has it, decides who is shared.
+        repository.friends.value = LoadState.Content(friendList(3, mutual = 3).drop(1))
+        runCurrent()
+        assertEquals(mutual(2), viewModel.content().mutualFriends)
+        assertEquals(emptyList<UserProfileEvent>(), events)
+    }
+
+    @Test
+    fun theFriendsRowShowsTheNumbersOfAnEarlierVisitAtOnceAndKeepsThemWhenTheReadFails() = runTest(main.dispatcher) {
+        val repository = FakeSocialRepository().apply {
+            profiles = mapOf(5 to openFriends())
+            cachedUserFriends = mapOf(5 to friendList(2, mutual = 1))
+            userFriendsResult = AppResult.Failure(AppError.Network)
+        }
+        val viewModel = viewModel(repository)
+        val events = events(viewModel)
+        runCurrent()
+
+        assertEquals(listOf(5), repository.userFriendsCalls)
+        assertEquals(2, viewModel.content().friendCount)
+        assertEquals(mutual(1), viewModel.content().mutualFriends)
+        // A failed read of the numbers is silent: the card says nothing about it.
+        assertEquals(emptyList<UserProfileEvent>(), events)
+    }
+
+    @Test
+    fun theFriendsRowStaysWithoutNumbersWhenTheReadFailsOrIsRefused() = runTest(main.dispatcher) {
+        val failing = FakeSocialRepository().apply {
+            profiles = mapOf(5 to openFriends())
+            userFriendsResult = AppResult.Failure(AppError.Network)
+        }
+        val failed = viewModel(failing)
+        val failedEvents = events(failed)
+        runCurrent()
+        assertTrue(checkNotNull(failed.content().study).friends)
+        assertEquals(null, failed.content().friendCount)
+        assertEquals(null, failed.content().mutualFriends)
+        assertEquals(emptyList<UserProfileEvent>(), failedEvents)
+
+        // A refusal takes away what an earlier visit left.
+        val refusing = FakeSocialRepository().apply {
+            profiles = mapOf(5 to openFriends())
+            cachedUserFriends = mapOf(5 to friendList(1, mutual = 1))
+            userFriendsResult = AppResult.Failure(AppError.Forbidden)
+        }
+        val refused = viewModel(refusing)
+        runCurrent()
+        assertEquals(null, refused.content().friendCount)
+        assertEquals(null, refused.content().mutualFriends)
+    }
+
+    @Test
+    fun theFriendsAreNotAskedForWhenBackendHidesThemAndTheOwnCardCountsTheViewersList() = runTest(main.dispatcher) {
+        // Backend's profile does not open the friends: no row, no call, whatever an earlier visit cached.
+        val hidden = FakeSocialRepository().apply {
+            profiles = mapOf(5 to profile(5, RelationshipState.NONE))
+            cachedUserFriends = mapOf(5 to friendList(1, mutual = 1))
+        }
+        val stranger = viewModel(hidden)
+        runCurrent()
+        assertEquals(emptyList(), hidden.userFriendsCalls)
+        assertEquals(null, stranger.content().friendCount)
+
+        // A person Backend does not know has no row either.
+        val unknown = FakeSocialRepository()
+        viewModel(unknown, people = personRepository())
+        runCurrent()
+        assertEquals(emptyList(), unknown.userFriendsCalls)
+
+        // The own card: the viewer's own list, no call for it.
+        val own = FakeSocialRepository().apply {
+            profiles = mapOf(5 to profile(5, RelationshipState.NONE))
+            friends.value = LoadState.Content(friendList(2, mutual = 2))
+        }
+        val self = viewModel(own, currentIsu = 5)
+        runCurrent()
+        assertEquals(emptyList(), own.userFriendsCalls)
+        assertEquals(2, self.content().friendCount)
+        assertEquals(null, self.content().mutualFriends)
+    }
     private fun UserProfileViewModel.relationship() = content().social?.profile?.relationship
     private fun handle(isu: Int) = SavedStateHandle(mapOf(UserScreenArgs.ISU to isu))
     private fun currentUser(isu: Int) = object : CurrentUserProvider {

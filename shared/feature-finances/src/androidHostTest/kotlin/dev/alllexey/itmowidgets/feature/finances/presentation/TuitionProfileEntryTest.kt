@@ -40,7 +40,7 @@ class TuitionProfileEntryTest {
                 id = "tuition",
                 icon = AppIcon.PAYMENTS,
                 title = UiText.Res(FinancesStrings.tuition_title),
-                subtitle = UiText.Res(CoreStrings.contract_kind_tuition),
+                status = null,
                 route = AppRoutes.Tuition,
             ),
             entry(),

@@ -7,8 +7,13 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_assignment
 import dev.alllexey.itmowidgets.shared.designsystem.ic_badge
 import dev.alllexey.itmowidgets.shared.designsystem.ic_book_2
 import dev.alllexey.itmowidgets.shared.designsystem.ic_book_2_filled
+import dev.alllexey.itmowidgets.shared.designsystem.ic_brand_itmo
+import dev.alllexey.itmowidgets.shared.designsystem.ic_brand_my_itmo
+import dev.alllexey.itmowidgets.shared.designsystem.ic_brand_physics
 import dev.alllexey.itmowidgets.shared.designsystem.ic_brand_telegram
 import dev.alllexey.itmowidgets.shared.designsystem.ic_brand_vk
+import dev.alllexey.itmowidgets.shared.designsystem.ic_brand_vt
+import dev.alllexey.itmowidgets.shared.designsystem.ic_brand_vt_lms
 import dev.alllexey.itmowidgets.shared.designsystem.ic_calendar_month
 import dev.alllexey.itmowidgets.shared.designsystem.ic_calendar_month_filled
 import dev.alllexey.itmowidgets.shared.designsystem.ic_call
@@ -43,8 +48,10 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_qr_code_scanner
 import dev.alllexey.itmowidgets.shared.designsystem.ic_refresh
 import dev.alllexey.itmowidgets.shared.designsystem.ic_schedule
 import dev.alllexey.itmowidgets.shared.designsystem.ic_school
+import dev.alllexey.itmowidgets.shared.designsystem.ic_signal_cellular_alt
 import dev.alllexey.itmowidgets.shared.designsystem.ic_sprint
 import dev.alllexey.itmowidgets.shared.designsystem.ic_sprint_filled
+import dev.alllexey.itmowidgets.shared.designsystem.ic_support
 import dev.alllexey.itmowidgets.shared.designsystem.ic_table
 import dev.alllexey.itmowidgets.shared.designsystem.ic_today
 import dev.alllexey.itmowidgets.shared.designsystem.ic_today_filled
@@ -61,8 +68,13 @@ val AppIcon.drawable: DrawableResource
         AppIcon.BADGE -> Res.drawable.ic_badge
         AppIcon.BOOK_2 -> Res.drawable.ic_book_2
         AppIcon.BOOK_2_FILLED -> Res.drawable.ic_book_2_filled
+        AppIcon.BRAND_ITMO -> Res.drawable.ic_brand_itmo
+        AppIcon.BRAND_MY_ITMO -> Res.drawable.ic_brand_my_itmo
+        AppIcon.BRAND_PHYSICS -> Res.drawable.ic_brand_physics
         AppIcon.BRAND_TELEGRAM -> Res.drawable.ic_brand_telegram
         AppIcon.BRAND_VK -> Res.drawable.ic_brand_vk
+        AppIcon.BRAND_VT -> Res.drawable.ic_brand_vt
+        AppIcon.BRAND_VT_LMS -> Res.drawable.ic_brand_vt_lms
         AppIcon.CALENDAR_MONTH -> Res.drawable.ic_calendar_month
         AppIcon.CALENDAR_MONTH_FILLED -> Res.drawable.ic_calendar_month_filled
         AppIcon.CALL -> Res.drawable.ic_call
@@ -97,8 +109,10 @@ val AppIcon.drawable: DrawableResource
         AppIcon.REFRESH -> Res.drawable.ic_refresh
         AppIcon.SCHEDULE -> Res.drawable.ic_schedule
         AppIcon.SCHOOL -> Res.drawable.ic_school
+        AppIcon.SIGNAL_CELLULAR_ALT -> Res.drawable.ic_signal_cellular_alt
         AppIcon.SPRINT -> Res.drawable.ic_sprint
         AppIcon.SPRINT_FILLED -> Res.drawable.ic_sprint_filled
+        AppIcon.SUPPORT -> Res.drawable.ic_support
         AppIcon.TABLE -> Res.drawable.ic_table
         AppIcon.TODAY -> Res.drawable.ic_today
         AppIcon.TODAY_FILLED -> Res.drawable.ic_today_filled

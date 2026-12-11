@@ -1,0 +1,17 @@
+<resources>
+    <string name="se_account_title">Учётная запись ВТ</string>
+    <string name="se_account_subtitle">Логин и пароль se.ifmo.ru и helios</string>
+    <string name="se_account_login">Логин</string>
+    <string name="se_account_password">Пароль</string>
+    <string name="se_account_password_show">Показать пароль</string>
+    <string name="se_account_password_hide">Скрыть пароль</string>
+    <string name="se_account_copy_login">Скопировать логин</string>
+    <string name="se_account_copy_password">Скопировать пароль</string>
+    <string name="se_account_copy_ssh">Скопировать команду ssh</string>
+    <string name="se_account_copied">Скопировано</string>
+    <string name="se_account_services">Работает на %1$s и на сервере helios: ssh, порт %2$s</string>
+    <string name="se_account_none_title">Учётной записи нет</string>
+    <string name="se_account_none_description">Её выдают студентам ВТ.</string>
+    <string name="se_account_sign_in_title">Сайт se.ifmo.ru не открылся</string>
+    <string name="se_account_sign_in_description">Войдите в ITMO.ID на этом телефоне, и пароль появится здесь.</string>
+</resources>

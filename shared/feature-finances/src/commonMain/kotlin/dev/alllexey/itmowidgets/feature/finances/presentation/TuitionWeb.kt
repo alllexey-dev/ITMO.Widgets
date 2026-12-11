@@ -8,5 +8,5 @@ import dev.alllexey.itmowidgets.core.navigation.AppRoutes
  * its navigation policy stays as it is.
  */
 object TuitionWeb {
-    const val PAY_URL = "${AppRoutes.MyItmoWeb.ORIGIN}/finances/education"
+    const val PAY_URL = "${AppRoutes.ItmoWeb.MY_ITMO_ORIGIN}/finances/education"
 }

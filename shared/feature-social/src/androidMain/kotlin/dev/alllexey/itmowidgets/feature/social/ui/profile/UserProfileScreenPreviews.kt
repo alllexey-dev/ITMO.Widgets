@@ -56,6 +56,25 @@ internal class UserProfileScreenIncomingPreview {
     fun UserProfileScreen() = CardPreview(SocialSamples.incomingCard)
 }
 
+internal class UserProfileScreenOutgoingPreview {
+    @Preview(name = "outgoing", heightDp = 900)
+    @Composable
+    fun UserProfileScreen() = CardPreview(SocialSamples.outgoingCard)
+}
+
+internal class UserProfileScreenLongNamePreview {
+    @Preview(name = "long-name", heightDp = 900)
+    @Composable
+    fun UserProfileScreen() = CardPreview(SocialSamples.longNameCard)
+}
+
+/** [UserProfileScreenFriendPreview] after `Ещё 3 контакта`: every contact line. */
+internal class UserProfileScreenFriendContactsPreview {
+    @Preview(name = "friend-contacts", heightDp = 900)
+    @Composable
+    fun UserProfileScreen() = CardPreview(SocialSamples.friendCardContacts)
+}
+
 internal class UserProfileScreenSelfPreview {
     @Preview(name = "self", heightDp = 900)
     @Composable

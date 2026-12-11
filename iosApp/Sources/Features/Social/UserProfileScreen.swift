@@ -4,8 +4,9 @@ import SwiftUI
 /// The person card (`AppRoutes.UserProfile`, also a `/u/<isu>` link and a friendship notification; DECISIONS.md,
 /// person card) over the shared `UserProfileViewModel`, one card for any ISU. The header carries the name, so
 /// the bar shows only back and share, as Contacts does. A part that failed says so with retry; a failed action
-/// says why. Removing a friend and deleting the own review ask first. A user's schedule, sport and friends open with
-/// the name the card shows; writing a review opens the editor sheet, a report the report sheet.
+/// says why. Removing a friend (a tap on the friendship button) and deleting the own review ask first. A user's
+/// schedule, sport and friends open with the name the card shows; writing a review opens the editor sheet, a report
+/// the report sheet; the write button opens the person's first contact outside the app.
 struct UserProfileScreen: View {
     let isu: Int32
     @Environment(AppRouter.self) private var router
@@ -81,17 +82,20 @@ struct UserProfileScreen: View {
                 switch action {
                 case .writeReview: open(AppRoutes.ReviewEditor(args: page.reviewArgs))
                 case .invite: SocialSharing.invitation()
+                case .write: if let url = page.write?.url { contact(url) }
                 default: viewModel.onAction(action: action)
                 }
             },
-            removeFriend: { viewModel.requestRemoveFriend() },
             schedule: { open(AppRoutes.UserSchedule(isu: $0.isu, name: $0.displayName.resolved)) },
             teacherSchedule: { open(AppRoutes.TeacherSchedule(isu: $0.isu, name: $0.displayName.resolved)) },
             sport: { open(AppRoutes.UserSport(isu: $0.isu, name: $0.displayName.resolved, givenName: $0.givenName)) },
             friends: { open(AppRoutes.UserFriends(isu: $0.isu, name: $0.displayName.resolved)) },
             toggleSummary: { viewModel.toggleSummaryScales() },
-            contact: { openURL.link($0) { messages.show(AppStrings.string("link_open_failed")) } },
+            toggleDetails: { viewModel.toggleDetails() },
+            moreContacts: { viewModel.expandContacts() },
+            contact: { contact($0) },
             copyContact: { messages.copy(contact: $0) },
+            service: { open(AppRoutes.ItmoWeb(url: $0)) },
             review: TeacherReviewActions(
                 vote: { viewModel.vote(reviewId: $0, up: $1) },
                 report: { page, id in open(AppRoutes.ReportReview(args: page.reviewArgs, reviewId: id)) },
@@ -105,6 +109,11 @@ struct UserProfileScreen: View {
 
     private func open(_ route: any AppRoute) {
         messages.opened(router.open(route))
+    }
+
+    /// A contact's `mailto:`, `tel:` or https destination outside the app; without a handler a message says so.
+    private func contact(_ url: String) {
+        openURL.link(url) { messages.show(AppStrings.string("link_open_failed")) }
     }
 }
 
@@ -135,21 +144,30 @@ extension UserProfileUiStateContent {
 struct UserProfileContentActions {
     var retry: () -> Void = {}
     var copyIsu: (Int32) -> Void = { _ in }
+    /// One of the two buttons; the host opens the contact of the write button and the ViewModel asks before the
+    /// friendship button removes the friend.
     var act: (UserProfileUiStateContent, CardAction) -> Void = { _, _ in }
-    var removeFriend: () -> Void = {}
     var schedule: (UserProfileUiStateContent) -> Void = { _ in }
     var teacherSchedule: (UserProfileUiStateContent) -> Void = { _ in }
     var sport: (UserProfileUiStateContent) -> Void = { _ in }
     var friends: (UserProfileUiStateContent) -> Void = { _ in }
     var toggleSummary: () -> Void = {}
+    var toggleDetails: () -> Void = {}
+    /// The row after the first contact line (`user_profile_more_contacts`): every contact.
+    var moreContacts: () -> Void = {}
+    /// A contact icon: the contact's destination.
     var contact: (String) -> Void = { _ in }
+    /// A contact's line in the facts, or the menu of its icon: the value it shows.
     var copyContact: (String) -> Void = { _ in }
+    /// A service icon (My ITMO, ISU): the address of the person's page there, for the app's browser.
+    var service: (String) -> Void = { _ in }
     var review = TeacherReviewActions()
 }
 
-/// The card without the ViewModel: a spinner until the parts settle, not found without an action, the load error with
-/// the reason and retry, or the card: the centred header, the teaching and study blocks in the order the state
-/// gives, and the remove-friend row last. Someone else's hidden data is simply absent.
+/// The card without the ViewModel (design lab `profile-2026-12`, take 3): a spinner until the parts settle, not
+/// found without an action, the load error with the reason and retry, or the card: the header at the leading side,
+/// up to two compact buttons, the centred row of icon links, one card of facts with the details behind a toggle, the
+/// rows that lead on and a teacher's reviews. Someone else's hidden data is simply absent.
 struct UserProfileContent: View {
     let state: any UserProfileUiState
     var actions = UserProfileContentActions()
@@ -181,116 +199,65 @@ struct UserProfileContent: View {
 
     @ViewBuilder
     private func card(_ page: UserProfileUiStateContent) -> some View {
-        ProfileHeader(page: page, actions: actions)
-        if page.teachingFirst {
-            teaching(page)
-            study(page)
-        } else {
-            study(page)
-            teaching(page)
+        ProfileHeader(page: page, copyIsu: actions.copyIsu)
+        // One block without a gap: the targets of the buttons and of the icons already keep them apart.
+        VStack(spacing: 0) {
+            if !page.actions.isEmpty {
+                ProfileActionButtons(page: page) { actions.act(page, $0) }
+            }
+            ProfileLinkButtons(
+                links: page.links,
+                open: { link in link.service == nil ? actions.contact(link.url) : actions.service(link.url) },
+                copy: actions.copyContact
+            )
         }
-        contacts(page)
+        if page.hasFactsCard {
+            ProfileFacts(page: page, toggle: actions.toggleDetails, more: actions.moreContacts, copy: actions.copyContact)
+        }
+        opens(page)
         if page.teaching != nil, let reviews = page.reviews {
             ProfileReviewsSection(page: page, reviews: reviews, actions: actions)
         }
-        if page.canRemoveFriend {
-            ItmoListGroup {
-                ItmoRow(
-                    title: AppStrings.string("user_profile_remove_friend"),
-                    symbol: .remove,
-                    tone: .bad,
-                    danger: true,
-                    action: actions.removeFriend
-                )
-                .accessibilityIdentifier("user_profile_remove")
-            }
-            .padding(.top, ItmoSpacing.content)
-        }
     }
 
-    /// Teaching: the lesson they give now, the subjects they teach the viewer, where to find them and their timetable;
-    /// the reviews follow the contacts.
+    /// The rows that lead on, as one group: the schedule, sport and friends the viewer may open and a teacher's
+    /// timetable, which comes first for someone who teaches the viewer.
     @ViewBuilder
-    private func teaching(_ page: UserProfileUiStateContent) -> some View {
-        if let block = page.teaching {
-            ItmoSectionHeader(title: AppStrings.string("person_section_teaching"))
-                .accessibilityIdentifier("user_profile_teaching")
-            if let now = block.now {
-                // The card's one hero: where to find the teacher right now.
-                ItmoCard(tone: .primary, hero: true) {
-                    Text(verbatim: now.heading.resolved)
-                        .font(.itmo(.labelLarge, emphasized: true))
-                        .foregroundStyle(ItmoColor.primary)
-                    Text(verbatim: now.place.resolved).font(.itmo(.headlineSmall, emphasized: true))
-                    Text(verbatim: now.lesson.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("user_profile_now")
-            }
+    private func opens(_ page: UserProfileUiStateContent) -> some View {
+        let study = page.study
+        let teacher = page.teaching != nil
+        if teacher || study?.schedule == true || study?.sport == true || study?.friends == true {
             ItmoListGroup {
-                ForEach(block.subjects, id: \.name) { subject in
-                    ItmoRow(title: subject.name, subtitle: subject.note.resolved, symbol: .school, tone: .primary)
-                }
-                ForEach(Array(block.rooms.enumerated()), id: \.offset) { _, room in
-                    ItmoRow(
-                        title: AppStrings.string("person_section_rooms"),
-                        subtitle: [room.title.resolved, room.detail].compactMap { $0 }.joined(separator: ", "),
-                        symbol: .locationOn,
-                        tone: .neutral
-                    )
-                }
-                opening("person_teacher_schedule", .calendarMonth, id: "user_profile_teacher_schedule") {
-                    actions.teacherSchedule(page)
-                }
-            }
-        }
-    }
-
-    /// Contacts open their destination on tap and copy their displayed value from the context menu.
-    @ViewBuilder
-    private func contacts(_ page: UserProfileUiStateContent) -> some View {
-        if !page.contacts.isEmpty {
-            ItmoSectionHeader(title: AppStrings.string("person_section_contacts"))
-                .accessibilityIdentifier("user_profile_contacts")
-            ItmoListGroup {
-                ForEach(Array(page.contacts.enumerated()), id: \.offset) { _, contact in
-                    ItmoRow(
-                        title: contact.value,
-                        subtitle: contact.label?.resolved,
-                        symbol: contact.icon.symbol,
-                        tone: contact.url == nil ? .neutral : .primary,
-                        action: contact.url.map { url in { actions.contact(url) } }
-                    )
-                    .contextMenu {
-                        Button { actions.copyContact(contact.value) } label: {
-                            Label(AppStrings.string("person_contact_copy"), systemImage: AppSymbol.contentCopy.systemName)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /// Study: the groups, then the schedule, sport and friends the viewer may open.
-    @ViewBuilder
-    private func study(_ page: UserProfileUiStateContent) -> some View {
-        if let block = page.study {
-            ItmoSectionHeader(title: AppStrings.string("person_section_education"))
-                .accessibilityIdentifier("user_profile_study")
-            ItmoListGroup {
-                ForEach(Array(block.groups.enumerated()), id: \.offset) { _, group in
-                    ItmoRow(title: group.title.resolved, subtitle: group.detail, symbol: .group, tone: .tertiary)
-                }
-                if block.schedule {
+                if teacher, page.teachingFirst { timetable(page) }
+                if study?.schedule == true {
                     opening("user_profile_schedule_title", .calendarMonth, id: "user_profile_schedule") { actions.schedule(page) }
                 }
-                if block.sport {
+                if study?.sport == true {
                     opening("user_profile_sport_title", .sprint, id: "user_profile_sport") { actions.sport(page) }
                 }
-                if block.friends {
-                    opening("friends_title", .group, id: "user_profile_friends") { actions.friends(page) }
+                if study?.friends == true {
+                    // The numbers come when the person's list is known: how many friends, how many are shared.
+                    ItmoRow(
+                        title: AppStrings.string("friends_title"),
+                        subtitle: page.mutualFriends?.resolved,
+                        symbol: .group,
+                        tone: .primary,
+                        trailing: page.friendCount.map { "\($0.intValue)" },
+                        chevron: true
+                    ) { actions.friends(page) }
+                    .accessibilityIdentifier("user_profile_friends")
                 }
+                if teacher, !page.teachingFirst { timetable(page) }
             }
+            // A container of its own: without it the group's identifier replaces the identifiers of its rows.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("user_profile_opens")
+        }
+    }
+
+    private func timetable(_ page: UserProfileUiStateContent) -> some View {
+        opening("person_teacher_schedule", .calendarMonth, id: "user_profile_teacher_schedule") {
+            actions.teacherSchedule(page)
         }
     }
 
@@ -300,144 +267,327 @@ struct UserProfileContent: View {
     }
 }
 
-/// One centred block, as a contact card: avatar, full name, roles, the ISU with copy, then up to two full-width
-/// buttons, the prominent one first. The invitation always carries the app mark.
+/// The header at the leading side, as a contact row grown large: a 64 pt avatar, then the name (it wraps), the
+/// position or group lines, the own card's mark (`user_profile_self`) and the ISU with copy.
 struct ProfileHeader: View {
     let page: UserProfileUiStateContent
-    let actions: UserProfileContentActions
+    let copyIsu: (Int32) -> Void
 
-    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The line of `bodyMedium`; the ISU's target grows around it without moving the lines.
+    @ScaledMetric(relativeTo: .subheadline) private var line: CGFloat = 20
 
     var body: some View {
-        VStack(spacing: 0) {
-            ItmoAvatar(initials: page.initials, pictureUrl: page.pictureUrl, size: 96)
-            Text(verbatim: page.displayName.resolved)
-                .font(.itmo(.headlineSmall, emphasized: true))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
-                .accessibilityAddTraits(.isHeader)
-            if !page.roles.isEmpty {
-                ItmoFlow(spacing: 6, centered: true) {
-                    ForEach(Array(page.roles.enumerated()), id: \.offset) { _, role in
-                        ItmoStatusPill(pill: role.pill)
-                    }
+        HStack(alignment: .center, spacing: ItmoSpacing.content) {
+            ItmoAvatar(initials: page.initials, pictureUrl: page.pictureUrl, size: 64)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: page.displayName.resolved)
+                    .font(.itmo(.titleLarge, emphasized: true))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(page.headline.enumerated()), id: \.offset) { _, text in
+                    Text(verbatim: text.resolved)
+                        .font(.itmo(.bodyMedium))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, 10)
+                if page.own {
+                    ItmoStatusPill(pill: ItmoPill(text: AppStrings.string("user_profile_self")))
+                }
+                isu
             }
-            isu
-            if !page.actions.isEmpty {
-                actionButtons
-                    .itmoTint()
-                    .disabled(page.busy)
-                    .padding(.top, 18)
-            }
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity)
         .padding(.top, ItmoSpacing.compact)
-        .padding(.bottom, 4)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("user_profile_hero")
     }
 
-    /// The ISU with a copy symbol: a tap copies the number, which the host confirms.
+    /// The ISU with a copy symbol: a tap copies the number, which the host confirms. The line keeps its own height
+    /// in the header; the target around it is a full one.
     private var isu: some View {
-        Button { actions.copyIsu(page.isu) } label: {
-            HStack(spacing: 6) {
+        let slack = max(0, (ItmoMetrics.touchTarget - line) / 2)
+        return Button { copyIsu(page.isu) } label: {
+            HStack(spacing: ItmoSpacing.related) {
                 Text(verbatim: isuText("user_subtitle_isu", page.isu))
                 AppSymbol.contentCopy.image.font(.itmo(.bodySmall))
             }
             .font(.itmo(.bodyMedium))
             .foregroundStyle(.secondary)
-            .frame(minHeight: ItmoMetrics.touchTarget)
             .padding(.horizontal, ItmoSpacing.compact)
-            .contentShape(.capsule)
+            .frame(minHeight: ItmoMetrics.touchTarget)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .padding(.vertical, -slack)
+        .padding(.leading, -ItmoSpacing.compact)
         .accessibilityLabel(Text(verbatim: isuText("person_isu_copy", page.isu)))
         .accessibilityIdentifier("user_profile_isu")
     }
+}
 
-    @ViewBuilder private var actionButtons: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(spacing: 10) { buttons() }
-        } else if page.actions.count > 1 && page.actions.contains(.invite) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { buttons(fitOnOneLine: true) }
-                VStack(spacing: 10) { buttons() }
+/// The card's two compact buttons: the first is the prominent one unless its action is a quiet one (a state a tap
+/// takes back). Each says its full action to VoiceOver; the invitation carries the app mark, the write button the
+/// symbol of where it writes.
+struct ProfileActionButtons: View {
+    let page: UserProfileUiStateContent
+    let act: (CardAction) -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        ItmoCompactButtonRow {
+            ForEach(Array(page.actions.enumerated()), id: \.offset) { index, action in
+                button(action, index: index)
             }
-        } else {
-            HStack(spacing: 10) { buttons() }
         }
-    }
-
-    private func buttons(fitOnOneLine: Bool = false) -> some View {
-        ForEach(Array(page.actions.enumerated()), id: \.offset) { index, action in
-            button(action, index: index, fitOnOneLine: fitOnOneLine)
-        }
+        .disabled(page.busy)
     }
 
     @ViewBuilder
-    private func button(_ action: CardAction, index: Int, fitOnOneLine: Bool) -> some View {
-        let single = page.actions.count == 1
-        let title = action.label.resolved
-        let label = Group {
-            if action == .invite {
-                HStack(spacing: ItmoSpacing.related) {
-                    Text(verbatim: AppStrings.string("user_profile_invite_prefix"))
-                    ItmoMark()
-                        .frame(width: ItmoSpacing.section, height: ItmoSpacing.section)
-                        .background(.white, in: Circle())
-                }
-            } else if single {
-                Label { Text(verbatim: title) } icon: { action.symbol.image }
-            } else {
-                Text(verbatim: title)
-            }
-        }
-        .font(.itmo(.labelLarge, emphasized: true))
-        .lineLimit(action == .invite || typeSize.isAccessibilitySize ? nil : 1)
-        .fixedSize(horizontal: fitOnOneLine, vertical: action == .invite)
-        .frame(maxWidth: .infinity)
+    private func button(_ action: CardAction, index: Int) -> some View {
         let id = action == .writeReview ? "user_profile_write_review"
             : index == 0 ? "user_profile_primary" : "user_profile_secondary"
-        if index == 0 {
-            Button { actions.act(page, action) } label: { label.foregroundStyle(ItmoColor.onPrimary) }
-                .buttonStyle(.glassProminent)
-                .controlSize(.large)
-                .accessibilityLabel(Text(verbatim: title))
-                .accessibilityIdentifier(id)
+        let button = Button { act(action) } label: { label(action) }
+            .buttonStyle(ItmoCompactButtonStyle(prominent: index == 0 && !action.quiet))
+            .accessibilityLabel(Text(verbatim: page.spokenLabel(action: action).resolved))
+            .accessibilityIdentifier(id)
+        if action == .friends {
+            button.accessibilityHint(Text(verbatim: AppStrings.string("user_profile_remove_friend")))
         } else {
-            Button { actions.act(page, action) } label: { label }
-                .buttonStyle(.glass)
-                .controlSize(.large)
-                .accessibilityLabel(Text(verbatim: title))
-                .accessibilityIdentifier(id)
+            button
+        }
+    }
+
+    private func label(_ action: CardAction) -> some View {
+        HStack(spacing: ItmoSpacing.compact) {
+            if action == .invite {
+                Text(verbatim: AppStrings.string("user_profile_invite_prefix"))
+                ItmoMark()
+                    .frame(width: 22, height: 22)
+                    .background(.white, in: Circle())
+            } else {
+                if let symbol = symbol(action) {
+                    symbol.image.font(.itmo(.labelLarge)).accessibilityHidden(true)
+                }
+                Text(verbatim: action.label.resolved)
+            }
+        }
+        // One line while the text is of a regular size; a large one wraps inside the stacked button.
+        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+        .multilineTextAlignment(.center)
+    }
+
+    private func symbol(_ action: CardAction) -> AppSymbol? {
+        switch action {
+        case .addFriend: .personAdd
+        case .acceptRequest, .friends: .check
+        case .write: page.write?.icon.symbol
+        default: nil
         }
     }
 }
 
-extension CardAction {
-    var symbol: AppSymbol {
-        switch self {
-        case .writeReview: .editNote
-        case .addFriend: .add
-        case .acceptRequest: .check
-        case .rejectRequest: .close
-        case .cancelRequest: .undo
-        case .invite: .share
+/// The person's links as a centred row of icons in quiet tiles, without captions: the pages of the university
+/// services (My ITMO, ISU) first, then a contact each. A tap hands the link to `open`; the menu of a contact copies
+/// the value it shows. The row wraps when the links do not fit one line. Nothing without links. It knows nothing of
+/// the card around it, so it can move.
+struct ProfileLinkButtons: View {
+    let links: [ProfileLink]
+    let open: (ProfileLink) -> Void
+    let copy: (String) -> Void
+
+    var body: some View {
+        if !links.isEmpty {
+            ItmoFlow(spacing: ItmoSpacing.related, centered: true) {
+                ForEach(Array(links.enumerated()), id: \.offset) { _, link in
+                    ItmoIconTileButton(symbol: link.icon.symbol, label: link.spokenLabel.resolved) { open(link) }
+                        .contextMenu {
+                            if let value = link.copyValue {
+                                Button { copy(value) } label: {
+                                    Label(AppStrings.string("person_contact_copy"), systemImage: AppSymbol.contentCopy.systemName)
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier(link.identifier)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("user_profile_services")
         }
     }
 }
 
-extension ProfileRole {
-    /// A position in the primary tone, a study group in the tertiary, the friendship with a check; the birthday is quiet.
-    var pill: ItmoPill {
-        switch kind {
-        case .position: ItmoPill(text: text.resolved, tone: .primary)
-        case .study: ItmoPill(text: text.resolved, tone: .tertiary)
-        case .friend: ItmoPill(text: text.resolved, tone: .ok, symbol: .check)
-        case .own, .birthday: ItmoPill(text: text.resolved, tone: .neutral)
+extension ProfileLink {
+    /// `user_profile_service_my_itmo`, `user_profile_service_isu`; a contact is `user_profile_link_<icon id>`.
+    var identifier: String {
+        service.map { "user_profile_service_\($0.id)" } ?? "user_profile_link_\(icon.id)"
+    }
+}
+
+/// One card of plain lines: the facts, then, once the details are open, the rest, then the contacts as text that a
+/// tap copies: every one of up to two, else the first and a row for the rest until it opens them. The lesson
+/// now is the first line, with a dot. A contact line and that row are as dense as the others: the target is the line
+/// and half of the gap to each neighbour, below a full touch target on purpose (docs/design.md, the person card's
+/// exceptions).
+struct ProfileFacts: View {
+    let page: UserProfileUiStateContent
+    let toggle: () -> Void
+    let more: () -> Void
+    let copy: (String) -> Void
+
+    /// The line of the toggle's `labelLarge`.
+    @ScaledMetric(relativeTo: .subheadline) private var line: CGFloat = 20
+
+    var body: some View {
+        let plain = page.detailsExpanded ? page.facts + page.details : page.facts
+        // The contacts close the list, as lines of the same height and at the same gap as the facts above them.
+        let contacts = page.contactLines.shown
+        let bleed = ItmoSpacing.compact / 2
+        ItmoCard {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: ItmoSpacing.compact) {
+                    ForEach(Array(plain.enumerated()), id: \.offset) { _, fact in
+                        ProfileFactLine(fact: fact)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier(fact.kind == .now ? "user_profile_now" : "user_profile_fact")
+                    }
+                    ForEach(Array(contacts.enumerated()), id: \.offset) { _, fact in
+                        if let contact = fact.contact {
+                            Button { copy(contact.value) } label: {
+                                // The target takes half a gap on each side without moving the line.
+                                ProfileFactLine(fact: fact)
+                                    .padding(.vertical, bleed)
+                                    .contentShape(.rect)
+                                    .padding(.vertical, -bleed)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(Text(verbatim: AppStrings.string("person_contact_copy")))
+                            .accessibilityIdentifier("user_profile_contact")
+                        }
+                    }
+                    if let label = page.contactLines.more?.resolved {
+                        moreContacts(label, bleed: bleed)
+                    }
+                }
+                if !page.details.isEmpty { detailsToggle }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("user_profile_facts")
+    }
+
+    /// The row for the rest of the contacts (`user_profile_more_contacts`) with a chevron, in line with the text of the contact above it and in the tint of the toggle
+    /// under the facts; it goes away once it has opened the rest.
+    private func moreContacts(_ label: String, bleed: CGFloat) -> some View {
+        Button(action: more) {
+            HStack(spacing: ItmoSpacing.related) {
+                Text(verbatim: label)
+                AppSymbol.summaryExpand.image.accessibilityHidden(true)
+                Spacer(minLength: 0)
+            }
+            .font(.itmo(.labelLarge, emphasized: true))
+            .foregroundStyle(ItmoColor.primary)
+            .padding(.leading, ProfileFactLine.glyph + ItmoSpacing.content)
+            .frame(minHeight: line)
+            // The target takes half a gap on each side without moving the line.
+            .padding(.vertical, bleed)
+            .contentShape(.rect)
+            .padding(.vertical, -bleed)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("user_profile_more_contacts")
+    }
+
+    /// The toggle under the facts, in line with their text. Its target reaches into the card's padding and over the
+    /// gap above it, so the label sits one gap of the lines under the last of them.
+    private var detailsToggle: some View {
+        let expanded = page.detailsExpanded
+        return Button(action: toggle) {
+            HStack(spacing: ItmoSpacing.related) {
+                Text(verbatim: AppStrings.string(expanded ? "person_details_less" : "person_details_more"))
+                (expanded ? AppSymbol.summaryCollapse : AppSymbol.summaryExpand).image.accessibilityHidden(true)
+            }
+            .font(.itmo(.labelLarge, emphasized: true))
+            .frame(minHeight: ItmoMetrics.touchTarget)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .itmoTint()
+        .accessibilityValue(Text(verbatim: AppStrings.string(expanded ? "person_details_expanded" : "person_details_collapsed")))
+        .accessibilityIdentifier("user_profile_details_toggle")
+        .padding(.leading, ProfileFactLine.glyph + ItmoSpacing.content)
+        .padding(.top, ItmoSpacing.compact - (ItmoMetrics.touchTarget - line) / 2)
+        .padding(.bottom, -ItmoSpacing.content)
+    }
+}
+
+/// A small glyph (a dot for the lesson now), the text and its quieter notes. A contact shows the name of its kind
+/// before the value and a copy mark after it.
+struct ProfileFactLine: View {
+    let fact: ProfileFact
+
+    /// The glyph column.
+    static let glyph: CGFloat = 20
+
+    /// The line of `bodyMedium`, which the glyph is centred on.
+    @ScaledMetric(relativeTo: .subheadline) private var line: CGFloat = 20
+
+    var body: some View {
+        HStack(alignment: .top, spacing: ItmoSpacing.content) {
+            glyph.frame(width: Self.glyph, height: line)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(text)
+                    .font(.itmo(.bodyMedium, emphasized: fact.kind == .now))
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(Array(fact.notes.enumerated()), id: \.offset) { _, note in
+                    Text(verbatim: note.resolved)
+                        .font(.itmo(.bodySmall))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+            if fact.contact != nil {
+                // Centred on the first line, as the glyph at the start is.
+                AppSymbol.contentCopy.image
+                    .font(.itmo(.bodySmall))
+                    .foregroundStyle(.secondary)
+                    .frame(height: line)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// The fact's text; a contact's kind goes before its value in the quiet colour.
+    private var text: AttributedString {
+        var value = AttributedString(fact.text.resolved)
+        guard let label = fact.contact?.label?.resolved else { return value }
+        var prefix = AttributedString("\(label): ")
+        prefix.foregroundColor = .secondary
+        value = prefix + value
+        return value
+    }
+
+    @ViewBuilder private var glyph: some View {
+        if fact.kind == .now {
+            Circle().fill(ItmoColor.primary).frame(width: 8, height: 8).accessibilityHidden(true)
+        } else {
+            symbol.image
+                .font(.itmo(.bodyMedium))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var symbol: AppSymbol {
+        switch fact.kind {
+        case .now, .next: .schedule
+        case .teaches: .school
+        case .room: .locationOn
+        case .group: .group
+        case .birthday: .cake
+        case .contact: fact.contact?.icon.symbol ?? .info
         }
     }
 }

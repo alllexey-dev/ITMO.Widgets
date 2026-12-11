@@ -35,6 +35,8 @@ final class AppPlatform: NSObject, IosPlatform {
     }
 
     func clearWebsiteData(completion: @escaping () -> Void) {
+        // The browser's last downloaded file goes with the sites' data.
+        ItmoWebFiles.clear()
         Self.removeWebsiteData(completion)
     }
 

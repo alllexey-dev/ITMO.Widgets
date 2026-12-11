@@ -24,26 +24,40 @@ final class SocialSnapshotTests: XCTestCase {
         assertProfile(me.state(connection: "off", requests: "no"), named: "profile-off", appearances: [.light, .dark])
     }
 
-    /// The whole tab without the tab bar, so the `Университет` group with the feature row is in the picture.
+    /// The whole tab without the tab bar, so the rows features add after the map are in the picture.
     func testProfileWithAFeatureRow() {
-        let screen = NavigationStack {
-            MeContent(state: me.university)
-                .itmoRootHeader(title: ShellTab.profile.title, subtitle: nil) { MeShareButton {} }
-        }
-        assertScreenAppearances(of: screen, named: "profile-university", appearances: [.light, .dark], height: 1500, settle: 1)
+        assertScreenAppearances(
+            of: wholeProfile(me.university), named: "profile-university", appearances: [.light, .dark], height: 1500,
+            settle: 1
+        )
     }
 
     func testProfileLongName() {
         assertProfile(me.longName, named: "profile-long-name", appearances: [.light, .lightAX1])
     }
 
-    /// The whole tab without the tab bar, so the links group (`ИСУ`, `Обратная связь`) is in the picture.
-    func testProfileLinks() {
-        let screen = NavigationStack {
-            MeContent(state: me.state(connection: "on", requests: "no"))
-                .itmoRootHeader(title: ShellTab.profile.title, subtitle: nil) { MeShareButton {} }
-        }
-        assertScreenAppearances(of: screen, named: "profile-links", appearances: [.light], height: 1500, settle: 1)
+    /// The whole tab with everything at once. At 375 pt every row's buttons stand beside its name; at an
+    /// accessibility text size they stand under it.
+    func testProfileFull() {
+        assertScreenAppearances(
+            of: wholeProfile(me.full), named: "profile-full", appearances: [.light, .lightAX1], height: 1700, settle: 1
+        )
+    }
+
+    /// A current iPhone's width (402 pt).
+    func testProfileOnAWiderPhone() {
+        assertScreenAppearances(
+            of: wholeProfile(me.full), named: "profile-wide", appearances: [.light, .dark], width: 402, height: 1300,
+            settle: 1
+        )
+    }
+
+    /// Without the server the friends row says so and offers the connection, here with its button under the text.
+    func testProfileNotConnectedAtALargeTextSize() {
+        assertScreenAppearances(
+            of: wholeProfile(me.state(connection: "off", requests: "no")), named: "profile-off", appearances: [.lightAX1],
+            height: 1500, settle: 1
+        )
     }
 
     func testIsuHub() {
@@ -107,6 +121,21 @@ final class SocialSnapshotTests: XCTestCase {
         assertCard(social.incomingCard, named: "card-incoming", appearances: [.light, .dark, .lightAX1])
     }
 
+    func testCardWithAnOutgoingRequest() {
+        assertCard(social.outgoingCard, named: "card-outgoing", appearances: [.light])
+    }
+
+    /// A double surname wraps in the header; at an accessibility size the two buttons stack.
+    func testCardWithALongName() {
+        assertCard(social.longNameCard, named: "card-long-name", appearances: [.light, .lightAX1])
+    }
+
+    /// The friend's card after `Ещё 3 контакта`: every contact as a line that a tap copies. `testCardOfAFriend` is
+    /// the same card collapsed to the first contact.
+    func testCardOfAFriendWithEveryContact() {
+        assertCard(social.friendCardContacts, named: "card-friend-contacts", appearances: [.light, .dark])
+    }
+
     func testOwnCard() {
         assertCard(social.ownCard, named: "card-own", appearances: [.light, .dark])
     }
@@ -131,6 +160,14 @@ final class SocialSnapshotTests: XCTestCase {
         }
         let screen = Color(.systemGroupedBackground).sheet(isPresented: .constant(true)) { form }
         assertScreenAppearances(of: screen, named: "report-review", appearances: [.light, .dark], settle: 1.5)
+    }
+
+    /// The tab without the tab bar, in a window tall enough for all of it.
+    private func wholeProfile(_ state: MeUiState) -> some View {
+        NavigationStack {
+            MeContent(state: state)
+                .itmoRootHeader(title: ShellTab.profile.title, subtitle: nil) { MeShareButton {} }
+        }
     }
 
     private func assertProfile(

@@ -18,33 +18,40 @@ private fun MePreview(state: MeUiState) = ItmoPreview {
 }
 
 internal class MeScreenRequestsPreview {
-    @Preview(name = "requests", heightDp = 1200)
+    @Preview(name = "requests", heightDp = 1000)
     @Composable
     fun MeScreen() = MePreview(MeSamples.state(connection = "on", requests = "yes"))
 }
 
 internal class MeScreenNoRequestsPreview {
-    @Preview(name = "no-requests", heightDp = 1200)
+    @Preview(name = "no-requests", heightDp = 1000)
     @Composable
     fun MeScreen() = MePreview(MeSamples.state(connection = "on", requests = "no"))
 }
 
 internal class MeScreenNotConnectedPreview {
-    @Preview(name = "not-connected", heightDp = 1300)
+    @Preview(name = "not-connected", heightDp = 1000)
     @Composable
     fun MeScreen() = MePreview(MeSamples.state(connection = "off"))
 }
 
 internal class MeScreenUniversityPreview {
-    @Preview(name = "university", heightDp = 1300)
+    @Preview(name = "university", heightDp = 1100)
     @Composable
     fun MeScreen() = MePreview(MeSamples.university)
 }
 
 internal class MeScreenLongNamePreview {
-    @Preview(name = "long-name")
+    @Preview(name = "long-name", heightDp = 1100)
     @Composable
     fun MeScreen() = MePreview(MeSamples.longName)
+}
+
+/** Everything at once; its narrow captures (320 dp, font 1.3) show the rows' buttons under their names. */
+internal class MeScreenFullPreview {
+    @Preview(name = "full", heightDp = 1200)
+    @Composable
+    fun MeScreen() = MePreview(MeSamples.full)
 }
 
 internal class IsuHubScreenPreview {

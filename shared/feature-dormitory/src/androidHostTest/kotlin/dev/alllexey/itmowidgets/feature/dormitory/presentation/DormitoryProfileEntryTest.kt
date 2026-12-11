@@ -35,7 +35,7 @@ class DormitoryProfileEntryTest {
         harness.answer("status-empty.json")
         harness.contracts("periods-current.json", mapOf("2026-01-01" to "contracts-clear.json"))
 
-        assertEquals(UiText.Res(CoreStrings.contract_kind_rent), entry()?.subtitle)
+        assertEquals(UiText.Res(CoreStrings.contract_kind_rent), entry()?.status)
         assertEquals(AppRoutes.Dormitory, entry()?.route)
     }
 
@@ -48,7 +48,7 @@ class DormitoryProfileEntryTest {
                 id = "dormitory",
                 icon = AppIcon.APARTMENT,
                 title = UiText.Res(DormitoryStrings.dormitory_title),
-                subtitle = UiText.Res(DormitoryStrings.dormitory_stage_place_offered),
+                status = UiText.Res(DormitoryStrings.dormitory_stage_place_offered),
                 route = AppRoutes.Dormitory,
             ),
             entry(),
@@ -61,7 +61,7 @@ class DormitoryProfileEntryTest {
         harness.answer("status-queue.json")
         harness.contracts("periods-current.json", mapOf("2026-01-01" to "error.json"))
 
-        assertEquals(UiText.Res(DormitoryStrings.dormitory_stage_queue), entry()?.subtitle)
+        assertEquals(UiText.Res(DormitoryStrings.dormitory_stage_queue), entry()?.status)
     }
 
     @Test
@@ -70,12 +70,12 @@ class DormitoryProfileEntryTest {
         harness.repository().refresh()
 
         harness.clock.advanceBy(1.hours)
-        assertEquals(UiText.Res(DormitoryStrings.dormitory_stage_queue), entry()?.subtitle)
+        assertEquals(UiText.Res(DormitoryStrings.dormitory_stage_queue), entry()?.status)
         assertEquals(1, harness.paths().count { it == DormitoryHarness.STATUS })
 
         harness.answer("status-settled.json")
         harness.clock.advanceBy(3.hours)
-        assertEquals(UiText.Res(DormitoryStrings.dormitory_stage_settled), entry()?.subtitle)
+        assertEquals(UiText.Res(DormitoryStrings.dormitory_stage_settled), entry()?.status)
         assertEquals(2, harness.paths().count { it == DormitoryHarness.STATUS })
     }
 
@@ -86,7 +86,7 @@ class DormitoryProfileEntryTest {
         harness.offline = true
         harness.clock.advanceBy(1.days)
 
-        assertEquals(UiText.Res(DormitoryStrings.dormitory_stage_settled), entry()?.subtitle)
+        assertEquals(UiText.Res(DormitoryStrings.dormitory_stage_settled), entry()?.status)
     }
 
     /** The row a new Профиль reads, once the refresh it may start has landed. */

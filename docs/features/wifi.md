@@ -3,7 +3,7 @@
 Product behaviour: [Как это работает: Wi-Fi](../how-it-works/wifi.md).
 
 `feature/wifi` (`:shared:feature-account`) shows the university's Wi-Fi account: the network `ITMO-Corp`, the login
-and the password from ISU, and a quick connect. The `Wi-Fi` row of Профиль -> `ИСУ` ([Profile](me.md#isu)) opens it as a
+and the password from ISU, and a quick connect. The `Wi-Fi` row of the ISU screen ([Profile](me.md#isu)) opens it as a
 content-height sheet, `AppRoutes.Wifi`; the demo session opens it too.
 
 ## Network
@@ -33,7 +33,8 @@ portal) and `eduroam` (guests of other institutions) are not offered.
 
 `WifiViewModel.start()` reads ISU afresh each time the sheet opens (on Android also each time it starts again, as
 after `Открыть ИСУ`) and shows loading until ISU answers; no earlier answer stays on screen. The answer is the
-credentials (`WifiStatus.Ready`), `Пароля Wi-Fi ещё нет` (`Открыть ИСУ`, the page in the browser), `ИСУ не открылась`
+credentials (`WifiStatus.Ready`), `Пароля Wi-Fi ещё нет` (`Открыть ИСУ`: the page in the app's browser,
+`AppRoutes.ItmoWeb(ItmoWifi.ISU_PAGE_URL)`, which closes the sheet; the system browser in the demo), `ИСУ не открылась`
 or the error with a retry; a failed read never shows an old password. The password is dots until the eye
 button; the copy buttons copy the login or the password (marked sensitive on Android, local-only and expiring in two
 minutes on iOS). A note gives the manual settings.
