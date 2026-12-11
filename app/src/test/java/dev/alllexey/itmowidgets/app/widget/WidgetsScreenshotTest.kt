@@ -16,6 +16,7 @@ import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetSettings
 import dev.alllexey.itmowidgets.core.settings.ThemeSpec
 import dev.alllexey.itmowidgets.core.settings.WidgetPalette
 import dev.alllexey.itmowidgets.core.settings.WidgetPreviewSettings
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.designsystem.AppScreenshotRule
 import dev.alllexey.itmowidgets.designsystem.preview.PreviewAppearance
 import dev.alllexey.itmowidgets.designsystem.theme.widgetPalette
@@ -103,8 +104,8 @@ class WidgetsScreenshotTest(
 
     /** The code in the colours the widget takes with `Динамические цвета` on. */
     private fun qrCode(context: Context, palette: WidgetPalette?): Bitmap {
-        val resolver = QrColorResolver(context, DynamicColorsOn) { null }
-        val (background, foreground) = resolver.getQrColors(context, dynamic = true, palette = palette)
+        val resolver = QrColorResolver(context, DynamicColorsOn) { WidgetTheme() }
+        val (background, foreground) = resolver.getQrColors(context, dynamic = true, theme = WidgetTheme(palette))
         val generator = QrCodeGenerator()
         return QrBitmapRenderer(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC)).render(
             qrCode = generator.toBooleans(generator.generate(QR_SAMPLE)),
@@ -146,7 +147,7 @@ class WidgetsScreenshotTest(
             val cards = { moment: SchedulePreviewMoment, page: Int ->
                 CardsWidgetRenderer.layout(
                     context, scenario.snapshot(ScheduleWidgetSettings(), moment, ScheduleSettingsPreview.labels(context)),
-                    theme?.widgetPalette(context), SizeF(case.widthDp.toFloat(), case.heightDp.toFloat()), page, widgetId = null,
+                    WidgetTheme(theme?.widgetPalette(context)), SizeF(case.widthDp.toFloat(), case.heightDp.toFloat()), page, widgetId = null,
                 )
             }
             val sport = { medium: Boolean, state: SportWidgetSampleState ->
@@ -155,7 +156,7 @@ class WidgetsScreenshotTest(
             return when (case) {
                 Case.NextSmall -> NextLessonWidgetRenderer.layout(
                     context, scenario.snapshot(ScheduleWidgetSettings(), SchedulePreviewMoment.LESSON, ScheduleSettingsPreview.labels(context)),
-                    theme?.widgetPalette(context),
+                    WidgetTheme(theme?.widgetPalette(context)),
                     scenario.instant(SchedulePreviewMoment.LESSON),
                     widgetId = null, medium = false,
                 )
@@ -164,13 +165,13 @@ class WidgetsScreenshotTest(
                 Case.NextGap -> schedule(ScheduleWidgetFormat.COMPACT, SchedulePreviewMoment.GAP)
                 Case.NextEvening -> schedule(ScheduleWidgetFormat.COMPACT, SchedulePreviewMoment.EVENING)
                 Case.NextSignedOut -> NextLessonWidgetRenderer.layout(
-                    context, ScheduleWidgetSnapshot.signedOut(), theme?.widgetPalette(context),
+                    context, ScheduleWidgetSnapshot.signedOut(), WidgetTheme(theme?.widgetPalette(context)),
                     scenario.instant(SchedulePreviewMoment.LESSON), widgetId = null, medium = false,
                 )
                 Case.Day -> schedule(ScheduleWidgetFormat.FULL, SchedulePreviewMoment.LESSON)
                 Case.DayMorning -> schedule(ScheduleWidgetFormat.FULL, SchedulePreviewMoment.MORNING)
                 Case.DayEvening -> schedule(ScheduleWidgetFormat.FULL, SchedulePreviewMoment.EVENING)
-                Case.DayShort -> DayWidgetRenderer.layout(context, shortDay(context), theme?.widgetPalette(context), SizeF(320f, 330f), widgetId = null)
+                Case.DayShort -> DayWidgetRenderer.layout(context, shortDay(context), WidgetTheme(theme?.widgetPalette(context)), SizeF(320f, 330f), widgetId = null)
                 Case.Cards, Case.CardsMedium, Case.CardsSmall -> cards(SchedulePreviewMoment.LESSON, 0)
                 Case.CardsTomorrow -> cards(SchedulePreviewMoment.LESSON, 1)
                 Case.CardsMorning -> cards(SchedulePreviewMoment.MORNING, 0)

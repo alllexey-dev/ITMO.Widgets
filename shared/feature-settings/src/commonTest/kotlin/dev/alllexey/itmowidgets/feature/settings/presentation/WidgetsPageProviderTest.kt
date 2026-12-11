@@ -7,6 +7,7 @@ import dev.alllexey.itmowidgets.core.settings.QrAnimationType
 import dev.alllexey.itmowidgets.core.settings.QrWidgetSettings
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetFormat
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetSettings
+import dev.alllexey.itmowidgets.core.settings.ThemeMode
 import dev.alllexey.itmowidgets.core.settings.ThemeSpec
 import dev.alllexey.itmowidgets.core.settings.WidgetFormat
 import dev.alllexey.itmowidgets.core.settings.WidgetPreviewSettings
@@ -101,13 +102,14 @@ class WidgetsPageProviderTest {
         }
 
     @Test
-    fun previewsCarryTheAccentOnlyWhileTheWidgetsFollowTheTheme() =
+    fun previewsCarryTheFullThemeOnlyWhileTheWidgetsFollowIt() =
         runTest(main.dispatcher) {
-            val themed = LocalSettings(theme = ThemeSpec(accent = AccentColor.TEAL), widgetsFollowTheme = true)
+            val theme = ThemeSpec(accent = AccentColor.TEAL, mode = ThemeMode.DARK)
+            val themed = LocalSettings(theme = theme, widgetsFollowTheme = true)
             val on = createFixture(page = SettingsPage.WIDGETS, local = themed)
             val off = createFixture(page = SettingsPage.WIDGETS, local = themed.copy(widgetsFollowTheme = false))
             advanceUntilIdle()
-            assertTrue(checkNotNull(on.viewModel.uiState.value.gallery).cards.all { it.preview.theme == ThemeSpec(accent = AccentColor.TEAL) })
+            assertTrue(checkNotNull(on.viewModel.uiState.value.gallery).cards.all { it.preview.theme == theme })
             assertTrue(checkNotNull(off.viewModel.uiState.value.gallery).cards.all { it.preview.theme == null })
         }
 

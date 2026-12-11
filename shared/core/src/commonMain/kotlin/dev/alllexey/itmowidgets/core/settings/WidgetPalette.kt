@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * The app's colours for the home-screen widgets while «Виджеты в цвет темы» is on (`widgets_follow_app_theme`): the
- * roles of the app's light and dark scheme the widgets draw with, so the widget picks the mode the system is in. The
+ * roles of the app's light and dark scheme the widgets draw with, so the widget picks the mode chosen in appearance settings. The
  * iOS App Group snapshots carry it as `palette` (docs/ios.md, Data sharing).
  */
 @Serializable

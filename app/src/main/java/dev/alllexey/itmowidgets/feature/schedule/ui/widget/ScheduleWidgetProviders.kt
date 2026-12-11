@@ -3,7 +3,7 @@ package dev.alllexey.itmowidgets.feature.schedule.ui.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import dev.alllexey.itmowidgets.core.settings.WidgetPalette
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.core.ui.widget.widgetSizes
 import dev.alllexey.itmowidgets.core.ui.widget.widgetWidth
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSnapshot
@@ -33,7 +33,7 @@ object ScheduleWidgetProviders {
     fun render(
         context: Context,
         snapshot: ScheduleWidgetSnapshot,
-        palette: WidgetPalette?,
+        theme: WidgetTheme,
         now: Instant,
         singleIds: IntArray = singleLessonIds(context),
         dayIds: IntArray = dayIds(context),
@@ -43,16 +43,16 @@ object ScheduleWidgetProviders {
     ) {
         val manager = AppWidgetManager.getInstance(context)
         singleIds.forEach { id ->
-            manager.updateAppWidget(id, NextLessonWidgetRenderer.views(context, snapshot, palette, now, id, manager.widgetWidth(id)))
+            manager.updateAppWidget(id, NextLessonWidgetRenderer.views(context, snapshot, theme, now, id, manager.widgetWidth(id)))
         }
         dayIds.forEach { id ->
-            manager.updateAppWidget(id, DayWidgetRenderer.views(context, snapshot, palette, manager.widgetSizes(id), id))
+            manager.updateAppWidget(id, DayWidgetRenderer.views(context, snapshot, theme, manager.widgetSizes(id), id))
         }
         listIds.forEach { id ->
-            manager.updateAppWidget(id, ScheduleListWidgetRenderer.views(context, snapshot, palette, id, manager.widgetSizes(id)))
+            manager.updateAppWidget(id, ScheduleListWidgetRenderer.views(context, snapshot, theme, id, manager.widgetSizes(id)))
         }
         cardsIds.forEach { id ->
-            manager.updateAppWidget(id, CardsWidgetRenderer.views(context, snapshot, palette, manager.widgetSizes(id), cardsPages[id] ?: 0, id))
+            manager.updateAppWidget(id, CardsWidgetRenderer.views(context, snapshot, theme, manager.widgetSizes(id), cardsPages[id] ?: 0, id))
         }
     }
 

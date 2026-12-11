@@ -9,8 +9,9 @@ import android.content.res.Configuration
 import android.os.Build
 import androidx.annotation.RequiresApi
 import dev.alllexey.itmowidgets.core.navigation.WidgetProviders
+import dev.alllexey.itmowidgets.core.settings.ThemeMode
 import dev.alllexey.itmowidgets.core.settings.WidgetFormat
-import dev.alllexey.itmowidgets.core.settings.WidgetPaletteSource
+import dev.alllexey.itmowidgets.core.settings.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.storage.DeviceHintPreferences
 import dev.alllexey.itmowidgets.core.storage.WidgetSettingsPreferences
 import dev.alllexey.itmowidgets.core.ui.widget.inSystemNightMode
@@ -22,7 +23,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The widget picker's previews on Android 15+ (`AppWidgetManager.setWidgetPreview`): the gallery's sample drawn with
- * the widget settings and theme of the moment in the system's mode, in place of the static images older versions
+ * the current widget settings, palette and light/dark mode, in place of the static images older versions
  * keep. The system rate-limits the call, so [publish] gives them only when an input changed since the system last took
  * them (an install or update, a widget setting, the theme, the system's mode); a refused call is retried at the next
  * [publish]. The pass keeps its static image.
@@ -30,7 +31,7 @@ import kotlinx.coroutines.launch
 class WidgetPickerPreviews(
     context: Context,
     private val scenario: SchedulePreviewScenario,
-    private val palettes: WidgetPaletteSource,
+    private val themes: WidgetThemeSource,
     private val widgetSettings: WidgetSettingsPreferences,
     private val hints: DeviceHintPreferences,
     private val scope: CoroutineScope,
@@ -51,16 +52,17 @@ class WidgetPickerPreviews(
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     internal suspend fun publishNow() {
         val context = appContext.inSystemNightMode()
-        val palette = palettes.current()
+        val theme = themes.current()
         val settings = widgetSettings.getScheduleWidgetSettings()
         val installed = appContext.packageManager.getPackageInfo(appContext.packageName, PackageManager.PackageInfoFlags.of(0)).lastUpdateTime
-        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val systemNight = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
+            .takeIf { theme.mode == ThemeMode.SYSTEM }
         // toString, not hashCode: an enum's hash differs between processes.
-        val inputs = listOf(installed, night, palette, settings).joinToString("|")
+        val inputs = listOf(installed, systemNight, theme, settings).joinToString("|")
         if (hints.widgetPickerPreviews() == inputs) return
         val manager = AppWidgetManager.getInstance(appContext)
-        val previews = SCHEDULE_FORMATS.associateWith { LauncherWidgetViews.scheduleSample(context, it, scenario, settings, palette) } +
-            (WidgetFormat.SPORT to LauncherWidgetViews.sportSample(context, palette))
+        val previews = SCHEDULE_FORMATS.associateWith { LauncherWidgetViews.scheduleSample(context, it, scenario, settings, theme) } +
+            (WidgetFormat.SPORT to LauncherWidgetViews.sportSample(context, theme))
         val published = previews.map { (format, views) ->
             val provider = ComponentName(appContext, WidgetProviders.of(format))
             // False when rate-limited; a launcher that cannot take the views throws.

@@ -16,8 +16,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Composition belongs at the app boundary; features only see the shared preview contract. Every preview draws in the
- * system's light or dark mode, as the launcher draws the placed widget, not in the mode the app's `Тема` forces.
+ * Composition belongs at the app boundary; features only see the shared preview contract. A system-mode context
+ * lets the renderers use the device's appearance for System and override it for explicit Light or Dark.
  */
 class DefaultWidgetPreviewFactory(
     private val images: QrPreviewBitmapCache,

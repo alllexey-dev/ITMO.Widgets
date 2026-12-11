@@ -13,6 +13,7 @@ import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetFormat
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetSettings
 import dev.alllexey.itmowidgets.core.settings.WidgetPreviewSettings
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewMoment
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewScenario
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSelector
@@ -51,7 +52,7 @@ class WidgetRenderingTest {
     fun theSmallWidgetAndTheSignedOutMessageInflate() {
         val small = applied(
             NextLessonWidgetRenderer.layout(
-                context, ScheduleWidgetSnapshot.signedOut(), null, scenario.instant(SchedulePreviewMoment.LESSON), null, medium = false
+                context, ScheduleWidgetSnapshot.signedOut(), WidgetTheme(), scenario.instant(SchedulePreviewMoment.LESSON), null, medium = false
             )
         )
         assertEquals(View.VISIBLE, small.findViewById<View>(R.id.widget_message).visibility)

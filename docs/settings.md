@@ -95,8 +95,8 @@ in a dialog, and applies to the app and the widgets at once. From the top:
   dialogs and web pages, without a restart; `Системная` follows the phone.
   Android sets AppCompat's night mode (`AppCompatDelegate.setDefaultNightMode`,
   read before the first activity starts), iOS the root's
-  `preferredColorScheme`. The widgets, the QR tile and notifications stay light
-  or dark as the system is: the launcher and the system draw them.
+  `preferredColorScheme`. Android widgets and full-colour iOS Home Screen widgets
+  also follow `Тема` while `Виджеты в цвет темы` is on. The QR tile and notifications follow the system appearance.
 - `Чёрный фон` turns the dark theme's background and surfaces black; cards and
   other containers keep their tones. The light theme ignores it.
 - Absent or unknown values read as the defaults; the choices are device
@@ -111,7 +111,8 @@ in a dialog, and applies to the app and the widgets at once. From the top:
 `Виджеты в цвет темы` (the widgets gallery, below the cards) is on by default:
 stored in `widgets_follow_app_theme` (absent reads as on, a stored off stays
 off), row key `widgets_follow_theme`. On, the widgets draw with the scheme
-`Оформление` gives, without `Чёрный фон`; the rules, the QR widget's precedence
+`Оформление` gives, including its light/dark mode and without `Чёрный фон`. Off, the widgets draw with
+their own colours in the system's mode. The rules, the QR widget's precedence
 and the Android versions are in [widgets](features/widgets.md#theme-colours).
 
 ### iOS
@@ -119,9 +120,9 @@ and the Android versions are in [widgets](features/widgets.md#theme-colours).
 The iOS app's own screens keep the system's colours
 (`PlatformCapabilities.appColors` is off): the colour choices reach only the
 widgets that follow the theme; `Тема` applies to the app as on Android. So the
-iOS page has no `Как обои` and no `Чёрный фон`, its sample is a widget in the
-picked colours, in both themes whatever `Тема` says (the widgets keep the
-system's), and its last line says that only the widgets take the colours. iOS reads and writes the same keys of its own
+iOS page has no `Как обои` and no `Чёрный фон`, its sample shows the picked colours
+in both themes, and its last line says that only the widgets take the colours.
+iOS reads and writes the same keys of its own
 `app_preferences` file; the app writes the palette into the widgets' App Group
 files ([iOS widgets](ios.md#widgets)). The tinted and clear home screens and
 the Lock Screen keep the system's rendering.

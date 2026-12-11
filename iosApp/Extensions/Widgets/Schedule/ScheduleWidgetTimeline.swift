@@ -17,6 +17,7 @@ struct ScheduleWidgetEntry: TimelineEntry, Equatable {
     var clock: WidgetClock = .live
     /// The cards widget's page of `cardsPages` (`CardsWidgetPage`); the other widgets ignore it.
     var cardsPage = 0
+    var themeMode: WidgetThemeMode = .system
 
     /// Progress is rendered from this entry's instant; only the countdown text uses the live system clock.
     var progressDate: Date {
@@ -45,11 +46,12 @@ enum ScheduleWidgetTimeline {
     /// The entries from `now`: the moment's snapshot, every later moment, and the unavailable state from
     /// `validUntil`. The snapshot at `now` is always the exact one; `tickSpacing` thins only the later ticks.
     static func entries(
-        now: Date, session: SessionFile?, timeline: ScheduleTimeline?, tickSpacing: TimeInterval = tickSpacing
+        now: Date, session: SessionFile?, timeline: ScheduleTimeline?, tickSpacing: TimeInterval = tickSpacing,
+        themeMode: WidgetThemeMode = .system
     ) -> [ScheduleWidgetEntry] {
         let palette = timeline?.palette
         func entry(_ date: Date, _ content: ScheduleWidgetContent) -> ScheduleWidgetEntry {
-            ScheduleWidgetEntry(date: date, content: content, palette: palette)
+            ScheduleWidgetEntry(date: date, content: content, palette: palette, themeMode: themeMode)
         }
         guard let session else { return [entry(now, .placeholder(.signedOut))] }
         guard !session.demo else { return [entry(now, .placeholder(.demo))] }
@@ -65,8 +67,10 @@ enum ScheduleWidgetTimeline {
 
     /// The entries, then a new timeline after the last one: at the app timeline's end, or within `refreshInterval`
     /// when there is none.
-    static func timeline(now: Date, session: SessionFile?, timeline: ScheduleTimeline?) -> Timeline<ScheduleWidgetEntry> {
-        let entries = entries(now: now, session: session, timeline: timeline)
+    static func timeline(
+        now: Date, session: SessionFile?, timeline: ScheduleTimeline?, themeMode: WidgetThemeMode = .system
+    ) -> Timeline<ScheduleWidgetEntry> {
+        let entries = entries(now: now, session: session, timeline: timeline, themeMode: themeMode)
         let last = entries.last?.date ?? now
         return Timeline(entries: entries, policy: .after(last > now ? last : now.addingTimeInterval(refreshInterval)))
     }
@@ -76,7 +80,10 @@ enum ScheduleWidgetTimeline {
 struct ScheduleWidgetProvider: TimelineProvider {
     /// The system's placeholder while the widget loads: a calm state, never made-up lessons.
     func placeholder(in context: Context) -> ScheduleWidgetEntry {
-        ScheduleWidgetEntry(date: Date(), content: .placeholder(.loading))
+        ScheduleWidgetEntry(
+            date: Date(), content: .placeholder(.loading),
+            themeMode: WidgetThemeMode.read(fromContainer: AppGroupSnapshot.container())
+        )
     }
 
     func getSnapshot(in context: Context, completion: @escaping (ScheduleWidgetEntry) -> Void) {
@@ -92,7 +99,8 @@ struct ScheduleWidgetProvider: TimelineProvider {
         return ScheduleWidgetTimeline.timeline(
             now: now,
             session: SessionFile.read(fromContainer: container),
-            timeline: ScheduleTimeline.read(fromContainer: container)
+            timeline: ScheduleTimeline.read(fromContainer: container),
+            themeMode: WidgetThemeMode.read(fromContainer: container)
         )
     }
 }

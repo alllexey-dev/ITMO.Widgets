@@ -2,37 +2,38 @@ package dev.alllexey.itmowidgets.feature.qr.ui.rendering
 
 import android.graphics.Color
 import android.content.Context
-import dev.alllexey.itmowidgets.core.settings.WidgetPalette
-import dev.alllexey.itmowidgets.core.settings.WidgetPaletteSource
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
+import dev.alllexey.itmowidgets.core.settings.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.ui.color
+import dev.alllexey.itmowidgets.core.ui.widget.inSystemNightMode
+import dev.alllexey.itmowidgets.core.ui.widget.inWidgetNightMode
 import dev.alllexey.itmowidgets.core.ui.widget.rolesFor
 import dev.alllexey.itmowidgets.feature.qr.domain.QrAppearancePreferences
 
 /**
  * The QR widget's colours. Precedence: without the QR widget's dynamic colours the code is black on white whatever
  * the theme option says, since that always scans; with them, the app's palette while the widgets follow the theme
- * (`widgets_follow_app_theme`), the system theme otherwise.
+ * (`widgets_follow_app_theme`), the widget's default colours otherwise. Both use the selected light/dark mode.
  */
 class QrColorResolver(
     private val context: Context,
     private val preferences: QrAppearancePreferences,
-    private val palettes: WidgetPaletteSource
+    private val themes: WidgetThemeSource
 ) {
 
     suspend fun getQrColors(): Pair<Int, Int> {
-        val dynamic = preferences.useDynamicColors()
-        val palette = if (dynamic) palettes.current() else null
-        return getQrColors(context, dynamic, palette)
+        if (!preferences.useDynamicColors()) return Color.WHITE to Color.BLACK
+        return getQrColors(context.inSystemNightMode(), dynamic = true, theme = themes.current())
     }
 
     // [background, foreground]
     fun getQrColors(dynamic: Boolean): Pair<Int, Int> = getQrColors(context, dynamic)
 
-    /** [palette] is the app's theme while the widgets follow it; it takes the place of [themeContext]'s colours. */
-    fun getQrColors(themeContext: Context, dynamic: Boolean, palette: WidgetPalette? = null): Pair<Int, Int> {
+    fun getQrColors(context: Context, dynamic: Boolean, theme: WidgetTheme = WidgetTheme()): Pair<Int, Int> {
         if (!dynamic) return Color.WHITE to Color.BLACK
 
-        val roles = palette?.rolesFor(themeContext)
+        val themeContext = context.inWidgetNightMode(theme.mode)
+        val roles = theme.palette?.rolesFor(themeContext)
         if (roles != null) {
             return resolve(opaque(roles.surface), opaque(roles.onSurfaceVariant), opaque(roles.onSurface))
         }

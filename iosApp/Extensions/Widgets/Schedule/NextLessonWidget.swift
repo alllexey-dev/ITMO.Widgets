@@ -85,7 +85,15 @@ struct NextLessonEntryView: View {
             }
         }
         .environment(\.widgetColors, colors)
+        .widgetTheme(homeThemeMode)
         .widgetURL(url(display))
+    }
+
+    private var homeThemeMode: WidgetThemeMode {
+        switch family {
+        case .systemSmall, .systemMedium: entry.themeMode
+        default: .system
+        }
     }
 
     private func url(_ display: NextLessonDisplay) -> URL {

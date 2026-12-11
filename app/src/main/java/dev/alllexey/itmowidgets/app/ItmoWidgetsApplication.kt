@@ -52,7 +52,7 @@ class ItmoWidgetsApplication : Application() {
         val appearance = koin.get<AppearancePreferences>()
         // Read before the first activity draws, so Compose screens open in the chosen colours.
         applicationScope.launch { AppColorSource.follow(appearance.observeTheme()) }
-        // Light or dark for every activity, its Views and system bars; the widgets keep the launcher's. Read at once:
+        // Light or dark for every activity, its Views and system bars. Read at once:
         // a mode set after an activity started would recreate it.
         AppCompatDelegate.setDefaultNightMode(runBlocking { appearance.observeTheme().first() }.mode.nightMode)
         applicationScope.launch(Dispatchers.Main) {

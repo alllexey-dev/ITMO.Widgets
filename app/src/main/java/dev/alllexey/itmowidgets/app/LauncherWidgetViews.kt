@@ -7,7 +7,7 @@ import android.widget.RemoteViews
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetFormat
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetSettings
 import dev.alllexey.itmowidgets.core.settings.WidgetFormat
-import dev.alllexey.itmowidgets.core.settings.WidgetPalette
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewMoment
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewScenario
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSnapshot
@@ -30,17 +30,17 @@ import kotlin.time.Instant
 internal object LauncherWidgetViews {
 
     /** [format]'s widget on [snapshot] at [now]; null for the classic list below Android 12L. */
-    fun schedule(context: Context, format: WidgetFormat, snapshot: ScheduleWidgetSnapshot, palette: WidgetPalette?, now: Instant): RemoteViews? =
+    fun schedule(context: Context, format: WidgetFormat, snapshot: ScheduleWidgetSnapshot, theme: WidgetTheme, now: Instant): RemoteViews? =
         when (format) {
-            WidgetFormat.NEXT -> NextLessonWidgetRenderer.layout(context, snapshot, palette, now, widgetId = null, medium = true)
-            WidgetFormat.DAY -> DayWidgetRenderer.layout(context, snapshot, palette, ScheduleSettingsPreview.size(ScheduleWidgetFormat.FULL), widgetId = null)
+            WidgetFormat.NEXT -> NextLessonWidgetRenderer.layout(context, snapshot, theme, now, widgetId = null, medium = true)
+            WidgetFormat.DAY -> DayWidgetRenderer.layout(context, snapshot, theme, ScheduleSettingsPreview.size(ScheduleWidgetFormat.FULL), widgetId = null)
             // The first page: a widget not yet placed has no arrows to turn.
             WidgetFormat.CARDS ->
-                CardsWidgetRenderer.layout(context, snapshot, palette, ScheduleSettingsPreview.size(ScheduleWidgetFormat.FULL), page = 0, widgetId = null)
+                CardsWidgetRenderer.layout(context, snapshot, theme, ScheduleSettingsPreview.size(ScheduleWidgetFormat.FULL), page = 0, widgetId = null)
             // Inline rows from 12L; below it RemoteViewsCompat keeps them for a placed widget's id in its own service.
             WidgetFormat.LIST -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2) {
                 ScheduleListWidgetRenderer.views(
-                    context, snapshot, palette, AppWidgetManager.INVALID_APPWIDGET_ID, listOf(ScheduleSettingsPreview.size(ScheduleWidgetFormat.LIST))
+                    context, snapshot, theme, AppWidgetManager.INVALID_APPWIDGET_ID, listOf(ScheduleSettingsPreview.size(ScheduleWidgetFormat.LIST))
                 )
             } else null
             WidgetFormat.SPORT, WidgetFormat.PASS -> error("$format is not a schedule widget")
@@ -52,18 +52,18 @@ internal object LauncherWidgetViews {
         format: WidgetFormat,
         scenario: SchedulePreviewScenario,
         settings: ScheduleWidgetSettings,
-        palette: WidgetPalette?,
+        theme: WidgetTheme,
     ): RemoteViews? {
         val moment = SchedulePreviewMoment.LESSON
         val snapshot = scenario.snapshot(settings, moment, ScheduleSettingsPreview.labels(context))
-        return schedule(context, format, snapshot, palette, scenario.instant(moment))
+        return schedule(context, format, snapshot, theme, scenario.instant(moment))
     }
 
     /** The small sport widget (its default size) on [snapshot]. */
-    fun sport(context: Context, snapshot: SportWidgetSnapshot, palette: WidgetPalette?): RemoteViews =
-        SportWidgetRenderer.layout(context, snapshot, palette, widgetId = null, medium = false)
+    fun sport(context: Context, snapshot: SportWidgetSnapshot, theme: WidgetTheme): RemoteViews =
+        SportWidgetRenderer.layout(context, snapshot, theme, widgetId = null, medium = false)
 
     /** The sport widget on the gallery's sample. */
-    fun sportSample(context: Context, palette: WidgetPalette?): RemoteViews =
-        sport(context, SportWidgetSamples.snapshot(SportWidgetSampleState.QUEUE, SportSettingsPreview.labels(context)), palette)
+    fun sportSample(context: Context, theme: WidgetTheme): RemoteViews =
+        sport(context, SportWidgetSamples.snapshot(SportWidgetSampleState.QUEUE, SportSettingsPreview.labels(context)), theme)
 }

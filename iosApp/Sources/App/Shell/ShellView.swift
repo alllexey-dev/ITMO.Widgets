@@ -1,5 +1,6 @@
 import Shared
 import SwiftUI
+import WidgetKit
 
 /// The app's root: the session gate (the sign-in screen while signed out, the first-run flow before the tabs of a
 /// new account), then the tab bar with one `NavigationStack` per tab, the demo banner above the tab bar while the demo
@@ -37,14 +38,21 @@ struct ShellView: View {
                     themeMode = theme.mode
                 }
             }
+            .task {
+                guard let appearance = IosKoin.shared.get(type: AppearancePreferences.self) as? AppearancePreferences else { return }
+                for await mode in appearance.observeWidgetThemeMode() {
+                    if let container = AppGroupSnapshot.container(),
+                       (try? mode.widgetThemeMode.writeIfChanged(in: container)) == true {
+                        WidgetCenter.shared.reloadAllTimelines()
+                    }
+                }
+            }
             .sheet(item: $router.sheet) { sheet in
                 // Route sheets open further routes and answer their opener through the router.
                 ShellSheetView(sheet: sheet)
                     .id(sheet.id)
                     .environment(router)
             }
-            // The screen keeps the system's mode under the window's forced one; a change made in Control Center or
-            // Settings is read when the app becomes active again.
             .onChange(of: scenePhase, initial: true) {
                 let screen = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen
                 systemColorScheme = screen?.traitCollection.userInterfaceStyle == .dark ? .dark : .light
@@ -181,10 +189,14 @@ struct ShellSheetView: View {
 extension ThemeMode {
     /// What `preferredColorScheme` takes: nil follows the system.
     var colorScheme: ColorScheme? {
+        widgetThemeMode.colorScheme
+    }
+
+    var widgetThemeMode: WidgetThemeMode {
         switch self {
         case .light: .light
         case .dark: .dark
-        case .system: nil
+        case .system: .system
         }
     }
 }

@@ -5,7 +5,7 @@ import UIKit
 /// The appearance page (`settings_appearance_title`, `AppearanceViewModel`), as Android's `AppearanceScreen`: every
 /// choice on the page and applied at once. The app's own screens keep the system's colours on iOS, so the sample shows
 /// a widget, the one thing the colours reach (`PlatformCapabilities.appColors`), and the page has no black background.
-/// Light or dark applies to the app's screens (`ShellView`); the widgets keep the system's.
+/// Light or dark applies to the app's screens (`ShellView`) and full-colour Home Screen widgets.
 struct AppearanceScreen: View {
     @State private var model = ObservableViewModel(AppearanceViewModel.self, state: \.uiState)
     @State private var message: SettingsMessage?

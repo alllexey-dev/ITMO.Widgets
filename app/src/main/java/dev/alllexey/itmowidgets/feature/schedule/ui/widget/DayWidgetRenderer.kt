@@ -9,7 +9,7 @@ import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import dev.alllexey.itmowidgets.R
-import dev.alllexey.itmowidgets.core.settings.WidgetPalette
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.core.ui.lessonTypeColorRes
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetColors
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetIntents
@@ -33,24 +33,24 @@ object DayWidgetRenderer {
     fun views(
         context: Context,
         snapshot: ScheduleWidgetSnapshot,
-        palette: WidgetPalette?,
+        theme: WidgetTheme,
         sizes: List<SizeF>,
         widgetId: Int? = null,
     ): RemoteViews {
         val localized = context.withAppLocale()
         val shown = sizes.ifEmpty { listOf(DEFAULT_SIZE) }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && shown.size > 1) {
-            RemoteViews(shown.distinct().associateWith { layout(localized, snapshot, palette, it, widgetId) })
+            RemoteViews(shown.distinct().associateWith { layout(localized, snapshot, theme, it, widgetId) })
         } else {
-            layout(localized, snapshot, palette, shown.first(), widgetId)
+            layout(localized, snapshot, theme, shown.first(), widgetId)
         }
     }
 
-    fun layout(base: Context, snapshot: ScheduleWidgetSnapshot, palette: WidgetPalette?, size: SizeF, widgetId: Int?): RemoteViews {
+    fun layout(base: Context, snapshot: ScheduleWidgetSnapshot, theme: WidgetTheme, size: SizeF, widgetId: Int?): RemoteViews {
         // Russian plurals whatever the system language (AppLocale).
         val context = base.withAppLocale()
         val day = snapshot.day
-        val colors = WidgetColors(context, palette)
+        val colors = WidgetColors(context, theme)
         val texts = ScheduleWidgetTexts(context)
         val scale = snapshot.fullTextSize.scale
         val views = RemoteViews(context.packageName, R.layout.widget_day)
@@ -131,6 +131,7 @@ object DayWidgetRenderer {
             val pill = RemoteViews(context.packageName, R.layout.widget_day_gap)
             pill.setTextViewText(R.id.gap_label, texts.gap(gap.endMinute - gap.startMinute))
             colors.apply(pill, R.id.gap_label, "setTextColor", R.color.widget_on_surface_variant)
+            colors.tintBackground(pill, R.id.gap_label, R.color.widget_surface_container_high)
             textSize(pill, R.id.gap_label, GAP_SP, scale)
             place(pill, R.id.gap_root, top, bottom - top, start = AXIS_WIDTH_DP)
             views.addView(R.id.day_canvas, pill)
@@ -207,6 +208,7 @@ object DayWidgetRenderer {
         }
         row.setViewVisibility(R.id.lesson_pill, if (pill != null) View.VISIBLE else View.GONE)
         row.setTextViewText(R.id.lesson_pill, pill)
+        colors.applyStatusPill(row, R.id.lesson_pill)
         colors.apply(row, R.id.lesson_subject, "setTextColor", ink)
         colors.apply(row, R.id.lesson_room, "setTextColor", if (lesson.changed) R.color.widget_warn else ink)
         colors.tint(row, R.id.lesson_online_icon, ink)

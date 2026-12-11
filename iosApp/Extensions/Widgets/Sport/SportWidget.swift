@@ -54,6 +54,7 @@ struct SportEntryView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .widgetTile(colors.background)
         .environment(\.widgetColors, colors)
+        .widgetTheme(entry.themeMode)
         .widgetURL(WidgetRoute.sport)
     }
 }

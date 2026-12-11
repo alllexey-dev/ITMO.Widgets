@@ -147,21 +147,23 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
 
 - On, the next-lesson, day, sport and QR widgets draw with the scheme `Оформление` gives (accent or `Свой цвет`,
   style, contrast; with `Как обои` at the default style and contrast the wallpaper's scheme on Android 12+, the brand
-  scheme elsewhere), light or dark as the system is, whatever `Тема` says (the launcher draws them). Only colours
-  change: layouts, shapes and the lesson type colours and status tones (`очередь`, `записаны`) stay the widgets' own.
+  scheme elsewhere). The widgets keep their layouts, shapes, lesson type colours and status tones
+  (`очередь`, `записаны`). The switch controls the palette.
+- Android widgets and full-colour iOS Home Screen widgets use `Тема` in `Оформление` while the switch is on.
+  With the switch off, widgets use their default palette and the system's mode. Tinted and clear iOS widgets
+  and the Lock Screen use the system's rendering.
 - `Чёрный фон` does not reach the widgets: a widget is a card on the home screen, so it keeps the surface tone (a black
   tile would vanish on a dark wallpaper).
 - One resolver: `ThemeSpec.widgetPalette()` (`:shared:core`, `core/settings/ThemeSeeds.kt`, built without Compose from
   material-color-utilities) -> `WidgetPalette`. Android calls `widgetPalette(context)` (`:shared:designsystem`), which
   takes the wallpaper's own scheme where the app does; iOS writes the core palette into every App Group file
-  (`palette`). Renderers read it via `WidgetPaletteSource` (null while off). `WidgetPalettesTest` holds the core
+  (`palette`). Android's `WidgetThemeSource` supplies the mode and the optional palette. `WidgetPalettesTest` holds the core
   palette equal to the roles of `resolveColorScheme` for every seeded appearance.
-- `WidgetColors` sets every colour on every render: on Android 12+ light/dark pairs (`RemoteViews.setColorInt`),
-  shapes tinted through `setColorFilter`. Below Android 12 a widget gets the colours of the mode it was last drawn
-  in; the QR widget is a bitmap and takes the mode of its last drawing on every version.
-- QR precedence (`QrColorResolver`): without `Динамические цвета` the code is black on white whatever the switch says
-  (it always scans); with them the code and spoiler take the app's scheme while the switch is on, the system's
-  colours otherwise.
+- `WidgetColors` resolves colours in the app's chosen mode for `Светлая` and `Тёмная`. In `Системная`, the launcher
+  selects resources and light/dark pairs on Android 12+. Older launchers and the QR bitmap use the system mode at
+  the last render.
+- QR precedence (`QrColorResolver`): without `Динамические цвета` the code is black on white (it always scans).
+  With them the code and spoiler use the same palette and mode rules as the other widgets.
 - The switch or any `Оформление` change redraws installed widgets at once (`WidgetRefreshRequester.refreshAll`); the
   gallery's previews follow both.
 
@@ -173,7 +175,7 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
 - Android 15+ picker: `WidgetPickerPreviews` replaces those images for `Пара`, `Расписание на день`, `Карточки`,
   `Список пар` and `Спорт` with the sample drawn with the current widget settings and theme (`AppWidgetManager.setWidgetPreview`).
   The system rate-limits the call, so it runs only when an input changed since the system last took them (stored in
-  `DeviceHintPreferences`): the app's install or update time, the system's mode, the widget palette, the schedule
+  `DeviceHintPreferences`): the app's install or update time, the effective light/dark mode, the widget palette, the schedule
   widget settings; checked at app start, on a configuration change and with every `refreshAll`, two seconds after
   the last call. A refused call is retried at the next check. The pass keeps its static image.
 - Pin dialog: `Добавить` passes `EXTRA_APPWIDGET_PREVIEW` (`WidgetPinPreviews`), the widget as it will be placed:
@@ -187,8 +189,6 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
   its launcher size and shrunk as a whole to its card's width; `QrPreviewBitmapCache` holds at most four bitmap
   pairs, off the main thread. Previews never register a host, create PendingIntents, touch the network or write
   snapshots.
-- Every launcher-side preview (the gallery's, the pin dialog's, the picker's) draws in the system's light or dark
-  mode, as the placed widget does, not in the one `Тема` forces on the app: Android wraps the context with
-  `Context.inSystemNightMode()` (`WidgetColors.kt`, the system's night bits over the app theme), iOS's `WidgetStage`
-  takes `systemColorScheme`, which `ShellView` reads from the screen while `Тема` is not `Системная`. The
-  gallery's wallpaper backdrop stays in the app's colours.
+- Android's gallery, pin dialog and dynamically published picker previews use the same mode as placed widgets.
+  On iOS the in-app widget previews inherit the app's appearance.
+  WidgetKit's picker reads the saved mode for the widget preview. iOS draws the picker interface in its own appearance.

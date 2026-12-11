@@ -163,7 +163,7 @@ app's own screens keep the system's colours (`PlatformCapabilities.appColors` is
 sample as a widget, the one thing the colours reach, from `AppearanceColors` (the widgets' scheme, without Compose),
 and offers no black background ([settings](settings.md#ios-1)). Its `Тема` reaches the app through `ShellView`, which
 follows `AppearancePreferences.observeTheme()` and sets `preferredColorScheme` on the root, so sheets and alerts take
-it too; the widgets keep the system's.
+it too. The widget previews in settings inherit that appearance.
 
 ## Connected clients
 
@@ -339,6 +339,10 @@ its own Swift `FileLock` for the length of one push.
 
 The widget extension reads App Group files on each timeline request and makes no network call.
 
+- `ShellView` saves the widget mode with `WidgetThemeMode` in the App Group and requests a WidgetKit reload after
+  a change. The mode comes from `Тема` while `Виджеты в цвет темы` is on and is `Системная` when it is off.
+  The Home Screen timelines and WidgetKit's picker read that mode for their full-colour views.
+  A missing or unreadable file means `Системная`, and the device preference survives sign-out.
 - QR widget (`Extensions/Widgets/Qr/`): signed out, spoiler, revealed and expired states; the spoiler is a
   `Button(intent: RevealQrIntent())` that shows the code for 30 s. Options come from qr-pass-v1.json.
 - Next-lesson widget (`NextLessonWidget`, kind `.widget.single-lesson`): small, medium (two more lessons on the

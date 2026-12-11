@@ -14,7 +14,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dev.alllexey.itmowidgets.core.diagnostics.AppDiagnostics
-import dev.alllexey.itmowidgets.core.settings.WidgetPaletteSource
+import dev.alllexey.itmowidgets.core.settings.WidgetThemeSource
 import dev.alllexey.itmowidgets.di.KoinStarter
 import dev.alllexey.itmowidgets.feature.sport.data.widget.SportWidgetDataProvider
 import dev.alllexey.itmowidgets.feature.sport.domain.widget.SportWidgetKind
@@ -110,7 +110,7 @@ class SportWidgetUpdateWorker(appContext: Context, params: WorkerParameters) : C
         val previous = store.read()
         val snapshot = load?.snapshot?.takeUnless { it.kind == SportWidgetKind.ERROR && previous.kind == SportWidgetKind.CONTENT } ?: previous
         if (!store.writeIfCurrent(snapshot, generation)) return Result.success()
-        SportWidgetProviders.render(applicationContext, store.read(), koin.get<WidgetPaletteSource>().current(), ids)
+        SportWidgetProviders.render(applicationContext, store.read(), koin.get<WidgetThemeSource>().current(), ids)
         load?.nextChange?.let { SportWidgetWork.scheduleAt(applicationContext, it.toEpochMilliseconds()) }
         return Result.success()
     }

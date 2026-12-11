@@ -18,6 +18,7 @@ struct QrWidgetEntry: TimelineEntry, Equatable {
     let content: QrWidgetContent
     /// The options the pass was written with: the colours, and how the code appears after the spoiler.
     var appearance: QrWidgetAppearance = .standard
+    var themeMode: WidgetThemeMode = .system
 }
 
 /// The QR widget's timeline from its App Group files. Swift computes no time of its own here: the pass's deadline
@@ -28,13 +29,17 @@ enum QrWidgetTimeline {
     static let refreshInterval: TimeInterval = 60 * 60
 
     /// The entries from `now`: the current state, then the moment the reveal ends and the moment the pass expires.
-    static func entries(now: Date, session: SessionFile?, pass: QrPassSnapshot?, reveal: QrWidgetReveal?)
-        -> [QrWidgetEntry] {
-        guard session != nil else { return [QrWidgetEntry(date: now, content: .signedOut)] }
-        guard let pass, pass.expiresAt > now else { return [QrWidgetEntry(date: now, content: .expired)] }
+    static func entries(
+        now: Date, session: SessionFile?, pass: QrPassSnapshot?, reveal: QrWidgetReveal?,
+        themeMode: WidgetThemeMode = .system
+    ) -> [QrWidgetEntry] {
+        guard session != nil else { return [QrWidgetEntry(date: now, content: .signedOut, themeMode: themeMode)] }
+        guard let pass, pass.expiresAt > now else {
+            return [QrWidgetEntry(date: now, content: .expired, themeMode: themeMode)]
+        }
 
         func entry(_ date: Date, _ content: QrWidgetContent) -> QrWidgetEntry {
-            QrWidgetEntry(date: date, content: content, appearance: pass.appearance)
+            QrWidgetEntry(date: date, content: content, appearance: pass.appearance, themeMode: themeMode)
         }
         let code = QrWidgetContent.revealed(matrix: pass.matrix, demo: pass.demo)
         var entries: [QrWidgetEntry]
@@ -52,10 +57,12 @@ enum QrWidgetTimeline {
         return entries
     }
 
-    static func timeline(now: Date, session: SessionFile?, pass: QrPassSnapshot?, reveal: QrWidgetReveal?)
-        -> Timeline<QrWidgetEntry> {
+    static func timeline(
+        now: Date, session: SessionFile?, pass: QrPassSnapshot?, reveal: QrWidgetReveal?,
+        themeMode: WidgetThemeMode = .system
+    ) -> Timeline<QrWidgetEntry> {
         Timeline(
-            entries: entries(now: now, session: session, pass: pass, reveal: reveal),
+            entries: entries(now: now, session: session, pass: pass, reveal: reveal, themeMode: themeMode),
             policy: .after(now.addingTimeInterval(refreshInterval))
         )
     }

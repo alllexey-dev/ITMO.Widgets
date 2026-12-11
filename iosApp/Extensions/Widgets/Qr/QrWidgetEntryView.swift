@@ -3,7 +3,7 @@ import WidgetKit
 
 /// One entry of the QR widget. The whole tile is one surface, as Android's widget bitmap is: the code and the spoiler
 /// take the QR widget options (`QrWidgetStyle`), dark on light in both themes (turnstile scanners read nothing else);
-/// the other states follow the system theme. A tap outside the spoiler button opens the QR pass in the app
+/// the other states use the selected appearance. A tap outside the spoiler button opens the QR pass in the app
 /// (`QrWidget.passURL`).
 ///
 /// Degradations against Android: the reveal fades instead of the circle (WidgetKit animates only between entries),
@@ -104,7 +104,9 @@ struct QrWidgetEntryView: View {
     }
 
     private var style: QrWidgetStyle {
-        QrWidgetStyle(entry: entry, dark: colorScheme == .dark, fullColor: renderingMode == .fullColor)
+        let fullColor = renderingMode == .fullColor
+        let scheme = fullColor ? entry.themeMode.colorScheme ?? colorScheme : colorScheme
+        return QrWidgetStyle(entry: entry, dark: scheme == .dark, fullColor: fullColor)
     }
 
     private var tile: QrWidgetTile {

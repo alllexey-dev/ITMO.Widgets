@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- Home Screen widgets and their previews on Android and iOS follow the light, dark or system mode selected in
+  `Оформление` while `Виджеты в цвет темы` is on.
 - `Мои контакты`, a native screen on Android and iOS: the own e-mails, phones, sites and social networks of the ISU
   profile, read and changed on the phone with the user's own ISU session; the row of Профиль pushes it instead of
   opening ISU's page in the app's browser. A new contact picks its kind, then one field; a contact of the list is

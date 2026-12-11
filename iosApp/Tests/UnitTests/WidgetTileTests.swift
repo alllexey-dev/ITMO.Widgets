@@ -12,28 +12,48 @@ final class WidgetTileTests: XCTestCase {
 
     func testInAWidgetTheEntryViewsPaintNoTile() throws {
         for view in views() {
-            XCTAssertEqual(try cornerAlpha(of: view), 0)
+            XCTAssertEqual(try cornerPixel(of: view)[3], 0)
         }
-        XCTAssertEqual(try cornerAlpha(of: AnyView(QrWidgetEntryView(entry: QrWidgetEntry(date: entry.date, content: .expired)))), 0)
     }
 
     func testTheGalleryAndTheSnapshotsAskForThePaintedTile() throws {
         for view in views() {
-            XCTAssertEqual(try cornerAlpha(of: AnyView(view.environment(\.paintsWidgetTile, true))), 255)
+            XCTAssertEqual(try cornerPixel(of: AnyView(view.environment(\.paintsWidgetTile, true)))[3], 255)
         }
     }
 
-    private func views() -> [AnyView] {
-        [
+    func testFullColourWidgetTilesUseTheSelectedModeOverTheHostAppearance() throws {
+        for view in views(themeMode: .light) {
+            let tile = view.environment(\.paintsWidgetTile, true).environment(\.colorScheme, .dark)
+            XCTAssertGreaterThan(try cornerPixel(of: AnyView(tile))[0], 200)
+        }
+        for view in views(themeMode: .dark) {
+            let tile = view.environment(\.paintsWidgetTile, true).environment(\.colorScheme, .light)
+            XCTAssertLessThan(try cornerPixel(of: AnyView(tile))[0], 64)
+        }
+        for view in views(themeMode: .system) {
+            let tile = view.environment(\.paintsWidgetTile, true).environment(\.colorScheme, .dark)
+            XCTAssertLessThan(try cornerPixel(of: AnyView(tile))[0], 64)
+        }
+    }
+
+    private func views(themeMode: WidgetThemeMode = .system) -> [AnyView] {
+        var entry = self.entry
+        entry.themeMode = themeMode
+        let sport = SportWidgetEntry(date: entry.date, content: .placeholder(.unavailable), themeMode: themeMode)
+        let pass = QrWidgetEntry(date: entry.date, content: .expired, themeMode: themeMode)
+        return [
             AnyView(NextLessonEntryView(entry: entry, family: .systemSmall)),
             AnyView(DayEntryView(entry: entry)),
             AnyView(CardsEntryView(entry: entry)),
             AnyView(ClassicListEntryView(entry: entry, family: .systemMedium)),
+            AnyView(SportEntryView(entry: sport, family: .systemSmall)),
+            AnyView(QrWidgetEntryView(entry: pass)),
         ]
     }
 
-    /// The alpha of the top left pixel, far from the centred message.
-    private func cornerAlpha(of view: AnyView) throws -> UInt8 {
+    /// The top left pixel, far from the centred message, as premultiplied RGBA.
+    private func cornerPixel(of view: AnyView) throws -> [UInt8] {
         let renderer = ImageRenderer(content: view.frame(width: 170, height: 170))
         renderer.scale = 1
         let image = try XCTUnwrap(renderer.cgImage)
@@ -43,7 +63,7 @@ final class WidgetTileTests: XCTestCase {
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         ))
         context.draw(image, in: CGRect(x: 0, y: 1 - image.height, width: image.width, height: image.height))
-        return pixel[3]
+        return pixel
     }
 
     /// A host may measure a widget without a width or a height (the Mac does), live as WidgetKit draws it: no view may

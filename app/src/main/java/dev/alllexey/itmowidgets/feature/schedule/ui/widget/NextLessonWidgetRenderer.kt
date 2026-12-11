@@ -10,7 +10,7 @@ import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import dev.alllexey.itmowidgets.R
-import dev.alllexey.itmowidgets.core.settings.WidgetPalette
+import dev.alllexey.itmowidgets.core.settings.WidgetTheme
 import dev.alllexey.itmowidgets.core.ui.lessonTypeColorRes
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetColors
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetIntents
@@ -34,7 +34,7 @@ object NextLessonWidgetRenderer {
     fun views(
         context: Context,
         snapshot: ScheduleWidgetSnapshot,
-        palette: WidgetPalette?,
+        theme: WidgetTheme,
         now: Instant,
         widgetId: Int? = null,
         widthDp: Float = MEDIUM_WIDTH_DP,
@@ -43,19 +43,19 @@ object NextLessonWidgetRenderer {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && widgetId != null) {
             RemoteViews(
                 mapOf(
-                    SizeF(SMALL_WIDTH_DP, MIN_HEIGHT_DP) to layout(localized, snapshot, palette, now, widgetId, medium = false),
-                    SizeF(MEDIUM_WIDTH_DP, MIN_HEIGHT_DP) to layout(localized, snapshot, palette, now, widgetId, medium = true),
+                    SizeF(SMALL_WIDTH_DP, MIN_HEIGHT_DP) to layout(localized, snapshot, theme, now, widgetId, medium = false),
+                    SizeF(MEDIUM_WIDTH_DP, MIN_HEIGHT_DP) to layout(localized, snapshot, theme, now, widgetId, medium = true),
                 )
             )
         } else {
-            layout(localized, snapshot, palette, now, widgetId, medium = widthDp >= MEDIUM_WIDTH_DP)
+            layout(localized, snapshot, theme, now, widgetId, medium = widthDp >= MEDIUM_WIDTH_DP)
         }
     }
 
     fun layout(
         base: Context,
         snapshot: ScheduleWidgetSnapshot,
-        palette: WidgetPalette?,
+        theme: WidgetTheme,
         now: Instant,
         widgetId: Int?,
         medium: Boolean,
@@ -63,7 +63,7 @@ object NextLessonWidgetRenderer {
         // Russian plurals whatever the system language (AppLocale).
         val context = base.withAppLocale()
         val content = snapshot.next
-        val colors = WidgetColors(context, palette)
+        val colors = WidgetColors(context, theme)
         val texts = ScheduleWidgetTexts(context)
         val scale = snapshot.compactTextSize.scale
         val views = RemoteViews(context.packageName, if (medium) R.layout.widget_next_medium else R.layout.widget_next_small)
@@ -130,11 +130,13 @@ object NextLessonWidgetRenderer {
 
         views.setTextViewText(R.id.next_footer, texts.footer(content, now))
         val progress = texts.progress(content, now)
-        views.setViewVisibility(R.id.next_progress, if (progress != null) View.VISIBLE else View.GONE)
+        val tintableProgress = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        views.setViewVisibility(R.id.next_progress, if (progress != null && tintableProgress) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.next_progress_legacy, if (progress != null && !tintableProgress) View.VISIBLE else View.GONE)
         views.setViewVisibility(R.id.next_footer_icon, if (progress != null) View.GONE else View.VISIBLE)
         if (progress != null) {
-            views.setProgressBar(R.id.next_progress, PROGRESS_MAX, (progress * PROGRESS_MAX).roundToInt(), false)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (tintableProgress) {
+                views.setProgressBar(R.id.next_progress, PROGRESS_MAX, (progress * PROGRESS_MAX).roundToInt(), false)
                 views.setColorStateList(R.id.next_progress, "setProgressTintList", ColorStateList.valueOf(colors.resolve(ink)))
                 // The track is the fill's colour, faint.
                 views.setColorStateList(
@@ -142,6 +144,11 @@ object NextLessonWidgetRenderer {
                     "setProgressBackgroundTintList",
                     ColorStateList.valueOf(ColorUtils.setAlphaComponent(colors.resolve(ink), TRACK_ALPHA))
                 )
+            } else {
+                // Older RemoteViews can tint images, while ProgressBar's tint setters require API 31.
+                colors.tint(views, R.id.next_progress_track, R.color.widget_outline_variant)
+                colors.tint(views, R.id.next_progress_fill, R.color.widget_primary)
+                views.setInt(R.id.next_progress_fill, "setImageLevel", (progress * DRAWABLE_MAX_LEVEL).roundToInt())
             }
         }
         views.setImageViewResource(
@@ -209,6 +216,7 @@ object NextLessonWidgetRenderer {
     const val MEDIUM_WIDTH_DP = 250f
     private const val MIN_HEIGHT_DP = 110f
     private const val PROGRESS_MAX = 1000
+    private const val DRAWABLE_MAX_LEVEL = 10_000
     private const val REST_ROWS = 2
     private const val QUIET_ALPHA = 0.75f
     private const val TRACK_ALPHA = 0x40
