@@ -123,12 +123,17 @@ waits for the viewer's queues and friends that only the sport tab refreshes.
   through MyItmoApi's `SportApi.signInLesson`, which classifies the answer (`SportSignResult`): booked -> report, mark
   satisfied on Backend, refresh widgets; definite rejection -> report and cancel the queue entry; no free places ->
   stay silent, the queue keeps waiting; network, auth and other failures -> log only, Backend retries later. The demo
-  and a missing opt-in book nothing. Reports go to the `sport` channel and to `SportResultLog`
+  and a missing opt-in book nothing. MyITMO refuses with code 137 on HTTP 400 and lists the reasons; "no free places"
+  as the only reason is the full lesson, anything else a rejection. It refuses a repeated sign-up the same way (the
+  day's lesson, the same time), so before a rejection counts the booker reads the personal calendar
+  (`getPersonalSportCalendar` around the lesson's date): a lesson already there was booked by another device of the
+  account or by the student, and is marked satisfied on Backend without a notice; a calendar that cannot be read
+  leaves the lesson undecided for Backend's next attempt. Reports go to the `sport` channel and to `SportResultLog`
   (the JSON file sport_results.json in the no-backup directory), which the bell reads.
 - With Backend's `attempt` key ([`PushReceipt`](notifications.md#attempt-reports)) each lesson also leaves an attempt
   report for Backend in a `SportAttemptReportQueue`, after the lesson's own calls: `Booked`, `Rejected` and `Full` as
   they are, `RetryLater` (and an unclassified failure) as `FAILED` with the reason its cause tells, an ended or
-  malformed lesson as `SKIPPED`. Mapping and delivery: [notifications](notifications.md#attempt-reports).
+  malformed lesson and a refused one that is booked already as `SKIPPED`. Mapping and delivery: [notifications](notifications.md#attempt-reports).
 - Android adapter: `SportSignPushHandler` (free and auto instances as named `FcmPayloadHandler`s, run by
   `FcmMessageWorker`). See [notifications](notifications.md).
 

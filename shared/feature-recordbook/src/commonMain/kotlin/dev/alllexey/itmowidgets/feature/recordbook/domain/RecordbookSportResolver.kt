@@ -18,6 +18,11 @@ sealed interface RecordbookSportState {
     data object Error : RecordbookSportState
 }
 
+/** A reached sport goal includes at least 60 attendance points, since credited bonus is capped at 40. */
+internal fun RecordbookSportState?.earnsCreditFor(subject: RecordbookSubject): Boolean =
+    this is RecordbookSportState.Content && score.goalReached &&
+        subject.isPhysicalEducation && !subject.absent && subject.rate.isNullOrBlank()
+
 class RecordbookSportResolver(private val repository: SportScoreRepository) {
     suspend fun resolve(period: RecordbookPeriod, subjects: List<RecordbookSubject>): RecordbookSportState? {
         if (subjects.none { it.isPhysicalEducation }) return null

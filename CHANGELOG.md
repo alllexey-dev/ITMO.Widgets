@@ -81,8 +81,19 @@ publication or deployment.
 - `IsuWebClient` and the new `SeWebClient` share the redirect walk `ItmoIdWebWalk` (ADR 0037, amended); the rows of
   the Wi-Fi sheet are now the kit's `ValueRow`, `ValueRowButton` and `HiddenValue`, on iOS `ItmoCredentialRow`.
 
+- The recordbook counts physical education as passed at 100 credited sport points, including at least 60
+  from attendance, while the official result is pending.
 - Android and iOS: adjacent current lessons share one tinted card in Сегодня and the schedule, with a thin divider and a
   separate countdown for each lesson.
+- Sport queue pushes read My ITMO's refusal, on Android and iOS: the server answers it with code 137 on HTTP 400,
+  which the app took for "no decision", so a refused lesson was retried up to ten times instead of cancelling the
+  queue entry with a notice (attempt reports showed it as `FAILED` / `myitmo_error`). "No free places" as the only
+  reason keeps the entry waiting; any other reason cancels it. MyItmoApi 2.5.2 carries the rule; the iOS extension
+  has its Swift twin.
+- A refused sport lesson that the personal calendar already has (another phone of the account, or the student, booked
+  it first) is marked satisfied without a refusal notice; its attempt report is `SKIPPED` / `already_booked`.
+- Cancelling a sport booking no longer shows an error after My ITMO has cancelled it: the server answers a withdrawal
+  with a null result, which MyItmoApi 2.5.0 and 2.5.1 reported as a failure.
 - iOS: `AppStoreScreenshotsUITests` captures the App Store screenshots from the demo in Russian, and the Debug launch
   argument `-itmoStoreScreenshots` hides the demo banner for them, as the Play screenshots hide it.
 - The invitation button on the person card shows `Пригласить в` followed by the ITMO.Widgets mark on a white disc on

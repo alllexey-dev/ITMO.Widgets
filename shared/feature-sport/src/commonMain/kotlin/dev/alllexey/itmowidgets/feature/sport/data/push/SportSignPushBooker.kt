@@ -23,6 +23,11 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -39,9 +44,15 @@ import kotlinx.serialization.json.longOrNull
  * by Backend later. Afterwards the bookings and the pending queues refresh. The demo session and a missing opt-in
  * book nothing.
  *
+ * MyITMO refuses a repeated sign-up like any other (the day's lesson, the same time), so a refusal is checked against
+ * the personal calendar first: a lesson already there was booked by another device of the account or by the student,
+ * and is marked satisfied without a notice. When the calendar cannot be read the refusal decides nothing and Backend
+ * retries.
+ *
  * A push with Backend's attempt key ([PushReceipt.attempt]) also leaves one attempt report per lesson in the given
  * [SportAttemptReportQueue] once its outcome is known: BOOKED, REJECTED and FULL by MyITMO's answer, FAILED with the
- * reason of a missing answer ([failureReason]), SKIPPED for an ended (`lesson_ended`) or malformed (`malformed`) lesson.
+ * reason of a missing answer ([failureReason]), SKIPPED for an ended (`lesson_ended`) or malformed (`malformed`) lesson
+ * and for a refused one that is booked already (`already_booked`).
  * A lesson without a usable id, a repeated one and a booking the opt-in stopped midway leave none. Submitting never
  * delays the booking's own calls and a failure of it is only logged.
  */
@@ -102,7 +113,23 @@ class SportSignPushBooker(
                     attempt.answered(lesson.id, AttemptVerdict(SportAttemptOutcome.FAILED, failureReason(failure)))
                     return@safely
                 }
+                // MyITMO refuses a repeated sign-up like any other: what is in the calendar already is no refusal.
+                val bookedAlready = result is SportSignResult.Rejected && try {
+                    isInCalendar(lesson)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    diagnostics.warn(TAG, "Sport push refusal not checked for lesson ${lesson.id}", failure)
+                    attempt.answered(lesson.id, AttemptVerdict(SportAttemptOutcome.FAILED, failureReason(failure)))
+                    return@safely
+                }
                 val answeredAt = clock.now()
+                if (bookedAlready) {
+                    safely { markSatisfied(queue, lesson.id) }
+                    safely { widgets.refreshScheduleWidgets() }
+                    attempt.answered(lesson.id, AttemptVerdict(SportAttemptOutcome.SKIPPED, ALREADY_BOOKED), answeredAt)
+                    return@safely
+                }
                 when (result) {
                     SportSignResult.Booked -> {
                         val notice = SportSignNotice(lesson.id, section, lesson.start, booked = true)
@@ -142,6 +169,18 @@ class SportSignPushBooker(
             QueueKind.FREE -> FcmDecoder.sportFreeSignLessons(single).sportLessons
         }
         return lessons.single()
+    }
+
+    /**
+     * Whether the personal calendar has [lesson]. The range is the lesson's UTC date and its neighbours, which covers
+     * its date in Moscow.
+     */
+    private suspend fun isInCalendar(lesson: SportLessonDto): Boolean {
+        val day = lesson.start.toLocalDateTime(TimeZone.UTC).date
+        val calendar = withContext(dispatchers.io) {
+            myItmo.sport.getPersonalSportCalendar(day.minus(1, DateTimeUnit.DAY), day.plus(1, DateTimeUnit.DAY))
+        }
+        return calendar.any { date -> date.lessons.orEmpty().any { it.id == lesson.id } }
     }
 
     private suspend fun markSatisfied(queue: QueueKind, id: Long) = when (queue) {
@@ -199,5 +238,8 @@ class SportSignPushBooker(
         const val TAG = "SportSignPush"
         const val LESSONS = "sportLessons"
         const val MAX_LESSONS = 100
+
+        /** The attempt report's reason for a refused lesson that is booked already; Backend stores any code. */
+        const val ALREADY_BOOKED = "already_booked"
     }
 }

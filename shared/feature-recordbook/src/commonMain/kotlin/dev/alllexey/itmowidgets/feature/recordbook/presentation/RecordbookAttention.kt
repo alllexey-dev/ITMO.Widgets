@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.feature.recordbook.presentation
 
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSportState
+import dev.alllexey.itmowidgets.feature.recordbook.domain.earnsCreditFor
 import dev.alllexey.itmowidgets.feature.recordbook.domain.isBelowMinimum
 import dev.alllexey.itmowidgets.feature.recordbook.domain.isSportBehind
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookControl
@@ -27,7 +28,7 @@ fun attentionReason(
     controls: List<RecordbookControl>?,
     now: Instant
 ): RecordbookAttentionReason? {
-    if (subject.status == RecordbookSubjectStatus.PASSED) return null
+    if (subject.status == RecordbookSubjectStatus.PASSED || sport.earnsCreditFor(subject)) return null
     if (subject.absent) return RecordbookAttentionReason.Absent
     controls?.firstOrNull { !it.additional && it.isBelowMinimum }
         ?.let { return RecordbookAttentionReason.BelowMinimum(it.name) }

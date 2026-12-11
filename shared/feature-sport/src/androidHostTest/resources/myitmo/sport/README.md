@@ -17,8 +17,10 @@ copied unchanged from MyItmoApi (`M/`) commit `3a85bd82a9c9a6101ae0f8aeb85cc3ed1
 | `current-semester.json` | `M/kmp/fixtures/sport/current-semester.json` |
 | `chosen.json` | `M/kmp/fixtures/sport/chosen.json` |
 | `lessons.json` | `M/kmp/fixtures/sport/lessons.json` |
-| `sign-in-error.json` | `M/kmp/fixtures/sport/sign-in-error.json` |
-| `sign-out-error.json` | `M/kmp/fixtures/sport/sign-out-error.json` |
+| `sign-in-error.json` | `M/fixtures/sport/sign-in-error.json` of MyItmoApi 2.5.2: the refusal as the server words it |
+| `sign-out-error.json` | `M/fixtures/sport/sign-out-error.json` of MyItmoApi 2.5.2 |
+| `sign-out.json` | `M/fixtures/sport/sign-out.json` of MyItmoApi 2.5.2: a withdrawal is answered with a null result |
+| `calendar-booked.json` | not vendored: a personal calendar with the lessons 9001 and 9002 of the FCM fixtures |
 | `empty.json` | `M/kmp/fixtures/sport/empty.json` |
 
 Backend sport and FCM fixtures are not copied: the tests read them by path from

@@ -31,4 +31,9 @@ class RecordbookBarsMergeTest {
         assertNull(merged.single().score)
         assertNull(merged.single().rate)
     }
+    @Test fun `a BARS journal cannot clear an official physical education result`() {
+        val pe = recordbookSubject(name = "Физическая культура и спорт (базовая)").copy(rate = "Незачёт")
+        val journal = barsSubject(name = pe.name, score = null, rate = null)
+        assertEquals(listOf(pe), RecordbookBarsMerge.apply(listOf(pe), listOf(journal)))
+    }
 }
