@@ -68,7 +68,7 @@ private struct WidgetGalleryCard: View {
 
     var body: some View {
         ItmoCard {
-            WidgetPreview(format: card.format, previews: previews)
+            WidgetPreview(format: card.format, previews: previews, mode: card.preview.theme?.mode ?? .system)
                 .accessibilityIdentifier("settings.widgets.\(card.format.name.lowercased()).preview")
             HStack(spacing: ItmoSpacing.content) {
                 VStack(alignment: .leading, spacing: ItmoSpacing.related) {
@@ -135,31 +135,32 @@ private struct WidgetGalleryCard: View {
 struct WidgetPreview: View {
     let format: WidgetFormat
     let previews: WidgetGalleryPreviews
+    let mode: ThemeMode
 
     var body: some View {
         switch format {
         case .next:
-            WidgetStage(size: WidgetFamilySizes.medium) {
+            WidgetStage(size: WidgetFamilySizes.medium, mode: mode) {
                 previews.next.map { NextLessonEntryView(entry: $0, family: .systemMedium) }
             }
         case .day:
-            WidgetStage(size: WidgetFamilySizes.large) {
+            WidgetStage(size: WidgetFamilySizes.large, mode: mode) {
                 previews.day.map { DayEntryView(entry: $0) }
             }
         case .cards:
-            WidgetStage(size: WidgetFamilySizes.large) {
+            WidgetStage(size: WidgetFamilySizes.large, mode: mode) {
                 previews.cards.map { CardsEntryView(entry: $0) }
             }
         case .list:
-            WidgetStage(size: WidgetFamilySizes.medium) {
+            WidgetStage(size: WidgetFamilySizes.medium, mode: mode) {
                 previews.list.map { ClassicListEntryView(entry: $0, family: .systemMedium) }
             }
         case .sport:
-            WidgetStage(size: WidgetFamilySizes.medium) {
+            WidgetStage(size: WidgetFamilySizes.medium, mode: mode) {
                 previews.sport.map { SportEntryView(entry: $0, family: .systemMedium) }
             }
         case .pass:
-            WidgetStage(size: WidgetFamilySizes.small) {
+            WidgetStage(size: WidgetFamilySizes.small, mode: mode) {
                 previews.pass.map { QrWidgetEntryView(entry: $0) }
             }
         }
@@ -173,12 +174,19 @@ enum WidgetFamilySizes {
     static let large = CGSize(width: 364, height: 382)
 }
 
-/// A widget laid out at `size`, shrunk to the width it gets, with the home screen's corner, on a wallpaper of the
-/// app's container roles. Both use the app's appearance. Nothing in it is a button: the gallery's controls are below it.
+extension EnvironmentValues {
+    /// The device's appearance when the app has a light/dark override.
+    @Entry var systemColorScheme: ColorScheme?
+}
+
+/// A widget laid out at `size` and scaled onto a wallpaper of the app's container roles.
 struct WidgetStage<Content: View>: View {
     let size: CGSize
     var lock = false
+    let mode: ThemeMode
     @ViewBuilder let content: Content
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.systemColorScheme) private var systemColorScheme
 
     var body: some View {
         Color.clear
@@ -188,6 +196,7 @@ struct WidgetStage<Content: View>: View {
                 GeometryReader { geometry in
                     let scale = geometry.size.width / size.width
                     content
+                        .environment(\.colorScheme, mode.colorScheme ?? systemColorScheme ?? colorScheme)
                         .environment(\.paintsWidgetTile, true)
                         .frame(width: size.width, height: size.height)
                         .clipShape(.rect(cornerRadius: 22, style: .continuous))
@@ -283,7 +292,7 @@ struct WidgetSettingsSheetContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: ItmoSpacing.content) {
-            WidgetPreview(format: card.format, previews: previews)
+            WidgetPreview(format: card.format, previews: previews, mode: card.preview.theme?.mode ?? .system)
             if let note = card.settingsNote?.resolved {
                 Text(verbatim: note)
                     .font(.itmo(.bodySmall))

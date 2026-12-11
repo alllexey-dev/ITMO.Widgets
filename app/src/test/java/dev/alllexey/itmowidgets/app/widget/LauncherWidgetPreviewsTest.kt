@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Process
 import android.view.View
 import android.widget.FrameLayout
@@ -63,28 +64,38 @@ class LauncherWidgetPreviewsTest {
 
     @Test
     @Config(sdk = [29, 35])
-    fun explicitModeOverridesHostEvenWithTheAppPaletteOff() = runTest {
+    fun appThemeOverridesHostOnlyWhileWidgetsFollowIt() = runTest {
         val appearance = AppearancePreferences(InMemoryPreferencesDataStore())
         val themes = AndroidWidgetThemeSource(context, appearance)
-        appearance.setWidgetsFollowTheme(false)
         val scenario = SchedulePreviewScenario(ScheduleWidgetSelector())
 
         for ((selected, hostMode) in listOf(ThemeMode.DARK to ThemeMode.LIGHT, ThemeMode.LIGHT to ThemeMode.DARK)) {
             appearance.updateTheme { it.copy(mode = selected) }
-            val theme = themes.current()
-            assertEquals(WidgetTheme(mode = selected), theme)
             val host = context.inWidgetNightMode(hostMode)
-            val expected = context.inWidgetNightMode(selected)
-            val views = NextLessonWidgetRenderer.layout(
+            fun render(theme: WidgetTheme) = NextLessonWidgetRenderer.layout(
                 host, ScheduleWidgetSnapshot.signedOut(), theme, scenario.instant(SchedulePreviewMoment.LESSON),
                 widgetId = null, medium = false,
-            )
-            val root = views.apply(host, FrameLayout(host))
-            val surface = root.findViewById<ImageView>(R.id.widget_theme_surface)
-            assertEquals(View.VISIBLE, surface.visibility)
+            ).apply(host, FrameLayout(host))
+
+            appearance.setWidgetsFollowTheme(true)
+            val theme = themes.current()
+            val palette = requireNotNull(theme.palette)
+            assertEquals(selected, theme.mode)
+            val themed = render(theme)
+            assertEquals(View.VISIBLE, themed.findViewById<ImageView>(R.id.widget_theme_surface).visibility)
             assertEquals(
-                ContextCompat.getColor(expected, R.color.widget_on_surface_variant),
-                root.findViewById<TextView>(R.id.widget_message).currentTextColor,
+                Color.BLACK or palette.roles(dark = selected == ThemeMode.DARK).onSurfaceVariant,
+                themed.findViewById<TextView>(R.id.widget_message).currentTextColor,
+            )
+
+            appearance.setWidgetsFollowTheme(false)
+            val systemTheme = themes.current()
+            assertEquals(WidgetTheme(), systemTheme)
+            val system = render(systemTheme)
+            assertEquals(View.GONE, system.findViewById<ImageView>(R.id.widget_theme_surface).visibility)
+            assertEquals(
+                ContextCompat.getColor(host, R.color.widget_on_surface_variant),
+                system.findViewById<TextView>(R.id.widget_message).currentTextColor,
             )
         }
     }

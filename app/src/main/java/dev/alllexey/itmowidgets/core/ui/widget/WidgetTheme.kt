@@ -6,7 +6,7 @@ import dev.alllexey.itmowidgets.core.settings.WidgetPalette
 import dev.alllexey.itmowidgets.core.settings.WidgetPreviewSettings
 import dev.alllexey.itmowidgets.designsystem.theme.widgetPalette
 
-/** Light/dark mode and the optional app palette are independent widget settings. */
+/** The appearance of one Android widget render. The defaults use the launcher's appearance. */
 data class WidgetTheme(
     val palette: WidgetPalette? = null,
     val mode: ThemeMode = ThemeMode.SYSTEM,
@@ -17,4 +17,4 @@ fun interface WidgetThemeSource {
 }
 
 fun WidgetPreviewSettings.widgetTheme(context: Context): WidgetTheme =
-    WidgetTheme(theme?.widgetPalette(context), mode)
+    WidgetTheme(theme?.widgetPalette(context), theme?.mode ?: ThemeMode.SYSTEM)

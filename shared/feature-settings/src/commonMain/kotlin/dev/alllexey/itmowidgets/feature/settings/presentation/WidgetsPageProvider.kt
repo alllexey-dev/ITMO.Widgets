@@ -159,31 +159,31 @@ internal class WidgetGalleryRows(private val capabilities: PlatformCapabilities,
             cards = listOf(
                 card(
                     state, WidgetFormat.NEXT, SettingsStrings.settings_widget_next_title, SettingsStrings.settings_widget_next_description,
-                    WidgetPreviewSettings.Schedule(local.scheduleWidget, ScheduleWidgetFormat.COMPACT, theme, local.theme.mode), nextSections(local), sample
+                    WidgetPreviewSettings.Schedule(local.scheduleWidget, ScheduleWidgetFormat.COMPACT, theme), nextSections(local), sample
                 ),
                 card(
                     state, WidgetFormat.DAY, SettingsStrings.settings_widget_day_title, SettingsStrings.settings_widget_day_description,
-                    WidgetPreviewSettings.Schedule(local.scheduleWidget, ScheduleWidgetFormat.FULL, theme, local.theme.mode), daySections(local), sample
+                    WidgetPreviewSettings.Schedule(local.scheduleWidget, ScheduleWidgetFormat.FULL, theme), daySections(local), sample
                 ),
                 card(
                     state, WidgetFormat.CARDS, SettingsStrings.settings_widget_cards_title, SettingsStrings.settings_widget_cards_description,
-                    WidgetPreviewSettings.Schedule(local.scheduleWidget, ScheduleWidgetFormat.CARDS, theme, local.theme.mode), daySections(local),
+                    WidgetPreviewSettings.Schedule(local.scheduleWidget, ScheduleWidgetFormat.CARDS, theme), daySections(local),
                     UiText.Res(SettingsStrings.settings_widget_cards_note)
                 ),
                 card(
                     state, WidgetFormat.LIST, SettingsStrings.settings_widget_list_title, SettingsStrings.settings_widget_list_description,
-                    WidgetPreviewSettings.Schedule(local.scheduleWidget, ScheduleWidgetFormat.LIST, theme, local.theme.mode), daySections(local),
+                    WidgetPreviewSettings.Schedule(local.scheduleWidget, ScheduleWidgetFormat.LIST, theme), daySections(local),
                     UiText.Res(SettingsStrings.settings_widget_list_note)
                 ),
                 card(
                     state, WidgetFormat.SPORT, SettingsStrings.settings_widget_sport_title, SettingsStrings.settings_widget_sport_description,
-                    WidgetPreviewSettings.Sport(theme, local.theme.mode), emptyList(), null
+                    WidgetPreviewSettings.Sport(theme), emptyList(), null
                 ),
                 card(
                     state, WidgetFormat.PASS, SettingsStrings.settings_widget_pass_title,
                     if (local.qrWidget.spoilerEnabled) SettingsStrings.settings_widget_pass_description
                     else SettingsStrings.settings_widget_pass_open_description,
-                    WidgetPreviewSettings.Qr(local.qrWidget, theme, local.theme.mode), qrSections(state),
+                    WidgetPreviewSettings.Qr(local.qrWidget, theme), qrSections(state),
                     UiText.Res(SettingsStrings.settings_widget_apply_note)
                 ),
             ),

@@ -329,8 +329,9 @@ its own Swift `FileLock` for the length of one push.
 
 The widget extension reads App Group files on each timeline request and makes no network call.
 
-- `ShellView` saves the device's `Тема` with `WidgetThemeMode` in the App Group and requests a WidgetKit reload
-  after a change. The Home Screen timelines and WidgetKit's picker read that mode for their full-colour views.
+- `ShellView` saves the widget mode with `WidgetThemeMode` in the App Group and requests a WidgetKit reload after
+  a change. The mode comes from `Тема` while `Виджеты в цвет темы` is on and is `Системная` when it is off.
+  The Home Screen timelines and WidgetKit's picker read that mode for their full-colour views.
   A missing or unreadable file means `Системная`, and the device preference survives sign-out.
 - QR widget (`Extensions/Widgets/Qr/`): signed out, spoiler, revealed and expired states; the spoiler is a
   `Button(intent: RevealQrIntent())` that shows the code for 30 s. Options come from qr-pass-v1.json.

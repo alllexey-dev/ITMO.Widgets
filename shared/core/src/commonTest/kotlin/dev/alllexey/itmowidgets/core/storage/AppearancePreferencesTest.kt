@@ -133,10 +133,18 @@ class AppearancePreferencesTest {
     }
 
     @Test
-    fun theWidgetsKeepTheLaunchersLightOrDark() = runTest {
+    fun theWidgetModeReturnsToSystemWhenFollowingTheAppIsTurnedOff() = runTest {
         preferences.updateTheme { it.copy(accent = AccentColor.TEAL, mode = ThemeMode.DARK) }
 
         assertEquals(ThemeSpec(accent = AccentColor.TEAL), preferences.observeWidgetTheme().first())
+        assertEquals(ThemeMode.DARK, preferences.observeWidgetThemeMode().first())
+
+        preferences.setWidgetsFollowTheme(false)
+        assertEquals(ThemeMode.SYSTEM, preferences.observeWidgetThemeMode().first())
+        assertEquals(ThemeMode.DARK, preferences.observeTheme().first().mode)
+
+        preferences.setWidgetsFollowTheme(true)
+        assertEquals(ThemeMode.DARK, preferences.observeWidgetThemeMode().first())
     }
 
     private companion object {

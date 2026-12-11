@@ -149,8 +149,9 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
   style, contrast; with `Как обои` at the default style and contrast the wallpaper's scheme on Android 12+, the brand
   scheme elsewhere). The widgets keep their layouts, shapes, lesson type colours and status tones
   (`очередь`, `записаны`). The switch controls the palette.
-- Android widgets and full-colour iOS Home Screen widgets use `Тема` in `Оформление`, independently of the palette
-  switch. Tinted and clear iOS widgets and the Lock Screen use the system's rendering.
+- Android widgets and full-colour iOS Home Screen widgets use `Тема` in `Оформление` while the switch is on.
+  With the switch off, widgets use their default palette and the system's mode. Tinted and clear iOS widgets
+  and the Lock Screen use the system's rendering.
 - `Чёрный фон` does not reach the widgets: a widget is a card on the home screen, so it keeps the surface tone (a black
   tile would vanish on a dark wallpaper).
 - One resolver: `ThemeSpec.widgetPalette()` (`:shared:core`, `core/settings/ThemeSeeds.kt`, built without Compose from
@@ -162,8 +163,7 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
   selects resources and light/dark pairs on Android 12+. Older launchers and the QR bitmap use the system mode at
   the last render.
 - QR precedence (`QrColorResolver`): without `Динамические цвета` the code is black on white (it always scans).
-  With them the code and spoiler use the selected mode. The palette switch chooses between the app's scheme and
-  the default colours for that mode.
+  With them the code and spoiler use the same palette and mode rules as the other widgets.
 - The switch or any `Оформление` change redraws installed widgets at once (`WidgetRefreshRequester.refreshAll`); the
   gallery's previews follow both.
 

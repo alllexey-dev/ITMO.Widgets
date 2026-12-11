@@ -11,6 +11,8 @@ struct ShellView: View {
     let session: ShellSession
     @State private var showPass = false
     @State private var themeMode = ThemeMode.system
+    @State private var systemColorScheme = ColorScheme.light
+    @Environment(\.scenePhase) private var scenePhase
     @State private var updateOffer = AppUpdateOffer()
     @AppStorage(BetaNotice.shownKey) private var betaNoticeShown = false
 
@@ -34,8 +36,13 @@ struct ShellView: View {
                 guard let appearance = IosKoin.shared.get(type: AppearancePreferences.self) as? AppearancePreferences else { return }
                 for await theme in appearance.observeTheme() {
                     themeMode = theme.mode
+                }
+            }
+            .task {
+                guard let appearance = IosKoin.shared.get(type: AppearancePreferences.self) as? AppearancePreferences else { return }
+                for await mode in appearance.observeWidgetThemeMode() {
                     if let container = AppGroupSnapshot.container(),
-                       (try? theme.mode.widgetThemeMode.writeIfChanged(in: container)) == true {
+                       (try? mode.widgetThemeMode.writeIfChanged(in: container)) == true {
                         WidgetCenter.shared.reloadAllTimelines()
                     }
                 }
@@ -46,6 +53,11 @@ struct ShellView: View {
                     .id(sheet.id)
                     .environment(router)
             }
+            .onChange(of: scenePhase, initial: true) {
+                let screen = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen
+                systemColorScheme = screen?.traitCollection.userInterfaceStyle == .dark ? .dark : .light
+            }
+            .environment(\.systemColorScheme, themeMode == .system ? nil : systemColorScheme)
             // On the root, so the window and every sheet and alert take it.
             .preferredColorScheme(themeMode.colorScheme)
     }

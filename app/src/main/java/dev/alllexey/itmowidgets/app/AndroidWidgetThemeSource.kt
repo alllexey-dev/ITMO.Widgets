@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.app
 
 import android.content.Context
+import dev.alllexey.itmowidgets.core.settings.ThemeMode
 import dev.alllexey.itmowidgets.core.storage.AppearancePreferences
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
@@ -14,7 +15,7 @@ class AndroidWidgetThemeSource(
 ) : WidgetThemeSource {
 
     override suspend fun current(): WidgetTheme {
-        val (theme, followPalette) = appearance.observeWidgetAppearance().first()
-        return WidgetTheme(theme.takeIf { followPalette }?.widgetPalette(context), theme.mode)
+        val theme = appearance.observeWidgetAppearance().first()
+        return WidgetTheme(theme?.widgetPalette(context), theme?.mode ?: ThemeMode.SYSTEM)
     }
 }

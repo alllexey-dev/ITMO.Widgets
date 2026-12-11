@@ -45,15 +45,19 @@ class AppearancePreferences(dataStore: DataStore<Preferences>) : DataStorePrefer
         write(WIDGETS_FOLLOW_THEME, enabled)
     }
 
-    /** The theme and palette switch from the same preferences snapshot. */
-    fun observeWidgetAppearance(): Flow<Pair<ThemeSpec, Boolean>> = observe {
-        themeOf(it) to (it[WIDGETS_FOLLOW_THEME] ?: FOLLOW_THEME_DEFAULT)
+    /** The full app theme while widgets follow it. */
+    fun observeWidgetAppearance(): Flow<ThemeSpec?> = observe(::widgetAppearanceOf)
+
+    /** The effective light/dark mode saved for WidgetKit. */
+    fun observeWidgetThemeMode(): Flow<ThemeMode> = observe {
+        widgetAppearanceOf(it)?.mode ?: ThemeMode.SYSTEM
     }
 
     /** The palette inputs for the iOS snapshots, with light/dark mode stored separately. */
-    fun observeWidgetTheme(): Flow<ThemeSpec?> = observe {
-        if (it[WIDGETS_FOLLOW_THEME] ?: FOLLOW_THEME_DEFAULT) themeOf(it).copy(mode = ThemeMode.SYSTEM) else null
-    }
+    fun observeWidgetTheme(): Flow<ThemeSpec?> = observe { widgetAppearanceOf(it)?.copy(mode = ThemeMode.SYSTEM) }
+
+    private fun widgetAppearanceOf(preferences: Preferences): ThemeSpec? =
+        if (preferences[WIDGETS_FOLLOW_THEME] ?: FOLLOW_THEME_DEFAULT) themeOf(preferences) else null
 
     private fun themeOf(preferences: Preferences) = ThemeSpec(
         accent = safeEnumOf(preferences[ACCENT_COLOR], AccentColor.WALLPAPER),
