@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.feature.schedule.presentation.feed
 import dev.alllexey.itmowidgets.core.lesson.LessonChange
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
 import dev.alllexey.itmowidgets.core.lesson.LessonState
+import dev.alllexey.itmowidgets.core.lesson.SportMark
 import dev.alllexey.itmowidgets.core.lesson.TimelineItem
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.UiText
@@ -98,15 +99,38 @@ class ScheduleFeedPresenterTest {
     }
 
     @Test
-    fun theStripCountsTheLessonsThatTakePlaceAndMarksAChange() {
-        val changed = feedLesson("10:00", "11:30").copy(change = LessonChange(now, previousRoom = "1506"))
-        val cancelled = feedLesson("11:40", "13:10").copy(change = LessonChange(now, cancelled = true))
-        val state = ScheduleFeedPresenter.state(input(listOf(LessonDay(day(2), listOf(changed, cancelled), null))))
+    fun theStripListsTypesInStartOrderForLessonsThatTakePlaceAndMarksAChange() {
+        val lecture = feedLesson("08:20", "09:50").copy(typeId = 1)
+        val practice = feedLesson("10:00", "11:30").copy(typeId = 3, change = LessonChange(now, previousRoom = "1506"))
+        val cancelled = feedLesson("11:40", "13:10").copy(typeId = 1, change = LessonChange(now, cancelled = true))
+        val lab = feedLesson("15:20", "16:50").copy(typeId = 2)
+        val queued = feedLesson("15:20", "16:50").copy(typeId = 11, sport = SportMark.QUEUED)
+        val booked = feedLesson("17:00", "18:30").copy(typeId = 11, sport = SportMark.BOOKED)
+        val lessons = listOf(booked, cancelled, practice, lab, queued, lecture)
+        val state = ScheduleFeedPresenter.state(input(listOf(LessonDay(day(2), lessons, null))))
 
         val wednesday = state.weeks[state.selectedWeek].days[2]
-        assertEquals(1, wednesday.lessons)
-        assertTrue(wednesday.changed)
+        assertEquals(listOf(StripDot(1, false), StripDot(3, true), StripDot(2, false), StripDot(11, false)), wednesday.dots)
         assertEquals("ср", wednesday.weekday)
+    }
+
+    @Test
+    fun changesWithoutAVisibleLessonKeepTheDayWarning() {
+        val regular = feedLesson("08:20", "09:50").copy(typeId = 1)
+        val changed = feedLesson("10:00", "11:30").copy(change = LessonChange(now, previousRoom = "1506"))
+        val cancelled = changed.copy(change = LessonChange(now, cancelled = true))
+        val days = listOf(
+            LessonDay(day(0), listOf(cancelled), null),
+            LessonDay(day(1), List(5) { regular } + changed, null),
+            LessonDay(day(2), listOf(regular, regular, cancelled), null),
+        )
+        val state = ScheduleFeedPresenter.state(input(days))
+        val strip = state.weeks[state.selectedWeek].days
+        val warning = StripDot(null, true)
+        assertEquals(listOf(warning), strip[0].dots)
+        assertEquals(List(4) { StripDot(1, false) } + warning, strip[1].dots)
+        assertEquals(listOf(StripDot(1, false), warning), strip[2].dots)
+        assertTrue(strip[3].dots.isEmpty())
     }
 
     @Test

@@ -60,6 +60,7 @@ import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.kit.WeekStrip
 import dev.alllexey.itmowidgets.designsystem.kit.WeekStripDay
+import dev.alllexey.itmowidgets.designsystem.kit.WeekStripDot
 import dev.alllexey.itmowidgets.designsystem.kit.toTimelineRows
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.schedule.presentation.feed.FeedRow
@@ -320,7 +321,15 @@ internal fun ScheduleWeekPager(state: ScheduleFeedUiState, actions: ScheduleFeed
     ) { page ->
         val week = weeks[page]
         WeekStrip(
-            week.days.map { WeekStripDay(it.weekday, it.number, it.lessons, it.changed, it.today, it.past) },
+            week.days.map {
+                WeekStripDay(
+                    weekday = it.weekday,
+                    number = it.number,
+                    today = it.today,
+                    past = it.past,
+                    dots = it.dots.map { dot -> WeekStripDot(dot.typeId, dot.changed) },
+                )
+            },
             selected = week.days.indexOfFirst { it.date == state.selected }.takeIf { it >= 0 },
             onDayClick = { index -> actions.onDay(week.days[index].date) },
             modifier = Modifier.padding(vertical = ItmoTheme.spacing.compact).testTag(ScheduleFeedTestTags.week(week.monday)),

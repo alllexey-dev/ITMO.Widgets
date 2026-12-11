@@ -167,13 +167,20 @@ object ScheduleFeedPresenter {
                 date = date,
                 weekday = DateTexts.shortWeekday(date.dayOfWeek),
                 number = date.format(DateTexts.DAY),
-                lessons = lessons.count { it.counts() },
-                changed = lessons.any { it.change != null },
+                dots = stripDots(lessons),
                 today = date == today,
                 past = date < today,
             )
         },
     )
+
+    private fun stripDots(lessons: List<DayLesson>): List<StripDot> {
+        val dots = lessons.filter { it.counts() }.sortedBy { it.start }.take(MAX_DOTS)
+            .map { StripDot(it.typeId, changed = it.change != null) }
+        if (dots.any { it.changed } || lessons.none { it.change != null }) return dots
+        // A cancellation or a change beyond the first five: keep the day warning without outlining another lesson.
+        return dots.dropLast(1) + StripDot(typeId = null, changed = true)
+    }
 
     private fun mondays(window: ClosedRange<LocalDate>): List<LocalDate> =
         generateSequence(monday(window.start)) { it.plus(1, DateTimeUnit.WEEK) }.takeWhile { it <= window.endInclusive }.toList()
@@ -213,5 +220,6 @@ object ScheduleFeedPresenter {
 
     private fun String.capitalized() = replaceFirstChar { it.uppercaseChar() }
 
+    private const val MAX_DOTS = 5
     private const val SUNDAY_OFFSET = 6
 }

@@ -37,16 +37,15 @@ data class ScheduleFeedUiState(
 /** One page of the week strip, Monday to Sunday. */
 data class StripWeek(val monday: LocalDate, val days: List<StripDay>)
 
-/**
- * A day of the strip: [weekday] `пн`, [number] `7`, a dot per lesson up to [lessons], [changed] a change on one of
- * them; [today] and [past] colour it.
- */
+/** A lesson in start order. A null type marks a change without a visible lesson, such as a cancellation. */
+data class StripDot(val typeId: Int?, val changed: Boolean)
+
+/** A day of the strip: [weekday] `пн`, [number] `7` and up to five [dots]. */
 data class StripDay(
     val date: LocalDate,
     val weekday: String,
     val number: String,
-    val lessons: Int,
-    val changed: Boolean,
+    val dots: List<StripDot>,
     val today: Boolean,
     val past: Boolean,
 )
