@@ -45,10 +45,12 @@ class AppearancePreferences(dataStore: DataStore<Preferences>) : DataStorePrefer
         write(WIDGETS_FOLLOW_THEME, enabled)
     }
 
-    /**
-     * The appearance the widgets draw with, or null while they keep their own colours. Without the app's light or dark
-     * mode: the widgets keep the launcher's, so a change of it redraws none.
-     */
+    /** The theme and palette switch from the same preferences snapshot. */
+    fun observeWidgetAppearance(): Flow<Pair<ThemeSpec, Boolean>> = observe {
+        themeOf(it) to (it[WIDGETS_FOLLOW_THEME] ?: FOLLOW_THEME_DEFAULT)
+    }
+
+    /** The palette inputs for the iOS snapshots, with light/dark mode stored separately. */
     fun observeWidgetTheme(): Flow<ThemeSpec?> = observe {
         if (it[WIDGETS_FOLLOW_THEME] ?: FOLLOW_THEME_DEFAULT) themeOf(it).copy(mode = ThemeMode.SYSTEM) else null
     }

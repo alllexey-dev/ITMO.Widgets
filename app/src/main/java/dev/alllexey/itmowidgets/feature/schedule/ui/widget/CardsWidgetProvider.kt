@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import dev.alllexey.itmowidgets.core.settings.WidgetPaletteSource
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.di.KoinStarter
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.CardsWidgetPage
@@ -34,7 +34,7 @@ class CardsWidgetProvider : AppWidgetProvider(), KoinComponent {
     // Resolved on first use, after onReceive() has started Koin.
     private val store: ScheduleWidgetSnapshotStore by inject()
     private val pages: CardsWidgetPageStore by inject()
-    private val palettes: WidgetPaletteSource by inject()
+    private val themes: WidgetThemeSource by inject()
     private val time: AcademicTimeProvider by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -84,7 +84,7 @@ class CardsWidgetProvider : AppWidgetProvider(), KoinComponent {
                 pages.set(widgetId, CardsWidgetPage(page, time.now()))
                 val snapshot = store.read()
                 ScheduleWidgetProviders.render(
-                    context, snapshot, palettes.current(), time.now(), singleIds = NONE, dayIds = NONE, listIds = NONE,
+                    context, snapshot, themes.current(), time.now(), singleIds = NONE, dayIds = NONE, listIds = NONE,
                     cardsIds = intArrayOf(widgetId), cardsPages = mapOf(widgetId to page),
                 )
                 // A live widget redraws every minute anyway; otherwise one tick brings the first page back.
@@ -101,7 +101,7 @@ class CardsWidgetProvider : AppWidgetProvider(), KoinComponent {
             try {
                 val now = time.now()
                 ScheduleWidgetProviders.render(
-                    context, store.read(), palettes.current(), now, singleIds = NONE, dayIds = NONE, listIds = NONE,
+                    context, store.read(), themes.current(), now, singleIds = NONE, dayIds = NONE, listIds = NONE,
                     cardsIds = ids, cardsPages = pages.currentPages(ids, now, time.timeZone),
                 )
                 // WorkManager toggling its own components re-sends APPWIDGET_UPDATE: only the throttled

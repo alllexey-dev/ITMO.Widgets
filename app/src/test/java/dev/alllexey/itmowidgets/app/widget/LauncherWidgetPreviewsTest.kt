@@ -6,19 +6,31 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Process
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ApplicationProvider
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
 import dev.alllexey.itmowidgets.R
+import dev.alllexey.itmowidgets.app.AndroidWidgetThemeSource
 import dev.alllexey.itmowidgets.app.WidgetPickerPreviews
 import dev.alllexey.itmowidgets.core.navigation.WidgetProviders
+import dev.alllexey.itmowidgets.core.settings.ThemeMode
+import dev.alllexey.itmowidgets.core.storage.AppearancePreferences
 import dev.alllexey.itmowidgets.core.storage.DeviceHintPreferences
 import dev.alllexey.itmowidgets.core.storage.WidgetSettingsPreferences
 import dev.alllexey.itmowidgets.core.testing.InMemoryPreferencesDataStore
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetColors
 import dev.alllexey.itmowidgets.core.ui.widget.inSystemNightMode
+import dev.alllexey.itmowidgets.core.ui.widget.inWidgetNightMode
 import dev.alllexey.itmowidgets.feature.debug.ui.PreviewHostApplication
+import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewMoment
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewScenario
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSelector
+import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSnapshot
+import dev.alllexey.itmowidgets.feature.schedule.ui.widget.NextLessonWidgetRenderer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -30,7 +42,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The widgets the launcher shows before one is placed: drawn in the system's mode, the picker's given only on a change. */
+/** The launcher uses the selected mode and receives new previews only when their inputs change. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = PreviewHostApplication::class)
 class LauncherWidgetPreviewsTest {
@@ -45,15 +57,44 @@ class LauncherWidgetPreviewsTest {
         val preview = darkApp.inSystemNightMode()
 
         assertEquals(Configuration.UI_MODE_NIGHT_NO, preview.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
-        assertEquals(ContextCompat.getColor(context, R.color.widget_surface), WidgetColors(preview, null).resolve(R.color.widget_surface))
+        assertEquals(ContextCompat.getColor(context, R.color.widget_surface), WidgetColors(preview, WidgetTheme()).resolve(R.color.widget_surface))
         assertSame(context, context.inSystemNightMode())
+    }
+
+    @Test
+    @Config(sdk = [29, 35])
+    fun explicitModeOverridesHostEvenWithTheAppPaletteOff() = runTest {
+        val appearance = AppearancePreferences(InMemoryPreferencesDataStore())
+        val themes = AndroidWidgetThemeSource(context, appearance)
+        appearance.setWidgetsFollowTheme(false)
+        val scenario = SchedulePreviewScenario(ScheduleWidgetSelector())
+
+        for ((selected, hostMode) in listOf(ThemeMode.DARK to ThemeMode.LIGHT, ThemeMode.LIGHT to ThemeMode.DARK)) {
+            appearance.updateTheme { it.copy(mode = selected) }
+            val theme = themes.current()
+            assertEquals(WidgetTheme(mode = selected), theme)
+            val host = context.inWidgetNightMode(hostMode)
+            val expected = context.inWidgetNightMode(selected)
+            val views = NextLessonWidgetRenderer.layout(
+                host, ScheduleWidgetSnapshot.signedOut(), theme, scenario.instant(SchedulePreviewMoment.LESSON),
+                widgetId = null, medium = false,
+            )
+            val root = views.apply(host, FrameLayout(host))
+            val surface = root.findViewById<ImageView>(R.id.widget_theme_surface)
+            assertEquals(View.VISIBLE, surface.visibility)
+            assertEquals(
+                ContextCompat.getColor(expected, R.color.widget_on_surface_variant),
+                root.findViewById<TextView>(R.id.widget_message).currentTextColor,
+            )
+        }
     }
 
     @Test
     fun thePickerGetsItsPreviewsOnceUntilAnInputChanges() = runTest {
         val settings = WidgetSettingsPreferences(InMemoryPreferencesDataStore())
+        var theme = WidgetTheme()
         val previews = WidgetPickerPreviews(
-            context, SchedulePreviewScenario(ScheduleWidgetSelector()), { null }, settings,
+            context, SchedulePreviewScenario(ScheduleWidgetSelector()), { theme }, settings,
             DeviceHintPreferences(InMemoryPreferencesDataStore()), CoroutineScope(coroutineContext),
         )
         val manager = AppWidgetManager.getInstance(context)
@@ -73,6 +114,11 @@ class LauncherWidgetPreviewsTest {
         assertNull(shown())
 
         settings.setCompactWidgetTeacherHidden(true)
+        previews.publishNow()
+        assertNotNull(shown())
+
+        manager.removeWidgetPreview(next, AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN)
+        theme = WidgetTheme(mode = ThemeMode.DARK)
         previews.publishNow()
         assertNotNull(shown())
     }

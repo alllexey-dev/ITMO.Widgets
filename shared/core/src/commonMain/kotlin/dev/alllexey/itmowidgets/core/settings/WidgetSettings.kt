@@ -50,17 +50,23 @@ data class WidgetAppearance(
  */
 sealed interface WidgetPreviewSettings {
     val theme: ThemeSpec?
+    val mode: ThemeMode
 
     data class Qr(
         val appearance: QrWidgetSettings,
         override val theme: ThemeSpec? = null,
+        override val mode: ThemeMode = ThemeMode.SYSTEM,
     ) : WidgetPreviewSettings
 
     data class Schedule(
         val appearance: ScheduleWidgetSettings,
         val format: ScheduleWidgetFormat,
         override val theme: ThemeSpec? = null,
+        override val mode: ThemeMode = ThemeMode.SYSTEM,
     ) : WidgetPreviewSettings
 
-    data class Sport(override val theme: ThemeSpec? = null) : WidgetPreviewSettings
+    data class Sport(
+        override val theme: ThemeSpec? = null,
+        override val mode: ThemeMode = ThemeMode.SYSTEM,
+    ) : WidgetPreviewSettings
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
 import dev.alllexey.itmowidgets.di.KoinStarter
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSnapshot
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSnapshotStore
@@ -22,21 +23,21 @@ class ScheduleWidgetRemoteViewsService : RemoteViewsService(), KoinComponent {
     override fun getKoin(): Koin = KoinStarter.ensureStarted(applicationContext)
 
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
-        return Factory(applicationContext, get())
+        return Factory(applicationContext, get(), get())
     }
 
     private class Factory(
-        context: Context,
-        private val store: ScheduleWidgetSnapshotStore
+        private val context: Context,
+        private val store: ScheduleWidgetSnapshotStore,
+        private val themes: WidgetThemeSource,
     ) : RemoteViewsFactory {
 
-        private val rowRenderer = ScheduleListRows(context)
-        private var rows = rowRenderer.rows(ScheduleWidgetSnapshot.loading())
+        private var rows = ScheduleListRows(context).rows(ScheduleWidgetSnapshot.loading())
 
         override fun onCreate() = Unit
 
         override fun onDataSetChanged() {
-            rows = rowRenderer.rows(runBlocking { store.read() })
+            rows = runBlocking { ScheduleListRows(context, themes.current()).rows(store.read()) }
         }
 
         override fun getCount(): Int = rows.size

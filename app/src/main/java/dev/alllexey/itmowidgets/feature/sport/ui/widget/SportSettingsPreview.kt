@@ -9,7 +9,7 @@ import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.settings.WidgetPreviewSettings
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetPreview
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetPreviewFrame
-import dev.alllexey.itmowidgets.designsystem.theme.widgetPalette
+import dev.alllexey.itmowidgets.core.ui.widget.widgetTheme
 import dev.alllexey.itmowidgets.feature.sport.domain.widget.SportWidgetSampleLabels
 import dev.alllexey.itmowidgets.feature.sport.domain.widget.SportWidgetSampleState
 import dev.alllexey.itmowidgets.feature.sport.domain.widget.SportWidgetSamples
@@ -47,7 +47,7 @@ class SportSettingsPreview(private val context: Context) : WidgetPreview {
         ): RemoteViews = SportWidgetRenderer.layout(
             context,
             SportWidgetSamples.snapshot(state, labels(context)),
-            settings.theme?.widgetPalette(context),
+            settings.widgetTheme(context),
             widgetId = null,
             medium = medium,
         )

@@ -11,7 +11,7 @@ import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetFormat
 import dev.alllexey.itmowidgets.core.settings.WidgetPreviewSettings
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetPreview
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetPreviewFrame
-import dev.alllexey.itmowidgets.designsystem.theme.widgetPalette
+import dev.alllexey.itmowidgets.core.ui.widget.widgetTheme
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewLabels
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewMoment
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewScenario
@@ -92,7 +92,7 @@ class ScheduleSettingsPreview(
         ): View {
             if (settings.format != ScheduleWidgetFormat.LIST) return views(context, scenario, settings, moment).apply(context, FrameLayout(context))
             val snapshot = scenario.snapshot(settings.appearance, moment, labels(context))
-            return ScheduleListWidgetRenderer.previewView(context, snapshot, settings.theme?.widgetPalette(context), SizeF(DAY_WIDTH_DP, LIST_HEIGHT_DP))
+            return ScheduleListWidgetRenderer.previewView(context, snapshot, settings.widgetTheme(context), SizeF(DAY_WIDTH_DP, LIST_HEIGHT_DP))
         }
 
         /** The widget [settings] describe on the sample day, drawn as the launcher would at its default size. */
@@ -103,14 +103,14 @@ class ScheduleSettingsPreview(
             moment: SchedulePreviewMoment = SchedulePreviewMoment.LESSON,
         ): RemoteViews {
             val snapshot = scenario.snapshot(settings.appearance, moment, labels(context))
-            val palette = settings.theme?.widgetPalette(context)
+            val theme = settings.widgetTheme(context)
             return when (settings.format) {
                 ScheduleWidgetFormat.COMPACT ->
-                    NextLessonWidgetRenderer.layout(context, snapshot, palette, scenario.instant(moment), widgetId = null, medium = true)
+                    NextLessonWidgetRenderer.layout(context, snapshot, theme, scenario.instant(moment), widgetId = null, medium = true)
                 ScheduleWidgetFormat.FULL ->
-                    DayWidgetRenderer.layout(context, snapshot, palette, SizeF(DAY_WIDTH_DP, DAY_HEIGHT_DP), widgetId = null)
+                    DayWidgetRenderer.layout(context, snapshot, theme, SizeF(DAY_WIDTH_DP, DAY_HEIGHT_DP), widgetId = null)
                 ScheduleWidgetFormat.CARDS ->
-                    CardsWidgetRenderer.layout(context, snapshot, palette, SizeF(DAY_WIDTH_DP, DAY_HEIGHT_DP), page = 0, widgetId = null)
+                    CardsWidgetRenderer.layout(context, snapshot, theme, SizeF(DAY_WIDTH_DP, DAY_HEIGHT_DP), page = 0, widgetId = null)
                 ScheduleWidgetFormat.LIST -> error("The classic list is a collection: draw it with view()")
             }
         }

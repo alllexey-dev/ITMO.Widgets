@@ -10,7 +10,7 @@ import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import dev.alllexey.itmowidgets.R
-import dev.alllexey.itmowidgets.core.settings.WidgetPalette
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.durationText
 import dev.alllexey.itmowidgets.core.ui.lessonTypeColorRes
@@ -40,30 +40,30 @@ object CardsWidgetRenderer {
     fun views(
         context: Context,
         snapshot: ScheduleWidgetSnapshot,
-        palette: WidgetPalette?,
+        theme: WidgetTheme,
         sizes: List<SizeF>,
         page: Int,
         widgetId: Int? = null,
     ): RemoteViews {
         val shown = sizes.ifEmpty { listOf(DEFAULT_SIZE) }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && shown.size > 1) {
-            RemoteViews(shown.distinct().associateWith { layout(context, snapshot, palette, it, page, widgetId) })
+            RemoteViews(shown.distinct().associateWith { layout(context, snapshot, theme, it, page, widgetId) })
         } else {
-            layout(context, snapshot, palette, shown.first(), page, widgetId)
+            layout(context, snapshot, theme, shown.first(), page, widgetId)
         }
     }
 
     fun layout(
         base: Context,
         snapshot: ScheduleWidgetSnapshot,
-        palette: WidgetPalette?,
+        theme: WidgetTheme,
         size: SizeF,
         page: Int,
         widgetId: Int?,
     ): RemoteViews {
         // Russian plurals whatever the system language (AppLocale).
         val context = base.withAppLocale()
-        val colors = WidgetColors(context, palette)
+        val colors = WidgetColors(context, theme)
         val texts = ScheduleWidgetTexts(context)
         val scale = snapshot.fullTextSize.scale
         val pages = snapshot.cardsPages()

@@ -16,7 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.widget.RemoteViewsCompat
 import dev.alllexey.itmowidgets.R
-import dev.alllexey.itmowidgets.core.settings.WidgetPalette
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.ui.lessonTypeColorRes
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetColors
@@ -41,11 +41,11 @@ import kotlinx.datetime.format
 object ScheduleListWidgetRenderer {
 
     /** The widget for the launcher's [sizes] (dp); the end marker stays only where it fits in the smallest. */
-    fun views(context: Context, snapshot: ScheduleWidgetSnapshot, palette: WidgetPalette?, widgetId: Int, sizes: List<SizeF>): RemoteViews {
-        val views = shell(context, palette)
+    fun views(context: Context, snapshot: ScheduleWidgetSnapshot, theme: WidgetTheme, widgetId: Int, sizes: List<SizeF>): RemoteViews {
+        val views = shell(context, theme)
         val smallest = sizes.takeIf { it.isNotEmpty() }?.let { all -> SizeF(all.minOf { it.width }, all.minOf { it.height }) }
         RemoteViewsCompat.setRemoteAdapter(
-            context, views, widgetId, R.id.lesson_list, ScheduleListRows(context, palette).collectionItems(snapshot, smallest)
+            context, views, widgetId, R.id.lesson_list, ScheduleListRows(context, theme).collectionItems(snapshot, smallest)
         )
         views.setPendingIntentTemplate(R.id.lesson_list, WidgetIntents.schedule(context, widgetId))
         return views
@@ -55,9 +55,9 @@ object ScheduleListWidgetRenderer {
      * The widget as a plain view for the gallery, the launcher preview images and the screenshots: the same shell and
      * rows, with a local adapter instead of a host's collection.
      */
-    fun previewView(context: Context, snapshot: ScheduleWidgetSnapshot, palette: WidgetPalette?, size: SizeF): View {
-        val root = shell(context, palette).apply(context, FrameLayout(context))
-        val rows = ScheduleListRows(context, palette).rows(snapshot, size)
+    fun previewView(context: Context, snapshot: ScheduleWidgetSnapshot, theme: WidgetTheme, size: SizeF): View {
+        val root = shell(context, theme).apply(context, FrameLayout(context))
+        val rows = ScheduleListRows(context, theme).rows(snapshot, size)
         root.findViewById<ListView>(R.id.lesson_list).adapter = object : BaseAdapter() {
             override fun getCount() = rows.size
             override fun getItem(position: Int) = rows[position]
@@ -75,19 +75,19 @@ object ScheduleListWidgetRenderer {
         return root
     }
 
-    private fun shell(context: Context, palette: WidgetPalette?): RemoteViews =
+    private fun shell(context: Context, theme: WidgetTheme): RemoteViews =
         RemoteViews(context.packageName, R.layout.widget_lesson_list).apply {
-            WidgetColors(context, palette).applyBackground(this)
+            WidgetColors(context, theme).applyBackground(this)
         }
 }
 
 /** One bound list row and its stable id. */
 class ScheduleListRow(val id: Long, val views: RemoteViews)
 
-/** The rows of the classic list; [palette] is the app's theme while the widgets follow it, null for their own colours. */
-class ScheduleListRows(context: Context, private val palette: WidgetPalette? = null) {
+/** The rows of the classic list. */
+class ScheduleListRows(context: Context, theme: WidgetTheme = WidgetTheme()) {
     private val context = context.withAppLocale()
-    private val colors = WidgetColors(this.context, palette)
+    private val colors = WidgetColors(this.context, theme)
     private val texts = ScheduleWidgetTexts(this.context)
 
     fun collectionItems(snapshot: ScheduleWidgetSnapshot, size: SizeF? = null): RemoteViewsCompat.RemoteCollectionItems {

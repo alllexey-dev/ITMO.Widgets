@@ -1,11 +1,11 @@
 package dev.alllexey.itmowidgets.di
 
-import dev.alllexey.itmowidgets.app.AndroidWidgetPaletteSource
+import dev.alllexey.itmowidgets.app.AndroidWidgetThemeSource
 import dev.alllexey.itmowidgets.app.DefaultWidgetPreviewFactory
 import dev.alllexey.itmowidgets.app.WidgetPickerPreviews
 import dev.alllexey.itmowidgets.app.WidgetPinPreviews
 import dev.alllexey.itmowidgets.core.settings.CustomSpoilerRepository
-import dev.alllexey.itmowidgets.core.settings.WidgetPaletteSource
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetPreviewFactory
 import dev.alllexey.itmowidgets.feature.settings.data.AndroidBackgroundWorkAccess
 import dev.alllexey.itmowidgets.feature.settings.data.AndroidQuickSettingsTileAccess
@@ -30,6 +30,6 @@ val androidSettingsModule = module {
     singleOf(::CustomSpoilerRepositoryImpl) { bind<CustomSpoilerRepository>() }
     factoryOf(::AndroidBackgroundWorkAccess) { bind<BackgroundWorkAccess>() }
     factoryOf(::AndroidQuickSettingsTileAccess) { bind<QuickSettingsTileAccess>() }
-    factoryOf(::AndroidWidgetPaletteSource) { bind<WidgetPaletteSource>() }
+    factoryOf(::AndroidWidgetThemeSource) { bind<WidgetThemeSource>() }
     single { appBuild() }
 }

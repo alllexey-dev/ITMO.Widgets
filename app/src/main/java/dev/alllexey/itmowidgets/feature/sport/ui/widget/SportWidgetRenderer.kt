@@ -13,7 +13,7 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import dev.alllexey.itmowidgets.R
-import dev.alllexey.itmowidgets.core.settings.WidgetPalette
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.buildingShortTitle
 import dev.alllexey.itmowidgets.core.ui.lessonTypeColorRes
@@ -36,24 +36,24 @@ import kotlinx.datetime.format
  */
 object SportWidgetRenderer {
 
-    fun views(context: Context, snapshot: SportWidgetSnapshot, palette: WidgetPalette?, widgetId: Int? = null, widthDp: Float = MEDIUM_WIDTH_DP): RemoteViews {
+    fun views(context: Context, snapshot: SportWidgetSnapshot, theme: WidgetTheme, widgetId: Int? = null, widthDp: Float = MEDIUM_WIDTH_DP): RemoteViews {
         val localized = context.withAppLocale()
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && widgetId != null) {
             RemoteViews(
                 mapOf(
-                    SizeF(SMALL_WIDTH_DP, MIN_HEIGHT_DP) to layout(localized, snapshot, palette, widgetId, medium = false),
-                    SizeF(MEDIUM_WIDTH_DP, MIN_HEIGHT_DP) to layout(localized, snapshot, palette, widgetId, medium = true),
+                    SizeF(SMALL_WIDTH_DP, MIN_HEIGHT_DP) to layout(localized, snapshot, theme, widgetId, medium = false),
+                    SizeF(MEDIUM_WIDTH_DP, MIN_HEIGHT_DP) to layout(localized, snapshot, theme, widgetId, medium = true),
                 )
             )
         } else {
-            layout(localized, snapshot, palette, widgetId, medium = widthDp >= MEDIUM_WIDTH_DP)
+            layout(localized, snapshot, theme, widgetId, medium = widthDp >= MEDIUM_WIDTH_DP)
         }
     }
 
-    fun layout(base: Context, snapshot: SportWidgetSnapshot, palette: WidgetPalette?, widgetId: Int?, medium: Boolean): RemoteViews {
+    fun layout(base: Context, snapshot: SportWidgetSnapshot, theme: WidgetTheme, widgetId: Int?, medium: Boolean): RemoteViews {
         // Russian plurals whatever the system language (AppLocale).
         val context = base.withAppLocale()
-        val colors = WidgetColors(context, palette)
+        val colors = WidgetColors(context, theme)
         val views = RemoteViews(context.packageName, if (medium) R.layout.widget_sport_medium else R.layout.widget_sport_small)
         colors.applyBackground(views)
         widgetId?.let { views.setOnClickPendingIntent(android.R.id.background, WidgetIntents.sport(context, it)) }
@@ -86,7 +86,7 @@ object SportWidgetRenderer {
         if (snapshot.done) {
             views.setImageViewBitmap(R.id.ring_visits, ring(size, stroke, 0f, FULL))
             views.setViewVisibility(R.id.ring_bonus, View.GONE)
-            views.setInt(R.id.ring_visits, "setColorFilter", ContextCompat.getColor(context, R.color.widget_ok))
+            colors.tint(views, R.id.ring_visits, R.color.widget_ok)
         } else {
             val visits = FULL * snapshot.visits / SportWidgetSnapshot.CREDIT
             val bonus = FULL * snapshot.bonus / SportWidgetSnapshot.CREDIT
@@ -152,8 +152,7 @@ object SportWidgetRenderer {
                 } else context.getString(R.string.sport_queue_pill)
             }
         )
-        row.setInt(R.id.item_status, "setBackgroundResource", if (booked) R.drawable.widget_pill_ok else R.drawable.widget_pill_warn)
-        row.setTextColor(R.id.item_status, ContextCompat.getColor(context, if (booked) R.color.widget_on_ok_container else R.color.widget_on_warn_container))
+        colors.applyStatusPill(row, R.id.item_status, positive = booked)
         colors.apply(row, R.id.item_time, "setTextColor", R.color.widget_on_surface_variant)
         colors.apply(row, R.id.item_place, "setTextColor", R.color.widget_on_surface)
         widgetId?.let { row.setOnClickPendingIntent(R.id.item_root, WidgetIntents.sport(context, it, "item$index", item.lessonId, item.predicted)) }

@@ -95,8 +95,8 @@ in a dialog, and applies to the app and the widgets at once. From the top:
   dialogs and web pages, without a restart; `Системная` follows the phone.
   Android sets AppCompat's night mode (`AppCompatDelegate.setDefaultNightMode`,
   read before the first activity starts), iOS the root's
-  `preferredColorScheme`. The Android widgets, the QR tile and notifications follow
-  the system appearance. On iOS the full-colour Home Screen widgets also follow `Тема`.
+  `preferredColorScheme`. Android widgets and full-colour iOS Home Screen widgets
+  also follow `Тема`. The QR tile and notifications follow the system appearance.
 - `Чёрный фон` turns the dark theme's background and surfaces black; cards and
   other containers keep their tones. The light theme ignores it.
 - Absent or unknown values read as the defaults; the choices are device

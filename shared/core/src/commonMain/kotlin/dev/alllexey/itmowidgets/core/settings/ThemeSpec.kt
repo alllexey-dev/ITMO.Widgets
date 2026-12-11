@@ -13,7 +13,7 @@ data class ThemeSpec(
     val contrast: ThemeContrast = ThemeContrast.STANDARD,
     /** Black background and surfaces in the dark theme; the light theme ignores it. */
     val pureBlack: Boolean = false,
-    /** Light or dark for the app's screens; the widgets keep the launcher's (docs/settings.md, Appearance). */
+    /** Light or dark for the app's screens and full-colour widgets (docs/settings.md, Appearance). */
     val mode: ThemeMode = ThemeMode.SYSTEM,
 ) {
     companion object {

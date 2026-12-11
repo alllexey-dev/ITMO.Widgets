@@ -73,7 +73,7 @@ val sessionModule = module {
         AndroidSessionLifecycleEffects(
             context = androidContext(),
             widgetSettings = get(),
-            palettes = get(),
+            themes = get(),
             scheduleWidgetStore = get(),
             sportWidgetStore = get(),
             time = get(),

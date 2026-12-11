@@ -4,7 +4,7 @@ import android.content.Context
 import dev.alllexey.itmowidgets.core.notification.AppNotifier
 import dev.alllexey.itmowidgets.core.notification.FcmWork
 import dev.alllexey.itmowidgets.core.session.SessionLifecycleEffects
-import dev.alllexey.itmowidgets.core.settings.WidgetPaletteSource
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.storage.WidgetSettingsPreferences
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.core.work.BackgroundCheck
@@ -25,7 +25,7 @@ import dev.alllexey.itmowidgets.feature.sport.work.SportWidgetWork
 class AndroidSessionLifecycleEffects(
     private val context: Context,
     private val widgetSettings: WidgetSettingsPreferences,
-    private val palettes: WidgetPaletteSource,
+    private val themes: WidgetThemeSource,
     private val scheduleWidgetStore: ScheduleWidgetSnapshotStore,
     private val sportWidgetStore: SportWidgetSnapshotStore,
     private val time: AcademicTimeProvider,
@@ -63,14 +63,14 @@ class AndroidSessionLifecycleEffects(
 
     override suspend fun onSignedOut() {
         renderSignedOutScheduleWidgets()
-        SportWidgetProviders.render(context, sportWidgetStore.read(), palettes.current())
+        SportWidgetProviders.render(context, sportWidgetStore.read(), themes.current())
         renderSignedOutQrWidgets()
     }
 
     private suspend fun renderSignedOutScheduleWidgets() {
         val snapshot = ScheduleWidgetSnapshot.signedOut().withTextSizes(widgetSettings.getScheduleWidgetSettings())
         scheduleWidgetStore.write(snapshot)
-        ScheduleWidgetProviders.render(context, snapshot, palettes.current(), time.now())
+        ScheduleWidgetProviders.render(context, snapshot, themes.current(), time.now())
     }
 
     private suspend fun renderSignedOutQrWidgets() {

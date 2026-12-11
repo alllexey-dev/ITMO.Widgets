@@ -5,7 +5,7 @@ import android.widget.RemoteViews
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.settings.WidgetFormat
-import dev.alllexey.itmowidgets.core.settings.WidgetPaletteSource
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.storage.WidgetSettingsPreferences
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.core.ui.widget.inSystemNightMode
@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The widget the launcher's pin dialog shows for `Добавить`: the user's own data as the placed widget will draw it,
- * the gallery's sample while there is none (signed out, nothing cached, no sport snapshot yet), in the system's mode.
+ * the gallery's sample while there is none (signed out, nothing cached, no sport snapshot yet), using the selected light/dark mode.
  * Everything is read from the device and starts no request: the schedule from its cache (demo days in a demo
  * session), sport from the widget's last snapshot, the pass as its spoiler.
  */
@@ -30,7 +30,7 @@ class WidgetPinPreviews(
     private val schedule: ScheduleWidgetDataProvider,
     private val sport: SportWidgetSnapshotStore,
     private val qrImages: QrWidgetImages,
-    private val palettes: WidgetPaletteSource,
+    private val themes: WidgetThemeSource,
     private val time: AcademicTimeProvider,
     private val widgetSettings: WidgetSettingsPreferences,
     private val dispatchers: AppDispatchers,
@@ -40,20 +40,20 @@ class WidgetPinPreviews(
     /** Null where the launcher keeps the provider's static preview. */
     suspend fun of(format: WidgetFormat): RemoteViews? = withContext(dispatchers.default) {
         val context = appContext.inSystemNightMode()
-        val palette = palettes.current()
+        val theme = themes.current()
         when (format) {
             WidgetFormat.NEXT, WidgetFormat.DAY, WidgetFormat.CARDS, WidgetFormat.LIST -> {
                 val own = (schedule.load(refresh = false) as? ScheduleWidgetLoadResult.Available)?.selection?.snapshot?.withoutPendingSport()
                 val kind = if (format == WidgetFormat.NEXT) own?.next?.kind else own?.day?.kind
                 if (own != null && (kind == WidgetContentKind.CONTENT || kind == WidgetContentKind.EMPTY)) {
-                    LauncherWidgetViews.schedule(context, format, own, palette, time.now())
+                    LauncherWidgetViews.schedule(context, format, own, theme, time.now())
                 } else {
-                    LauncherWidgetViews.scheduleSample(context, format, scenario, widgetSettings.getScheduleWidgetSettings(), palette)
+                    LauncherWidgetViews.scheduleSample(context, format, scenario, widgetSettings.getScheduleWidgetSettings(), theme)
                 }
             }
             WidgetFormat.SPORT -> sport.read().takeIf { it.kind == SportWidgetKind.CONTENT }
-                ?.let { LauncherWidgetViews.sport(context, it, palette) }
-                ?: LauncherWidgetViews.sportSample(context, palette)
+                ?.let { LauncherWidgetViews.sport(context, it, theme) }
+                ?: LauncherWidgetViews.sportSample(context, theme)
             // Under its spoiler whatever the setting: the dialog never shows a pass.
             WidgetFormat.PASS -> RemoteViews(context.packageName, R.layout.widget_qr_code).apply {
                 setImageViewBitmap(R.id.qr_code_image, qrImages.spoiler())

@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import dev.alllexey.itmowidgets.core.diagnostics.AppDiagnostics
-import dev.alllexey.itmowidgets.core.settings.WidgetPaletteSource
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.di.KoinStarter
 import dev.alllexey.itmowidgets.feature.schedule.data.widget.ScheduleWidgetDataProvider
@@ -46,7 +46,7 @@ internal class ScheduleWidgetUpdate(koin: Koin, private val context: Context) {
     private val dataProvider: ScheduleWidgetDataProvider by lazy { koin.get() }
     private val store: ScheduleWidgetSnapshotStore by lazy { koin.get() }
     private val diagnostics: AppDiagnostics by lazy { koin.get() }
-    private val palettes: WidgetPaletteSource by lazy { koin.get() }
+    private val themes: WidgetThemeSource by lazy { koin.get() }
     private val time: AcademicTimeProvider by lazy { koin.get() }
     private val cardsPages: CardsWidgetPageStore by lazy { koin.get() }
 
@@ -85,7 +85,7 @@ internal class ScheduleWidgetUpdate(koin: Koin, private val context: Context) {
         if (store.currentGeneration() != generation) return
         val now = time.now()
         val pages = cardsPages.currentPages(cardsIds, now, time.timeZone)
-        ScheduleWidgetProviders.render(context, snapshot, palettes.current(), now, singleIds, dayIds, listIds, cardsIds, pages)
+        ScheduleWidgetProviders.render(context, snapshot, themes.current(), now, singleIds, dayIds, listIds, cardsIds, pages)
         if (refresh) ScheduleWidgetWork.scheduleNext(context, nextUpdate)
         // A turned cards widget needs one more tick to return to its first page.
         val reset = cardsPages.nextReset(cardsIds, now, time.timeZone)

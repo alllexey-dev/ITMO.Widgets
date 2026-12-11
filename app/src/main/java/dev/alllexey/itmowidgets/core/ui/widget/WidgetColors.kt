@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.core.ui.widget
 
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.ColorStateList
 import android.content.res.Resources
 import android.graphics.Color
 import android.os.Build
@@ -9,39 +10,51 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
+import androidx.annotation.RequiresApi
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.content.ContextCompat
 import dev.alllexey.itmowidgets.R
+import dev.alllexey.itmowidgets.core.settings.ThemeMode
 import dev.alllexey.itmowidgets.core.settings.WidgetColorRoles
 import dev.alllexey.itmowidgets.core.settings.WidgetPalette
 
 /**
- * [this] in the system's light or dark mode, the one the launcher draws a placed widget in: an activity carries the
- * app's `Тема` (AppCompat's night mode), so a widget drawn in it for a preview would show the other mode. Resources
- * and the app theme's attributes resolve in the system's mode; locale, font scale and density stay [this]'s.
+ * The base context for a widget preview, before applying its mode. AppCompat activities can have an overridden
+ * night mode. Locale, font scale and density stay [this]'s.
  */
-fun Context.inSystemNightMode(): Context {
-    val system = Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-    if (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == system) return this
+fun Context.inSystemNightMode(): Context = inNightMode(Resources.getSystem().configuration.nightMode)
+
+fun Context.inWidgetNightMode(mode: ThemeMode): Context = when (mode) {
+    ThemeMode.SYSTEM -> this
+    ThemeMode.LIGHT -> inNightMode(Configuration.UI_MODE_NIGHT_NO)
+    ThemeMode.DARK -> inNightMode(Configuration.UI_MODE_NIGHT_YES)
+}
+
+private val Configuration.nightMode: Int get() = uiMode and Configuration.UI_MODE_NIGHT_MASK
+
+private fun Context.inNightMode(night: Int): Context {
+    if (resources.configuration.nightMode == night) return this
     return ContextThemeWrapper(this, R.style.AppTheme).apply {
         // A delta: only the night bits are set, every other field stays undefined and keeps this context's value.
-        applyOverrideConfiguration(Configuration().apply { uiMode = system })
+        applyOverrideConfiguration(Configuration().apply { uiMode = night })
     }
 }
 
 /** The roles of the mode [context] renders in. */
 fun WidgetPalette.rolesFor(context: Context): WidgetColorRoles = roles(
-    dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    dark = context.resources.configuration.nightMode == Configuration.UI_MODE_NIGHT_YES
 )
 
 /**
- * The colours of one widget render: the layouts' own `widget_*` colours, or the app's [palette] while the widgets
- * follow the theme (`widgets_follow_app_theme`). Every colour is set on every render, so a view the launcher reuses
- * drops the colours of its previous render. From API 31 a palette colour is a day and night pair and a layout colour
- * a resource, both resolved by the launcher, so the widget follows the system's mode; below API 31 the colour of the
- * render's own mode is set.
+ * The colours of one widget render, using the optional app palette over the layout's own colours. In System mode
+ * the launcher resolves resources and day/night pairs from API 31. Forced Light or Dark is resolved before sending
+ * the views, so the launcher's mode cannot override it.
  */
-class WidgetColors(private val context: Context, private val palette: WidgetPalette?) {
+class WidgetColors(base: Context, theme: WidgetTheme) {
+    private val context = base.inWidgetNightMode(theme.mode)
+    private val palette = theme.palette
+    private val mode = theme.mode
+    private val fixedMode = mode != ThemeMode.SYSTEM
 
     /** [res] in the render's mode: the palette's role, or the resource. */
     @ColorInt
@@ -53,16 +66,43 @@ class WidgetColors(private val context: Context, private val palette: WidgetPale
         val light = palette?.light?.role(res)
         val dark = palette?.dark?.role(res)
         when {
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.S -> views.setInt(viewId, method, resolve(res))
-            light == null || dark == null -> views.setColor(viewId, method, res)
-            else -> views.setColorInt(viewId, method, opaque(light), opaque(dark))
+            light == null || dark == null -> applyResource(views, viewId, method, res)
+            !fixedMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                views.setColorInt(viewId, method, opaque(light), opaque(dark))
+            else -> views.setInt(viewId, method, resolve(res))
         }
     }
 
-    /** Calls [method] of [viewId] with [light] or [dark] as the launcher's mode is (below API 31: the render's). */
+    private fun applyResource(views: RemoteViews, viewId: Int, method: String, @ColorRes res: Int) {
+        if (!fixedMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) views.setColor(viewId, method, res)
+        else views.setInt(viewId, method, ContextCompat.getColor(context, res))
+    }
+
+    /** The layout's own background in the selected mode. A null tint restores it in System mode. */
+    @RequiresApi(Build.VERSION_CODES.S)
+    fun tintBackground(views: RemoteViews, viewId: Int, @ColorRes res: Int) {
+        val tint = if (fixedMode) ColorStateList.valueOf(ContextCompat.getColor(context, res)) else null
+        views.setColorStateList(viewId, "setBackgroundTintList", tint)
+    }
+
+    /** Status pills keep their rounded backgrounds, including on launchers without RemoteViews background tinting. */
+    fun applyStatusPill(views: RemoteViews, viewId: Int, positive: Boolean = false) {
+        val background = when (mode) {
+            ThemeMode.SYSTEM -> if (positive) R.drawable.widget_pill_ok else R.drawable.widget_pill_warn
+            ThemeMode.LIGHT -> if (positive) R.drawable.widget_pill_ok_light else R.drawable.widget_pill_warn_light
+            ThemeMode.DARK -> if (positive) R.drawable.widget_pill_ok_dark else R.drawable.widget_pill_warn_dark
+        }
+        views.setInt(viewId, "setBackgroundResource", background)
+        apply(views, viewId, "setTextColor", if (positive) R.color.widget_on_ok_container else R.color.widget_on_warn_container)
+    }
+
+    /** Calls [method] of [viewId] with [light] or [dark] using the same mode as the other colours. */
     fun applyPair(views: RemoteViews, viewId: Int, method: String, @ColorInt light: Int, @ColorInt dark: Int) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) views.setColorInt(viewId, method, light, dark)
-        else views.setInt(viewId, method, if (isDark()) dark else light)
+        if (!fixedMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.setColorInt(viewId, method, light, dark)
+        } else {
+            views.setInt(viewId, method, if (context.resources.configuration.nightMode == Configuration.UI_MODE_NIGHT_YES) dark else light)
+        }
     }
 
     /** [apply] `setColorFilter` of an image, the tint of a shape drawn as a view's image. */
@@ -74,14 +114,13 @@ class WidgetColors(private val context: Context, private val palette: WidgetPale
     }
 
     /**
-     * The `widget_theme_background` layers over the layout's own background: shown and tinted with a palette, gone
-     * without one, so the widget keeps its own background exactly.
+     * The overlay keeps the surface and outline independent of the launcher's mode when a mode is forced.
      */
     fun applyBackground(views: RemoteViews) {
-        val visibility = if (palette == null) View.GONE else View.VISIBLE
+        val visibility = if (palette != null || fixedMode) View.VISIBLE else View.GONE
         views.setViewVisibility(R.id.widget_theme_outline, visibility)
         views.setViewVisibility(R.id.widget_theme_surface, visibility)
-        if (palette == null) return
+        if (visibility == View.GONE) return
         apply(views, R.id.widget_theme_outline, "setColorFilter", R.color.widget_outline_variant)
         apply(views, R.id.widget_theme_surface, "setColorFilter", R.color.widget_surface)
     }
@@ -101,7 +140,4 @@ class WidgetColors(private val context: Context, private val palette: WidgetPale
     }
 
     private fun opaque(rgb: Int): Int = Color.BLACK or rgb
-
-    private fun isDark() =
-        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 }

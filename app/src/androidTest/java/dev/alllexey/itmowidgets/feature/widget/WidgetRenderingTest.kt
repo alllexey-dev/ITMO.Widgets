@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetFormat
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetSettings
@@ -51,7 +52,7 @@ class WidgetRenderingTest {
     fun theSmallWidgetAndTheSignedOutMessageInflate() {
         val small = applied(
             NextLessonWidgetRenderer.layout(
-                context, ScheduleWidgetSnapshot.signedOut(), null, scenario.instant(SchedulePreviewMoment.LESSON), null, medium = false
+                context, ScheduleWidgetSnapshot.signedOut(), WidgetTheme(), scenario.instant(SchedulePreviewMoment.LESSON), null, medium = false
             )
         )
         assertEquals(View.VISIBLE, small.findViewById<View>(R.id.widget_message).visibility)

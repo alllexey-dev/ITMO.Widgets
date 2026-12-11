@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetTheme
 import dev.alllexey.itmowidgets.core.settings.QrAnimationType
 import dev.alllexey.itmowidgets.feature.qr.domain.QrAppearancePreferences
 import dev.alllexey.itmowidgets.feature.qr.ui.rendering.QrColorResolver
@@ -23,7 +24,7 @@ class QrColorResolverTest {
 
     @Test
     fun dynamicColorsStayOpaqueOutsideAnActivity() {
-        val resolver = QrColorResolver(context, StubPreferences) { null }
+        val resolver = QrColorResolver(context, StubPreferences) { WidgetTheme() }
 
         val (background, foreground) = resolver.getQrColors(dynamic = true)
 
@@ -33,7 +34,7 @@ class QrColorResolverTest {
 
     @Test
     fun staticColorsAreBlackOnWhite() {
-        val resolver = QrColorResolver(context, StubPreferences) { null }
+        val resolver = QrColorResolver(context, StubPreferences) { WidgetTheme() }
 
         assertEquals(Color.WHITE to Color.BLACK, resolver.getQrColors(dynamic = false))
     }

@@ -3,7 +3,7 @@ package dev.alllexey.itmowidgets.di.bridge
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import dev.alllexey.itmowidgets.R
-import dev.alllexey.itmowidgets.app.AndroidWidgetPaletteSource
+import dev.alllexey.itmowidgets.app.AndroidWidgetThemeSource
 import dev.alllexey.itmowidgets.app.ItmoWidgetsApplication
 import dev.alllexey.itmowidgets.feature.settings.data.AndroidBackgroundWorkAccess
 import dev.alllexey.itmowidgets.feature.settings.data.AndroidQuickSettingsTileAccess
@@ -20,7 +20,7 @@ import dev.alllexey.itmowidgets.feature.settings.domain.BackgroundWorkAccess
 import dev.alllexey.itmowidgets.feature.settings.domain.QuickSettingsTileAccess
 import dev.alllexey.itmowidgets.feature.settings.domain.SettingsRepository
 import dev.alllexey.itmowidgets.feature.settings.domain.WidgetRefreshRequester
-import dev.alllexey.itmowidgets.core.settings.WidgetPaletteSource
+import dev.alllexey.itmowidgets.core.ui.widget.WidgetThemeSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Rule
@@ -49,7 +49,7 @@ class SettingsGraphTest {
         assertEquals(application.getString(R.string.app_version), koin.get<AppBuild>().version)
         assertTrue(koin.get<BackgroundWorkAccess>() is AndroidBackgroundWorkAccess)
         assertTrue(koin.get<QuickSettingsTileAccess>() is AndroidQuickSettingsTileAccess)
-        assertTrue(koin.get<WidgetPaletteSource>() is AndroidWidgetPaletteSource)
+        assertTrue(koin.get<WidgetThemeSource>() is AndroidWidgetThemeSource)
     }
 
     @Test

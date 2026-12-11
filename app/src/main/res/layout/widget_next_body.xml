@@ -115,6 +115,31 @@
             android:progressDrawable="@drawable/widget_progress"
             android:visibility="gone" />
 
+        <FrameLayout
+            android:id="@+id/next_progress_legacy"
+            android:layout_width="0dp"
+            android:layout_height="4dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/next_progress_track"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="fitXY"
+                android:src="@drawable/widget_shape_pill" />
+
+            <ImageView
+                android:id="@+id/next_progress_fill"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="fitXY"
+                android:src="@drawable/widget_next_progress_fill" />
+        </FrameLayout>
+
         <android.widget.ImageView
             android:id="@+id/next_footer_icon"
             android:layout_width="14dp"
