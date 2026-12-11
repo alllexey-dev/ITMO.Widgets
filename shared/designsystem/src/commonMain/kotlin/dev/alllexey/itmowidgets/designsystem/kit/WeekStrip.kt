@@ -44,7 +44,7 @@ import dev.alllexey.itmowidgets.designsystem.tokens.rememberReducedMotion
 @Immutable
 data class WeekStripDot(val typeId: Int?, val changed: Boolean)
 
-/** Up to five [dots] in order, or [lessons] plain dots for a count-only strip. */
+/** Up to five [dots] in order. A null list is a count-only strip with [lessons] plain dots. */
 @Immutable
 data class WeekStripDay(
     val weekday: String,
@@ -53,7 +53,7 @@ data class WeekStripDay(
     val changed: Boolean = false,
     val today: Boolean,
     val past: Boolean,
-    val dots: List<WeekStripDot> = emptyList(),
+    val dots: List<WeekStripDot>? = null,
 )
 
 /**
@@ -128,14 +128,15 @@ private fun StripDayCell(day: WeekStripDay, selected: Boolean, onClick: () -> Un
             maxLines = 1,
             softWrap = false,
         )
+        val dotSize = if (day.dots == null) DotSize else LessonDotSize
         Row(
-            Modifier.height(DotSize),
+            Modifier.height(dotSize),
             horizontalArrangement = Arrangement.spacedBy(DotGap),
         ) {
-            val count = if (day.dots.isEmpty()) day.lessons else day.dots.size
+            val count = day.dots?.size ?: day.lessons
             val visible = count.coerceIn(if (day.changed) 1 else 0, MAX_DOTS)
             repeat(visible) { index ->
-                val lesson = day.dots.getOrNull(index)
+                val lesson = day.dots?.getOrNull(index)
                 val warn = lesson?.changed ?: (day.changed && index == visible - 1)
                 val typeAccent = lesson?.typeId?.let { lessonTypeAccent(it) }
                 val dot by animateColorAsState(
@@ -148,7 +149,7 @@ private fun StripDayCell(day: WeekStripDay, selected: Boolean, onClick: () -> Un
                     fade,
                 )
                 val outline = if (warn && typeAccent != null) Modifier.border(1.dp, warning, CircleShape) else Modifier
-                Box(Modifier.size(DotSize).clip(CircleShape).background(dot).then(outline))
+                Box(Modifier.size(dotSize).clip(CircleShape).background(dot).then(outline))
             }
         }
     }
@@ -161,5 +162,6 @@ private const val PAST_TYPE_DOT_ALPHA = 0.65f
 private const val SELECTED_DOT_BLEND = 0.45f
 private const val PAST_LABEL_ALPHA = 0.65f
 private val DotSize = 5.dp
+private val LessonDotSize = 5.5.dp
 private val DotGap = 2.dp
 private val DayGap = 4.dp
