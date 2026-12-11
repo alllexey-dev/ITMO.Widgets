@@ -20,8 +20,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * `Общежитие` in Профиль: shown while the stored answer has an application, with its stage as the subtitle, or only a
- * Договор найма, with `Договор найма` as the subtitle. A Профиль
+ * `Общежитие` in Профиль: shown while the stored answer has an application, with its stage as the status, or only a
+ * Договор найма, with `Договор найма` as the status. A Профиль
  * that finds no answer or one older than [REFRESH_AFTER] asks my.itmo again, so a new application shows on its own;
  * a failure leaves the stored answer as it is.
  */
@@ -44,7 +44,7 @@ class DormitoryProfileEntrySource(
             id = ID,
             icon = AppIcon.APARTMENT,
             title = UiText.Res(DormitoryStrings.dormitory_title),
-            subtitle = if (status != null) DormitoryPresenter.stageName(status.stage) else PaymentTexts.kind(ContractKind.RENT),
+            status = if (status != null) DormitoryPresenter.stageName(status.stage) else PaymentTexts.kind(ContractKind.RENT),
             route = AppRoutes.Dormitory,
         )
     }

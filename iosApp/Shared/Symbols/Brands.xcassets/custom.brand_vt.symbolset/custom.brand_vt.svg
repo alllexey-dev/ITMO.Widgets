@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from shared/designsystem/src/commonMain/composeResources/drawable/ic_brand_vt.xml (the VT department's duck) for the AppSymbol row brand_vt. -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+  <g id="Notes">
+    <text id="template-version" x="133.483" y="2117.12" font-size="13">Template v.3.0</text>
+  </g>
+  <g id="Guides">
+    <line id="Baseline-S" x1="263.0" x2="3036.71" y1="696.0" y2="696.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-S" x1="263.0" x2="3036.71" y1="625.541" y2="625.541" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Baseline-M" x1="263.0" x2="3036.71" y1="1126.0" y2="1126.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-M" x1="263.0" x2="3036.71" y1="1055.54" y2="1055.54" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Baseline-L" x1="263.0" x2="3036.71" y1="1556.0" y2="1556.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-L" x1="263.0" x2="3036.71" y1="1485.54" y2="1485.54" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="left-margin-Regular-M" x1="1373.0" x2="1373.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
+    <line id="right-margin-Regular-M" x1="1493.0" x2="1493.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
+  </g>
+  <g id="Symbols">
+    <g id="Regular-M" transform="matrix(5 0 0 5 1373 1030.77)">
+      <path d="M3.615 5.499L4.853 5.499Q5.096 5.499 5.16 5.176A4.468 4.468 0 1 1 13.376 8.595C13.09 9.241 12.74 9.833 12.848 10.371C12.929 10.721 13.252 10.856 13.626 10.926A4.953 4.953 0 0 0 19.631 8.406C20.708 9.268 21.919 11.152 21.919 13.44C21.919 17.209 19.766 22 11.152 22C6.038 22 2.511 19.631 2.511 15.594C2.511 13.575 3.615 11.69 5.311 9.995C4.423 9.295 3.238 8.487 2.538 7.572C2.054 6.926 1.892 6.065 2.431 5.688C2.7 5.499 3.211 5.499 3.615 5.499Z"/>
+    </g>
+  </g>
+</svg>

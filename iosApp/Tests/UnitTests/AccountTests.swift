@@ -2,8 +2,9 @@
 import Shared
 import XCTest
 
-/// Connected clients, My ITMO web and the update offer on the app's graph: the ViewModels resolve with their Koin
-/// parameters, My ITMO keeps only official pages inside, and the offer never checks without an App Store ID.
+/// Connected clients, the university websites and the update offer on the app's graph: the ViewModels resolve with
+/// their Koin parameters, the browser keeps only official pages inside, and the offer never checks without an App
+/// Store ID.
 @MainActor
 final class AccountTests: XCTestCase {
     // MARK: Connected clients
@@ -36,16 +37,54 @@ final class AccountTests: XCTestCase {
         XCTAssertNotEqual(sheet.id, ShellSheet.route(ShellDestination(AppRoutes.Pairing(link: nil, appLink: false))).id)
     }
 
-    // MARK: My ITMO web
+    // MARK: My contacts
+
+    func testMyContactsViewModelsResolveAndTheEditorIsASheet() {
+        let store = ScreenViewModelStore()
+        defer { store.clear() }
+
+        XCTAssertTrue(store.resolve(type: MyContactsViewModel.self) is MyContactsViewModel)
+        XCTAssertTrue(store.resolve(type: MyContactEditorViewModel.self) is MyContactEditorViewModel)
+        XCTAssertEqual(target(AppRoutes.MyContacts.shared), .swiftUI)
+        XCTAssertEqual(target(AppRoutes.MyContactEditor(id: "1001")), .swiftUISheet)
+    }
+
+    func testAContactLineNamesItsKindAndKeepsItsValueOutOfTheDescription() {
+        let row = MyContactRow(id: "1001", kind: .telegram, value: "anna_example")
+
+        XCTAssertEqual(row.label.resolved, "Telegram")
+        XCTAssertFalse(row.description.contains("anna_example"))
+    }
+
+    // MARK: University websites
 
     func testOfficialPagesLoadInside() {
         let pages = [
             "https://my.itmo.ru/", "https://my.itmo.ru/schedule", "https://id.itmo.ru/auth", "https://MY.ITMO.RU:443/",
+            "https://isu.ifmo.ru/pls/apex/f?p=2143", "https://bars.itmo.ru/", "https://lms.tuxedo.se.ifmo.ru/",
         ]
         for page in pages {
             XCTAssertEqual(decision(page, mainFrame: true, gesture: false), .load, page)
             XCTAssertEqual(decision(page, mainFrame: false, gesture: false), .load, page)
         }
+    }
+
+    func testTheServicesListTheVtEntriesOnlyForAVtStudent() {
+        let store = ScreenViewModelStore()
+        defer { store.clear() }
+        XCTAssertTrue(store.resolve(type: ItmoServicesViewModel.self) is ItmoServicesViewModel)
+
+        func rows(vtStudent: Bool) -> [String] {
+            ItmoServicesUiState(signInNeeded: false, vtStudent: vtStudent).more.map(\.id)
+        }
+        XCTAssertEqual(rows(vtStudent: false), ["bars", "helpdesk", "physics"])
+        XCTAssertEqual(rows(vtStudent: true), ["bars", "helpdesk", "physics", "se", "se_lms"])
+        XCTAssertTrue(ItmoSites.shared.isVtStudent(groupNames: ["M3205", " p3219"]))
+        XCTAssertFalse(ItmoSites.shared.isVtStudent(groupNames: ["K3221"]))
+        XCTAssertFalse(ItmoSites.shared.isVtStudent(groupNames: []))
+        // The department's sites stay official pages for everyone; a site the list dropped is not one.
+        XCTAssertEqual(decision("https://se.ifmo.ru/", mainFrame: true, gesture: false), .load)
+        XCTAssertEqual(decision("https://lms.itmo.ru/", mainFrame: true, gesture: false), .block(showsError: true))
     }
 
     func testAnotherHttpsPageTheUserTappedOpensOutside() {
@@ -65,11 +104,79 @@ final class AccountTests: XCTestCase {
         }
         // Another port is not the official origin: a redirect there is blocked, a tap opens it outside.
         XCTAssertEqual(decision("https://my.itmo.ru:8443/", mainFrame: true, gesture: false), .block(showsError: true))
-        XCTAssertEqual(MyItmoWebDecision.of(url: nil, isMainFrame: true, userGesture: true), .block(showsError: true))
+        XCTAssertEqual(ItmoWebDecision.of(url: nil, isMainFrame: true, userGesture: true), .block(showsError: true))
     }
 
-    func testMyItmoWebIsASwiftUIScreenUnderTheNativeBar() {
-        XCTAssertEqual(target(AppRoutes.MyItmoWeb(path: "/")), .swiftUI)
+    func testItmoWebIsASwiftUIScreenUnderTheNativeBar() {
+        XCTAssertEqual(target(AppRoutes.ItmoWeb(url: "https://my.itmo.ru/")), .swiftUI)
+        XCTAssertEqual(target(AppRoutes.ItmoServices.shared), .swiftUI)
+    }
+
+    func testTheBrowserStartsAtTheRoutesOfficialPageElseAtMyItmo() {
+        XCTAssertEqual(ItmoWebBrowser(url: "https://isu.ifmo.ru/").pageURL, URL(string: "https://isu.ifmo.ru/"))
+        XCTAssertEqual(ItmoWebBrowser(url: "https://example.com/").pageURL, URL(string: "https://my.itmo.ru/"))
+        XCTAssertEqual(ItmoWebBrowser().pageURL, URL(string: "https://my.itmo.ru/"))
+    }
+
+    func testTheBarShowsThePageTitleElseTheSiteElseTheHost() {
+        XCTAssertEqual(ItmoWebTitle.of(pageTitle: " Заявки ", host: "my.itmo.ru"), "Заявки")
+        XCTAssertEqual(ItmoWebTitle.of(pageTitle: "", host: "my.itmo.ru"), "My ITMO")
+        XCTAssertEqual(ItmoWebTitle.of(pageTitle: nil, host: "isu.itmo.ru"), "ИСУ")
+        XCTAssertEqual(ItmoWebTitle.of(pageTitle: "\n", host: "id.itmo.ru"), "id.itmo.ru", "ITMO.ID is no site")
+        XCTAssertEqual(ItmoWebTitle.of(pageTitle: nil, host: nil), "")
+    }
+
+    func testAFileIsWhatWebKitCannotShowOrAnAttachment() {
+        XCTAssertTrue(ItmoWebDownload.isDownload(canShowMIMEType: false, contentDisposition: nil))
+        XCTAssertTrue(ItmoWebDownload.isDownload(canShowMIMEType: true, contentDisposition: "attachment"))
+        XCTAssertTrue(ItmoWebDownload.isDownload(canShowMIMEType: true, contentDisposition: "Attachment; filename=\"a.pdf\""))
+        XCTAssertFalse(ItmoWebDownload.isDownload(canShowMIMEType: true, contentDisposition: "inline; filename=a.pdf"))
+        XCTAssertFalse(ItmoWebDownload.isDownload(canShowMIMEType: true, contentDisposition: "attachments"))
+        XCTAssertFalse(ItmoWebDownload.isDownload(canShowMIMEType: true, contentDisposition: nil))
+    }
+
+    func testAFileNameStaysInsideTheDirectory() {
+        XCTAssertEqual(ItmoWebFiles.fileName(suggested: "Справка.pdf"), "Справка.pdf")
+        XCTAssertEqual(ItmoWebFiles.fileName(suggested: "../../etc/passwd"), "passwd")
+        XCTAssertEqual(ItmoWebFiles.fileName(suggested: "a\\b.txt"), "b.txt")
+        XCTAssertEqual(ItmoWebFiles.fileName(suggested: ".hidden"), "hidden")
+        XCTAssertEqual(ItmoWebFiles.fileName(suggested: "a:b.txt"), "a_b.txt")
+        XCTAssertEqual(ItmoWebFiles.fileName(suggested: ".."), "file")
+        XCTAssertEqual(ItmoWebFiles.fileName(suggested: ""), "file")
+    }
+
+    func testOnlyTheLastFileStays() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("web-files-test-\(UUID())")
+        defer { ItmoWebFiles.clear(directory) }
+        let first = try ItmoWebFiles.destination(suggested: "a.pdf", in: directory)
+        try Data("a".utf8).write(to: first)
+        let second = try ItmoWebFiles.destination(suggested: "b.pdf", in: directory)
+
+        XCTAssertEqual(second, directory.appendingPathComponent("b.pdf"))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), [])
+        ItmoWebFiles.clear(directory)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    func testAPanelIsAnsweredOnce() {
+        var answers: [Bool] = []
+        let reply = ItmoWebReply(fallback: false) { answers.append($0) }
+        reply.send(true)
+        reply.send(false)
+        XCTAssertEqual(answers, [true])
+    }
+
+    func testAPanelNobodyAnswersGetsItsFallback() {
+        let answered = expectation(description: "fallback")
+        var answers: [String?] = []
+        var reply: ItmoWebReply<String?>? = ItmoWebReply(fallback: nil) {
+            answers.append($0)
+            answered.fulfill()
+        }
+        XCTAssertNotNil(reply)
+        reply = nil
+        wait(for: [answered], timeout: 2)
+        XCTAssertEqual(answers, [nil])
     }
 
     // MARK: Update offer
@@ -124,8 +231,8 @@ final class AccountTests: XCTestCase {
 
     // MARK: Helpers
 
-    private func decision(_ page: String, mainFrame: Bool, gesture: Bool) -> MyItmoWebDecision {
-        MyItmoWebDecision.of(url: URL(string: page), isMainFrame: mainFrame, userGesture: gesture)
+    private func decision(_ page: String, mainFrame: Bool, gesture: Bool) -> ItmoWebDecision {
+        ItmoWebDecision.of(url: URL(string: page), isMainFrame: mainFrame, userGesture: gesture)
     }
 
     private func target(_ route: any AppRoute) -> TargetKind {

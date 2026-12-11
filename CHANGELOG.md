@@ -8,6 +8,81 @@ publication or deployment.
 
 - Home Screen widgets and their previews on Android and iOS follow the light, dark or system mode selected in
   `Оформление` while `Виджеты в цвет темы` is on.
+- `Мои контакты`, a native screen on Android and iOS: the own e-mails, phones, sites and social networks of the ISU
+  profile, read and changed on the phone with the user's own ISU session; the row of Профиль pushes it instead of
+  opening ISU's page in the app's browser. A new contact picks its kind, then one field; a contact of the list is
+  changed or deleted (after a question). E-mails, phones and sites are added anew and the old one deleted after ISU
+  took the new one; a social network is saved with the page's own form. ISU's refusal is shown as ISU wrote it.
+  Nothing goes to Backend or to disk; the demo edits fictional contacts in memory. `IsuWebClient` writes for the
+  first time (ADR 0037 amended), only on the user's tap ([My contacts](docs/features/my-contacts.md)).
+- The Telegram and VK marks, on Android and iOS: the plane and the letters alone, without the disc and the square
+  they were cut out of; the icon row of the person card puts Telegram, VK, mail, then phone first, as its contact
+  lines do.
+- Person card contacts: an e-mail address typed into another field is mail, a link in My ITMO's Skype field (mostly
+  Strava profiles) is a site, and a full Russian number reads `+7(921)123-45-67` instead of My ITMO's
+  `+7(921)1234567`.
+- `Сервисы ИТМО` in Профиль replaces the `ИСУ` and `My ITMO` rows, on Android and iOS: `My ITMO` and
+  `ИСУ` as two cards, then `Ещё` with БАРС, Helpdesk and the physics courses. A student of the faculty ФПИиКТ (a
+  group whose name starts with the Latin `P`) also gets se.ifmo.ru and LMS кафедры ВТ there. The groups are read
+  on the phone from the `groups` claim of the ITMO.ID id token, so this needs no ITMO.Widgets server; the profile
+  Backend returns decides only when the token names no group. The header of Профиль takes its group line from the
+  same source, so it shows without the server too. The groups are not sent anywhere. A site opens in the app's browser signed in with
+  the phone's ITMO.ID session; the app still injects nothing into pages. Without that session the screen offers
+  `Войти через ITMO.ID`. The ISU screen gains `Сайт ИСУ`, and `Открыть ИСУ` of the Wi-Fi sheet opens the app's
+  browser ([ITMO websites in the app](docs/features/itmo-web.md)).
+- The app's browser: `AppRoutes.MyItmoWeb(path)` becomes `AppRoutes.ItmoWeb(url)` and `MyItmoWebPolicy` becomes
+  `ItmoWebPolicy` with the hosts of `ItmoSite`; the bar shows the page's title and host, the menu has forward, open
+  the current page in the browser, copy link and share; files download into the app's cache and open in the system
+  viewer (only the last one is kept, sign-out deletes it); forms can pick a file on Android; iOS shows the pages'
+  `alert` and `confirm`. Pages get no camera, microphone or location.
+- Профиль, redrawn on Android and iOS (design lab `profile-2026-12`, take 3): groups of rows without headings and
+  subtitles, a row's state at its end. The identity row opens the own person card and its ISU copies on a tap;
+  `Мои контакты` under it shows the kinds of contacts ISU has as small marks and opens ISU's contacts page in the
+  app's browser (`Изменить`, or `Добавить` with none). `Сервисы ИТМО` carries two round buttons, My ITMO and
+  ИСУ, that open them past the hub; the links group became the row `О проекте`, which opens «О приложении»
+  and carries the Telegram channel, GitHub and `Написать нам` (was `Обратная связь`) as buttons; without the server
+  `Друзья` is one row with `Сервер не подключён` and `Подключить` instead of the gate card. On a narrow screen or
+  with a large font the status and the buttons go under the title. `ProfileEntry.subtitle` became `status`
+  ([Profile tab](docs/features/me.md)).
+- The ITMO websites have their own marks in the hub, on the ISU screen and in Профиль: My ITMO's triangles, the
+  ITMO letter for ИСУ, thin bars for БАРС (the same glyph on both platforms), a lifebuoy for Helpdesk, the physics
+  faculty's mark, the VT duck for se.ifmo.ru and the duck in a graduation cap for its LMS (`AppIcon.BRAND_*`;
+  symbol images on iOS, as large beside SF Symbols as the drawables are beside Material Symbols).
+- Person card, redrawn on Android and iOS (design lab `profile-2026-12`, take 3): the header at the leading side
+  (a 64 dp avatar, the name, the position or group line, the ISU with copy) instead of the centred one; two compact
+  buttons, the main thing the viewer can do and the other (`Написать` and `В друзьях` for a friend, `В друзья` and
+  `Написать` for a stranger, `Принять` and `Отклонить` for a request, `Написать отзыв` and `Написать` for a
+  teacher); a centred row of icon links, `My ITMO` and `ИСУ` first (that person's page there,
+  `https://my.itmo.ru/persons/<isu>` and `https://isu.ifmo.ru/person/<isu>`, in the app's browser; the demo session
+  cannot open them, and ISU's sign-in can land on its start page on the first open), then an icon per contact; one
+  card of facts as plain lines, with the lesson a teacher gives now as its first line (`Сейчас: ауд. 1506, до
+  13:10`) instead of a filled card. `Написать` opens the person's Telegram, else mail or VK. A tap on `В друзьях`
+  asks and removes the friend; the `Удалить из друзей` row is gone. `Подробнее` opens the rest of the facts and
+  every contact value as a line that a tap copies, as dense as the other facts. The section headings, the role
+  pills and the contact rows are gone ([person profile](docs/features/social.md#person-profile)).
+- Person card: the `Друзья` row says how many friends the person has and how many are shared with the viewer (`12`
+  at its end, `3 общих` under the title) once their list is known; the own card shows the count alone. The numbers
+  come from the list the friends screen already loads, so a person who hides their friends has neither.
+- Person card contacts: a Telegram, VK, X, Facebook or LinkedIn profile link typed into another field of My ITMO
+  (most often `t.me/<handle>` in the site field, 22 of 58 Telegram contacts in a survey of 1124 cards) is shown as
+  that service with `@handle`, not as `Сайт`; other pages of those hosts stay websites, and the same contact from
+  two fields is one row ([ADR 0039](docs/adr/0039-person-contacts.md)).
+- Person card contacts, on Android and iOS: the contact lines leave `Подробнее` and close the facts card in the
+  order Telegram, VK, mail, then the rest as My ITMO lists them. One or two contacts show outright; with three or
+  more only the first shows, then `Ещё 2 контакта` with a chevron, which opens every contact and goes away. The row
+  is as dense as the contact lines and is one button for a screen reader
+  ([person profile](docs/features/social.md#person-profile)).
+- `Учётная запись ВТ` in `Сервисы ИТМО` -> `Ещё`, right after se.ifmo.ru and, like it, only for a student of the
+  faculty ФПИиКТ, on Android and iOS: a sheet with the login and password of the VT department's services
+  (se.ifmo.ru and helios), read on the phone from `se.ifmo.ru/passwd` with the phone's ITMO.ID session every time
+  it opens. The password is dots until the eye button, copies are marked
+  sensitive, and one line copies `ssh s123456@helios.cs.ifmo.ru -p 2222`. Nothing is stored or sent to Backend;
+  without the ITMO.ID session the sheet offers `Войти через ITMO.ID`, a student without the account sees
+  `Учётной записи нет`; the demo user is not of that faculty, so the demo has no row
+  ([VT account](docs/features/se-account.md)).
+- `IsuWebClient` and the new `SeWebClient` share the redirect walk `ItmoIdWebWalk` (ADR 0037, amended); the rows of
+  the Wi-Fi sheet are now the kit's `ValueRow`, `ValueRowButton` and `HiddenValue`, on iOS `ItmoCredentialRow`.
+
 - The recordbook counts physical education as passed at 100 credited sport points, including at least 60
   from attendance, while the official result is pending.
 - Android and iOS: adjacent current lessons share one tinted card in Сегодня and the schedule, with a thin divider and a

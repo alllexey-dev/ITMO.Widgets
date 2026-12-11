@@ -3,7 +3,9 @@ package dev.alllexey.itmowidgets.feature.me.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.alllexey.itmowidgets.core.connections.DevicesOverview
+import dev.alllexey.itmowidgets.core.connections.DevicesSummary
 import dev.alllexey.itmowidgets.core.model.UserProfile
+import dev.alllexey.itmowidgets.core.model.StudyGroup
 import dev.alllexey.itmowidgets.core.model.UserSummary
 import dev.alllexey.itmowidgets.core.model.primaryGroup
 import dev.alllexey.itmowidgets.core.presentation.RefreshMode
@@ -15,11 +17,15 @@ import dev.alllexey.itmowidgets.core.services.CustomServicesRepository
 import dev.alllexey.itmowidgets.core.session.CurrentUser
 import dev.alllexey.itmowidgets.core.session.SessionRepository
 import dev.alllexey.itmowidgets.core.session.SessionState
+import dev.alllexey.itmowidgets.core.session.ownGroups
 import dev.alllexey.itmowidgets.core.social.FriendRequests
+import dev.alllexey.itmowidgets.core.social.PersonContactKind
+import dev.alllexey.itmowidgets.core.social.PersonContactsRepository
 import dev.alllexey.itmowidgets.core.social.SocialRepository
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.personInitials
 import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,6 +41,11 @@ import kotlinx.coroutines.launch
 /**
  * The Me tab's state. The social summary refreshes once, on creation (the tab's first show), and again on every
  * opt-in change; nothing in composition triggers it, so returning from a pushed screen or another tab costs nothing.
+ *
+ * The kinds of the user's own contacts come from [personContacts], the My ITMO directory read on the device that the
+ * person card uses: never Backend, and in the demo session its fixture. They are read once the ISU is known, on a
+ * refresh the user asks for and on the return from the screen that edits them ([contactsEditorOpened], [shown]).
+ * A pending or failed read leaves what the row showed; the rest of the tab never waits for it.
  */
 class MeViewModel(
     private val sessionRepository: SessionRepository,
@@ -43,9 +54,14 @@ class MeViewModel(
     private val devicesOverview: DevicesOverview,
     /** The rows features add (`Общежитие`); each is shown while its source has one. */
     private val entrySources: List<ProfileEntrySource> = emptyList(),
+    /** Null where no feature reads the directory: `Мои контакты` then shows no marks. */
+    private val personContacts: PersonContactsRepository? = null,
 ) : ViewModel() {
 
     private val signOutInProgress = MutableStateFlow(false)
+    private val contactKinds = MutableStateFlow<List<PersonContactKind>?>(null)
+    private var contactsRead: Job? = null
+    private var contactsMayHaveChanged = false
     private val refreshes = RefreshTracker(viewModelScope)
 
     /** A pull's or a retry's refresh is in flight; the iOS host's pull-to-refresh reads it while its spinner shows. */
@@ -56,16 +72,22 @@ class MeViewModel(
         socialRepository.observeCurrentUser(),
         socialRepository.observeFriends(),
         socialRepository.observeRequests(),
-        combine(signOutInProgress, devicesOverview.observe(), observeEntries(), ::Triple),
-    ) { session, backendUser, friends, requests, (signingOut, devices, entries) ->
+        combine(signOutInProgress, devicesOverview.observe(), observeEntries(), contactKinds, ::Rest),
+    ) { session, backendUser, friends, requests, rest ->
         MeUiState(
             header = header((session as? SessionState.SignedIn)?.user, backendUser),
+            contacts = MeContacts(rest.contactKinds),
             friends = summarize(friends, requests),
-            signOutInProgress = signingOut,
-            devices = devices,
-            entries = entries,
+            signOutInProgress = rest.signingOut,
+            devices = rest.devices,
+            entries = rest.entries,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, MeUiState())
+
+    /** The ISU the header shows, once it is a real one. */
+    private val ownIsu: StateFlow<Int?> = combine(sessionRepository.state, socialRepository.observeCurrentUser()) { session, backend ->
+        ((session as? SessionState.SignedIn)?.user?.isu ?: backend?.isu)?.takeIf { it > 0 }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
         refresh(RefreshMode.Silent)
@@ -75,10 +97,42 @@ class MeViewModel(
             .drop(1)
             .onEach { refresh(RefreshMode.Force) }
             .launchIn(viewModelScope)
+        if (personContacts != null) {
+            // Another account's marks never stay: a new ISU starts from what the session already knows about it.
+            ownIsu
+                .onEach { isu ->
+                    contactKinds.value = isu?.let(personContacts::cachedContactKinds)
+                    readContacts()
+                }
+                .launchIn(viewModelScope)
+        }
     }
 
     fun refresh(mode: RefreshMode) {
         refreshes.launch(mode) { socialRepository.refresh() }
+        // The first show reads the contacts as soon as the ISU is known; only a refresh the user asked for repeats it.
+        if (mode != RefreshMode.Silent) readContacts()
+    }
+
+    /** The user left for the screen that edits the contacts; the next [shown] reads them again. */
+    fun contactsEditorOpened() {
+        contactsMayHaveChanged = true
+    }
+
+    /** The tab is on screen again (a return from a pushed screen, another tab). */
+    fun shown() {
+        if (!contactsMayHaveChanged) return
+        contactsMayHaveChanged = false
+        readContacts()
+    }
+
+    private fun readContacts() {
+        val contacts = personContacts ?: return
+        val isu = ownIsu.value ?: return
+        contactsRead?.cancel()
+        contactsRead = viewModelScope.launch {
+            contacts.contactKinds(isu)?.let { contactKinds.value = it }
+        }
     }
 
     fun signOut() {
@@ -98,22 +152,40 @@ class MeViewModel(
             combine(entrySources.map { it.observe() }) { rows -> rows.filterNotNull().sortedBy { it.id } }
         }
 
-    /** Name and avatar from the ID token, else from Backend; the group only from Backend; the ISU from either. */
+    /**
+     * Name, avatar and group from the ID token, else from Backend; the ISU from either. The group is the primary one
+     * of [ownGroups]: the token's, so it shows without the ITMO.Widgets server, and Backend's when the token has none.
+     */
     private fun header(user: CurrentUser?, backend: UserSummary?): MeHeader {
         val name = user?.name ?: backend?.name?.takeIf { it.isNotBlank() }
-        val group = backend?.primaryGroup()
         return MeHeader(
             name = name?.let(UiText::Dynamic) ?: UiText.Res(AccountStrings.me_unknown_user),
             initials = name?.let {
                 personInitials(it, user?.familyName ?: backend?.familyName, user?.givenName ?: backend?.givenName)
             },
             pictureUrl = user?.pictureUrl ?: backend?.pictureUrl,
-            group = group?.let {
-                UiText.Res(AccountStrings.me_group_format, listOf(it.name, it.course, it.facultyShortName))
-            },
+            group = ownGroups(user, backend).primaryGroup()?.let(::groupLine),
             isu = user?.isu ?: backend?.isu,
         )
     }
+
+    /** `P3219, 2 курс, ФПИиКТ`; only the name for a token group that lacks the course or the faculty. */
+    private fun groupLine(group: StudyGroup): UiText {
+        val course = group.course
+        val faculty = group.facultyShortName
+        return if (course == null || faculty == null) {
+            UiText.Dynamic(group.name)
+        } else {
+            UiText.Res(AccountStrings.me_group_format, listOf(group.name, course, faculty))
+        }
+    }
+
+    private data class Rest(
+        val signingOut: Boolean,
+        val devices: DevicesSummary,
+        val entries: List<ProfileEntry>,
+        val contactKinds: List<PersonContactKind>?,
+    )
 
     private fun summarize(
         friends: LoadState<List<UserProfile>>,

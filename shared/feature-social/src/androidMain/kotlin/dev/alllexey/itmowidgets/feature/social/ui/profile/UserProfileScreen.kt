@@ -1,15 +1,13 @@
 package dev.alllexey.itmowidgets.feature.social.ui.profile
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,10 +18,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -40,39 +37,45 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.presentation.GroupPosition
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.avatar.Avatar
-import dev.alllexey.itmowidgets.designsystem.components.buttons.ButtonRow
-import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
 import dev.alllexey.itmowidgets.designsystem.components.expressive.ItmoMark
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
 import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
+import dev.alllexey.itmowidgets.designsystem.icons.drawable
+import dev.alllexey.itmowidgets.designsystem.kit.CompactButton
+import dev.alllexey.itmowidgets.designsystem.kit.CompactButtonIconSize
+import dev.alllexey.itmowidgets.designsystem.kit.CompactButtonRow
 import dev.alllexey.itmowidgets.designsystem.kit.HeaderAction
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
+import dev.alllexey.itmowidgets.designsystem.kit.ListGroupScope
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
-import dev.alllexey.itmowidgets.designsystem.icons.drawable
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.social.presentation.CardAction
 import dev.alllexey.itmowidgets.feature.social.presentation.ProfileContact
+import dev.alllexey.itmowidgets.feature.social.presentation.ProfileFact
+import dev.alllexey.itmowidgets.feature.social.presentation.ProfileFactKind
 import dev.alllexey.itmowidgets.feature.social.presentation.ProfileReviews
-import dev.alllexey.itmowidgets.feature.social.presentation.ProfileRole
-import dev.alllexey.itmowidgets.feature.social.presentation.ProfileRoleKind
-import dev.alllexey.itmowidgets.feature.social.presentation.StudyBlock
-import dev.alllexey.itmowidgets.feature.social.presentation.TeachingBlock
 import dev.alllexey.itmowidgets.feature.social.presentation.UserProfileUiState
 import dev.alllexey.itmowidgets.feature.social.ui.reviews.OwnTeacherReviewRow
 import dev.alllexey.itmowidgets.feature.social.ui.reviews.TeacherReviewActions
@@ -81,29 +84,31 @@ import dev.alllexey.itmowidgets.feature.social.ui.reviews.TeacherSummaryCard
 import dev.alllexey.itmowidgets.feature.social.ui.text
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
-import dev.alllexey.itmowidgets.shared.designsystem.ic_add
+import dev.alllexey.itmowidgets.shared.designsystem.ic_cake
 import dev.alllexey.itmowidgets.shared.designsystem.ic_calendar_month
 import dev.alllexey.itmowidgets.shared.designsystem.ic_check
-import dev.alllexey.itmowidgets.shared.designsystem.ic_close
 import dev.alllexey.itmowidgets.shared.designsystem.ic_content_copy
-import dev.alllexey.itmowidgets.shared.designsystem.ic_edit_note
 import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.designsystem.ic_group
 import dev.alllexey.itmowidgets.shared.designsystem.ic_location_on
 import dev.alllexey.itmowidgets.shared.designsystem.ic_person
-import dev.alllexey.itmowidgets.shared.designsystem.ic_remove
+import dev.alllexey.itmowidgets.shared.designsystem.ic_person_add
+import dev.alllexey.itmowidgets.shared.designsystem.ic_schedule
 import dev.alllexey.itmowidgets.shared.designsystem.ic_school
 import dev.alllexey.itmowidgets.shared.designsystem.ic_share
 import dev.alllexey.itmowidgets.shared.designsystem.ic_sprint
-import dev.alllexey.itmowidgets.shared.designsystem.ic_undo
+import dev.alllexey.itmowidgets.shared.designsystem.ic_summary_collapse
+import dev.alllexey.itmowidgets.shared.designsystem.ic_summary_expand
 import dev.alllexey.itmowidgets.shared.feature.social.SocialStrings
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * What the person card reports, in `UserProfileViewModel`'s terms: [onAction] is a header button, [onRemoveFriend]
- * `Удалить из друзей`, which the ViewModel confirms first. [onFriends], [onSchedule] and [onSport] fire only for open
- * rows. Every effect (share, clipboard, navigation) belongs to the host.
+ * What the person card reports, in `UserProfileViewModel`'s terms: [onAction] is one of the two buttons (the host
+ * opens the contact of `Написать`; the ViewModel confirms `В друзьях` before it removes the friend). [onFriends],
+ * [onSchedule] and [onSport] fire only for open rows. [onService] gets the address of the person's page of a
+ * university service, [onContact] a contact's destination, [onCopyContact] the value a contact shows. Every effect
+ * (share, clipboard, navigation) belongs to the host.
  */
 class UserProfileActions(
     val onBack: () -> Unit = {},
@@ -111,14 +116,17 @@ class UserProfileActions(
     val onRetry: () -> Unit = {},
     val onCopyIsu: (isu: Int) -> Unit = {},
     val onAction: (CardAction) -> Unit = {},
-    val onRemoveFriend: () -> Unit = {},
     val onFriends: () -> Unit = {},
     val onSchedule: () -> Unit = {},
     val onTeacherSchedule: () -> Unit = {},
     val onSport: () -> Unit = {},
     val onToggleSummary: () -> Unit = {},
+    val onToggleDetails: () -> Unit = {},
+    /** `Ещё 2 контакта`: the facts card opens every contact. */
+    val onMoreContacts: () -> Unit = {},
     val onContact: (String) -> Unit = {},
     val onCopyContact: (String) -> Unit = {},
+    val onService: (url: String) -> Unit = {},
     val review: TeacherReviewActions = TeacherReviewActions(),
 )
 
@@ -134,26 +142,34 @@ object UserProfileTestTags {
     const val ISU = "user_profile_isu"
     const val PRIMARY = "user_profile_primary"
     const val SECONDARY = "user_profile_secondary"
-    const val TEACHING = "user_profile_teaching"
+
+    /** The card of facts; the lesson now is its first line. */
+    const val FACTS = "user_profile_facts"
     const val NOW = "user_profile_now"
-    const val STUDY = "user_profile_study"
-    const val REMOVE = "user_profile_remove"
+    const val DETAILS_TOGGLE = "user_profile_details_toggle"
+    /** A contact line of the facts: a tap copies its value. */
+    const val CONTACT = "user_profile_contact"
+
+    /** `Ещё 2 контакта` after the first contact line: opens the rest. */
+    const val MORE_CONTACTS = "user_profile_more_contacts"
+
+    /** The rows that lead on. */
+    const val OPENS = "user_profile_opens"
     const val FRIENDS = "user_profile_friends"
     const val SCHEDULE = "user_profile_schedule"
     const val TEACHER_SCHEDULE = "user_profile_teacher_schedule"
     const val SPORT = "user_profile_sport"
     const val REVIEWS = "user_profile_reviews"
-    const val CONTACTS = "user_profile_contacts"
 }
 
 /**
- * The person card (DECISIONS.md, Карточка человека), one for any ISU: a skeleton until the parts settle,
+ * The person card (design lab `profile-2026-12`, take 3), one for any ISU: a skeleton until the parts settle,
  * `Профиль не найден` without an action, `Не удалось загрузить` with the reason and `Повторить`, or the card. The card
- * is a lazy list with stable keys: the centred header (avatar, full name, roles, ISU with copy, up to two full-width
- * buttons, the filled one first), then `Преподавание` (teaches you, where to find, the timetable) and
- * `Учёба` (the groups, then what the viewer may open), in the order the state gives, `Контакты`, the reviews of a
- * teacher and `Удалить из друзей` last.
- * Someone else's hidden data is simply absent. Stateless; the route feeds it.
+ * is a lazy list with stable keys: the header at the leading side (64 dp avatar, the name, the position or group
+ * line, the ISU with copy), up to two compact buttons, the centred row of icon links ([ProfileLinkButtons]: My ITMO
+ * and ISU, then a contact each), one card of facts as plain lines with `Подробнее` and the contact lines (collapsed
+ * to the first of three or more), the rows that lead on and the
+ * reviews of a teacher. Someone else's hidden data is simply absent. Stateless; the route feeds it.
  */
 @Composable
 fun UserProfileScreen(
@@ -221,248 +237,392 @@ private fun Card(state: UserProfileUiState.Content, actions: UserProfileActions,
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
         item(key = "header", contentType = "header") { Header(state, actions) }
-        if (state.teachingFirst) {
-            teaching(state, actions)
-            study(state.study, actions)
-        } else {
-            study(state.study, actions)
-            teaching(state, actions)
-        }
-        contacts(state.contacts, actions)
-        if (state.teaching != null) state.reviews?.let { reviews(it, actions) }
-        if (state.canRemoveFriend) {
-            item(key = "remove", contentType = "remove") {
-                ListGroup(Modifier.padding(top = ItmoTheme.spacing.content)) {
-                    item {
-                        ListRow(
-                            text(SocialStrings.user_profile_remove_friend),
-                            Modifier.testTag(UserProfileTestTags.REMOVE),
-                            icon = painterResource(Res.drawable.ic_remove),
-                            iconTone = Tone.Error,
-                            danger = true,
-                            onClick = actions.onRemoveFriend,
-                        )
-                    }
+        if (state.actions.isNotEmpty() || state.links.isNotEmpty()) {
+            // One item without a gap: the 48 dp targets of the buttons and of the icons already keep them apart.
+            item(key = "actions", contentType = "actions") {
+                Column {
+                    if (state.actions.isNotEmpty()) ActionButtons(state, actions.onAction)
+                    ProfileLinkButtons(
+                        state.links,
+                        onOpen = { link -> if (link.service != null) actions.onService(link.url) else actions.onContact(link.url) },
+                        onCopy = actions.onCopyContact,
+                    )
                 }
             }
         }
+        if (state.hasFactsCard) {
+            item(key = "facts", contentType = "facts") { Facts(state, actions) }
+        }
+        opens(state, actions)
+        if (state.teaching != null) state.reviews?.let { reviews(it, actions) }
     }
 }
 
-/** One centred block, as a contact card: avatar, full name, roles, ISU with copy, then the buttons. */
-@OptIn(ExperimentalLayoutApi::class)
+/** The avatar, then the name over the position or group lines and the ISU with copy, all at the leading side. */
 @Composable
 private fun Header(state: UserProfileUiState.Content, actions: UserProfileActions) {
     val name = state.displayName.asString()
-    Column(
+    Row(
         Modifier.fillMaxWidth().padding(top = ItmoTheme.spacing.compact).testTag(UserProfileTestTags.HERO),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
         Avatar(name, state.pictureUrl, size = AvatarSize, initials = state.initials)
-        Text(
-            name,
-            Modifier.padding(top = ItmoTheme.spacing.content).semantics { heading() },
-            style = ItmoTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-        )
-        if (state.roles.isNotEmpty()) {
-            FlowRow(
-                Modifier.padding(top = ItmoTheme.spacing.compact),
-                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
-            ) {
-                state.roles.forEach { RolePill(it) }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(HeaderLineGap)) {
+            Text(
+                name,
+                Modifier.semantics { heading() },
+                // A long double surname breaks at its hyphen or by syllables, never mid-word.
+                style = ItmoTheme.typography.titleLarge.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph),
+            )
+            state.headline.forEach { line ->
+                Text(line.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
             }
-        }
-        IsuLine(state.isu, actions.onCopyIsu)
-        if (state.actions.isNotEmpty()) {
-            val modifier = Modifier.fillMaxWidth().padding(top = ItmoTheme.spacing.content)
-            val single = state.actions.size == 1
-            val buttons: @Composable (Modifier) -> Unit = { buttonModifier ->
-                state.actions.forEachIndexed { index, action ->
-                    HeaderButton(action, index, single, !state.busy, actions.onAction, buttonModifier)
-                }
-            }
-            if (!single && CardAction.INVITE in state.actions) {
-                ButtonRow(modifier) { buttons(Modifier) }
-            } else {
-                Row(modifier, horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact)) {
-                    buttons(Modifier.weight(1f))
-                }
-            }
+            if (state.own) StatusPill(text(SocialStrings.user_profile_self))
+            IsuLine(state.isu, actions.onCopyIsu)
         }
     }
-}
-
-@Composable
-private fun RolePill(role: ProfileRole) {
-    val tone = when (role.kind) {
-        ProfileRoleKind.POSITION -> Tone.Primary
-        ProfileRoleKind.STUDY -> Tone.Tertiary
-        ProfileRoleKind.FRIEND -> Tone.Success
-        ProfileRoleKind.OWN, ProfileRoleKind.BIRTHDAY -> Tone.Neutral
-    }
-    val icon = if (role.kind == ProfileRoleKind.FRIEND) painterResource(Res.drawable.ic_check) else null
-    StatusPill(role.text.asString(), tone = tone, icon = icon)
-}
-
-/** `ИСУ 288104 ⧉`: a tap copies the number, which the host confirms. */
-@Composable
-private fun IsuLine(isu: Int, onCopy: (Int) -> Unit) {
-    val label = text(SocialStrings.person_isu_copy, isu)
-    Row(
-        Modifier
-            .padding(top = ItmoTheme.spacing.related)
-            .clip(ItmoTheme.shapes.full)
-            .clickable(onClickLabel = label) { onCopy(isu) }
-            .heightIn(min = ItmoTheme.spacing.touchTarget)
-            .padding(horizontal = ItmoTheme.spacing.compact)
-            .testTag(UserProfileTestTags.ISU)
-            .clearAndSetSemantics {
-                contentDescription = label
-                role = Role.Button
-            },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
-    ) {
-        Text(
-            text(SocialStrings.user_subtitle_isu, isu),
-            color = ItmoTheme.colorScheme.onSurfaceVariant,
-            style = ItmoTheme.typography.bodyMedium,
-        )
-        Icon(
-            painterResource(Res.drawable.ic_content_copy),
-            contentDescription = null,
-            Modifier.size(CopyIconSize),
-            tint = ItmoTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** The first button is filled, the second tonal. The invite always carries the app mark. */
-@Composable
-private fun HeaderButton(
-    action: CardAction,
-    index: Int,
-    single: Boolean,
-    enabled: Boolean,
-    onAction: (CardAction) -> Unit,
-    modifier: Modifier,
-) {
-    val label = action.label.asString()
-    val tagged = modifier.testTag(if (index == 0) UserProfileTestTags.PRIMARY else UserProfileTestTags.SECONDARY)
-    val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-        if (action == CardAction.INVITE) {
-            Row(
-                Modifier.clearAndSetSemantics { contentDescription = label },
-                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(text(SocialStrings.user_profile_invite_prefix), Modifier.weight(1f, fill = false))
-                ItmoMark(Modifier.size(ItmoTheme.spacing.section).background(Color.White, CircleShape))
-            }
-        } else {
-            if (single) {
-                Icon(painterResource(action.icon()), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            }
-            Text(label, maxLines = 1)
-        }
-    }
-    if (index == 0) {
-        Button(onClick = { onAction(action) }, modifier = tagged, enabled = enabled, content = content)
-    } else {
-        TonalButton(onClick = { onAction(action) }, modifier = tagged, enabled = enabled, content = content)
-    }
-}
-
-private fun CardAction.icon(): DrawableResource = when (this) {
-    CardAction.WRITE_REVIEW -> Res.drawable.ic_edit_note
-    CardAction.ADD_FRIEND -> Res.drawable.ic_add
-    CardAction.ACCEPT_REQUEST -> Res.drawable.ic_check
-    CardAction.REJECT_REQUEST -> Res.drawable.ic_close
-    CardAction.CANCEL_REQUEST -> Res.drawable.ic_undo
-    CardAction.INVITE -> Res.drawable.ic_share
 }
 
 /**
- * `Преподавание`: the subjects they teach the viewer, where to find them and their timetable; the reviews follow
- * `Контакты`.
+ * `ИСУ 288104 ⧉`: a tap copies the number, which the host confirms. The line takes only its own height in the
+ * header; its target is laid over it, is 48 dp tall and reaches up over the lines above, which are no buttons.
  */
-private fun LazyListScope.teaching(state: UserProfileUiState.Content, actions: UserProfileActions) {
-    val block: TeachingBlock = state.teaching ?: return
-    item(key = "teaching:title", contentType = "title") {
-        SectionHeader(text(SocialStrings.person_section_teaching), Modifier.testTag(UserProfileTestTags.TEACHING))
+@Composable
+private fun IsuLine(isu: Int, onCopy: (Int) -> Unit) {
+    val label = text(SocialStrings.person_isu_copy, isu)
+    val side = ItmoTheme.spacing.compact
+    val target = ItmoTheme.spacing.touchTarget
+    Layout(
+        content = {
+            Row(
+                Modifier.clearAndSetSemantics {},
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
+            ) {
+                Text(
+                    text(SocialStrings.user_subtitle_isu, isu),
+                    color = ItmoTheme.colorScheme.onSurfaceVariant,
+                    style = ItmoTheme.typography.bodyMedium,
+                )
+                Icon(
+                    painterResource(Res.drawable.ic_content_copy),
+                    contentDescription = null,
+                    Modifier.size(CopyIconSize),
+                    tint = ItmoTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Box(
+                Modifier
+                    .clip(ItmoTheme.shapes.full)
+                    .clickable(onClickLabel = label, role = Role.Button) { onCopy(isu) }
+                    .testTag(UserProfileTestTags.ISU)
+                    .semantics { contentDescription = label },
+            )
+        },
+    ) { (line, touch), constraints ->
+        val shown = line.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val height = maxOf(shown.height, target.roundToPx())
+        val over = touch.measure(Constraints.fixed(shown.width + 2 * side.roundToPx(), height))
+        layout(shown.width, shown.height) {
+            shown.placeRelative(0, 0)
+            // Mostly upwards, over the quiet lines: below it would reach the buttons' targets.
+            over.placeRelative(-side.roundToPx(), shown.height + side.roundToPx() - height)
+        }
     }
-    block.now?.let { now ->
-        item(key = "teaching:now", contentType = "now") {
-            // The card's one hero: where to find the teacher right now.
-            ItmoCard(Modifier.testTag(UserProfileTestTags.NOW), tone = Tone.Primary, hero = true) {
-                val quiet = LocalContentColor.current.copy(alpha = QUIET_ALPHA)
-                Text(now.heading.asString(), style = ItmoTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                Text(now.place.asString(), style = ItmoTheme.emphasizedTypography.headlineSmall)
-                Text(now.lesson.asString(), color = quiet, style = ItmoTheme.typography.bodyMedium)
+}
+
+/**
+ * The two compact buttons: the first is filled unless its action is a quiet one. Each says its full action to a
+ * screen reader (`Добавить в друзья` on `В друзья`, `Написать: Telegram`).
+ */
+@Composable
+private fun ActionButtons(state: UserProfileUiState.Content, onAction: (CardAction) -> Unit) {
+    CompactButtonRow(Modifier.fillMaxWidth()) {
+        state.actions.forEachIndexed { index, action ->
+            val spoken = state.spokenLabel(action).asString()
+            CompactButton(
+                onClick = { onAction(action) },
+                modifier = Modifier
+                    .testTag(if (index == 0) UserProfileTestTags.PRIMARY else UserProfileTestTags.SECONDARY)
+                    .semantics { contentDescription = spoken },
+                filled = index == 0 && !action.quiet,
+                enabled = !state.busy,
+                onClickLabel = if (action == CardAction.FRIENDS) text(SocialStrings.user_profile_remove_friend) else null,
+            ) {
+                ActionLabel(action, state.write)
             }
         }
     }
-    item(key = "teaching", contentType = "rows") {
-        ListGroup {
-            block.subjects.forEach { subject ->
-                item {
-                    ListRow(
-                        subject.name,
-                        subtitle = subject.note.asString(),
-                        icon = painterResource(Res.drawable.ic_school),
-                        iconTone = Tone.Primary,
-                    )
-                }
+}
+
+/** The short label after the action's small icon: `Написать` has the icon of where it writes, the invite the app mark. */
+@Composable
+private fun RowScope.ActionLabel(action: CardAction, write: ProfileContact?) {
+    if (action == CardAction.INVITE) {
+        Text(text(SocialStrings.user_profile_invite_prefix), Modifier.weight(1f, fill = false), maxLines = 1)
+        ItmoMark(Modifier.size(InviteMarkSize).background(Color.White, CircleShape))
+        return
+    }
+    val icon = when (action) {
+        CardAction.ADD_FRIEND -> Res.drawable.ic_person_add
+        CardAction.ACCEPT_REQUEST, CardAction.FRIENDS -> Res.drawable.ic_check
+        CardAction.WRITE -> write?.icon?.drawable
+        else -> null
+    }
+    if (icon != null) Icon(painterResource(icon), contentDescription = null, Modifier.size(CompactButtonIconSize))
+    // One line wherever it fits: the row stacks first, and only a label wider than the screen wraps.
+    Text(action.label.asString())
+}
+
+/**
+ * One card of plain lines: the facts, then, once `Подробнее` is open, the rest, then the contacts as text that a tap
+ * copies: every one of up to two, else the first and `Ещё 2 контакта` until that row opens the rest.
+ */
+@Composable
+private fun Facts(state: UserProfileUiState.Content, actions: UserProfileActions) {
+    ItmoCard(Modifier.testTag(UserProfileTestTags.FACTS)) {
+        val lines = if (state.detailsExpanded) state.facts + state.details else state.facts
+        val contacts = state.contactLines
+        // The contacts close the list as lines of the same height and at the same gap as the facts above them.
+        Column(verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact)) {
+            (lines + contacts.shown).forEach { FactLine(it, actions.onCopyContact) }
+            contacts.more?.let { MoreContactsLine(it.asString(), actions.onMoreContacts) }
+        }
+        if (state.details.isNotEmpty()) DetailsToggle(state.detailsExpanded, actions.onToggleDetails)
+    }
+}
+
+/**
+ * A small glyph (a dot for the lesson now), the text and its quieter notes. A contact shows the name of its kind
+ * before the value and a small copy mark after it, and the whole line is a button that copies the value
+ * ([DenseLineButton]).
+ */
+@Composable
+private fun FactLine(fact: ProfileFact, onCopy: (String) -> Unit) {
+    val contact = fact.contact
+    if (contact == null) {
+        val tag = if (fact.kind == ProfileFactKind.NOW) Modifier.testTag(UserProfileTestTags.NOW) else Modifier
+        FactLineContent(fact, Modifier.fillMaxWidth().then(tag))
+        return
+    }
+    DenseLineButton(UserProfileTestTags.CONTACT, text(SocialStrings.person_contact_copy), { onCopy(contact.value) }) {
+        FactLineContent(fact, it)
+    }
+}
+
+/**
+ * `Ещё 2 контакта` with a chevron, in line with the text of the contact above it and in the colour of `Подробнее`:
+ * a line of the list that is a button ([DenseLineButton]) and goes away once it has opened the rest.
+ */
+@Composable
+private fun MoreContactsLine(label: String, onClick: () -> Unit) {
+    DenseLineButton(UserProfileTestTags.MORE_CONTACTS, onClickLabel = null, onClick) { modifier ->
+        Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(FactGlyphSize))
+            Text(
+                label,
+                Modifier.padding(start = ItmoTheme.spacing.content, end = ItmoTheme.spacing.related),
+                color = ItmoTheme.colorScheme.primary,
+                style = ItmoTheme.typography.labelLarge,
+            )
+            Icon(
+                painterResource(Res.drawable.ic_summary_expand),
+                contentDescription = null,
+                Modifier.size(ToggleIconSize),
+                tint = ItmoTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+/**
+ * A line of the facts that is one button and as dense as the other lines: its target is the line and half of the
+ * gap to each neighbour, below 48 dp on purpose (docs/design.md, the person card's exceptions). [content] lays the
+ * line out with the modifier it gets.
+ */
+@Composable
+private fun DenseLineButton(
+    tag: String,
+    onClickLabel: String?,
+    onClick: () -> Unit,
+    content: @Composable (Modifier) -> Unit,
+) {
+    val bleed = ItmoTheme.spacing.compact / 2
+    // The button is taller than the space the line takes by half a gap on each side; the box around it keeps the
+    // line's own height, so the lines stay as close as plain facts.
+    Box(
+        Modifier.fillMaxWidth().layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            val inset = bleed.roundToPx()
+            layout(placeable.width, placeable.height - 2 * inset) { placeable.placeRelative(0, -inset) }
+        },
+    ) {
+        content(
+            Modifier
+                .fillMaxWidth()
+                .clip(ItmoTheme.shapes.small)
+                .clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
+                .testTag(tag)
+                .padding(vertical = bleed),
+        )
+    }
+}
+
+@Composable
+private fun FactLineContent(fact: ProfileFact, modifier: Modifier) {
+    val contact = fact.contact
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
+        verticalAlignment = Alignment.Top,
+    ) {
+        FactGlyph(fact)
+        Column(Modifier.weight(1f)) {
+            val label = contact?.label?.asString()
+            val quiet = ItmoTheme.colorScheme.onSurfaceVariant
+            Text(
+                buildAnnotatedString {
+                    if (label != null) withStyle(SpanStyle(color = quiet)) { append("$label: ") }
+                    append(fact.text.asString())
+                },
+                style = ItmoTheme.typography.bodyMedium,
+                fontWeight = if (fact.kind == ProfileFactKind.NOW) FontWeight.Medium else null,
+            )
+            fact.notes.forEach { note ->
+                Text(note.asString(), color = quiet, style = ItmoTheme.typography.bodySmall)
             }
-            block.rooms.forEach { room ->
-                item {
-                    ListRow(
-                        text(SocialStrings.person_section_rooms),
-                        subtitle = listOfNotNull(room.title.asString(), room.detail).joinToString(", "),
-                        icon = painterResource(Res.drawable.ic_location_on),
-                        iconTone = Tone.Neutral,
-                    )
-                }
-            }
-            item {
-                OpenRow(
-                    SocialStrings.person_teacher_schedule,
-                    Res.drawable.ic_calendar_month,
-                    UserProfileTestTags.TEACHER_SCHEDULE,
-                    actions.onTeacherSchedule,
+        }
+        if (contact != null) {
+            // Centred on the first line, as the glyph at the start is.
+            Box(Modifier.size(FactGlyphSize), contentAlignment = Alignment.Center) {
+                Icon(
+                    painterResource(Res.drawable.ic_content_copy),
+                    contentDescription = null,
+                    Modifier.size(CopyIconSize),
+                    tint = ItmoTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
     }
 }
 
-/**
- * `Контакты`: a row per My ITMO contact; one with a destination opens it, the rest are plain text. A long press on
- * any of them copies the value the row shows.
- */
-private fun LazyListScope.contacts(contacts: List<ProfileContact>, actions: UserProfileActions) {
-    if (contacts.isEmpty()) return
-    item(key = "contacts:title", contentType = "title") {
-        SectionHeader(text(SocialStrings.person_section_contacts), Modifier.testTag(UserProfileTestTags.CONTACTS))
+@Composable
+private fun FactGlyph(fact: ProfileFact) {
+    Box(Modifier.size(FactGlyphSize), contentAlignment = Alignment.Center) {
+        if (fact.kind == ProfileFactKind.NOW) {
+            Box(Modifier.size(NowDotSize).background(ItmoTheme.colorScheme.primary, CircleShape))
+        } else {
+            val icon = when (fact.kind) {
+                ProfileFactKind.NEXT -> Res.drawable.ic_schedule
+                ProfileFactKind.TEACHES -> Res.drawable.ic_school
+                ProfileFactKind.ROOM -> Res.drawable.ic_location_on
+                ProfileFactKind.GROUP -> Res.drawable.ic_group
+                ProfileFactKind.BIRTHDAY -> Res.drawable.ic_cake
+                ProfileFactKind.CONTACT, ProfileFactKind.NOW -> checkNotNull(fact.contact).icon.drawable
+            }
+            Icon(painterResource(icon), contentDescription = null, tint = ItmoTheme.colorScheme.onSurfaceVariant)
+        }
     }
-    item(key = "contacts", contentType = "rows") {
-        ListGroup {
-            contacts.forEach { contact ->
+}
+
+/**
+ * `Подробнее` or `Свернуть` with a chevron under the facts, in line with their text: a 48 dp text button whose
+ * label sits one gap of the lines under the last of them.
+ */
+@Composable
+private fun DetailsToggle(expanded: Boolean, onToggle: () -> Unit) {
+    val state = text(if (expanded) SocialStrings.person_details_expanded else SocialStrings.person_details_collapsed)
+    val below = ItmoTheme.spacing.content
+    val above = ToggleRise
+    // The target reaches into the card's bottom padding and over the gap above it, so no empty band is left
+    // between the last line and the label.
+    Box(
+        Modifier
+            .padding(start = FactGlyphSize + ItmoTheme.spacing.content - ItmoTheme.spacing.compact)
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                val rise = above.roundToPx()
+                layout(placeable.width, placeable.height - below.roundToPx() - rise) { placeable.placeRelative(0, -rise) }
+            },
+    ) {
+        Row(
+            Modifier
+                .heightIn(min = ItmoTheme.spacing.touchTarget)
+                .clip(ItmoTheme.shapes.full)
+                .clickable(onClick = onToggle)
+                .semantics {
+                    role = Role.Button
+                    stateDescription = state
+                }
+                .testTag(UserProfileTestTags.DETAILS_TOGGLE)
+                .padding(horizontal = ItmoTheme.spacing.compact),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
+        ) {
+            Text(
+                text(if (expanded) SocialStrings.person_details_less else SocialStrings.person_details_more),
+                color = ItmoTheme.colorScheme.primary,
+                style = ItmoTheme.typography.labelLarge,
+            )
+            Icon(
+                painterResource(if (expanded) Res.drawable.ic_summary_collapse else Res.drawable.ic_summary_expand),
+                contentDescription = null,
+                Modifier.size(ToggleIconSize),
+                tint = ItmoTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+/**
+ * The rows that lead on, as one group: the schedule, sport and friends the viewer may open and a teacher's
+ * timetable, which comes first for someone who teaches the viewer.
+ */
+private fun LazyListScope.opens(state: UserProfileUiState.Content, actions: UserProfileActions) {
+    val study = state.study
+    val teacher = state.teaching != null
+    if (!teacher && study?.schedule != true && study?.sport != true && study?.friends != true) return
+    item(key = "opens", contentType = "rows") {
+        ListGroup(Modifier.testTag(UserProfileTestTags.OPENS)) {
+            val timetable: ListGroupScope.() -> Unit = {
                 item {
-                    ListRow(
-                        contact.value,
-                        subtitle = contact.label?.asString(),
-                        icon = painterResource(contact.icon.drawable),
-                        iconTone = if (contact.url == null) Tone.Neutral else Tone.Primary,
-                        onClick = contact.url?.let { url -> { actions.onContact(url) } },
-                        onLongClick = { actions.onCopyContact(contact.value) },
-                        onLongClickLabel = text(SocialStrings.person_contact_copy),
+                    OpenRow(
+                        SocialStrings.person_teacher_schedule,
+                        Res.drawable.ic_calendar_month,
+                        UserProfileTestTags.TEACHER_SCHEDULE,
+                        actions.onTeacherSchedule,
                     )
                 }
             }
+            if (teacher && state.teachingFirst) timetable()
+            if (study?.schedule == true) {
+                item {
+                    val title = CoreStrings.user_profile_schedule_title
+                    OpenRow(title, Res.drawable.ic_calendar_month, UserProfileTestTags.SCHEDULE, actions.onSchedule)
+                }
+            }
+            if (study?.sport == true) {
+                item {
+                    OpenRow(CoreStrings.user_profile_sport_title, Res.drawable.ic_sprint, UserProfileTestTags.SPORT, actions.onSport)
+                }
+            }
+            if (study?.friends == true) {
+                item {
+                    // The numbers come when the person's list is known: how many friends, and how many are shared.
+                    ListRow(
+                        text(SocialStrings.friends_title),
+                        Modifier.testTag(UserProfileTestTags.FRIENDS),
+                        subtitle = state.mutualFriends?.asString(),
+                        icon = painterResource(Res.drawable.ic_group),
+                        iconTone = Tone.Primary,
+                        trailing = state.friendCount?.toString(),
+                        chevron = true,
+                        onClick = actions.onFriends,
+                    )
+                }
+            }
+            if (teacher && !state.teachingFirst) timetable()
         }
     }
 }
@@ -508,31 +668,6 @@ private fun LazyListScope.reviews(reviews: ProfileReviews, actions: UserProfileA
     }
 }
 
-/** `Учёба`: the groups, then the schedule, sport and friends the viewer may open. */
-private fun LazyListScope.study(block: StudyBlock?, actions: UserProfileActions) {
-    if (block == null) return
-    item(key = "study:title", contentType = "title") {
-        SectionHeader(text(SocialStrings.person_section_education), Modifier.testTag(UserProfileTestTags.STUDY))
-    }
-    item(key = "study", contentType = "rows") {
-        ListGroup {
-            block.groups.forEach { group ->
-                item {
-                    ListRow(
-                        group.title.asString(),
-                        subtitle = group.detail,
-                        icon = painterResource(Res.drawable.ic_group),
-                        iconTone = Tone.Tertiary,
-                    )
-                }
-            }
-            if (block.schedule) item { OpenRow(CoreStrings.user_profile_schedule_title, Res.drawable.ic_calendar_month, UserProfileTestTags.SCHEDULE, actions.onSchedule) }
-            if (block.sport) item { OpenRow(CoreStrings.user_profile_sport_title, Res.drawable.ic_sprint, UserProfileTestTags.SPORT, actions.onSport) }
-            if (block.friends) item { OpenRow(SocialStrings.friends_title, Res.drawable.ic_group, UserProfileTestTags.FRIENDS, actions.onFriends) }
-        }
-    }
-}
-
 @Composable
 private fun OpenRow(title: String, icon: DrawableResource, tag: String, onClick: () -> Unit) {
     ListRow(
@@ -546,9 +681,19 @@ private fun OpenRow(title: String, icon: DrawableResource, tag: String, onClick:
 }
 
 private const val SKELETON_ROWS = 3
-/** Secondary lines on the tinted hero, as on Сегодня. */
-private const val QUIET_ALPHA = 0.75f
-private val AvatarSize = 96.dp
+private val AvatarSize = 64.dp
+private val HeaderLineGap = 2.dp
 private val CopyIconSize = 16.dp
+/**
+ * How far the details toggle rises over what is above it: the card's own 6 dp between its parts and 14 dp of the
+ * target over the label, less the 8 dp between two lines. The label then sits one gap of the lines under the last.
+ */
+private val ToggleRise = 12.dp
+/** The app mark on its white disc inside the invitation button. */
+private val InviteMarkSize = 22.dp
+/** The glyph column of a fact line; the lesson now has a dot in it. */
+private val FactGlyphSize = 20.dp
+private val NowDotSize = 8.dp
+private val ToggleIconSize = 18.dp
 /** The gap between rows of a connected group (design.md, Connected groups). */
 private val GroupGap = 2.dp

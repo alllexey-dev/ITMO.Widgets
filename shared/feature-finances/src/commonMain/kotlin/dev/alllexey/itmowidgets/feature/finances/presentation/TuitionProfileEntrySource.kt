@@ -1,11 +1,9 @@
 package dev.alllexey.itmowidgets.feature.finances.presentation
 
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
-import dev.alllexey.itmowidgets.core.payments.ContractKind
 import dev.alllexey.itmowidgets.core.profile.ProfileEntry
 import dev.alllexey.itmowidgets.core.profile.ProfileEntrySource
 import dev.alllexey.itmowidgets.core.text.AppIcon
-import dev.alllexey.itmowidgets.core.text.PaymentTexts
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.finances.domain.TuitionAnswer
 import dev.alllexey.itmowidgets.feature.finances.domain.TuitionRepository
@@ -42,7 +40,7 @@ class TuitionProfileEntrySource(
             id = ID,
             icon = AppIcon.PAYMENTS,
             title = UiText.Res(FinancesStrings.tuition_title),
-            subtitle = PaymentTexts.kind(ContractKind.TUITION),
+            status = null,
             route = AppRoutes.Tuition,
         )
     }

@@ -19,13 +19,16 @@ final class SocialUITests: XCTestCase {
         app.launch()
         openMe(app)
 
-        XCTAssertTrue(element(app, "profile_name").waitForExistence(timeout: stepTimeout))
-        XCTAssertTrue(app.staticTexts[Self.meName].exists, "the demo's own name")
-        for row in ["profile_share_button", "friends_row", "widgets_row", "settings_row"] {
+        let name = element(app, "profile_name")
+        XCTAssertTrue(name.waitForExistence(timeout: stepTimeout))
+        XCTAssertEqual(name.label, Self.meName, "the demo's own name, which opens the own card")
+        for row in [
+            "profile_share_button", "contacts_row", "friends_row", "itmo_services_row", "widgets_row", "settings_row",
+        ] {
             XCTAssertTrue(element(app, row).exists, "\(row) is on the profile")
         }
         XCTAssertFalse(element(app, "debug_tools_row").exists, "the developer tools stay Android-only")
-        XCTAssertFalse(element(app, "people_gate").exists, "the demo is connected")
+        XCTAssertFalse(element(app, "friends_connect_button").exists, "the demo is connected")
         attachScreenshot(named: "me")
     }
 
@@ -118,24 +121,28 @@ final class SocialUITests: XCTestCase {
         XCTAssertTrue(element(app, "user_profile_hero").waitForExistence(timeout: stepTimeout))
     }
 
-    /// My ITMO is a profile row; the demo cannot open it and says so.
-    func testMyItmoRowSaysTheDemoCannotOpenIt() {
+    /// The university websites are a profile row; the demo lists them, cannot open My ITMO and says so.
+    func testItmoServicesSayTheDemoCannotOpenASite() {
         let app = XCUIApplication.itmo()
         app.launch()
         openMe(app)
-        let row = element(app, "my_itmo_row")
+        let row = element(app, "itmo_services_row")
         XCTAssertTrue(row.waitForExistence(timeout: stepTimeout))
         for _ in 0..<4 where !row.isShown {
             element(app, "main").swipeUp()
         }
-        XCTAssertTrue(row.isShown, "the My ITMO row is drawn")
+        XCTAssertTrue(row.isShown, "the services row is drawn")
 
         row.tap()
+        let card = element(app, "itmoServices.card.my_itmo")
+        XCTAssertTrue(card.waitForExistence(timeout: stepTimeout))
+        XCTAssertFalse(element(app, "itmoServices.signIn").exists, "the demo is never asked to sign in")
+        card.tap()
 
         let refusal = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", Self.demoUnavailable)).firstMatch
         XCTAssertTrue(refusal.waitForExistence(timeout: stepTimeout))
-        attachScreenshot(named: "my-itmo-demo")
-        XCTAssertTrue(element(app, "shell.root.me").exists, "nothing opens over the profile")
+        attachScreenshot(named: "itmo-services-demo")
+        XCTAssertTrue(element(app, "itmoServices.screen").exists, "nothing opens over the services")
     }
 
     func testProfileAtAccessibilityTextSize() {

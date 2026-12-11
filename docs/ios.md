@@ -198,7 +198,11 @@ The catalog is the Android resource files ([ADR 0028](adr/0028-strings-and-icons
   ([ADR 0035](adr/0035-ios-without-compose.md)); Kotlin/Native tests use `KeyTextResolver`, which gives keys.
 - Swift uses generated symbols: `Text(.StringsCommon.scheduleLessonCount(5))`; App Intents take a key literal.
 - Icons: `iosApp/Shared/Symbols/AppSymbol.swift` is generated from `docs/design/icons.tsv` and names an SF Symbol per
-  row; `custom.*` names are symbol images in `Brands.xcassets`.
+  row; `custom.*` names are symbol images in `Brands.xcassets`. A symbol image made from a 24 dp Android drawable
+  maps that box to 120 units of the 100 pt template (5 units per dp, the box centred on the cap height's middle,
+  the margins at its sides): the 20 dp live area is then as large as SF's circle (99.5 units), so the mark is as
+  large beside SF Symbols as its drawable is beside Material Symbols. The GitHub mark, which fills the whole box,
+  keeps 84 units.
 - `scripts/ios/check-sources.sh` fails on Cyrillic in Swift, on App Group or team ID literals, and on stale tables.
 
 ## Design system
@@ -223,7 +227,13 @@ which iOS never draws; M3 Expressive stays Android's only.
   `ItmoListGroup` with `ItmoRow`, `ItmoIconTile` and `ItmoGroupNote`; `ItmoStatusPill` over `ItmoPill`, `ItmoAvatar`,
   `ItmoFlow`; `ItmoSegmentedChoice` (the native segmented picker) for two to four options and in-screen tabs. One
   prominent button per area (`ItmoProminentButton`, `.glassProminent` in the primary role; `.controlSize(.small)` next
-  to a hero's big text), others `.glass` or `.bordered`.
+  to a hero's big text), others `.glass` or `.bordered`. The person card alone is denser
+  (`ItmoCompactActions.swift`): `ItmoCompactButtonStyle` (a 36 pt glass capsule in a full touch target),
+  `ItmoCompactButtonRow` (halves, stacked when a label does not fit) and `ItmoIconTileButton` (an icon link).
+- Rows with actions, on Профиль only (`ItmoRowActions.swift`): `ItmoActionsRow` is a row with its own target and
+  a slot of `ItmoRowIconButton`s (a 36 pt circle in a full touch target) or an `ItmoRowButton` at its end, which
+  move under the title when it does not fit on one line beside them; `ItmoStatusRow` does the same with a row's
+  trailing state ([design.md](design.md#the-m3-expressive-kit)).
 - Tones (`ItmoTone`: `neutral`, `primary`, `tertiary`, `ok`, `warn`, `bad`) colour cards, pills and tiles from the
   shared roles.
 - Lessons: `ItmoLesson` is what a lesson says, resolved by the caller; a day's list is `ItmoLessonTimeline` (rail,

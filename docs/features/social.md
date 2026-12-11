@@ -59,7 +59,7 @@ never kept, in the app or on Backend.
 - The question: `BirthdayAudienceBellSource` (`feature-settings`) shows `Показывать друзьям день рождения?` with the
   date (`12 марта, без года`) while the audience is unchosen, only with the connection and for an account whose
   token has a birthdate. It leads to `Сервер ITMO.Widgets` and goes away with either answer.
-- The person card shows the pill `День рождения 12 марта` (`ProfileRoleKind.BIRTHDAY`) whenever Backend sent one:
+- The person card shows the fact `День рождения 12 марта` (`ProfileFactKind.BIRTHDAY`) whenever Backend sent one:
   on the own card always, on a friend's when they share it.
 - The reminder is Сегодня's section `Дни рождения` ([home](home.md#сегодня)): the loaded friends whose
   `Birthday.daysUntil` the academic day is under seven, the nearest first; a row opens the person. It is not a bell
@@ -95,6 +95,13 @@ never kept, in the app or on Backend.
   screen visit; the demo follows `DemoSocial`, and a signed-out real session makes no lookup. It stores no second
   photo cache. The lesson sheet and subject page ViewModels put `pictureUrl` into their state on both platforms;
   Android uses `PersonListRow`, iOS the standard `ItmoAvatar`/`AsyncImage`, with no directory calls from a View.
+- `core/social/PersonContactsRepository` is the cross-feature port to the kinds of a person's contacts; the
+  Profile tab marks the user's own contacts with it ([Me](me.md)). Its implementation, `PersonContactsRepositoryImpl`
+  (`data/`, bound in `socialModule` for both platforms), asks the same `PersonRepository` as the card: the cached
+  person first, the on-device read otherwise, the demo fixture in the demo session, never Backend. It hands out
+  kinds only, in the directory's order and each once (`EMAIL`, `PHONE`, `TELEGRAM`, `VK`; a site and every other
+  kind are `OTHER`); the values stay with the card. A person the directory does not list, a failed read and a
+  non-positive ISU answer `null`, a person without contacts an empty list.
 - One `SocialRepositoryImpl` serves the screens, the bell's friend requests, the
   schedule's friend picker (through `core/friend/FriendRepository`), the profile
   tab, `FriendshipPushHandler` and sport.
@@ -167,38 +174,116 @@ builds it:
 - Name and photo come from My ITMO when the person exists, else from Backend;
   a missing photo uses initials, never another source's photo. Backend's group
   is used only without a My ITMO person.
-- The header: avatar, full name, `roles`, `ИСУ N` with copy, up to two `actions`. `Написать отзыв`
-  (`ProfileReviews.canWrite`) comes first for someone who teaches the viewer; the friendship's next step
-  (`Добавить в друзья`, `Отменить заявку`, `Принять заявку` + `Отклонить`) is for a user of ITMO.Widgets; a student
-  Backend does not know (`SocialAbsence.NOT_REGISTERED`) gets `Пригласить в` followed by the app mark on a white disc. Screen
-  readers say `Пригласить в ITMO.Widgets`. When the review and invite buttons need more width, they stack. The
-  connection is required for friendship and invitations, and neither appears for a pure teacher or on the own card.
-  `onAction` ignores an action the card does not offer.
-- `Преподавание` (`TeachingBlock`) for anyone with a position, lessons with the viewer or reviews: the lesson they
-  give now or next today as the card's hero (`TeacherNowLine` from the optional `TeacherNowGateway`, fetched with
-  the lessons and dropped with them at the deadline), the subjects they teach the viewer (`Ведёт у вас` in the current term, `Было у вас осенью 2025` or `весной 2026`
-  for an earlier one, from `TeacherLessons.past`), `Где найти`
-  per room, `Расписание занятий` (`AppRoutes.TeacherSchedule`, [the teacher's timetable](schedule.md#a-teachers-timetable)),
-  then, after `Контакты`, the reviews. `Учёба` (`StudyBlock`) for a student or a
-  user with open rows: the groups (`M3206, 2 курс` with the faculty), then `Расписание`, `Спорт` and `Друзья` as
-  Backend's viewer capabilities allow (all open to self); they lead to `AppRoutes.UserSchedule`, `UserSport` and
-  `UserFriends` with the ISU and name. `teachingFirst` puts `Преподавание` first when they teach the viewer.
-- `Контакты` (`ProfileContact`) shows nonblank My ITMO contact values after the study and teaching blocks and before
-  a teacher's reviews. The data layer reads each `contact_alias` as a `ContactKind`; the subtitle names it (`Почта`,
-  `Телефон`, `Сайт`, `ВКонтакте`, `Telegram`, `LinkedIn`, `Skype`, `X (Twitter)`, `Facebook`, `LiveJournal`) and an
-  unknown alias stays as it is. Destinations: `mailto:` and `tel:`; `https://vk.com/<h>`, `https://t.me/<h>` and
-  `https://twitter.com/<h>` for a handle (shown as `@<h>`); `https://www.linkedin.com/in/<slug>` with the query and a
-  trailing slash dropped (shown as the slug); `https://www.facebook.com/<h>`; a `web` or `lj` value that is a single host-like token gets `https://`.
-  They open externally with the icon of where they lead (`mail`, `call`, the Telegram or VK mark, also for a `web`
-  value on `t.me` or `vk.com`, else `link`). Skype (shut down), values with spaces and unknown shapes stay plain text
-  with the neutral `info` icon and no action. A long press on any contact, with a destination or not, copies the value the row shows
-  (`person_contact_copy`, `person_contact_copied`): Android copies at once with a haptic, and the system (Android 13
-  and newer) or a toast confirms it; iOS offers `Скопировать` in the row's context menu. A tap still opens the
-  destination when there is one. An empty list has no section.
-- `Удалить из друзей` is the card's last row for a friend; `requestRemoveFriend` asks first (`ConfirmRemove`).
+- The layout is the design lab's take 3 (`vibe/design-lab/profile-2026-12/round2`), top to bottom: the header, up
+  to two compact buttons, the centred row of icon links, one card of facts and contact lines, the rows that lead on,
+  a teacher's reviews. It is denser than the rest of the app on purpose ([design](../design.md#the-m3-expressive-kit)).
+- The header sits at the leading side: a 64 dp avatar, the full name (it wraps; a double surname breaks at its
+  hyphen), the `headline` lines (each position as `Доцент, ПИиКТ`, then the first study group as
+  `M3206, 2 курс, ФИТиП`), `это вы` on the own card (`own`) and `ИСУ N` with copy. The ISU line keeps the height of
+  a text line; its 48 dp target is laid over it.
+- The buttons (`actions`, at most two, `cardActions`) are 36 dp to the eye inside 48 dp targets and share the width
+  in halves; they stack at full width when a label does not fit its half (`CompactButtonRow`, `ItmoCompactButtonRow`),
+  so a narrow screen with a large font cuts nothing. The first one is filled unless its action is `quiet`.
+
+  | Who | Buttons |
+  |---|---|
+  | A user of ITMO.Widgets, no friendship | `В друзья`, `Написать` |
+  | A request the viewer sent | `Написать`, `Отменить заявку` (tonal) |
+  | A request to the viewer | `Принять`, `Отклонить` (always the pair) |
+  | A friend | `Написать`, `В друзьях` (tonal) |
+  | A student Backend does not know (`SocialAbsence.NOT_REGISTERED`) | `Пригласить в` + the app mark, `Написать` |
+  | Someone who teaches the viewer and may be reviewed | `Написать отзыв`, then the friendship step or `Написать` |
+  | A teacher outside ITMO.Widgets | `Написать` |
+  | The viewer is not connected (`NOT_CONNECTED`), or the demo's stranger | what is left: `Написать`, or nothing |
+  | The own card | none |
+
+  `Написать` (`CardAction.WRITE`) opens `write`: the person's Telegram, else their first mail or VK contact; a phone
+  or a site alone gives no button, and without such a contact the row has one button or none. It takes only the
+  room the friendship and the review leave, since the icon row reaches the same contact. `В друзьях`
+  (`CardAction.FRIENDS`) is the friendship as a button: a tap asks (`ConfirmRemove`, the old dialog) and removes the
+  friend; there is no separate `Удалить из друзей` row. A screen reader hears the full action (`spokenLabel`:
+  `Добавить в друзья`, `Принять заявку`, `Написать: Telegram`, `Пригласить в ITMO.Widgets`) and `Удалить из друзей`
+  as what a tap on `В друзьях` does. The connection is required for friendship and invitations. `onAction` ignores
+  an action the card does not offer; `WRITE`, `WRITE_REVIEW` and `INVITE` are the host's.
+- The icon row (`links`, `profileLinks`; `ProfileLinkButtons` on both platforms): icons in neutral tiles without
+  captions, centred, 40 dp tiles in 48 dp targets; the row wraps. First the person's pages of `My ITMO` and `ИСУ`
+  (`services`, `profileServices`, for any positive ISU, with the marks `AppIcon.BRAND_MY_ITMO` and
+  `AppIcon.BRAND_ITMO`), then one icon per contact that leads somewhere: Telegram, VK, mail, phone, then the rest
+  in the card's order. Each is named for a screen reader (`Профиль в My ITMO`, `Telegram, @handle`). `PersonService`
+  (`feature/social/domain/model`) builds the person's page, `https://my.itmo.ru/persons/<isu>` and
+  `https://isu.ifmo.ru/person/<isu>`, and the host opens it as `AppRoutes.ItmoWeb(url)` in the app's browser
+  ([ITMO websites](itmo-web.md#browser)); `SocialEntriesTest` checks that the browser keeps both addresses. The demo
+  session cannot open the browser: the shell refuses the key and says `error_demo_unavailable`, as for the hub.
+  ISU's sign-in drops the address it was asked for, so the first open in a fresh session can land on ISU's start
+  page; the icon works from the second open on. A contact icon opens the contact's destination outside the app; a
+  long press (Android) or its context menu (iOS) copies the value.
+- The facts (`facts`, `details`, `profileFacts`): one card of plain lines, each with a small glyph chosen by
+  `ProfileFactKind`. Always shown: the lesson the teacher gives now (`TeacherNowLine` from the optional
+  `TeacherNowGateway`, fetched with the lessons and dropped with them at the deadline) as the first line, with a dot
+  instead of a glyph, `Сейчас: ауд. 1506, до 13:10` and under it the quiet subject line and the building (a lesson
+  later today is `Сегодня в 15:20: ауд. 1506` with a clock); the subjects of the newest term they teach the viewer
+  (`Ведёт у вас: Алгоритмы`); the first room; the birthday. `Подробнее` (`detailsExpanded`, kept in the saved
+  state, `toggleDetails`) opens the rest: earlier terms (`Было у вас осенью 2025: ...`), other rooms and the study
+  groups the header does not name. When the card has none of the always shown facts, the rest is shown outright and
+  there is no `Подробнее`.
+- The contact lines (`contactLines`, `ProfileContactLines`) close the facts card, after what `Подробнее` opened:
+  every My ITMO contact as `Почта: value` with a small copy mark, in the card's order (`inCardOrder`): Telegram, then
+  VK, then mail, then the rest in My ITMO's order (by `ContactKind`; the sort is stable, so contacts of one kind keep
+  their order). One or two contacts show outright. With three or more only the first shows, followed by the row
+  `Ещё 2 контакта` (the plural `user_profile_more_contacts`) with a chevron in `primary`, in line with the contact's
+  text; a tap opens every contact in that order (`expandContacts`, `contactsExpanded`, kept in the saved state like
+  `detailsExpanded`) and the row goes away. There is no `Свернуть` for the contacts: a second one would stand right
+  above the card's own `Свернуть`, and the people search's `Показать ещё` also opens for good. A tap on a contact line
+  copies the value (`person_contact_copy`, `person_contact_copied`: Android copies at once with a haptic, and the
+  system or a toast confirms it; iOS shows the message). A contact line and the row are as dense as any other fact:
+  the same line height, glyph column and 8 dp gap. Each is one button for a screen reader (`Почта: value` with the
+  action `Скопировать`; `Ещё 2 контакта`) and comes in the reading order of the lines; its target is the line and
+  half of the gap on each side, 28 dp for one line, below 48 dp on purpose
+  ([the kit](../design.md#the-m3-expressive-kit), `CompactButton` row). `Подробнее` and `Свернуть` keep a 48 dp
+  target whose label sits one gap of the lines under the last of them. A contact without a destination (Skype, a
+  value with spaces) has no icon in the row and lives only here, so no value My ITMO gave is lost. A card with
+  neither facts nor contacts (`hasFactsCard`) has no card.
+- Contacts (`ProfileContact`): the data layer reads each `contact_alias` as a `ContactKind`; the line names it
+  (`Почта`, `Телефон`, `Сайт`, `ВКонтакте`, `Telegram`, `LinkedIn`, `Skype`, `X (Twitter)`, `Facebook`,
+  `LiveJournal`) and an unknown alias stays as it is. The value wins over the alias in one case (`personContact`,
+  ADR 0039): a person's page on a service's own host (`t.me/<h>`, `vk.com/<h>`, `twitter.com/<h>` or `x.com/<h>`,
+  `facebook.com/<h>`, `linkedin.com/in/<slug>`, with or without `https://`, `www.` or `m.`) is that service's
+  contact whatever field it was typed into, since people keep their Telegram in the site field. Any other page of
+  those hosts (an invitation `t.me/+<code>`, a post, an address with a query), another host and a bare handle in a
+  foreign field keep the alias's kind. An e-mail address in any field is mail, and a link in the `skype` field is a
+  site (My ITMO's Skype field mostly holds Strava profiles; a survey of 1200 people on 2026-12-09). A full Russian
+  number is shown as `+7(921)123-45-67` (My ITMO stores most as `+7(921)1234567`). Destinations: `mailto:` and `tel:`; `https://vk.com/<h>`, `https://t.me/<h>`
+  and `https://twitter.com/<h>` for a handle (shown as `@<h>`); `https://www.linkedin.com/in/<slug>` with the query
+  and a trailing slash dropped (shown as the slug); `https://www.facebook.com/<h>` (shown as `<h>`); a `web` or `lj`
+  value that is a single host-like token gets `https://`. Contacts with the same kind, shown value and destination
+  are one contact (a `telegram` handle and the same `t.me` link in `web`); for an unknown kind the alias tells them
+  apart. The icon is of where the contact leads (`mail`, `call`, the Telegram or VK mark, also for a `web` value
+  that leads to another page of `t.me` or `vk.com`, else `link`); plain text has the neutral `info` glyph.
+- The rows that lead on are one connected group of kit rows: `Расписание`, `Спорт` and `Друзья` as Backend's viewer
+  capabilities allow (`StudyBlock`, all open to self; they lead to `AppRoutes.UserSchedule`, `UserSport` and
+  `UserFriends` with the ISU and name) and `Расписание занятий` for anyone with a `TeachingBlock` (a position,
+  lessons with the viewer or reviews; `AppRoutes.TeacherSchedule`,
+  [the teacher's timetable](schedule.md#a-teachers-timetable)). `teachingFirst` puts the timetable first when they
+  teach the viewer. The reviews follow.
+- `Друзья` says how many friends the person has at its end (`friendCount`, `12`) and how many of them are the
+  viewer's friends too as the quiet line under the title (`mutualFriends`, the plural `user_profile_mutual_friends`:
+  `1 общий`, `3 общих`). Backend's profile carries neither number, so both come from the list behind the row:
+  `SocialRepository.userFriends(isu)`, the call of the friends-of-a-person screen with its opt-in gate, demo answer
+  and cache. `UserProfileViewModel.readFriends` asks for it only after Backend's profile says the viewer may see the
+  friends (`sharing.friends`), beside the card and never as a part of its load: the card does not wait, an earlier
+  visit's list (`cachedUserFriends`) shows at once, a failed read is silent and keeps what the row had, a refusal
+  (`Forbidden`, the services turned off) takes the numbers away. The shared ones are the people of that list who are
+  the viewer's friends: by the viewer's own list when the app has it (`observeFriends`, it follows a friendship that
+  changed in this session), else by the relationship to the viewer that Backend puts on every listed profile. The
+  list includes the viewer when they are friends. No list, an empty one or no shared friends leave that part out,
+  so the row is the plain `Друзья` it was. The own card shows only the count, from the viewer's own list, with no
+  call; no new Backend endpoint is involved.
+- The card has no section headings, no pills and no filled card: positions and the group moved to the header, the
+  birthday to a fact, the friendship to a button, the lesson now to the first fact.
 - Someone else's hidden data is simply absent: no hint, no lock.
 - The entry (`UserProfileExits`) shares the profile link (only with a `Content` page), copies the ISU and opens user
-  screens, the review editor and report, the invitation, author profiles and source links.
+  screens, the review editor and report, the invitation, author profiles, source links and the person's pages of
+  My ITMO and ISU in the app's browser.
 - List items have stable keys, so a late part or a vote never moves what is already on screen.
 
 ### Reviews

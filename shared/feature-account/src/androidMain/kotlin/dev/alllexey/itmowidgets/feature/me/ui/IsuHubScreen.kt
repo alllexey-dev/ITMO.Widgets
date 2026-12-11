@@ -16,6 +16,7 @@ import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
+import dev.alllexey.itmowidgets.shared.designsystem.ic_brand_itmo
 import dev.alllexey.itmowidgets.shared.designsystem.ic_mail
 import dev.alllexey.itmowidgets.shared.designsystem.ic_wifi
 import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
@@ -28,6 +29,8 @@ data class IsuHubActions(
     val onOpenMessages: () -> Unit = {},
     /** The Wi-Fi sheet: the network, the login and the password from ISU. */
     val onOpenWifi: () -> Unit = {},
+    /** isu.ifmo.ru in the app's browser. */
+    val onOpenSite: () -> Unit = {},
 )
 
 /** Tags for host tests. */
@@ -35,9 +38,11 @@ object IsuHubTestTags {
     const val ROOT = "isu_hub"
     const val MESSAGES_ROW = "isu_messages_row"
     const val WIFI_ROW = "wifi_row"
+    const val SITE_ROW = "isu_site_row"
 }
 
-/** `ИСУ`, pushed from Профиль (docs/features/me.md): one group with the ISU messages and the Wi-Fi. Stateless. */
+/** `ИСУ`, pushed from Профиль (docs/features/me.md): one group with the ISU messages, the Wi-Fi and the
+ * website. Stateless. */
 @Composable
 fun IsuHubScreen(actions: IsuHubActions, modifier: Modifier = Modifier) {
     ItmoDetailScreen(
@@ -77,6 +82,17 @@ fun IsuHubScreen(actions: IsuHubActions, modifier: Modifier = Modifier) {
                             iconTone = Tone.Neutral,
                             chevron = true,
                             onClick = actions.onOpenWifi,
+                        )
+                    }
+                    item {
+                        ListRow(
+                            text(AccountStrings.me_isu_site),
+                            Modifier.testTag(IsuHubTestTags.SITE_ROW),
+                            subtitle = text(AccountStrings.me_isu_site_subtitle),
+                            icon = painterResource(Res.drawable.ic_brand_itmo),
+                            iconTone = Tone.Neutral,
+                            chevron = true,
+                            onClick = actions.onOpenSite,
                         )
                     }
                 }

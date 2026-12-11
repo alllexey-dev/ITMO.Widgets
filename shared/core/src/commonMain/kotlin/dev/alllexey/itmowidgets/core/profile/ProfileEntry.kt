@@ -7,13 +7,13 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * A row a feature adds to Профиль without Профиль depending on it (`Общежитие`): [id] is stable and orders the rows,
- * a tap opens [route].
+ * [status] is a short state at the row's end (`Заселён`), null when the row has nothing to say, a tap opens [route].
  */
 data class ProfileEntry(
     val id: String,
     val icon: AppIcon,
     val title: UiText,
-    val subtitle: UiText?,
+    val status: UiText?,
     val route: AppRoute,
 )
 

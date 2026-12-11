@@ -12,7 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -20,6 +22,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.SavedStateHandle
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.app.shell.EntryRegistry
@@ -29,7 +32,9 @@ import dev.alllexey.itmowidgets.app.shell.ShellTags
 import dev.alllexey.itmowidgets.core.debug.BarsSessionProbe
 import dev.alllexey.itmowidgets.core.debug.SportScoreOverride
 import dev.alllexey.itmowidgets.core.debug.SportScoreOverrideController
+import dev.alllexey.itmowidgets.core.model.UserGroup
 import dev.alllexey.itmowidgets.core.model.UserProfile
+import dev.alllexey.itmowidgets.core.model.UserSharing
 import dev.alllexey.itmowidgets.core.model.UserSummary
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
@@ -40,26 +45,31 @@ import dev.alllexey.itmowidgets.core.navigation.ShellBackStack
 import dev.alllexey.itmowidgets.core.navigation.ShellGate
 import dev.alllexey.itmowidgets.core.navigation.ShellSurface
 import dev.alllexey.itmowidgets.core.navigation.appRouteSerializersModule
+import dev.alllexey.itmowidgets.core.payments.check.PaymentsTracking
 import dev.alllexey.itmowidgets.core.platform.AndroidPlatformCapabilities
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.result.LoadState
+import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import dev.alllexey.itmowidgets.core.session.ItmoIdCookies
 import dev.alllexey.itmowidgets.core.session.SessionState
 import dev.alllexey.itmowidgets.core.settings.WidgetPreviewSettings
 import dev.alllexey.itmowidgets.core.social.FriendRequests
 import dev.alllexey.itmowidgets.core.social.SocialRepository
 import dev.alllexey.itmowidgets.core.testing.FakeCalendarSync
 import dev.alllexey.itmowidgets.core.testing.FakeCustomServicesRepository
+import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
 import dev.alllexey.itmowidgets.core.testing.FakeDevicesOverview
 import dev.alllexey.itmowidgets.core.testing.FakeMarkTracking
-import dev.alllexey.itmowidgets.core.testing.RecordingPaymentsScheduler
-import dev.alllexey.itmowidgets.core.payments.check.PaymentsTracking
 import dev.alllexey.itmowidgets.core.testing.FakeOnboardingRepository
 import dev.alllexey.itmowidgets.core.testing.FakeScheduleChangeTracking
 import dev.alllexey.itmowidgets.core.testing.FakeSessionRepository
 import dev.alllexey.itmowidgets.core.testing.FakeSessionTokenStore
 import dev.alllexey.itmowidgets.core.testing.FakeSportLessonTemplateController
 import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
+import dev.alllexey.itmowidgets.core.testing.RecordingPaymentsScheduler
 import dev.alllexey.itmowidgets.core.time.AcademicTimeOverrideController
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetPreview
 import dev.alllexey.itmowidgets.core.ui.widget.WidgetPreviewFactory
@@ -73,6 +83,7 @@ import dev.alllexey.itmowidgets.feature.debug.ui.DebugToolsTestTags
 import dev.alllexey.itmowidgets.feature.debug.ui.PreviewHostApplication
 import dev.alllexey.itmowidgets.feature.me.presentation.MeViewModel
 import dev.alllexey.itmowidgets.feature.me.ui.IsuHubTestTags
+import dev.alllexey.itmowidgets.feature.me.presentation.MeService
 import dev.alllexey.itmowidgets.feature.me.ui.MeTestTags
 import dev.alllexey.itmowidgets.feature.messages.domain.AttachmentFile
 import dev.alllexey.itmowidgets.feature.messages.domain.IsuAttachment
@@ -80,9 +91,23 @@ import dev.alllexey.itmowidgets.feature.messages.domain.IsuFolder
 import dev.alllexey.itmowidgets.feature.messages.domain.IsuMessagesPage
 import dev.alllexey.itmowidgets.feature.messages.domain.IsuMessagesRepository
 import dev.alllexey.itmowidgets.feature.messages.presentation.IsuMessagesViewModel
+import dev.alllexey.itmowidgets.feature.mycontacts.domain.MyContact
+import dev.alllexey.itmowidgets.feature.mycontacts.domain.MyContactKind
+import dev.alllexey.itmowidgets.feature.mycontacts.domain.MyContacts
+import dev.alllexey.itmowidgets.feature.mycontacts.domain.MyContactsRead
+import dev.alllexey.itmowidgets.feature.mycontacts.domain.MyContactsRepository
+import dev.alllexey.itmowidgets.feature.mycontacts.domain.MyContactsWrite
+import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactEditorViewModel
+import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactsViewModel
+import dev.alllexey.itmowidgets.feature.mycontacts.ui.MyContactEditorTestTags
+import dev.alllexey.itmowidgets.feature.mycontacts.ui.MyContactsTestTags
 import dev.alllexey.itmowidgets.feature.onboarding.presentation.OnboardingViewModel
 import dev.alllexey.itmowidgets.feature.onboarding.ui.ONBOARDING_ROOT_TEST_TAG
 import dev.alllexey.itmowidgets.feature.recordbook.ui.BarsLoginActivity
+import dev.alllexey.itmowidgets.feature.seaccount.domain.SeAccountAccess
+import dev.alllexey.itmowidgets.feature.seaccount.domain.SeAccountRepository
+import dev.alllexey.itmowidgets.feature.seaccount.presentation.SeAccountViewModel
+import dev.alllexey.itmowidgets.feature.seaccount.ui.SeAccountTestTags
 import dev.alllexey.itmowidgets.feature.update.domain.AppUpdate
 import dev.alllexey.itmowidgets.feature.update.domain.AppUpdateReminder
 import dev.alllexey.itmowidgets.feature.update.domain.AppUpdateRepository
@@ -93,8 +118,12 @@ import dev.alllexey.itmowidgets.feature.update.presentation.AppUpdateViewModel
 import dev.alllexey.itmowidgets.feature.update.ui.AppUpdateCopy
 import dev.alllexey.itmowidgets.feature.update.ui.AppUpdateTestTags
 import dev.alllexey.itmowidgets.feature.update.ui.UpdateAction
-import dev.alllexey.itmowidgets.feature.web.domain.MyItmoWebPolicy
-import dev.alllexey.itmowidgets.feature.web.ui.MyItmoWebTestTags
+import dev.alllexey.itmowidgets.feature.web.data.WebFileDownloader
+import dev.alllexey.itmowidgets.feature.web.domain.ItmoSite
+import dev.alllexey.itmowidgets.feature.web.domain.ItmoWebPolicy
+import dev.alllexey.itmowidgets.feature.web.presentation.ItmoServicesViewModel
+import dev.alllexey.itmowidgets.feature.web.ui.ItmoServicesTestTags
+import dev.alllexey.itmowidgets.feature.web.ui.ItmoWebTestTags
 import dev.alllexey.itmowidgets.feature.wifi.domain.WifiAccess
 import dev.alllexey.itmowidgets.feature.wifi.domain.WifiRepository
 import dev.alllexey.itmowidgets.feature.wifi.presentation.WifiViewModel
@@ -103,6 +132,7 @@ import kotlin.time.Instant
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.PolymorphicSerializer
@@ -127,7 +157,7 @@ import org.robolectric.shadows.ShadowToast
 /**
  * The account keys in the Compose shell with the real [shellEntries] and Koin ViewModels on synthetic data: sign-in
  * and the first-run flow fill the window, the Me tab root opens its route-map routes, pairing and «Устройства» have
- * entries, My ITMO in the browser, the update offer and the debug tools render and close themselves, the Wi-Fi sheet
+ * entries, the services open their sites, a website in the browser, the update offer and the debug tools render and close themselves, the Wi-Fi sheet
  * signs in to ITMO.ID for a result, the demo session refuses pairing, «Устройства» and My ITMO, the update key survives saving, and a release registry has no debug tools.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -143,6 +173,10 @@ class AccountEntriesTest {
     private val sessions = FakeSessionRepository(SessionState.SignedIn(user = null))
     private val updates = FakeAppUpdateRepository()
     private val wifi = NoIsuSession()
+    private val seAccount = NoSeSession()
+    private val myContacts = OneContact()
+    private val cookies = PhoneCookies()
+    private val profile = BackendProfile()
     private val navigator = Nav3AppNavigator(ShellBackStack(AppTab.ME))
     private var surface by mutableStateOf<ShellSurface>(ShellSurface.Tabs(demoBanner = false))
     private lateinit var koin: Koin
@@ -183,6 +217,14 @@ class AccountEntriesTest {
                         )
                     }
                     viewModel { WifiViewModel(wifi) }
+                    viewModel { SeAccountViewModel(seAccount) }
+                    viewModel { MyContactsViewModel(myContacts) }
+                    viewModel { MyContactEditorViewModel(myContacts) }
+                    viewModel { ItmoServicesViewModel(cookies, FakeDemoMode(), sessions, profile) }
+                    single {
+                        val io = Dispatchers.IO
+                        WebFileDownloader(File("build/tmp/web-files"), AppDispatchers(io, io, Dispatchers.Main), cookies = { null })
+                    }
                     viewModel { IsuMessagesViewModel(NoIsuMessages, FixedAcademicTime()) }
                     single<WidgetPreviewFactory> { NoPreviews }
                     single { ShareLinkFactory("https://widgets.alllexey.dev") }
@@ -232,7 +274,19 @@ class AccountEntriesTest {
         assertOpens(MeTestTags.WIDGETS_ROW, overlays = listOf(AppRoutes.Settings("WIDGETS")))
         assertOpens(MeTestTags.SETTINGS_ROW, overlays = listOf(AppRoutes.Settings()))
         assertOpens(MeTestTags.DEBUG_TOOLS_ROW, overlays = listOf(AppRoutes.DebugTools))
-        assertOpens(MeTestTags.ISU_ROW, overlays = listOf(AppRoutes.Isu))
+        // A row with buttons is tapped beside them.
+        assertOpens(MeTestTags.ITMO_SERVICES_ROW, overlays = listOf(AppRoutes.ItmoServices), atStart = true)
+        assertOpens(MeTestTags.ABOUT_ROW, overlays = listOf(AppRoutes.Settings("ABOUT")), atStart = true)
+    }
+
+    @Test
+    fun theMeTabRootOpensTheRoutesItsStateNames() {
+        show()
+        compose.onNodeWithTag(MeTestTags.ROOT).assertIsDisplayed()
+
+        assertOpens(MeTestTags.service(MeService.MY_ITMO), overlays = listOf(AppRoutes.ItmoWeb()))
+        assertOpens(MeTestTags.service(MeService.ISU), overlays = listOf(AppRoutes.Isu))
+        assertOpens(MeTestTags.CONTACTS_ROW, overlays = listOf(AppRoutes.MyContacts))
     }
 
     @Test
@@ -253,6 +307,60 @@ class AccountEntriesTest {
     }
 
     @Test
+    fun theServicesOpenIsuOnItsOwnScreenAndEveryOtherSiteInTheBrowser() {
+        cookies.header = "KEYCLOAK_IDENTITY=session"
+        show()
+        act { open(AppRoutes.ItmoServices) }
+        compose.onNodeWithTag(ItmoServicesTestTags.SIGN_IN).assertDoesNotExist()
+
+        compose.onNodeWithTag(ItmoServicesTestTags.card(ItmoSite.ISU)).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(AppRoutes.ItmoServices, AppRoutes.Isu), navigator.state.overlays)
+        compose.onNodeWithTag(IsuHubTestTags.SITE_ROW).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(AppRoutes.ItmoServices, AppRoutes.Isu, ItmoSite.ISU.route), navigator.state.overlays)
+
+        act { close(ItmoSite.ISU.route); close(AppRoutes.Isu) }
+        compose.onNodeWithTag(ItmoServicesTestTags.card(ItmoSite.MY_ITMO)).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(AppRoutes.ItmoServices, AppRoutes.ItmoWeb()), navigator.state.overlays)
+
+        act { close(AppRoutes.ItmoWeb()) }
+        compose.onNodeWithTag(ItmoServicesTestTags.ROOT).performScrollToNode(hasTestTag(ItmoServicesTestTags.row(ItmoSite.BARS)))
+        compose.onNodeWithTag(ItmoServicesTestTags.row(ItmoSite.BARS)).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(AppRoutes.ItmoServices, ItmoSite.BARS.route), navigator.state.overlays)
+        val page = webView(compose.activity.window.decorView)
+        compose.runOnIdle { assertEquals("https://bars.itmo.ru/", shadowOf(page).lastLoadedUrl) }
+    }
+
+    @Test
+    fun theServicesWithoutAnItmoIdSessionSignInForAResultAndLookAgain() {
+        show()
+        act { open(AppRoutes.ItmoServices) }
+        compose.onNodeWithTag(ItmoServicesTestTags.SIGN_IN_ACTION).performClick()
+        compose.waitForIdle()
+
+        val started = shadowOf(compose.activity).nextStartedActivityForResult
+        assertEquals(BarsLoginActivity::class.java.name, started.intent.component?.className)
+        assertTrue(started.intent.getBooleanExtra(BarsLoginActivity.EXTRA_ITMO_ID_TITLE, false))
+
+        cookies.header = "KEYCLOAK_IDENTITY=session"
+        compose.runOnIdle { shadowOf(compose.activity).receiveResult(started.intent, Activity.RESULT_OK, null) }
+        compose.waitForIdle()
+        compose.onNodeWithTag(ItmoServicesTestTags.SIGN_IN).assertDoesNotExist()
+    }
+
+    @Test
+    fun aSiteOutsideTheOfficialHostsStartsAtMyItmo() {
+        show()
+        act { open(AppRoutes.ItmoWeb("https://example.invalid/")) }
+
+        val page = webView(compose.activity.window.decorView)
+        compose.runOnIdle { assertEquals(ItmoWebPolicy.HOME_URL, shadowOf(page).lastLoadedUrl) }
+    }
+
+    @Test
     fun pairingTheDevicesAndAClientHaveEntries() {
         val entries = shellEntries(debugTools = false)
         listOf(AppRoutes.Pairing(), AppRoutes.Devices, AppRoutes.Connection("conn-1")).forEach { route ->
@@ -263,10 +371,10 @@ class AccountEntriesTest {
     @Test
     fun myItmoInTheBrowserRendersAndClosesItself() {
         show()
-        act { open(AppRoutes.MyItmoWeb()) }
+        act { open(AppRoutes.ItmoWeb()) }
 
-        compose.onNodeWithTag(MyItmoWebTestTags.RELOAD).assertIsDisplayed()
-        compose.onNodeWithTag(MyItmoWebTestTags.CLOSE).performClick()
+        compose.onNodeWithTag(ItmoWebTestTags.RELOAD).assertIsDisplayed()
+        compose.onNodeWithTag(ItmoWebTestTags.CLOSE).performClick()
         compose.waitForIdle()
         assertTrue(navigator.state.overlays.isEmpty())
     }
@@ -274,7 +382,7 @@ class AccountEntriesTest {
     @Test
     fun myItmoInTheBrowserStartsAtTheSectionItWasOpenedFor() {
         show()
-        act { open(AppRoutes.MyItmoWeb("/services/dormitories")) }
+        act { open(AppRoutes.ItmoWeb.myItmo("/services/dormitories")) }
 
         val page = webView(compose.activity.window.decorView)
         compose.runOnIdle { assertEquals("https://my.itmo.ru/services/dormitories", shadowOf(page).lastLoadedUrl) }
@@ -287,11 +395,11 @@ class AccountEntriesTest {
     @Test
     fun backOnMyItmoGoesBackInTheWebHistoryThenLeavesItToTheOverlayGesture() {
         show()
-        act { open(AppRoutes.MyItmoWeb()) }
+        act { open(AppRoutes.ItmoWeb()) }
         val page = webView(compose.activity.window.decorView)
         compose.runOnIdle {
             // The shadow keeps no history of its own loads: the home page, then a second one.
-            shadowOf(page).pushEntryToHistory(MyItmoWebPolicy.HOME_URL)
+            shadowOf(page).pushEntryToHistory(ItmoWebPolicy.HOME_URL)
             shadowOf(page).pushEntryToHistory(SECOND_PAGE)
             assertTrue(page.canGoBack())
             shadowOf(page).webViewClient.doUpdateVisitedHistory(page, SECOND_PAGE, false)
@@ -301,9 +409,9 @@ class AccountEntriesTest {
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
         assertEquals(1, shadowOf(page).goBackInvocations)
-        assertEquals(listOf<AppRoute>(AppRoutes.MyItmoWeb()), navigator.state.overlays)
+        assertEquals(listOf<AppRoute>(AppRoutes.ItmoWeb()), navigator.state.overlays)
 
-        val screen = compose.onNodeWithTag(ShellTags.overlay(AppRoutes.MyItmoWeb().toString()))
+        val screen = compose.onNodeWithTag(ShellTags.overlay(AppRoutes.ItmoWeb().toString()))
         val full = screen.getBoundsInRoot()
         compose.runOnIdle {
             compose.activity.onBackPressedDispatcher.dispatchOnBackStarted(backEvent(0f))
@@ -326,7 +434,7 @@ class AccountEntriesTest {
         surface = ShellSurface.Tabs(demoBanner = true)
         show()
 
-        listOf(AppRoutes.Pairing(), AppRoutes.Devices, AppRoutes.Connection("conn-1"), AppRoutes.MyItmoWeb()).forEach { route ->
+        listOf(AppRoutes.Pairing(), AppRoutes.Devices, AppRoutes.Connection("conn-1"), AppRoutes.ItmoWeb()).forEach { route ->
             ShadowToast.reset()
             act { open(route) }
             assertEquals("$route", ShellBackStack(AppTab.ME), navigator.state)
@@ -349,6 +457,34 @@ class AccountEntriesTest {
         compose.runOnIdle { shadowOf(compose.activity).receiveResult(started.intent, Activity.RESULT_OK, null) }
         compose.waitForIdle()
         assertEquals(reads + 1, wifi.reads)
+    }
+
+    @Test
+    fun theServicesOfAVtStudentOpenTheVtAccountSheetWhichSignsInForAResultAndReadsThePageAgain() {
+        show()
+        act { open(AppRoutes.ItmoServices) }
+        compose.onNodeWithTag(ItmoServicesTestTags.row(ItmoSite.BARS)).assertExists()
+        compose.onNodeWithTag(ItmoServicesTestTags.SE_ACCOUNT).assertDoesNotExist()
+        compose.onNodeWithTag(ItmoServicesTestTags.row(ItmoSite.SE)).assertDoesNotExist()
+
+        profile.studentOf("P3219")
+        compose.waitForIdle()
+        compose.onNodeWithTag(ItmoServicesTestTags.ROOT).performScrollToNode(hasTestTag(ItmoServicesTestTags.SE_ACCOUNT))
+        compose.onNodeWithTag(ItmoServicesTestTags.SE_ACCOUNT).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(AppRoutes.ItmoServices), navigator.state.overlays)
+        assertEquals(listOf(AppRoutes.SeAccount), navigator.state.floating)
+
+        compose.onNodeWithTag(SeAccountTestTags.SIGN_IN).performClick()
+        compose.waitForIdle()
+        val started = shadowOf(compose.activity).nextStartedActivityForResult
+        assertEquals(BarsLoginActivity::class.java.name, started.intent.component?.className)
+        assertTrue(started.intent.getBooleanExtra(BarsLoginActivity.EXTRA_ITMO_ID_TITLE, false))
+
+        val reads = seAccount.reads
+        compose.runOnIdle { shadowOf(compose.activity).receiveResult(started.intent, Activity.RESULT_OK, null) }
+        compose.waitForIdle()
+        assertEquals(reads + 1, seAccount.reads)
     }
 
     @Test
@@ -403,19 +539,47 @@ class AccountEntriesTest {
         compose.waitForIdle()
     }
 
-    private fun tap(tag: String) {
+    private fun tap(tag: String, atStart: Boolean = false) {
         compose.onNodeWithTag(MeTestTags.ROOT).performScrollToNode(hasTestTag(tag))
-        compose.onNodeWithTag(tag).performClick()
+        if (atStart) {
+            compose.onNodeWithTag(tag).performTouchInput { click(centerLeft + Offset(8f, 0f)) }
+        } else {
+            compose.onNodeWithTag(tag).performClick()
+        }
         compose.waitForIdle()
     }
 
     /** [tag] on the Me tab opens exactly [overlays] and [floating]; the Me tab is selected again afterwards. */
+    @Test
+    fun myContactsOpensTheEditorOfARowAndOfANewContactAndIsuOwnPage() {
+        show()
+        tap(MeTestTags.CONTACTS_ROW)
+        compose.waitForIdle()
+        assertEquals(listOf(AppRoutes.MyContacts), navigator.state.overlays)
+
+        compose.onNodeWithTag(MyContactsTestTags.row("1001")).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(AppRoutes.MyContactEditor("1001")), navigator.state.floating)
+        compose.onNodeWithTag(MyContactEditorTestTags.FIELD).assertIsDisplayed()
+        act { close(AppRoutes.MyContactEditor("1001")) }
+
+        compose.onNodeWithTag(MyContactsTestTags.ADD).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(AppRoutes.MyContactEditor()), navigator.state.floating)
+        act { close(AppRoutes.MyContactEditor()) }
+
+        compose.onNodeWithTag(MyContactsTestTags.OPEN_ISU).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(AppRoutes.MyContacts, AppRoutes.ItmoWeb(AppRoutes.MyContacts.ISU_PAGE)), navigator.state.overlays)
+    }
+
     private fun assertOpens(
         tag: String,
         overlays: List<AppRoute> = emptyList(),
         floating: List<AppRoute> = emptyList(),
+        atStart: Boolean = false,
     ) {
-        tap(tag)
+        tap(tag, atStart)
         assertEquals(tag, AppTab.ME, navigator.tab)
         assertEquals(tag, overlays, navigator.state.overlays)
         assertEquals(tag, floating, navigator.state.floating)
@@ -437,7 +601,27 @@ class AccountEntriesTest {
         Toast.makeText(context, R.string.error_demo_unavailable, Toast.LENGTH_SHORT).show()
     }
 
+    /**
+     * The own profile as Backend answers it. The session's user here has no id-token groups, so these groups decide
+     * the VT entries of the services.
+     */
+    private class BackendProfile : SocialRepository by EmptySocial {
+        val user = MutableStateFlow<UserSummary?>(null)
+        override fun observeCurrentUser(): Flow<UserSummary?> = user
+
+        fun studentOf(group: String) {
+            user.value = UserSummary(
+                isu = 100001,
+                name = "Иванов Иван",
+                pictureUrl = null,
+                groups = listOf(UserGroup(group, 2, "ФПИиКТ")),
+                sharing = UserSharing(sport = false, schedule = false),
+            )
+        }
+    }
+
     private object EmptySocial : SocialRepository {
+
         override fun observeFriends(): Flow<LoadState<List<UserProfile>>> = flowOf(LoadState.Content(emptyList()))
         override fun observeRequests(): Flow<LoadState<FriendRequests>> =
             flowOf(LoadState.Content(FriendRequests.EMPTY))
@@ -463,13 +647,41 @@ class AccountEntriesTest {
             }
     }
 
+    /** ISU holds one e-mail of the user. */
+    private class OneContact : MyContactsRepository {
+        override val contacts = MutableStateFlow<MyContacts?>(null)
+        override suspend fun load(): AppResult<MyContactsRead> {
+            val read = MyContacts(listOf(MyContact("1001", MyContactKind.EMAIL, "anna@example.com")))
+            contacts.value = read
+            return AppResult.Success(MyContactsRead.Ready(read))
+        }
+        override suspend fun add(kind: MyContactKind, value: String): AppResult<MyContactsWrite> = AppResult.Failure(AppError.Unknown())
+        override suspend fun replace(id: String, value: String): AppResult<MyContactsWrite> = AppResult.Failure(AppError.Unknown())
+        override suspend fun delete(id: String): AppResult<MyContactsWrite> = AppResult.Failure(AppError.Unknown())
+    }
+
     /** ISU wants the user every time: the phone has no ITMO.ID session. */
+    private class NoSeSession : SeAccountRepository {
+        var reads = 0
+        override suspend fun load(): AppResult<SeAccountAccess> {
+            reads++
+            return AppResult.Success(SeAccountAccess.SignInRequired)
+        }
+    }
+
     private class NoIsuSession : WifiRepository {
         var reads = 0
         override suspend fun load(): AppResult<WifiAccess> {
             reads++
             return AppResult.Success(WifiAccess.SignInRequired)
         }
+    }
+
+    /** The phone's web store: no ITMO.ID session until [header] has its cookie. */
+    private class PhoneCookies : ItmoIdCookies {
+        var header: String? = null
+        override suspend fun cookieHeader(url: String): String? = header
+        override suspend fun store(url: String, setCookies: List<String>) = Unit
     }
 
     /** ISU wants the user: the messages screen shows its sign-in state. */

@@ -71,7 +71,9 @@ scripts/verify.sh shots all --gallery /tmp/shots        # render everything into
 - Baselines recorded on macOS verify on CI's Linux runner under a small
   per-pixel tolerance, and a capture may have up to 0.01% such pixels (thin vector
   strokes anti-alias differently; `ShotsCompare` in `shared/testing`). Record on a Mac.
-- Captures also run accessibility checks (touch targets, labels, contrast).
+- Captures also run accessibility checks (touch targets, labels, contrast). A suite may switch the 48 dp target
+  check off for named previews, only for an exception [the design rules](design.md) list: `narrowTouchTargetExemptions`
+  for their 320 dp captures, `denseTouchTargetExemptions` for every capture (`PreviewScreenshots`).
 - Galleries are for review only; never copy a gallery PNG into `screenshots/`.
 
 ## Instrumented tests

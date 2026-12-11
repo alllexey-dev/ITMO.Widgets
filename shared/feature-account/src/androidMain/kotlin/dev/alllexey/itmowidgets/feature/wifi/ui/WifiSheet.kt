@@ -3,23 +3,16 @@ package dev.alllexey.itmowidgets.feature.wifi.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.font.FontFamily
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.toUiText
@@ -31,9 +24,12 @@ import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateActionStyle
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
+import dev.alllexey.itmowidgets.designsystem.kit.HiddenValue
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
+import dev.alllexey.itmowidgets.designsystem.kit.ValueRow
+import dev.alllexey.itmowidgets.designsystem.kit.ValueRowButton
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.wifi.domain.WifiCredentials
 import dev.alllexey.itmowidgets.feature.wifi.presentation.WifiStatus
@@ -122,74 +118,36 @@ private fun Credentials(state: WifiUiState, credentials: WifiCredentials, action
     val copyLogin = text(AccountStrings.wifi_copy_login)
     val copyPassword = text(AccountStrings.wifi_copy_password)
     ListGroup {
-        item { Field(text(AccountStrings.wifi_network), state.network) }
+        item { ValueRow(text(AccountStrings.wifi_network), state.network) }
         item {
-            Field(text(AccountStrings.wifi_login), credentials.login, Modifier.testTag(WifiTestTags.LOGIN)) {
-                FieldButton(painterResource(Res.drawable.ic_content_copy), copyLogin) {
+            ValueRow(text(AccountStrings.wifi_login), credentials.login, Modifier.testTag(WifiTestTags.LOGIN)) {
+                ValueRowButton(painterResource(Res.drawable.ic_content_copy), copyLogin) {
                     actions.onCopyLogin(credentials.login)
                 }
             }
         }
         item {
             val shown = state.passwordShown
-            Field(
+            ValueRow(
                 text(AccountStrings.wifi_password),
-                if (shown) credentials.password else HIDDEN,
+                if (shown) credentials.password else HiddenValue,
                 Modifier.testTag(WifiTestTags.PASSWORD),
                 monospace = shown,
                 hidden = !shown,
             ) {
-                FieldButton(
+                ValueRowButton(
                     painterResource(if (shown) Res.drawable.ic_visibility_off else Res.drawable.ic_visibility),
                     text(if (shown) AccountStrings.wifi_password_hide else AccountStrings.wifi_password_show),
                     Modifier.testTag(WifiTestTags.TOGGLE),
                     actions.onTogglePassword,
                 )
-                FieldButton(painterResource(Res.drawable.ic_content_copy), copyPassword) {
+                ValueRowButton(painterResource(Res.drawable.ic_content_copy), copyPassword) {
                     actions.onCopyPassword(credentials.password)
                 }
             }
         }
     }
     ListGroupNote(text(AccountStrings.wifi_manual, state.serverDomain))
-}
-
-/** A label over its value, with the value's buttons at the end; a [hidden] value is not read out. */
-@Composable
-private fun Field(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    monospace: Boolean = false,
-    hidden: Boolean = false,
-    buttons: @Composable () -> Unit = {},
-) {
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(start = ItmoTheme.spacing.cardPadding, end = ItmoTheme.spacing.compact)
-            .padding(vertical = ItmoTheme.spacing.compact),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f).padding(vertical = ItmoTheme.spacing.compact)) {
-            Text(label, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
-            Text(
-                value,
-                if (hidden) Modifier.clearAndSetSemantics { } else Modifier,
-                color = ItmoTheme.colorScheme.onSurface,
-                style = ItmoTheme.typography.bodyLarge,
-                fontFamily = if (monospace) FontFamily.Monospace else null,
-            )
-        }
-        buttons()
-    }
-}
-
-@Composable
-private fun FieldButton(icon: Painter, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = modifier) {
-        Icon(icon, label, tint = ItmoTheme.colorScheme.primary)
-    }
 }
 
 @Composable
@@ -231,6 +189,3 @@ private fun Status(status: WifiStatus, actions: WifiActions) {
 
 @Composable
 private fun text(key: String, vararg arguments: Any): String = UiText.Res(key, arguments.toList()).asString()
-
-/** The same eight dots for every password, so the hidden field does not tell its length. */
-private const val HIDDEN = "••••••••"

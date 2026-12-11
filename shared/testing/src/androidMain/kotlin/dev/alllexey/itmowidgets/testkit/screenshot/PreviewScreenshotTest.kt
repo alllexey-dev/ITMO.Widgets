@@ -81,8 +81,8 @@ abstract class PreviewScreenshotTest {
     }
 
     /**
-     * ATF's latest checks; without its 48 dp touch-target check for a narrow capture the suite exempts
-     * ([PreviewScreenshots.narrowTouchTargetExemptions]).
+     * ATF's latest checks; without its 48 dp touch-target check for a capture the suite exempts
+     * ([PreviewScreenshots.narrowTouchTargetExemptions], [PreviewScreenshots.denseTouchTargetExemptions]).
      */
     private fun atfChecker(touchTargetsExempt: Boolean): RoborazziATFAccessibilityChecker {
         if (!touchTargetsExempt) {

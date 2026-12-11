@@ -7,8 +7,8 @@ will later hold the scholarship too; the spec is issue #566 (this screen #570). 
 
 ## Профиль row
 
-`TuitionProfileEntrySource` contributes the `Оплата обучения` row to the `Университет` group of Профиль through
-`core/profile/ProfileEntrySource` ([Profile](me.md)): title `Оплата обучения`, subtitle `Договор об обучении`,
+`TuitionProfileEntrySource` contributes the `Оплата обучения` row to Профиль through
+`core/profile/ProfileEntrySource` ([Profile](me.md)): title `Оплата обучения`, no status at the row's end,
 `AppRoutes.Tuition` on tap. The row is shown while the stored answer has at least one Договор об обучении, and hidden
 on a budget place (my.itmo says tuition is not available, or lists no agreement) or before any answer. A Профиль that
 finds no stored answer, or one older than 3 hours, asks my.itmo again once, so new agreements show up on their own; a
@@ -49,7 +49,7 @@ the same sections the [dormitory](dormitory.md#договор-найма) draws 
 - `Оплатить` opens `https://my.itmo.ru/finances/education` (`TuitionWeb.PAY_URL`, the tuition page of the site's
   router, where my.itmo lists the agreements and starts a payment) in the system browser through
   `PlatformActions.openLink`: the in-app view does not follow the redirect to the bank, and its policy
-  (`MyItmoWebPolicy`) stays as it is. A snackbar says so when no browser can open it.
+  (`ItmoWebPolicy`) stays as it is. A snackbar says so when no browser can open it.
 - States: loading (no stored answer yet); `Договоров об обучении нет` for a budget place; `Не удалось загрузить` with
   the error and `Повторить` when nothing is stored and the request failed. Pull to refresh on both platforms.
 

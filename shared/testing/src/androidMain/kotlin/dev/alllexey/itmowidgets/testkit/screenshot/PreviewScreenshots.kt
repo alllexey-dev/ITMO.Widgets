@@ -12,6 +12,8 @@ package dev.alllexey.itmowidgets.testkit.screenshot
  * - [narrowTouchTargetExemptions]: base-name prefixes of previews whose narrow captures (320 dp) run ATF without its
  *   48 dp `TouchTargetSizeCheck`; every other check stays. Only for an accepted exemption listed in
  *   `docs/design.md`; a prefix that matches no preview fails the run.
+ * - [denseTouchTargetExemptions]: the same for previews whose captures at every width run ATF without that check: a
+ *   screen with lines that are targets below 48 dp on purpose. The same rules apply.
  */
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.RUNTIME)
@@ -23,4 +25,5 @@ annotation class PreviewScreenshots(
     val density: String = CaptureSize.DENSITY,
     val accessibilityChecks: Boolean = true,
     val narrowTouchTargetExemptions: Array<String> = [],
+    val denseTouchTargetExemptions: Array<String> = [],
 )

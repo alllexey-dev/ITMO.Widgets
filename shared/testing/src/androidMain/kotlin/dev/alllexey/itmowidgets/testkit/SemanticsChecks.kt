@@ -19,9 +19,11 @@ val MinTouchTarget: Dp = 48.dp
  * Every clickable node is at least [minSize] square; the default is Material's minimum ([MinTouchTarget]).
  * It measures the layout node that carries the click, outer modifiers such as `minimumInteractiveComponentSize`
  * included; the node's touch bounds would not do, since Compose stretches them to 48 dp for any clickable. Replaces `ViewChecks.assertTouchTargets` for Compose screens.
+ * Nodes that match [except] are skipped: targets that are smaller on purpose, an exception `docs/design.md` lists.
  */
-fun SemanticsNodeInteractionsProvider.assertTouchTargets(minSize: Dp = MinTouchTarget) {
-    val failures = onAllNodes(hasClickAction()).fetchSemanticsNodes().mapNotNull { node ->
+fun SemanticsNodeInteractionsProvider.assertTouchTargets(minSize: Dp = MinTouchTarget, except: SemanticsMatcher? = null) {
+    val clickable = onAllNodes(hasClickAction()).fetchSemanticsNodes().filterNot { except?.matches(it) == true }
+    val failures = clickable.mapNotNull { node ->
         val width = node.layoutInfo.width
         val height = node.layoutInfo.height
         // One pixel of slack for rounding, as ViewChecks allowed.

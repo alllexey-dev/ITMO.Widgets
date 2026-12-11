@@ -1,6 +1,5 @@
 import Shared
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// The Wi-Fi sheet over the shared `WifiViewModel` (docs/features/wifi.md): ITMO-Corp, the login and the password from
 /// ISU with copy buttons and the manual settings; without an ITMO.ID session on the phone `auth_login_itmo_id` opens
@@ -11,6 +10,7 @@ struct WifiSheet: View {
     @State private var message: SettingsMessage?
     @State private var showsSignIn = false
     @Environment(\.openURL) private var openURL
+    @Environment(AppRouter.self) private var router
 
     var body: some View {
         ItmoSheet(title: AppStrings.string("wifi_title"), height: .content) {
@@ -51,7 +51,7 @@ struct WifiSheet: View {
             switch onEnum(of: state.status) {
             case .noPassword:
                 unavailable("wifi_no_password_title", "wifi_no_password_description", action: "wifi_open_isu") {
-                    if let url = URL(string: ItmoWifi.shared.ISU_PAGE_URL) { openURL(url) }
+                    openIsuPage()
                 }
             case .signInRequired:
                 unavailable("wifi_sign_in_title", "wifi_sign_in_description", action: "auth_login_itmo_id") {
@@ -80,12 +80,17 @@ struct WifiSheet: View {
         )
     }
 
+    /// ISU's page of the password in the app's browser, which closes this sheet; Safari when the router opens no
+    /// browser (the demo).
+    private func openIsuPage() {
+        let page = ItmoWifi.shared.ISU_PAGE_URL
+        guard router.open(AppRoutes.ItmoWeb(url: page)) != .opened else { return }
+        if let url = URL(string: page) { openURL(url) }
+    }
+
     /// A secret stays on this device and leaves the pasteboard after two minutes.
     private func copy(_ text: String, secret: Bool, confirm: Bool) {
-        let options: [UIPasteboard.OptionsKey: Any] = secret
-            ? [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)]
-            : [:]
-        UIPasteboard.general.setItems([[UTType.plainText.identifier: text]], options: options)
+        ItmoPasteboard.copy(text, secret: secret)
         if confirm { show("wifi_copied") }
     }
 
@@ -111,7 +116,7 @@ struct WifiCredentialsView: View {
             }
             .accessibilityIdentifier("wifi_login")
             let shown = state.passwordShown
-            field("wifi_password", shown ? credentials.password : "••••••••", hidden: !shown) {
+            field("wifi_password", shown ? credentials.password : .itmoHiddenValue, hidden: !shown) {
                 button(shown ? .visibilityOff : .visibility, shown ? "wifi_password_hide" : "wifi_password_show", action: toggle)
                     .accessibilityIdentifier("wifi_password_toggle")
                 button(.contentCopy, "wifi_copy_password") { copy(credentials.password, true) }
@@ -125,28 +130,12 @@ struct WifiCredentialsView: View {
     }
 
     private func field(
-        _ label: String, _ value: String, hidden: Bool = false, @ViewBuilder buttons: () -> some View = { EmptyView() }
+        _ label: String, _ value: String, hidden: Bool = false, @ViewBuilder buttons: @escaping () -> some View = { EmptyView() }
     ) -> some View {
-        HStack(spacing: ItmoSpacing.compact) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: AppStrings.string(label)).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
-                Text(verbatim: value)
-                    .font(.itmo(.bodyLarge).monospacedDigit())
-                    .textSelection(.enabled)
-                    .accessibilityHidden(hidden)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            buttons()
-        }
-        .padding(.horizontal, ItmoSpacing.screenMargin)
-        .padding(.vertical, 10)
+        ItmoCredentialRow(label: AppStrings.string(label), value: value, hidden: hidden, buttons: buttons)
     }
 
     private func button(_ symbol: AppSymbol, _ label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            symbol.image.foregroundStyle(ItmoColor.primary).frame(width: 44, height: 44)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: AppStrings.string(label)))
+        ItmoCredentialRowButton(symbol: symbol, label: AppStrings.string(label), action: action)
     }
 }

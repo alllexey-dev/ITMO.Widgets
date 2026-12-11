@@ -1,0 +1,186 @@
+{
+  "sourceLanguage" : "ru",
+  "strings" : {
+    "se_account_copied" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
+          }
+        }
+      }
+    },
+    "se_account_copy_login" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать логин"
+          }
+        }
+      }
+    },
+    "se_account_copy_password" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать пароль"
+          }
+        }
+      }
+    },
+    "se_account_copy_ssh" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать команду ssh"
+          }
+        }
+      }
+    },
+    "se_account_login" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Логин"
+          }
+        }
+      }
+    },
+    "se_account_none_description" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Её выдают студентам ВТ."
+          }
+        }
+      }
+    },
+    "se_account_none_title" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учётной записи нет"
+          }
+        }
+      }
+    },
+    "se_account_password" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль"
+          }
+        }
+      }
+    },
+    "se_account_password_hide" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть пароль"
+          }
+        }
+      }
+    },
+    "se_account_password_show" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать пароль"
+          }
+        }
+      }
+    },
+    "se_account_services" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает на %1$@ и на сервере helios: ssh, порт %2$@"
+          }
+        }
+      }
+    },
+    "se_account_sign_in_description" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите в ITMO.ID на этом телефоне, и пароль появится здесь."
+          }
+        }
+      }
+    },
+    "se_account_sign_in_title" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайт se.ifmo.ru не открылся"
+          }
+        }
+      }
+    },
+    "se_account_subtitle" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Логин и пароль se.ifmo.ru и helios"
+          }
+        }
+      }
+    },
+    "se_account_title" : {
+      "comment" : "Generated from strings_se_account.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учётная запись ВТ"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

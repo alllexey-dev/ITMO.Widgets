@@ -74,7 +74,7 @@ class DormitoryViewModelTest {
             shown.documents,
         )
         assertEquals(listOf(DormitoryHarness.STATUS, DormitoryHarness.DOCUMENTS, DormitoryHarness.PERIODS), harness.paths())
-        assertEquals(AppRoutes.MyItmoWeb("/services/dormitories"), DormitoryWeb.route)
+        assertEquals(AppRoutes.ItmoWeb.myItmo("/services/dormitories"), DormitoryWeb.route)
     }
 
     @Test
