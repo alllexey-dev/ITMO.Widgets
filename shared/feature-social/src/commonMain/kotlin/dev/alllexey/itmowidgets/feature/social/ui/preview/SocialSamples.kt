@@ -173,6 +173,8 @@ object SocialSamples {
                     canReport = true, knownTeacher = true),
                 subjects = if (teaching) listOf("Алгоритмы") else emptyList(),
                 now = nowLesson("Алгоритмы", 3, "2337", "M3207"),
+                // Friends of his own, none shared with the viewer.
+                personFriends = friendList(5).takeIf { friend },
             )
             else -> state(
                 Person(
@@ -190,6 +192,8 @@ object SocialSamples {
                         .copy(birthday = Birthday(12, 8).takeIf { friend }),
                     if (friend) RelationshipState.FRIENDS else RelationshipState.NONE,
                 ),
+                // A friend lets the viewer see their friends: twelve, three of them shared.
+                personFriends = friendList(12, mutual = 3).takeIf { friend },
             )
         }
     }
@@ -199,13 +203,47 @@ object SocialSamples {
         Person(284731, "Александрова Мария", null, emptyList(), emptyList(), listOf(PersonEducation("M3205", 2, "ФИТиП"))),
         social = UserProfile(me.copy(birthday = Birthday(3, 12)), RelationshipState.NONE),
         self = true,
+        viewerFriends = friendList(7),
     )
 
-    /** An incoming request: `Принять заявку` and `Отклонить`. */
+    /** An incoming request: `Принять` and `Отклонить`. */
     val incomingCard: UserProfileUiState = state(
         Person(297716, "Соколова Вера", null, emptyList(), emptyList(), listOf(PersonEducation("M3206", 2, "ФИТиП"))),
         social = UserProfile(vera.copy(sharing = closed), RelationshipState.INCOMING),
     )
+
+    /** A request the viewer sent: `Написать` and `Отменить заявку`. */
+    val outgoingCard: UserProfileUiState = state(
+        Person(
+            297717, "Лебедева Софья", null, emptyList(), emptyList(), listOf(PersonEducation("M3205", 2, "ФИТиП")),
+            listOf(PersonContact(ContactKind.TELEGRAM, "telegram", "@slebedeva", "https://t.me/slebedeva")),
+        ),
+        social = UserProfile(sofia.copy(sharing = closed), RelationshipState.OUTGOING),
+    )
+
+    /** A stranger with a double surname that does not fit one line of the header. */
+    val longNameCard: UserProfileUiState = state(
+        Person(
+            311207, "Константинопольская-Преображенская Александра", null, emptyList(), emptyList(),
+            listOf(PersonEducation("M3211", 2, "ФИТиП")),
+            listOf(
+                PersonContact(ContactKind.TELEGRAM, "telegram", "@alexandra_kp", "https://t.me/alexandra_kp"),
+                PersonContact(ContactKind.EMAIL, "email", "311207@niuitmo.ru", "mailto:311207@niuitmo.ru"),
+            ),
+        ),
+        social = UserProfile(
+            user(311207, "Константинопольская-Преображенская Александра", "M3211", sharing = closed),
+            RelationshipState.NONE,
+        ),
+    )
+
+    /**
+     * The friend's card after `Ещё 3 контакта`: every one of the four contacts as a line that a tap copies, Telegram,
+     * VK, mail, then the plain one. [card] `app` shows only the Telegram line and that row.
+     */
+    val friendCardContacts: UserProfileUiState = (card("app", "friend") as UserProfileUiState.Content).let {
+        it.copy(contactLines = it.contactLines.copy(expanded = true))
+    }
 
     val notFound: UserProfileUiState = UserProfileUiState.Error(AppError.NotFound)
     val failed: UserProfileUiState = UserProfileUiState.Error(AppError.Network)
@@ -219,6 +257,8 @@ object SocialSamples {
         past: Map<String, StudyTerm> = emptyMap(),
         self: Boolean = false,
         now: TeacherNowLesson? = null,
+        personFriends: List<UserProfile>? = null,
+        viewerFriends: List<UserProfile>? = null,
     ): UserProfileUiState = userProfileUiState(
         isu = person.isu,
         person = ProfilePart.Ready(person),
@@ -227,7 +267,17 @@ object SocialSamples {
         teaches = ProfilePart.Ready(TeacherLessons(emptySet(), subjects, past)),
         absence = absence,
         now = now,
+        personFriends = personFriends,
+        viewerFriends = viewerFriends,
     )
+
+    /** A friend list for the numbers of the card's `Друзья` row: [count] people, the first [mutual] the viewer's friends. */
+    private fun friendList(count: Int, mutual: Int = 0): List<UserProfile> = List(count) { index ->
+        UserProfile(
+            user(400_000 + index, "Студент ${index + 1}", "M3206"),
+            if (index < mutual) RelationshipState.FRIENDS else RelationshipState.NONE,
+        )
+    }
 
     /** A lesson going on at noon of the samples' day, as MyITMO's teacher timetable gives it. */
     private fun nowLesson(subject: String, typeId: Int, room: String, group: String) = TeacherNowLesson(

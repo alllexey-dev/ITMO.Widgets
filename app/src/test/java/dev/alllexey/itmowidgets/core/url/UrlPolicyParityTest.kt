@@ -6,7 +6,7 @@ import dev.alllexey.itmowidgets.core.resources.GoogleSheetUrl
 import dev.alllexey.itmowidgets.core.resources.LinkCategory
 import dev.alllexey.itmowidgets.feature.auth.domain.ItmoAuthUrlPolicy
 import dev.alllexey.itmowidgets.feature.resources.domain.guessCategory
-import dev.alllexey.itmowidgets.feature.web.domain.MyItmoWebPolicy
+import dev.alllexey.itmowidgets.feature.web.domain.ItmoWebPolicy
 import java.net.URI
 import java.net.URLEncoder
 import java.util.Locale
@@ -29,10 +29,10 @@ class UrlPolicyParityTest {
     @Test fun `ITMO ID token callback`() =
         assertParity(Released::isTokenCallback, ItmoAuthUrlPolicy::isTokenCallback)
 
-    @Test fun `My ITMO WebView origins and navigation`() {
-        assertParity(Released::isInternal, MyItmoWebPolicy::isInternal)
+    @Test fun `university WebView origins and navigation`() {
+        assertParity(Released::isInternal, ItmoWebPolicy::isInternal)
         for (mainFrame in listOf(true, false)) for (gesture in listOf(true, false)) {
-            assertParity({ Released.navigation(it, mainFrame, gesture) }, { MyItmoWebPolicy.navigation(it, mainFrame, gesture) })
+            assertParity({ Released.navigation(it, mainFrame, gesture) }, { ItmoWebPolicy.navigation(it, mainFrame, gesture) })
         }
     }
 
@@ -92,15 +92,15 @@ class UrlPolicyParityTest {
         fun isInternal(url: String): Boolean {
             val uri = parse(url) ?: return false
             return uri.scheme.equals("https", ignoreCase = true) && uri.rawUserInfo == null &&
-                uri.port in setOf(-1, 443) && uri.host?.lowercase(Locale.ROOT) in setOf("my.itmo.ru", "id.itmo.ru")
+                uri.port in setOf(-1, 443) && uri.host?.lowercase(Locale.ROOT) in ItmoWebPolicy.hosts
         }
 
-        fun navigation(url: String, mainFrame: Boolean, userGesture: Boolean): MyItmoWebPolicy.Navigation {
-            if (isInternal(url)) return MyItmoWebPolicy.Navigation.INTERNAL
+        fun navigation(url: String, mainFrame: Boolean, userGesture: Boolean): ItmoWebPolicy.Navigation {
+            if (isInternal(url)) return ItmoWebPolicy.Navigation.INTERNAL
             val uri = parse(url)
             return if (mainFrame && userGesture && uri?.scheme.equals("https", ignoreCase = true) &&
-                uri?.host != null && uri.rawUserInfo == null) MyItmoWebPolicy.Navigation.EXTERNAL
-            else MyItmoWebPolicy.Navigation.BLOCKED
+                uri?.host != null && uri.rawUserInfo == null) ItmoWebPolicy.Navigation.EXTERNAL
+            else ItmoWebPolicy.Navigation.BLOCKED
         }
 
         private val telegramHosts = setOf("t.me", "telegram.me", "telegram.dog")

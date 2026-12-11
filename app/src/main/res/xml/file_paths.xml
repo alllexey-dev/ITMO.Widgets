@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files other apps may read through the app's FileProvider: only the latest exported .ics and opened ISU attachment. -->
+<!-- Files other apps may read through the app's FileProvider: only the latest exported .ics, the opened ISU attachment and the
+     last file the browser downloaded. -->
 <paths>
     <cache-path
         name="ics"
@@ -7,4 +8,7 @@
     <cache-path
         name="isu"
         path="isu-files/" />
+    <cache-path
+        name="web"
+        path="web-files/" />
 </paths>

@@ -3,11 +3,13 @@ package dev.alllexey.itmowidgets.feature.social.di
 import dev.alllexey.itmowidgets.core.bell.BellSource
 import dev.alllexey.itmowidgets.core.friend.FriendRepository
 import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
+import dev.alllexey.itmowidgets.core.social.PersonContactsRepository
 import dev.alllexey.itmowidgets.core.social.PersonPhotosRepository
 import dev.alllexey.itmowidgets.core.social.PeopleSearchRepository
 import dev.alllexey.itmowidgets.core.social.SocialRepository
 import dev.alllexey.itmowidgets.feature.social.data.FriendRepositoryImpl
 import dev.alllexey.itmowidgets.feature.social.data.PeopleSearchRepositoryImpl
+import dev.alllexey.itmowidgets.feature.social.data.PersonContactsRepositoryImpl
 import dev.alllexey.itmowidgets.feature.social.data.PersonPhotosRepositoryImpl
 import dev.alllexey.itmowidgets.feature.social.data.PersonRepositoryImpl
 import dev.alllexey.itmowidgets.feature.social.data.SocialRepositoryImpl
@@ -42,6 +44,8 @@ val socialModule = module {
     single<SessionDataCleaner>(named("social")) { get<SocialRepositoryImpl>() }
     singleOf(::PersonRepositoryImpl) { bind<PersonRepository>() }
     singleOf(::PersonPhotosRepositoryImpl) { bind<PersonPhotosRepository>() }
+    // The kinds of the own contacts for the Profile tab (`MeViewModel` takes the port when it is bound).
+    singleOf(::PersonContactsRepositoryImpl) { bind<PersonContactsRepository>() }
     single<SessionDataCleaner>(named("person")) { get<PersonRepositoryImpl>() }
     singleOf(::PeopleSearchRepositoryImpl) { bind<PeopleSearchRepository>() }
     singleOf(::FriendRepositoryImpl) { bind<FriendRepository>() }

@@ -69,7 +69,7 @@ plus the current week once. At most 17 requests, all in parallel. Keeps `flowTyp
 
 ## What a teacher gives now
 
-`core/schedule/TeacherNowGateway.lessonOf(teacherIsu)` is the data of the person card's «Сейчас ведёт». It asks My
+`core/schedule/TeacherNowGateway.lessonOf(teacherIsu)` is the data of the person card's first fact, `Сейчас: ауд. 1506, до 13:10`. It asks My
 ITMO's teacher timetable (`ScheduleApi.getTeacherSchedule`, `/api/schedule/teacher/{isu}`) for today on every call;
 the caller decides how often. The lesson running at academic now, else the next one today, else null; room bookings
 (`flowTypeId` 5) are left out and lessons with the same time, subject and place for several groups merge into one.

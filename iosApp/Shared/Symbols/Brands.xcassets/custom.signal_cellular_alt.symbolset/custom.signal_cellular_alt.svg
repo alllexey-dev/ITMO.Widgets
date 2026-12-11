@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from shared/designsystem/src/commonMain/composeResources/drawable/ic_signal_cellular_alt.xml (Material Symbols Rounded signal_cellular_alt, the glyph Android draws) for the AppSymbol row signal_cellular_alt. -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+  <g id="Notes">
+    <text id="template-version" x="133.483" y="2117.12" font-size="13">Template v.3.0</text>
+  </g>
+  <g id="Guides">
+    <line id="Baseline-S" x1="263.0" x2="3036.71" y1="696.0" y2="696.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-S" x1="263.0" x2="3036.71" y1="625.541" y2="625.541" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Baseline-M" x1="263.0" x2="3036.71" y1="1126.0" y2="1126.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-M" x1="263.0" x2="3036.71" y1="1055.54" y2="1055.54" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Baseline-L" x1="263.0" x2="3036.71" y1="1556.0" y2="1556.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-L" x1="263.0" x2="3036.71" y1="1485.54" y2="1485.54" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="left-margin-Regular-M" x1="1373.0" x2="1373.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
+    <line id="right-margin-Regular-M" x1="1493.0" x2="1493.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
+  </g>
+  <g id="Symbols">
+    <g id="Regular-M" transform="matrix(5 0 0 5 1373 1030.77)">
+      <path d="M5.438 19.562C5.146 19.271 5 18.917 5 18.5L5 15.5C5 15.083 5.146 14.729 5.438 14.438C5.729 14.146 6.083 14 6.5 14C6.917 14 7.271 14.146 7.562 14.438C7.854 14.729 8 15.083 8 15.5L8 18.5C8 18.917 7.854 19.271 7.562 19.562C7.271 19.854 6.917 20 6.5 20C6.083 20 5.729 19.854 5.438 19.562ZM11.438 19.562C11.146 19.271 11 18.917 11 18.5L11 10.5C11 10.083 11.146 9.729 11.438 9.438C11.729 9.146 12.083 9 12.5 9C12.917 9 13.271 9.146 13.562 9.438C13.854 9.729 14 10.083 14 10.5L14 18.5C14 18.917 13.854 19.271 13.562 19.562C13.271 19.854 12.917 20 12.5 20C12.083 20 11.729 19.854 11.438 19.562ZM17.438 19.562C17.146 19.271 17 18.917 17 18.5L17 5.5C17 5.083 17.146 4.729 17.438 4.438C17.729 4.146 18.083 4 18.5 4C18.917 4 19.271 4.146 19.562 4.438C19.854 4.729 20 5.083 20 5.5L20 18.5C20 18.917 19.854 19.271 19.562 19.562C19.271 19.854 18.917 20 18.5 20C18.083 20 17.729 19.854 17.438 19.562Z"/>
+    </g>
+  </g>
+</svg>

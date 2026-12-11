@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.feature.wifi.data
 
 import dev.alllexey.itmowidgets.core.network.IsuException
+import dev.alllexey.itmowidgets.core.text.htmlText
 import dev.alllexey.itmowidgets.feature.wifi.domain.WifiAccess
 import dev.alllexey.itmowidgets.feature.wifi.domain.WifiCredentials
 
@@ -23,12 +24,12 @@ internal object IsuWifiPage {
         if (owner != null && pageOwner != null && pageOwner != owner.toString()) {
             throw IsuException("ISU served another account's Wi-Fi page")
         }
-        val login = USERNAME.find(html)?.groupValues?.get(1)?.let(::text)
+        val login = USERNAME.find(html)?.groupValues?.get(1)?.let(::htmlText)
             ?: throw IsuException("ISU Wi-Fi page has no login")
         val current = html.indexOf(CURRENT).takeIf { it >= 0 } ?: throw IsuException("ISU Wi-Fi page has no password field")
         // The field ends at the next label; the password span is inside it, or absent while there is no password.
         val field = html.substring(current, html.indexOf("<label", current).takeIf { it >= 0 } ?: html.length)
-        val password = PASSWORD.find(field)?.groupValues?.get(1)?.let(::text).orEmpty()
+        val password = PASSWORD.find(field)?.groupValues?.get(1)?.let(::htmlText).orEmpty()
         return if (login.isEmpty() || password.isEmpty()) {
             WifiAccess.NoPassword
         } else {
@@ -36,23 +37,9 @@ internal object IsuWifiPage {
         }
     }
 
-    /** The text of an element: entities decoded, outer spaces trimmed. */
-    private fun text(raw: String): String = ENTITY.replace(raw) { match ->
-        val name = match.groupValues[1]
-        when {
-            name.startsWith("#x", ignoreCase = true) -> name.drop(2).toIntOrNull(16)?.let(::codePoint)
-            name.startsWith("#") -> name.drop(1).toIntOrNull()?.let(::codePoint)
-            else -> NAMED[name]
-        } ?: match.value
-    }.trim()
-
-    private fun codePoint(code: Int): String? = code.takeIf { it in 1..0xFFFF }?.toChar()?.toString()
-
     private const val CURRENT = "id=\"P6_PASS_CURRENT\""
     private val USERNAME = Regex("""<span[^>]*\bid="P6_USERNAME"[^>]*>([^<]*)</span>""")
     private val PASSWORD = Regex("""<span[^>]*\bclass="[^"]*\bwifi-pass\b[^"]*"[^>]*>([^<]*)</span>""")
     private val USER_ID = Regex("""<input[^>]*\bid="USER_ID"[^>]*>""")
     private val VALUE = Regex("""\bvalue="([0-9]+)"""")
-    private val ENTITY = Regex("""&(#x?[0-9a-fA-F]+|[a-z]+);""")
-    private val NAMED = mapOf("amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ")
 }

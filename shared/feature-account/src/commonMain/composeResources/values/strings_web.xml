@@ -1,7 +1,32 @@
 <resources>
-    <string name="my_itmo_web_reload">Обновить страницу</string>
-    <string name="my_itmo_web_external">Открыть в браузере</string>
-    <string name="my_itmo_web_more">Ещё</string>
-    <string name="my_itmo_web_error_title">Не удалось открыть My ITMO</string>
-    <string name="my_itmo_web_error_description">Проверьте подключение к интернету и попробуйте ещё раз</string>
+    <string name="itmo_web_reload">Обновить страницу</string>
+    <string name="itmo_web_more">Ещё</string>
+    <string name="itmo_web_back">Назад</string>
+    <string name="itmo_web_forward">Вперёд</string>
+    <string name="itmo_web_external">Открыть в браузере</string>
+    <string name="itmo_web_copy_link">Скопировать ссылку</string>
+    <string name="itmo_web_link_copied">Ссылка скопирована</string>
+    <string name="itmo_web_share">Поделиться</string>
+    <string name="itmo_web_error_title">Не удалось открыть страницу</string>
+    <string name="itmo_web_error_description">Проверьте подключение к интернету и попробуйте ещё раз</string>
+    <string name="itmo_web_download_started">Скачиваем файл</string>
+    <string name="itmo_web_download_failed">Не удалось скачать файл. Попробуйте открыть страницу в браузере</string>
+    <string name="itmo_web_file_open_failed">Нет приложения, чтобы открыть файл</string>
+    <string name="itmo_services_title">Сервисы ИТМО</string>
+    <string name="itmo_services_more">Ещё</string>
+    <string name="itmo_services_sign_in_title">Сайты попросят войти</string>
+    <string name="itmo_services_sign_in_text">На телефоне нет сессии ITMO.ID. Войдите один раз, и сайты будут открываться сразу</string>
+    <string name="itmo_site_my_itmo">My ITMO</string>
+    <string name="itmo_site_isu">ИСУ</string>
+    <string name="itmo_site_bars">БАРС</string>
+    <string name="itmo_site_bars_subtitle">Баллы текущего семестра</string>
+    <string name="itmo_site_helpdesk">Helpdesk</string>
+    <string name="itmo_site_helpdesk_subtitle">Обращения в службы университета</string>
+    <string name="itmo_site_se">se.ifmo.ru</string>
+    <string name="itmo_site_se_subtitle">Сайт кафедры ВТ</string>
+    <string name="itmo_site_se_lms">LMS кафедры ВТ</string>
+    <string name="itmo_site_se_lms_subtitle">Курсы и учебные материалы</string>
+    <string name="itmo_site_physics">Физика</string>
+    <string name="itmo_site_physics_subtitle">Курсы ФТМФ</string>
+    <string name="itmo_web_dialog_ok">ОК</string>
 </resources>

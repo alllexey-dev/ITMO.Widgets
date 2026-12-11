@@ -1,11 +1,12 @@
 import Shared
 import SwiftUI
 
-/// The profile tab's root (docs/features/me.md) over the shared `MeViewModel`: the static root header with
-/// share, the identity card, then the groups of rows. Friends are a counter here (their home is Friends); without the
-/// connection a gate stands in their place. The widgets and the settings hold everything else. Every row opens its key
-/// through the router, a key the demo refuses says so; the sign-out asks first. No developer tools row on iOS. Named
-/// apart from the exported Kotlin `MeScreen`.
+/// The profile tab's root (docs/features/me.md) over the shared `MeViewModel`: the static root header with share,
+/// then four groups of rows with no titles between them. The first is the user: the identity, which opens their own
+/// person card, and the contacts row. The second is people and the university: friends with their count, the
+/// services row with My ITMO and ISU as buttons, the map and the rows features add. The third is the app, the last
+/// the sign-out, which asks first. Every row opens its key through the router, a key the demo refuses says so. No
+/// developer tools row on iOS. Named apart from the exported Kotlin `MeScreen`.
 struct MeTabScreen: View {
     let router: AppRouter
     @State private var model = ObservableViewModel(MeViewModel.self, state: \.uiState)
@@ -35,6 +36,8 @@ struct MeTabScreen: View {
             }
             .socialMessages(messages)
             .observing(model)
+            // A return from the screen that edits the contacts reads them again.
+            .onAppear { model.viewModel.shown() }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("shell.root.me")
     }
@@ -42,6 +45,11 @@ struct MeTabScreen: View {
     private var actions: MeContentActions {
         MeContentActions(
             open: { route in messages.opened(router.open(route)) },
+            editContacts: { route in
+                model.viewModel.contactsEditorOpened()
+                messages.opened(router.open(route))
+            },
+            copyIsu: { messages.copy(isu: $0) },
             openProjectLink: { url in
                 if !SocialSharing.openLink(url) { messages.show(AppStrings.string("link_open_failed")) }
             },
@@ -53,106 +61,112 @@ struct MeTabScreen: View {
 /// What the tab's rows ask their host to do.
 struct MeContentActions {
     var open: (any AppRoute) -> Void = { _ in }
+    /// The contacts row: `me_contacts`, the screen that edits them in ISU.
+    var editContacts: (any AppRoute) -> Void = { _ in }
+    var copyIsu: (Int32) -> Void = { _ in }
     var openProjectLink: (String) -> Void = { _ in }
     var signOut: () -> Void = {}
 }
 
-/// The tab without the ViewModel: the identity card, the people, app, university and link groups and the sign-out.
+/// The tab without the ViewModel: the user, the people and university rows, the app rows and the sign-out, as four
+/// groups. A row's state stands at its end; no row has a line under its name but the friends row without the server.
 struct MeContent: View {
     let state: MeUiState
     var actions = MeContentActions()
 
     var body: some View {
         ItmoScreenStack {
-            MeIdentityCard(header: state.header)
-            ItmoSectionHeader(title: AppStrings.string("me_group_people"))
-            people
-            ItmoSectionHeader(title: AppStrings.string("me_group_app"))
-            app
-            ItmoSectionHeader(title: AppStrings.string("me_group_university"))
+            ItmoListGroup(inset: ItmoKit.padding) {
+                MeIdentityRow(header: state.header, open: actions.open, copyIsu: actions.copyIsu)
+                MeContactsRow(contacts: state.contacts, edit: actions.editContacts)
+            }
             university
-            ItmoSectionHeader(title: AppStrings.string("me_group_links"))
-            links
+            app
             ItmoListGroup {
                 ItmoRow(title: AppStrings.string("me_sign_out"), symbol: .logout, tone: .bad, danger: true, action: actions.signOut)
                     .accessibilityIdentifier("sign_out_row")
             }
-            .padding(.top, ItmoSpacing.content)
         }
         .accessibilityIdentifier("main")
     }
 
-    /// Friends with the requests as a badge; without the connection the gate in their place.
-    @ViewBuilder private var people: some View {
-        if state.friends is MeFriendsSummaryDisabled {
-            ItmoGateCard(
-                title: AppStrings.string("me_gate_title"),
-                reason: AppStrings.string("me_gate_reason"),
-                fix: (AppStrings.string("me_gate_fix"), { actions.open(AppRoutes.Settings(page: SettingsPage.services.name)) }),
-                symbol: .group
-            )
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("people_gate")
-        } else {
-            let requests = Int(state.incomingRequests)
-            ItmoListGroup {
-                ItmoRow(
-                    title: AppStrings.string("me_friends_title"),
-                    subtitle: state.friendsSubtitle?.resolved,
-                    symbol: .group,
-                    tone: .primary,
-                    badge: requests,
-                    chevron: true,
-                    action: { actions.open(AppRoutes.Friends.shared) }
-                )
-                .accessibilityValue(
-                    Text(verbatim: requests > 0 ? AppStrings.string("me_requests_badge_accessibility", [requests]) : "")
-                )
-                .accessibilityIdentifier("friends_row")
-            }
-        }
-    }
-
-    /// The campus map, ISU (messages and Wi-Fi), My ITMO, then the rows features add (the dormitory), each opening the route
-    /// it names.
+    /// Friends (their count at the end, the incoming requests as a badge; without the connection the row says so and
+    /// offers `me_gate_fix`), `me_itmo_services` with My ITMO and ISU as buttons, the campus map, then the rows
+    /// features add (the dormitory), each with its state at the end.
     private var university: some View {
         ItmoListGroup {
+            friends
+            ItmoActionsRow(
+                title: AppStrings.string("me_itmo_services"),
+                symbol: .language,
+                chevron: true,
+                actionsInset: ItmoRowActions.inset,
+                identifier: "itmo_services_row",
+                action: { actions.open(AppRoutes.ItmoServices.shared) }
+            ) {
+                ForEach(MeService.allCases, id: \.self) { service in
+                    ItmoRowIconButton(symbol: service.icon.symbol, label: service.title.resolved, accent: true) {
+                        actions.open(service.route)
+                    }
+                    .accessibilityIdentifier("service_\(service.name.lowercased())_button")
+                }
+            }
             ItmoRow(
                 title: AppStrings.string("me_map"),
-                subtitle: AppStrings.string("me_map_subtitle"),
                 symbol: .map,
                 tone: .neutral,
                 chevron: true,
                 action: { actions.open(AppRoutes.CampusMap(args: CampusMapArgs(lesson: nil, route: false))) }
             )
             .accessibilityIdentifier("map_row")
-            ItmoRow(
-                title: AppStrings.string("me_isu_hub"),
-                subtitle: AppStrings.string("me_isu_hub_subtitle"),
-                symbol: .accountBalance,
-                tone: .neutral,
-                chevron: true,
-                action: { actions.open(AppRoutes.Isu.shared) }
-            )
-            .accessibilityIdentifier("isu_row")
-            external("me_my_itmo", "me_my_itmo_subtitle", .language, id: "my_itmo_row") {
-                actions.open(AppRoutes.MyItmoWeb(path: "/"))
-            }
             ForEach(state.entries, id: \.id) { entry in
-                ItmoRow(
+                ItmoStatusRow(
                     title: entry.title.resolved,
-                    subtitle: entry.subtitle?.resolved,
+                    status: entry.status?.resolved,
                     symbol: entry.icon.symbol,
                     tone: .primary,
                     chevron: true,
+                    identifier: "profile_entry_\(entry.id)",
                     action: { actions.open(entry.route) }
                 )
-                .accessibilityIdentifier("profile_entry_\(entry.id)")
             }
         }
     }
 
-    /// The widgets gallery, the devices screen (`devices_title`) and the settings.
+    @ViewBuilder private var friends: some View {
+        if state.friendsNeedServer {
+            ItmoActionsRow(
+                title: AppStrings.string("me_friends_title"),
+                subtitle: AppStrings.string("me_friends_no_server"),
+                symbol: .group,
+                tone: .warn,
+                identifier: "friends_row"
+            ) {
+                ItmoRowButton(title: AppStrings.string("me_gate_fix")) {
+                    actions.open(AppRoutes.Settings(page: SettingsPage.services.name))
+                }
+                .accessibilityIdentifier("friends_connect_button")
+            }
+        } else {
+            let requests = Int(state.incomingRequests)
+            ItmoRow(
+                title: AppStrings.string("me_friends_title"),
+                symbol: .group,
+                tone: .primary,
+                trailing: state.friendsStatus?.resolved,
+                badge: requests,
+                chevron: true,
+                action: { actions.open(AppRoutes.Friends.shared) }
+            )
+            .accessibilityValue(
+                Text(verbatim: requests > 0 ? AppStrings.string("me_requests_badge_accessibility", [requests]) : "")
+            )
+            .accessibilityIdentifier("friends_row")
+        }
+    }
+
+    /// The widgets gallery, the devices screen (`devices_title`), the settings and `me_about`: the row opens the
+    /// about page of the settings, its buttons the channel, the repository and the feedback form.
     private var app: some View {
         ItmoListGroup {
             ItmoRow(
@@ -181,20 +195,16 @@ struct MeContent: View {
                 action: { actions.open(AppRoutes.Settings(page: SettingsPage.root.name)) }
             )
             .accessibilityIdentifier("settings_row")
-        }
-    }
-
-    /// The project's pages and the feedback site.
-    private var links: some View {
-        ItmoListGroup {
-            external("me_telegram", "me_telegram_subtitle", .brandTelegram, id: "telegram_row") {
-                actions.openProjectLink(ProjectLinks.shared.TELEGRAM_URL)
-            }
-            external("me_github", "me_github_subtitle", .brandGithub, id: "github_row") {
-                actions.openProjectLink(ProjectLinks.shared.GITHUB_URL)
-            }
-            external("me_feedback", "me_feedback_subtitle", .feedback, id: "feedback_row") {
-                actions.openProjectLink(Self.feedbackUrl)
+            ItmoActionsRow(
+                title: AppStrings.string("me_about"),
+                symbol: .info,
+                actionsInset: ItmoRowActions.inset,
+                identifier: "about_row",
+                action: { actions.open(AppRoutes.Settings(page: SettingsPage.about.name)) }
+            ) {
+                project("me_telegram", .brandTelegram, id: "telegram_button") { ProjectLinks.shared.TELEGRAM_URL }
+                project("me_github", .brandGithub, id: "github_button") { ProjectLinks.shared.GITHUB_URL }
+                project("me_feedback", .feedback, id: "feedback_button") { Self.feedbackUrl }
             }
         }
     }
@@ -209,59 +219,155 @@ struct MeContent: View {
         return ProjectLinks.shared.feedbackUrl(platform: .ios, version: version, device: model)
     }
 
-    /// A row that leaves the app: an arrow out instead of the chevron.
-    private func external(
-        _ title: String, _ subtitle: String, _ symbol: AppSymbol, id: String, action: @escaping () -> Void
-    ) -> some View {
-        ItmoRow(
-            title: AppStrings.string(title),
-            subtitle: AppStrings.string(subtitle),
-            symbol: symbol,
-            tone: .neutral,
-            action: action
-        )
-        .accessory {
-            AppSymbol.openInNew.image
-                .font(.itmo(.bodySmall, emphasized: true))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
-        }
-        .accessibilityIdentifier(id)
+    /// A page of the project as a button of the about row.
+    private func project(_ label: String, _ symbol: AppSymbol, id: String, url: @escaping () -> String) -> some View {
+        ItmoRowIconButton(symbol: symbol, label: AppStrings.string(label)) { actions.openProjectLink(url()) }
+            .accessibilityIdentifier(id)
     }
 }
 
-/// Avatar, the full name, the study group and the ISU.
-struct MeIdentityCard: View {
+/// Avatar, the full name, the study group and the ISU, which a tap copies. With a known ISU the row opens the user's
+/// own person card and says so with a chevron; without one it is no button. The copy control is a button of its own
+/// over the row's, never inside it.
+struct MeIdentityRow: View {
     let header: MeHeader
+    var open: (any AppRoute) -> Void = { _ in }
+    var copyIsu: (Int32) -> Void = { _ in }
+
+    @ScaledMetric(relativeTo: .subheadline) private var line: CGFloat = 20
 
     var body: some View {
         let name = header.name.resolved
-        ItmoCard {
-            HStack(spacing: ItmoSpacing.group) {
-                ItmoAvatar(
-                    initials: header.initials ?? UserNamesKt.personInitials(name: name),
-                    pictureUrl: header.pictureUrl,
-                    size: 64
-                )
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: name)
-                        .font(.itmo(.titleLarge, emphasized: true))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("profile_name")
-                    Group {
-                        if let group = header.group {
-                            Text(verbatim: group.resolved).accessibilityIdentifier("profile_group")
-                        }
-                        if let isu = header.isu {
-                            Text(verbatim: isuText("me_isu", isu.int32Value)).accessibilityIdentifier("profile_meta")
-                        }
-                    }
-                    .font(.itmo(.bodyMedium))
-                    .foregroundStyle(.secondary)
+        let card = header.card
+        HStack(spacing: ItmoSpacing.content) {
+            ItmoAvatar(
+                initials: header.initials ?? UserNamesKt.personInitials(name: name),
+                pictureUrl: header.pictureUrl,
+                size: 48
+            )
+            .allowsHitTesting(false)
+            VStack(alignment: .leading, spacing: 2) {
+                title(name, card: card)
+                if let group = header.group {
+                    Text(verbatim: group.resolved)
+                        .font(.itmo(.bodyMedium))
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("profile_group")
+                        .allowsHitTesting(false)
                 }
-                Spacer(minLength: 0)
+                if let isu = header.isu { isuLine(isu.int32Value) }
             }
+            Spacer(minLength: 0)
+            if card != nil {
+                AppSymbol.chevronRight.image
+                    .font(.itmo(.bodySmall, emphasized: true))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
+            }
+        }
+        .padding(ItmoKit.padding)
+        .background {
+            // The row's own target lies under its content, so the copy control stays a button beside it.
+            if let card {
+                Button { open(card) } label: { Color.clear.contentShape(.rect) }
+                    .buttonStyle(.plain)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("profile_header")
+    }
+
+    /// The name; with a card to open, VoiceOver opens it from here.
+    @ViewBuilder
+    private func title(_ name: String, card: (any AppRoute)?) -> some View {
+        let text = Text(verbatim: name)
+            .font(.itmo(.titleMedium, emphasized: true))
+            .fixedSize(horizontal: false, vertical: true)
+            .allowsHitTesting(false)
+            .accessibilityAddTraits(.isHeader)
+        if let card {
+            text
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { open(card) }
+                .accessibilityIdentifier("profile_name")
+        } else {
+            text.accessibilityIdentifier("profile_name")
+        }
+    }
+
+    /// The ISU with a copy symbol: a tap copies the number, which the host confirms. The line keeps its own height
+    /// in the row; the target around it is a full one.
+    private func isuLine(_ isu: Int32) -> some View {
+        let slack = max(0, (ItmoMetrics.touchTarget - line) / 2)
+        return Button { copyIsu(isu) } label: {
+            HStack(spacing: ItmoSpacing.related) {
+                Text(verbatim: isuText("me_isu", isu))
+                AppSymbol.contentCopy.image.font(.itmo(.bodySmall))
+            }
+            .font(.itmo(.bodyMedium))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, ItmoSpacing.compact)
+            .frame(minHeight: ItmoMetrics.touchTarget)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -slack)
+        .padding(.leading, -ItmoSpacing.compact)
+        .accessibilityLabel(Text(verbatim: isuText("me_isu_copy", isu)))
+        .accessibilityIdentifier("profile_meta")
+    }
+}
+
+/// The contacts row: the kinds of contacts the directory lists as small marks, then `me_contacts_edit`
+/// (`me_contacts_add` when it lists none). The whole row is the button and opens `me_contacts`, which edits them. The
+/// marks are left out where they do not fit beside the name on one line (a narrow screen, a large text size); the
+/// name then wraps before the action is cut.
+struct MeContactsRow: View {
+    let contacts: MeContacts
+    var edit: (any AppRoute) -> Void = { _ in }
+
+    var body: some View {
+        Button { edit(contacts.route) } label: {
+            ViewThatFits(in: .horizontal) {
+                label(marks: true)
+                label(marks: false)
+            }
+            .padding(.horizontal, ItmoKit.padding)
+            .padding(.vertical, 11)
+            .frame(minHeight: ItmoMetrics.touchTarget)
+            .contentShape(.rect)
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("contacts_row")
+    }
+
+    private func label(marks: Bool) -> some View {
+        HStack(spacing: ItmoSpacing.content) {
+            Text(verbatim: AppStrings.string("me_contacts"))
+                .font(.itmo(.bodyLarge))
+                .foregroundStyle(.primary)
+                .lineLimit(marks ? 1 : nil)
+                .fixedSize(horizontal: marks, vertical: true)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            if marks {
+                HStack(spacing: ItmoSpacing.compact) {
+                    ForEach(contacts.icons, id: \.name) { icon in
+                        icon.symbol.image
+                            .font(.itmo(.bodyMedium))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+            Text(verbatim: contacts.action.resolved)
+                .font(.itmo(.bodyLarge))
+                .foregroundStyle(ItmoColor.primary)
+                .lineLimit(1)
+                .fixedSize()
         }
     }
 }

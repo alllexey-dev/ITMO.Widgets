@@ -9,7 +9,7 @@ attachment download were not run on a device yet.
 
 ## Screen
 
-`AppRoutes.IsuMessages`, a screen pushed from Профиль -> `ИСУ` -> `Сообщения` ([Profile](me.md#isu)), over
+`AppRoutes.IsuMessages`, a screen pushed from Профиль -> `Сервисы ИТМО` -> `ИСУ` -> `Сообщения` ([Profile](me.md#isu)), over
 `IsuMessagesViewModel` (Android `ui/IsuMessagesScreen.kt` in `androidMain`, iOS
 `iosApp/Sources/Features/Messages/IsuMessagesScreen.swift`).
 

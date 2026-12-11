@@ -67,11 +67,11 @@ data class DormitoryDocumentRow(val name: String, val status: String, val confir
 /** The dormitory section of my.itmo, where dates are picked and documents uploaded, in the in-app view. */
 object DormitoryWeb {
     const val PATH = "/services/dormitories"
-    val route: AppRoutes.MyItmoWeb get() = AppRoutes.MyItmoWeb(PATH)
+    val route: AppRoutes.ItmoWeb get() = AppRoutes.ItmoWeb.myItmo(PATH)
 
     /**
      * `Оплатить`: the same section in the system browser. The in-app view does not follow the redirect to the bank,
      * and its navigation policy stays as it is.
      */
-    const val PAY_URL = "${AppRoutes.MyItmoWeb.ORIGIN}$PATH"
+    const val PAY_URL = "${AppRoutes.ItmoWeb.MY_ITMO_ORIGIN}$PATH"
 }

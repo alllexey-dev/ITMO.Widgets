@@ -10,10 +10,10 @@ check #573). Vocabulary:
 
 ## Профиль row
 
-`DormitoryProfileEntrySource` contributes the `Общежитие` row to the `Университет` group of Профиль through
-`core/profile/ProfileEntrySource` ([Profile](me.md)): title `Общежитие`, the stage as the subtitle, `AppRoutes.Dormitory`
-on tap. The row is shown while the stored answer has an application or a Договор найма (then the subtitle is
-`Договор найма`), and hidden for an empty status (my.itmo answers `result: null`) without agreements or before any
+`DormitoryProfileEntrySource` contributes the `Общежитие` row to Профиль through
+`core/profile/ProfileEntrySource` ([Profile](me.md)): title `Общежитие`, the stage as the status at the row's end,
+`AppRoutes.Dormitory` on tap. The row is shown while the stored answer has an application or a Договор найма (then
+the status is `Договор найма`), and hidden for an empty status (my.itmo answers `result: null`) without agreements or before any
 answer. A Профиль that finds no stored answer, or one older than 3 hours, asks my.itmo
 again once, so a new application shows up without the student doing anything; a failure keeps the stored answer.
 
@@ -42,8 +42,8 @@ text, so both platforms only lay it out.
 - The Договоры найма, after the documents and before the dormitory, see [Договор найма](#договор-найма). A student
   with agreements but no application sees them without the stage card.
 - `Выбрать дату заселения` and `Загрузить` open my.itmo's dormitory section in the app's browser:
-  `AppRoutes.MyItmoWeb("/services/dormitories")` (`DormitoryWeb.route`; the path is the site's own route for the
-  dormitory service). Its navigation policy is unchanged ([My ITMO in the app](my-itmo-web.md)).
+  `AppRoutes.ItmoWeb.myItmo("/services/dormitories")` (`DormitoryWeb.route`; the path is the site's own route for
+  the dormitory service). Its navigation policy is unchanged ([ITMO websites in the app](itmo-web.md)).
 - `На карте` opens the system map app on the address (`PlatformActions.openMap(MapDestination)`: Android `geo:`,
   iOS Apple Maps), as the sport screens do; a snackbar says so when no app can. The campus map has no dormitories.
 - States: loading (no stored answer yet); `Заявки на общежитие нет` for an empty status without agreements;
@@ -61,7 +61,7 @@ kit's `ContractSections` and iOS `ItmoContractList`), which the [tuition screen]
 - `Оплатить` while something is left to pay (a negative balance or an unpaid Платёж). It opens
   `https://my.itmo.ru/services/dormitories` (`DormitoryWeb.PAY_URL`) in the system browser through
   `PlatformActions.openLink`: the in-app view does not follow the redirect to the bank, and its policy
-  (`MyItmoWebPolicy`) stays as it is. A snackbar says so when no browser can open it.
+  (`ItmoWebPolicy`) stays as it is. A snackbar says so when no browser can open it.
 - The Платежи in ITMO's order: ITMO's period label, `до 10 октября` (with the year when it is not this year's),
   `оплачено 500 ₽` for a part payment, the amount, and a pill by `Payment.stateOn(today)`, today being the Moscow day
   of `AcademicTimeProvider`:

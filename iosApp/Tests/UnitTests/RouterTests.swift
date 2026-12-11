@@ -413,13 +413,14 @@ final class RouterTests: XCTestCase {
         XCTAssertEqual(router.open(AppRoutes.QrPass.shared), .ignored, "nothing opens before the session is ready")
 
         router.sessionChanged(ShellSessionState.demo.sessionState, onboarding: .passed)
-        XCTAssertEqual(router.open(AppRoutes.MyItmoWeb(path: "/")), .refusedInDemo)
+        XCTAssertEqual(router.open(AppRoutes.ItmoWeb(url: "https://my.itmo.ru/")), .refusedInDemo)
+        XCTAssertEqual(router.open(AppRoutes.ItmoServices.shared), .opened, "the demo lists the sites, opens none")
         XCTAssertEqual(router.open(AppRoutes.Pairing(link: nil, appLink: false)), .refusedInDemo)
         XCTAssertEqual(router.open(AppRoutes.Devices.shared), .refusedInDemo)
         XCTAssertEqual(router.open(AppRoutes.Connection(id: "0190f1a2-3b4c-7d5e-8f60-718293a4b5c6")), .refusedInDemo)
 
         router.sessionChanged(signedIn, onboarding: .passed)
-        XCTAssertEqual(router.open(AppRoutes.MyItmoWeb(path: "/")), .opened)
+        XCTAssertEqual(router.open(AppRoutes.ItmoWeb(url: "https://my.itmo.ru/")), .opened)
         XCTAssertEqual(router.open(AppRoutes.IcsExport.shared), .notOnIOS)
     }
 
@@ -670,7 +671,8 @@ final class RouterTests: XCTestCase {
             (AppRoutes.SportPoints.shared, .swiftUI),
             (AppRoutes.Bell.shared, .swiftUISheet),
             (AppRoutes.QrPass.shared, .swiftUISheet),
-            (AppRoutes.MyItmoWeb(path: "/"), .swiftUI),
+            (AppRoutes.ItmoWeb(url: "https://my.itmo.ru/"), .swiftUI),
+            (AppRoutes.ItmoServices.shared, .swiftUI),
             (AppRoutes.FriendSelector(selectedIsu: 0), .swiftUISheet),
             (AppRoutes.ScheduleMonth(date: "2026-10-06", userIsu: -1), .swiftUISheet),
             (AppRoutes.SheetScores(args: scores), .swiftUISheet),
@@ -696,6 +698,10 @@ final class RouterTests: XCTestCase {
             (AppRoutes.LinkUnavailable.shared, .sheet(.linkUnavailable)),
             (AppRoutes.CancelBookingConfirm(lessonId: 42), .notOnIOS),
             (AppRoutes.Wifi.shared, .swiftUISheet),
+            (AppRoutes.SeAccount.shared, .swiftUISheet),
+            (AppRoutes.MyContacts.shared, .swiftUI),
+            (AppRoutes.MyContactEditor(id: nil), .swiftUISheet),
+            (AppRoutes.MyContactEditor(id: "1001"), .swiftUISheet),
         ]
     }
 }

@@ -13,6 +13,7 @@ import dev.alllexey.itmowidgets.core.presentation.RefreshTracker
 import dev.alllexey.itmowidgets.core.presentation.StableOrder
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.result.valueOrNull
 import dev.alllexey.itmowidgets.core.reviews.TeacherReviews
 import dev.alllexey.itmowidgets.core.reviews.TeacherReviewsRepository
 import dev.alllexey.itmowidgets.core.schedule.TeacherLessons
@@ -41,9 +42,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.lastOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
@@ -67,6 +70,12 @@ class UserProfileViewModel(
     private val absence = MutableStateFlow<SocialAbsence?>(null)
     /** The teacher's lesson now or next today; it settles together with [teachesPart]. */
     private val nowLesson = MutableStateFlow<TeacherNowLesson?>(null)
+    /**
+     * The person's friend list, for the numbers on the `Друзья` row only: what the friends screen loads, read after
+     * Backend's profile says the viewer may see it. Null until then and after a refusal; the card never waits for it.
+     */
+    private val personFriends = MutableStateFlow<List<UserProfile>?>(null)
+    private var friendsRead: Job? = null
     private val refreshes = RefreshTracker(viewModelScope)
 
     /** A pull's or a retry's refresh is in flight; the iOS host's pull-to-refresh reads it while its spinner shows. */
@@ -81,13 +90,19 @@ class UserProfileViewModel(
     private val reviewBusy = MutableStateFlow<String?>(null)
     /** Whether the summary shows its scales; kept across configuration changes and process death. */
     private val summaryExpanded = savedStateHandle.getStateFlow(SUMMARY_EXPANDED, false)
-    private val reviewsView = combine(reviewBusy, summaryExpanded, ::Pair)
+    /** Whether the facts card shows what is behind `Подробнее`; kept like [summaryExpanded]. */
+    private val detailsExpanded = savedStateHandle.getStateFlow(DETAILS_EXPANDED, false)
+    /** Whether the facts card shows every contact after `Ещё 2 контакта`; kept like [summaryExpanded]. */
+    private val contactsExpanded = savedStateHandle.getStateFlow(CONTACTS_EXPANDED, false)
+    private val view = combine(reviewBusy, summaryExpanded, detailsExpanded, contactsExpanded, ::CardView)
     private val teacher = combine(teachesPart, nowLesson, ::Pair)
     private val parts = combine(personPart, socialPart, reviewsPart, teacher, absence) { person, block, reviews, (teaches, now), absence ->
         Parts(person, block, reviews, teaches, absence, now)
     }
-    val uiState: StateFlow<UserProfileUiState> = combine(parts, loading, reviewsView) { parts, loading, (busy, expanded) ->
-        parts.state(busy, expanded) to loading
+    /** The person's friends and the viewer's own, the two lists behind the `Друзья` row's numbers. */
+    private val friendLists = combine(personFriends, social.observeFriends().map { it.valueOrNull() }, ::FriendLists)
+    val uiState: StateFlow<UserProfileUiState> = combine(parts, loading, view, friendLists) { parts, loading, view, friends ->
+        parts.state(view, friends) to loading
     }.scan(partsState()) { previous, (next, loading) ->
         if (loading && next !is UserProfileUiState.Content && previous is UserProfileUiState.Content) previous else next
     }.stateIn(viewModelScope, SharingStarted.Eagerly, partsState())
@@ -136,6 +151,7 @@ class UserProfileViewModel(
         }
         isSelf = currentUserProvider.getCurrentUser()?.isu == isu
         currentCoroutineContext().ensureActive()
+        if (personFriends.value == null && !isSelf) personFriends.value = social.cachedUserFriends(isu)
         if (socialPart.value is ProfilePart.Loading || Part.SOCIAL in previouslyLate) {
             social.cachedProfile(isu)?.let { socialPart.value = ProfilePart.Ready(SocialBlock(it, isSelf, busy = false)) }
         }
@@ -234,6 +250,7 @@ class UserProfileViewModel(
         is AppResult.Success -> {
             absence.value = null
             socialPart.value = ProfilePart.Ready(SocialBlock(result.value, isSelf, busy = false))
+            readFriends()
             false
         }
         is AppResult.Failure -> {
@@ -258,8 +275,8 @@ class UserProfileViewModel(
     }
 
     /**
-     * A friendship button of the header. Writing a review and the invitation leave the screen, so the host handles
-     * them; a removal asks first ([requestRemoveFriend]).
+     * A friendship button of the card. Writing a review, the invitation and `Написать` leave the screen, so the host
+     * handles them; `В друзьях` asks first ([requestRemoveFriend]).
      */
     fun onAction(action: CardAction) {
         if (socialBlock()?.busy == true) return
@@ -269,11 +286,12 @@ class UserProfileViewModel(
             CardAction.CANCEL_REQUEST -> act { social.cancelRequest(isu) }
             CardAction.ACCEPT_REQUEST -> act { social.acceptRequest(isu) }
             CardAction.REJECT_REQUEST -> act { social.rejectRequest(isu) }
-            CardAction.WRITE_REVIEW, CardAction.INVITE -> Unit
+            CardAction.FRIENDS -> requestRemoveFriend()
+            CardAction.WRITE_REVIEW, CardAction.INVITE, CardAction.WRITE -> Unit
         }
     }
 
-    /** `Удалить из друзей`: the host confirms, then calls [removeFriend]. */
+    /** A tap on `В друзьях`: the host confirms, then calls [removeFriend]. */
     fun requestRemoveFriend() {
         val profile = socialBlock()?.profile?.takeIf { it.relationship == RelationshipState.FRIENDS } ?: return
         val content = uiState.value as? UserProfileUiState.Content ?: return
@@ -303,6 +321,16 @@ class UserProfileViewModel(
 
     fun toggleSummaryScales() {
         savedStateHandle[SUMMARY_EXPANDED] = !summaryExpanded.value
+    }
+
+    /** `Подробнее` and `Свернуть` of the facts card. */
+    fun toggleDetails() {
+        savedStateHandle[DETAILS_EXPANDED] = !detailsExpanded.value
+    }
+
+    /** `Ещё 2 контакта` of the facts card: opens every contact; the list has no row to close it again. */
+    fun expandContacts() {
+        savedStateHandle[CONTACTS_EXPANDED] = true
     }
 
     fun requestDeleteOwnReview() {
@@ -336,7 +364,10 @@ class UserProfileViewModel(
         socialPart.value = ProfilePart.Ready(current.copy(busy = true))
         viewModelScope.launch {
             when (val result = action()) {
-                is AppResult.Success -> socialPart.value = ProfilePart.Ready(SocialBlock(result.value, isSelf, busy = false))
+                is AppResult.Success -> {
+                    socialPart.value = ProfilePart.Ready(SocialBlock(result.value, isSelf, busy = false))
+                    readFriends()
+                }
                 is AppResult.Failure -> {
                     eventQueue.send(UserProfileEvent.ActionFailed(result.error))
                     socialBlock()?.let { socialPart.value = ProfilePart.Ready(it.copy(busy = false)) }
@@ -347,7 +378,32 @@ class UserProfileViewModel(
 
     private fun partsState() =
         Parts(personPart.value, socialPart.value, reviewsPart.value, teachesPart.value, absence.value, nowLesson.value)
-            .state(reviewBusy.value, summaryExpanded.value)
+            .state(
+                CardView(reviewBusy.value, summaryExpanded.value, detailsExpanded.value, contactsExpanded.value),
+                FriendLists(personFriends.value, social.currentFriends),
+            )
+
+    /**
+     * Reads the person's friends for the row's numbers once Backend's profile lets the viewer see them: the call of
+     * the friends screen, so the repository's gate, demo answer and cache apply. It runs beside the card, never as a
+     * part of its load: a failure is silent and keeps the numbers the row had, a refusal takes them away. The own
+     * card needs no call, its number is the viewer's own list.
+     */
+    private fun readFriends() {
+        friendsRead?.cancel()
+        val block = socialBlock()
+        if (block == null || isSelf || !block.profile.user.sharing.friends) {
+            personFriends.value = null
+            return
+        }
+        friendsRead = viewModelScope.launch {
+            when (val result = social.userFriends(isu)) {
+                is AppResult.Success -> personFriends.value = result.value
+                is AppResult.Failure ->
+                    if (result.error == AppError.Forbidden || result.error == AppError.CustomServicesDisabled) personFriends.value = null
+            }
+        }
+    }
 
     /** The lessons with the viewer and the lesson now, asked at once; a failed lesson now is simply not shown. */
     private suspend fun teacherFacts(): Pair<TeacherLessons?, TeacherNowLesson?> = coroutineScope {
@@ -378,9 +434,22 @@ class UserProfileViewModel(
         val absence: SocialAbsence?,
         val now: TeacherNowLesson?,
     ) {
-        fun state(busyId: String?, expanded: Boolean) =
-            userProfileUiState(isu, person, social, reviews, teaches, absence, now, busyId, expanded)
+        fun state(view: CardView, friends: FriendLists) = userProfileUiState(
+            isu, person, social, reviews, teaches, absence, now, view.busyReview, view.summaryExpanded, view.detailsExpanded,
+            friends.person, friends.viewer, view.contactsExpanded,
+        )
     }
+
+    /** The person's friend list and the viewer's own; each is null while unknown. */
+    private class FriendLists(val person: List<UserProfile>?, val viewer: List<UserProfile>?)
+
+    /** What the screen itself holds: the review in flight and the three expanded parts. */
+    private class CardView(
+        val busyReview: String?,
+        val summaryExpanded: Boolean,
+        val detailsExpanded: Boolean,
+        val contactsExpanded: Boolean,
+    )
     private fun shown(value: TeacherReviews): ProfilePart<TeacherReviews> =
         ProfilePart.Ready(value.copy(reviews = reviewOrder.arrange(value.reviews) { it.id }))
     private fun readyReviews() = (reviewsPart.value as? ProfilePart.Ready)?.value
@@ -391,5 +460,7 @@ class UserProfileViewModel(
     companion object {
         internal val PART_DEADLINE: Duration = 3.seconds
         internal const val SUMMARY_EXPANDED = "summary_expanded"
+        internal const val DETAILS_EXPANDED = "details_expanded"
+        internal const val CONTACTS_EXPANDED = "contacts_expanded"
     }
 }

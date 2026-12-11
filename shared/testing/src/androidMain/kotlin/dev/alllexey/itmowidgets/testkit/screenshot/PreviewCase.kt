@@ -33,6 +33,8 @@ class PreviewSuite private constructor(testClass: Class<*>) {
 
     private val narrowTouchTargetExemptions: List<String> = settings?.narrowTouchTargetExemptions?.toList().orEmpty()
 
+    private val denseTouchTargetExemptions: List<String> = settings?.denseTouchTargetExemptions?.toList().orEmpty()
+
     val directory = BaselineDirectory(File(System.getProperty(OUTPUT_DIR_PROPERTY) ?: DEFAULT_OUTPUT_DIR))
 
     private val size = settings?.let { CaptureSize(it.widthDp, it.heightDp, it.density) } ?: CaptureSize()
@@ -62,11 +64,20 @@ class PreviewSuite private constructor(testClass: Class<*>) {
                 "narrowTouchTargetExemptions of $packageTree: no preview starts with $prefix"
             }
         }
+        denseTouchTargetExemptions.forEach { prefix ->
+            check(previews.keys.any { it.startsWith(prefix) }) {
+                "denseTouchTargetExemptions of $packageTree: no preview starts with $prefix"
+            }
+        }
     }
 
-    /** Whether [case] runs ATF without its touch-target check ([PreviewScreenshots.narrowTouchTargetExemptions]). */
+    /**
+     * Whether [case] runs ATF without its touch-target check: a narrow capture of
+     * [PreviewScreenshots.narrowTouchTargetExemptions], any capture of [PreviewScreenshots.denseTouchTargetExemptions].
+     */
     fun touchTargetsExempt(case: PreviewCase): Boolean =
-        case.appearance.widthDp != null && narrowTouchTargetExemptions.any(case.baseName::startsWith)
+        denseTouchTargetExemptions.any(case.baseName::startsWith) ||
+            case.appearance.widthDp != null && narrowTouchTargetExemptions.any(case.baseName::startsWith)
 
     fun case(name: String): PreviewCase = cases.singleOrNull { it.name == name }
         ?: error("No preview case $name in $packageTree; the previews changed during the run")

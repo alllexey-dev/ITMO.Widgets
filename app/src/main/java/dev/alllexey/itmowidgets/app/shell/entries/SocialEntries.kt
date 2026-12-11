@@ -84,7 +84,8 @@ private fun FriendsEntry(onBack: () -> Unit, navigator: Nav3AppNavigator) {
 
 /**
  * The person profile: sharing, the clipboard and the source links stay on this activity; the person's
- * friends, schedule, sport, the review editor and the report open as their own keys, named as the page shows them.
+ * friends, schedule, sport, the review editor and the report open as their own keys, named as the page shows them,
+ * and the person's pages of My ITMO and ISU in the app's browser.
  */
 @Composable
 private fun UserProfileEntry(onBack: () -> Unit, navigator: Nav3AppNavigator) {
@@ -128,6 +129,8 @@ private fun userProfileExits(
     onSource = onSource,
     onContact = onContact,
     onCopyContact = { value -> context.copyPersonContact(value) },
+    // The shell refuses the browser in the demo session and says so itself.
+    onService = { url -> navigator.open(AppRoutes.ItmoWeb(url)) },
 )
 
 /** A review's source page outside the app; without a handler a snackbar says so. */

@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
+import dev.alllexey.itmowidgets.designsystem.host.copyToClipboard
 import dev.alllexey.itmowidgets.feature.wifi.domain.ItmoWifi
 import dev.alllexey.itmowidgets.feature.wifi.domain.WifiCredentials
 import dev.alllexey.itmowidgets.feature.wifi.presentation.WifiViewModel
@@ -26,14 +27,20 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * The Wi-Fi sheet with its Koin ViewModel, which reads ISU afresh each time the sheet starts (also on a return from
- * ISU's page in the browser). `Подключиться` opens the system's dialog that saves ITMO-Corp with the login and
+ * ISU's page outside the app). `Подключиться` opens the system's dialog that saves ITMO-Corp with the login and
  * password (Android 11+); an older system, a phone without the Let's Encrypt roots or a dialog that fails copies the
  * password and opens the Wi-Fi settings instead. [onSignIn] is `Войти через ITMO.ID` without an ITMO.ID session on the
- * phone; the shell reads ISU again after it. Android hosts it in the shell's `Wifi` sheet; iOS draws the same view
+ * phone; the shell reads ISU again after it. [onOpenIsu] opens ISU's Wi-Fi page in the app's browser and answers
+ * whether it did; when it does not, the page opens outside the app. Android hosts it in the shell's `Wifi` sheet; iOS draws the same view
  * model in SwiftUI (`WifiSheet`).
  */
 @Composable
-fun WifiRoute(onClose: () -> Unit, onSignIn: () -> Unit, viewModel: WifiViewModel = koinViewModel()) {
+fun WifiRoute(
+    onClose: () -> Unit,
+    onSignIn: () -> Unit,
+    onOpenIsu: () -> Boolean = { false },
+    viewModel: WifiViewModel = koinViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbars = remember { SnackbarHostState() }
@@ -81,7 +88,7 @@ fun WifiRoute(onClose: () -> Unit, onSignIn: () -> Unit, viewModel: WifiViewMode
         onCopyLogin = { if (context.copyToClipboard(texts.login, it, secret = false)) show(texts.copied) },
         onCopyPassword = { if (context.copyToClipboard(texts.password, it, secret = true)) show(texts.copied) },
         onTogglePassword = viewModel::togglePassword,
-        onOpenIsu = { if (!context.openPage(ItmoWifi.ISU_PAGE_URL)) show(texts.linkFailed) },
+        onOpenIsu = { if (!onOpenIsu() && !context.openPage(ItmoWifi.ISU_PAGE_URL)) show(texts.linkFailed) },
         onSignIn = onSignIn,
         onRetry = viewModel::start,
     )

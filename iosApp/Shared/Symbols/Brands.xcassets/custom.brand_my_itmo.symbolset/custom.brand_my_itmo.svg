@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from shared/designsystem/src/commonMain/composeResources/drawable/ic_brand_my_itmo.xml (My ITMO's mark in one colour; strokes outlined) for the AppSymbol row brand_my_itmo. -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+  <g id="Notes">
+    <text id="template-version" x="133.483" y="2117.12" font-size="13">Template v.3.0</text>
+  </g>
+  <g id="Guides">
+    <line id="Baseline-S" x1="263.0" x2="3036.71" y1="696.0" y2="696.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-S" x1="263.0" x2="3036.71" y1="625.541" y2="625.541" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Baseline-M" x1="263.0" x2="3036.71" y1="1126.0" y2="1126.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-M" x1="263.0" x2="3036.71" y1="1055.54" y2="1055.54" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Baseline-L" x1="263.0" x2="3036.71" y1="1556.0" y2="1556.0" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="Capline-L" x1="263.0" x2="3036.71" y1="1485.54" y2="1485.54" stroke="#27aae1" stroke-width="0.5"/>
+    <line id="left-margin-Regular-M" x1="1373.0" x2="1373.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
+    <line id="right-margin-Regular-M" x1="1493.0" x2="1493.0" y1="1030.79" y2="1150.12" stroke="#00aeef" stroke-width="0.5"/>
+  </g>
+  <g id="Symbols">
+    <g id="Regular-M" transform="matrix(5 0 0 5 1373 1030.77)">
+      <path d="M4.576 4.982L10.386 7.652C10.971 7.921 11.093 8.7 10.617 9.135L7.636 11.856C7.349 12.116 7.157 12.465 7.09 12.846C7.022 13.228 7.083 13.621 7.264 13.964C7.444 14.307 7.732 14.58 8.087 14.743L9.627 15.453C10.212 15.723 10.332 16.502 9.855 16.936L4.805 21.526C4.227 22.051 3.3 21.641 3.3 20.86L3.3 5.8C3.3 5.144 3.98 4.708 4.576 4.982ZM20.7 3.14L20.7 18.2C20.7 18.856 20.02 19.292 19.424 19.018L8.434 13.968C7.848 13.699 7.727 12.919 8.204 12.485L19.194 2.475C19.772 1.948 20.7 2.358 20.7 3.14Z"/>
+    </g>
+  </g>
+</svg>

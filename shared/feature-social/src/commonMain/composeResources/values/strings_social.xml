@@ -40,15 +40,23 @@
 
     <!-- Public profile -->
     <string name="user_profile_add_friend">Добавить в друзья</string>
+    <string name="user_profile_add_friend_short">В друзья</string>
     <string name="user_profile_cancel_request">Отменить заявку</string>
     <string name="user_profile_accept_request">Принять заявку</string>
     <string name="user_profile_reject_request">Отклонить</string>
     <string name="user_profile_remove_friend">Удалить из друзей</string>
     <string name="user_profile_write_review">Написать отзыв</string>
+    <string name="user_profile_write">Написать</string>
+    <string name="user_profile_write_via">Написать: %1$s</string>
+    <plurals name="user_profile_mutual_friends">
+        <item quantity="one">%1$d общий</item>
+        <item quantity="few">%1$d общих</item>
+        <item quantity="many">%1$d общих</item>
+        <item quantity="other">%1$d общих</item>
+    </plurals>
     <string name="user_profile_invite">Пригласить в ITMO.Widgets</string>
     <string name="user_profile_invite_prefix">Пригласить в</string>
     <string name="user_profile_self">это вы</string>
-    <string name="user_profile_friend_badge">в друзьях</string>
     <string name="user_profile_birthday">День рождения %1$s</string>
     <string name="user_profile_not_found_title">Профиль не найден</string>
 
@@ -56,14 +64,12 @@
     <string name="user_friends_empty_title">Пока нет друзей</string>
     <string name="user_friends_refresh">Обновить</string>
     <string name="person_group_course">%1$s, %2$d курс</string>
-    <string name="person_role_student">Студент, %1$s</string>
     <string name="person_room">ауд. %1$s</string>
     <string name="person_teaches_you">Ведёт у вас</string>
     <string name="person_taught_you_autumn">Было у вас осенью %1$s</string>
     <string name="person_taught_you_spring">Было у вас весной %1$s</string>
-    <string name="person_section_teaching">Преподавание</string>
-    <string name="person_now_teaching">Сейчас ведёт пару до %1$s</string>
-    <string name="person_next_lesson">Сегодня ещё пара в %1$s</string>
+    <string name="person_now_line">Сейчас: %1$s, до %2$s</string>
+    <string name="person_next_line">Сегодня в %1$s: %2$s</string>
     <string name="person_lesson_online">Онлайн</string>
     <string name="person_lesson_for">%1$s у %2$s</string>
     <string name="person_section_contacts">Контакты</string>
@@ -77,14 +83,25 @@
     <string name="person_contact_twitter">X (Twitter)</string>
     <string name="person_contact_facebook">Facebook</string>
     <string name="person_contact_livejournal">LiveJournal</string>
-    <string name="person_section_rooms">Где найти</string>
     <string name="person_teacher_schedule">Расписание занятий</string>
-    <string name="person_section_education">Учёба</string>
+    <string name="person_details_more">Подробнее</string>
+    <string name="person_details_less">Свернуть</string>
+    <string name="person_details_collapsed">свёрнуто</string>
+    <string name="person_details_expanded">развёрнуто</string>
+    <plurals name="user_profile_more_contacts">
+        <item quantity="one">Ещё %1$d контакт</item>
+        <item quantity="few">Ещё %1$d контакта</item>
+        <item quantity="many">Ещё %1$d контактов</item>
+        <item quantity="other">Ещё %1$d контакта</item>
+    </plurals>
     <string name="person_isu_copy">Номер ИСУ %1$d, скопировать</string>
     <string name="person_isu_copied">Номер ИСУ скопирован</string>
     <string name="person_contact_copy">Скопировать</string>
     <string name="person_contact_copied">Контакт скопирован</string>
     <string name="person_isu_label">Номер ИСУ</string>
+    <string name="person_service_my_itmo">My ITMO</string>
+    <string name="person_service_isu">ИСУ</string>
+    <string name="person_service_profile">Профиль в %1$s</string>
     <string name="teacher_reviews_title">Отзывы</string>
     <string name="teacher_review_before_year">До %1$d</string>
     <string name="teacher_review_source">Источник: Reviews, %1$s</string>

@@ -2,16 +2,12 @@ package dev.alllexey.itmowidgets.feature.wifi.ui
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipDescription
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.net.wifi.WifiEnterpriseConfig
 import android.net.wifi.WifiNetworkSuggestion
 import android.os.Build
-import android.os.PersistableBundle
 import android.provider.Settings
 import androidx.activity.result.ActivityResult
 import androidx.annotation.RequiresApi
@@ -66,19 +62,6 @@ private fun letsEncryptRoots(): List<X509Certificate> = runCatching {
 /** `O=Internet Security Research Group` (ISRG Root X1, X2) and `O=ISRG` (Root YE, YR). */
 private val ISRG = Regex("""(^|,)\s*O=(Internet Security Research Group|ISRG)\s*(,|$)""")
 
-/**
- * Puts [text] on the clipboard; a [secret] is marked sensitive, so the keyboard and the system preview hide it.
- * Returns whether the app should confirm the copy itself: Android 13 and newer show their own overlay.
- */
-internal fun Context.copyToClipboard(label: String, text: String, secret: Boolean): Boolean {
-    val clip = ClipData.newPlainText(label, text)
-    if (secret) {
-        clip.description.extras = PersistableBundle().apply { putBoolean(EXTRA_IS_SENSITIVE, true) }
-    }
-    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip) ?: return false
-    return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-}
-
 /** The system Wi-Fi list, where the user picks ITMO-Corp and pastes the password. */
 internal fun Context.openWifiSettings(): Boolean = start(Intent(Settings.ACTION_WIFI_SETTINGS))
 
@@ -91,7 +74,3 @@ private fun Context.start(intent: Intent): Boolean = try {
 } catch (_: ActivityNotFoundException) {
     false
 }
-
-/** `ClipDescription.EXTRA_IS_SENSITIVE` (API 33); older systems ignore the extra. */
-private val EXTRA_IS_SENSITIVE =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE"
