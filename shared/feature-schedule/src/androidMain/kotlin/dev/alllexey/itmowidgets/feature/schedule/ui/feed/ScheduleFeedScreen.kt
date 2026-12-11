@@ -60,6 +60,7 @@ import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.kit.WeekStrip
 import dev.alllexey.itmowidgets.designsystem.kit.WeekStripDay
+import dev.alllexey.itmowidgets.designsystem.kit.WeekStripDot
 import dev.alllexey.itmowidgets.designsystem.kit.toTimelineRows
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.schedule.presentation.feed.FeedRow
@@ -324,10 +325,9 @@ internal fun ScheduleWeekPager(state: ScheduleFeedUiState, actions: ScheduleFeed
                 WeekStripDay(
                     weekday = it.weekday,
                     number = it.number,
-                    changed = it.changed,
                     today = it.today,
                     past = it.past,
-                    lessonTypeIds = it.lessonTypeIds,
+                    dots = it.dots.map { dot -> WeekStripDot(dot.typeId, dot.changed) },
                 )
             },
             selected = week.days.indexOfFirst { it.date == state.selected }.takeIf { it >= 0 },

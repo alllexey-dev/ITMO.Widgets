@@ -104,7 +104,8 @@ Demo answers from the demo week.
   user gesture selects a week; programmatic synchronization and prepending pages do not. A new date jump wins over a
   stale settled callback; a later user gesture takes over from the old jump.
   Each day shows up to five dots for lessons that are taking place, in start-time order, using the timeline's
-  lesson type colours. A schedule change outlines the last dot or shows a warning dot on its own.
+  lesson type colours. Each changed lesson has an outline. If only cancelled or hidden lessons changed,
+  the last dot becomes a solid warning instead (a single warning on an otherwise empty day).
 - The view reports the day at its top and its ends: the window grows by two weeks there. A jump (a strip day, the
   month sheet, `Сегодня`, the `today` link) brings the day's weeks in and scrolls there once (`FeedJump`). A free
   Sunday lands on its `Выходные` row. Each direction has at most one expansion in flight; identical range requests

@@ -41,19 +41,19 @@ import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.designsystem.tokens.rememberReducedMotion
 
-/**
- * A day of a [WeekStrip]: [weekday] `пн` over [number] `7`, up to five dots from [lessonTypeIds] in order
- * or [lessons] when the types are unavailable. When [changed], the last dot carries a warning.
- */
+@Immutable
+data class WeekStripDot(val typeId: Int?, val changed: Boolean)
+
+/** Up to five [dots] in order, or [lessons] plain dots for a count-only strip. */
 @Immutable
 data class WeekStripDay(
     val weekday: String,
     val number: String,
     val lessons: Int = 0,
-    val changed: Boolean,
+    val changed: Boolean = false,
     val today: Boolean,
     val past: Boolean,
-    val lessonTypeIds: List<Int> = emptyList(),
+    val dots: List<WeekStripDot> = emptyList(),
 )
 
 /**
@@ -132,11 +132,12 @@ private fun StripDayCell(day: WeekStripDay, selected: Boolean, onClick: () -> Un
             Modifier.height(DotSize),
             horizontalArrangement = Arrangement.spacedBy(DotGap),
         ) {
-            val lessonCount = if (day.lessonTypeIds.isEmpty()) day.lessons else day.lessonTypeIds.size
-            val dots = lessonCount.coerceIn(if (day.changed) 1 else 0, MAX_DOTS)
-            repeat(dots) { index ->
-                val warn = day.changed && index == dots - 1
-                val typeAccent = day.lessonTypeIds.getOrNull(index)?.let { lessonTypeAccent(it) }
+            val count = if (day.dots.isEmpty()) day.lessons else day.dots.size
+            val visible = count.coerceIn(if (day.changed) 1 else 0, MAX_DOTS)
+            repeat(visible) { index ->
+                val lesson = day.dots.getOrNull(index)
+                val warn = lesson?.changed ?: (day.changed && index == visible - 1)
+                val typeAccent = lesson?.typeId?.let { lessonTypeAccent(it) }
                 val dot by animateColorAsState(
                     when {
                         typeAccent == null -> if (warn) warning else defaultDot

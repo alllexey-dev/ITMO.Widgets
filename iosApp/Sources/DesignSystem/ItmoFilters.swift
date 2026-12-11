@@ -100,8 +100,12 @@ struct ItmoSearchField: View {
     }
 }
 
-/// A day of `ItmoWeekStrip`: the weekday over the date, a dot per lesson (at most five) in its type's colour when
-/// available. The last dot carries a warning when `changed`.
+struct ItmoWeekDot: Hashable {
+    let type: ItmoLessonType?
+    let changed: Bool
+}
+
+/// Up to five dots in order, or plain dots for a count-only strip.
 struct ItmoWeekDay: Hashable {
     let id: String
     let weekday: String
@@ -113,7 +117,7 @@ struct ItmoWeekDay: Hashable {
     var selected = false
     /// What VoiceOver reads for the day.
     var label: String
-    var lessonTypes: [ItmoLessonType] = []
+    var dots: [ItmoWeekDot] = []
 }
 
 /// One week as seven equal targets; the selected day sits on the tint. Weeks page sideways in a paging scroll view.
@@ -137,11 +141,12 @@ struct ItmoWeekStrip: View {
                             .font(.itmo(.titleLarge, emphasized: day.today || day.selected))
                             .monospacedDigit()
                         HStack(spacing: 2) {
-                            let lessonCount = day.lessonTypes.isEmpty ? day.lessons : day.lessonTypes.count
+                            let lessonCount = day.dots.isEmpty ? day.lessons : day.dots.count
                             let dots = max(min(lessonCount, 5), day.changed ? 1 : 0)
                             ForEach(0..<dots, id: \.self) { index in
-                                let type = day.lessonTypes.indices.contains(index) ? day.lessonTypes[index] : nil
-                                let warn = day.changed && index == dots - 1
+                                let lesson = day.dots.indices.contains(index) ? day.dots[index] : nil
+                                let type = lesson?.type
+                                let warn = lesson?.changed ?? (day.changed && index == dots - 1)
                                 Circle()
                                     .fill(dotColor(day, type: type, warn: warn))
                                     .overlay {

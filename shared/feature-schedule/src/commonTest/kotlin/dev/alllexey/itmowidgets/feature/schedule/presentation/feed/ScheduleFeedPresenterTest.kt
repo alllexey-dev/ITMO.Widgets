@@ -110,9 +110,27 @@ class ScheduleFeedPresenterTest {
         val state = ScheduleFeedPresenter.state(input(listOf(LessonDay(day(2), lessons, null))))
 
         val wednesday = state.weeks[state.selectedWeek].days[2]
-        assertEquals(listOf(1, 3, 2, 11), wednesday.lessonTypeIds)
-        assertTrue(wednesday.changed)
+        assertEquals(listOf(StripDot(1, false), StripDot(3, true), StripDot(2, false), StripDot(11, false)), wednesday.dots)
         assertEquals("ср", wednesday.weekday)
+    }
+
+    @Test
+    fun changesWithoutAVisibleLessonKeepTheDayWarning() {
+        val regular = feedLesson("08:20", "09:50").copy(typeId = 1)
+        val changed = feedLesson("10:00", "11:30").copy(change = LessonChange(now, previousRoom = "1506"))
+        val cancelled = changed.copy(change = LessonChange(now, cancelled = true))
+        val days = listOf(
+            LessonDay(day(0), listOf(cancelled), null),
+            LessonDay(day(1), List(5) { regular } + changed, null),
+            LessonDay(day(2), listOf(regular, regular, cancelled), null),
+        )
+        val state = ScheduleFeedPresenter.state(input(days))
+        val strip = state.weeks[state.selectedWeek].days
+        val warning = StripDot(null, true)
+        assertEquals(listOf(warning), strip[0].dots)
+        assertEquals(List(4) { StripDot(1, false) } + warning, strip[1].dots)
+        assertEquals(listOf(StripDot(1, false), warning), strip[2].dots)
+        assertTrue(strip[3].dots.isEmpty())
     }
 
     @Test
