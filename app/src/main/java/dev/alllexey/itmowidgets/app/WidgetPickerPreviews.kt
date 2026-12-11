@@ -13,6 +13,7 @@ import dev.alllexey.itmowidgets.core.settings.WidgetFormat
 import dev.alllexey.itmowidgets.core.settings.WidgetPaletteSource
 import dev.alllexey.itmowidgets.core.storage.DeviceHintPreferences
 import dev.alllexey.itmowidgets.core.storage.WidgetSettingsPreferences
+import dev.alllexey.itmowidgets.core.ui.AppLocale
 import dev.alllexey.itmowidgets.core.ui.widget.inSystemNightMode
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewScenario
 import kotlinx.coroutines.CoroutineScope
@@ -56,7 +57,7 @@ class WidgetPickerPreviews(
         val installed = appContext.packageManager.getPackageInfo(appContext.packageName, PackageManager.PackageInfoFlags.of(0)).lastUpdateTime
         val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         // toString, not hashCode: an enum's hash differs between processes.
-        val inputs = listOf(installed, night, palette, settings).joinToString("|")
+        val inputs = listOf(installed, night, palette, settings, AppLocale.selected(appContext).toLanguageTag()).joinToString("|")
         if (hints.widgetPickerPreviews() == inputs) return
         val manager = AppWidgetManager.getInstance(appContext)
         val previews = SCHEDULE_FORMATS.associateWith { LauncherWidgetViews.scheduleSample(context, it, scenario, settings, palette) } +

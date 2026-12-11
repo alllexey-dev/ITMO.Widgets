@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- Android and iOS can display the interface in English, including widgets and notifications. The app follows the
+  selected system language and uses Russian as its fallback ([ADR 0042](docs/adr/0042-app-localization.md)).
 - The recordbook counts physical education as passed at 100 credited sport points, including at least 60
   from attendance, while the official result is pending.
 - Android and iOS: adjacent current lessons share one tinted card in Сегодня and the schedule, with a thin divider and a

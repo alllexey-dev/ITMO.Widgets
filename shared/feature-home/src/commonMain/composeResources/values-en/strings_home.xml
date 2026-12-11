@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_hero_now">Now</string>
+    <string name="today_hero_first">First class</string>
+    <string name="today_hero_next">Next</string>
+    <string name="today_hero_tomorrow">Tomorrow</string>
+    <string name="today_left">more %1$s</string>
+    <string name="today_in">via %1$s</string>
+    <string name="today_at">at %1$s</string>
+    <string name="today_rest_title">Next today</string>
+    <string name="today_rest_tomorrow_title">Next tomorrow</string>
+    <string name="today_rest_count">more %1$d out of %2$d</string>
+    <string name="today_tomorrow_row">Tomorrow %1$s</string>
+    <string name="today_tomorrow_from">With %1$s</string>
+    <string name="today_free_title">No classes</string>
+    <string name="today_free_text">Today and tomorrow are free</string>
+    <string name="today_over_title">Classes are over</string>
+    <string name="today_over_text">No classes tomorrow</string>
+    <string name="today_birthdays_title">Birthdays</string>
+    <string name="today_birthday_today">today</string>
+    <string name="today_birthday_tomorrow">Tomorrow, %1$s</string>
+    <string name="today_birthday_monday">On Monday, %1$s</string>
+    <string name="today_birthday_tuesday">Tuesday, %1$s</string>
+    <string name="today_birthday_wednesday">On Wednesday, %1$s</string>
+    <string name="today_birthday_thursday">Thursday, %1$s</string>
+    <string name="today_birthday_friday">Friday, %1$s</string>
+    <string name="today_birthday_saturday">Saturday, %1$s</string>
+    <string name="today_birthday_sunday">On Sunday, %1$s</string>
+    <string name="today_todo_title">Need to do</string>
+    <string name="today_stale">Data on %1$s</string>
+    <string name="today_online">Online</string>
+    <string name="today_join">Login</string>
+    <string name="today_route">Route</string>
+    <string name="bell_new">New</string>
+    <string name="bell_earlier">Previously</string>
+    <string name="bell_nothing_new">Nothing new</string>
+    <string name="bell_empty_text">Points, schedule changes, queue results and friend requests will appear here.</string>
+    <string name="bell_settings">Notification settings</string>
+    <string name="bell_accept">Accept</string>
+    <string name="bell_decline">Reject</string>
+</resources>

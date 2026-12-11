@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="links_url_clear">Clear link</string>
+    <string name="sheet_scores_action">My points</string>
+    <string name="links_visibility_all_review">After checking</string>
+    <string name="links_visibility_flow_review">%1$s · after verification</string>
+    <string name="links_status_pending">under inspection</string>
+    <string name="links_status_rejected">rejected</string>
+    <string name="links_status_hidden">hidden</string>
+    <string name="links_invalid_url">Need link https://</string>
+    <string name="links_title_too_long">No more than 120 characters</string>
+    <string name="links_previous">From previous years</string>
+    <string name="links_empty">No links yet</string>
+    <string name="links_error_title">Failed to load links</string>
+    <string name="links_editor_new">New link</string>
+    <string name="links_editor_edit">Change link</string>
+    <string name="links_url_hint">Link</string>
+    <string name="links_name_hint">Title</string>
+    <string name="links_who_sees">Who sees</string>
+    <string name="links_save">Save</string>
+    <string name="links_connection_required">You can share with a connection to ITMO.Widgets</string>
+    <string name="links_open">Open</string>
+    <string name="links_author">Author: %1$s</string>
+    <string name="links_copy">Copy link</string>
+    <string name="links_copied">Link copied</string>
+    <string name="links_pin">Pin</string>
+    <string name="links_unpin">Unpin</string>
+    <string name="links_edit">Edit</string>
+    <string name="links_delete">Delete</string>
+    <string name="links_delete_confirm">Delete link?</string>
+    <string name="links_report">Complain</string>
+    <string name="links_pinned">fixed</string>
+    <string name="links_rejected_reason">Reason: %1$s</string>
+    <string name="links_report_title">Complaint about the link</string>
+    <string name="links_report_broken">Doesn’t open</string>
+    <string name="links_report_wrong_subject">Other item</string>
+    <string name="links_report_spam">Spam</string>
+    <string name="links_report_other">Other</string>
+    <string name="links_report_comment">Comment</string>
+    <string name="links_report_send">Send</string>
+</resources>

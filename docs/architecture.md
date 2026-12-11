@@ -254,16 +254,18 @@ by platform notifiers behind shared ports. Details: [notifications](features/not
 
 ## Strings
 
-User-visible text is Russian and lives in catalog files
-`shared/<module>/src/commonMain/composeResources/values/strings_<file>.xml`
-([ADR 0028](adr/0028-strings-and-icons.md),
-[ADR 0035](adr/0035-ios-without-compose.md)).
+Russian source text lives in `shared/<module>/src/commonMain/composeResources/values/strings_<file>.xml`.
+English translations live in the matching files under `values-en/`
+([ADR 0042](adr/0042-app-localization.md)).
 `strings_common.xml` (`:shared:core`) holds text two modules share;
 `strings_platform.xml` holds text system surfaces read (manifest, widgets,
 notifications, the tile), with frozen keys in `scripts/strings-frozen-keys.txt`.
 
 - Keys are never renamed: one key names a string on every platform.
   `scripts/strings-owners.py --where <id>` tells where a new id belongs.
+- `:app:checkStringCatalog` checks coverage, format arguments, plurals and Apple export freshness.
+  The app language comes from the platform and drives shared date and number formatting and Backend's
+  `Accept-Language` header.
 - Code outside Compose names a string as `UiText.Res` / `UiText.Plural`
   (`core/text/UiText.kt`) with the generated `<Area>Strings` / `<Area>Plurals`
   keys. Compose screens read the one CMP `Res` of `:shared:compose-strings`;

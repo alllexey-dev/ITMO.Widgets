@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_preview_qr_hint">Example of a QR code. Click to open spoiler.</string>
+    <string name="widget_preview_qr_open_hint">Example of a QR code. Click to hide.</string>
+    <string name="widget_preview_qr_plain_hint">Example, not a pass</string>
+    <string name="widget_preview_failed">Failed to load preview</string>
+    <string name="qr_pass_title">QR pass</string>
+    <string name="qr_pass_sheet_title">Pass</string>
+    <string name="qr_pass_description">Show the code to the reader at the entrance to the building</string>
+    <string name="qr_pass_image_description">Pass QR code</string>
+    <string name="qr_pass_refresh">Update</string>
+    <string name="qr_pass_updated_at">Updated at %1$s</string>
+    <string name="qr_pass_refreshing">Updated, code from %1$s</string>
+    <string name="qr_pass_offline">No network, code shown from %1$s</string>
+    <string name="qr_pass_isu">ISU %1$d</string>
+    <string name="qr_pass_group_isu">%1$s, ISU %2$d</string>
+    <string name="qr_pass_empty_title">QR code is not yet available</string>
+    <string name="qr_pass_empty_description">Try updating your pass through My ITMO</string>
+</resources>

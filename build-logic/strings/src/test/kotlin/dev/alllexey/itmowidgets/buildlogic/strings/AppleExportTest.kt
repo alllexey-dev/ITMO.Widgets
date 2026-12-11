@@ -81,6 +81,22 @@ class AppleExportTest {
     }
 
     @Test
+    fun `translations follow their source entry into catalog and system tables`() {
+        val source = catalog()
+        val camera = source.first { it.fileName == "strings_ios.xml" }.entries.single()
+        val english = CatalogFile(
+            "iosApp/Strings/values-en/strings_ios.xml",
+            listOf(camera.copy(texts = listOf("Scan a QR code"))),
+        )
+        val output = AppleExport.render(source + english, tableRows(), iconRows())
+        val localizable = output.getValue("Strings/Localizable.xcstrings").block(camera.key)
+        val info = output.getValue("Strings/InfoPlist.xcstrings").block("NSCameraUsageDescription")
+
+        assertEquals(true, localizable.contains("\"en\" : {") && localizable.contains("\"Scan a QR code\""))
+        assertEquals(true, info.contains("\"en\" : {") && info.contains("\"Scan a QR code\""))
+    }
+
+    @Test
     fun `a moved file changes no table`() {
         val moved = catalog().map { file ->
             if (file.path.startsWith("app/") && file.fileName == "strings_settings.xml") {

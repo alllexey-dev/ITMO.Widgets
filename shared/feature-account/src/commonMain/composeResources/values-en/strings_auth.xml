@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_entered">Demo mode</string>
+    <string name="auth_tagline">ITMO classes, passes, grades, and sports in one app and on your widgets</string>
+    <string name="auth_reauthentication_description">The session has expired. Login again to continue.</string>
+    <string name="auth_login_refresh_token">Other login methods</string>
+    <string name="auth_official_page_notice">Login and password are entered only on the ITMO.ID page</string>
+    <string name="auth_sign_in">Sign in</string>
+    <string name="auth_other_text">ITMO.ID is usually enough. These methods are needed if its page does not open.</string>
+    <string name="auth_manual_token_hint">Refresh token</string>
+    <string name="auth_manual_token_note">The token will remain only on this device</string>
+    <string name="auth_manual_token_placeholder">Paste the token</string>
+    <string name="auth_manual_token_sign_in">Sign in with a token</string>
+    <string name="auth_manual_token_required">Insert Refresh token</string>
+    <string name="auth_error_network">Failed to contact ITMO.ID. Check the Internet.</string>
+    <string name="auth_error_invalid_credentials">The session could not be confirmed. Login again or check Refresh token.</string>
+    <string name="auth_error_unknown">Login failed. Try again.</string>
+</resources>

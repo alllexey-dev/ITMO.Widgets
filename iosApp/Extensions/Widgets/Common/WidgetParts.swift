@@ -339,7 +339,7 @@ enum WidgetPlaceholder: Equatable {
 /// The texts the widgets build from data; every label is a catalog key, numbers and times come from the files.
 enum WidgetText {
     /// The development language: the app runs in Russian on any phone (ADR 0028).
-    static let locale = Locale(identifier: "ru")
+    static let locale = CatalogLocale.locale()
 
     /// A length in minutes in hours and minutes, abbreviated in Russian.
     static func duration(minutes: Int) -> String {

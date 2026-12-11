@@ -195,10 +195,9 @@ through constraints, wrapping, font metrics and insets, never with a fixed heigh
 - A small set of Material roles; not every label is bold.
 - Long titles wrap; secondary metadata may be shortened when the full value is
   in the details; an important status is never shortened into ambiguity.
-- User-visible strings are Russian and live in the owning module's catalog
-  file (`composeResources/values/strings_<file>.xml`; shared ones in
-  `:shared:core`); one key names a string on every platform. Remote names are
-  trimmed at the mapper.
+- User-visible strings live in the owning module's `composeResources/values/strings_<file>.xml`, with
+  English in the matching `values-en/` catalog. Shared text goes in `:shared:core`. Use the same key and
+  positional arguments in both languages. Remote names are trimmed at the mapper.
 - Copy is short and says what the user needs, not how the app works: no
   instructions for standard gestures (pull to refresh, tap), no descriptions or
   footers that repeat the title, no internals (matching rules, token handling,

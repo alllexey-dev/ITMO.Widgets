@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="my_itmo_web_reload">Refresh page</string>
+    <string name="my_itmo_web_external">Open in browser</string>
+    <string name="my_itmo_web_more">More</string>
+    <string name="my_itmo_web_error_title">Failed to open My ITMO</string>
+    <string name="my_itmo_web_error_description">Check your internet connection and try again</string>
+</resources>

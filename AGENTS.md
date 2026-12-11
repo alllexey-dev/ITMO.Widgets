@@ -36,7 +36,7 @@ on `master`, emulator tests, release checks and Kotlin/Native tests nightly (`ni
 - Every class holding a network client checks `DemoMode` first: demo and fixture data never reach Backend.
 - Backend is authoritative for social data, privacy and authorization; the app never enforces privacy for it.
 - MyItmoApi is the only client for MyITMO and BARS: extend it instead of adding a second one.
-- User-visible text is Russian and lives in string resources (ADR 0028).
+- User-visible text lives in string resources, with Russian source and English translation (ADR 0028, 0042).
 - Never commit secrets: `local.properties`, `keystore.properties`, `*.jks`, `.env*`, `.refresh-token`, tokens,
   database dumps or user data. `app/google-services.json` is Firebase client config and stays tracked.
 - Never mutate production data for testing; debug builds talk to `https://dev.widgets.alllexey.dev`.

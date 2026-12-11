@@ -24,6 +24,11 @@ import java.io.File
  */
 object AndroidStringsExport {
 
+    fun withTranslations(paths: List<String>): List<String> =
+        (paths + paths.filter { it.startsWith("values/") }.flatMap { path ->
+            StringCatalogRules.TRANSLATION_LANGUAGES.map { "values-$it/${path.substringAfter('/')}" }
+        }).distinct()
+
     /**
      * `values/strings_platform.xml` of `designsystem` -> `values/designsystem_strings_platform.xml`; a resource file
      * name allows no `-`, so `feature-qr` gives `feature_qr_strings_qr.xml`. `drawable/ic_qr.xml` stays as it is.

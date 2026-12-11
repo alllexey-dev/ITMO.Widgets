@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dormitory_title">Dormitory</string>
+    <string name="dormitory_stage_queue">On the waiting list</string>
+    <string name="dormitory_stage_place_offered">Place offered</string>
+    <string name="dormitory_stage_date_chosen">Check-in date selected</string>
+    <string name="dormitory_stage_settled">Checked in</string>
+    <string name="dormitory_stage_unknown">Dormitory application</string>
+    <string name="dormitory_queue_place">Position on the waiting list: %1$d</string>
+    <string name="dormitory_queue_text">ITMO will offer you a place when it’s your turn</string>
+    <string name="dormitory_place_offered_text">Choose a check-in date in My ITMO before the offer expires</string>
+    <string name="dormitory_date_chosen_text">The date has been selected. Before check-in, ITMO must confirm documents</string>
+    <string name="dormitory_settled_text">You live in an ITMO dormitory</string>
+    <string name="dormitory_unknown_text">See details in My ITMO</string>
+    <string name="dormitory_place_offered_seen">Offer first seen on %1$s</string>
+    <string name="dormitory_choose_date">Select check-in date</string>
+    <string name="dormitory_place_section">Your dormitory</string>
+    <string name="dormitory_on_map">On the map</string>
+    <string name="dormitory_map_unavailable">Couldn’t open the map</string>
+    <string name="dormitory_instructions_section">How to check in</string>
+    <string name="dormitory_documents_section">Documents for check-in</string>
+    <string name="dormitory_documents_none">ITMO has not yet requested documents</string>
+    <string name="dormitory_upload">Upload</string>
+    <string name="dormitory_upload_subtitle">Documents are uploaded to My ITMO</string>
+    <string name="dormitory_todo_date_title">Select your check-in date</string>
+    <string name="dormitory_todo_date_reason">Place offered since %1$s. Choose a date before the offer expires.</string>
+    <string name="dormitory_todo_document_title">Document \"%1$s\"</string>
+    <string name="dormitory_todo_document_reason">%1$s — needed for check-in</string>
+    <string name="dormitory_todo_open">Open</string>
+    <string name="dormitory_notification_offered_title">Dormitory place offered</string>
+    <string name="dormitory_bell_queue">Position on the dormitory waiting list</string>
+    <string name="dormitory_bell_assigned">Assigned dormitory</string>
+    <string name="dormitory_none_title">No dormitory application</string>
+    <string name="dormitory_none_text">Your dormitory application stage will appear here once you join the queue in My ITMO</string>
+</resources>

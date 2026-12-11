@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_title">New version released</string>
+    <string name="app_update_description">The update can already be downloaded. It contains new features and fixes.</string>
+    <string name="app_update_unsupported_title">This version is outdated</string>
+    <string name="app_update_unsupported_description">ITMO.Widgets no longer supports the installed version and some features may not work. They will return after the update.</string>
+    <string name="app_update_versions">%1$s → %2$s</string>
+    <string name="app_update_action">Download</string>
+    <string name="app_update_later">Remind me later</string>
+    <string name="app_update_skip">Skip version</string>
+    <string name="app_update_open_failed">Could not open release page</string>
+    <string name="app_update_play_description">The update is already available on Google Play. It contains new features and fixes.</string>
+    <string name="app_update_play_action">Update</string>
+    <string name="app_update_play_open_failed">Could not open Google Play</string>
+</resources>

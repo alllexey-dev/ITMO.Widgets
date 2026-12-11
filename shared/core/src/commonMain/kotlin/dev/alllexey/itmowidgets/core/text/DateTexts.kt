@@ -21,11 +21,7 @@ import kotlinx.datetime.parse
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
-/**
- * Russian date and time texts, equal character for character to `DateTimeFormatter.ofPattern(pattern,
- * Locale.forLanguageTag("ru"))` for every pattern the app uses (`DateTextsParityTest`). Each format names its
- * java.time pattern.
- */
+/** Academic dates in the app language, with fixed formats for storage and diagnostics. */
 object DateTexts {
 
     /** Month and weekday names as java.time (CLDR, Locale "ru") renders them. */
@@ -63,55 +59,18 @@ object DateTexts {
     /** `d`, "1". */
     val DAY: DateTimeFormat<LocalDate> = LocalDate.Format { day(Padding.NONE) }
 
-    /** `MMM` alone: still the genitive form in java.time, "сент.", "мая". */
-    val MONTH_SHORT: DateTimeFormat<LocalDate> = LocalDate.Format { monthName(Names.MONTHS_SHORT_GENITIVE) }
-
-    /** `EEEE`, "вторник". */
-    val WEEKDAY: DateTimeFormat<LocalDate> = LocalDate.Format { dayOfWeek(Names.DAYS_FULL) }
-
-    /** `d MMMM`, "1 сентября". */
-    val DAY_MONTH: DateTimeFormat<LocalDate> = LocalDate.Format {
-        day(Padding.NONE); char(' '); monthName(Names.MONTHS_GENITIVE)
-    }
-
-    /** `d MMMM yyyy`, "1 сентября 2026". */
-    val DAY_MONTH_YEAR: DateTimeFormat<LocalDate> = LocalDate.Format { date(DAY_MONTH); char(' '); year() }
-
-    /** `EEEE, d MMMM`, "вторник, 1 сентября". */
-    val WEEKDAY_DAY_MONTH: DateTimeFormat<LocalDate> = LocalDate.Format {
-        dayOfWeek(Names.DAYS_FULL); chars(", "); date(DAY_MONTH)
-    }
-
-    /** `EEEE, d MMMM yyyy`, "вторник, 1 сентября 2026". */
-    val WEEKDAY_DAY_MONTH_YEAR: DateTimeFormat<LocalDate> = LocalDate.Format {
-        dayOfWeek(Names.DAYS_FULL); chars(", "); date(DAY_MONTH_YEAR)
-    }
-
-    /** `EEE, d MMMM`, "вт, 1 сентября". */
-    val SHORT_WEEKDAY_DAY_MONTH: DateTimeFormat<LocalDate> = LocalDate.Format {
-        dayOfWeek(Names.DAYS_SHORT); chars(", "); date(DAY_MONTH)
-    }
-
-    /** `EEE, d MMM`, "вт, 1 сент.". */
-    val SHORT_WEEKDAY_DAY_SHORT_MONTH: DateTimeFormat<LocalDate> = LocalDate.Format {
-        dayOfWeek(Names.DAYS_SHORT); chars(", ")
-        day(Padding.NONE); char(' '); monthName(Names.MONTHS_SHORT_GENITIVE)
-    }
-
-    /** `EE, d MMMM, HH:mm`, "вт, 1 сентября, 09:30". */
-    val SHORT_WEEKDAY_DAY_MONTH_TIME: DateTimeFormat<LocalDateTime> = LocalDateTime.Format {
-        date(SHORT_WEEKDAY_DAY_MONTH); chars(", "); time(TIME)
-    }
-
-    /** `d MMM, HH:mm`, "1 сент., 09:30". */
-    val DAY_SHORT_MONTH_TIME: DateTimeFormat<LocalDateTime> = LocalDateTime.Format {
-        day(Padding.NONE); char(' '); monthName(Names.MONTHS_SHORT_GENITIVE); chars(", "); time(TIME)
-    }
-
-    /** `LLLL yyyy` on a year and month, "сентябрь 2026". */
-    val MONTH_YEAR: DateTimeFormat<YearMonth> = YearMonth.Format {
-        monthName(Names.MONTHS_NOMINATIVE); char(' '); year()
-    }
+    val MONTH_SHORT get() = calendar.monthShort
+    val WEEKDAY get() = calendar.weekday
+    val DAY_MONTH get() = calendar.dayMonth
+    val DAY_SHORT_MONTH get() = calendar.dayShortMonth
+    val DAY_MONTH_YEAR get() = calendar.dayMonthYear
+    val WEEKDAY_DAY_MONTH get() = calendar.weekdayDayMonth
+    val WEEKDAY_DAY_MONTH_YEAR get() = calendar.weekdayDayMonthYear
+    val SHORT_WEEKDAY_DAY_MONTH get() = calendar.shortWeekdayDayMonth
+    val SHORT_WEEKDAY_DAY_SHORT_MONTH get() = calendar.shortWeekdayDayShortMonth
+    val SHORT_WEEKDAY_DAY_MONTH_TIME get() = calendar.shortWeekdayDayMonthTime
+    val DAY_SHORT_MONTH_TIME get() = calendar.dayShortMonthTime
+    val MONTH_YEAR get() = calendar.monthYear
 
     /** `yyyy-MM-dd HH:mm:ss`, "2026-09-01 09:30:00"; see [diagnostics]. */
     val DIAGNOSTICS: DateTimeFormat<LocalDateTime> = LocalDateTime.Format {
@@ -124,22 +83,9 @@ object DateTexts {
         year(); monthNumber(); day(); char('T'); hour(); minute(); second(); char('Z')
     }
 
-    // ofLocalized* under Locale "ru". java.time puts U+202F before "г." from CLDR 42 on and a plain space before it;
-    // these pin "ru" with a plain space whatever the device locale.
-
-    /** `ofLocalizedDate(FormatStyle.FULL)`: "вторник, 1 сентября 2026 г.". */
-    val LOCALIZED_FULL_DATE: DateTimeFormat<LocalDate> = LocalDate.Format {
-        date(WEEKDAY_DAY_MONTH_YEAR); chars(" г.")
-    }
-
-    /** `ofLocalizedDate(FormatStyle.LONG)`: "1 сентября 2026 г.". */
-    val LOCALIZED_LONG_DATE: DateTimeFormat<LocalDate> = LocalDate.Format { date(DAY_MONTH_YEAR); chars(" г.") }
-
-    /** `ofLocalizedDateTime(FormatStyle.MEDIUM)`: "1 сент. 2026 г., 09:30:00". */
-    val LOCALIZED_MEDIUM_DATE_TIME: DateTimeFormat<LocalDateTime> = LocalDateTime.Format {
-        day(Padding.NONE); char(' '); monthName(Names.MONTHS_SHORT_GENITIVE); char(' '); year(); chars(" г., ")
-        hour(); char(':'); minute(); char(':'); second()
-    }
+    val LOCALIZED_FULL_DATE get() = calendar.fullDate
+    val LOCALIZED_LONG_DATE get() = calendar.longDate
+    val LOCALIZED_MEDIUM_DATE_TIME get() = calendar.mediumDateTime
 
     /**
      * An ISO offset date-time whose seconds may be missing: `OffsetDateTime.toString()` drops `:00` seconds
@@ -153,14 +99,11 @@ object DateTexts {
         offset(UtcOffset.Formats.ISO)
     }
 
-    /** `DayOfWeek.getDisplayName(TextStyle.FULL, ru)` of [day], "вторник". */
-    fun weekday(day: DayOfWeek): String = Names.DAYS_FULL.names[day.ordinal]
+    fun weekday(day: DayOfWeek): String = calendar.weekdays.names[day.ordinal]
 
-    /** `DayOfWeek.getDisplayName(TextStyle.SHORT, ru)` of [day], "вт". */
-    fun shortWeekday(day: DayOfWeek): String = Names.DAYS_SHORT.names[day.ordinal]
+    fun shortWeekday(day: DayOfWeek): String = calendar.shortWeekdays.names[day.ordinal]
 
-    /** `Month.getDisplayName(TextStyle.FULL_STANDALONE, ru)` of [month], "сентябрь". */
-    fun standaloneMonth(month: Month): String = Names.MONTHS_NOMINATIVE.names[month.ordinal]
+    fun standaloneMonth(month: Month): String = calendar.standaloneMonths.names[month.ordinal]
 
     /** [instant] in [zone] as `ofPattern("yyyy-MM-dd HH:mm:ss").withZone(zone)` writes it. */
     fun diagnostics(instant: Instant, zone: TimeZone): String = instant.toLocalDateTime(zone).format(DIAGNOSTICS)
@@ -170,4 +113,58 @@ object DateTexts {
 
     /** `OffsetDateTime.parse(text).toInstant()`, also for text without seconds; see [ISO_OFFSET_LENIENT_SECONDS]. */
     fun parseOffsetInstant(text: String): Instant = Instant.parse(text, ISO_OFFSET_LENIENT_SECONDS)
+
+    private val russian = CalendarFormats(
+        Names.MONTHS_GENITIVE,
+        Names.MONTHS_SHORT_GENITIVE,
+        Names.MONTHS_NOMINATIVE,
+        Names.DAYS_FULL,
+        Names.DAYS_SHORT,
+        yearSuffix = " г.",
+    )
+
+    private val english = CalendarFormats(
+        MonthNames.ENGLISH_FULL,
+        MonthNames.ENGLISH_ABBREVIATED,
+        MonthNames.ENGLISH_FULL,
+        DayOfWeekNames.ENGLISH_FULL,
+        DayOfWeekNames.ENGLISH_ABBREVIATED,
+        yearSuffix = "",
+    )
+
+    private val calendar get() = when (AppLanguage.current) {
+        AppLanguage.RUSSIAN -> russian
+        AppLanguage.ENGLISH -> english
+    }
+
+    private class CalendarFormats(
+        months: MonthNames,
+        shortMonths: MonthNames,
+        val standaloneMonths: MonthNames,
+        val weekdays: DayOfWeekNames,
+        val shortWeekdays: DayOfWeekNames,
+        yearSuffix: String,
+    ) {
+        val monthShort = LocalDate.Format { monthName(shortMonths) }
+        val weekday = LocalDate.Format { dayOfWeek(weekdays) }
+        val dayMonth = LocalDate.Format { date(DAY); char(' '); monthName(months) }
+        val dayShortMonth = LocalDate.Format { date(DAY); char(' '); date(monthShort) }
+        val dayMonthYear = LocalDate.Format { date(dayMonth); char(' '); year() }
+        val weekdayDayMonth = LocalDate.Format { date(weekday); chars(", "); date(dayMonth) }
+        val weekdayDayMonthYear = LocalDate.Format { date(weekday); chars(", "); date(dayMonthYear) }
+        val shortWeekdayDayMonth = LocalDate.Format {
+            dayOfWeek(shortWeekdays); chars(", "); date(dayMonth)
+        }
+        val shortWeekdayDayShortMonth = LocalDate.Format {
+            dayOfWeek(shortWeekdays); chars(", "); date(dayShortMonth)
+        }
+        val shortWeekdayDayMonthTime = LocalDateTime.Format { date(shortWeekdayDayMonth); chars(", "); time(TIME) }
+        val dayShortMonthTime = LocalDateTime.Format { date(dayShortMonth); chars(", "); time(TIME) }
+        val monthYear = YearMonth.Format { monthName(standaloneMonths); char(' '); year() }
+        val fullDate = LocalDate.Format { date(weekdayDayMonthYear); if (yearSuffix.isNotEmpty()) chars(yearSuffix) }
+        val longDate = LocalDate.Format { date(dayMonthYear); if (yearSuffix.isNotEmpty()) chars(yearSuffix) }
+        val mediumDateTime = LocalDateTime.Format {
+            date(dayShortMonth); char(' '); year(); chars("$yearSuffix, "); time(TIME); char(':'); second()
+        }
+    }
 }

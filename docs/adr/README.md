@@ -33,7 +33,7 @@ and keep their numbers.
 - [0025 MyItmoApi 2.x is a Kotlin Multiplatform library beside 1.x](0025-myitmoapi-2-kmp.md) - accepted
 - [0026 Core 2.0 is a client-only KMP module; Backend owns the wire DTOs](0026-core-2-backend-client.md) - accepted
 - [0027 Android widgets stay RemoteViews; a shared timeline feeds them and WidgetKit](0027-remoteviews-widgets.md) - accepted
-- [0028 One Russian string catalog generated outward; Material Symbols Rounded with an SF Symbol registry](0028-strings-and-icons.md) - amended by 0035 and 0036
+- [0028 One Russian string catalog generated outward; Material Symbols Rounded with an SF Symbol registry](0028-strings-and-icons.md) - amended by 0035, 0036 and 0042
 - 0029 Lanes and integrator - process, deleted
 - [0030 Release lines, version codes and data continuity](0030-release-lines-and-data-continuity.md) - accepted
 - [0031 iOS screens are native SwiftUI over shared Kotlin](0031-swiftui-ios-screens.md) - accepted, amended by 0035
@@ -47,3 +47,4 @@ and keep their numbers.
 - [0039 Display My ITMO person contacts](0039-person-contacts.md) - accepted
 - [0040 Connections become a platform: registered clients, grants chosen on the phone](0040-client-platform.md) - accepted
 - [0041 Birthdays: day and month from ITMO.ID, shared only after the owner says so](0041-birthdays.md) - accepted
+- [0042 One catalog for Russian and English](0042-app-localization.md) - accepted

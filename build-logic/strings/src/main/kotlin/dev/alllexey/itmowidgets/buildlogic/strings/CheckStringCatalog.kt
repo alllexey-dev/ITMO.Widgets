@@ -57,7 +57,7 @@ abstract class CheckStringCatalog : DefaultTask() {
         val root = repositoryRoot.get().asFile
         val files = CatalogFile.parseAll(catalogFiles.files, root)
         val frozen = frozenKeys.get().asFile.readLines().map { it.trim() }.filter { it.isNotEmpty() }
-        fail(StringCatalogRules.check(files, frozen), "")
+        fail(StringCatalogRules.check(files, frozen, StringCatalogRules.TRANSLATION_LANGUAGES), "")
         val shared = sharedDir.get().asFile
         val outputs = AppleExport.render(
             files,

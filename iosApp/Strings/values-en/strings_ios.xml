@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ios_widget_qr_reveal">Tap to show</string>
+    <string name="ios_widget_qr_expired">Tap to refresh</string>
+    <string name="ios_widget_cards_turn">Flip through the days</string>
+    <string name="ios_control_qr_description">Opens the QR pass</string>
+    <string name="ios_background_refresh_title">Background App Refresh</string>
+    <string name="ios_background_refresh_off">Background App Refresh is off in iOS settings. Checks may be delayed.</string>
+    <string name="ios_background_refresh_restricted">Unavailable due to device restrictions</string>
+</resources>

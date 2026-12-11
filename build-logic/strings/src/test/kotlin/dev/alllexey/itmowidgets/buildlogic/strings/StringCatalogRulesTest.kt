@@ -100,6 +100,30 @@ class StringCatalogRulesTest {
         assertEquals(6, StringCatalogRules.check(files, frozen).size)
     }
 
+    @Test
+    fun `English needs its own plural forms and keeps the positional arguments`() {
+        val plural = platform.entries.single { it.isPlural }
+        val english = CatalogFile(
+            "app/src/main/res/values-en/strings_platform.xml",
+            platform.entries.filterNot { it.isPlural } + plural.copy(
+                texts = listOf("%1\$d class", "%1\$d classes"),
+                quantities = setOf("one", "other"),
+            ),
+        )
+        assertEquals(emptyList<String>(), StringCatalogRules.check(listOf(platform, english), frozen, setOf("en")))
+
+        val wrong = CatalogFile(english.path, english.entries.map {
+            if (it.isPlural) it.copy(texts = listOf("%1\$s class"), quantities = setOf("one")) else it
+        })
+        assertEquals(
+            listOf(
+                "${wrong.path}: lessons_count lacks the plural forms [other]",
+                "${wrong.path}: lessons_count must keep the source kind and format arguments",
+            ),
+            StringCatalogRules.check(listOf(platform, wrong), frozen, setOf("en")),
+        )
+    }
+
     private fun fixture(name: String, path: String = "catalog/$name"): CatalogFile =
         CatalogFile.parse(path, File(requireNotNull(javaClass.getResource("/catalog/$name")).toURI()))
 }

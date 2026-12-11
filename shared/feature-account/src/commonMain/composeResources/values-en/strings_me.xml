@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="me_unknown_user">Profile didn’t load</string>
+    <string name="me_isu">ISU %1$d</string>
+    <string name="me_sign_out">Log out</string>
+    <string name="me_sign_out_confirm_title">Log out of your account?</string>
+    <string name="me_sign_out_confirm_message">Your account data and widget content will be deleted from your device. The application settings will remain.</string>
+    <string name="me_group_people">People</string>
+    <string name="me_group_links">Links</string>
+    <string name="me_group_university">University</string>
+    <string name="me_friends_title">Friends</string>
+    <string name="me_friends_none">No one yet</string>
+    <string name="me_friends_loading">Loading...</string>
+    <string name="me_friends_error">Didn’t load</string>
+    <string name="me_requests_badge_accessibility">Incoming applications: %1$d</string>
+    <string name="me_gate_title">Friends are unavailable</string>
+    <string name="me_gate_reason">Friends, privacy and login to the site work through the ITMO.Widgets server. The schedule, record book and sports work without it.</string>
+    <string name="me_gate_fix">Connect</string>
+    <string name="me_widgets_title">Widgets</string>
+    <string name="me_map">Map</string>
+    <string name="me_map_subtitle">Buildings and auditoriums</string>
+    <string name="me_isu_hub">ISU</string>
+    <string name="me_isu_hub_subtitle">Messages and Wi-Fi</string>
+    <string name="me_my_itmo">My ITMO</string>
+    <string name="me_my_itmo_subtitle">University website</string>
+    <string name="me_telegram">Telegram</string>
+    <string name="me_telegram_subtitle">Channel @itmowidgets</string>
+    <string name="me_github">GitHub</string>
+    <string name="me_github_subtitle">Application source code</string>
+    <string name="me_feedback">Feedback</string>
+    <string name="me_feedback_subtitle">Ideas and mistakes</string>
+    <string name="me_group_format">%1$s, %2$d course, %3$s</string>
+    <string name="me_isu_messages">Messages</string>
+    <string name="me_isu_messages_subtitle">Letters from teachers and dean’s office</string>
+    <string name="me_wifi">Wi-Fi</string>
+    <string name="me_wifi_subtitle">Login and password ITMO-Corp</string>
+</resources>

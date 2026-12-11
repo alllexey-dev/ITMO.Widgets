@@ -2,63 +2,70 @@ package dev.alllexey.itmowidgets.core.ui
 
 import android.app.LocaleManager
 import android.content.Context
-import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
-import android.util.Log
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.feature.settings.ui.SettingsPreviewActivity
-import java.util.Locale
 import org.junit.Assert.assertEquals
-import org.junit.Assume.assumeFalse
-import org.junit.Before
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** On a phone in another language the app still counts and speaks in Russian (run with the system in en-US). */
+/** The test runner selects Russian. A system app-language change reaches activities and background resources. */
 @RunWith(AndroidJUnit4::class)
-class RussianLocaleTest {
+class AppLocaleTest {
     private val application = ApplicationProvider.getApplicationContext<Context>()
-
-    @Before
-    fun systemIsNotRussian() {
-        assumeFalse("The system locale must not be Russian, or the test proves nothing", systemLanguage() == AppLocale.TAG)
-    }
 
     @Test
     fun activityUsesRussianPluralsAndLibraryStrings() {
+        assumeTrue(Build.VERSION.SDK_INT >= 33)
         ActivityScenario.launch(SettingsPreviewActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 assertRussianPlurals(activity)
                 assertEquals(UP_DESCRIPTION, activity.getString(androidx.appcompat.R.string.abc_action_bar_up_description))
-                logDefaults("activity")
             }
         }
     }
 
     @Test
     fun applicationContextWithAppLocaleUsesRussianPlurals() {
-        logDefaults("application before an activity")
+        assumeTrue(Build.VERSION.SDK_INT >= 33)
         assertRussianPlurals(application.withAppLocale())
         assertEquals(UP_DESCRIPTION, application.withAppLocale().getString(androidx.appcompat.R.string.abc_action_bar_up_description))
     }
 
     @Test
     fun applicationContextWithAppLocaleStaysRussianAfterTheLastActivityCloses() {
+        assumeTrue(Build.VERSION.SDK_INT >= 33)
         // On API 33+ the process configuration drops the per-app locale when its last activity is destroyed.
         ActivityScenario.launch(SettingsPreviewActivity::class.java).close()
-        logDefaults("application after an activity")
         assertRussianPlurals(application.withAppLocale())
     }
 
-    // On API 33+ the process configuration, Resources.getSystem() included, may carry the app locale.
-    private fun systemLanguage(): String = if (Build.VERSION.SDK_INT >= 33) {
-        application.getSystemService(LocaleManager::class.java).systemLocales[0].language
-    } else {
-        Resources.getSystem().configuration.locales[0].language
+    @Test
+    fun englishPluralRulesReachActivityAndBackgroundResources() {
+        assumeTrue(Build.VERSION.SDK_INT >= 33)
+        val manager = application.getSystemService(LocaleManager::class.java)
+        val original = manager.applicationLocales
+        try {
+            manager.applicationLocales = LocaleList.forLanguageTags("en-GB")
+            ActivityScenario.launch(SettingsPreviewActivity::class.java).use { scenario ->
+                scenario.onActivity { assertEnglishPlurals(it) }
+            }
+            assertEnglishPlurals(application.withAppLocale())
+        } finally {
+            manager.applicationLocales = original
+        }
+    }
+
+    private fun assertEnglishPlurals(context: Context) {
+        for ((count, expected) in listOf(1 to "1 class", 2 to "2 classes", 21 to "21 classes")) {
+            assertEquals(expected, context.resources.getQuantityString(R.plurals.schedule_lesson_count, count, count))
+        }
+        assertEquals("Sports booking confirmed", context.getString(R.string.notification_sport_success))
     }
 
     private fun assertRussianPlurals(context: Context) {
@@ -75,18 +82,7 @@ class RussianLocaleTest {
         }
     }
 
-    /** The process-wide defaults after the override, recorded for the shared-module resolvers. */
-    private fun logDefaults(where: String) {
-        Log.i(
-            TAG,
-            "API ${Build.VERSION.SDK_INT} $where: Locale.getDefault()=${Locale.getDefault().toLanguageTag()} " +
-                "LocaleList.getDefault()=${LocaleList.getDefault().toLanguageTags()} " +
-                "application=${application.resources.configuration.locales.toLanguageTags()}"
-        )
-    }
-
     private companion object {
-        const val TAG = "RussianLocaleTest"
         const val UP_DESCRIPTION = "Перейти вверх"
     }
 }
