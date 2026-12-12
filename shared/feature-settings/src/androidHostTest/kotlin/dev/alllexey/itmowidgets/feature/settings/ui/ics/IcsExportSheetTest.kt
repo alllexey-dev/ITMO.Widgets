@@ -17,16 +17,24 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.schedule.IcsFile
+import dev.alllexey.itmowidgets.core.text.resolve
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.settings.presentation.IcsExportUiState
 import dev.alllexey.itmowidgets.feature.settings.presentation.IcsRangeKind
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_retry
+import dev.alllexey.itmowidgets.shared.compose.strings.ics_empty
+import dev.alllexey.itmowidgets.shared.compose.strings.ics_pick_other
+import dev.alllexey.itmowidgets.shared.compose.strings.ics_ready_summary
+import dev.alllexey.itmowidgets.shared.compose.strings.schedule_lesson_count
 import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
-import java.util.Locale
-import org.junit.After
+import dev.alllexey.itmowidgets.testkit.testString
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,7 +48,7 @@ import org.robolectric.annotation.Config
  * Choosing the dates, sharing and opening are the host's intents and stay in `SettingsNavigationTest`.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w320dp-h891dp")
+@Config(qualifiers = "+w320dp-h891dp")
 class IcsExportSheetTest {
 
     @get:Rule
@@ -62,20 +70,6 @@ class IcsExportSheetTest {
     private var state: IcsExportUiState by mutableStateOf(IcsExportSamples.choose)
     private var openable by mutableStateOf(true)
 
-    private var locale: Locale? = null
-
-    /** Compose plurals follow the process locale, which the app keeps Russian; the JVM's is not. */
-    @Before
-    fun russian() {
-        locale = Locale.getDefault()
-        Locale.setDefault(Locale.forLanguageTag("ru"))
-    }
-
-    @After
-    fun restoreLocale() {
-        locale?.let(Locale::setDefault)
-    }
-
     @Test
     fun icsExportSheetShowsEveryStateInOneArea() {
         show()
@@ -95,8 +89,10 @@ class IcsExportSheetTest {
     @Test
     fun eachRangeSendsItsKindAndTheOtherStatesAreNotThere() {
         show()
-        for (text in listOf("Неделя", "2–8 октября", "2 недели", "2–15 октября", "До конца семестра", "до 31 января",
-            "Свои даты", "Выбрать в календаре")) {
+        val labels = runBlocking {
+            IcsExportSamples.choose.options.flatMap { listOf(it.title.resolve(), it.dates.resolve()) }
+        }
+        for (text in labels) {
             compose.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
         }
         for (tag in listOf(IcsExportTestTags.SEND, IcsExportTestTags.OPEN, IcsExportTestTags.STATE)) {
@@ -112,7 +108,11 @@ class IcsExportSheetTest {
     fun theFileIsSentOrOpenedAndOpenOnlyWhenAnAppOpensIt() {
         state = IcsExportSamples.ready
         show()
-        compose.onNodeWithText("23 пары, 2–8 октября").assertIsDisplayed()
+        val summary = runBlocking {
+            val lessons = getPluralString(Res.plurals.schedule_lesson_count, 23, 23)
+            getString(Res.string.ics_ready_summary, lessons, IcsExportSamples.ready.dates.resolve())
+        }
+        compose.onNodeWithText(summary).assertIsDisplayed()
         compose.onNodeWithTag(IcsExportTestTags.RANGES).assertDoesNotExist()
 
         compose.onNodeWithTag(IcsExportTestTags.SEND).performClick()
@@ -129,13 +129,13 @@ class IcsExportSheetTest {
     fun anEmptyRangeOffersAnotherAndAFailureRetries() {
         state = IcsExportUiState.Empty
         show()
-        compose.onNodeWithText("В этом периоде пар нет").assertIsDisplayed()
-        compose.onNodeWithText("Выбрать другой период").performClick()
+        compose.onNodeWithText(testString(Res.string.ics_empty)).assertIsDisplayed()
+        compose.onNodeWithText(testString(Res.string.ics_pick_other)).performClick()
 
         state = IcsExportSamples.failed
         compose.waitForIdle()
-        compose.onNodeWithText("Выбрать другой период").assertDoesNotExist()
-        compose.onNodeWithText("Повторить").performClick()
+        compose.onNodeWithText(testString(Res.string.ics_pick_other)).assertDoesNotExist()
+        compose.onNodeWithText(testString(Res.string.common_retry)).performClick()
 
         assertEquals(1, others)
         assertEquals(1, retries)

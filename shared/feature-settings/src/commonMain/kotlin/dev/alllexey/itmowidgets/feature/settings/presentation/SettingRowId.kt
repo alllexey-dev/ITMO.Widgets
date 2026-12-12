@@ -23,6 +23,7 @@ enum class SettingRowId(val key: String) {
     QR_TILE("qr_tile"),
     HOME_PASS_VISIBLE("home_pass_visible"),
     BARS("bars"),
+    APP_LANGUAGE("app_language"),
     SPORT_TEACHER_FILTER("sport_teacher_filter"),
     SPORT_TIME_FILTER("sport_time_filter"),
     REFRESH_WIDGETS("refresh_widgets"),

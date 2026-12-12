@@ -5,6 +5,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17,6 +23,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29,6 +41,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41,6 +59,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session shown as"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53,6 +77,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BARS, ISU and other ITMO services"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -65,6 +95,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device disconnected"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +113,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared when connected"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +131,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name and ISU ID"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +149,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO sign-in for %1$@ is closed"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +167,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renew it in “Devices”"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -125,6 +185,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO sign-in for %1$@ ends %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +203,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renew sign-in"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +221,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run this command on %1$@. It shows a QR code:"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -161,6 +239,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access and settings of %1$@ don’t change; only the ITMO sign-in is renewed."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +257,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan QR code"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +275,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renew sign-in for %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +293,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +311,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its access to ITMO.Widgets and its ITMO sign-in end immediately."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +329,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access to ITMO.Widgets ends immediately. The ITMO sign-in ends when the device next goes online."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -233,6 +347,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect %1$@?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +365,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The browser is signed out of ITMO.Widgets immediately."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +383,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access to ITMO.Widgets ends immediately."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -269,6 +401,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access changed"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281,6 +419,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About this device"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +437,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -305,6 +455,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO sign-in"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -317,6 +473,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in again"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +491,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in closed"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -341,6 +509,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ can’t access My ITMO"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -353,6 +527,24 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld day left. After that, %2$@ can’t access My ITMO"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld days left. After that, %2$@ can’t access My ITMO"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -389,6 +581,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to ITMO"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +599,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access to ITMO.Widgets doesn’t change; %1$@ gets an ITMO sign-in."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -413,6 +617,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO sign-in for %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -425,6 +635,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ITMO sign-in"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +653,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ only works with ITMO.Widgets"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -449,6 +671,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -461,6 +689,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out in this browser"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +707,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out in %1$@?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -485,6 +725,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -497,6 +743,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ loses its My ITMO sign-in and stops working for you until you sign in again with “Sign in to ITMO”. Access to ITMO.Widgets stays."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +761,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ loses its My ITMO sign-in and full ITMO.ID access. Access to ITMO.Widgets stays. You can give the sign-in back here with “Sign in to ITMO”; full access has to be granted again."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +779,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke ITMO access"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +797,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ loses its My ITMO sign-in. Access to ITMO.Widgets stays. You can give the sign-in back here with “Sign in to ITMO”."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +815,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke ITMO access?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -557,6 +833,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -569,6 +851,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can’t be undone. After deletion, the app signs you out."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +869,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete ITMO.Widgets account?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +887,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links, reviews and votes"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +905,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private and unpublished links and reviews, all your votes"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +923,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -629,6 +941,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To confirm, sign in to ITMO again."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +959,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo mode has no ITMO.Widgets account."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +977,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +995,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications, connected devices and website sign-in"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -677,6 +1013,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -689,6 +1031,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ITMO.Widgets account no longer exists on the server. The app will now sign you out on this phone."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -701,6 +1049,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account deleted"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -713,6 +1067,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account wasn’t deleted. Continue and sign in to ITMO again."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +1085,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in expired"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -737,6 +1103,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account not deleted"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -749,6 +1121,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -761,6 +1139,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends, requests and “Who can see” settings"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +1157,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO account"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +1175,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO.ID sign-in and your data in My ITMO"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -797,6 +1193,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last approved version stays; drafts and edits under review are deleted."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -809,6 +1211,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ITMO.Widgets account is deleted from the server immediately and permanently."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -821,6 +1229,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links shared with your stream or everyone"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -833,6 +1247,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the author “Deleted user”"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -845,6 +1265,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reports and moderation decisions"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -857,6 +1283,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer linked to you"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -869,6 +1301,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to delete. The ITMO.Widgets connection is off."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -881,6 +1319,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account on the server"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -893,6 +1337,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with the same account as in the app. Nothing was deleted."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +1355,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data on the phone"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -917,6 +1373,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing out right after deletion erases them"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -929,6 +1391,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1409,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ISU ID, name, photo and groups"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -953,6 +1427,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published reviews"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1445,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Become anonymous"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -977,6 +1463,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule and sports"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -989,6 +1481,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule on the server, sports bookings, waitlists and booking attempt results"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1001,6 +1499,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1517,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept without your name"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1535,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not affected"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1037,6 +1553,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t sign in to ITMO"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1571,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion confirmation"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1061,6 +1589,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete account"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1073,6 +1607,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We don’t know whether the account was deleted. Try again."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1085,6 +1625,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No response from server"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1097,6 +1643,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Android System WebView to confirm the deletion."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1109,6 +1661,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1121,6 +1679,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min ago"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1697,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "just now"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1145,6 +1715,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today at %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1157,6 +1733,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yesterday at %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1169,6 +1751,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look like a regular browser"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1181,6 +1769,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New ITMO sessions are labeled as a browser, not as ITMO.Widgets"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1193,6 +1787,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1805,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO.Widgets agent %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1217,6 +1823,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, active %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1229,6 +1841,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1241,6 +1859,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "itmo-mcp %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1253,6 +1877,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1895,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1277,6 +1913,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect device"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1289,6 +1931,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent, MCP or browser via QR code"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1301,6 +1949,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1313,6 +1967,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End session"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1325,6 +1985,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End all other sessions"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1337,6 +2003,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll have to sign in to ITMO again on those devices. This phone and connected devices aren’t affected."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1349,6 +2021,24 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "End %1$lld other session?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "End %1$lld other sessions?"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1385,6 +2075,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1397,6 +2093,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll have to sign in to ITMO again on this device."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1409,6 +2111,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End this session?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1421,6 +2129,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session ended"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1433,6 +2147,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last active"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1445,6 +2165,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IP address"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1457,6 +2183,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1469,6 +2201,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO sign-in"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1481,6 +2219,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed in"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1493,6 +2237,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valid until"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1505,6 +2255,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1517,6 +2273,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without it, you can only see ITMO sessions here and can’t connect an agent, MCP or browser"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1529,6 +2291,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO.Widgets server is off"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1541,6 +2309,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1553,6 +2327,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO.Widgets %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1565,6 +2345,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1577,6 +2363,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My devices"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1589,6 +2381,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ITMO.ID session on this phone: sign in to the app with ITMO.ID"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1601,6 +2399,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "off"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1613,6 +2417,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +2435,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1637,6 +2453,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +2471,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other ITMO.ID sessions"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1661,6 +2489,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To see ITMO sessions, sign in to the app with ITMO.ID"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1673,6 +2507,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linux"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +2525,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1697,6 +2543,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1709,6 +2561,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed in %1$@, active %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1721,6 +2579,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO.ID session outside ITMO.Widgets"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1733,6 +2597,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO sign-in closed"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1745,6 +2615,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO sign-in ended"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1757,6 +2633,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO sign-in until %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1769,6 +2651,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO sign-in until %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1781,6 +2669,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out on this device"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1793,6 +2687,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1805,6 +2705,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app on it will ask you to sign in again within half an hour."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1817,6 +2723,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out on %1$@?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1829,6 +2741,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: ITMO sign-in closed"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1841,6 +2759,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: ITMO sign-in until %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1853,6 +2777,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1865,6 +2795,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can sign out of your account in your profile"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1877,6 +2813,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1889,6 +2831,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other ITMO access"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1901,6 +2849,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why: %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1913,6 +2867,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule, record book and requests on dev.my.itmo.su on your behalf"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1925,6 +2885,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test My ITMO sign-in"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1937,6 +2903,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule, record book, PE and requests on your behalf. No BARS"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1949,6 +2921,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO sign-in"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1961,6 +2939,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1973,6 +2957,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give access"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1985,6 +2975,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ can act in ITMO.ID on your behalf until you revoke access in “Devices” or the sign-in ends, after 90 days at the latest."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1997,6 +2993,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give full access to ITMO.ID?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2009,6 +3011,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to any ITMO service on your behalf: My ITMO, BARS, ISU and ITMO.ID itself."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2021,6 +3029,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full access to ITMO.ID"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2033,6 +3047,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on only if this is your device and you trust it."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2045,6 +3065,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available in this version of the app: update it to grant this access"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2057,6 +3083,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gets access to"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2069,6 +3101,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in wasn’t finished; the device isn’t connected"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2081,6 +3119,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect only if you opened this QR code or link on your own device yourself. If someone else sent it, tap Cancel."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2093,6 +3137,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is this QR code on your screen?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2105,6 +3155,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server doesn’t connect devices like this right now"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2117,6 +3173,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2129,6 +3191,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2141,6 +3209,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2153,6 +3227,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ connected"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2165,6 +3245,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2177,6 +3263,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in for %1$@ renewed"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2189,6 +3281,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ITMO sign-in is valid until %1$@. The app will remind you to renew it before then."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2201,6 +3299,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in to %1$@ confirmed"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2213,6 +3317,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can disconnect the browser in “Devices”."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2225,6 +3335,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has no ITMO sign-in. You can disconnect the device in “Devices”."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2237,6 +3353,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start connecting on the device again"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2249,6 +3371,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link has expired"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2261,6 +3389,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t connect"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2273,6 +3407,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2285,6 +3425,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO.Widgets"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2297,6 +3443,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t get full ITMO.ID access for the device. Sign in again or connect without it"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2309,6 +3461,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The QR code doesn’t match the request. Start connecting on the device again"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2321,6 +3479,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn’t a connection link"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2333,6 +3497,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on a screen lock to connect devices"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2345,6 +3515,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next, sign in to ITMO for %1$@. Your password stays on the phone: %2$@ gets only its own sign-in, which you can disconnect in “Devices”."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2357,6 +3533,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next, sign in to ITMO for %1$@. Your password stays on the phone: %2$@ gets its own sign-in with full ITMO.ID access. You can revoke it in “Devices”."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2369,6 +3551,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The browser sees the same as the app, except the ITMO sign-in. You can disconnect it here."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2381,6 +3569,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gets access to ITMO.Widgets only, without an ITMO sign-in. You can disconnect it in “Devices”."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2393,6 +3587,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2405,6 +3605,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with the same account as in the app. The sign-in with the other account has already been ended."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2417,6 +3623,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a different ITMO account"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2429,6 +3641,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link from the device"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2441,6 +3659,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return to %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2453,6 +3677,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan QR"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2465,6 +3695,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan again"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2477,6 +3713,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner unavailable, paste the link"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2489,6 +3731,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requires a connection to the ITMO.Widgets server"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2501,6 +3749,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t get all ITMO sign-ins for the device. Sign in again"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2513,6 +3767,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in again"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2525,6 +3785,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "id.itmo.ru"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2537,6 +3803,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO sign-in for %1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2549,6 +3821,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect device"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2561,6 +3839,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many devices of this type are connected. Disconnect one in “Devices”"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2573,6 +3857,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm device connection"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2585,6 +3875,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update the app to connect this device"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2597,6 +3893,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verified by ITMO.Widgets"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2609,6 +3911,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser, the ITMO.Widgets website"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2621,6 +3929,12 @@
       "comment" : "Generated from strings_connections.xml",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Android System WebView to sign in to ITMO for the device"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",

@@ -4,48 +4,85 @@ import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
+import android.os.Bundle
 import android.os.LocaleList
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.LocaleManagerCompat
+import dev.alllexey.itmowidgets.core.text.AppLanguage
+import java.io.File
+import java.util.Locale
 
-/**
- * The app speaks Russian on every phone: Russian plural rules and Russian library strings, whatever the system
- * language. The catalog has only the default `values`, so plain strings never change; plurals and library
- * strings follow the locale of the context that resolves them.
- */
 object AppLocale {
-    const val TAG = "ru"
+    fun selected(context: Context): Locale {
+        val app = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.getSystemService(LocaleManager::class.java).applicationLocales.toLanguageTags()
+        } else {
+            ""
+        }
+        val system = LocaleManagerCompat.getSystemLocales(context).toLanguageTags()
+        return match(app, system)
+    }
+
+    internal fun match(appTags: String, systemTags: String): Locale =
+        sequenceOf(appTags, systemTags).flatMap { it.splitToSequence(',') }
+            .filter { AppLanguage.matching(it) != null }
+            .firstOrNull()
+            ?.let(Locale::forLanguageTag)
+            ?: Locale.forLanguageTag(AppLanguage.RUSSIAN.tag)
 
     /**
-     * Sets the per-app locale once per process. On API 33+ the framework keeps it; a call while it is already
-     * set would restart the activities in a loop, so it is skipped then. AppCompat's own setter is a silent
-     * no-op on API 33+ before an activity exists, hence LocaleManager. Below 33 AppCompat localizes
-     * AppCompatActivity contexts only. AppCompat's `autoStoreLocales` stays off: on API 33+ its first-activity
-     * sync reads an empty list before the delegate registers and clears the framework value.
+     * Versions before English stored Russian as every install's app language on API 33+. It is cleared once, so an
+     * upgraded install follows the device language until the user picks one. The marker keeps a later choice.
      */
-    fun apply(context: Context) {
-        if (Build.VERSION.SDK_INT >= 33) {
-            val manager = context.getSystemService(LocaleManager::class.java)
-            if (manager.applicationLocales.toLanguageTags() != TAG) {
-                manager.applicationLocales = LocaleList.forLanguageTags(TAG)
-            }
-        } else {
-            val locales = LocaleListCompat.forLanguageTags(TAG)
-            if (AppCompatDelegate.getApplicationLocales() != locales) AppCompatDelegate.setApplicationLocales(locales)
+    fun resetForcedRussian(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val marker = File(context.noBackupFilesDir, RESET_MARKER)
+        if (marker.exists()) return
+        val manager = context.getSystemService(LocaleManager::class.java)
+        if (manager.applicationLocales.toLanguageTags() == AppLanguage.RUSSIAN.tag) {
+            manager.applicationLocales = LocaleList.getEmptyLocaleList()
         }
+        marker.createNewFile()
     }
+
+    fun apply(context: Context) {
+        val locale = selected(context)
+        AppLanguage.select(locale.language)
+        // Compose's resource environment reads the Java default locale, including in suspend calls.
+        if (Locale.getDefault() != locale) LocaleList.setDefault(LocaleList(locale))
+    }
+
+    internal const val RESET_MARKER = "app-language-reset"
 }
 
-/**
- * A context whose resources resolve in the app locale, for text built outside an activity (notifications,
- * widgets, tiles). Needed on every API level: below 33 only AppCompat activities are localized, and on API 33+
- * the application context falls back to the system locale once the last activity is destroyed. Returns the
- * context itself when it is already Russian; otherwise built from its current configuration on every call,
- * since a context frozen once would keep a stale night mode or font scale.
- */
+/** Widgets, notifications and tiles can resolve resources without an activity context. */
 fun Context.withAppLocale(): Context {
+    val locale = AppLocale.selected(this)
     val current = resources.configuration
-    if (current.locales[0].language == AppLocale.TAG) return this
-    val configuration = Configuration(current).apply { setLocales(LocaleList.forLanguageTags(AppLocale.TAG)) }
-    return createConfigurationContext(configuration)
+    if (current.locales[0] == locale) return this
+    return createConfigurationContext(Configuration().apply { setLocale(locale) })
+}
+
+/** Keep AppCompat's theme handling and use the same language as the app's non-activity surfaces. */
+abstract class LocalizedActivity : AppCompatActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        AppLocale.apply(newBase)
+        super.attachBaseContext(newBase.withAppLocale())
+    }
+
+    /** ViewModels outlive the recreation a language change causes and hold text formatted in the old language. */
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val language = savedInstanceState?.getString(LANGUAGE_STATE)
+        if (language != null && language != AppLanguage.current.tag) viewModelStore.clear()
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(LANGUAGE_STATE, AppLanguage.current.tag)
+    }
+
+    private companion object {
+        const val LANGUAGE_STATE = "app_language"
+    }
 }

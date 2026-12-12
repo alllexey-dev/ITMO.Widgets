@@ -58,10 +58,22 @@ import dev.alllexey.itmowidgets.core.testing.FakeTeacherLessonsGateway
 import dev.alllexey.itmowidgets.core.testing.FakeTeacherReviewsRepository
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.reviews.presentation.ReviewEditorViewModel
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_cancel
+import dev.alllexey.itmowidgets.shared.compose.strings.review_anonymous_off
+import dev.alllexey.itmowidgets.shared.compose.strings.review_discard
+import dev.alllexey.itmowidgets.shared.compose.strings.review_discard_title
+import dev.alllexey.itmowidgets.shared.compose.strings.review_editor_close
+import dev.alllexey.itmowidgets.shared.compose.strings.review_editor_edit
+import dev.alllexey.itmowidgets.shared.compose.strings.review_editor_new
+import dev.alllexey.itmowidgets.shared.compose.strings.review_save
+import dev.alllexey.itmowidgets.shared.compose.strings.review_send
+import dev.alllexey.itmowidgets.shared.compose.strings.review_text_too_short
 import dev.alllexey.itmowidgets.testkit.RobolectricTestRunner
 import dev.alllexey.itmowidgets.testkit.RunWith
 import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
+import dev.alllexey.itmowidgets.testkit.testString
 import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -79,7 +91,7 @@ import kotlinx.datetime.YearMonth
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w320dp-h891dp")
+@Config(qualifiers = "+w320dp-h891dp")
 class ReviewEditorSheetTest {
 
     private val reviews = FakeTeacherReviewsRepository()
@@ -93,13 +105,14 @@ class ReviewEditorSheetTest {
         val model = model()
         setContent { Editor(model) }
 
-        onNode(isHeading()).assertTextContains("Новый отзыв")
+        onNode(isHeading()).assertTextContains(testString(Res.string.review_editor_new))
         onNodeWithText("Константинопольская А.\u00A0К.").assertIsDisplayed()
-        onNodeWithContentDescription("Закрыть").assertIsDisplayed()
+        onNodeWithContentDescription(testString(Res.string.review_editor_close)).assertIsDisplayed()
         onNodeWithTag(ReviewEditorSheetTestTags.ANONYMOUS).assertIsOn()
-        onNodeWithText("Имя будет видно всем").assertDoesNotExist()
-        onNodeWithTag(ReviewEditorSheetTestTags.SEND).assertTextContains("Отправить").assertIsNotEnabled()
-        onNodeWithText("Не короче 30 символов").assertIsDisplayed()
+        onNodeWithText(testString(Res.string.review_anonymous_off)).assertDoesNotExist()
+        onNodeWithTag(ReviewEditorSheetTestTags.SEND).assertTextContains(testString(Res.string.review_send))
+            .assertIsNotEnabled()
+        onNodeWithText(testString(Res.string.review_text_too_short, 30)).assertIsDisplayed()
         onNodeWithText("0/3000").assertIsDisplayed()
         onNodeWithTag(ReviewEditorSheetTestTags.SUGGESTIONS).assertDoesNotExist()
 
@@ -120,7 +133,7 @@ class ReviewEditorSheetTest {
         onNodeWithTag(ReviewEditorSheetTestTags.TEXT).performTextInput(REVIEW_TEXT)
         assertEquals(REVIEW_TEXT, model.uiState.value.text)
         onNodeWithTag(ReviewEditorSheetTestTags.SEND).assertIsEnabled()
-        onNodeWithText("Не короче 30 символов").assertDoesNotExist()
+        onNodeWithText(testString(Res.string.review_text_too_short, 30)).assertDoesNotExist()
         assertTouchTargets()
         assertNoTextOverflow()
     }
@@ -162,7 +175,7 @@ class ReviewEditorSheetTest {
         onNodeWithTag(ReviewEditorSheetTestTags.ANONYMOUS).performClick()
 
         onNodeWithTag(ReviewEditorSheetTestTags.ANONYMOUS).assertIsOff()
-        onNodeWithText("Имя будет видно всем").assertIsDisplayed()
+        onNodeWithText(testString(Res.string.review_anonymous_off)).assertIsDisplayed()
         assertEquals(false, model.uiState.value.anonymous)
     }
 
@@ -173,13 +186,13 @@ class ReviewEditorSheetTest {
 
         onNodeWithTag(ReviewEditorSheetTestTags.TEXT).performTextInput("а".repeat(29))
         onNodeWithText("29/3000").assertIsDisplayed()
-        onNodeWithText("Не короче 30 символов").assertIsDisplayed()
+        onNodeWithText(testString(Res.string.review_text_too_short, 30)).assertIsDisplayed()
         onNodeWithTag(ReviewEditorSheetTestTags.TEXT).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
 
         onNodeWithTag(ReviewEditorSheetTestTags.SEND).performClick()
 
         onNodeWithTag(ReviewEditorSheetTestTags.TEXT).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
-        onNodeWithText("Не короче 30 символов").assertIsDisplayed()
+        onNodeWithText(testString(Res.string.review_text_too_short, 30)).assertIsDisplayed()
         assertTrue(reviews.actions.isEmpty())
     }
 
@@ -189,12 +202,13 @@ class ReviewEditorSheetTest {
         val model = model()
         setContent { Editor(model) }
 
-        onNode(isHeading()).assertTextContains("Изменить отзыв")
+        onNode(isHeading()).assertTextContains(testString(Res.string.review_editor_edit))
         onNodeWithTag(ReviewEditorSheetTestTags.SUBJECT).assert(editableText(SUBJECTS[0]))
         onNodeWithTag(ReviewEditorSheetTestTags.TEXT).assert(editableText(REVIEW_TEXT))
         onNodeWithTag(ReviewEditorSheetTestTags.ANONYMOUS).assertIsOff()
-        onNodeWithText("Имя будет видно всем").assertIsDisplayed()
-        onNodeWithTag(ReviewEditorSheetTestTags.SEND).assertTextContains("Сохранить").assertIsEnabled()
+        onNodeWithText(testString(Res.string.review_anonymous_off)).assertIsDisplayed()
+        onNodeWithTag(ReviewEditorSheetTestTags.SEND).assertTextContains(testString(Res.string.review_save))
+            .assertIsEnabled()
         assertTouchTargets()
         assertNoTextOverflow()
     }
@@ -205,16 +219,16 @@ class ReviewEditorSheetTest {
         var discarding by mutableStateOf(false)
         setContent { Editor(model, discarding = discarding) }
 
-        onNodeWithContentDescription("Закрыть").performClick()
+        onNodeWithContentDescription(testString(Res.string.review_editor_close)).performClick()
         assertEquals(1, closes)
-        onNodeWithText("Не сохранять отзыв?").assertDoesNotExist()
+        onNodeWithText(testString(Res.string.review_discard_title)).assertDoesNotExist()
 
         discarding = true
         waitForIdle()
-        onNodeWithText("Не сохранять отзыв?").assertIsDisplayed()
-        onNodeWithText("Отмена").performClick()
+        onNodeWithText(testString(Res.string.review_discard_title)).assertIsDisplayed()
+        onNodeWithText(testString(Res.string.common_cancel)).performClick()
         assertEquals(1, keeps)
-        onNodeWithText("Не сохранять").performClick()
+        onNodeWithText(testString(Res.string.review_discard)).performClick()
         assertEquals(1, discards)
     }
 

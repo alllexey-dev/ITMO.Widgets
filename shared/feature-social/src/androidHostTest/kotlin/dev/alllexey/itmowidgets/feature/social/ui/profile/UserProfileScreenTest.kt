@@ -114,7 +114,7 @@ class UserProfileScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h640dp")
+    @Config(qualifiers = "+w320dp-h640dp")
     fun theButtonsStackWhenALabelDoesNotFitItsHalfAndNoLabelIsCut() = runComposeUiTest {
         val teacher = SocialSamples.card("both", "none", "yes") as UserProfileUiState.Content
         val state = teacher.copy(actions = listOf(CardAction.WRITE_REVIEW, CardAction.INVITE))
@@ -145,7 +145,7 @@ class UserProfileScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h640dp")
+    @Config(qualifiers = "+w320dp-h640dp")
     fun aLongNameWrapsInTheHeaderAndTheShortButtonsStayInOneRowOnANarrowScreen() = runComposeUiTest {
         setContent {
             val density = LocalDensity.current
@@ -209,7 +209,7 @@ class UserProfileScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "h1600dp")
+    @Config(qualifiers = "+h1600dp")
     fun theFriendsRowSaysHowManyFriendsThePersonHasAndHowManyAreShared() = runComposeUiTest {
         var state by mutableStateOf(SocialSamples.card("app", "friend"))
         setContent { ItmoTheme { UserProfileScreen(state, UserProfileActions()) } }
@@ -242,7 +242,7 @@ class UserProfileScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "h3000dp")
+    @Config(qualifiers = "+h3000dp")
     fun theLessonNowIsTheFirstFactAndTheTeachersTimetableLeadsTheRowsOfWhoTeachesTheViewer() = runComposeUiTest {
         setContent { ItmoTheme { UserProfileScreen(SocialSamples.card("both", "friend", "yes"), UserProfileActions()) } }
 
@@ -390,7 +390,7 @@ class UserProfileScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h640dp")
+    @Config(qualifiers = "+w320dp-h640dp")
     fun theRowWrapsWhenTheIconsDoNotFitOneLine() = runComposeUiTest {
         val card = SocialSamples.card() as UserProfileUiState.Content
         val contact = card.contacts.first { it.url != null }
@@ -466,7 +466,7 @@ class UserProfileScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "h1600dp")
+    @Config(qualifiers = "+h1600dp")
     fun detailsOpenTheRestOfTheFactsAboveTheContacts() = runComposeUiTest {
         var state by mutableStateOf(SocialSamples.card("teacher", teaches = "yes") as UserProfileUiState.Content)
         setContent {
@@ -513,7 +513,7 @@ class UserProfileScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "h1600dp")
+    @Config(qualifiers = "+h1600dp")
     fun contactLinesAndTheRowThatOpensThemAreAsDenseAsTheOtherFacts() = runComposeUiTest {
         var state by mutableStateOf(SocialSamples.card("app", "friend"))
         setContent { ItmoTheme { UserProfileScreen(state, UserProfileActions()) } }
@@ -615,7 +615,7 @@ class UserProfileScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "h3000dp")
+    @Config(qualifiers = "+h3000dp")
     fun aTeachersFactsAndRowsComeBeforeTheirReviews() = runComposeUiTest {
         setContent { ItmoTheme { UserProfileScreen(SocialSamples.card("teacher"), UserProfileActions()) } }
 

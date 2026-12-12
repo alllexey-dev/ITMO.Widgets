@@ -30,7 +30,7 @@ A CI image with another Xcode presets the `ITMO_*` variables instead of editing 
 | `iosApp/Extensions/Widgets/` | the widget extension (WidgetKit, Controls), no Kotlin |
 | `iosApp/Extensions/NotificationService/` | the notification service extension, no Kotlin |
 | `iosApp/Shared/` | sources of all three targets: generated string tables and `AppSymbol.swift`, brand symbol images, `WidgetSnapshots/` (App Group readers), `Intents/` |
-| `iosApp/Strings/` | `strings_ios*.xml`: copy only iOS shows (Android resource syntax, Russian) |
+| `iosApp/Strings/` | `strings_ios*.xml`: Russian iOS-only copy, with English in `values-en/` |
 | `iosApp/Tests/` | `UnitTests/` and `SnapshotTests/` (hosted in the app), `UITests/` (XCUITest) |
 | `shared/ios/` | the static framework `Shared` with SKIE: the Koin start, `IosPlatform`, the ViewModel store, the widget gallery's samples |
 | `scripts/ios/` | `env.sh`, `test.sh`, `check-*.sh`, `gen-tokens.py`, `screenshots.sh`, `archive.sh` |
@@ -119,7 +119,7 @@ Swift reaches Kotlin through `Shared` and SKIE (`shared/ios/build.gradle.kts`): 
 
 - Exports. `:shared:core`, `:shared:feature-account`, `:shared:feature-settings`, `:shared:feature-recordbook`,
   `:shared:feature-qr` and `:shared:feature-home` are exported, so their types keep their names in Swift. A feature whose ViewModel SwiftUI owns exports its module.
-- Koin. `App.init` calls `AppLocale.install()`, then `startKoinIos(platform: AppPlatform())`: one graph
+- Koin. `App.init` selects the shared text language from the app bundle, then calls `startKoinIos(platform: AppPlatform())`: one graph
   over `IosKoinModules.all(platform)`, `allowOverride(false)`. iOS bindings live in
   `shared/feature-<x>/src/iosMain/.../di/<Area>IosModule.kt`. Swift reads the graph with
   `IosKoin.shared.get(protocol:)` or `get(type:)`.
@@ -185,14 +185,15 @@ the callback, before calling `onSignInCallback`.
 
 ## Strings and icons
 
-The catalog is the Android resource files ([ADR 0028](adr/0028-strings-and-icons.md)); Swift holds no Russian.
+Swift reads the generated catalogs from the Android-syntax source and translation files
+([ADR 0042](adr/0042-app-localization.md)).
 
 - `./gradlew :app:exportAppleStrings` writes `iosApp/Shared/Strings/*.xcstrings`, one table per catalog file;
   `strings_platform.xml` and `iosApp/Strings/strings_ios*.xml` go to `Localizable` (APNs resolves `loc-key` only
   there); `InfoPlist` and `AppShortcuts` rows come from `build-logic/strings/apple-tables.properties`. Commit the
   result; never edit a table by hand.
-- Every bundle has only the `ru` localization; `AppLocale.install()` still puts `ru` first in the app process's
-  preferred languages, so formatting on the current locale is Russian on any device.
+- Every app and extension bundle contains `ru` and `en` with Russian as the development language.
+  The system selects the bundle localization and Swift formats values in that language.
 - Kotlin reads the same tables: the graph's `UiTextResolver` (notifications, the widget files, shares, the widget
   gallery's samples) calls `IosPlatform.resolveText`, which is `text.resolved`. No CMP resource is packed into the app
   ([ADR 0035](adr/0035-ios-without-compose.md)); Kotlin/Native tests use `KeyTextResolver`, which gives keys.

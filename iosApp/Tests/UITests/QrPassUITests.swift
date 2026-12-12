@@ -2,8 +2,7 @@ import XCTest
 
 /// The pass sheet on the shared demo session: the Compose sheet content in a SwiftUI sheet, opened by the today
 /// accessory, refreshed, closed by its own close button, and at the accessibility text size AX1. Compose maps
-/// `testTag` to the accessibility identifier, so the route's tags (`QrPassTestTags`) find its parts; its texts are
-/// Russian on an English iPhone.
+/// `testTag` to the accessibility identifier, so the route's tags (`QrPassTestTags`) find its parts.
 final class QrPassUITests: XCTestCase {
     /// `common_back`, the label of the Compose top bar's back button.
     static let backLabel = "Назад"

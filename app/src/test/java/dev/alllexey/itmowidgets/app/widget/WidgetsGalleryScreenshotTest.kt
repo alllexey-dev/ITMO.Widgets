@@ -45,7 +45,6 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
@@ -68,8 +67,7 @@ class WidgetsGalleryScreenshotTest(private val case: Case, private val appearanc
 
     private val window = object : ExternalResource() {
         override fun before() {
-            RuntimeEnvironment.setQualifiers(CaptureSize().qualifiers(appearance))
-            RuntimeEnvironment.setFontScale(appearance.fontScale)
+            CaptureSize().configure(appearance)
         }
     }
 

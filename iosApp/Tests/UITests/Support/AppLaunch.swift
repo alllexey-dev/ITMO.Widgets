@@ -17,13 +17,12 @@ extension XCUIApplication {
         return formatter.string(from: calendar.date(byAdding: .day, value: weekday - 1, to: monday) ?? monday)
     }
 
-    /// The app as every UI test launches it: English language and locale, so a test that reads a CMP or
-    /// `.xcstrings` text also proves the English fallback, `-itmoUITests` (WebKit's website data removal completes
-    /// at once, it hangs on a CI simulator), the pinned `academicDate`, and the shared demo session (`-itmoDemo`), so
-    /// the Compose screens show fictional data and send nothing. Fixture arguments are added here, never per test.
-    static func itmo(arguments: [String] = [], academicDate: String = academicDate) -> XCUIApplication {
+    /// The Russian demo fixture, with the pinned academic date and immediate WebKit data removal.
+    static func itmo(
+        arguments: [String] = [], academicDate: String = academicDate, language: String = "ru"
+    ) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = baseArguments(academicDate) + ["-itmoDemo"] + arguments
+        app.launchArguments = baseArguments(academicDate, language: language) + ["-itmoDemo"] + arguments
         return app
     }
 
@@ -43,8 +42,9 @@ extension XCUIApplication {
         return app
     }
 
-    private static func baseArguments(_ academicDate: String) -> [String] {
-        ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-itmoUITests", "-itmoAcademicDate", academicDate]
+    private static func baseArguments(_ academicDate: String, language: String = "ru") -> [String] {
+        let locale = language == "en" ? "en_US" : "ru_RU"
+        return ["-AppleLanguages", "(\(language))", "-AppleLocale", locale, "-itmoUITests", "-itmoAcademicDate", academicDate]
     }
 
     /// The shared demo session with the first-run flow over it until the flow ends (`-itmoOnboarding`).

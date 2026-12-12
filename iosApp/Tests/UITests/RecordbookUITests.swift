@@ -3,7 +3,7 @@ import XCTest
 /// The recordbook on the shared demo session: the SwiftUI list as the tab's root under the native root header with the
 /// period menu, the subject page pushed on the recordbook stack with its three tabs, `Мои баллы` in a SwiftUI sheet
 /// hosting the shared sheet content, and the list at the accessibility text size AX1. The ids are the demo set's
-/// (`DemoRecordbook`, `DemoStudy`); the texts are Russian on an English iPhone.
+/// (`DemoRecordbook`, `DemoStudy`).
 final class RecordbookUITests: XCTestCase {
     private let rootTimeout: TimeInterval = 30
     private let stepTimeout: TimeInterval = 10

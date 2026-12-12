@@ -162,4 +162,20 @@ class DateTextsParityTest {
         assertEquals("2026-09-01T09:30+03:00", text)
         assertEquals(Instant.parse("2026-09-01T06:30:00Z"), DateTexts.parseOffsetInstant(text))
     }
+
+    @Test
+    fun `English localizes calendar labels and preserves academic time`() {
+        val language = AppLanguage.current
+        val sample = samples.first { it.local.date.toString() == "2025-09-01" }
+        try {
+            AppLanguage.select("en-GB")
+            assertEquals("Monday, 1 September", sample.local.date.format(DateTexts.WEEKDAY_DAY_MONTH))
+            assertEquals("September", DateTexts.standaloneMonth(sample.local.date.month))
+            assertEquals("00:00", sample.local.time.format(DateTexts.TIME))
+            AppLanguage.select("de")
+            assertEquals("понедельник, 1 сентября", sample.local.date.format(DateTexts.WEEKDAY_DAY_MONTH))
+        } finally {
+            AppLanguage.select(language.tag)
+        }
+    }
 }

@@ -96,8 +96,6 @@ class SportAutoSignFlow(
                 limit = availability.limits.limit,
             )
 
-            // Pinned to Russian "1 сент. 2026 г., 09:30:00" in the academic zone; java.time followed the
-            // device locale and the offset Backend sent.
             else -> SportAutoSignDecision.LimitReached(
                 availability.limits.nextAvailableAt
                     .toLocalDateTime(timeProvider.timeZone)

@@ -37,10 +37,23 @@ import dev.alllexey.itmowidgets.core.testing.FakeSubjectLinksRepository
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.resources.presentation.SubjectLinksUiState
 import dev.alllexey.itmowidgets.feature.resources.presentation.SubjectLinksViewModel
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_cancel
+import dev.alllexey.itmowidgets.shared.compose.strings.links_author
+import dev.alllexey.itmowidgets.shared.compose.strings.links_delete
+import dev.alllexey.itmowidgets.shared.compose.strings.links_delete_confirm
+import dev.alllexey.itmowidgets.shared.compose.strings.links_rejected_reason
+import dev.alllexey.itmowidgets.shared.compose.strings.links_score
+import dev.alllexey.itmowidgets.shared.compose.strings.links_status_rejected
+import dev.alllexey.itmowidgets.shared.compose.strings.links_unpin
+import dev.alllexey.itmowidgets.shared.compose.strings.links_vote_down
+import dev.alllexey.itmowidgets.shared.compose.strings.links_vote_up
+import dev.alllexey.itmowidgets.shared.compose.strings.sheet_scores_action
 import dev.alllexey.itmowidgets.testkit.RobolectricTestRunner
 import dev.alllexey.itmowidgets.testkit.RunWith
 import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
+import dev.alllexey.itmowidgets.testkit.testString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -57,8 +70,11 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "+w411dp-h891dp")
 class LinkActionsSheetTest {
+    private val upLabel get() = testString(Res.string.links_vote_up)
+    private val downLabel get() = testString(Res.string.links_vote_down)
+    private val scorePrefix get() = testString(Res.string.links_score, 0).removeSuffix("0")
 
     private val effects = mutableListOf<String>()
     private var dismissed = 0
@@ -80,19 +96,19 @@ class LinkActionsSheetTest {
         fun assertScore(score: String, vote: Int) {
             waitForIdle()
             onNode(hasText(score)).assertExists()
-            thumb("Полезная ссылка").apply { if (vote > 0) assertIsSelected() else assertIsNotSelected() }
-            thumb("Бесполезная ссылка").apply { if (vote < 0) assertIsSelected() else assertIsNotSelected() }
+            thumb(upLabel).apply { if (vote > 0) assertIsSelected() else assertIsNotSelected() }
+            thumb(downLabel).apply { if (vote < 0) assertIsSelected() else assertIsNotSelected() }
         }
 
         // The vote sits by the title, above the first action; another student's link names its author.
-        assertTrue(thumb("Бесполезная ссылка").getBoundsInRoot().bottom <= row(LinkAction.OPEN).getBoundsInRoot().top)
-        onNodeWithText("Автор: Синтетический Автор").assertIsDisplayed()
+        assertTrue(thumb(downLabel).getBoundsInRoot().bottom <= row(LinkAction.OPEN).getBoundsInRoot().top)
+        onNodeWithText(testString(Res.string.links_author, "Синтетический Автор")).assertIsDisplayed()
         assertScore("0", 0)
-        thumb("Полезная ссылка").performClick()
+        thumb(upLabel).performClick()
         assertScore("1", 1)
-        thumb("Полезная ссылка").performClick()
+        thumb(upLabel).performClick()
         assertScore("0", 0)
-        thumb("Бесполезная ссылка").performClick()
+        thumb(downLabel).performClick()
         assertScore("−1", -1)
         assertEquals(0, dismissed)
         assertTouchTargets()
@@ -105,7 +121,7 @@ class LinkActionsSheetTest {
 
         assertTrue(row(LinkAction.OPEN).getBoundsInRoot().bottom <= row(LinkAction.SCORES).getBoundsInRoot().top)
         row(LinkAction.SCORES).getBoundsInRoot().let { assertTrue(it.bottom - it.top >= 48.dp) }
-        onNodeWithText("Мои баллы").performClick()
+        onNodeWithText(testString(Res.string.sheet_scores_action)).performClick()
         assertEquals(listOf("scores:others-sheet"), effects)
     }
 
@@ -120,16 +136,16 @@ class LinkActionsSheetTest {
     fun actionsSheetShowsTheOwnScoreWithoutThumbsAndNothingForAPrivateLink() = runComposeUiTest {
         setContent { Sheet(SubjectLinksSamples.content, "own-scores") }
 
-        onNode(hasContentDescription("Рейтинг 5")).assertExists()
-        onAllNodesWithContentDescription("Полезная ссылка").assertCountEquals(0)
-        onAllNodesWithContentDescription("Бесполезная ссылка").assertCountEquals(0)
+        onNode(hasContentDescription(testString(Res.string.links_score, 5))).assertExists()
+        onAllNodesWithContentDescription(upLabel).assertCountEquals(0)
+        onAllNodesWithContentDescription(downLabel).assertCountEquals(0)
     }
 
     @Test
     fun anOwnPrivateLinkHasNoScoreAndNoAuthor() = runComposeUiTest {
         setContent { Sheet(SubjectLinksSamples.content, "own-other") }
 
-        onAllNodes(hasContentDescription("Рейтинг", substring = true)).assertCountEquals(0)
+        onAllNodes(hasContentDescription(scorePrefix, substring = true)).assertCountEquals(0)
         onNodeWithTag(LinkActionsSheetTestTags.row(LinkAction.AUTHOR)).assertDoesNotExist()
         assertEquals(listOf(LinkAction.OPEN, LinkAction.COPY, LinkAction.PIN, LinkAction.EDIT, LinkAction.DELETE), rows())
     }
@@ -138,9 +154,9 @@ class LinkActionsSheetTest {
     fun actionsSheetHidesThumbsUnderAVoteRestriction() = runComposeUiTest {
         setContent { Sheet(SubjectLinksSamples.restricted, "tasks-flow") }
 
-        onNode(hasContentDescription("Рейтинг 0")).assertExists()
-        onAllNodesWithContentDescription("Полезная ссылка").assertCountEquals(0)
-        onAllNodesWithContentDescription("Бесполезная ссылка").assertCountEquals(0)
+        onNode(hasContentDescription(testString(Res.string.links_score, 0))).assertExists()
+        onAllNodesWithContentDescription(upLabel).assertCountEquals(0)
+        onAllNodesWithContentDescription(downLabel).assertCountEquals(0)
     }
 
     @Test
@@ -148,11 +164,11 @@ class LinkActionsSheetTest {
         setContent { Sheet(SubjectLinksSamples.content, "own-rejected") }
 
         onNodeWithTag(LinkActionsSheetTestTags.NOTE).assertExists()
-        onNodeWithText("Причина: Ссылка ведёт на другой предмет").assertIsDisplayed()
-        onNodeWithText("отклонена", substring = true).assertIsDisplayed()
+        onNodeWithText(testString(Res.string.links_rejected_reason, "Ссылка ведёт на другой предмет")).assertIsDisplayed()
+        onNodeWithText(testString(Res.string.links_status_rejected), substring = true).assertIsDisplayed()
         assertEquals(listOf(LinkAction.OPEN, LinkAction.COPY, LinkAction.PIN, LinkAction.EDIT, LinkAction.DELETE), rows())
-        onNode(hasContentDescription("Рейтинг 0")).assertExists()
-        onAllNodesWithContentDescription("Полезная ссылка").assertCountEquals(0)
+        onNode(hasContentDescription(testString(Res.string.links_score, 0))).assertExists()
+        onAllNodesWithContentDescription(upLabel).assertCountEquals(0)
     }
 
     @Test
@@ -162,7 +178,7 @@ class LinkActionsSheetTest {
 
         onNodeWithTag(LinkActionsSheetTestTags.NOTE).assertDoesNotExist()
         assertEquals(listOf(LinkAction.OPEN, LinkAction.AUTHOR, LinkAction.COPY, LinkAction.PIN, LinkAction.REPORT), rows())
-        onNodeWithText("Открепить").performClick()
+        onNodeWithText(testString(Res.string.links_unpin)).performClick()
         waitForIdle()
 
         // Pinning the pinned link unpins it; the sheet closes once it succeeded.
@@ -185,7 +201,7 @@ class LinkActionsSheetTest {
         setContent { Sheet(SubjectLinksSamples.offline, "materials-all") }
 
         assertEquals(listOf(LinkAction.OPEN, LinkAction.AUTHOR, LinkAction.COPY), rows())
-        onAllNodesWithContentDescription("Полезная ссылка").assertCountEquals(0)
+        onAllNodesWithContentDescription(upLabel).assertCountEquals(0)
     }
 
     @Test
@@ -207,15 +223,15 @@ class LinkActionsSheetTest {
         setContent { Route(model(repository), "own-scores") }
 
         row(LinkAction.DELETE).performClick()
-        onNodeWithText("Удалить ссылку?").assertIsDisplayed()
-        onNodeWithText("Отмена").performClick()
+        onNodeWithText(testString(Res.string.links_delete_confirm)).assertIsDisplayed()
+        onNodeWithText(testString(Res.string.common_cancel)).performClick()
         waitForIdle()
-        onNodeWithText("Удалить ссылку?").assertDoesNotExist()
+        onNodeWithText(testString(Res.string.links_delete_confirm)).assertDoesNotExist()
         assertTrue(repository.actions.isEmpty())
 
         row(LinkAction.EDIT).performClick()
         row(LinkAction.DELETE).performClick()
-        onNode(hasText("Удалить") and hasAnyAncestor(isDialog())).performClick()
+        onNode(hasText(testString(Res.string.links_delete)) and hasAnyAncestor(isDialog())).performClick()
         waitForIdle()
 
         assertEquals(listOf("edit:own-scores"), effects)
@@ -263,7 +279,7 @@ class LinkActionsSheetTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h891dp")
+    @Config(qualifiers = "+w320dp-h891dp")
     fun longTitlesFitAtLargeFontOnANarrowScreen() = runComposeUiTest {
         setContent { Sheet(SubjectLinksSamples.content, "own-rejected", NARROW_WIDTH, NARROW_FONT_SCALE) }
 

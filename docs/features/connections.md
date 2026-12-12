@@ -198,7 +198,7 @@ closed and, once per sign-in end, a local notification on the `connections` chan
 ## Texts
 
 Scope titles and descriptions come from Backend (`ScopeInfo` and the `widgets:*` entries of `PairingGrant`, by
-`Accept-Language`, which every Backend request carries as `APP_LANGUAGE`), as does a grant's `purpose` from the
+`Accept-Language`, which every Backend request carries as the selected app language), as does a grant's `purpose` from the
 registry: an exception to ADR 0028, so a new scope or client needs no app release. Everything else, the ITMO grants'
 texts included, is in `strings_connections.xml`.
 

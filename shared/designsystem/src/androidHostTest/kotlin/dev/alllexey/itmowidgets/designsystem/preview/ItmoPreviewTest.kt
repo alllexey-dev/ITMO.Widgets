@@ -46,7 +46,7 @@ class ItmoPreviewTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp")
+    @Config(qualifiers = "+w411dp-h891dp")
     fun `a long name fits one line at 1_0 on a phone`() {
         render(PreviewAppearance.Light)
 
@@ -54,7 +54,7 @@ class ItmoPreviewTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h891dp")
+    @Config(qualifiers = "+w320dp-h891dp")
     fun `a long name overflows at 1_3 in 320 dp`() {
         RuntimeEnvironment.setFontScale(PreviewAppearance.GreenNarrow.fontScale)
         render(PreviewAppearance.GreenNarrow)

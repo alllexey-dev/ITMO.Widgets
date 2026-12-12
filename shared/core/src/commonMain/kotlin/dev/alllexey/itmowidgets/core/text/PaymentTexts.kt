@@ -28,15 +28,16 @@ data class BalanceLine(val label: UiText, val amount: UiText, val tone: PaymentT
 object PaymentTexts {
 
     /**
-     * `1 500 ₽`, `1 500,50 ₽`: the number with groups of three split by no-break spaces and kopecks only when there
-     * are any, the currency from the string resource.
+     * The amount uses the app language, with kopecks when present and the currency from the catalog.
      */
     fun money(money: Money): UiText {
         val kopecks = abs(money.kopecks)
-        val rubles = (kopecks / Money.KOPECKS_PER_RUBLE).toString().reversed().chunked(GROUP).joinToString(NBSP).reversed()
+        val language = AppLanguage.current
+        val rubles = (kopecks / Money.KOPECKS_PER_RUBLE).toString().reversed().chunked(GROUP)
+            .joinToString(language.groupingSeparator).reversed()
         val fraction = (kopecks % Money.KOPECKS_PER_RUBLE).toInt()
         val sign = if (money.isNegative) MINUS else ""
-        val decimals = if (fraction == 0) "" else "," + fraction.toString().padStart(2, '0')
+        val decimals = if (fraction == 0) "" else language.decimalSeparator + fraction.toString().padStart(2, '0')
         return UiText.Res(CoreStrings.payment_money, listOf("$sign$rubles$decimals"))
     }
 
@@ -94,6 +95,5 @@ object PaymentTexts {
 
     private const val SEPARATOR = " \u00B7 "
     private const val GROUP = 3
-    private const val NBSP = "\u00A0"
     private const val MINUS = "\u2212"
 }

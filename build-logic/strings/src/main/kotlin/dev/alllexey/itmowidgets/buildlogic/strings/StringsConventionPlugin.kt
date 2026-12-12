@@ -42,11 +42,11 @@ class StringsConventionPlugin : Plugin<Project> {
             description = "Android copies of the composeResources files named by androidExport(...) and of the " +
                 "drawables after androidExportDrawables()."
             module.set(project.name)
-            paths.set(extension.androidExports)
+            paths.set(extension.androidExports.map { AndroidStringsExport.withTranslations(it) })
             drawables.set(extension.androidDrawables)
             sourcePrefix.set(resources.asFile.relativeTo(root).invariantSeparatorsPath)
             resourcesDir.set(resources)
-            sources.from(extension.androidExports.map { list -> list.map { resources.file(it) } })
+            sources.from(paths.map { list -> list.map { resources.file(it) } })
             sources.from(
                 extension.androidDrawables.map { export ->
                     if (export) listOf(resources.dir(AndroidStringsExport.DRAWABLE_DIR)) else emptyList()
@@ -80,9 +80,9 @@ class StringsConventionPlugin : Plugin<Project> {
     private fun Project.registerCatalogCheck() {
         val root = isolated.rootProject.projectDirectory
         val catalog = files(
-            layout.projectDirectory.dir("src/main/res/values").asFileTree.matching { include("strings_*.xml") },
+            layout.projectDirectory.dir("src/main/res").asFileTree.matching { include("values*/strings_*.xml") },
             root.dir("shared").asFileTree.matching { include("*/$COMPOSE_RESOURCES/values*/strings*.xml") },
-            root.dir("iosApp/Strings").asFileTree.matching { include("strings_ios*.xml") },
+            root.dir("iosApp/Strings").asFileTree.matching { include("strings_ios*.xml", "values-*/strings_ios*.xml") },
         )
         val shared = root.dir(APPLE_SHARED)
         val export = tasks.register<ExportAppleStrings>("exportAppleStrings") {

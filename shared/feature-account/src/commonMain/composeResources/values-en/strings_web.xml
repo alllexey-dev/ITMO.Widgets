@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="itmo_web_download_failed">Couldn’t download the file. Try opening the page in a browser</string>
+    <string name="itmo_web_file_open_failed">No app is available to open this file</string>
+    <string name="itmo_web_reload">Refresh page</string>
+    <string name="itmo_web_more">More</string>
+    <string name="itmo_web_back">Back</string>
+    <string name="itmo_web_forward">Forward</string>
+    <string name="itmo_web_external">Open in browser</string>
+    <string name="itmo_web_copy_link">Copy link</string>
+    <string name="itmo_web_link_copied">Link copied</string>
+    <string name="itmo_web_share">Share</string>
+    <string name="itmo_web_error_title">Couldn’t open the page</string>
+    <string name="itmo_web_error_description">Check your internet connection and try again</string>
+    <string name="itmo_web_download_started">Downloading file</string>
+    <string name="itmo_services_title">ITMO services</string>
+    <string name="itmo_services_more">More</string>
+    <string name="itmo_services_sign_in_title">Websites will ask you to sign in</string>
+    <string name="itmo_services_sign_in_text">There is no ITMO.ID session on this phone. Sign in once to open the websites directly.</string>
+    <string name="itmo_site_my_itmo">My ITMO</string>
+    <string name="itmo_site_isu">ISU</string>
+    <string name="itmo_site_bars">BARS</string>
+    <string name="itmo_site_bars_subtitle">Current semester points</string>
+    <string name="itmo_site_helpdesk">Helpdesk</string>
+    <string name="itmo_site_helpdesk_subtitle">Requests to university services</string>
+    <string name="itmo_site_se">se.ifmo.ru</string>
+    <string name="itmo_site_se_subtitle">CS department website</string>
+    <string name="itmo_site_se_lms">CS department LMS</string>
+    <string name="itmo_site_se_lms_subtitle">Courses and study materials</string>
+    <string name="itmo_site_physics">Physics</string>
+    <string name="itmo_site_physics_subtitle">FTMF courses</string>
+    <string name="itmo_web_dialog_ok">OK</string>
+</resources>

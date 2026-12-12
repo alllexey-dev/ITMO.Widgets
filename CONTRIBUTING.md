@@ -42,7 +42,8 @@ relevant commands from [docs/testing.md](docs/testing.md) locally first; CI deta
   whitespace, final newline.
 - Follow the layering and rules in [docs/architecture.md](docs/architecture.md);
   the Konsist suite enforces most of them.
-- User-visible text is Russian and lives in string resources; the design
-  rules are in [docs/design.md](docs/design.md).
+- Put user-visible text in the Russian catalog and add its English translation. See
+  [Typography and content](docs/design.md#typography-and-content) and the
+  [localization decision](docs/adr/0042-app-localization.md).
 - Comments explain a non-obvious why or an invariant, not what the code does.
 - Tests live at the layer where the behaviour lives and use synthetic data.

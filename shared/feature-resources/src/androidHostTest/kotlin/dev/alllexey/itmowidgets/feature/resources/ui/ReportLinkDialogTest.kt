@@ -29,10 +29,19 @@ import dev.alllexey.itmowidgets.core.testing.FakeSubjectLinksRepository
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEvent
 import dev.alllexey.itmowidgets.feature.resources.presentation.SubjectLinksViewModel
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_cancel
+import dev.alllexey.itmowidgets.shared.compose.strings.common_error_network
+import dev.alllexey.itmowidgets.shared.compose.strings.links_report_broken
+import dev.alllexey.itmowidgets.shared.compose.strings.links_report_other
+import dev.alllexey.itmowidgets.shared.compose.strings.links_report_send
+import dev.alllexey.itmowidgets.shared.compose.strings.links_report_spam
+import dev.alllexey.itmowidgets.shared.compose.strings.links_report_wrong_subject
 import dev.alllexey.itmowidgets.testkit.RobolectricTestRunner
 import dev.alllexey.itmowidgets.testkit.RunWith
 import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
+import dev.alllexey.itmowidgets.testkit.testString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -47,7 +56,7 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w320dp-h891dp")
+@Config(qualifiers = "+w320dp-h891dp")
 class ReportLinkDialogTest {
 
     private val links = FakeSubjectLinksRepository().apply {
@@ -62,30 +71,36 @@ class ReportLinkDialogTest {
         val model = model()
         setContent { Report(model) }
 
-        REASONS.forEach { onNodeWithText(it).assertIsDisplayed() }
+        val reasons = listOf(
+            Res.string.links_report_broken,
+            Res.string.links_report_wrong_subject,
+            Res.string.links_report_spam,
+            Res.string.links_report_other,
+        ).map { testString(it) }
+        reasons.forEach { onNodeWithText(it).assertIsDisplayed() }
         assertTrue(
-            onNodeWithText(REASONS[0]).fetchSemanticsNode().boundsInRoot.top <
-                onNodeWithText(REASONS[3]).fetchSemanticsNode().boundsInRoot.top,
+            onNodeWithText(reasons[0]).fetchSemanticsNode().boundsInRoot.top <
+                onNodeWithText(reasons[3]).fetchSemanticsNode().boundsInRoot.top,
         )
-        onNodeWithText("Отправить").assertIsNotEnabled()
+        onNodeWithText(testString(Res.string.links_report_send)).assertIsNotEnabled()
         assertTouchTargets()
         assertNoTextOverflow()
 
-        onNodeWithText(REASONS[1]).performClick()
-        onNodeWithText(REASONS[1]).assertIsSelected()
+        onNodeWithText(reasons[1]).performClick()
+        onNodeWithText(reasons[1]).assertIsSelected()
         onNode(hasSetTextAction()).performTextInput("  $COMMENT  ")
-        onNodeWithText("Отправить").assertIsEnabled().performClick()
+        onNodeWithText(testString(Res.string.links_report_send)).assertIsEnabled().performClick()
         waitForIdle()
 
-        onNodeWithText("Нет связи. Проверьте интернет.").assertIsDisplayed()
+        onNodeWithText(testString(Res.string.common_error_network)).assertIsDisplayed()
         assertEquals(false, done)
         assertEquals(listOf("report:materials-all:WRONG_SUBJECT"), links.actions)
 
         links.result = AppResult.Success(Unit)
-        onNodeWithText("Отправить").performClick()
+        onNodeWithText(testString(Res.string.links_report_send)).performClick()
         waitForIdle()
 
-        onNodeWithText("Нет связи. Проверьте интернет.").assertDoesNotExist()
+        onNodeWithText(testString(Res.string.common_error_network)).assertDoesNotExist()
         assertTrue(done)
         assertEquals(2, links.actions.size)
     }
@@ -97,7 +112,7 @@ class ReportLinkDialogTest {
         onNode(hasSetTextAction()).performTextInput("ж".repeat(600))
         onNodeWithText("500/500").assertIsDisplayed()
 
-        onNodeWithText("Отмена").performClick()
+        onNodeWithText(testString(Res.string.common_cancel)).performClick()
         assertEquals(1, dismissed)
         assertTrue(links.actions.isEmpty())
     }
@@ -146,6 +161,5 @@ class ReportLinkDialogTest {
         const val NARROW_FONT_SCALE = 1.3f
         const val LINK_ID = "materials-all"
         const val COMMENT = "Ссылка на курс другого семестра"
-        val REASONS = listOf("Не открывается", "Другой предмет", "Спам", "Другое")
     }
 }

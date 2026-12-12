@@ -6,21 +6,32 @@ import dev.alllexey.itmowidgets.core.schedule.ScheduleChangeKind
 import dev.alllexey.itmowidgets.core.schedule.lessonTypeName
 import dev.alllexey.itmowidgets.core.testing.scheduleChange
 import dev.alllexey.itmowidgets.core.testing.slot
+import dev.alllexey.itmowidgets.shared.core.CorePlurals
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 /**
  * The common builders resolve to the Russian text notifications and widgets show, character for character.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = Application::class)
+@Config(sdk = [35], qualifiers = "ru", application = Application::class)
 class SharedTextsRussianTest {
+    private val savedLocale = Locale.getDefault()
+
+    @Before
+    fun useRussianCatalog() = Locale.setDefault(Locale.forLanguageTag("ru"))
+
+    @After
+    fun restoreLocale() = Locale.setDefault(savedLocale)
 
     @Test
     fun `added and cancelled lessons`() {
@@ -105,6 +116,14 @@ class SharedTextsRussianTest {
             listOf("Нет пар", "Лекция", "Лабораторная", "Практика", "Пара", "Экзамен", "Зачёт", "Консультация", "Спорт"),
             names
         )
+    }
+
+    @Test
+    fun `English resource environment selects English text and plural forms`() {
+        Locale.setDefault(Locale.forLanguageTag("en-GB"))
+        assertEquals("Lecture", lessonTypeName(1).text())
+        assertEquals("1 class", UiText.Plural(CorePlurals.schedule_lesson_count, 1, listOf(1)).text())
+        assertEquals("21 classes", UiText.Plural(CorePlurals.schedule_lesson_count, 21, listOf(21)).text())
     }
 
     private fun UiText.text(): String = runBlocking { resolve() }

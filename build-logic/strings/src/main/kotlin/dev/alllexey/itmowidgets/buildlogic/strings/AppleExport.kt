@@ -95,9 +95,7 @@ object XcStrings {
     /** The table of a catalog file, or null for a file the export leaves out. */
     fun tableOf(file: CatalogFile): String? {
         val name = file.fileName
-        val directory = file.path.substringBeforeLast('/', "").substringAfterLast('/')
         return when {
-            directory.startsWith("values-") -> null
             name == DEBUG_FILE -> null
             name == StringCatalogRules.PLATFORM_FILE || IOS_FILE.matches(name) -> LOCALIZABLE
             else -> name.removeSuffix(".xml")
@@ -107,21 +105,30 @@ object XcStrings {
     /** Table name -> `.xcstrings` text; tables without entries are not written. */
     fun tables(catalog: List<CatalogFile>, rows: List<AppleTableRow>): Map<String, String> {
         val byTable = mutableMapOf<String, MutableMap<String, Any>>()
-        catalog.forEach { file ->
+        val translations = catalog.filter { it.language != SOURCE_LANGUAGE }.groupBy { it.sourcePath }
+        val byKey = mutableMapOf<String, Map<String, Any>>()
+        catalog.filter { it.language == SOURCE_LANGUAGE }.forEach { file ->
             val table = tableOf(file) ?: return@forEach
-            file.entries.forEach { entry -> put(byTable, table, entry.key, unit(file, entry)) }
+            val entriesByLanguage = (listOf(file) + translations[file.path].orEmpty()).associateWith { localized ->
+                localized.entries.associateBy { it.key }
+            }
+            file.entries.forEach { entry ->
+                val localizations = entriesByLanguage.entries.mapNotNull { (localized, entries) ->
+                    entries[entry.key]?.let { localized.language to localization(localized, it) }
+                }.toMap()
+                put(byTable, table, entry.key, unit("Generated from ${file.fileName}", localizations))
+                if (!entry.isPlural) {
+                    byKey[entry.key] = unit("Generated from ${file.fileName} (${entry.key})", localizations)
+                }
+            }
         }
-        val byKey = catalog.filter { tableOf(it) != null }
-            .flatMap { file -> file.entries.map { it.key to (file to it) } }.toMap()
         rows.forEach { row ->
             val name = "${AppleExport.TABLES_FILE}: ${row.table}.${row.key}"
-            val (file, entry) = byKey[row.source] ?: throw GradleException("$name names no catalog key ${row.source}")
-            if (entry.isPlural) throw GradleException("$name names the plural ${row.source}")
-            val comment = "Generated from ${file.fileName} (${row.source})"
-            put(byTable, row.table, row.key, string(comment, entry.texts.single()))
+            val entry = byKey[row.source] ?: throw GradleException("$name names no string key ${row.source}")
+            put(byTable, row.table, row.key, entry)
         }
         return byTable.toSortedMap().mapValues { (_, strings) ->
-            XcodeJson.write(mapOf("sourceLanguage" to LANGUAGE, "strings" to strings, "version" to "1.0"))
+            XcodeJson.write(mapOf("sourceLanguage" to SOURCE_LANGUAGE, "strings" to strings, "version" to "1.0"))
         }
     }
 
@@ -130,13 +137,12 @@ object XcStrings {
         if (strings.put(key, unit) != null) throw GradleException("$key appears twice in the Apple table $table")
     }
 
-    private fun unit(file: CatalogFile, entry: CatalogEntry): Map<String, Any> {
+    private fun localization(file: CatalogFile, entry: CatalogEntry): Map<String, Any> {
         if (entry.markup) throw GradleException("${file.path}: ${entry.key} has markup the Apple export cannot carry")
-        val comment = "Generated from ${file.fileName}"
-        if (!entry.isPlural) return string(comment, entry.texts.single())
+        if (!entry.isPlural) return stringUnit(appleValue(entry.texts.single()))
         val forms = entry.forms.mapValues { (_, text) -> appleValue(text) }
         val plural = mapOf("plural" to forms.mapValues { (_, value) -> stringUnit(value) })
-        val localization = when {
+        return when {
             entry.forms.values.any { COUNT.containsMatchIn(it) } -> mapOf("variations" to plural)
             entry.forms.values.none { PLACEHOLDER.containsMatchIn(it) } -> mapOf(
                 "stringUnit" to mapOf("state" to STATE, "value" to "%#@$COUNT_NAME@"),
@@ -148,17 +154,14 @@ object XcStrings {
                 "${file.path}: ${entry.key} has arguments but no %1\$d; Apple selects a plural by argument 1",
             )
         }
-        return entry(comment, localization)
     }
-
-    private fun string(comment: String, text: String) = entry(comment, stringUnit(appleValue(text)))
 
     private fun stringUnit(value: String) = mapOf("stringUnit" to mapOf("state" to STATE, "value" to value))
 
-    private fun entry(comment: String, localization: Map<String, Any>) = mapOf(
+    private fun unit(comment: String, localizations: Map<String, Any>) = mapOf(
         "comment" to comment,
         "extractionState" to "manual",
-        "localizations" to mapOf(LANGUAGE to localization),
+        "localizations" to localizations,
     )
 
     /** An Android resource value as an Apple format string: escapes resolved, `%N$s` -> `%N$@`, `%N$d` -> `%N$lld`. */
@@ -172,7 +175,6 @@ object XcStrings {
         }
     }
 
-    private const val LANGUAGE = "ru"
     private const val STATE = "translated"
     private const val COUNT_NAME = "count"
     private const val DEBUG_FILE = "strings_debug.xml"

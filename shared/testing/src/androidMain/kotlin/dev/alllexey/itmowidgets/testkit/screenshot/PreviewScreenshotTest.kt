@@ -18,7 +18,6 @@ import org.junit.Test
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
 
 /**
  * Renders every `@Preview` of a module's `commonMain` into `<module>/screenshots/<base>_<appearance>.png`. A module
@@ -30,7 +29,7 @@ import org.robolectric.RuntimeEnvironment
  *
  * [PreviewScreenshotRunner] makes one test per [PreviewCase] (`capture[<base>_<appearance>]`) and one `baselines`
  * test that checks the directory against the previews ([BaselineInventory]). Each capture sets the window from the
- * case (Russian, width, height, night mode, density) and the font scale, provides the appearance to `ItmoPreview`,
+ * case (width, height, night mode, density) and the font scale, provides the appearance to `ItmoPreview`,
  * stops the clock after two frames, so animations are frozen at a fixed time, and runs the ATF checks.
  */
 @RunWith(PreviewScreenshotRunner::class)
@@ -50,8 +49,7 @@ abstract class PreviewScreenshotTest {
     private val window = object : ExternalResource() {
         override fun before() {
             val case = case ?: return
-            RuntimeEnvironment.setQualifiers(case.qualifiers)
-            RuntimeEnvironment.setFontScale(case.appearance.fontScale)
+            case.size.configure(case.appearance)
         }
     }
 

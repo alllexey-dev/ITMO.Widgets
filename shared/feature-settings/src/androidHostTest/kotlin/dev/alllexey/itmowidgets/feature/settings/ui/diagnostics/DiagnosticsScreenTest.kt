@@ -21,8 +21,19 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.settings.presentation.DiagnosticsUiState
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_back
+import dev.alllexey.itmowidgets.shared.compose.strings.common_cancel
+import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_clear
+import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_clear_confirm_message
+import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_clear_confirm_title
+import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_empty_title
+import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_level_crash
+import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_level_error
+import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_level_warning
 import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
+import dev.alllexey.itmowidgets.testkit.testString
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +47,7 @@ import org.robolectric.annotation.Config
  * text that fits at 320 dp and font scale 1.3. The clipboard and its message are the host's.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w320dp-h891dp")
+@Config(qualifiers = "+w320dp-h891dp")
 class DiagnosticsScreenTest {
 
     @get:Rule
@@ -59,8 +70,13 @@ class DiagnosticsScreenTest {
             compose.onNodeWithText(entry.message, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
         }
         assertEquals(tops.sorted(), tops)
-        for (level in listOf("Падение", "Ошибка", "Предупреждение")) {
-            compose.onNodeWithText(level, useUnmergedTree = true).assertExists()
+        val levels = listOf(
+            Res.string.diagnostics_level_crash,
+            Res.string.diagnostics_level_error,
+            Res.string.diagnostics_level_warning,
+        )
+        for (level in levels) {
+            compose.onNodeWithText(testString(level), useUnmergedTree = true).assertExists()
         }
         compose.onNodeWithText(DiagnosticsSamples.timeLabel(DiagnosticsSamples.entries.first()), useUnmergedTree = true)
             .assertExists()
@@ -79,7 +95,7 @@ class DiagnosticsScreenTest {
         state = DiagnosticsUiState.Content(emptyList())
         compose.waitForIdle()
         compose.onNodeWithTag(DiagnosticsTestTags.EMPTY).assertExists()
-        compose.onNodeWithText("Ошибок нет").assertExists()
+        compose.onNodeWithText(testString(Res.string.diagnostics_empty_title)).assertExists()
         compose.onNodeWithTag(DiagnosticsTestTags.COPY).assertIsNotEnabled().performClick()
         compose.onNodeWithTag(DiagnosticsTestTags.CLEAR).assertIsNotEnabled().performClick()
         compose.onNode(isDialog()).assertDoesNotExist()
@@ -87,7 +103,7 @@ class DiagnosticsScreenTest {
         state = DiagnosticsUiState.Content(DiagnosticsSamples.entries)
         compose.waitForIdle()
         compose.onNodeWithTag(DiagnosticsTestTags.COPY).assertIsEnabled().performClick()
-        compose.onNodeWithContentDescription("Назад").performClick()
+        compose.onNodeWithContentDescription(testString(Res.string.common_back)).performClick()
         assertEquals(1, copies)
         assertEquals(1, backs)
         assertEquals(0, clears)
@@ -98,14 +114,14 @@ class DiagnosticsScreenTest {
         show()
 
         compose.onNodeWithTag(DiagnosticsTestTags.CLEAR).performClick()
-        compose.onNodeWithText("Очистить журнал?").assertExists()
-        compose.onNodeWithText("Записи удалятся с устройства, восстановить их не получится.").assertExists()
-        compose.onNode(dialogButton("Отмена")).performClick()
+        compose.onNodeWithText(testString(Res.string.diagnostics_clear_confirm_title)).assertExists()
+        compose.onNodeWithText(testString(Res.string.diagnostics_clear_confirm_message)).assertExists()
+        compose.onNode(dialogButton(testString(Res.string.common_cancel))).performClick()
         compose.onNode(isDialog()).assertDoesNotExist()
         assertEquals(0, clears)
 
         compose.onNodeWithTag(DiagnosticsTestTags.CLEAR).performClick()
-        compose.onNode(dialogButton("Очистить")).performClick()
+        compose.onNode(dialogButton(testString(Res.string.diagnostics_clear))).performClick()
         compose.onNode(isDialog()).assertDoesNotExist()
         assertEquals(1, clears)
     }

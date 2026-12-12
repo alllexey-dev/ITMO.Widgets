@@ -2,7 +2,7 @@ package dev.alllexey.itmowidgets.core.platform
 
 import android.os.Build
 
-/** Android offers every feature; the wallpaper's colours only from Android 12 (API 31). */
+/** Android offers every feature; the wallpaper's colours from Android 12 (API 31), the app language from 13 (API 33). */
 val AndroidPlatformCapabilities = PlatformCapabilities(
     quickSettingsTile = true,
     backgroundWorkSettings = true,
@@ -18,4 +18,5 @@ val AndroidPlatformCapabilities = PlatformCapabilities(
     pinWidgets = true,
     lockScreenWidgets = false,
     pushSwitches = true,
+    appLanguage = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
 )

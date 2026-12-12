@@ -31,4 +31,5 @@ val IosPlatformCapabilities = PlatformCapabilities(
     pinWidgets = false,
     lockScreenWidgets = true,
     pushSwitches = false,
+    appLanguage = true,
 )

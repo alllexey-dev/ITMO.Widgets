@@ -151,7 +151,8 @@ class SettingsViewModelTest {
                     SettingRowId.LICENSE_PLANS,
                     SettingRowId.LICENSE_MAPLIBRE,
                     SettingRowId.LICENSE_NOTO,
-                    SettingRowId.BARS
+                    SettingRowId.BARS,
+                    SettingRowId.APP_LANGUAGE
                 ),
                 items.map(SettingItem::id).toSet()
             )

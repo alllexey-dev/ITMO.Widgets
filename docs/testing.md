@@ -46,6 +46,13 @@ scripts/verify.sh checks                                # Gradle-free checks: do
 
 Add `--tests '*ScheduleRepositoryImplTest'` to run one class.
 
+Robolectric starts in Russian for UI tests. Use additive qualifiers such as
+`@Config(qualifiers = "+w320dp-h891dp")` or `"+night"` to keep that language.
+A qualifier without `+` replaces the configuration, including its locale.
+Use a test tag for actions and `testString(Res.string.common_back)` for a
+localized label. Resolve labels inside the test after Robolectric starts.
+Use `@Config(qualifiers = "+en")` to exercise a case in English.
+
 ## Screenshot tests
 
 Each module renders every `@Preview` of its `androidMain` with Roborazzi on
@@ -60,6 +67,7 @@ scripts/verify.sh shots feature-schedule --record -Pshots.appearance=full  # als
 scripts/verify.sh shots app                             # :app (shell chrome, debug screens, widget theme)
 scripts/verify.sh shots all                             # every module plus :app, as CI does
 scripts/verify.sh shots all --gallery /tmp/shots        # render everything into a new directory, no compare
+scripts/verify.sh shots feature-reviews --gallery /tmp/shots-en -Pshots.locale=en
 ```
 
 - Baselines are `<module>/screenshots/<Preview>_<appearance>.png`. A run also
@@ -75,6 +83,9 @@ scripts/verify.sh shots all --gallery /tmp/shots        # render everything into
   check off for named previews, only for an exception [the design rules](design.md) list: `narrowTouchTargetExemptions`
   for their 320 dp captures, `denseTouchTargetExemptions` for every capture (`PreviewScreenshots`).
 - Galleries are for review only; never copy a gallery PNG into `screenshots/`.
+- Baselines use Russian. English captures require a gallery so that recording
+  them leaves the Russian baselines intact. Sample names and user content stay
+  in their original language.
 
 ## Instrumented tests
 

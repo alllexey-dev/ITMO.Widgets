@@ -164,7 +164,7 @@ android {
             )
         }
     }
-    androidResources { localeFilters += "ru" }
+    androidResources { localeFilters += listOf("ru", "en") }
     bundle { language { enableSplit = false } }
     buildFeatures {
         buildConfig = true

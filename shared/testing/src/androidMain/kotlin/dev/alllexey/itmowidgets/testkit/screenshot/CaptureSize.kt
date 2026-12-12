@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.testkit.screenshot
 
 import dev.alllexey.itmowidgets.designsystem.preview.PreviewAppearance
+import org.robolectric.RuntimeEnvironment
 
 /**
  * The window a capture renders in, as Robolectric qualifiers. A preview that wraps its content is captured at its own
@@ -12,11 +13,16 @@ data class CaptureSize(
     val density: String = DENSITY,
 ) {
 
-    /** Russian like the app, the appearance's width and night mode, then the density (qualifier order matters). */
-    fun qualifiers(appearance: PreviewAppearance): String {
+    /** Keep the language configured by Robolectric when changing the window. */
+    private fun qualifiers(appearance: PreviewAppearance): String {
         val width = appearance.widthDp ?: widthDp
         val night = if (appearance.dark) "night" else "notnight"
-        return "ru-w${width}dp-h${heightDp}dp-$night-$density"
+        return "+w${width}dp-h${heightDp}dp-$night-$density"
+    }
+
+    fun configure(appearance: PreviewAppearance) {
+        RuntimeEnvironment.setQualifiers(qualifiers(appearance))
+        RuntimeEnvironment.setFontScale(appearance.fontScale)
     }
 
     companion object {

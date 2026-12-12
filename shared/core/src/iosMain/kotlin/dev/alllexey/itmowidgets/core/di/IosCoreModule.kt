@@ -52,7 +52,7 @@ import dev.alllexey.itmowidgets.core.storage.CrossProcessLock
 import dev.alllexey.itmowidgets.core.storage.DeviceHintPreferences
 import dev.alllexey.itmowidgets.core.storage.SignInLabelPreferences
 import dev.alllexey.itmowidgets.core.connections.SignInLabel
-import dev.alllexey.itmowidgets.core.text.APP_LANGUAGE
+import dev.alllexey.itmowidgets.core.text.AppLanguage
 import dev.alllexey.itmowidgets.core.storage.ExpiringSuspensionGuard
 import dev.alllexey.itmowidgets.core.storage.FileCrossProcessLock
 import dev.alllexey.itmowidgets.core.storage.SuspensionGuard
@@ -191,7 +191,7 @@ fun iosCoreModule(
             get(),
             clientVersion,
             IosClientVersion.headerFromMainBundle(installIds::installId),
-            { APP_LANGUAGE },
+            { AppLanguage.current.tag },
         )
     }
     single<UsersApi> { get<BackendClient>().users }

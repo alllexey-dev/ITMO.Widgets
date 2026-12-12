@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -19,13 +18,14 @@ import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.MaterialColors
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.debug.PreviewAppearance
+import dev.alllexey.itmowidgets.core.ui.LocalizedActivity
 
 /**
  * Isolated appearance host: no authenticated graph, repositories, or session fixtures. It shows one column at the
  * requested width: a plain [ScrollView] (`settings_scroll`) around [sectionsContainer] for the View rows other
  * features' tests add, or the view a test passes to [showContent], such as a `ComposeView` with `SettingsScreen`.
  */
-class SettingsPreviewActivity : AppCompatActivity() {
+class SettingsPreviewActivity : LocalizedActivity() {
 
     lateinit var sectionsContainer: LinearLayout
         private set

@@ -25,6 +25,16 @@ final class ShellUITests: XCTestCase {
         attachScreenshot(named: "me")
     }
 
+    func testEnglishAppLanguageLocalizesTheTabBar() {
+        let app = XCUIApplication.itmo(language: "en")
+        app.launch()
+        XCTAssertTrue(element(app, "shell.root.home").waitForExistence(timeout: rootTimeout))
+        let tabs = app.tabBars.firstMatch.buttons
+        XCTAssertEqual(tabs.element(boundBy: 0).label, "Today")
+        XCTAssertEqual(tabs.element(boundBy: 1).label, "Schedule")
+        attachScreenshot(named: "today-en")
+    }
+
     func testPassAccessoryShowsOnTodayOnly() {
         let app = XCUIApplication.itmo()
         app.launch()
@@ -178,7 +188,7 @@ final class ShellUITests: XCTestCase {
         XCTAssertFalse(element(app, "kit.demoBanner").exists)
     }
 
-    /// `me_sign_out`: the Compose texts are Russian on an English iPhone.
+    /// `me_sign_out` in the Russian demo.
     private static let signOutLabel = "Выйти"
 
     private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {

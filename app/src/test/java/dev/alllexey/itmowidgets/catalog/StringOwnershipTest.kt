@@ -72,13 +72,13 @@ class StringOwnershipTest {
     }
 
     @Test
-    fun `every string id is defined once`() {
+    fun `every string id is defined once per resource qualifier`() {
         val resourceDirs = sources.listFiles().orEmpty().map { File(it, "res") } +
             sharedModules.map { File(it, "src/commonMain/composeResources") }
         val names = resourceDirs
             .flatMap { res -> res.listFiles { dir -> dir.name.startsWith("values") }.orEmpty().toList() }
             .flatMap { dir -> dir.listFiles { file -> file.extension == "xml" }.orEmpty().toList() }
-            .flatMap { file -> entries(file).map { it.getAttribute("name") } }
+            .flatMap { file -> entries(file).map { "${file.parentFile.name}/${it.getAttribute("name")}" } }
         assertEquals(emptyList<String>(), names.groupBy { it }.filterValues { it.size > 1 }.keys.sorted())
     }
 

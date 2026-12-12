@@ -25,7 +25,7 @@ import dev.alllexey.itmowidgets.core.network.asBackendTokenSource
 import dev.alllexey.itmowidgets.core.platform.AppBuild
 import dev.alllexey.itmowidgets.core.session.RefreshRejections
 import dev.alllexey.itmowidgets.core.storage.InstallIdPreferences
-import dev.alllexey.itmowidgets.core.text.APP_LANGUAGE
+import dev.alllexey.itmowidgets.core.text.AppLanguage
 import io.ktor.client.engine.HttpClientEngine
 import org.koin.dsl.module
 
@@ -58,7 +58,7 @@ val networkModule = module {
             engine = get(),
             version = get(),
             client = get(),
-            language = { APP_LANGUAGE },
+            language = { AppLanguage.current.tag },
         )
     }
     single<UsersApi> { get<BackendClient>().users }

@@ -1,19 +1,21 @@
 package dev.alllexey.itmowidgets.feature.recordbook.domain
 
+import dev.alllexey.itmowidgets.core.text.AppLanguage
 import kotlin.math.abs
 
 /**
- * Points as the Russian `NumberFormat` with at most one fraction digit wrote them: `48,5`, `72`, `1 234,5` with a
- * no-break space between thousands. Rounding is HALF_EVEN on the double's exact binary value, as `DecimalFormat`
+ * Points in the app language with at most one fraction digit. Rounding is HALF_EVEN on the double's
+ * exact binary value, as `DecimalFormat`
  * does: `0.05` (a little above) gives `0,1`, `0.25` (exact) gives `0,2`, `0.35` (a little below) gives `0,3`.
  */
 fun formatRecordbookNumber(value: Double): String {
     if (!value.isFinite()) return value.toString()
     val sign = if (value < 0 || (value == 0.0 && 1 / value < 0)) "-" else ""
     val tenths = roundedTenths(abs(value))
-    val whole = groupThousands((tenths / 10).toString())
+    val language = AppLanguage.current
+    val whole = (tenths / 10).toString().reversed().chunked(GROUP_SIZE).joinToString(language.groupingSeparator).reversed()
     val fraction = tenths % 10
-    return if (fraction == 0L) "$sign$whole" else "$sign$whole$DECIMAL_SEPARATOR$fraction"
+    return if (fraction == 0L) "$sign$whole" else "$sign$whole${language.decimalSeparator}$fraction"
 }
 
 /** `value * 10` rounded half to even, decided on the exact value `mantissa * 2^exponent`, never on a rounded product. */
@@ -41,11 +43,6 @@ private fun roundedTenths(value: Double): Long {
     }
 }
 
-private fun groupThousands(digits: String): String =
-    digits.reversed().chunked(GROUP_SIZE).joinToString(GROUP_SEPARATOR).reversed()
-
-private const val DECIMAL_SEPARATOR = ","
-private const val GROUP_SEPARATOR = "\u00A0"
 private const val GROUP_SIZE = 3
 private const val MANTISSA_BITS = 52
 private const val EXPONENT_MASK = 0x7FFL

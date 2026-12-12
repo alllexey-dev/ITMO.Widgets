@@ -15,7 +15,7 @@ struct ITMOWidgetsApp: App {
     @State private var session: ShellSession
 
     init() {
-        AppLocale.shared.install()
+        AppLanguage.companion.select(tag: CatalogLocale.language())
         #if DEBUG
         if CommandLine.arguments.contains(Self.uiTestsArgument) {
             AppPlatform.removeWebsiteData = { $0() }

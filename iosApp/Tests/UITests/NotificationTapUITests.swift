@@ -97,7 +97,7 @@ final class NotificationTapUITests: XCTestCase {
     }
 
     /// `notification_sport_success`, `notification_channel_friends`, `schedule_changes_notification_title` (one
-    /// change), `marks_new_title` and `marks_bars_login_title`: the app shows only the Russian catalog.
+    /// change), `marks_new_title` and `marks_bars_login_title`: the demo uses the Russian catalog.
     private static let sportTitle = "Вы записаны на спорт"
     private static let friendsTitle = "Друзья"
     private static let scheduleChangesTitle = "Расписание изменилось"

@@ -19,7 +19,6 @@ import android.webkit.WebViewClient
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.VisibleForTesting
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -32,6 +31,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import dev.alllexey.itmowidgets.core.connections.SignInLabel
 import dev.alllexey.itmowidgets.core.connections.appSignInUserAgent
 import dev.alllexey.itmowidgets.core.platform.AppBuild
+import dev.alllexey.itmowidgets.core.ui.LocalizedActivity
 import dev.alllexey.itmowidgets.designsystem.host.ItmoComposeHost
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.auth.domain.ItmoAuthUrlPolicy
@@ -51,7 +51,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
  * since Compose's pull-to-refresh cannot see a WebView's scroll. The WebView's security settings, the cookie and
  * storage wipe before every sign-in page, the token bridge and the token interceptor stay here.
  */
-class LoginActivity : AppCompatActivity() {
+class LoginActivity : LocalizedActivity() {
 
     private val viewModel: InteractiveLoginViewModel by viewModel()
     private val signInLabel: SignInLabel by inject()

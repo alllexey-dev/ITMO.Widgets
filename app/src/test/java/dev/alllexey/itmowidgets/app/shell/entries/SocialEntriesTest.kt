@@ -24,6 +24,9 @@ import dev.alllexey.itmowidgets.feature.social.ui.friends.FriendsTestTags
 import dev.alllexey.itmowidgets.feature.social.ui.list.UserListTestTags
 import dev.alllexey.itmowidgets.feature.social.ui.profile.UserProfileTestTags
 import dev.alllexey.itmowidgets.feature.web.domain.ItmoWebPolicy
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_back
+import dev.alllexey.itmowidgets.testkit.testString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -46,7 +49,7 @@ import org.robolectric.annotation.Config
  * browser, and an ISU outside `1..Int.MAX_VALUE` opens nothing.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = PreviewHostApplication::class, qualifiers = "w411dp-h891dp")
+@Config(application = PreviewHostApplication::class, qualifiers = "+w411dp-h891dp")
 class SocialEntriesTest {
 
     @get:Rule(order = 0)

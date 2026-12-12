@@ -36,6 +36,7 @@ enum class AppIcon(val id: String) {
     GROUP("group"),
     HISTORY("history"),
     INFO("info"),
+    LANGUAGE("language"),
     LINK("link"),
     LOCK("lock"),
     LOGIN("login"),

@@ -26,7 +26,7 @@ class WidgetPreviewImagesTest {
     fun theLauncherPreviewsAreTheRealWidgets() {
         val write = System.getenv("ITMO_WRITE_WIDGET_PREVIEWS") == "1"
         for (night in listOf(false, true)) {
-            RuntimeEnvironment.setQualifiers("w411dp-h891dp-${if (night) "night" else "notnight"}-420dpi")
+            RuntimeEnvironment.setQualifiers("+w411dp-h891dp-${if (night) "night" else "notnight"}-420dpi")
             val context = ApplicationProvider.getApplicationContext<Context>()
             val directory = File(RES, if (night) "drawable-night-420dpi" else "drawable-420dpi")
             PREVIEWS.forEach { (name, case) ->

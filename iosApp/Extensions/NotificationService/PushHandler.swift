@@ -100,7 +100,7 @@ struct PushHandler {
     /// `DateTexts.DAY_SHORT_MONTH_TIME` in Europe/Moscow: the Russian short genitive month of ICU is Android's list.
     static let lessonTime: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ru_RU")
+        formatter.locale = CatalogLocale.locale()
         formatter.timeZone = TimeZone(identifier: "Europe/Moscow")
         formatter.dateFormat = "d MMM, HH:mm"
         return formatter

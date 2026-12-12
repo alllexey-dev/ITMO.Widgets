@@ -12,7 +12,6 @@ import java.io.File
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
 /**
@@ -38,14 +37,13 @@ class AppScreenshotRule : TestRule {
     override fun apply(base: Statement, description: Description): Statement = base
 
     /**
-     * Sets the Robolectric window of each appearance ([CaptureSize.qualifiers], font scale), lets [render] build the
+     * Sets the Robolectric window of each appearance ([CaptureSize.configure]), lets [render] build the
      * view and captures it as `<base>_<appearance>.png` in [directory]. Every appearance is captured before the
      * first difference fails the test.
      */
     fun capture(directory: BaselineDirectory, base: String, size: CaptureSize, render: (PreviewAppearance) -> View) {
         val failures = directory.appearances(base, ShotsRun.fullMatrix).mapNotNull { appearance ->
-            RuntimeEnvironment.setQualifiers(size.qualifiers(appearance))
-            RuntimeEnvironment.setFontScale(appearance.fontScale)
+            size.configure(appearance)
             runCatching {
                 val view = render(appearance)
                 shadowOf(Looper.getMainLooper()).idle()

@@ -18,8 +18,6 @@ class PreviewCase(
     val name: String get() = "${baseName}_${appearance.name}"
 
     val fileName: String get() = BaselineDirectory.fileName(baseName, appearance)
-
-    val qualifiers: String get() = size.qualifiers(appearance)
 }
 
 /** The previews of one [PreviewScreenshotTest] subclass and the cases they make in this run. */

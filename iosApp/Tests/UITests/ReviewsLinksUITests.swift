@@ -4,7 +4,7 @@ import XCTest
 /// materials tab (the link editor, a link's actions) with the link report as a form sheet over the actions; on a
 /// teacher's card the report of a review, a form sheet, and the review editor, a form sheet a drag does not close. The
 /// demo shows `DemoSubjectLinks` and `DemoReviews` and refuses every change (`error_demo_unavailable`) without a
-/// request. The texts are Russian on an English iPhone. The ids are the demo set's (`DemoStudy`, `DemoPeople`).
+/// request. The ids are the demo set's (`DemoStudy`, `DemoPeople`).
 final class ReviewsLinksUITests: XCTestCase {
     private let rootTimeout: TimeInterval = 30
     private let stepTimeout: TimeInterval = 10

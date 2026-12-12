@@ -29,10 +29,19 @@ import dev.alllexey.itmowidgets.core.testing.FakeTeacherReviewsRepository
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.reviews.presentation.ReportReviewEvent
 import dev.alllexey.itmowidgets.feature.reviews.presentation.ReportReviewViewModel
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_cancel
+import dev.alllexey.itmowidgets.shared.compose.strings.common_error_network
+import dev.alllexey.itmowidgets.shared.compose.strings.review_report_offensive
+import dev.alllexey.itmowidgets.shared.compose.strings.review_report_other
+import dev.alllexey.itmowidgets.shared.compose.strings.review_report_send
+import dev.alllexey.itmowidgets.shared.compose.strings.review_report_spam
+import dev.alllexey.itmowidgets.shared.compose.strings.review_report_wrong_teacher
 import dev.alllexey.itmowidgets.testkit.RobolectricTestRunner
 import dev.alllexey.itmowidgets.testkit.RunWith
 import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
+import dev.alllexey.itmowidgets.testkit.testString
 import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,7 +55,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w320dp-h891dp")
+@Config(qualifiers = "+w320dp-h891dp")
 class ReportReviewDialogTest {
 
     private val reviews = FakeTeacherReviewsRepository()
@@ -59,34 +68,52 @@ class ReportReviewDialogTest {
         val model = model()
         setContent { Report(model) }
 
-        REASONS.forEach { onNodeWithText(it).assertIsDisplayed() }
+        val reasons = listOf(
+            Res.string.review_report_offensive,
+            Res.string.review_report_wrong_teacher,
+            Res.string.review_report_spam,
+            Res.string.review_report_other,
+        ).map { testString(it) }
+        reasons.forEach { onNodeWithText(it).assertIsDisplayed() }
         assertTrue(
-            onNodeWithText(REASONS[0]).fetchSemanticsNode().boundsInRoot.top <
-                onNodeWithText(REASONS[3]).fetchSemanticsNode().boundsInRoot.top,
+            onNodeWithText(reasons[0]).fetchSemanticsNode().boundsInRoot.top <
+                onNodeWithText(reasons[3]).fetchSemanticsNode().boundsInRoot.top,
         )
-        onNodeWithText("Отправить").assertIsNotEnabled()
+        onNodeWithText(testString(Res.string.review_report_send)).assertIsNotEnabled()
         assertTouchTargets()
         assertNoTextOverflow()
 
-        onNodeWithText(REASONS[1]).performClick()
-        onNodeWithText(REASONS[1]).assertIsSelected()
+        onNodeWithText(reasons[1]).performClick()
+        onNodeWithText(reasons[1]).assertIsSelected()
         onNode(hasSetTextAction()).performTextInput(COMMENT)
-        onNodeWithText("Отправить").assertIsEnabled().performClick()
+        onNodeWithText(testString(Res.string.review_report_send)).assertIsEnabled().performClick()
         waitForIdle()
 
-        onNodeWithText("Нет связи. Проверьте интернет.").assertIsDisplayed()
+        onNodeWithText(testString(Res.string.common_error_network)).assertIsDisplayed()
         assertEquals(false, done)
         assertEquals(listOf("report:$TEACHER_ISU:$REVIEW_ID:WRONG_TEACHER"), reviews.actions)
         assertEquals(COMMENT, reviews.lastComment)
 
         reviews.reportResult = AppResult.Success(TeacherReviews(TEACHER_ISU, emptyList(), null, canWrite = true,
             canVote = true, canReport = true, knownTeacher = true))
-        onNodeWithText("Отправить").performClick()
+        onNodeWithText(testString(Res.string.review_report_send)).performClick()
         waitForIdle()
 
-        onNodeWithText("Нет связи. Проверьте интернет.").assertDoesNotExist()
+        onNodeWithText(testString(Res.string.common_error_network)).assertDoesNotExist()
         assertTrue(done)
         assertEquals(2, reviews.actions.size)
+    }
+
+    @Test
+    @Config(qualifiers = "+en")
+    fun englishLabelsFollowTheLocaleOnANarrowScreen() = runComposeUiTest {
+        setContent { Report(model()) }
+
+        assertEquals("en", java.util.Locale.getDefault().language)
+        onNodeWithText(testString(Res.string.review_report_send)).assertIsNotEnabled()
+        onNodeWithText(testString(Res.string.review_report_offensive)).performClick()
+        onNodeWithText(testString(Res.string.review_report_send)).assertIsEnabled()
+        assertNoTextOverflow()
     }
 
     @Test
@@ -96,7 +123,7 @@ class ReportReviewDialogTest {
         onNode(hasSetTextAction()).performTextInput("ж".repeat(600))
         onNodeWithText("500/500").assertIsDisplayed()
 
-        onNodeWithText("Отмена").performClick()
+        onNodeWithText(testString(Res.string.common_cancel)).performClick()
         assertEquals(1, dismissed)
         assertTrue(reviews.actions.isEmpty())
     }
@@ -146,6 +173,5 @@ class ReportReviewDialogTest {
         const val TEACHER_ISU = 100001
         const val REVIEW_ID = "0f8fad5b-d9cb-469f-a165-70867728950e"
         const val COMMENT = "Ведёт другой предмет"
-        val REASONS = listOf("Оскорбления", "Не тот преподаватель", "Спам", "Другое")
     }
 }

@@ -216,6 +216,8 @@ schemes:
       # The host app of the hosted tests runs the signed-in fixture shell, so it never opens the ITMO.ID page;
       # the tests build their own sessions. XCUITest launches set their own arguments.
       commandLineArguments:
+        "-AppleLanguages (ru)": true
+        "-AppleLocale ru_RU": true
         "-itmoShellSession signed-in": true
       targets:
         - name: ITMOWidgetsTests

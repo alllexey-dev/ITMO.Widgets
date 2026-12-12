@@ -62,7 +62,6 @@ class TestingConventionPlugin : Plugin<Project> {
         // Opt-in extra SDKs for @Config(sdk = [...]).
         extensions.add(ItmoTestingExtension::class.java, "itmoTesting", ItmoTestingExtension(this, robolectricRuntime))
         tasks.withType<Test>().configureEach {
-            // JVM default locale en-US, as on an English-language device (plural forms resolve as there).
             jvmArgs("-Duser.language=en", "-Duser.country=US")
             jvmArgumentProviders.add(
                 objects.newInstance<RobolectricOfflineArguments>().apply {
@@ -86,7 +85,14 @@ class TestingConventionPlugin : Plugin<Project> {
     @OptIn(ExperimentalRoborazziApi::class)
     private fun Project.configureScreenshots() {
         val galleryModule = if (path == ":app") "app" else name
-        val gallery = providers.gradleProperty(GALLERY_PROPERTY).orNull?.let { File(it, galleryModule) }
+        val gallery = providers.gradleProperty(GALLERY_PROPERTY).orNull?.takeIf { it.isNotBlank() }?.let {
+            File(it, galleryModule)
+        }
+        val locale = providers.gradleProperty("shots.locale").orElse("ru").get()
+        if (locale !in setOf("ru", "en")) throw GradleException("-Pshots.locale must be ru or en")
+        if (locale != "ru" && gallery == null) {
+            throw GradleException("English screenshots require -P$GALLERY_PROPERTY=<dir> to protect Russian baselines")
+        }
         extensions.configure<RoborazziExtension> {
             if (gallery != null) outputDir.set(gallery) else outputDir.set(layout.projectDirectory.dir(SCREENSHOTS_DIR))
             compare {
@@ -95,9 +101,11 @@ class TestingConventionPlugin : Plugin<Project> {
         }
 
         val robolectricProperties = tasks.register<WriteProperties>("robolectricProperties") {
-            description = "Pins the Robolectric SDK of every host test to the one android-all jar Gradle resolves."
+            description = "Pins the Robolectric SDK and the language used by UI fixtures and baselines."
             destinationFile.set(layout.buildDirectory.file("generated/robolectric/robolectric.properties"))
             property("sdk", ROBOLECTRIC_SDK)
+            // Size and theme overrides use additive qualifiers (+w320dp, +night) to retain this locale.
+            property("qualifiers", locale)
         }
         val robolectricPropertiesDir = robolectricProperties.map { it.destinationFile.get().asFile.parentFile }
         pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {

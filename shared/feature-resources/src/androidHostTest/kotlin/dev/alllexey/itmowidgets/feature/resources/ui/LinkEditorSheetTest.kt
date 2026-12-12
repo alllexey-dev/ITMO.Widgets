@@ -45,13 +45,32 @@ import dev.alllexey.itmowidgets.core.testing.FakeSubjectLinksRepository
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorUiState
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorViewModel
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.links_category_exam
+import dev.alllexey.itmowidgets.shared.compose.strings.links_category_scores
+import dev.alllexey.itmowidgets.shared.compose.strings.links_connection_required
+import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_edit
+import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_new
+import dev.alllexey.itmowidgets.shared.compose.strings.links_invalid_url
+import dev.alllexey.itmowidgets.shared.compose.strings.links_name_hint
+import dev.alllexey.itmowidgets.shared.compose.strings.links_title_too_long
+import dev.alllexey.itmowidgets.shared.compose.strings.links_url_clear
+import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_all
+import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_all_review
+import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_flow_review
+import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_private
+import dev.alllexey.itmowidgets.shared.compose.strings.schedule_lesson_type_lab
+import dev.alllexey.itmowidgets.shared.compose.strings.schedule_lesson_type_lecture
+import dev.alllexey.itmowidgets.shared.compose.strings.schedule_lesson_type_practice
 import dev.alllexey.itmowidgets.testkit.RobolectricTestRunner
 import dev.alllexey.itmowidgets.testkit.RunWith
 import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
+import dev.alllexey.itmowidgets.testkit.testString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.jetbrains.compose.resources.StringResource
 import org.robolectric.annotation.Config
 
 /**
@@ -63,7 +82,7 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h4000dp")
+@Config(qualifiers = "+w411dp-h4000dp")
 class LinkEditorSheetTest {
 
     private val repository = FakeSubjectLinksRepository().apply {
@@ -75,14 +94,14 @@ class LinkEditorSheetTest {
     fun editorListsEveryNestedFlowWithItsKindOfClasses() = runComposeUiTest {
         setContent { Route(model(linkId = "own-scores")) }
 
-        onNodeWithText("Изменить ссылку").assert(isHeading())
+        onNodeWithText(testString(Res.string.links_editor_edit)).assert(isHeading())
         assertEquals(
             listOf(
-                "Все\nПосле проверки",
-                "ФИЗ ПИИКТ 3\nЛекция · после проверки",
-                "ФИЗ ПИИКТ 3.2\nПрактика · после проверки",
-                "ФИЗ ПИИКТ 3.2.1\nЛабораторная · после проверки",
-                "Только я",
+                allAfterReview(),
+                "ФИЗ ПИИКТ 3\n${afterReview(Res.string.schedule_lesson_type_lecture)}",
+                "ФИЗ ПИИКТ 3.2\n${afterReview(Res.string.schedule_lesson_type_practice)}",
+                "ФИЗ ПИИКТ 3.2.1\n${afterReview(Res.string.schedule_lesson_type_lab)}",
+                testString(Res.string.links_visibility_private),
             ),
             audienceRows(),
         )
@@ -110,12 +129,19 @@ class LinkEditorSheetTest {
         show(SubjectLinksSamples.snapshot.copy(audiences = listOf(lecture)))
         setContent { Route(model()) }
 
-        onNodeWithText("Новая ссылка").assert(isHeading())
+        onNodeWithText(testString(Res.string.links_editor_new)).assert(isHeading())
         url().performTextReplacement("https://docs.google.com/spreadsheets/d/synthetic")
         chip(LinkCategory.SCORES).assertIsSelected()
-        onNodeWithTag(LinkEditorSheetTestTags.TITLE).assert(hasText("Таблица баллов"))
-        assertEquals(listOf("Все\nПосле проверки", "ФИЗ ПИИКТ 3\nЛекция · после проверки", "Только я"), audienceRows())
-        audience("Только я").assertIsSelected()
+        onNodeWithTag(LinkEditorSheetTestTags.TITLE).assert(hasText(testString(Res.string.links_category_scores)))
+        assertEquals(
+            listOf(
+                allAfterReview(),
+                "ФИЗ ПИИКТ 3\n${afterReview(Res.string.schedule_lesson_type_lecture)}",
+                testString(Res.string.links_visibility_private),
+            ),
+            audienceRows(),
+        )
+        audience(testString(Res.string.links_visibility_private)).assertIsSelected()
         audience("ФИЗ ПИИКТ 3").performClick()
         audience("ФИЗ ПИИКТ 3").assertIsSelected()
         assertTouchTargets()
@@ -126,14 +152,17 @@ class LinkEditorSheetTest {
         chip(LinkCategory.EXAM).performClick()
         url().performTextReplacement("https://github.com/synthetic")
         chip(LinkCategory.EXAM).assertIsSelected()
-        onNodeWithTag(LinkEditorSheetTestTags.TITLE).assert(hasText("К экзамену"))
+        onNodeWithTag(LinkEditorSheetTestTags.TITLE).assert(hasText(testString(Res.string.links_category_exam)))
 
         // The chosen flow is gone from the schedule, so the choice falls back to only me.
         show(SubjectLinksSamples.snapshot.copy(audiences = emptyList(), premoderation = false))
         waitForIdle()
-        assertEquals(listOf("Все", "Только я"), audienceRows())
-        audience("Только я").assertIsSelected()
-        audience("Все").performClick()
+        assertEquals(
+            listOf(testString(Res.string.links_visibility_all), testString(Res.string.links_visibility_private)),
+            audienceRows(),
+        )
+        audience(testString(Res.string.links_visibility_private)).assertIsSelected()
+        audience(testString(Res.string.links_visibility_all)).performClick()
         onNodeWithTag(LinkEditorSheetTestTags.SAVE).performClick()
         waitForIdle()
 
@@ -150,10 +179,10 @@ class LinkEditorSheetTest {
             servicesEnabled = false))
         setContent { Route(model()) }
 
-        assertEquals(listOf("Только я"), audienceRows())
-        audience("Только я").assertIsSelected()
+        assertEquals(listOf(testString(Res.string.links_visibility_private)), audienceRows())
+        audience(testString(Res.string.links_visibility_private)).assertIsSelected()
         onNodeWithTag(LinkEditorSheetTestTags.CONNECTION_HINT)
-            .assert(hasText("Поделиться можно с подключением к ITMO.Widgets"))
+            .assert(hasText(testString(Res.string.links_connection_required)))
         onNodeWithTag(LinkEditorSheetTestTags.SAVE).assertIsNotEnabled()
 
         url().performTextReplacement(LinkEditorSamples.CHAT_URL)
@@ -168,12 +197,12 @@ class LinkEditorSheetTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h4000dp")
+    @Config(qualifiers = "+w320dp-h4000dp")
     fun editorFitsAtLargeFontOnANarrowScreen() = runComposeUiTest {
         val long = LinkEditorSamples.edit.copy(title = SubjectLinksSamples.LONG_TITLE)
         setContent { Sheet(long, width = NARROW_WIDTH, fontScale = NARROW_FONT_SCALE) }
 
-        onNodeWithText("Изменить ссылку").assertExists()
+        onNodeWithText(testString(Res.string.links_editor_edit)).assertExists()
         assertEquals(5, audienceRows().size)
         assertNoTextOverflow()
         assertTouchTargets()
@@ -184,7 +213,7 @@ class LinkEditorSheetTest {
         var state by mutableStateOf(LinkEditorSamples.new)
         setContent { Sheet(state) }
 
-        onNodeWithContentDescription("Очистить ссылку").performClick()
+        onNodeWithContentDescription(testString(Res.string.links_url_clear)).performClick()
         onNodeWithTag(LinkEditorSheetTestTags.TITLE).performTextReplacement("Первая строка\nвторая")
         chip(LinkCategory.MATERIALS).performClick()
         audience("ФИЗ ПИИКТ 3.2").performClick()
@@ -194,12 +223,12 @@ class LinkEditorSheetTest {
         // An error takes the place of the clear icon and says what is wrong.
         state = LinkEditorSamples.urlError
         waitForIdle()
-        onNodeWithText("Нужна ссылка https://").assertExists()
-        onNodeWithContentDescription("Очистить ссылку").assertDoesNotExist()
+        onNodeWithText(testString(Res.string.links_invalid_url)).assertExists()
+        onNodeWithContentDescription(testString(Res.string.links_url_clear)).assertDoesNotExist()
 
         state = LinkEditorSamples.longTitle
         waitForIdle()
-        onNodeWithText("Не больше 120 символов").assertExists()
+        onNodeWithText(testString(Res.string.links_title_too_long)).assertExists()
     }
 
     @Test
@@ -208,7 +237,7 @@ class LinkEditorSheetTest {
         setContent { Sheet(state) }
 
         onNodeWithTag(LinkEditorSheetTestTags.SAVE).assertIsNotEnabled()
-        onNodeWithText("Название").assertExists()
+        onNodeWithText(testString(Res.string.links_name_hint)).assertExists()
 
         state = LinkEditorSamples.saving
         waitForIdle()
@@ -220,6 +249,12 @@ class LinkEditorSheetTest {
         onNodeWithTag(LinkEditorSheetTestTags.SAVE).performClick()
         assertEquals(listOf("save"), events)
     }
+
+    private fun allAfterReview() =
+        "${testString(Res.string.links_visibility_all)}\n${testString(Res.string.links_visibility_all_review)}"
+
+    private fun afterReview(kind: StringResource) =
+        testString(Res.string.links_visibility_flow_review, testString(kind))
 
     private fun ComposeUiTest.url(): SemanticsNodeInteraction = onNodeWithTag(LinkEditorSheetTestTags.URL)
 

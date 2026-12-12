@@ -12,7 +12,6 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -21,6 +20,7 @@ import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.result.AppError
+import dev.alllexey.itmowidgets.core.ui.LocalizedActivity
 import dev.alllexey.itmowidgets.core.ui.messageRes
 import dev.alllexey.itmowidgets.databinding.ActivityLoginBinding
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.BarsLoginViewModel
@@ -33,7 +33,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
  * [EXTRA_ITMO_ID_TITLE] the same sign-in is titled `Вход через ITMO.ID`: ISU's screens open it for the ITMO.ID
  * cookies it leaves in the WebView.
  */
-class BarsLoginActivity : AppCompatActivity() {
+class BarsLoginActivity : LocalizedActivity() {
     private lateinit var binding: ActivityLoginBinding
     private val viewModel: BarsLoginViewModel by viewModel()
 

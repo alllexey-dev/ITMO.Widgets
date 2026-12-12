@@ -12,8 +12,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The text outside composition: SwiftUI hosts through the shared ViewModels, workers, suspend code. Plural forms
- * follow the process default locale, which the app keeps Russian.
+ * The text outside composition on Android follows the process locale set from the app language.
  */
 suspend fun UiText.resolve(): String = when (this) {
     is UiText.Res -> getString(stringResourceOf(key), *arguments.map { it.resolveArgument() }.toTypedArray())

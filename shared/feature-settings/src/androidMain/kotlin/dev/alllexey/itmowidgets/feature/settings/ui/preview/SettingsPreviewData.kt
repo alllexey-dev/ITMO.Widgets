@@ -91,6 +91,13 @@ internal object SettingsPreviewData {
                 ),
                 navigation(SettingsPage.WIDGETS, icon = AppIcon.WIDGETS),
                 navigation(SettingsPage.APPEARANCE, value = res(Res.string.settings_accent_color_wallpaper), icon = AppIcon.PALETTE),
+                SettingItem.Action(
+                    id = SettingRowId.APP_LANGUAGE,
+                    title = UiText.Res(SettingsStrings.settings_language_title),
+                    value = UiText.Res(SettingsStrings.settings_language_current),
+                    trailingIcon = AppIcon.OPEN_IN_NEW,
+                    icon = AppIcon.LANGUAGE
+                ),
                 navigation(SettingsPage.SECTIONS, icon = AppIcon.TUNE)
             )
         ),

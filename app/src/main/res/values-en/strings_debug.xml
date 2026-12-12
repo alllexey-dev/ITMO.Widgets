@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_schedule_changes_check">Check schedule changes</string>
+    <string name="debug_bars_session_probe">Check BARS renewal</string>
+    <string name="debug_marks_check">Check grades</string>
+    <string name="debug_payments_check">Check dormitory and payments</string>
+    <string name="debug_academic_time_title">Test academic time</string>
+    <string name="debug_academic_time_description">Overrides the date for the schedule and sports only. Sign-in, cache and QR use the system time.</string>
+    <string name="debug_academic_time_system">System date</string>
+    <string name="debug_academic_time_value">Test date: %1$s</string>
+    <string name="debug_academic_time_select">Select date</string>
+    <string name="debug_academic_time_reset">Reset</string>
+    <string name="debug_sport_score_title">Test sports points</string>
+    <string name="debug_sport_score_description">Overrides attendance and bonus points on the “My sports” screen.</string>
+    <string name="debug_sport_score_server">Server data</string>
+    <string name="debug_sport_score_value">Test points: %1$d for attendance + %2$d bonus</string>
+    <string name="debug_sport_score_configure">Set up</string>
+    <string name="debug_sport_score_dialog_title">Override sports points</string>
+    <string name="debug_sport_score_attendance_hint">Attendance points</string>
+    <string name="debug_sport_score_bonus_hint">Bonus points</string>
+    <string name="debug_sport_score_invalid_value">Enter a whole number from 0 to 9999</string>
+    <string name="debug_sport_lessons_title">Template sports classes</string>
+    <string name="debug_sport_lessons_description">Replaces the sports schedule with test classes for the coming days.</string>
+    <string name="debug_custom_services_title">Connecting to ITMO.Widgets</string>
+    <string name="debug_custom_services_description">Connects friends, friends’ schedules and sports auto-booking through the app server. The My ITMO token goes to the server only to verify your identity and isn’t stored there. Debug builds only.</string>
+    <string name="debug_refresh_token_title">Test sign-in with a Refresh token</string>
+    <string name="debug_refresh_token_description">Saves the token to secure storage, verifies it with My ITMO and clears user caches. Debug builds only.</string>
+    <string name="debug_refresh_token_configured">Refresh token configured</string>
+    <string name="debug_refresh_token_not_configured">Refresh token isn’t configured</string>
+    <string name="debug_refresh_token_add">Add</string>
+    <string name="debug_refresh_token_replace">Replace</string>
+    <string name="debug_refresh_token_checking">Checking…</string>
+    <string name="debug_refresh_token_dialog_title">Enter Refresh token</string>
+    <string name="debug_refresh_token_hint">Refresh token</string>
+    <string name="debug_refresh_token_save">Check and save</string>
+    <string name="debug_refresh_token_required">Paste a Refresh token</string>
+    <string name="debug_refresh_token_updated">The token has been verified and saved</string>
+    <string name="debug_refresh_token_failed">Token rejected: %1$s</string>
+</resources>

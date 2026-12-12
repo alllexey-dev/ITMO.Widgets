@@ -51,10 +51,38 @@ import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.resources.presentation.SubjectLinksUiState
 import dev.alllexey.itmowidgets.feature.resources.presentation.SubjectLinksViewModel
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_close
+import dev.alllexey.itmowidgets.shared.compose.strings.common_error_network
+import dev.alllexey.itmowidgets.shared.compose.strings.links_actions
+import dev.alllexey.itmowidgets.shared.compose.strings.links_category_exam
+import dev.alllexey.itmowidgets.shared.compose.strings.links_category_materials
+import dev.alllexey.itmowidgets.shared.compose.strings.links_category_notes
+import dev.alllexey.itmowidgets.shared.compose.strings.links_category_other
+import dev.alllexey.itmowidgets.shared.compose.strings.links_category_queue
+import dev.alllexey.itmowidgets.shared.compose.strings.links_category_recordings
+import dev.alllexey.itmowidgets.shared.compose.strings.links_category_scores
+import dev.alllexey.itmowidgets.shared.compose.strings.links_category_tasks
+import dev.alllexey.itmowidgets.shared.compose.strings.links_chats
+import dev.alllexey.itmowidgets.shared.compose.strings.links_empty
+import dev.alllexey.itmowidgets.shared.compose.strings.links_error_title
+import dev.alllexey.itmowidgets.shared.compose.strings.links_mine
+import dev.alllexey.itmowidgets.shared.compose.strings.links_pinned
+import dev.alllexey.itmowidgets.shared.compose.strings.links_previous
+import dev.alllexey.itmowidgets.shared.compose.strings.links_score
+import dev.alllexey.itmowidgets.shared.compose.strings.links_status_hidden
+import dev.alllexey.itmowidgets.shared.compose.strings.links_status_pending
+import dev.alllexey.itmowidgets.shared.compose.strings.links_status_rejected
+import dev.alllexey.itmowidgets.shared.compose.strings.links_title
+import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_all
+import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_private
+import dev.alllexey.itmowidgets.shared.compose.strings.links_vote_down
+import dev.alllexey.itmowidgets.shared.compose.strings.links_vote_up
 import dev.alllexey.itmowidgets.testkit.RobolectricTestRunner
 import dev.alllexey.itmowidgets.testkit.RunWith
 import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
+import dev.alllexey.itmowidgets.testkit.testString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -71,8 +99,11 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h4000dp")
+@Config(qualifiers = "+w411dp-h4000dp")
 class SubjectLinksSheetTest {
+    private val upLabel get() = testString(Res.string.links_vote_up)
+    private val downLabel get() = testString(Res.string.links_vote_down)
+    private val scorePrefix get() = testString(Res.string.links_score, 0).removeSuffix("0")
 
     private val opened = mutableListOf<String>()
     private val actionsOf = mutableListOf<String>()
@@ -93,15 +124,27 @@ class SubjectLinksSheetTest {
         val headings = onAllNodes(isHeading()).fetchSemanticsNodes()
             .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString() }
         assertEquals(
-            listOf("Ссылки", "Таблица баллов", "Очередь на сдачу", "Материалы курса", "Задания", "Записи лекций",
-                "Конспекты", "К экзамену", "Другое", "Чаты", "С прошлых лет"),
+            listOf(
+                Res.string.links_title,
+                Res.string.links_category_scores,
+                Res.string.links_category_queue,
+                Res.string.links_category_materials,
+                Res.string.links_category_tasks,
+                Res.string.links_category_recordings,
+                Res.string.links_category_notes,
+                Res.string.links_category_exam,
+                Res.string.links_category_other,
+                Res.string.links_chats,
+                Res.string.links_previous,
+            ).map { testString(it) },
             headings,
         )
-        assertEquals("drive.google.com, Все, закреплена", caption("Материалы лектора"))
-        assertEquals("drive.google.com, Все, 2025/26", caption("Материалы прошлого года"))
-        assertEquals("Все, 2025/26", caption("synthetic.notion.site"))
+        val everyone = testString(Res.string.links_visibility_all)
+        assertEquals("drive.google.com, $everyone, ${testString(Res.string.links_pinned)}", caption("Материалы лектора"))
+        assertEquals("drive.google.com, $everyone, 2025/26", caption("Материалы прошлого года"))
+        assertEquals("$everyone, 2025/26", caption("synthetic.notion.site"))
         assertEquals("docs.google.com, ФИЗ ПИИКТ 3.2", caption("Баллы нашей группы"))
-        assertEquals("Только я", caption("example.org"))
+        assertEquals(testString(Res.string.links_visibility_private), caption("example.org"))
         assertTouchTargets()
         assertNoTextOverflow()
     }
@@ -116,16 +159,16 @@ class SubjectLinksSheetTest {
         fun assertScore(score: String, vote: Int) {
             waitForIdle()
             onNode(hasText(title) and hasText(score)).assertExists()
-            thumb(title, "Полезная ссылка").apply { if (vote > 0) assertIsSelected() else assertIsNotSelected() }
-            thumb(title, "Бесполезная ссылка").apply { if (vote < 0) assertIsSelected() else assertIsNotSelected() }
+            thumb(title, upLabel).apply { if (vote > 0) assertIsSelected() else assertIsNotSelected() }
+            thumb(title, downLabel).apply { if (vote < 0) assertIsSelected() else assertIsNotSelected() }
         }
 
         assertScore("0", 0)
-        thumb(title, "Полезная ссылка").performClick()
+        thumb(title, upLabel).performClick()
         assertScore("1", 1)
-        thumb(title, "Полезная ссылка").performClick()
+        thumb(title, upLabel).performClick()
         assertScore("0", 0)
-        thumb(title, "Бесполезная ссылка").performClick()
+        thumb(title, downLabel).performClick()
         // A negative score is written with a typographic minus.
         assertScore("−1", -1)
         assertEquals(-1, repository.link("tasks-flow").myVote)
@@ -144,7 +187,7 @@ class SubjectLinksSheetTest {
             scoresInPlace())
         val before = top("Старая таблица")
 
-        thumb("Старая таблица", "Полезная ссылка").performClick()
+        thumb("Старая таблица", upLabel).performClick()
         waitForIdle()
 
         assertEquals(9, repository.link("scores-old").score)
@@ -160,12 +203,12 @@ class SubjectLinksSheetTest {
 
         assertEquals(listOf("Баллы всего потока", "Баллы нашей группы", "Баллы по таблице преподавателя"),
             listOf("Баллы по таблице преподавателя", "Баллы всего потока", "Баллы нашей группы").sortedBy { top(it) })
-        onNode(hasText("Баллы нашей группы") and hasText("моя")).assertExists()
+        onNode(hasText("Баллы нашей группы") and hasText(testString(Res.string.links_mine))).assertExists()
         assertTrue(scoreDescriptions("Баллы нашей группы").isEmpty())
-        assertEquals(listOf("Рейтинг 8"), scoreDescriptions("Баллы всего потока"))
-        assertEquals(listOf("Рейтинг 2"), scoreDescriptions("Баллы по таблице преподавателя"))
+        assertEquals(listOf(testString(Res.string.links_score, 8)), scoreDescriptions("Баллы всего потока"))
+        assertEquals(listOf(testString(Res.string.links_score, 2)), scoreDescriptions("Баллы по таблице преподавателя"))
         // The own vote of another student's link is told by the selected thumb.
-        thumb("Баллы по таблице преподавателя", "Полезная ссылка").assertIsSelected()
+        thumb("Баллы по таблице преподавателя", upLabel).assertIsSelected()
         // One connected group: the rows of a section stand 2 dp apart.
         val gap = top("Баллы нашей группы") - bottom("Баллы всего потока")
         assertEquals(2f, gap.value, 0.5f)
@@ -176,32 +219,33 @@ class SubjectLinksSheetTest {
         var state by mutableStateOf(SubjectLinksSamples.restricted)
         setContent { Sheet(state) }
 
-        onAllNodesWithContentDescription("Полезная ссылка").assertCountEquals(0)
-        onAllNodesWithContentDescription("Бесполезная ссылка").assertCountEquals(0)
-        val scores = onAllNodes(hasContentDescription("Рейтинг", substring = true)).fetchSemanticsNodes()
+        onAllNodesWithContentDescription(upLabel).assertCountEquals(0)
+        onAllNodesWithContentDescription(downLabel).assertCountEquals(0)
+        val scores = onAllNodes(hasContentDescription(scorePrefix, substring = true)).fetchSemanticsNodes()
         assertEquals(11, scores.size)
-        onNode(hasText(SubjectLinksSamples.LONG_TITLE) and hasText("моя")).assertExists()
-        assertTrue(caption(SubjectLinksSamples.LONG_TITLE).endsWith("отклонена"))
-        assertEquals("github.com, Все, на проверке", caption("Разборы домашних заданий"))
+        onNode(hasText(SubjectLinksSamples.LONG_TITLE) and hasText(testString(Res.string.links_mine))).assertExists()
+        assertTrue(caption(SubjectLinksSamples.LONG_TITLE).endsWith(testString(Res.string.links_status_rejected)))
+        val everyone = testString(Res.string.links_visibility_all)
+        assertEquals("github.com, $everyone, ${testString(Res.string.links_status_pending)}", caption("Разборы домашних заданий"))
         captions().forEach { assertFalse(it.contains("·"), it) }
 
         state = SubjectLinksSamples.own
         waitForIdle()
-        assertEquals("drive.google.com, Все", caption("Мои материалы"))
-        assertTrue(caption("Конспект семинаров").endsWith("отклонена"))
-        assertTrue(caption("Скрытая подборка").endsWith("скрыта"))
+        assertEquals("drive.google.com, $everyone", caption("Мои материалы"))
+        assertTrue(caption("Конспект семинаров").endsWith(testString(Res.string.links_status_rejected)))
+        assertTrue(caption("Скрытая подборка").endsWith(testString(Res.string.links_status_hidden)))
     }
 
     @Test
     fun withoutTheConnectionOthersLinksShowTheirScoreWithoutThumbs() = runComposeUiTest {
         setContent { Sheet(SubjectLinksSamples.offline) }
 
-        onAllNodesWithContentDescription("Полезная ссылка").assertCountEquals(0)
-        assertEquals(listOf("Рейтинг 12"), scoreDescriptions("Материалы лектора"))
+        onAllNodesWithContentDescription(upLabel).assertCountEquals(0)
+        assertEquals(listOf(testString(Res.string.links_score, 12)), scoreDescriptions("Материалы лектора"))
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h4000dp")
+    @Config(qualifiers = "+w320dp-h4000dp")
     fun longTitlesFitAtLargeFontOnANarrowScreen() = runComposeUiTest {
         setContent { Sheet(SubjectLinksSamples.content, width = NARROW_WIDTH, fontScale = NARROW_FONT_SCALE) }
 
@@ -220,15 +264,15 @@ class SubjectLinksSheetTest {
 
         state = SubjectLinksSamples.error
         waitForIdle()
-        onNodeWithText("Не удалось загрузить ссылки").assertExists()
-        onNodeWithText("Нет связи. Проверьте интернет.").assertExists()
+        onNodeWithText(testString(Res.string.links_error_title)).assertExists()
+        onNodeWithText(testString(Res.string.common_error_network)).assertExists()
         onNodeWithTag(SubjectLinksSheetTestTags.RETRY, useUnmergedTree = true).performClick()
         assertEquals(listOf("retry"), events)
         assertTouchTargets()
 
         state = SubjectLinksSamples.empty
         waitForIdle()
-        onNodeWithText("Ссылок пока нет").assertExists()
+        onNodeWithText(testString(Res.string.links_empty)).assertExists()
         onNodeWithTag(SubjectLinksSheetTestTags.RETRY, useUnmergedTree = true).assertDoesNotExist()
         onNodeWithTag(SubjectLinksSheetTestTags.ADD).assertExists()
     }
@@ -239,11 +283,11 @@ class SubjectLinksSheetTest {
 
         onNode(hasText("Материалы лектора")).performClick()
         val row = onNode(hasText("Баллы всего потока"))
-        assertEquals("Действия со ссылкой", row.fetchSemanticsNode().config[SemanticsActions.OnLongClick].label)
+        assertEquals(testString(Res.string.links_actions), row.fetchSemanticsNode().config[SemanticsActions.OnLongClick].label)
         row.performSemanticsAction(SemanticsActions.OnLongClick)
-        thumb("Задания потока", "Бесполезная ссылка").performClick()
+        thumb("Задания потока", downLabel).performClick()
         onNodeWithTag(SubjectLinksSheetTestTags.ADD).performClick()
-        onNodeWithContentDescription("Закрыть").performClick()
+        onNodeWithContentDescription(testString(Res.string.common_close)).performClick()
 
         assertEquals(listOf("materials-all"), opened)
         assertEquals(listOf("scores-all"), actionsOf)
@@ -273,7 +317,7 @@ class SubjectLinksSheetTest {
 
     private fun ComposeUiTest.scoreDescriptions(title: String): List<String> =
         onNode(hasText(title)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
-            .filter { it.startsWith("Рейтинг") }
+            .filter { it.startsWith(scorePrefix) }
 
     private fun isLinkRow() = SemanticsMatcher("a link row") { it.config.getOrNull(SemanticsActions.OnLongClick) != null }
 

@@ -7,18 +7,17 @@ import Shared
 /// - A plural takes its count as argument 1: the forms show it as `%1$lld`, or the `count` substitution selects the
 ///   form when they show no number, so the count is passed even without arguments.
 /// - `%lld` takes `Int64`, `%@` a `String`; a `UiText` argument is resolved first.
-/// - Formatting uses the Russian locale, so plural rules never follow an English device.
+/// - Formatting and plural selection follow the language of the bundle.
 enum AppStrings {
     static func string(_ key: String, _ arguments: [Any] = [], bundle: Bundle = .main) -> String {
-        format(template(key, bundle: bundle), arguments)
+        format(template(key, bundle: bundle), arguments, bundle: bundle)
     }
 
     static func plural(_ key: String, count: Int, _ arguments: [Any] = [], bundle: Bundle = .main) -> String {
-        format(template(key, bundle: bundle), arguments.isEmpty ? [count] : arguments)
+        format(template(key, bundle: bundle), arguments.isEmpty ? [count] : arguments, bundle: bundle)
     }
 
-    /// The development language of every bundle (`CFBundleDevelopmentRegion`), the only localization there is.
-    static let locale = Locale(identifier: "ru")
+    static var locale: Locale { CatalogLocale.locale() }
 
     private static let localizable = "Localizable"
 
@@ -46,7 +45,7 @@ enum AppStrings {
         if let tables = tablesByBundle[bundle.bundleURL] { return tables }
         let names = Set(
             ["strings", "stringsdict"].flatMap { type in
-                bundle.paths(forResourcesOfType: type, inDirectory: nil, forLocalization: locale.identifier)
+                bundle.paths(forResourcesOfType: type, inDirectory: nil, forLocalization: bundle.developmentLocalization)
             }.map { URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent }
         )
         let tables = [localizable] + names.subtracting(systemTables).subtracting([localizable]).sorted()
@@ -54,8 +53,9 @@ enum AppStrings {
         return tables
     }
 
-    private static func format(_ template: String, _ arguments: [Any]) -> String {
-        arguments.isEmpty ? template : String(format: template, locale: locale, arguments: arguments.map(formatArgument))
+    private static func format(_ template: String, _ arguments: [Any], bundle: Bundle) -> String {
+        guard !arguments.isEmpty else { return template }
+        return String(format: template, locale: CatalogLocale.locale(in: bundle), arguments: arguments.map(formatArgument))
     }
 
     private static func formatArgument(_ argument: Any) -> CVarArg {

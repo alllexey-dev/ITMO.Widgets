@@ -199,6 +199,7 @@ class OnboardingViewModelTest {
             pinWidgets = true,
             lockScreenWidgets = true,
             pushSwitches = true,
+            appLanguage = true,
         )
     }
 }

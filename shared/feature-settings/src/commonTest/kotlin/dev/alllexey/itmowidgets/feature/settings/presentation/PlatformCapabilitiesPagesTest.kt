@@ -41,6 +41,7 @@ class PlatformCapabilitiesPagesTest {
         pinWidgets = false,
         lockScreenWidgets = false,
         pushSwitches = false,
+        appLanguage = false,
     )
 
     @BeforeTest
@@ -80,6 +81,14 @@ class PlatformCapabilitiesPagesTest {
             listOf(SettingRowId.QR_DYNAMIC_COLORS, SettingRowId.QR_SPOILER, SettingRowId.QR_ANIMATION),
             fixture.viewModel.card(WidgetFormat.PASS).settings.flatMap { it.items }.map { it.id }
         )
+    }
+
+    @Test
+    fun rootHasNoLanguageRowWithoutTheSystemChoice() = runTest(main.dispatcher) {
+        val fixture = createFixture(capabilities = none)
+        advanceUntilIdle()
+
+        assertTrue(fixture.viewModel.allItems().none { it.id == SettingRowId.APP_LANGUAGE })
     }
 
     @Test

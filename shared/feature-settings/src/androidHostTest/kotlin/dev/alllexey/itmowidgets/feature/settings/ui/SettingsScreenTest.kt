@@ -39,8 +39,13 @@ import dev.alllexey.itmowidgets.feature.settings.presentation.SettingSection
 import dev.alllexey.itmowidgets.feature.settings.presentation.SettingsPage
 import dev.alllexey.itmowidgets.feature.settings.presentation.SettingsUiState
 import dev.alllexey.itmowidgets.feature.settings.ui.preview.SettingsPreviewData
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.calendar_access_allow
+import dev.alllexey.itmowidgets.shared.compose.strings.calendar_access_later
+import dev.alllexey.itmowidgets.shared.compose.strings.calendar_access_open_settings
 import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
+import dev.alllexey.itmowidgets.testkit.testString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -56,7 +61,7 @@ import org.robolectric.annotation.Config
  * 320 dp and font 1.3. The calendar dialogs hand their buttons to the host and never move a switch off its state.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h891dp")
+@Config(qualifiers = "+w411dp-h891dp")
 class SettingsScreenTest {
 
     @get:Rule
@@ -226,7 +231,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h891dp")
+    @Config(qualifiers = "+w320dp-h891dp")
     fun `a long title and value fit a narrow screen at the large font`() {
         show(
             page(
@@ -252,7 +257,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h891dp")
+    @Config(qualifiers = "+w320dp-h891dp")
     fun `the version row shows the build and fits a narrow screen in light and dark`() {
         show(SettingsPreviewData.About, fontScale = LARGE_FONT)
         for (scheme in listOf(false, true)) {
@@ -284,7 +289,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h891dp")
+    @Config(qualifiers = "+w320dp-h891dp")
     fun `the sections page fits a narrow screen with custom services off`() {
         show(SettingsPreviewData.Sections, fontScale = LARGE_FONT)
 
@@ -305,11 +310,11 @@ class SettingsScreenTest {
         compose.setContent { Themed { SettingsScreen(state, hostActions, dialogs = dialogs) } }
 
         for ((dialog, button) in listOf(
-            SettingsDialog.CalendarAccess(locked = false) to "Разрешить",
-            SettingsDialog.CalendarAccess(locked = true) to "Открыть настройки",
+            SettingsDialog.CalendarAccess(locked = false) to testString(Res.string.calendar_access_allow),
+            SettingsDialog.CalendarAccess(locked = true) to testString(Res.string.calendar_access_open_settings),
         )) {
             compose.runOnIdle { dialogs.show(dialog) }
-            compose.onNode(dialogButton(LATER)).performClick()
+            compose.onNode(dialogButton(testString(Res.string.calendar_access_later))).performClick()
             compose.onNode(isDialog()).assertDoesNotExist()
             compose.runOnIdle { dialogs.show(dialog) }
             compose.onNode(dialogButton(button)).performClick()
@@ -373,7 +378,6 @@ class SettingsScreenTest {
         const val LONG_TITLE = "Анимация скрытия и раскрытия изображения QR-кода"
         const val LONG_VALUE = "Плавное исчезновение пользовательского изображения"
         const val LONG_TOGGLE = "Показывать расписание следующего дня после окончания сегодняшних занятий"
-        const val LATER = "Не сейчас"
         const val LARGE_FONT = 1.3f
         const val SCROLLED_PX = 420f
         const val GREEN_SEED = 0xFF087F5B.toInt()
