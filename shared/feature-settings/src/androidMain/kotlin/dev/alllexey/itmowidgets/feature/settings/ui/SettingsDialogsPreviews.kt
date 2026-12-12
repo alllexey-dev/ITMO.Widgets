@@ -32,3 +32,9 @@ internal class SettingsDialogCalendarAccessLockedPreview {
     @Composable
     fun SettingsDialog() = SettingsDialogPreview(SettingsDialog.CalendarAccess(locked = true))
 }
+
+internal class SettingsDialogLanguagePreview {
+    @Preview(name = "language")
+    @Composable
+    fun SettingsDialog() = SettingsDialogPreview(SettingsDialog.Language)
+}

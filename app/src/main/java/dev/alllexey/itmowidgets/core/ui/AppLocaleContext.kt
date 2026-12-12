@@ -45,6 +45,20 @@ object AppLocale {
         marker.createNewFile()
     }
 
+    /** The language picked for the app on API 33+; null when it follows the system or the API is older. */
+    fun picked(context: Context): AppLanguage? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        val tags = context.getSystemService(LocaleManager::class.java).applicationLocales.toLanguageTags()
+        return tags.takeIf { it.isNotEmpty() }?.let { AppLanguage.matching(it.substringBefore(',')) }
+    }
+
+    /** Stores [language] as the per-app locale on API 33+, null to follow the system; the activities recreate. */
+    fun pick(context: Context, language: AppLanguage?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        context.getSystemService(LocaleManager::class.java).applicationLocales =
+            language?.let { LocaleList.forLanguageTags(it.tag) } ?: LocaleList.getEmptyLocaleList()
+    }
+
     fun apply(context: Context) {
         val locale = selected(context)
         AppLanguage.select(locale.toLanguageTag())

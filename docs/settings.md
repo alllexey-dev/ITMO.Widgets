@@ -6,7 +6,8 @@ listed here is not a setting.
 ## App language
 
 The app supports Russian, English and pre-reform Russian ([ADR 0043](adr/0043-pre-reform-russian.md)). «Язык» in the settings root, after «Оформление», names the app language and
-opens the system's choice: the per-app language page on Android 13 or later, the app's page in Settings on iPhone. Earlier Android versions follow the device's preferred languages.
+opens a choice: on Android 13 or later the app's own list (system, Russian, English, pre-reform), stored as the
+per-app locale, since the system's list leaves pre-reform Russian out; on iPhone the app's page in Settings. Earlier Android versions follow the device's preferred languages.
 Russian is the fallback when the device has no supported language. Names and content supplied by My ITMO
 or other users retain their original language.
 
@@ -21,8 +22,8 @@ Every setting has exactly one home:
   only says so.
 - `Приложение`: `Уведомления` (`включено N из M`, or `запрещены в системе`),
   `Виджеты` (the gallery; `2 на главном экране` once widgets are placed),
-  `Оформление` (the colour's name), `Язык` (the app language; it opens the
-  system's choice, Android 13+ and iOS) and `Разделы` (the settings of Сегодня,
+  `Оформление` (the colour's name), `Язык` (the app language; Android 13+ picks it in
+  the app, iOS in Settings) and `Разделы` (the settings of Сегодня,
   Расписание and Спорт).
 - An untitled group with `О приложении`.
 

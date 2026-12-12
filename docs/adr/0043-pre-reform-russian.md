@@ -15,8 +15,10 @@ Cyrillic: Compose Multiplatform resources accept a script subtag but not a varia
   over an untagged one, so a `ru-` translation alone would show for every Russian user. `:shared:compose-strings`
   therefore also copies each source file to `values-ru/` of its generated catalog. Android's own resources and the
   Apple bundles match the script themselves.
-- Users choose it in the system's per-app language list on Android 13+ and iOS, like English. Dates use the old
-  spelling of month and weekday names. Backend receives `Accept-Language: ru`.
+- On Android 13+ the system's per-app list leaves `ru-Cyrs` out unless it is already selected, so «Язык» in the
+  settings opens the app's own choice (system, Russian, English, pre-reform) and stores it as the per-app locale.
+  On iOS the row opens the app's page in Settings. Dates use the old spelling of month and weekday names. Backend
+  receives `Accept-Language: ru`.
 
 **Why.** It is a joke the audience understands, and a partial language costs nothing to keep: a new string needs no
 pre-reform text.

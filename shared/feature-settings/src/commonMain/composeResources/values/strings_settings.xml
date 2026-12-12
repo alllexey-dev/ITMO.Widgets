@@ -238,4 +238,8 @@
     <string name="settings_widgets_control_text">В пункте управления и на экране блокировки — кнопка «Пропуск».</string>
     <string name="settings_language_title">Язык</string>
     <string name="settings_language_current">Русский</string>
+    <string name="settings_language_system">Как в системе</string>
+    <string name="settings_language_russian">Русский</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_pre_reform">Русскій дореформенный</string>
 </resources>

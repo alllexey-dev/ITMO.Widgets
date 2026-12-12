@@ -8,6 +8,9 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.painter.Painter
+import dev.alllexey.itmowidgets.core.text.AppLanguage
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.ChoiceDialog
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.ChoiceDialogSurface
 import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
 import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialogSurface
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
@@ -18,6 +21,13 @@ import dev.alllexey.itmowidgets.shared.compose.strings.calendar_access_later
 import dev.alllexey.itmowidgets.shared.compose.strings.calendar_access_open_settings
 import dev.alllexey.itmowidgets.shared.compose.strings.calendar_access_rationale
 import dev.alllexey.itmowidgets.shared.compose.strings.calendar_access_title
+import dev.alllexey.itmowidgets.shared.compose.strings.common_cancel
+import dev.alllexey.itmowidgets.shared.compose.strings.settings_language_english
+import dev.alllexey.itmowidgets.shared.compose.strings.settings_language_pre_reform
+import dev.alllexey.itmowidgets.shared.compose.strings.settings_language_russian
+import dev.alllexey.itmowidgets.shared.compose.strings.settings_language_system
+import dev.alllexey.itmowidgets.shared.compose.strings.settings_language_title
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -26,6 +36,12 @@ sealed interface SettingsDialog {
 
     /** Why the app asks for the calendar; [locked] after a refusal for good, when only the app's system page helps. */
     data class CalendarAccess(val locked: Boolean) : SettingsDialog
+
+    /**
+     * The app language on Android: the system's per-app list leaves out pre-reform Russian (ADR 0043), so the app
+     * offers every language itself.
+     */
+    data object Language : SettingsDialog
 }
 
 /**
@@ -50,17 +66,20 @@ class SettingsDialogState(initial: SettingsDialog? = null) {
     fun save(): String? = when (val shown = dialog) {
         null -> null
         is SettingsDialog.CalendarAccess -> if (shown.locked) CALENDAR_ACCESS_LOCKED else CALENDAR_ACCESS
+        SettingsDialog.Language -> LANGUAGE
     }
 
     companion object {
         private const val CALENDAR_ACCESS = "calendar-access"
         private const val CALENDAR_ACCESS_LOCKED = "calendar-access-locked"
+        private const val LANGUAGE = "language"
 
         /** The state [save] wrote; an unknown or missing value shows nothing. */
         fun restore(saved: String?): SettingsDialogState = SettingsDialogState(
             when {
                 saved == CALENDAR_ACCESS -> SettingsDialog.CalendarAccess(locked = false)
                 saved == CALENDAR_ACCESS_LOCKED -> SettingsDialog.CalendarAccess(locked = true)
+                saved == LANGUAGE -> SettingsDialog.Language
                 else -> null
             },
         )
@@ -114,7 +133,28 @@ internal fun SettingsDialogBody(
             onDismiss = onDismiss,
             icon = painterResource(KitRes.drawable.ic_calendar_add),
         )
+        // «Как в системе», then every language in its own name.
+        SettingsDialog.Language -> {
+            val choices = listOf(null) + AppLanguage.entries
+            val options = choices.map { stringResource(it.languageLabel()) }
+            val selected = choices.indexOf(actions.selectedAppLanguage())
+            val title = stringResource(Res.string.settings_language_title)
+            val cancel = stringResource(Res.string.common_cancel)
+            val onSelect = { index: Int -> onConfirm { actions.onPickAppLanguage(choices[index]) } }
+            if (windowed) {
+                ChoiceDialog(title, options, selected, onSelect, onDismiss, dismissLabel = cancel)
+            } else {
+                ChoiceDialogSurface(title, options, selected, onSelect, onDismiss, dismissLabel = cancel)
+            }
+        }
     }
+}
+
+private fun AppLanguage?.languageLabel(): StringResource = when (this) {
+    null -> Res.string.settings_language_system
+    AppLanguage.RUSSIAN -> Res.string.settings_language_russian
+    AppLanguage.ENGLISH -> Res.string.settings_language_english
+    AppLanguage.PRE_REFORM_RUSSIAN -> Res.string.settings_language_pre_reform
 }
 
 @Composable

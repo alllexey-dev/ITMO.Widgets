@@ -18,4 +18,5 @@
     <string name="notifications_subtitle_denied">воспрещены въ аппаратѣ</string>
     <string name="settings_language_title">Языкъ</string>
     <string name="settings_language_current">Русскій дореформенный</string>
+    <string name="settings_language_system">Какъ въ аппаратѣ</string>
 </resources>
