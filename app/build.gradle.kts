@@ -164,7 +164,7 @@ android {
             )
         }
     }
-    androidResources { localeFilters += listOf("ru", "en") }
+    androidResources { localeFilters += listOf("ru", "en", "b+ru+Cyrs") }
     bundle { language { enableSplit = false } }
     buildFeatures {
         buildConfig = true

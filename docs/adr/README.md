@@ -48,3 +48,4 @@ and keep their numbers.
 - [0040 Connections become a platform: registered clients, grants chosen on the phone](0040-client-platform.md) - accepted
 - [0041 Birthdays: day and month from ITMO.ID, shared only after the owner says so](0041-birthdays.md) - accepted
 - [0042 One catalog for Russian and English](0042-app-localization.md) - accepted
+- [0043 Pre-reform Russian, an optional handwritten language](0043-pre-reform-russian.md) - accepted

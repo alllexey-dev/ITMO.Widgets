@@ -63,3 +63,52 @@ The English catalog (`values-en/`, ADR 0042) uses one term for each of these. Th
 | Преподаватель | Teacher | lecturer, instructor |
 
 Contractions (`don’t`, `didn’t`) are used throughout, with the typographic apostrophe; an ellipsis is `…`.
+
+### Pre-reform Russian
+
+The `values-b+ru+Cyrs` catalog (ADR 0043): Russian as a clerk of 1910 would write an app. A key it leaves out shows
+in modern Russian, so a new string needs no pre-reform text.
+
+Orthography:
+
+- ъ after a word-final hard consonant: «Входъ», «съ», «мартъ»; never after ь or й: «сентябрь», «май».
+- і before a vowel and й: «Росписаніе», «Россія», «синій».
+- ѣ in its historical roots and endings: «нѣтъ», «мѣсто», «гдѣ», «въ книжицѣ»; «время» has none. When unsure,
+  check a dictionary of the time.
+- ѳ in Greek names, ѵ only in «мѵро»; neither elsewhere.
+- без-, раз-, воз- keep з before a voiceless consonant: «безплатно», «разсказъ», «безпроводный».
+- Endings: adjectives -аго/-яго in the genitive (новаго), -ыя/-ія in the feminine and neuter plural (новыя).
+
+Words:
+
+| Modern | Pre-reform | _Avoid_ |
+|---|---|---|
+| Сегодня | Нынѣ | |
+| Расписание | Росписаніе | |
+| Спорт | Гимнастика | Спортъ, Тѣлесныя упражненія (too long for a tab) |
+| Зачётка | Зачетная книжица | |
+| Профиль | Личное дѣло | |
+| Настройки | Уставъ | |
+| Оформление | Убранство | |
+| Уведомления | Извѣщенія | |
+| Пропуск | Подорожная | |
+| Виджеты | Окошечки | |
+| Друзья | Сотоварищи | |
+| Войти / Выйти | Войти / Откланяться | |
+| Отмена / Готово | Отставить / Исполнено | |
+| Удалить | Изничтожить | |
+| Повторить | Паки | |
+| Ошибка | Оплошность | |
+| Сервер | Вычислительная машина | |
+| Интернет | Телеграфъ | |
+| Wi-Fi | Безпроводный телеграфъ | |
+| Телефон | Телефонный аппаратъ | |
+| Устройство | Аппаратъ | |
+| Преподаватель | Наставникъ | |
+| Пользователь | Подданный | |
+| Онлайн | По телеграфу | |
+| Окно (между парами) | Перемѣна | |
+| Неделя | Седмица | |
+| Заявка | Прошеніе | |
+| Модерация | Цензура | |
+| Тема (светлая/тёмная) | Освѣщеніе: дневное, ночное | |

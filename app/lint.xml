@@ -6,4 +6,7 @@
     <issue id="GradleDependency" severity="ignore" />
     <issue id="NewerVersionAvailable" severity="ignore" />
     <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <!-- checkStringCatalog owns translation coverage: English is complete, pre-reform Russian is partial on purpose
+         and falls back to Russian (ADR 0043). -->
+    <issue id="MissingTranslation" severity="ignore" />
 </lint>

@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$lld. %3$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld. %3$@"
+          }
         }
       }
     },
@@ -30,6 +36,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитано"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прочитано"
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "Все ссылки, %1$lld"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все ссылки, %1$lld"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неявка"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неявка"
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "Дополнительные баллы"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дополнительные баллы"
+          }
         }
       }
     },
@@ -102,6 +132,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Требуют внимания"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Требуют внимания"
@@ -124,6 +160,12 @@
             "state" : "translated",
             "value" : "К зачётке"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К зачётке"
+          }
         }
       }
     },
@@ -138,6 +180,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подключить"
@@ -160,6 +208,12 @@
             "state" : "translated",
             "value" : "БАРС недоступен, показываем My ITMO. %1$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "БАРС недоступен, показываем My ITMO. %1$@"
+          }
         }
       }
     },
@@ -174,6 +228,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "БАРС: сессия истекла"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "БАРС: сессия истекла"
@@ -196,6 +256,12 @@
             "state" : "translated",
             "value" : "БАРС: не удалось загрузить"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "БАРС: не удалось загрузить"
+          }
         }
       }
     },
@@ -210,6 +276,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скрыть"
@@ -232,6 +304,12 @@
             "state" : "translated",
             "value" : "Баллы из БАРС загружаются"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баллы из БАРС загружаются"
+          }
         }
       }
     },
@@ -246,6 +324,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войти в БАРС"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Войти в БАРС"
@@ -268,6 +352,12 @@
             "state" : "translated",
             "value" : "Сессия БАРС закончилась, нужно войти снова."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сессия БАРС закончилась, нужно войти снова."
+          }
         }
       }
     },
@@ -282,6 +372,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нет в БАРС"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "нет в БАРС"
@@ -304,6 +400,12 @@
             "state" : "translated",
             "value" : "Контрольные и минимумы из БАРС"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контрольные и минимумы из БАРС"
+          }
         }
       }
     },
@@ -318,6 +420,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войти"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Войти"
@@ -340,6 +448,12 @@
             "state" : "translated",
             "value" : "В БАРС открыт другой аккаунт. Нажмите «Повторить» и войдите под тем же аккаунтом ITMO.ID, что и в приложении."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В БАРС открыт другой аккаунт. Нажмите «Повторить» и войдите под тем же аккаунтом ITMO.ID, что и в приложении."
+          }
         }
       }
     },
@@ -354,6 +468,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "минимум %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "минимум %1$@"
@@ -376,6 +496,12 @@
             "state" : "translated",
             "value" : "%1$@ / %2$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@"
+          }
         }
       }
     },
@@ -390,6 +516,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · текущий"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · текущий"
@@ -412,6 +544,12 @@
             "state" : "translated",
             "value" : "My ITMO не присылает детализацию по этому предмету."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не присылает детализацию по этому предмету."
+          }
         }
       }
     },
@@ -426,6 +564,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дисциплины"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дисциплины"
@@ -448,6 +592,12 @@
             "state" : "translated",
             "value" : "За этот период My ITMO ничего не показывает."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За этот период My ITMO ничего не показывает."
+          }
         }
       }
     },
@@ -462,6 +612,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дисциплин нет"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дисциплин нет"
@@ -484,6 +640,12 @@
             "state" : "translated",
             "value" : "ниже минимума"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ниже минимума"
+          }
         }
       }
     },
@@ -498,6 +660,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Домашние задания"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Домашние задания"
@@ -520,6 +688,12 @@
             "state" : "translated",
             "value" : "Лабораторные"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лабораторные"
+          }
         }
       }
     },
@@ -534,6 +708,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Практические"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Практические"
@@ -556,6 +736,12 @@
             "state" : "translated",
             "value" : "Контрольные"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контрольные"
+          }
         }
       }
     },
@@ -570,6 +756,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неявка"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неявка"
@@ -592,6 +784,12 @@
             "state" : "translated",
             "value" : "Оценка %1$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка %1$@"
+          }
         }
       }
     },
@@ -606,6 +804,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ из %2$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ из %2$@"
@@ -628,6 +832,12 @@
             "state" : "translated",
             "value" : "%1$@: %2$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
         }
       }
     },
@@ -642,6 +852,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итого %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Итого %1$@"
@@ -664,6 +880,12 @@
             "state" : "translated",
             "value" : "Новые баллы"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новые баллы"
+          }
         }
       }
     },
@@ -678,6 +900,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зачёт ещё не выставлен"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зачёт ещё не выставлен"
@@ -700,6 +928,12 @@
             "state" : "translated",
             "value" : "Результат в My ITMO"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результат в My ITMO"
+          }
         }
       }
     },
@@ -714,6 +948,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Семестр"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Семестр"
@@ -736,6 +976,12 @@
             "state" : "translated",
             "value" : "%1$@\n%2$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\n%2$@"
+          }
         }
       }
     },
@@ -750,6 +996,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учебный период"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Учебный период"
@@ -772,6 +1024,12 @@
             "state" : "translated",
             "value" : "%1$lld курс · %2$lld семестр"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld курс · %2$lld семестр"
+          }
         }
       }
     },
@@ -786,6 +1044,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баллы не выставлены"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Баллы не выставлены"
@@ -808,6 +1072,12 @@
             "state" : "translated",
             "value" : "%1$@ из %2$@ баллов"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ из %2$@ баллов"
+          }
         }
       }
     },
@@ -822,6 +1092,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зачёт"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зачёт"
@@ -844,6 +1120,12 @@
             "state" : "translated",
             "value" : "Без оценки"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без оценки"
+          }
         }
       }
     },
@@ -862,6 +1144,12 @@
             "state" : "translated",
             "value" : "%1$@ ниже минимума"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ниже минимума"
+          }
         }
       }
     },
@@ -876,6 +1164,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пересдача"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пересдача"
@@ -934,6 +1228,36 @@
               }
             }
           }
+        },
+        "ru-Cyrs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Спорт: ещё %1$lld балла"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Спорт: ещё %1$lld баллов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Спорт: ещё %1$lld балл"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Спорт: ещё %1$lld балла"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -948,6 +1272,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось обновить, показываем прежние данные. %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось обновить, показываем прежние данные. %1$@"
@@ -970,6 +1300,12 @@
             "state" : "translated",
             "value" : "—"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
+          }
         }
       }
     },
@@ -984,6 +1320,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средний балл %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Средний балл %1$@"
@@ -1006,6 +1348,12 @@
             "state" : "translated",
             "value" : "из %1$lld"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "из %1$lld"
+          }
         }
       }
     },
@@ -1020,6 +1368,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сдано %1$lld"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сдано %1$lld"
@@ -1042,6 +1396,12 @@
             "state" : "translated",
             "value" : "Сессия"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сессия"
+          }
         }
       }
     },
@@ -1056,6 +1416,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "БАРС"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "БАРС"
@@ -1078,6 +1444,12 @@
             "state" : "translated",
             "value" : "My ITMO"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO"
+          }
         }
       }
     },
@@ -1092,6 +1464,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "таблица"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "таблица"
@@ -1114,6 +1492,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
         }
       }
     },
@@ -1128,6 +1512,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спорт"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спорт"
@@ -1150,6 +1540,12 @@
             "state" : "translated",
             "value" : "Откуда баллы: %1$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откуда баллы: %1$@"
+          }
         }
       }
     },
@@ -1164,6 +1560,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "БАРС"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "БАРС"
@@ -1186,6 +1588,12 @@
             "state" : "translated",
             "value" : "сессия истекла"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сессия истекла"
+          }
         }
       }
     },
@@ -1200,6 +1608,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "предмета нет в БАРС"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "предмета нет в БАРС"
@@ -1222,6 +1636,12 @@
             "state" : "translated",
             "value" : "контрольные и минимумы"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "контрольные и минимумы"
+          }
         }
       }
     },
@@ -1236,6 +1656,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не подключён"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "не подключён"
@@ -1258,6 +1684,12 @@
             "state" : "translated",
             "value" : "My ITMO"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO"
+          }
         }
       }
     },
@@ -1272,6 +1704,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "итог ставят здесь"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "итог ставят здесь"
@@ -1294,6 +1732,12 @@
             "state" : "translated",
             "value" : "Открыть предмет"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть предмет"
+          }
         }
       }
     },
@@ -1308,6 +1752,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица преподавателя"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Таблица преподавателя"
@@ -1330,6 +1780,12 @@
             "state" : "translated",
             "value" : "ваша строка"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ваша строка"
+          }
         }
       }
     },
@@ -1344,6 +1800,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не подключена"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "не подключена"
@@ -1366,6 +1828,12 @@
             "state" : "translated",
             "value" : "не удалось обновить, прошлое значение"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не удалось обновить, прошлое значение"
+          }
         }
       }
     },
@@ -1380,6 +1848,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ваша строка, обновлено %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ваша строка, обновлено %1$@"
@@ -1402,6 +1876,12 @@
             "state" : "translated",
             "value" : "показываем"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "показываем"
+          }
         }
       }
     },
@@ -1416,6 +1896,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откуда баллы"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откуда баллы"
@@ -1438,6 +1924,12 @@
             "state" : "translated",
             "value" : "БАРС обновляется раньше My ITMO и показывает контрольные, поэтому берём его, если в таблице преподавателя нет свежего числа. Итог в зачётку всё равно ставят в My ITMO"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "БАРС обновляется раньше My ITMO и показывает контрольные, поэтому берём его, если в таблице преподавателя нет свежего числа. Итог в зачётку всё равно ставят в My ITMO"
+          }
         }
       }
     },
@@ -1452,6 +1944,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Других чисел нет, поэтому показываем My ITMO, где ставят итог"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Других чисел нет, поэтому показываем My ITMO, где ставят итог"
@@ -1474,6 +1972,12 @@
             "state" : "translated",
             "value" : "Баллов пока нет ни в одном источнике"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баллов пока нет ни в одном источнике"
+          }
         }
       }
     },
@@ -1488,6 +1992,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица преподавателя обновляется раньше БАРС и My ITMO, поэтому берём её. Итог ставят только в My ITMO, так что разница уйдёт, когда преподаватель перенесёт баллы"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Таблица преподавателя обновляется раньше БАРС и My ITMO, поэтому берём её. Итог ставят только в My ITMO, так что разница уйдёт, когда преподаватель перенесёт баллы"
@@ -1510,6 +2020,12 @@
             "state" : "translated",
             "value" : "Посещения"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посещения"
+          }
         }
       }
     },
@@ -1524,6 +2040,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бонусы"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бонусы"
@@ -1546,6 +2068,12 @@
             "state" : "translated",
             "value" : "Учтено %1$lld из %2$lld бонусных баллов"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учтено %1$lld из %2$lld бонусных баллов"
+          }
         }
       }
     },
@@ -1560,6 +2088,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Условия зачёта выполнены"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Условия зачёта выполнены"
@@ -1582,6 +2116,12 @@
             "state" : "translated",
             "value" : "Спортивные баллы не загрузились"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спортивные баллы не загрузились"
+          }
         }
       }
     },
@@ -1596,6 +2136,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, баллы за спорт"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, баллы за спорт"
@@ -1618,6 +2164,12 @@
             "state" : "translated",
             "value" : "Учебный и спортивный семестры не совпали."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учебный и спортивный семестры не совпали."
+          }
         }
       }
     },
@@ -1632,6 +2184,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спортивные баллы не загрузились."
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спортивные баллы не загрузились."
@@ -1654,6 +2212,12 @@
             "state" : "translated",
             "value" : "Мой спорт"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мой спорт"
+          }
         }
       }
     },
@@ -1668,6 +2232,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спорт: период не совпал"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спорт: период не совпал"
@@ -1690,6 +2260,12 @@
             "state" : "translated",
             "value" : "Новое"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое"
+          }
         }
       }
     },
@@ -1704,6 +2280,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld курс, %2$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld курс, %2$@"
@@ -1726,6 +2308,12 @@
             "state" : "translated",
             "value" : "Сдано %1$lld из %2$lld"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сдано %1$lld из %2$lld"
+          }
         }
       }
     },
@@ -1740,6 +2328,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войти"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Войти"
@@ -1762,6 +2356,12 @@
             "state" : "translated",
             "value" : "Сессия закончилась, баллы БАРС не обновляются"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сессия закончилась, баллы БАРС не обновляются"
+          }
         }
       }
     },
@@ -1776,6 +2376,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сессия закончилась, баллы БАРС не обновляются с %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сессия закончилась, баллы БАРС не обновляются с %1$@"
@@ -1798,6 +2404,12 @@
             "state" : "translated",
             "value" : "Войдите в БАРС заново"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите в БАРС заново"
+          }
         }
       }
     },
@@ -1812,6 +2424,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@–%2$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@–%2$@"
@@ -1834,6 +2452,12 @@
             "state" : "translated",
             "value" : "Посчитать с ИИ"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посчитать с ИИ"
+          }
         }
       }
     },
@@ -1848,6 +2472,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось разобрать таблицу"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось разобрать таблицу"
@@ -1870,6 +2500,12 @@
             "state" : "translated",
             "value" : "ИИ не понял, как считаются баллы"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ не понял, как считаются баллы"
+          }
         }
       }
     },
@@ -1884,6 +2520,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скрыть"
@@ -1906,6 +2548,12 @@
             "state" : "translated",
             "value" : "Как считает"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как считает"
+          }
         }
       }
     },
@@ -1920,6 +2568,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбор не подходит к вашей строке"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разбор не подходит к вашей строке"
@@ -1942,6 +2596,12 @@
             "state" : "translated",
             "value" : "ИИ разберёт листы, заголовки и формулы и найдёт, как считается итог"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ разберёт листы, заголовки и формулы и найдёт, как считается итог"
+          }
         }
       }
     },
@@ -1956,6 +2616,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком много разборов, попробуйте через час"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слишком много разборов, попробуйте через час"
@@ -1978,6 +2644,12 @@
             "state" : "translated",
             "value" : "Пересчитать"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пересчитать"
+          }
         }
       }
     },
@@ -1992,6 +2664,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбираем таблицу, обычно до минуты"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разбираем таблицу, обычно до минуты"
@@ -2014,6 +2692,12 @@
             "state" : "translated",
             "value" : "Разбор затянулся, попробуйте позже"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбор затянулся, попробуйте позже"
+          }
         }
       }
     },
@@ -2028,6 +2712,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этой таблицы разбор недоступен"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для этой таблицы разбор недоступен"
@@ -2050,6 +2740,12 @@
             "state" : "translated",
             "value" : "Формула не изменилась"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формула не изменилась"
+          }
         }
       }
     },
@@ -2064,6 +2760,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "макс(%1$@)"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "макс(%1$@)"
@@ -2086,6 +2788,12 @@
             "state" : "translated",
             "value" : "мин(%1$@)"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "мин(%1$@)"
+          }
         }
       }
     },
@@ -2100,6 +2808,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма: %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сумма: %1$@"
@@ -2158,6 +2872,36 @@
               }
             }
           }
+        },
+        "ru-Cyrs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сумма %1$lld столбцов"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сумма %1$lld столбцов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сумма %1$lld столбца"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сумма %1$lld столбцов"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2172,6 +2916,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действия с таблицей"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Действия с таблицей"
@@ -2194,6 +2944,12 @@
             "state" : "translated",
             "value" : "Изменить итог"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить итог"
+          }
         }
       }
     },
@@ -2208,6 +2964,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте итог"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте итог"
@@ -2230,6 +2992,12 @@
             "state" : "translated",
             "value" : "Какая таблица?"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какая таблица?"
+          }
         }
       }
     },
@@ -2244,6 +3012,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица закрыта"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Таблица закрыта"
@@ -2266,6 +3040,12 @@
             "state" : "translated",
             "value" : "Баллы читаются только из таблиц, открытых по ссылке"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баллы читаются только из таблиц, открытых по ссылке"
+          }
         }
       }
     },
@@ -2280,6 +3060,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Столбец %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Столбец %1$@"
@@ -2302,6 +3088,12 @@
             "state" : "translated",
             "value" : "Столбец не найден"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Столбец не найден"
+          }
         }
       }
     },
@@ -2316,6 +3108,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возможно, столбец или лист удалили"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Возможно, столбец или лист удалили"
@@ -2338,6 +3136,12 @@
             "state" : "translated",
             "value" : "Отключить"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить"
+          }
         }
       }
     },
@@ -2352,6 +3156,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "—"
@@ -2374,6 +3184,12 @@
             "state" : "translated",
             "value" : "Пустые у всех"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пустые у всех"
+          }
         }
       }
     },
@@ -2388,6 +3204,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из таблицы: %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Из таблицы: %1$@"
@@ -2410,6 +3232,12 @@
             "state" : "translated",
             "value" : "Мои баллы из таблицы"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мои баллы из таблицы"
+          }
         }
       }
     },
@@ -2424,6 +3252,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, моя"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, моя"
@@ -2446,6 +3280,12 @@
             "state" : "translated",
             "value" : "Таблица"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица"
+          }
         }
       }
     },
@@ -2460,6 +3300,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итог преподавателя: %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Итог преподавателя: %1$@"
@@ -2482,6 +3328,12 @@
             "state" : "translated",
             "value" : "Нет связи"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет связи"
+          }
         }
       }
     },
@@ -2496,6 +3348,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть таблицу"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть таблицу"
@@ -2518,6 +3376,12 @@
             "state" : "translated",
             "value" : "Какая строка ваша?"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какая строка ваша?"
+          }
         }
       }
     },
@@ -2532,6 +3396,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше имя есть в нескольких строках"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваше имя есть в нескольких строках"
@@ -2554,6 +3424,12 @@
             "state" : "translated",
             "value" : "На каком листе ваша группа?"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На каком листе ваша группа?"
+          }
         }
       }
     },
@@ -2568,6 +3444,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не нашли вас по имени и ИСУ"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не нашли вас по имени и ИСУ"
@@ -2590,6 +3472,12 @@
             "state" : "translated",
             "value" : "Строка не найдена"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строка не найдена"
+          }
         }
       }
     },
@@ -2604,6 +3492,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возможно, её удалили или переименовали"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Возможно, её удалили или переименовали"
@@ -2626,6 +3520,12 @@
             "state" : "translated",
             "value" : "Сохранить"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
+          }
         }
       }
     },
@@ -2640,6 +3540,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить текст"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очистить текст"
@@ -2662,6 +3568,12 @@
             "state" : "translated",
             "value" : "Никого не нашлось"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Никого не нашлось"
+          }
         }
       }
     },
@@ -2676,6 +3588,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск по фамилии"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поиск по фамилии"
@@ -2698,6 +3616,12 @@
             "state" : "translated",
             "value" : "Отметьте два столбца или больше"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметьте два столбца или больше"
+          }
         }
       }
     },
@@ -2712,6 +3636,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложить столбцы"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сложить столбцы"
@@ -2734,6 +3664,12 @@
             "state" : "translated",
             "value" : "Лист без названия"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лист без названия"
+          }
         }
       }
     },
@@ -2748,6 +3684,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мои баллы"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Мои баллы"
@@ -2770,6 +3712,12 @@
             "state" : "translated",
             "value" : "Таблица слишком большая"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица слишком большая"
+          }
         }
       }
     },
@@ -2784,6 +3732,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый её лист больше 5 МБ"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый её лист больше 5 МБ"
@@ -2806,6 +3760,12 @@
             "state" : "translated",
             "value" : "Обновлено %1$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновлено %1$@"
+          }
         }
       }
     },
@@ -2820,6 +3780,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновлено в %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обновлено в %1$@"
@@ -2842,6 +3808,12 @@
             "state" : "translated",
             "value" : "Формула ИИ"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формула ИИ"
+          }
         }
       }
     },
@@ -2856,6 +3828,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посчитано по формуле ИИ, сверьте с таблицей"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Посчитано по формуле ИИ, сверьте с таблицей"
@@ -2878,6 +3856,12 @@
             "state" : "translated",
             "value" : "Прежняя формула ИИ"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежняя формула ИИ"
+          }
         }
       }
     },
@@ -2892,6 +3876,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найден автоматически"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найден автоматически"
@@ -2914,6 +3904,12 @@
             "state" : "translated",
             "value" : "Проверьте: этот столбец пока пуст у всех"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте: этот столбец пока пуст у всех"
+          }
         }
       }
     },
@@ -2928,6 +3924,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте: в этом столбце не баллы"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте: в этом столбце не баллы"
@@ -2950,6 +3952,12 @@
             "state" : "translated",
             "value" : "Проверьте: на другом листе у вас другой итог"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте: на другом листе у вас другой итог"
+          }
         }
       }
     },
@@ -2964,6 +3972,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте: в таблице нет столбца «Итог»"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте: в таблице нет столбца «Итог»"
@@ -2986,6 +4000,12 @@
             "state" : "translated",
             "value" : "Столбец «%1$@»"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Столбец «%1$@»"
+          }
         }
       }
     },
@@ -3000,6 +4020,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готово"
@@ -3022,6 +4048,12 @@
             "state" : "translated",
             "value" : "Столбец таблицы"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Столбец таблицы"
+          }
         }
       }
     },
@@ -3036,6 +4068,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша сумма"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваша сумма"
@@ -3058,6 +4096,12 @@
             "state" : "translated",
             "value" : "Ваш итог"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш итог"
+          }
         }
       }
     },
@@ -3072,6 +4116,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В вашей строке пока нет баллов"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "В вашей строке пока нет баллов"
@@ -3094,6 +4144,12 @@
             "state" : "translated",
             "value" : "В таблице нет столбца «Итог»"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В таблице нет столбца «Итог»"
+          }
         }
       }
     },
@@ -3108,6 +4164,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать другой столбец"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбрать другой столбец"
@@ -3130,6 +4192,12 @@
             "state" : "translated",
             "value" : "Выбрать столбец"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать столбец"
+          }
         }
       }
     },
@@ -3144,6 +4212,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откуда брать итог"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откуда брать итог"
@@ -3166,6 +4240,12 @@
             "state" : "translated",
             "value" : "Лист «%1$@»"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лист «%1$@»"
+          }
         }
       }
     },
@@ -3180,6 +4260,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В расписании несколько похожих предметов. Какой из них этот?"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "В расписании несколько похожих предметов. Какой из них этот?"
@@ -3202,6 +4288,12 @@
             "state" : "translated",
             "value" : "Связать"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связать"
+          }
         }
       }
     },
@@ -3216,6 +4308,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Похоже, в расписании это «%1$@». Связать?"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Похоже, в расписании это «%1$@». Связать?"
@@ -3238,6 +4336,12 @@
             "state" : "translated",
             "value" : "Нет"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
         }
       }
     },
@@ -3252,6 +4356,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подключить"
@@ -3274,6 +4384,12 @@
             "state" : "translated",
             "value" : "неявка"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "неявка"
+          }
         }
       }
     },
@@ -3288,6 +4404,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контрольные точки"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Контрольные точки"
@@ -3310,6 +4432,12 @@
             "state" : "translated",
             "value" : "зачёт"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "зачёт"
+          }
         }
       }
     },
@@ -3324,6 +4452,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "до зачёта ещё %1$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "до зачёта ещё %1$@"
@@ -3346,6 +4480,12 @@
             "state" : "translated",
             "value" : "до %1$@ ещё %2$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "до %1$@ ещё %2$@"
+          }
         }
       }
     },
@@ -3360,6 +4500,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ из %2$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ из %2$@"
@@ -3382,6 +4528,12 @@
             "state" : "translated",
             "value" : "EEE, d MMM"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EEE, d MMM"
+          }
         }
       }
     },
@@ -3396,6 +4548,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все пары, %1$lld"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Все пары, %1$lld"
@@ -3418,6 +4576,12 @@
             "state" : "translated",
             "value" : "Смотрим расписание…"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрим расписание…"
+          }
         }
       }
     },
@@ -3432,6 +4596,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ближайших пар нет"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ближайших пар нет"
@@ -3454,6 +4624,12 @@
             "state" : "translated",
             "value" : "Ближайшие пары"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ближайшие пары"
+          }
         }
       }
     },
@@ -3468,6 +4644,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В расписании на ближайшие четыре недели этот предмет не нашёлся."
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "В расписании на ближайшие четыре недели этот предмет не нашёлся."
@@ -3490,6 +4672,12 @@
             "state" : "translated",
             "value" : "Добавить ссылку"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить ссылку"
+          }
         }
       }
     },
@@ -3504,6 +4692,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "скрыта"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "скрыта"
@@ -3526,6 +4720,12 @@
             "state" : "translated",
             "value" : "LMS"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LMS"
+          }
         }
       }
     },
@@ -3540,6 +4740,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "моя"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "моя"
@@ -3562,6 +4768,12 @@
             "state" : "translated",
             "value" : "Действия со ссылкой"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действия со ссылкой"
+          }
         }
       }
     },
@@ -3576,6 +4788,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "на проверке"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "на проверке"
@@ -3598,6 +4816,12 @@
             "state" : "translated",
             "value" : "только у вас"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "только у вас"
+          }
         }
       }
     },
@@ -3612,6 +4836,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "отклонена"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "отклонена"
@@ -3634,6 +4864,12 @@
             "state" : "translated",
             "value" : "Чаты"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чаты"
+          }
         }
       }
     },
@@ -3648,6 +4884,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте таблицу баллов, материалы или чат группы, и их увидят однокурсники"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавьте таблицу баллов, материалы или чат группы, и их увидят однокурсники"
@@ -3670,6 +4912,12 @@
             "state" : "translated",
             "value" : "Ссылок пока нет"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылок пока нет"
+          }
         }
       }
     },
@@ -3684,6 +4932,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Их собирают студенты на сервере ITMO.Widgets"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Их собирают студенты на сервере ITMO.Widgets"
@@ -3706,6 +4960,12 @@
             "state" : "translated",
             "value" : "Ссылки и чаты недоступны"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылки и чаты недоступны"
+          }
         }
       }
     },
@@ -3720,6 +4980,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сводка появится от трёх отзывов. Расскажите, как проходят пары, можно без имени"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сводка появится от трёх отзывов. Расскажите, как проходят пары, можно без имени"
@@ -3742,6 +5008,12 @@
             "state" : "translated",
             "value" : "Отзывов пока мало"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отзывов пока мало"
+          }
         }
       }
     },
@@ -3756,6 +5028,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отзывы о преподавателях хранятся на сервере ITMO.Widgets. Без подключения видно только имена"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отзывы о преподавателях хранятся на сервере ITMO.Widgets. Без подключения видно только имена"
@@ -3778,6 +5056,12 @@
             "state" : "translated",
             "value" : "Отзывы недоступны"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отзывы недоступны"
+          }
         }
       }
     },
@@ -3792,6 +5076,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написать отзыв"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Написать отзыв"
@@ -3814,6 +5104,12 @@
             "state" : "translated",
             "value" : "Лабораторные"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лабораторные"
+          }
         }
       }
     },
@@ -3828,6 +5124,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лекции"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Лекции"
@@ -3850,6 +5152,12 @@
             "state" : "translated",
             "value" : "Практики"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Практики"
+          }
         }
       }
     },
@@ -3864,6 +5172,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "из 100"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "из 100"
@@ -3886,6 +5200,12 @@
             "state" : "translated",
             "value" : "Баллы"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баллы"
+          }
         }
       }
     },
@@ -3900,6 +5220,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld семестр"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld семестр"
@@ -3922,6 +5248,12 @@
             "state" : "translated",
             "value" : "Столбец «%1$@», лист «%2$@»"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Столбец «%1$@», лист «%2$@»"
+          }
         }
       }
     },
@@ -3936,6 +5268,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, лист «%2$@»"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, лист «%2$@»"
@@ -3958,6 +5296,12 @@
             "state" : "translated",
             "value" : "Если преподаватель ведёт таблицу"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если преподаватель ведёт таблицу"
+          }
         }
       }
     },
@@ -3972,6 +5316,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, в %2$@"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, в %2$@"
@@ -3994,6 +5344,12 @@
             "state" : "translated",
             "value" : "Баллы за спорт"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баллы за спорт"
+          }
         }
       }
     },
@@ -4008,6 +5364,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld семестр"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$lld семестр"
@@ -4030,6 +5392,12 @@
             "state" : "translated",
             "value" : "Пары"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пары"
+          }
         }
       }
     },
@@ -4044,6 +5412,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Материалы"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Материалы"
@@ -4066,6 +5440,12 @@
             "state" : "translated",
             "value" : "Раздел предмета"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздел предмета"
+          }
         }
       }
     },
@@ -4080,6 +5460,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Преподаватели"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Преподаватели"

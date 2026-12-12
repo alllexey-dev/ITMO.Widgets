@@ -24,7 +24,7 @@ data class CatalogEntry(
 class CatalogFile(val path: String, val entries: List<CatalogEntry>) {
     val fileName: String get() = path.substringAfterLast('/')
     private val directory get() = path.substringBeforeLast('/', "").substringAfterLast('/')
-    val language: String get() = directory.removePrefix("values-").takeIf { it != directory } ?: SOURCE_LANGUAGE
+    val language: String get() = StringCatalogRules.languageOf(directory)
     val sourcePath: String
         get() = when {
             language == SOURCE_LANGUAGE -> path
@@ -96,6 +96,10 @@ object StringCatalogRules {
                 .map { (key, paths) -> "$key is defined ${paths.size} times: ${paths.joinToString()}" }
         }
 
+    /**
+     * Each translation keeps the source's kinds and format arguments. A [requiredLanguages] language covers every
+     * source file and key; an optional one ([OPTIONAL_LANGUAGES]) may leave keys out, and they show in Russian.
+     */
     fun translations(files: List<CatalogFile>, requiredLanguages: Set<String>): List<String> {
         val source = files.filter { it.language == SOURCE_LANGUAGE }.associateBy { it.path }
         val translations = files.filter { it.language != SOURCE_LANGUAGE }
@@ -105,14 +109,14 @@ object StringCatalogRules {
         }
         return missing + translations.flatMap { file ->
             val original = source[file.sourcePath] ?: return@flatMap listOf("${file.path} has no source ${file.sourcePath}")
-            translationErrors(original, file)
+            translationErrors(original, file, partial = file.language in OPTIONAL_LANGUAGES)
         }
     }
 
-    private fun translationErrors(original: CatalogFile, translation: CatalogFile): List<String> = buildList {
+    private fun translationErrors(original: CatalogFile, translation: CatalogFile, partial: Boolean): List<String> = buildList {
         val source = original.entries.associateBy { it.key }
         val translated = translation.entries.associateBy { it.key }
-        (source.keys - translated.keys).forEach { add("${translation.path}: missing $it") }
+        if (!partial) (source.keys - translated.keys).forEach { add("${translation.path}: missing $it") }
         (translated.keys - source.keys).forEach { add("${translation.path}: unexpected $it") }
         (source.keys intersect translated.keys).forEach { key ->
             val before = source.getValue(key)
@@ -179,8 +183,30 @@ object StringCatalogRules {
     const val PLATFORM_FILE = "strings_platform.xml"
     const val FROZEN_KEYS = "scripts/strings-frozen-keys.txt"
     private const val TRANSLATABLE = "translatable"
-    private val QUANTITIES = mapOf(SOURCE_LANGUAGE to setOf("one", "few", "many", "other"), "en" to setOf("one", "other"))
+    private val RUSSIAN_QUANTITIES = setOf("one", "few", "many", "other")
+    private val QUANTITIES = mapOf(
+        SOURCE_LANGUAGE to RUSSIAN_QUANTITIES,
+        "en" to setOf("one", "other"),
+        PREREFORM_RUSSIAN to RUSSIAN_QUANTITIES,
+    )
+    /** Languages every source key needs. */
+    val REQUIRED_LANGUAGES: Set<String> = setOf("en")
+    /** Partial languages: a missing key falls back to the Russian source. */
+    val OPTIONAL_LANGUAGES: Set<String> = setOf(PREREFORM_RUSSIAN)
     val TRANSLATION_LANGUAGES: Set<String> = QUANTITIES.keys - SOURCE_LANGUAGE
+
+    /** `values` -> `ru`, `values-en` -> `en`, `values-b+ru+Cyrs` -> `ru-Cyrs`. */
+    fun languageOf(directory: String): String {
+        val qualifier = directory.removePrefix("values-").takeIf { it != directory } ?: return SOURCE_LANGUAGE
+        return if (qualifier.startsWith("b+")) qualifier.removePrefix("b+").replace('+', '-') else qualifier
+    }
+
+    /** The resource directory of [language]: `en` -> `values-en`, `ru-Cyrs` -> `values-b+ru+Cyrs`. */
+    fun directoryOf(language: String): String = when {
+        language == SOURCE_LANGUAGE -> "values"
+        '-' in language -> "values-b+" + language.replace('-', '+')
+        else -> "values-$language"
+    }
     private val POSITIONAL = Regex("""%[1-9]\d*\$[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z]""")
     private val FORMAT_TOKEN = Regex("""%%|%([1-9]\d*)\$[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z])""")
     private val NAMED_ARGUMENT = Regex("""\$\{[A-Za-z][A-Za-z0-9]*}""")
@@ -188,5 +214,7 @@ object StringCatalogRules {
 }
 
 internal const val SOURCE_LANGUAGE = "ru"
+/** Russian in the orthography before 1918 with archaic words, a playful optional language (ADR 0043). */
+internal const val PREREFORM_RUSSIAN = "ru-Cyrs"
 private const val STRING = "string"
 private const val PLURALS = "plurals"

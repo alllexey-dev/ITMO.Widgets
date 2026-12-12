@@ -11,7 +11,7 @@ final class StringsTests: XCTestCase {
     func testBundleContainsBothLanguages() throws {
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
         XCTAssertEqual(info["CFBundleDevelopmentRegion"] as? String, "ru")
-        XCTAssertEqual(Set(Bundle.main.localizations.filter { $0 != "Base" }), ["en", "ru"])
+        XCTAssertEqual(Set(Bundle.main.localizations.filter { $0 != "Base" }), ["en", "ru", "ru-Cyrs"])
     }
 
     func testStringCatalogSymbolsUseRussianPluralRules() {
@@ -92,6 +92,15 @@ final class StringsTests: XCTestCase {
             let image = symbol.isCustom ? UIImage(named: symbol.systemName) : UIImage(systemName: symbol.systemName)
             XCTAssertNotNil(image, "\(symbol.rawValue) -> \(symbol.systemName)")
         }
+    }
+
+    func testPreReformTablesUseRussianPluralRulesAndFallBackToRussian() throws {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "ru-Cyrs", ofType: "lproj"))
+        let bundle = try XCTUnwrap(Bundle(path: path))
+        XCTAssertEqual(AppStrings.string("tab_today", bundle: bundle), "Нынѣ")
+        XCTAssertEqual(AppStrings.plural("schedule_lesson_count", count: 5, bundle: bundle), "5 паръ")
+        XCTAssertEqual(AppStrings.plural("schedule_lesson_count", count: 21, bundle: bundle), "21 пара")
+        XCTAssertEqual(AppStrings.string("schedule_change_field_time", bundle: bundle), "Время")
     }
 
     func testEnglishTablesUseEnglishPluralRules() throws {

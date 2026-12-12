@@ -27,6 +27,12 @@ val catalogCopies = tasks.register<Sync>("syncStringCatalogs") {
         // values*/strings_<file>.xml: file names are unique across the catalog (they name the Apple tables).
         eachFile { relativePath = RelativePath(true, *relativePath.segments.takeLast(2).toTypedArray()) }
     }
+    // The Russian source again as `values-ru`: CMP prefers any resource of the device's language over an untagged
+    // one, so without it a `ru-` translation (pre-reform `values-b+ru+Cyrs`) would win for every Russian user.
+    from(isolated.rootProject.projectDirectory.dir("shared")) {
+        include("*/src/commonMain/composeResources/values/strings*.xml")
+        eachFile { relativePath = RelativePath(true, "values-ru", name) }
+    }
     includeEmptyDirs = false
     duplicatesStrategy = DuplicatesStrategy.FAIL
     into(layout.buildDirectory.dir("generated/itmowidgets/catalog"))

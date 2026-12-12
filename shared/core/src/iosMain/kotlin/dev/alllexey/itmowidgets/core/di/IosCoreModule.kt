@@ -191,7 +191,7 @@ fun iosCoreModule(
             get(),
             clientVersion,
             IosClientVersion.headerFromMainBundle(installIds::installId),
-            { AppLanguage.current.tag },
+            { AppLanguage.current.backendTag },
         )
     }
     single<UsersApi> { get<BackendClient>().users }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import dev.alllexey.itmowidgets.core.text.AppLanguage
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
@@ -40,6 +41,10 @@ data class SettingsActions(
     val onAllowCalendarAccess: () -> Unit = {},
     /** «Открыть настройки» of the locked calendar rationale: the app's system page. */
     val onOpenAppSettings: () -> Unit = {},
+    /** The app language the language dialog marks; null follows the system. */
+    val selectedAppLanguage: () -> AppLanguage? = { null },
+    /** A pick of the language dialog; null follows the system again. */
+    val onPickAppLanguage: (AppLanguage?) -> Unit = {},
 )
 
 /** Tags for host and instrumented tests. Every row is tagged with its `SettingRowId.key`. */

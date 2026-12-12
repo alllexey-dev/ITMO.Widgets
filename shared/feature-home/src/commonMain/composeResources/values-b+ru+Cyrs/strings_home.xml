@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_hero_now">Нынѣ</string>
+    <string name="today_hero_next">Далѣе</string>
+    <string name="today_left">еще %1$s</string>
+    <string name="today_in">черезъ %1$s</string>
+    <string name="today_at">въ %1$s</string>
+    <string name="today_rest_title">Далѣе нынѣ</string>
+    <string name="today_rest_tomorrow_title">Далѣе завтра</string>
+    <string name="today_rest_count">еще %1$d изъ %2$d</string>
+    <string name="today_tomorrow_from">Съ %1$s</string>
+    <string name="today_free_title">Паръ нѣтъ</string>
+    <string name="today_free_text">Нынѣ и завтра вы свободны</string>
+    <string name="today_over_title">Пары окончены</string>
+    <string name="today_over_text">Завтра паръ нѣтъ</string>
+    <string name="today_birthdays_title">Именины и дни рожденія</string>
+    <string name="today_birthday_today">нынѣ</string>
+    <string name="today_birthday_monday">Въ понедѣльникъ, %1$s</string>
+    <string name="today_birthday_tuesday">Во вторникъ, %1$s</string>
+    <string name="today_birthday_wednesday">Въ среду, %1$s</string>
+    <string name="today_birthday_thursday">Въ четвергъ, %1$s</string>
+    <string name="today_birthday_friday">Въ пятницу, %1$s</string>
+    <string name="today_birthday_saturday">Въ субботу, %1$s</string>
+    <string name="today_birthday_sunday">Въ воскресенье, %1$s</string>
+    <string name="today_todo_title">Надлежитъ исполнить</string>
+    <string name="today_stale">Свѣдѣнія на %1$s</string>
+    <string name="today_online">По телеграфу</string>
+    <string name="today_route">Путь</string>
+    <string name="bell_new">Свѣжее</string>
+    <string name="bell_earlier">Прежде</string>
+    <string name="bell_nothing_new">Ничего новаго</string>
+    <string name="bell_empty_text">Здѣсь явятся баллы, измѣненія въ росписаніи, итоги очередей и прошенія сотоварищей</string>
+    <string name="bell_settings">Уставъ извѣщеній</string>
+    <string name="bell_decline">Отвергнуть</string>
+</resources>

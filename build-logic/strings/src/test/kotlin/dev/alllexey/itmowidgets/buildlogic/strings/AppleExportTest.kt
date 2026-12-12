@@ -97,6 +97,18 @@ class AppleExportTest {
     }
 
     @Test
+    fun `a partial optional language takes the source text for the keys it leaves out`() {
+        val source = catalog()
+        val ios = source.first { it.fileName == "strings_ios.xml" }
+        val prereform = CatalogFile("iosApp/Strings/values-b+ru+Cyrs/strings_ios.xml", emptyList())
+        val output = AppleExport.render(source + prereform, tableRows(), iconRows())
+        val block = output.getValue("Strings/Localizable.xcstrings").block(ios.entries.single().key)
+
+        assertEquals(true, block.contains("\"ru-Cyrs\" : {"))
+        assertEquals(2, Regex(Regex.escape(ios.entries.single().texts.single())).findAll(block).count())
+    }
+
+    @Test
     fun `a moved file changes no table`() {
         val moved = catalog().map { file ->
             if (file.path.startsWith("app/") && file.fileName == "strings_settings.xml") {

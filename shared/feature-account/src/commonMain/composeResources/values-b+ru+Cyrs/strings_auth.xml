@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_entered">Показательный режимъ</string>
+    <string name="auth_tagline">Пары, подорожная, баллы и гимнастика ИТМО — въ приложеніи и въ окошечкахъ</string>
+    <string name="auth_reauthentication_description">Сеансъ истекъ. Извольте войти снова, дабы продолжить.</string>
+    <string name="auth_login_refresh_token">Иные способы входа</string>
+    <string name="auth_official_page_notice">Имя и пароль вводятся лишь на страницѣ ITMO.ID</string>
+    <string name="auth_other_text">Обыкновенно довольно ITMO.ID. Сіи способы надобны, ежели его страница не отворяется.</string>
+    <string name="auth_manual_token_note">Токенъ останется лишь на семъ аппаратѣ</string>
+    <string name="auth_manual_token_placeholder">Вставьте токенъ</string>
+    <string name="auth_manual_token_sign_in">Войти по токену</string>
+    <string name="auth_manual_token_required">Вставьте Refresh token</string>
+    <string name="auth_error_network">Не удалось снестись съ ITMO.ID. Провѣрьте телеграфъ.</string>
+    <string name="auth_error_invalid_credentials">Сеансъ подтвердить не вышло. Войдите заново или провѣрьте Refresh token.</string>
+    <string name="auth_error_unknown">Входъ не завершился. Извольте попытаться паки.</string>
+</resources>

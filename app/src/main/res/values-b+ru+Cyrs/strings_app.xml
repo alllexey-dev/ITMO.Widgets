@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_qr">Подорожная</string>
+    <string name="update_downloaded">Обновленіе загружено</string>
+    <string name="update_restart">Перезапустить</string>
+    <string name="demo_banner_text">Показательный режимъ · вымышленныя свѣдѣнія</string>
+    <string name="auth_title">Входъ въ ITMO.Widgets</string>
+    <string name="app_link_unavailable_title">Ссылка не отворяется</string>
+    <string name="app_link_unavailable_text">Ссылка повреждена. Попросите прислать ее паки.</string>
+    <string name="widget_pin_failed">Не удалось прибавить окошечко</string>
+</resources>

@@ -24,9 +24,13 @@ import java.io.File
  */
 object AndroidStringsExport {
 
-    fun withTranslations(paths: List<String>): List<String> =
+    /** [paths] and their translations; an optional language's file is added only when [exists] says it is there. */
+    fun withTranslations(paths: List<String>, exists: (String) -> Boolean = { true }): List<String> =
         (paths + paths.filter { it.startsWith("values/") }.flatMap { path ->
-            StringCatalogRules.TRANSLATION_LANGUAGES.map { "values-$it/${path.substringAfter('/')}" }
+            StringCatalogRules.TRANSLATION_LANGUAGES.map { language ->
+                language to StringCatalogRules.directoryOf(language) + "/" + path.substringAfter('/')
+            }.filter { (language, translated) -> language !in StringCatalogRules.OPTIONAL_LANGUAGES || exists(translated) }
+                .map { it.second }
         }).distinct()
 
     /**

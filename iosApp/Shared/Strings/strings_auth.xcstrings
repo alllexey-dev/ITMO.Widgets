@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Сессию подтвердить не вышло. Войдите заново или проверьте Refresh token."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеансъ подтвердить не вышло. Войдите заново или провѣрьте Refresh token."
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось связаться с ITMO.ID. Проверьте интернет."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось снестись съ ITMO.ID. Провѣрьте телеграфъ."
           }
         }
       }
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "Вход не завершился. Попробуйте ещё раз."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входъ не завершился. Извольте попытаться паки."
+          }
         }
       }
     },
@@ -70,6 +88,12 @@
             "state" : "translated",
             "value" : "Другие способы входа"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Иные способы входа"
+          }
         }
       }
     },
@@ -84,6 +108,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh token"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refresh token"
@@ -106,6 +136,12 @@
             "state" : "translated",
             "value" : "Токен останется только на этом устройстве"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Токенъ останется лишь на семъ аппаратѣ"
+          }
         }
       }
     },
@@ -124,6 +160,12 @@
             "state" : "translated",
             "value" : "Вставьте токен"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставьте токенъ"
+          }
         }
       }
     },
@@ -138,6 +180,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставьте Refresh token"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вставьте Refresh token"
@@ -160,6 +208,12 @@
             "state" : "translated",
             "value" : "Войти по токену"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войти по токену"
+          }
         }
       }
     },
@@ -177,6 +231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Логин и пароль вводятся только на странице ITMO.ID"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя и пароль вводятся лишь на страницѣ ITMO.ID"
           }
         }
       }
@@ -196,6 +256,12 @@
             "state" : "translated",
             "value" : "Обычно хватает ITMO.ID. Эти способы нужны, если его страница не открывается."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обыкновенно довольно ITMO.ID. Сіи способы надобны, ежели его страница не отворяется."
+          }
         }
       }
     },
@@ -214,6 +280,12 @@
             "state" : "translated",
             "value" : "Сессия истекла. Войдите снова, чтобы продолжить."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеансъ истекъ. Извольте войти снова, дабы продолжить."
+          }
         }
       }
     },
@@ -228,6 +300,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войти"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Войти"
@@ -250,6 +328,12 @@
             "state" : "translated",
             "value" : "Пары, пропуск, баллы и спорт ИТМО — в приложении и в виджетах"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пары, подорожная, баллы и гимнастика ИТМО — въ приложеніи и въ окошечкахъ"
+          }
         }
       }
     },
@@ -267,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Демо-режим"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показательный режимъ"
           }
         }
       }

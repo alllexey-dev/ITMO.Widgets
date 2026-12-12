@@ -11,6 +11,7 @@ class SettingsDialogStateTest {
         val dialogs = listOf(
             SettingsDialog.CalendarAccess(locked = false),
             SettingsDialog.CalendarAccess(locked = true),
+            SettingsDialog.Language,
         )
 
         for (dialog in dialogs) {

@@ -7,6 +7,7 @@ import dev.alllexey.itmowidgets.core.schedule.lessonTypeName
 import dev.alllexey.itmowidgets.core.testing.scheduleChange
 import dev.alllexey.itmowidgets.core.testing.slot
 import dev.alllexey.itmowidgets.shared.core.CorePlurals
+import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -124,6 +125,15 @@ class SharedTextsRussianTest {
         assertEquals("Lecture", lessonTypeName(1).text())
         assertEquals("1 class", UiText.Plural(CorePlurals.schedule_lesson_count, 1, listOf(1)).text())
         assertEquals("21 classes", UiText.Plural(CorePlurals.schedule_lesson_count, 21, listOf(21)).text())
+    }
+
+    @Test
+    fun `pre-reform Russian selects its own text and falls back to Russian for a key it lacks`() {
+        Locale.setDefault(Locale.forLanguageTag("ru-Cyrs"))
+        assertEquals("Лекція", lessonTypeName(1).text())
+        assertEquals("21 пара", UiText.Plural(CorePlurals.schedule_lesson_count, 21, listOf(21)).text())
+        assertEquals("5 паръ", UiText.Plural(CorePlurals.schedule_lesson_count, 5, listOf(5)).text())
+        assertEquals("Время", UiText.Res(CoreStrings.schedule_change_field_time).text())
     }
 
     private fun UiText.text(): String = runBlocking { resolve() }

@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Какие пары сегодня в ${applicationName}"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какие пары сегодня в ${applicationName}"
+          }
         }
       }
     },
@@ -30,6 +36,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открой QR-пропуск в ${applicationName}"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открой QR-пропуск в ${applicationName}"
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "Покажи пропуск ${applicationName}"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покажи пропуск ${applicationName}"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расписание на сегодня в ${applicationName}"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расписание на сегодня в ${applicationName}"
