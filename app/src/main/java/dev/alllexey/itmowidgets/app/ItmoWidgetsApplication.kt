@@ -40,6 +40,7 @@ class ItmoWidgetsApplication : Application() {
         private set
 
     override fun onCreate() {
+        AppLocale.resetForcedRussian(this)
         AppLocale.apply(this)
         val koin = KoinStarter.ensureStarted(this)
         super.onCreate()

@@ -6,6 +6,8 @@ import android.os.Build
 import android.os.Bundle
 import android.os.LocaleList
 import androidx.test.runner.AndroidJUnitRunner
+import dev.alllexey.itmowidgets.core.ui.AppLocale
+import java.io.File
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Proxy
@@ -30,6 +32,7 @@ class OfflineHostsTestRunner : AndroidJUnitRunner() {
     override fun callApplicationOnCreate(app: Application) {
         // The UI fixtures and baseline assertions are written against the Russian catalog.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            File(app.noBackupFilesDir, AppLocale.RESET_MARKER).createNewFile()
             app.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags("ru")
         }
         super.callApplicationOnCreate(app)

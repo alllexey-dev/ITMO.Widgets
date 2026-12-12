@@ -11,7 +11,7 @@ follow the language, with `one/few/many/other` for Russian and `one/other` for E
 - Android builds translated Compose resources and exports the matching translations of the existing `R` files.
   Android 13 and later expose English and Russian in the system's app-language picker. An explicit selection takes
   precedence over the first supported device language. On earlier Android versions the app uses the device language
-  list. A retained Russian selection from a previous installation can be changed through the system picker.
+  list. Earlier versions stored Russian as every install's app language; the first launch of this version clears it once.
 - iOS uses both localizations of the generated catalogs, including `Localizable`, `InfoPlist` and `AppShortcuts`.
   The system selects the bundle language. Swift uses that language for plural selection and extension formatters.
   The development region remains Russian.

@@ -8,6 +8,7 @@ import android.os.LocaleList
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.LocaleManagerCompat
 import dev.alllexey.itmowidgets.core.text.AppLanguage
+import java.io.File
 import java.util.Locale
 
 object AppLocale {
@@ -28,12 +29,29 @@ object AppLocale {
             ?.let(Locale::forLanguageTag)
             ?: Locale.forLanguageTag(AppLanguage.RUSSIAN.tag)
 
+    /**
+     * Versions before English stored Russian as every install's app language on API 33+. It is cleared once, so an
+     * upgraded install follows the device language until the user picks one. The marker keeps a later choice.
+     */
+    fun resetForcedRussian(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val marker = File(context.noBackupFilesDir, RESET_MARKER)
+        if (marker.exists()) return
+        val manager = context.getSystemService(LocaleManager::class.java)
+        if (manager.applicationLocales.toLanguageTags() == AppLanguage.RUSSIAN.tag) {
+            manager.applicationLocales = LocaleList.getEmptyLocaleList()
+        }
+        marker.createNewFile()
+    }
+
     fun apply(context: Context) {
         val locale = selected(context)
         AppLanguage.select(locale.language)
         // Compose's resource environment reads the Java default locale, including in suspend calls.
         if (Locale.getDefault() != locale) LocaleList.setDefault(LocaleList(locale))
     }
+
+    internal const val RESET_MARKER = "app-language-reset"
 }
 
 /** Widgets, notifications and tiles can resolve resources without an activity context. */
