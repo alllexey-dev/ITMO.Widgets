@@ -86,14 +86,31 @@ class WidgetColors(base: Context, theme: WidgetTheme) {
         views.setColorStateList(viewId, "setBackgroundTintList", tint)
     }
 
-    /** Status pills keep their rounded backgrounds, including on launchers without RemoteViews background tinting. */
+    /**
+     * The status pill's colour. From Android 12 the layout's rounded pill is tinted: Android 17 no longer lets
+     * RemoteViews call `setBackgroundResource`. Earlier versions, without RemoteViews tinting, swap the drawable.
+     */
     fun applyStatusPill(views: RemoteViews, viewId: Int, positive: Boolean = false) {
-        val background = when (mode) {
-            ThemeMode.SYSTEM -> if (positive) R.drawable.widget_pill_ok else R.drawable.widget_pill_warn
-            ThemeMode.LIGHT -> if (positive) R.drawable.widget_pill_ok_light else R.drawable.widget_pill_warn_light
-            ThemeMode.DARK -> if (positive) R.drawable.widget_pill_ok_dark else R.drawable.widget_pill_warn_dark
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val light = ColorStateList.valueOf(
+                context.getColor(if (positive) R.color.widget_ok_container_light else R.color.widget_warn_container_light),
+            )
+            val dark = ColorStateList.valueOf(
+                context.getColor(if (positive) R.color.widget_ok_container_dark else R.color.widget_warn_container_dark),
+            )
+            when (mode) {
+                ThemeMode.SYSTEM -> views.setColorStateList(viewId, "setBackgroundTintList", light, dark)
+                ThemeMode.LIGHT -> views.setColorStateList(viewId, "setBackgroundTintList", light)
+                ThemeMode.DARK -> views.setColorStateList(viewId, "setBackgroundTintList", dark)
+            }
+        } else {
+            val background = when (mode) {
+                ThemeMode.SYSTEM -> if (positive) R.drawable.widget_pill_ok else R.drawable.widget_pill_warn
+                ThemeMode.LIGHT -> if (positive) R.drawable.widget_pill_ok_light else R.drawable.widget_pill_warn_light
+                ThemeMode.DARK -> if (positive) R.drawable.widget_pill_ok_dark else R.drawable.widget_pill_warn_dark
+            }
+            views.setInt(viewId, "setBackgroundResource", background)
         }
-        views.setInt(viewId, "setBackgroundResource", background)
         apply(views, viewId, "setTextColor", if (positive) R.color.widget_on_ok_container else R.color.widget_on_warn_container)
     }
 
