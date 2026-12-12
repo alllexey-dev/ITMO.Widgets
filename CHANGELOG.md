@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- Android 17: the widgets gallery and widgets with a status pill no longer crash; the pill colour is a tint of
+  its rounded background on Android 12 and later.
 - Android and iOS can display the interface in English, including widgets and notifications. The app follows the
   selected system language and uses Russian as its fallback ([ADR 0042](docs/adr/0042-app-localization.md)).
   «Язык» in the settings opens the system's language choice on Android 13+ and iOS.
