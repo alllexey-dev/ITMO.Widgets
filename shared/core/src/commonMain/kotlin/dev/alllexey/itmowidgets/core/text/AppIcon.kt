@@ -33,6 +33,7 @@ enum class AppIcon(val id: String) {
     FOLDER("folder"),
     FORMAT_LIST_NUMBERED("format_list_numbered"),
     GRADING("grading"),
+    GLOBE("globe"),
     GROUP("group"),
     HISTORY("history"),
     INFO("info"),
