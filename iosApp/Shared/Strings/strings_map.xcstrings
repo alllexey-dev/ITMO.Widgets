@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Housing"
+            "value" : "Building"
           }
         },
         "ru" : {
@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show the entire body"
+            "value" : "Show the whole building"
           }
         },
         "ru" : {
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld floor"
+            "value" : "Floor %1$lld"
           }
         },
         "ru" : {
@@ -134,7 +134,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bicycle parking"
+            "value" : "Bike parking"
           }
         },
         "ru" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dining room"
+            "value" : "Canteen"
           }
         },
         "ru" : {
@@ -170,7 +170,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wardrobe"
+            "value" : "Cloakroom"
           }
         },
         "ru" : {
@@ -206,7 +206,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coworking"
+            "value" : "Coworking space"
           }
         },
         "ru" : {
@@ -224,7 +224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audience"
+            "value" : "Classroom"
           }
         },
         "ru" : {
@@ -242,7 +242,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login"
+            "value" : "Entrance"
           }
         },
         "ru" : {
@@ -260,7 +260,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fitness room"
+            "value" : "Gym"
           }
         },
         "ru" : {
@@ -350,7 +350,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Negotiation room"
+            "value" : "Meeting room"
           }
         },
         "ru" : {
@@ -404,7 +404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toilet"
+            "value" : "Restroom"
           }
         },
         "ru" : {
@@ -422,7 +422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Studio Office"
+            "value" : "Student office"
           }
         },
         "ru" : {
@@ -458,7 +458,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading the plan..."
+            "value" : "Loading the plan…"
           }
         },
         "ru" : {
@@ -476,7 +476,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The corps has no plan"
+            "value" : "This building has no plan"
           }
         },
         "ru" : {
@@ -530,7 +530,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wardrobe"
+            "value" : "Cloakroom"
           }
         },
         "ru" : {
@@ -566,7 +566,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inputs"
+            "value" : "Entrances"
           }
         },
         "ru" : {
@@ -602,7 +602,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First aid station"
+            "value" : "Medical office"
           }
         },
         "ru" : {
@@ -638,7 +638,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toilets"
+            "value" : "Restrooms"
           }
         },
         "ru" : {
@@ -656,7 +656,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Studio Office"
+            "value" : "Student office"
           }
         },
         "ru" : {
@@ -692,7 +692,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ is not on the plan, %2$@ is shown"
+            "value" : "%1$@ isn’t on the plan, showing %2$@"
           }
         },
         "ru" : {
@@ -728,7 +728,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audience %1$@ is not on the plan"
+            "value" : "Room %1$@ isn’t on the plan"
           }
         },
         "ru" : {
@@ -782,7 +782,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login"
+            "value" : "Entrance"
           }
         },
         "ru" : {
@@ -854,7 +854,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planned path not found"
+            "value" : "No route found on the plan"
           }
         },
         "ru" : {
@@ -872,7 +872,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where from"
+            "value" : "From"
           }
         },
         "ru" : {
@@ -890,7 +890,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find a place or click on it on the plan"
+            "value" : "Search for a place or tap it on the plan"
           }
         },
         "ru" : {
@@ -908,7 +908,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where"
+            "value" : "To"
           }
         },
         "ru" : {
@@ -962,7 +962,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Swap places"
+            "value" : "Swap"
           }
         },
         "ru" : {
@@ -998,7 +998,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audience or place"
+            "value" : "Room or place"
           }
         },
         "ru" : {
@@ -1034,7 +1034,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Up to body %1$@"
+            "value" : "To the %1$@ building"
           }
         },
         "ru" : {
@@ -1070,7 +1070,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take the stairs down to the %1$lld floor"
+            "value" : "Take the stairs down to floor %1$lld"
           }
         },
         "ru" : {
@@ -1088,7 +1088,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descent"
+            "value" : "Down"
           }
         },
         "ru" : {
@@ -1106,7 +1106,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "By %1$lld floor"
+            "value" : "Along floor %1$lld"
           }
         },
         "ru" : {
@@ -1124,7 +1124,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "By %1$lld floor to %2$@: the entrance is not marked on the plan"
+            "value" : "Along floor %1$lld to %2$@: the entrance isn’t marked on the plan"
           }
         },
         "ru" : {
@@ -1142,7 +1142,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld floor"
+            "value" : "Floor %1$lld"
           }
         },
         "ru" : {
@@ -1160,7 +1160,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Along %1$lld floor to the exit"
+            "value" : "Along floor %1$lld to the exit"
           }
         },
         "ru" : {
@@ -1178,7 +1178,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Along the %1$lld floor to the exit to the courtyard"
+            "value" : "Along floor %1$lld to the courtyard exit"
           }
         },
         "ru" : {
@@ -1196,7 +1196,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Along the %1$lld floor to the stairs"
+            "value" : "Along floor %1$lld to the stairs"
           }
         },
         "ru" : {
@@ -1214,7 +1214,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "By %1$lld floor to %2$@"
+            "value" : "Along floor %1$lld to %2$@"
           }
         },
         "ru" : {
@@ -1232,7 +1232,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planned path not found: %1$@, %2$@"
+            "value" : "No route found on the plan: %1$@, %2$@"
           }
         },
         "ru" : {
@@ -1268,7 +1268,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take the stairs to %1$lld floor"
+            "value" : "Take the stairs up to floor %1$lld"
           }
         },
         "ru" : {
@@ -1286,7 +1286,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "rise"
+            "value" : "Up"
           }
         },
         "ru" : {
@@ -1340,7 +1340,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Through the yard to the entrance"
+            "value" : "Across the yard to the entrance"
           }
         },
         "ru" : {

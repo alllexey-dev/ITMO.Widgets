@@ -100,8 +100,8 @@ final class StringsTests: XCTestCase {
         XCTAssertEqual(AppStrings.string("tab_today", bundle: bundle), "Today")
         XCTAssertEqual(AppStrings.plural("schedule_lesson_count", count: 1, bundle: bundle), "1 class")
         XCTAssertEqual(AppStrings.plural("schedule_lesson_count", count: 21, bundle: bundle), "21 classes")
-        XCTAssertEqual(AppStrings.plural("sport_seats_free", count: 1, bundle: bundle), "Spot available")
-        XCTAssertEqual(AppStrings.plural("sport_seats_free", count: 21, bundle: bundle), "Spots available")
+        XCTAssertEqual(AppStrings.plural("sport_seats_free", count: 1, bundle: bundle), "spot open")
+        XCTAssertEqual(AppStrings.plural("sport_seats_free", count: 21, bundle: bundle), "spots open")
         XCTAssertEqual(
             bundle.localizedString(forKey: "notification_sport_success", value: nil, table: nil),
             "Sports booking confirmed"

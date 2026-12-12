@@ -26,7 +26,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reject"
+            "value" : "Decline"
           }
         },
         "ru" : {
@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Previously"
+            "value" : "Earlier"
           }
         },
         "ru" : {
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Points, schedule changes, queue results and friend requests will appear here."
+            "value" : "Points, schedule changes, waitlist results and friend requests will appear here"
           }
         },
         "ru" : {
@@ -170,7 +170,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On Monday, %1$@"
+            "value" : "Monday, %1$@"
           }
         },
         "ru" : {
@@ -206,7 +206,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On Sunday, %1$@"
+            "value" : "Sunday, %1$@"
           }
         },
         "ru" : {
@@ -296,7 +296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On Wednesday, %1$@"
+            "value" : "Wednesday, %1$@"
           }
         },
         "ru" : {
@@ -440,7 +440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "via %1$@"
+            "value" : "in %1$@"
           }
         },
         "ru" : {
@@ -458,7 +458,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login"
+            "value" : "Join"
           }
         },
         "ru" : {
@@ -476,7 +476,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "more %1$@"
+            "value" : "%1$@ left"
           }
         },
         "ru" : {
@@ -548,7 +548,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "more %1$lld out of %2$lld"
+            "value" : "%1$lld more of %2$lld"
           }
         },
         "ru" : {
@@ -566,7 +566,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next today"
+            "value" : "Later today"
           }
         },
         "ru" : {
@@ -584,7 +584,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next tomorrow"
+            "value" : "Later tomorrow"
           }
         },
         "ru" : {
@@ -620,7 +620,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data on %1$@"
+            "value" : "As of %1$@"
           }
         },
         "ru" : {
@@ -638,7 +638,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Need to do"
+            "value" : "To do"
           }
         },
         "ru" : {
@@ -656,7 +656,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With %1$@"
+            "value" : "From %1$@"
           }
         },
         "ru" : {

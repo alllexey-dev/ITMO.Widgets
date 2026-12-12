@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Messages from previous years are archived by ISU"
+            "value" : "ISU keeps messages from previous years in the archive"
           }
         },
         "ru" : {
@@ -98,7 +98,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Letters from teachers and dean’s office from ISU for this year will appear here"
+            "value" : "Messages from teachers and the dean’s office in ISU for this year will appear here"
           }
         },
         "ru" : {
@@ -116,7 +116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Messages did not load"
+            "value" : "Messages didn’t load"
           }
         },
         "ru" : {
@@ -134,7 +134,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The file did not download"
+            "value" : "The file didn’t download"
           }
         },
         "ru" : {
@@ -206,7 +206,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Excel table"
+            "value" : "Excel spreadsheet"
           }
         },
         "ru" : {
@@ -296,7 +296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to open link"
+            "value" : "Couldn’t open the link"
           }
         },
         "ru" : {
@@ -314,7 +314,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Didn’t load. Repeat"
+            "value" : "Didn’t load. Retry"
           }
         },
         "ru" : {
@@ -332,7 +332,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no application to open this file"
+            "value" : "No app can open this file"
           }
         },
         "ru" : {
@@ -350,7 +350,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU does not recognize the input"
+            "value" : "ISU doesn’t recognize your sign-in"
           }
         },
         "ru" : {
@@ -368,7 +368,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log in to ITMO.ID on this phone and messages will open."
+            "value" : "Sign in to ITMO.ID on this phone to open your messages."
           }
         },
         "ru" : {
@@ -404,7 +404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not read"
+            "value" : "Unread"
           }
         },
         "ru" : {
@@ -476,7 +476,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The message will stay unread in ISU."
+            "value" : "The message stays unread in ISU"
           }
         },
         "ru" : {

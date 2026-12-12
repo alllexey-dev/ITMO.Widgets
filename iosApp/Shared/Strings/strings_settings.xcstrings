@@ -26,7 +26,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To ensure that checks arrive on time, allow the application to work without restrictions."
+            "value" : "For checks to arrive on time, allow the app unrestricted background activity."
           }
         },
         "ru" : {
@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow work without restrictions."
+            "value" : "Allow unrestricted background activity."
           }
         },
         "ru" : {
@@ -98,7 +98,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show your friends your birthday?"
+            "value" : "Show your birthday to friends?"
           }
         },
         "ru" : {
@@ -206,7 +206,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access to the calendar"
+            "value" : "Calendar access"
           }
         },
         "ru" : {
@@ -224,7 +224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Who sees"
+            "value" : "Who can see"
           }
         },
         "ru" : {
@@ -260,7 +260,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The server did not respond"
+            "value" : "The server didn’t respond"
           }
         },
         "ru" : {
@@ -296,7 +296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The name, group and ISU are visible to everyone in ITMO.Widgets: these are official ITMO data. The birthday is shown without the year."
+            "value" : "Everyone in ITMO.Widgets sees your name, group and ISU ID: this is official ITMO data. Your birthday is shown without the year."
           }
         },
         "ru" : {
@@ -386,7 +386,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The deletion is confirmed by logging into ITMO. This will not affect ITMO data."
+            "value" : "You confirm the deletion by signing in to ITMO. It doesn’t affect your ITMO data."
           }
         },
         "ru" : {
@@ -404,7 +404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From the server, no return"
+            "value" : "From the server, permanently"
           }
         },
         "ru" : {
@@ -440,7 +440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friend requests, schedules, and current locations"
+            "value" : "Requests, friends’ classes and where they are now"
           }
         },
         "ru" : {
@@ -458,7 +458,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What does the connection provide?"
+            "value" : "What connecting gives you"
           }
         },
         "ru" : {
@@ -476,7 +476,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Links to items"
+            "value" : "Subject links"
           }
         },
         "ru" : {
@@ -512,7 +512,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queue for sports"
+            "value" : "Sports waitlist"
           }
         },
         "ru" : {
@@ -530,7 +530,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The place will occupy itself when it becomes free"
+            "value" : "Takes a spot for you as soon as one opens"
           }
         },
         "ru" : {
@@ -584,7 +584,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "disabled by default"
+            "value" : "off by default"
           }
         },
         "ru" : {
@@ -638,7 +638,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friends, the queue for sports and links work through the ITMO.Widgets server. It is run by students, not ITMO."
+            "value" : "Friends, the sports waitlist and links work through the ITMO.Widgets server. It’s run by students, not ITMO."
           }
         },
         "ru" : {
@@ -656,7 +656,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What will the server store?"
+            "value" : "What the server will store"
           }
         },
         "ru" : {
@@ -674,7 +674,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What does the server store?"
+            "value" : "What the server stores"
           }
         },
         "ru" : {
@@ -746,7 +746,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The recordings will be deleted from the device and cannot be restored."
+            "value" : "Entries are deleted from the device and can’t be restored."
           }
         },
         "ru" : {
@@ -782,7 +782,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magazine copied"
+            "value" : "Log copied"
           }
         },
         "ru" : {
@@ -818,7 +818,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stored only on the device."
+            "value" : "Stored on this device only."
           }
         },
         "ru" : {
@@ -854,7 +854,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fall"
+            "value" : "Crash"
           }
         },
         "ru" : {
@@ -980,7 +980,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preparing the file..."
+            "value" : "Preparing the file…"
           }
         },
         "ru" : {
@@ -998,7 +998,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your dates"
+            "value" : "Custom dates"
           }
         },
         "ru" : {
@@ -1070,7 +1070,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "to %1$@"
+            "value" : "until %1$@"
           }
         },
         "ru" : {
@@ -1106,7 +1106,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Import into a separate calendar: this makes it easy to delete or replace with a fresh file"
+            "value" : "Import it into a separate calendar so it’s easy to delete or replace with a newer file"
           }
         },
         "ru" : {
@@ -1232,7 +1232,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The system will not show some of those included here."
+            "value" : "The system won’t show some of the ones turned on here."
           }
         },
         "ru" : {
@@ -1286,7 +1286,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to the site or agent"
+            "value" : "Sign-ins on the website or in the agent"
           }
         },
         "ru" : {
@@ -1304,7 +1304,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dormitory and payment"
+            "value" : "Dormitory and payments"
           }
         },
         "ru" : {
@@ -1322,7 +1322,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Place in the hostel and payment terms"
+            "value" : "Dormitory place and payment deadlines"
           }
         },
         "ru" : {
@@ -1376,7 +1376,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The system does not allow them to be shown."
+            "value" : "The system doesn’t allow them."
           }
         },
         "ru" : {
@@ -1394,7 +1394,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifications are prohibited"
+            "value" : "Notifications are blocked"
           }
         },
         "ru" : {
@@ -1466,7 +1466,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teacher tables"
+            "value" : "Teachers’ spreadsheets"
           }
         },
         "ru" : {
@@ -1520,7 +1520,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You need to connect to ITMO.Widgets"
+            "value" : "Requires a connection to ITMO.Widgets"
           }
         },
         "ru" : {
@@ -1574,7 +1574,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "included %1$lld of %2$lld"
+            "value" : "%1$lld of %2$lld on"
           }
         },
         "ru" : {
@@ -1592,7 +1592,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "prohibited in the system"
+            "value" : "blocked by the system"
           }
         },
         "ru" : {
@@ -1628,7 +1628,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What to send"
+            "value" : "What to notify about"
           }
         },
         "ru" : {
@@ -1646,7 +1646,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About the application"
+            "value" : "About the app"
           }
         },
         "ru" : {
@@ -1682,7 +1682,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Branded"
+            "value" : "Brand"
           }
         },
         "ru" : {
@@ -1700,7 +1700,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your color"
+            "value" : "Custom color"
           }
         },
         "ru" : {
@@ -1790,7 +1790,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turquoise"
+            "value" : "Teal"
           }
         },
         "ru" : {
@@ -1808,7 +1808,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Like wallpaper"
+            "value" : "From wallpaper"
           }
         },
         "ru" : {
@@ -1898,7 +1898,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no color in the Monochrome palette, please select a different palette"
+            "value" : "The Monochrome palette doesn’t use the color; choose another palette"
           }
         },
         "ru" : {
@@ -1934,7 +1934,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Example of design in light and dark theme"
+            "value" : "Sample appearance in the light and dark themes"
           }
         },
         "ru" : {
@@ -1952,7 +1952,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign up"
+            "value" : "Book"
           }
         },
         "ru" : {
@@ -1970,7 +1970,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Example of design in dark theme"
+            "value" : "Sample appearance in the dark theme"
           }
         },
         "ru" : {
@@ -1988,7 +1988,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An example of a design in a light theme"
+            "value" : "Sample appearance in the light theme"
           }
         },
         "ru" : {
@@ -2006,7 +2006,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registration"
+            "value" : "Appearance"
           }
         },
         "ru" : {
@@ -2042,7 +2042,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widgets take on these colors if “Widgets in theme color” is enabled in the “Widgets” section"
+            "value" : "Widgets use these colors if “Widgets in theme colors” is on in “Widgets”"
           }
         },
         "ru" : {
@@ -2060,7 +2060,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On iPhone, the application remains in system colors. Widgets get these colors if “Widgets in theme color” is enabled in the “Widgets” section"
+            "value" : "On iPhone, the app keeps the system colors. Widgets use these colors if “Widgets in theme colors” is on in “Widgets”"
           }
         },
         "ru" : {
@@ -2078,7 +2078,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Working in the background"
+            "value" : "Background activity"
           }
         },
         "ru" : {
@@ -2114,7 +2114,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login"
+            "value" : "Sign in"
           }
         },
         "ru" : {
@@ -2168,7 +2168,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off: calendar deleted."
+            "value" : "Off: the calendar was deleted."
           }
         },
         "ru" : {
@@ -2204,7 +2204,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off: no access to calendar."
+            "value" : "Off: no calendar access."
           }
         },
         "ru" : {
@@ -2222,7 +2222,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronization with calendar"
+            "value" : "Calendar sync"
           }
         },
         "ru" : {
@@ -2276,7 +2276,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Six characters 0–9 and A–F, for example #4984E2"
+            "value" : "Six characters 0–9 and A–F, e.g. #4984E2"
           }
         },
         "ru" : {
@@ -2348,7 +2348,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only in dark theme: background is black, cards remain visible"
+            "value" : "Dark theme only: a black background, cards stay visible"
           }
         },
         "ru" : {
@@ -2384,7 +2384,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posts: %1$lld"
+            "value" : "Entries: %1$lld"
           }
         },
         "ru" : {
@@ -2528,7 +2528,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The widget and skip shortcuts will remain available."
+            "value" : "The widget and pass shortcuts stay available."
           }
         },
         "ru" : {
@@ -2546,7 +2546,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show skip button"
+            "value" : "Show the pass button"
           }
         },
         "ru" : {
@@ -2582,7 +2582,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upload to.ics"
+            "value" : "Export to .ics"
           }
         },
         "ru" : {
@@ -2690,7 +2690,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Font of signatures on the map. Copyright 2022 The Noto Project Authors. Distributed under SIL Open Font License 1.1: scripts.sil.org/OFL."
+            "value" : "The map label font. Copyright 2022 The Noto Project Authors. Distributed under the SIL Open Font License 1.1: scripts.sil.org/OFL."
           }
         },
         "ru" : {
@@ -2708,7 +2708,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Floor plans, routes, design and map icons are taken from the ITMO Campus application of ITMO University."
+            "value" : "Floor plans, routes, styling and map icons come from the ITMO Campus app by ITMO University."
           }
         },
         "ru" : {
@@ -2780,7 +2780,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All"
+            "value" : "Everyone"
           }
         },
         "ru" : {
@@ -2870,7 +2870,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Smooth emergence"
+            "value" : "Fade in"
           }
         },
         "ru" : {
@@ -2906,7 +2906,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opening Animation"
+            "value" : "Reveal animation"
           }
         },
         "ru" : {
@@ -2924,7 +2924,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Returned the standard image"
+            "value" : "Default image restored"
           }
         },
         "ru" : {
@@ -2996,7 +2996,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The tiles are already in the curtain"
+            "value" : "The tile is already in quick settings"
           }
         },
         "ru" : {
@@ -3014,7 +3014,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR Pass tile in quick settings"
+            "value" : "“QR pass” tile in quick settings"
           }
         },
         "ru" : {
@@ -3032,7 +3032,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to add tile"
+            "value" : "Couldn’t add the tile"
           }
         },
         "ru" : {
@@ -3050,7 +3050,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add to curtain"
+            "value" : "Add to quick settings"
           }
         },
         "ru" : {
@@ -3104,7 +3104,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Features, permissions and connectivity"
+            "value" : "Features, permissions and connection"
           }
         },
         "ru" : {
@@ -3122,7 +3122,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repeat initial setup"
+            "value" : "Run initial setup again"
           }
         },
         "ru" : {
@@ -3140,7 +3140,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect to ITMO.Widgets to enable automatic booking."
+            "value" : "Auto-booking requires a connection to ITMO.Widgets."
           }
         },
         "ru" : {
@@ -3158,7 +3158,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show waiting for an appointment in your schedule and widgets."
+            "value" : "Show pending bookings in your schedule and widgets."
           }
         },
         "ru" : {
@@ -3176,7 +3176,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatic registration for sports"
+            "value" : "Sports auto-booking"
           }
         },
         "ru" : {
@@ -3248,7 +3248,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show filter by teacher"
+            "value" : "Show the teacher filter"
           }
         },
         "ru" : {
@@ -3266,7 +3266,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show filter by time"
+            "value" : "Show the time filter"
           }
         },
         "ru" : {
@@ -3320,7 +3320,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regular"
+            "value" : "Standard"
           }
         },
         "ru" : {
@@ -3410,7 +3410,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Subject"
+            "value" : "Theme"
           }
         },
         "ru" : {
@@ -3428,7 +3428,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saturated"
+            "value" : "Rich"
           }
         },
         "ru" : {
@@ -3500,7 +3500,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accurate"
+            "value" : "Faithful"
           }
         },
         "ru" : {
@@ -3698,7 +3698,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "your own assembly"
+            "value" : "custom build"
           }
         },
         "ru" : {
@@ -3752,7 +3752,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The settings will apply to all such widgets"
+            "value" : "The settings apply to all widgets of this kind"
           }
         },
         "ru" : {
@@ -3806,7 +3806,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These settings also apply to Day Schedule. Today’s cards skip past classes."
+            "value" : "These settings are shared with “Daily schedule”. Today’s cards skip past classes."
           }
         },
         "ru" : {
@@ -3842,7 +3842,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With the line \"now\""
+            "value" : "With a “now” line"
           }
         },
         "ru" : {
@@ -3878,7 +3878,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today’s classes in order"
+            "value" : "The day’s classes in order, the classic way"
           }
         },
         "ru" : {
@@ -3896,7 +3896,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These settings are common to the “Daily Schedule”."
+            "value" : "These settings are shared with “Daily schedule”."
           }
         },
         "ru" : {
@@ -3932,7 +3932,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now and beyond"
+            "value" : "Now and next"
           }
         },
         "ru" : {
@@ -3986,7 +3986,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Under the spoiler"
+            "value" : "Behind a spoiler"
           }
         },
         "ru" : {
@@ -4004,7 +4004,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR code immediately"
+            "value" : "QR code right away"
           }
         },
         "ru" : {
@@ -4040,7 +4040,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Example at 12:22, the settings will apply to all such widgets"
+            "value" : "Sample at 12:22; the settings apply to all widgets of this kind"
           }
         },
         "ru" : {
@@ -4094,7 +4094,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Points and entry"
+            "value" : "Points and bookings"
           }
         },
         "ru" : {
@@ -4130,7 +4130,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the control center and on the lock screen there is a “Pass” button."
+            "value" : "Control Center and the Lock Screen have a “Pass” button."
           }
         },
         "ru" : {
@@ -4166,7 +4166,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Long press the Home screen, then Edit → Add Widget and find ITMO.Widgets."
+            "value" : "Touch and hold the Home screen, then Edit → Add Widget, and find ITMO.Widgets."
           }
         },
         "ru" : {
@@ -4220,7 +4220,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The format settings are common to all of its widgets and are applied immediately."
+            "value" : "Format settings are shared by all widgets of that format and apply immediately."
           }
         },
         "ru" : {
@@ -4238,7 +4238,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld on the main screen"
+            "value" : "%1$lld on the home screen"
           }
         },
         "ru" : {
@@ -4274,7 +4274,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widgets in theme color"
+            "value" : "Widgets in theme colors"
           }
         },
         "ru" : {

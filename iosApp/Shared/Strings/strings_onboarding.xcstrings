@@ -98,7 +98,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "By clicking “Connect”, you agree to the storage of this data. You can delete them in the settings."
+            "value" : "By tapping “Connect”, you agree to the storage of this data. You can delete it in Settings."
           }
         },
         "ru" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They require the ITMO.Widgets server, the rest works without it."
+            "value" : "These need the ITMO.Widgets server; everything else works without it."
           }
         },
         "ru" : {
@@ -170,7 +170,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friends and queue"
+            "value" : "Friends and waitlist"
           }
         },
         "ru" : {
@@ -278,7 +278,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schedule changes, grades, and waitlist updates"
+            "value" : "Class changes, points, waitlist"
           }
         },
         "ru" : {

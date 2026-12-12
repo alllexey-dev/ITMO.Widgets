@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed: %1$@"
+            "value" : "Didn’t work: %1$@"
           }
         },
         "ru" : {
@@ -116,7 +116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ will stop seeing your data for friends, and you will stop seeing his."
+            "value" : "%1$@ will stop seeing what you share with friends, and so will you with him."
           }
         },
         "ru" : {
@@ -134,7 +134,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ will stop seeing your data for friends, and you will stop seeing hers."
+            "value" : "%1$@ will stop seeing what you share with friends, and so will you with her."
           }
         },
         "ru" : {
@@ -170,7 +170,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link where you will be added"
+            "value" : "A link others can use to add you"
           }
         },
         "ru" : {
@@ -224,7 +224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Applications"
+            "value" : "Requests"
           }
         },
         "ru" : {
@@ -296,7 +296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mail"
+            "value" : "Email"
           }
         },
         "ru" : {
@@ -440,7 +440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VKontakte"
+            "value" : "VK"
           }
         },
         "ru" : {
@@ -548,7 +548,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$lld course"
+            "value" : "%1$@, year %2$lld"
           }
         },
         "ru" : {
@@ -566,7 +566,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU number copied"
+            "value" : "ISU ID copied"
           }
         },
         "ru" : {
@@ -584,7 +584,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy ISU number %1$lld"
+            "value" : "Copy ISU ID %1$lld"
           }
         },
         "ru" : {
@@ -602,7 +602,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU number"
+            "value" : "ISU ID"
           }
         },
         "ru" : {
@@ -620,7 +620,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ y %2$@"
+            "value" : "%1$@ for %2$@"
           }
         },
         "ru" : {
@@ -782,7 +782,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was it in the fall %1$@"
+            "value" : "Taught you in autumn %1$@"
           }
         },
         "ru" : {
@@ -800,7 +800,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It was with you in the spring %1$@"
+            "value" : "Taught you in spring %1$@"
           }
         },
         "ru" : {
@@ -818,7 +818,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Class Schedule"
+            "value" : "Class schedule"
           }
         },
         "ru" : {
@@ -836,7 +836,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leads you"
+            "value" : "Teaches you"
           }
         },
         "ru" : {
@@ -872,7 +872,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actions with feedback"
+            "value" : "Review actions"
           }
         },
         "ru" : {
@@ -926,7 +926,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Up to %1$lld"
+            "value" : "Before %1$lld"
           }
         },
         "ru" : {
@@ -1052,7 +1052,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Complain"
+            "value" : "Report"
           }
         },
         "ru" : {
@@ -1070,7 +1070,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rating %1$lld"
+            "value" : "Rating: %1$lld"
           }
         },
         "ru" : {
@@ -1178,7 +1178,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not confirmed"
+            "value" : "Not verified"
           }
         },
         "ru" : {
@@ -1196,7 +1196,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Led from the author"
+            "value" : "Taught the author"
           }
         },
         "ru" : {
@@ -1214,7 +1214,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Led with you"
+            "value" : "Taught you"
           }
         },
         "ru" : {
@@ -1232,7 +1232,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Useless review"
+            "value" : "Not helpful"
           }
         },
         "ru" : {
@@ -1556,7 +1556,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explains"
+            "value" : "Explanations"
           }
         },
         "ru" : {
@@ -1574,7 +1574,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fairness of assessments"
+            "value" : "Fair grading"
           }
         },
         "ru" : {
@@ -1610,7 +1610,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Load"
+            "value" : "Workload"
           }
         },
         "ru" : {
@@ -1646,7 +1646,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free visit"
+            "value" : "Attendance optional"
           }
         },
         "ru" : {
@@ -1682,7 +1682,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatic"
+            "value" : "Exam exemption"
           }
         },
         "ru" : {
@@ -1700,7 +1700,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add. points"
+            "value" : "Bonus points"
           }
         },
         "ru" : {
@@ -1808,7 +1808,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Difficult to contact"
+            "value" : "Hard to reach"
           }
         },
         "ru" : {
@@ -1844,7 +1844,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interesting activities"
+            "value" : "Interesting classes"
           }
         },
         "ru" : {
@@ -1916,7 +1916,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soft on defense"
+            "value" : "Lenient at lab defenses"
           }
         },
         "ru" : {
@@ -1952,7 +1952,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strict on defense"
+            "value" : "Strict at lab defenses"
           }
         },
         "ru" : {
@@ -2006,7 +2006,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bad"
+            "value" : "poor"
           }
         },
         "ru" : {
@@ -2060,7 +2060,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bad"
+            "value" : "poor"
           }
         },
         "ru" : {
@@ -2132,7 +2132,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "average"
+            "value" : "medium"
           }
         },
         "ru" : {
@@ -2150,7 +2150,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "little data"
+            "value" : "not enough data"
           }
         },
         "ru" : {
@@ -2240,7 +2240,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reject"
+            "value" : "Decline"
           }
         },
         "ru" : {
@@ -2258,7 +2258,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete"
+            "value" : "Remove"
           }
         },
         "ru" : {
@@ -2294,7 +2294,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Update"
+            "value" : "Refresh"
           }
         },
         "ru" : {
@@ -2312,7 +2312,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accept application"
+            "value" : "Accept request"
           }
         },
         "ru" : {
@@ -2366,7 +2366,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Birthday %1$@"
+            "value" : "Birthday: %1$@"
           }
         },
         "ru" : {
@@ -2384,7 +2384,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancel application"
+            "value" : "Cancel request"
           }
         },
         "ru" : {
@@ -2564,7 +2564,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reject"
+            "value" : "Decline"
           }
         },
         "ru" : {
@@ -2690,7 +2690,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No one was found"
+            "value" : "No one found"
           }
         },
         "ru" : {
@@ -2744,7 +2744,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hello! Add to ITMO.Widgets - there is a schedule, sports and friends: %1$@"
+            "value" : "Hi! Join ITMO.Widgets: schedule, sports and friends in one place: %1$@"
           }
         },
         "ru" : {
@@ -2780,7 +2780,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The rest"
+            "value" : "Others"
           }
         },
         "ru" : {
@@ -2816,7 +2816,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In friends"
+            "value" : "Friends"
           }
         },
         "ru" : {
@@ -2870,7 +2870,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Application sent"
+            "value" : "Request sent"
           }
         },
         "ru" : {

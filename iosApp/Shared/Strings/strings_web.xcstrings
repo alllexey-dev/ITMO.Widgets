@@ -404,7 +404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not open page"
+            "value" : "Couldn’t open the page"
           }
         },
         "ru" : {

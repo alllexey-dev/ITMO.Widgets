@@ -26,7 +26,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmed"
+            "value" : "Approved"
           }
         },
         "ru" : {
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The entrance is visible as"
+            "value" : "Session shown as"
           }
         },
         "ru" : {
@@ -98,7 +98,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Device is disabled"
+            "value" : "Device disconnected"
           }
         },
         "ru" : {
@@ -116,7 +116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sent upon connection"
+            "value" : "Shared when connected"
           }
         },
         "ru" : {
@@ -134,7 +134,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name and ISU number"
+            "value" : "Name and ISU ID"
           }
         },
         "ru" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrance %1$@ to ITMO is closed"
+            "value" : "ITMO sign-in for %1$@ is closed"
           }
         },
         "ru" : {
@@ -170,7 +170,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Update it in \"Devices\""
+            "value" : "Renew it in “Devices”"
           }
         },
         "ru" : {
@@ -188,7 +188,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login %1$@ to ITMO will end at %2$@"
+            "value" : "ITMO sign-in for %1$@ ends %2$@"
           }
         },
         "ru" : {
@@ -206,7 +206,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Update Login"
+            "value" : "Renew sign-in"
           }
         },
         "ru" : {
@@ -224,7 +224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Run the command on %1$@, it will show a QR code:"
+            "value" : "Run this command on %1$@. It shows a QR code:"
           }
         },
         "ru" : {
@@ -242,7 +242,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access and settings %1$@ will not change, only the ITMO login will be updated."
+            "value" : "Access and settings of %1$@ don’t change; only the ITMO sign-in is renewed."
           }
         },
         "ru" : {
@@ -278,7 +278,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Update login for %1$@"
+            "value" : "Renew sign-in for %1$@"
           }
         },
         "ru" : {
@@ -296,7 +296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disable"
+            "value" : "Disconnect"
           }
         },
         "ru" : {
@@ -314,7 +314,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access to ITMO.Widgets and login to ITMO will end immediately."
+            "value" : "Its access to ITMO.Widgets and its ITMO sign-in end immediately."
           }
         },
         "ru" : {
@@ -332,7 +332,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access to ITMO.Widgets will end immediately. Login to ITMO will end when the device connects."
+            "value" : "Access to ITMO.Widgets ends immediately. The ITMO sign-in ends when the device next goes online."
           }
         },
         "ru" : {
@@ -350,7 +350,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disable %1$@?"
+            "value" : "Disconnect %1$@?"
           }
         },
         "ru" : {
@@ -368,7 +368,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The browser will exit ITMO.Widgets immediately."
+            "value" : "The browser is signed out of ITMO.Widgets immediately."
           }
         },
         "ru" : {
@@ -386,7 +386,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access to ITMO.Widgets will end immediately."
+            "value" : "Access to ITMO.Widgets ends immediately."
           }
         },
         "ru" : {
@@ -422,7 +422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About the device"
+            "value" : "About this device"
           }
         },
         "ru" : {
@@ -458,7 +458,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to ITMO"
+            "value" : "ITMO sign-in"
           }
         },
         "ru" : {
@@ -476,7 +476,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login again"
+            "value" : "Sign in again"
           }
         },
         "ru" : {
@@ -494,7 +494,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrance closed"
+            "value" : "Sign-in closed"
           }
         },
         "ru" : {
@@ -512,7 +512,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ cannot access My ITMO"
+            "value" : "%1$@ can’t access My ITMO"
           }
         },
         "ru" : {
@@ -533,13 +533,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld day left. Then %2$@ will not be able to access My ITMO"
+                  "value" : "%1$lld day left. After that, %2$@ can’t access My ITMO"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld days left. Then %2$@ will not be able to access My ITMO"
+                  "value" : "%1$lld days left. After that, %2$@ can’t access My ITMO"
                 }
               }
             }
@@ -584,7 +584,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to ITMO"
+            "value" : "Sign in to ITMO"
           }
         },
         "ru" : {
@@ -602,7 +602,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access to ITMO.Widgets will not change; %1$@ will have an entrance to ITMO."
+            "value" : "Access to ITMO.Widgets doesn’t change; %1$@ gets an ITMO sign-in."
           }
         },
         "ru" : {
@@ -620,7 +620,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to ITMO for %1$@"
+            "value" : "ITMO sign-in for %1$@"
           }
         },
         "ru" : {
@@ -638,7 +638,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no entrance to ITMO"
+            "value" : "No ITMO sign-in"
           }
         },
         "ru" : {
@@ -674,7 +674,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Up to %1$@"
+            "value" : "Until %1$@"
           }
         },
         "ru" : {
@@ -692,7 +692,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quit in this browser"
+            "value" : "Sign out in this browser"
           }
         },
         "ru" : {
@@ -710,7 +710,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exit browser %1$@?"
+            "value" : "Sign out in %1$@?"
           }
         },
         "ru" : {
@@ -728,7 +728,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick up"
+            "value" : "Revoke"
           }
         },
         "ru" : {
@@ -746,7 +746,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ will lose your My ITMO login and stop working for you until you log in again via “Login to ITMO”. Access to ITMO.Widgets will remain."
+            "value" : "%1$@ loses its My ITMO sign-in and stops working for you until you sign in again with “Sign in to ITMO”. Access to ITMO.Widgets stays."
           }
         },
         "ru" : {
@@ -764,7 +764,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ will lose access to My ITMO and full access to ITMO.ID. Access to ITMO.Widgets will remain. You can return your login here, through “Login to ITMO”; full access will need to be granted again."
+            "value" : "%1$@ loses its My ITMO sign-in and full ITMO.ID access. Access to ITMO.Widgets stays. You can give the sign-in back here with “Sign in to ITMO”; full access has to be granted again."
           }
         },
         "ru" : {
@@ -782,7 +782,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take away access to ITMO"
+            "value" : "Revoke ITMO access"
           }
         },
         "ru" : {
@@ -800,7 +800,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ will lose access to My ITMO. Access to ITMO.Widgets will remain. You can return your login here, through “Login to ITMO”."
+            "value" : "%1$@ loses its My ITMO sign-in. Access to ITMO.Widgets stays. You can give the sign-in back here with “Sign in to ITMO”."
           }
         },
         "ru" : {
@@ -818,7 +818,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take away access to ITMO?"
+            "value" : "Revoke ITMO access?"
           }
         },
         "ru" : {
@@ -854,7 +854,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It won’t be possible to return it. After deleting the application, you will be logged out of your account."
+            "value" : "This can’t be undone. After deletion, the app signs you out."
           }
         },
         "ru" : {
@@ -908,7 +908,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personal and unpublished links and reviews, all your votes"
+            "value" : "Private and unpublished links and reviews, all your votes"
           }
         },
         "ru" : {
@@ -944,7 +944,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To confirm, log into ITMO again."
+            "value" : "To confirm, sign in to ITMO again."
           }
         },
         "ru" : {
@@ -962,7 +962,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no ITMO.Widgets account in the demo."
+            "value" : "Demo mode has no ITMO.Widgets account."
           }
         },
         "ru" : {
@@ -998,7 +998,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifications, connected devices and site login"
+            "value" : "Notifications, connected devices and website sign-in"
           }
         },
         "ru" : {
@@ -1016,7 +1016,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log out"
+            "value" : "Sign out"
           }
         },
         "ru" : {
@@ -1034,7 +1034,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ITMO.Widgets account no longer exists on the server. The app will now sign you out of your account on that phone."
+            "value" : "Your ITMO.Widgets account no longer exists on the server. The app will now sign you out on this phone."
           }
         },
         "ru" : {
@@ -1070,7 +1070,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The account has not been deleted. Continue and log into ITMO again."
+            "value" : "The account wasn’t deleted. Continue and sign in to ITMO again."
           }
         },
         "ru" : {
@@ -1088,7 +1088,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login is out of date"
+            "value" : "Sign-in expired"
           }
         },
         "ru" : {
@@ -1142,7 +1142,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friends, applications and “Who sees” settings"
+            "value" : "Friends, requests and “Who can see” settings"
           }
         },
         "ru" : {
@@ -1178,7 +1178,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login via ITMO.ID and data in My ITMO"
+            "value" : "ITMO.ID sign-in and your data in My ITMO"
           }
         },
         "ru" : {
@@ -1196,7 +1196,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The last approved version remains; drafts and edits during review will be deleted."
+            "value" : "The last approved version stays; drafts and edits under review are deleted."
           }
         },
         "ru" : {
@@ -1214,7 +1214,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ITMO.Widgets account will be deleted from the server immediately and without return."
+            "value" : "Your ITMO.Widgets account is deleted from the server immediately and permanently."
           }
         },
         "ru" : {
@@ -1232,7 +1232,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Links for stream and for everyone"
+            "value" : "Links shared with your stream or everyone"
           }
         },
         "ru" : {
@@ -1250,7 +1250,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With the author \"Remote User\""
+            "value" : "With the author “Deleted user”"
           }
         },
         "ru" : {
@@ -1268,7 +1268,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Complaints and moderation decisions"
+            "value" : "Reports and moderation decisions"
           }
         },
         "ru" : {
@@ -1286,7 +1286,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Without being tied to you"
+            "value" : "No longer linked to you"
           }
         },
         "ru" : {
@@ -1304,7 +1304,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is nothing to delete. Connection to ITMO.Widgets is disabled."
+            "value" : "Nothing to delete. The ITMO.Widgets connection is off."
           }
         },
         "ru" : {
@@ -1322,7 +1322,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no account on the server"
+            "value" : "No account on the server"
           }
         },
         "ru" : {
@@ -1340,7 +1340,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log in with the same account as in the application. Nothing has been deleted."
+            "value" : "Sign in with the same account as in the app. Nothing was deleted."
           }
         },
         "ru" : {
@@ -1376,7 +1376,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They will be erased by logging out of your account immediately after deletion."
+            "value" : "Signing out right after deletion erases them"
           }
         },
         "ru" : {
@@ -1412,7 +1412,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU, name, photo and groups"
+            "value" : "ISU ID, name, photo and groups"
           }
         },
         "ru" : {
@@ -1484,7 +1484,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schedule on the server, entries, queues and results of attempts to register for sports"
+            "value" : "Schedule on the server, sports bookings, waitlists and booking attempt results"
           }
         },
         "ru" : {
@@ -1502,7 +1502,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Will be deleted"
+            "value" : "Deleted"
           }
         },
         "ru" : {
@@ -1520,7 +1520,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Will remain without your name"
+            "value" : "Kept without your name"
           }
         },
         "ru" : {
@@ -1538,7 +1538,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Will not affect"
+            "value" : "Not affected"
           }
         },
         "ru" : {
@@ -1556,7 +1556,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to log in to ITMO"
+            "value" : "Couldn’t sign in to ITMO"
           }
         },
         "ru" : {
@@ -1592,7 +1592,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deleting an account"
+            "value" : "Delete account"
           }
         },
         "ru" : {
@@ -1610,7 +1610,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is unknown whether the account has been deleted. Try again."
+            "value" : "We don’t know whether the account was deleted. Try again."
           }
         },
         "ru" : {
@@ -1646,7 +1646,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refresh the Android System WebView to confirm the deletion."
+            "value" : "Update Android System WebView to confirm the deletion."
           }
         },
         "ru" : {
@@ -1664,7 +1664,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activity %1$@"
+            "value" : "Active %1$@"
           }
         },
         "ru" : {
@@ -1772,7 +1772,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New logins to ITMO are signed as a browser, not as ITMO.Widgets"
+            "value" : "New ITMO sessions are labeled as a browser, not as ITMO.Widgets"
           }
         },
         "ru" : {
@@ -1808,7 +1808,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agent ITMO.Widgets %1$@"
+            "value" : "ITMO.Widgets agent %1$@"
           }
         },
         "ru" : {
@@ -1826,7 +1826,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, activity %2$@"
+            "value" : "%1$@, active %2$@"
           }
         },
         "ru" : {
@@ -1934,7 +1934,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agent, MCP or browser by QR code"
+            "value" : "Agent, MCP or browser via QR code"
           }
         },
         "ru" : {
@@ -1970,7 +1970,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Complete login"
+            "value" : "End session"
           }
         },
         "ru" : {
@@ -1988,7 +1988,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Complete all other entries"
+            "value" : "End all other sessions"
           }
         },
         "ru" : {
@@ -2006,7 +2006,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On these devices you will have to log into ITMO again. This phone and connected devices will not be affected."
+            "value" : "You’ll have to sign in to ITMO again on those devices. This phone and connected devices aren’t affected."
           }
         },
         "ru" : {
@@ -2027,13 +2027,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Sign out of %1$lld other session?"
+                  "value" : "End %1$lld other session?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Sign out of %1$lld other sessions?"
+                  "value" : "End %1$lld other sessions?"
                 }
               }
             }
@@ -2078,7 +2078,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Complete"
+            "value" : "End"
           }
         },
         "ru" : {
@@ -2096,7 +2096,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On this device you will have to log into ITMO again."
+            "value" : "You’ll have to sign in to ITMO again on this device."
           }
         },
         "ru" : {
@@ -2114,7 +2114,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Complete login?"
+            "value" : "End this session?"
           }
         },
         "ru" : {
@@ -2132,7 +2132,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login completed"
+            "value" : "Session ended"
           }
         },
         "ru" : {
@@ -2150,7 +2150,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activity"
+            "value" : "Last active"
           }
         },
         "ru" : {
@@ -2204,7 +2204,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to ITMO"
+            "value" : "ITMO sign-in"
           }
         },
         "ru" : {
@@ -2222,7 +2222,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login"
+            "value" : "Signed in"
           }
         },
         "ru" : {
@@ -2276,7 +2276,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Without it, only ITMO entrances are visible here, and you cannot connect an agent, MCP or browser"
+            "value" : "Without it, you can only see ITMO sessions here and can’t connect an agent, MCP or browser"
           }
         },
         "ru" : {
@@ -2294,7 +2294,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ITMO.Widgets server is disabled"
+            "value" : "ITMO.Widgets server is off"
           }
         },
         "ru" : {
@@ -2384,7 +2384,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no login to ITMO.ID on this phone: log into the application via ITMO.ID"
+            "value" : "No ITMO.ID session on this phone: sign in to the app with ITMO.ID"
           }
         },
         "ru" : {
@@ -2402,7 +2402,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "turned off"
+            "value" : "off"
           }
         },
         "ru" : {
@@ -2420,7 +2420,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "included"
+            "value" : "on"
           }
         },
         "ru" : {
@@ -2474,7 +2474,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Other logins to ITMO.ID"
+            "value" : "Other ITMO.ID sessions"
           }
         },
         "ru" : {
@@ -2492,7 +2492,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To see ITMO logins, log into the application via ITMO.ID"
+            "value" : "To see ITMO sessions, sign in to the app with ITMO.ID"
           }
         },
         "ru" : {
@@ -2564,7 +2564,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entry %1$@, activity %2$@"
+            "value" : "Signed in %1$@, active %2$@"
           }
         },
         "ru" : {
@@ -2582,7 +2582,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to ITMO.ID not through ITMO.Widgets"
+            "value" : "ITMO.ID session outside ITMO.Widgets"
           }
         },
         "ru" : {
@@ -2600,7 +2600,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "entrance to ITMO is closed"
+            "value" : "ITMO sign-in closed"
           }
         },
         "ru" : {
@@ -2618,7 +2618,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to ITMO is closed"
+            "value" : "ITMO sign-in ended"
           }
         },
         "ru" : {
@@ -2636,7 +2636,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "entrance to ITMO until %1$@"
+            "value" : "ITMO sign-in until %1$@"
           }
         },
         "ru" : {
@@ -2654,7 +2654,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to ITMO before %1$@"
+            "value" : "ITMO sign-in until %1$@"
           }
         },
         "ru" : {
@@ -2690,7 +2690,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log out"
+            "value" : "Sign out"
           }
         },
         "ru" : {
@@ -2708,7 +2708,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The application on it will ask you to log in again within half an hour."
+            "value" : "The app on it will ask you to sign in again within half an hour."
           }
         },
         "ru" : {
@@ -2726,7 +2726,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exit to %1$@?"
+            "value" : "Sign out on %1$@?"
           }
         },
         "ru" : {
@@ -2744,7 +2744,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : entrance to ITMO is closed"
+            "value" : "%1$@: ITMO sign-in closed"
           }
         },
         "ru" : {
@@ -2762,7 +2762,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : entrance to ITMO up to %2$@"
+            "value" : "%1$@: ITMO sign-in until %2$@"
           }
         },
         "ru" : {
@@ -2798,7 +2798,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can log out of your account in your profile."
+            "value" : "You can sign out of your account in your profile"
           }
         },
         "ru" : {
@@ -2834,7 +2834,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Other access to ITMO"
+            "value" : "Other ITMO access"
           }
         },
         "ru" : {
@@ -2870,7 +2870,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schedule, records and applications to dev.my.itmo.su on your behalf"
+            "value" : "Schedule, record book and requests on dev.my.itmo.su on your behalf"
           }
         },
         "ru" : {
@@ -2888,7 +2888,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to My ITMO test"
+            "value" : "Test My ITMO sign-in"
           }
         },
         "ru" : {
@@ -2906,7 +2906,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schedule, records, physical education and applications on your behalf. Without BARS"
+            "value" : "Schedule, record book, PE and requests on your behalf. No BARS"
           }
         },
         "ru" : {
@@ -2924,7 +2924,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to My ITMO"
+            "value" : "My ITMO sign-in"
           }
         },
         "ru" : {
@@ -2942,7 +2942,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needed for work"
+            "value" : "Required"
           }
         },
         "ru" : {
@@ -2978,7 +2978,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ will be able to act in ITMO.ID on your behalf until you revoke access in “Devices” or the login ends, at the latest after 90 days."
+            "value" : "%1$@ can act in ITMO.ID on your behalf until you revoke access in “Devices” or the sign-in ends, after 90 days at the latest."
           }
         },
         "ru" : {
@@ -3014,7 +3014,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to any ITMO service on your behalf: My ITMO, BARS, ISU and ITMO.ID itself."
+            "value" : "Sign in to any ITMO service on your behalf: My ITMO, BARS, ISU and ITMO.ID itself."
           }
         },
         "ru" : {
@@ -3050,7 +3050,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn it on only if it is your device and you trust it."
+            "value" : "Turn on only if this is your device and you trust it."
           }
         },
         "ru" : {
@@ -3068,7 +3068,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not available in this version of the app: update to give this access"
+            "value" : "Not available in this version of the app: update it to grant this access"
           }
         },
         "ru" : {
@@ -3086,7 +3086,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Will gain access"
+            "value" : "Gets access to"
           }
         },
         "ru" : {
@@ -3104,7 +3104,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login incomplete, device not connected"
+            "value" : "Sign-in wasn’t finished; the device isn’t connected"
           }
         },
         "ru" : {
@@ -3122,7 +3122,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect only if you have opened this QR code or link on your device. If someone else sent them, click Cancel."
+            "value" : "Connect only if you opened this QR code or link on your own device yourself. If someone else sent it, tap Cancel."
           }
         },
         "ru" : {
@@ -3140,7 +3140,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That QR code on your screen?"
+            "value" : "Is this QR code on your screen?"
           }
         },
         "ru" : {
@@ -3158,7 +3158,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The server currently does not connect such devices"
+            "value" : "The server doesn’t connect devices like this right now"
           }
         },
         "ru" : {
@@ -3266,7 +3266,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login for %1$@ updated"
+            "value" : "Sign-in for %1$@ renewed"
           }
         },
         "ru" : {
@@ -3284,7 +3284,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to ITMO is valid until %1$@. Before the end of the period, the application will remind you to update it."
+            "value" : "The ITMO sign-in is valid until %1$@. The app will remind you to renew it before then."
           }
         },
         "ru" : {
@@ -3302,7 +3302,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to %1$@ confirmed"
+            "value" : "Sign-in to %1$@ confirmed"
           }
         },
         "ru" : {
@@ -3320,7 +3320,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can disable the browser in “Devices”."
+            "value" : "You can disconnect the browser in “Devices”."
           }
         },
         "ru" : {
@@ -3338,7 +3338,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "He does not have access to ITMO. You can disable the device in “Devices”."
+            "value" : "It has no ITMO sign-in. You can disconnect the device in “Devices”."
           }
         },
         "ru" : {
@@ -3356,7 +3356,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restart the connection on your device"
+            "value" : "Start connecting on the device again"
           }
         },
         "ru" : {
@@ -3374,7 +3374,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link is outdated"
+            "value" : "The link has expired"
           }
         },
         "ru" : {
@@ -3392,7 +3392,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to connect"
+            "value" : "Couldn’t connect"
           }
         },
         "ru" : {
@@ -3446,7 +3446,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to obtain full access to ITMO.ID for the device. Login again or connect without it"
+            "value" : "Couldn’t get full ITMO.ID access for the device. Sign in again or connect without it"
           }
         },
         "ru" : {
@@ -3464,7 +3464,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR does not match the request. Restart the connection on your device"
+            "value" : "The QR code doesn’t match the request. Start connecting on the device again"
           }
         },
         "ru" : {
@@ -3482,7 +3482,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is not a connection link"
+            "value" : "This isn’t a connection link"
           }
         },
         "ru" : {
@@ -3500,7 +3500,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enable screen lock to connect devices"
+            "value" : "Turn on a screen lock to connect devices"
           }
         },
         "ru" : {
@@ -3518,7 +3518,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next, log into ITMO for %1$@. The password will remain on the phone: %2$@ will only receive its own login, which can be disabled in “Devices”."
+            "value" : "Next, sign in to ITMO for %1$@. Your password stays on the phone: %2$@ gets only its own sign-in, which you can disconnect in “Devices”."
           }
         },
         "ru" : {
@@ -3536,7 +3536,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next, log into ITMO for %1$@. The password will remain on the phone: %2$@ will receive their login with full access to ITMO.ID. You can pick it up in “Devices”."
+            "value" : "Next, sign in to ITMO for %1$@. Your password stays on the phone: %2$@ gets its own sign-in with full ITMO.ID access. You can revoke it in “Devices”."
           }
         },
         "ru" : {
@@ -3554,7 +3554,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The browser will see the same as the application, except for the ITMO login. You can disable it from here."
+            "value" : "The browser sees the same as the app, except the ITMO sign-in. You can disconnect it here."
           }
         },
         "ru" : {
@@ -3572,7 +3572,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ will only have access to ITMO.Widgets, without logging into ITMO. You can disable it in “Devices”."
+            "value" : "%1$@ gets access to ITMO.Widgets only, without an ITMO sign-in. You can disconnect it in “Devices”."
           }
         },
         "ru" : {
@@ -3608,7 +3608,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log in with the same account as in the application. Login under another account has already been completed."
+            "value" : "Sign in with the same account as in the app. The sign-in with the other account has already been ended."
           }
         },
         "ru" : {
@@ -3626,7 +3626,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is another ITMO account"
+            "value" : "This is a different ITMO account"
           }
         },
         "ru" : {
@@ -3644,7 +3644,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link from device"
+            "value" : "Link from the device"
           }
         },
         "ru" : {
@@ -3716,7 +3716,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scanner not available, please paste link"
+            "value" : "Scanner unavailable, paste the link"
           }
         },
         "ru" : {
@@ -3734,7 +3734,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You need to connect to the ITMO.Widgets server"
+            "value" : "Requires a connection to the ITMO.Widgets server"
           }
         },
         "ru" : {
@@ -3752,7 +3752,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to obtain all ITMO logins for the device. Login again"
+            "value" : "Couldn’t get all ITMO sign-ins for the device. Sign in again"
           }
         },
         "ru" : {
@@ -3770,7 +3770,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login again"
+            "value" : "Sign in again"
           }
         },
         "ru" : {
@@ -3806,7 +3806,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to ITMO for %1$@"
+            "value" : "ITMO sign-in for %1$@"
           }
         },
         "ru" : {
@@ -3842,7 +3842,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are too many devices of this type connected. Disable one in \"Devices\""
+            "value" : "Too many devices of this type are connected. Disconnect one in “Devices”"
           }
         },
         "ru" : {
@@ -3914,7 +3914,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Browser, ITMO.Widgets on the site"
+            "value" : "Browser, the ITMO.Widgets website"
           }
         },
         "ru" : {
@@ -3932,7 +3932,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Update Android System WebView to log into ITMO on your device"
+            "value" : "Update Android System WebView to sign in to ITMO for the device"
           }
         },
         "ru" : {

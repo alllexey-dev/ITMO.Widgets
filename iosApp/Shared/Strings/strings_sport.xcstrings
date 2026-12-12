@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okay"
+            "value" : "OK"
           }
         },
         "ru" : {
@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test session, nothing went to the server"
+            "value" : "Test class, nothing was sent to the server"
           }
         },
         "ru" : {
@@ -80,7 +80,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sports lesson in ITMO.Widgets"
+            "value" : "Sports class in ITMO.Widgets"
           }
         },
         "ru" : {
@@ -98,7 +98,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancel entry"
+            "value" : "Cancel booking"
           }
         },
         "ru" : {
@@ -116,7 +116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leave the queue"
+            "value" : "Leave the waitlist"
           }
         },
         "ru" : {
@@ -134,7 +134,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get in line"
+            "value" : "Join the waitlist"
           }
         },
         "ru" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign up"
+            "value" : "Book"
           }
         },
         "ru" : {
@@ -170,7 +170,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You already have an automatic booking for this day:\n%1$@\n%2$@"
+            "value" : "You already have an auto-booking on this day:\n%1$@\n%2$@"
           }
         },
         "ru" : {
@@ -188,7 +188,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You’ve reached the monthly automatic booking limit.\n\nTry again on %1$@"
+            "value" : "You’ve used this month’s auto-booking limit.\n\nThe next attempt is available %1$@"
           }
         },
         "ru" : {
@@ -206,7 +206,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : you are registered"
+            "value" : "%1$@: you’re booked"
           }
         },
         "ru" : {
@@ -224,7 +224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queue at %1$@"
+            "value" : "Waitlist for %1$@"
           }
         },
         "ru" : {
@@ -242,7 +242,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: failed to write"
+            "value" : "%1$@: couldn’t book"
           }
         },
         "ru" : {
@@ -260,7 +260,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign up for a class or join the waitlist when it’s full"
+            "value" : "Book a class, or join the waitlist if it’s full"
           }
         },
         "ru" : {
@@ -278,7 +278,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No entries"
+            "value" : "No bookings"
           }
         },
         "ru" : {
@@ -296,7 +296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find an activity"
+            "value" : "Find a class"
           }
         },
         "ru" : {
@@ -314,7 +314,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My entries"
+            "value" : "My bookings"
           }
         },
         "ru" : {
@@ -368,7 +368,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leave the queue"
+            "value" : "Leave the waitlist"
           }
         },
         "ru" : {
@@ -386,7 +386,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Should I get out of line for this class?"
+            "value" : "Leave the waitlist for this class?"
           }
         },
         "ru" : {
@@ -404,7 +404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The class conflict won’t prevent booking"
+            "value" : "The class conflict doesn’t block booking"
           }
         },
         "ru" : {
@@ -440,7 +440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll write it down when the lesson is published."
+            "value" : "We’ll book you when the class is published"
           }
         },
         "ru" : {
@@ -458,7 +458,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The queue will close at %1$@"
+            "value" : "The waitlist closes at %1$@"
           }
         },
         "ru" : {
@@ -476,7 +476,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The line closed an hour before it started"
+            "value" : "The waitlist closed an hour before the start"
           }
         },
         "ru" : {
@@ -530,7 +530,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are places"
+            "value" : "Spots open"
           }
         },
         "ru" : {
@@ -584,7 +584,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No connection to ITMO.Widgets. You can connect in the settings."
+            "value" : "No connection to ITMO.Widgets. You can connect in Settings."
           }
         },
         "ru" : {
@@ -620,7 +620,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nearest — %1$@"
+            "value" : "Next: %1$@"
           }
         },
         "ru" : {
@@ -638,7 +638,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are no classes on this day"
+            "value" : "No classes on this day"
           }
         },
         "ru" : {
@@ -710,7 +710,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are no classes by filter"
+            "value" : "No classes match the filters"
           }
         },
         "ru" : {
@@ -728,7 +728,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show nearby"
+            "value" : "Show next"
           }
         },
         "ru" : {
@@ -818,7 +818,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Housing"
+            "value" : "Building"
           }
         },
         "ru" : {
@@ -836,7 +836,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More %1$lld"
+            "value" : "%1$lld more"
           }
         },
         "ru" : {
@@ -854,7 +854,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only available to me"
+            "value" : "Only classes I can book"
           }
         },
         "ru" : {
@@ -872,7 +872,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only where there are places"
+            "value" : "Only with open spots"
           }
         },
         "ru" : {
@@ -890,7 +890,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where are friends registered?"
+            "value" : "Where friends are booked"
           }
         },
         "ru" : {
@@ -1142,7 +1142,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "in queue %1$lld from %2$lld"
+            "value" : "%1$lld of %2$lld on the waitlist"
           }
         },
         "ru" : {
@@ -1160,7 +1160,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "recorded"
+            "value" : "booked"
           }
         },
         "ru" : {
@@ -1178,7 +1178,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "recorded"
+            "value" : "booked"
           }
         },
         "ru" : {
@@ -1196,7 +1196,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Currently there are no places available: %1$lld out of %2$lld are occupied."
+            "value" : "No spots right now: %1$lld of %2$lld taken."
           }
         },
         "ru" : {
@@ -1214,7 +1214,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are no places now."
+            "value" : "No spots right now."
           }
         },
         "ru" : {
@@ -1232,7 +1232,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When someone unsubscribes, the application itself will register you in My ITMO."
+            "value" : "When someone cancels, the app books you in My ITMO automatically."
           }
         },
         "ru" : {
@@ -1250,7 +1250,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A notification will arrive. If it is not possible to write down to %1$@, the queue will close."
+            "value" : "You’ll get a notification. If we can’t book you by %1$@, the waitlist closes."
           }
         },
         "ru" : {
@@ -1268,7 +1268,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The lesson is not yet in My ITMO: it is published in about a week."
+            "value" : "The class isn’t in My ITMO yet: it’s published about a week ahead."
           }
         },
         "ru" : {
@@ -1286,7 +1286,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As soon as it appears, we will sign you up first if there are places."
+            "value" : "As soon as it appears, we’ll book you first if there are spots."
           }
         },
         "ru" : {
@@ -1304,7 +1304,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If there are not enough places, you will remain in line as if for a full class."
+            "value" : "If there aren’t enough spots, you stay on the waitlist, as for a full class."
           }
         },
         "ru" : {
@@ -1322,7 +1322,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trying until the very beginning"
+            "value" : "Keep trying until the start"
           }
         },
         "ru" : {
@@ -1340,7 +1340,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To %1$@ rather than to %2$@"
+            "value" : "Until %1$@ instead of %2$@"
           }
         },
         "ru" : {
@@ -1376,7 +1376,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Should I stand in line?"
+            "value" : "Join the waitlist?"
           }
         },
         "ru" : {
@@ -1484,7 +1484,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debt"
+            "value" : "Make-up"
           }
         },
         "ru" : {
@@ -1502,7 +1502,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Externship"
+            "value" : "External"
           }
         },
         "ru" : {
@@ -1538,7 +1538,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open lesson"
+            "value" : "Open class"
           }
         },
         "ru" : {
@@ -1556,7 +1556,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lesson"
+            "value" : "Class"
           }
         },
         "ru" : {
@@ -1574,7 +1574,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign up"
+            "value" : "Book"
           }
         },
         "ru" : {
@@ -1592,7 +1592,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standards"
+            "value" : "Fitness tests"
           }
         },
         "ru" : {
@@ -1628,7 +1628,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Species not specified"
+            "value" : "Type not specified"
           }
         },
         "ru" : {
@@ -1700,7 +1700,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The class has already passed or is not on the schedule for the next three weeks."
+            "value" : "The class has already taken place or isn’t on the schedule for the next three weeks."
           }
         },
         "ru" : {
@@ -1826,7 +1826,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "recorded"
+            "value" : "booked"
           }
         },
         "ru" : {
@@ -1880,7 +1880,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bonuses"
+            "value" : "Bonus"
           }
         },
         "ru" : {
@@ -1898,7 +1898,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Competitions and standards give bonuses, but no more than 40 are counted. Visits are not limited."
+            "value" : "Competitions and fitness tests give bonus points, but at most 40 count toward credit. Attendance points are unlimited."
           }
         },
         "ru" : {
@@ -1916,7 +1916,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bonuses counted"
+            "value" : "Bonus points counted"
           }
         },
         "ru" : {
@@ -1952,7 +1952,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can go further for yourself: points over 100 are not needed for the test"
+            "value" : "You can keep going for yourself: points above 100 aren’t needed for credit"
           }
         },
         "ru" : {
@@ -1970,7 +1970,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Score scored %1$@"
+            "value" : "PE credit earned %1$@"
           }
         },
         "ru" : {
@@ -1988,7 +1988,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No awards yet"
+            "value" : "No points yet"
           }
         },
         "ru" : {
@@ -2024,7 +2024,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "test"
+            "value" : "credit"
           }
         },
         "ru" : {
@@ -2042,7 +2042,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "more %1$lld"
+            "value" : "%1$lld more"
           }
         },
         "ru" : {
@@ -2078,7 +2078,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where do the points come from?"
+            "value" : "Where the points come from"
           }
         },
         "ru" : {
@@ -2099,13 +2099,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld visit"
+                  "value" : "%1$lld class attended"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld visits"
+                  "value" : "%1$lld classes attended"
                 }
               }
             }
@@ -2150,7 +2150,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visits"
+            "value" : "Attendance"
           }
         },
         "ru" : {
@@ -2168,7 +2168,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You’re in line"
+            "value" : "You’re on the waitlist"
           }
         },
         "ru" : {
@@ -2186,7 +2186,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You are in line: %1$lld of %2$lld. Get out of it?"
+            "value" : "You’re %1$lld of %2$lld on the waitlist. Leave it?"
           }
         },
         "ru" : {
@@ -2204,7 +2204,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You are out of line"
+            "value" : "You left the waitlist"
           }
         },
         "ru" : {
@@ -2222,7 +2222,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queues left: %1$lld out of %2$lld"
+            "value" : "Waitlists left: %1$lld of %2$lld"
           }
         },
         "ru" : {
@@ -2240,7 +2240,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "queue"
+            "value" : "waitlist"
           }
         },
         "ru" : {
@@ -2258,7 +2258,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "queue %1$lld of %2$lld"
+            "value" : "waitlist %1$lld of %2$lld"
           }
         },
         "ru" : {
@@ -2330,7 +2330,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get in line"
+            "value" : "Waitlist"
           }
         },
         "ru" : {
@@ -2348,7 +2348,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Points earned for credit"
+            "value" : "PE credit already earned"
           }
         },
         "ru" : {
@@ -2384,7 +2384,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only with debt"
+            "value" : "Make-up only"
           }
         },
         "ru" : {
@@ -2402,7 +2402,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Booking limit reached"
+            "value" : "Booking restricted"
           }
         },
         "ru" : {
@@ -2420,7 +2420,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only for external studies"
+            "value" : "External students only"
           }
         },
         "ru" : {
@@ -2456,7 +2456,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to qualify"
+            "value" : "Selection not passed"
           }
         },
         "ru" : {
@@ -2474,7 +2474,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The lesson has already started"
+            "value" : "The class has already started"
           }
         },
         "ru" : {
@@ -2510,7 +2510,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My ITMO limitation"
+            "value" : "My ITMO restriction"
           }
         },
         "ru" : {
@@ -2546,7 +2546,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bonuses"
+            "value" : "bonus"
           }
         },
         "ru" : {
@@ -2564,7 +2564,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "score achieved"
+            "value" : "PE credit earned"
           }
         },
         "ru" : {
@@ -2582,7 +2582,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "visits %1$lld, bonuses %2$lld"
+            "value" : "attendance %1$lld, bonus %2$lld"
           }
         },
         "ru" : {
@@ -2618,7 +2618,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "still %1$lld left before the test"
+            "value" : "%1$lld more for PE credit"
           }
         },
         "ru" : {
@@ -2636,7 +2636,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Points per semester"
+            "value" : "Semester points"
           }
         },
         "ru" : {
@@ -2672,7 +2672,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Type of sport or teacher"
+            "value" : "Sport or teacher"
           }
         },
         "ru" : {
@@ -2701,13 +2701,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Spot available"
+                      "value" : "spot open"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Spots available"
+                      "value" : "spots open"
                     }
                   }
                 }
@@ -2764,7 +2764,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "no places"
+            "value" : "no spots"
           }
         },
         "ru" : {
@@ -2782,7 +2782,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "occupied %1$lld of %2$lld"
+            "value" : "%1$lld of %2$lld taken"
           }
         },
         "ru" : {
@@ -2800,7 +2800,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selected section: %1$lld"
+            "value" : "Chosen as a section: %1$lld"
           }
         },
         "ru" : {
@@ -2836,7 +2836,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "let’s skip it"
+            "value" : "skipping"
           }
         },
         "ru" : {
@@ -2854,7 +2854,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "entry is not open"
+            "value" : "booking not open yet"
           }
         },
         "ru" : {
@@ -2872,7 +2872,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are no places in the section"
+            "value" : "The section is full"
           }
         },
         "ru" : {
@@ -2890,7 +2890,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Made into a section"
+            "value" : "Made a section"
           }
         },
         "ru" : {
@@ -2926,7 +2926,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We get in line for each date ourselves as soon as registration opens. One date - one queue from the monthly limit."
+            "value" : "We join the waitlist for each date as soon as booking opens. One date uses one waitlist from the monthly limit."
           }
         },
         "ru" : {
@@ -3124,7 +3124,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terms"
+            "value" : "Conditions"
           }
         },
         "ru" : {
@@ -3142,7 +3142,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The lesson will appear in My ITMO in about a week, then we’ll sign it up"
+            "value" : "The class appears in My ITMO about a week ahead; we’ll book you then"
           }
         },
         "ru" : {
@@ -3160,7 +3160,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll record it ourselves when space becomes available."
+            "value" : "We’ll book you when a spot opens"
           }
         },
         "ru" : {
@@ -3178,7 +3178,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are already %1$lld in the queue. We’ll record it ourselves when space becomes available."
+            "value" : "%1$lld already on the waitlist. We’ll book you when a spot opens"
           }
         },
         "ru" : {
@@ -3232,7 +3232,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recorded"
+            "value" : "Booked"
           }
         },
         "ru" : {
@@ -3286,7 +3286,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registration canceled"
+            "value" : "Booking canceled"
           }
         },
         "ru" : {
@@ -3322,7 +3322,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No confirmed classes, no pending appointments"
+            "value" : "No confirmed classes and no pending bookings"
           }
         },
         "ru" : {
@@ -3340,7 +3340,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No entries"
+            "value" : "No bookings"
           }
         },
         "ru" : {

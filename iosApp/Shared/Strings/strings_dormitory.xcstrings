@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assigned dormitory"
+            "value" : "Dormitory assigned"
           }
         },
         "ru" : {
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The date has been selected. Before check-in, ITMO must confirm documents"
+            "value" : "Date selected. ITMO must confirm your documents before check-in"
           }
         },
         "ru" : {
@@ -80,7 +80,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ITMO has not yet requested documents"
+            "value" : "ITMO hasn’t requested any documents yet"
           }
         },
         "ru" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your dormitory application stage will appear here once you join the queue in My ITMO"
+            "value" : "Your stage will appear here once you join the waiting list in My ITMO"
           }
         },
         "ru" : {
@@ -494,7 +494,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Document \"%1$@\""
+            "value" : "Document “%1$@”"
           }
         },
         "ru" : {

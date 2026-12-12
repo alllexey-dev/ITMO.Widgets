@@ -26,7 +26,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The name will be visible to everyone"
+            "value" : "Everyone will see your name"
           }
         },
         "ru" : {
@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Don’t save"
+            "value" : "Discard"
           }
         },
         "ru" : {
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Don’t save the review?"
+            "value" : "Discard the review?"
           }
         },
         "ru" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insults"
+            "value" : "Offensive"
           }
         },
         "ru" : {
@@ -224,7 +224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review complaint"
+            "value" : "Report review"
           }
         },
         "ru" : {
@@ -296,7 +296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Item"
+            "value" : "Subject"
           }
         },
         "ru" : {
@@ -314,7 +314,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No more than %1$lld characters"
+            "value" : "%1$lld characters max"
           }
         },
         "ru" : {
@@ -350,7 +350,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No more than %1$lld characters"
+            "value" : "%1$lld characters max"
           }
         },
         "ru" : {
@@ -368,7 +368,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No shorter than %1$lld characters"
+            "value" : "At least %1$lld characters"
           }
         },
         "ru" : {

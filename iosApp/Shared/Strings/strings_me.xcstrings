@@ -80,7 +80,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feedback"
+            "value" : "Contact us"
           }
         },
         "ru" : {
@@ -116,7 +116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Server is not connected"
+            "value" : "Server isn’t connected"
           }
         },
         "ru" : {
@@ -188,7 +188,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$lld course, %3$@"
+            "value" : "%1$@, year %2$lld, %3$@"
           }
         },
         "ru" : {
@@ -224,7 +224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU number copied"
+            "value" : "ISU ID copied"
           }
         },
         "ru" : {
@@ -242,7 +242,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy ISU number %1$lld"
+            "value" : "Copy ISU ID %1$lld"
           }
         },
         "ru" : {
@@ -296,7 +296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Letters from teachers and dean’s office"
+            "value" : "Messages from teachers and the dean’s office"
           }
         },
         "ru" : {
@@ -332,7 +332,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personal account at isu.ifmo.ru"
+            "value" : "Your account at isu.ifmo.ru"
           }
         },
         "ru" : {
@@ -386,7 +386,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incoming applications: %1$lld"
+            "value" : "Incoming requests: %1$lld"
           }
         },
         "ru" : {
@@ -404,7 +404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log out"
+            "value" : "Sign out"
           }
         },
         "ru" : {
@@ -422,7 +422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your account data and widget content will be deleted from your device. The application settings will remain."
+            "value" : "Account data and widget content are removed from this device. App settings stay."
           }
         },
         "ru" : {
@@ -440,7 +440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log out of your account?"
+            "value" : "Sign out of your account?"
           }
         },
         "ru" : {
@@ -530,7 +530,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login and password ITMO-Corp"
+            "value" : "ITMO-Corp username and password"
           }
         },
         "ru" : {
@@ -908,7 +908,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The new value was saved, but the old one could not be deleted. Remove it from the list."
+            "value" : "The new value was saved, but the old one couldn’t be deleted. Remove it from the list."
           }
         },
         "ru" : {
@@ -944,7 +944,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU does not identify this contact, so it can only be deleted."
+            "value" : "ISU doesn’t identify this contact, so it can only be deleted."
           }
         },
         "ru" : {
@@ -962,7 +962,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is not an email address"
+            "value" : "This isn’t an email address"
           }
         },
         "ru" : {
@@ -1070,7 +1070,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU did not open"
+            "value" : "ISU didn’t open"
           }
         },
         "ru" : {
@@ -1088,7 +1088,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Social networks are not shown here because their ISU page could not be read. Change them in ISU."
+            "value" : "Social networks aren’t shown here because their ISU page couldn’t be read. Change them in ISU."
           }
         },
         "ru" : {

@@ -116,7 +116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To the record book"
+            "value" : "Back to the record book"
           }
         },
         "ru" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BARS is not available, show My ITMO. %1$@"
+            "value" : "BARS is unavailable, showing My ITMO. %1$@"
           }
         },
         "ru" : {
@@ -188,7 +188,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BARS: failed to load"
+            "value" : "BARS: couldn’t load"
           }
         },
         "ru" : {
@@ -224,7 +224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Points from BARS are loading"
+            "value" : "Loading points from BARS"
           }
         },
         "ru" : {
@@ -242,7 +242,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to BARS"
+            "value" : "Sign in to BARS"
           }
         },
         "ru" : {
@@ -260,7 +260,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The BARS session has ended, you need to log in again."
+            "value" : "Your BARS session has ended. Sign in again."
           }
         },
         "ru" : {
@@ -296,7 +296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controls and minimums from BARS"
+            "value" : "Tests and minimums from BARS"
           }
         },
         "ru" : {
@@ -332,7 +332,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You’re signed in with a different BARS account. Tap Retry and use the same ITMO.ID account as in the app."
+            "value" : "BARS has a different account open. Tap Retry and sign in with the same ITMO.ID account as in the app."
           }
         },
         "ru" : {
@@ -404,7 +404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My ITMO does not send details on this item."
+            "value" : "My ITMO doesn’t send details for this subject."
           }
         },
         "ru" : {
@@ -422,7 +422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disciplines"
+            "value" : "Subjects"
           }
         },
         "ru" : {
@@ -440,7 +440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "During this period, My ITMO does not show anything."
+            "value" : "My ITMO shows nothing for this period."
           }
         },
         "ru" : {
@@ -458,7 +458,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are no disciplines"
+            "value" : "No subjects"
           }
         },
         "ru" : {
@@ -512,7 +512,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laboratory"
+            "value" : "Labs"
           }
         },
         "ru" : {
@@ -530,7 +530,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Practical"
+            "value" : "Practical classes"
           }
         },
         "ru" : {
@@ -584,7 +584,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rating %1$@"
+            "value" : "Grade %1$@"
           }
         },
         "ru" : {
@@ -674,7 +674,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The score hasn’t been posted yet"
+            "value" : "The pass hasn’t been recorded yet"
           }
         },
         "ru" : {
@@ -764,7 +764,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld course · %2$lld semester"
+            "value" : "Year %1$lld · semester %2$lld"
           }
         },
         "ru" : {
@@ -782,7 +782,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No points awarded"
+            "value" : "No points yet"
           }
         },
         "ru" : {
@@ -818,7 +818,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test"
+            "value" : "Pass"
           }
         },
         "ru" : {
@@ -836,7 +836,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No rating"
+            "value" : "No grade"
           }
         },
         "ru" : {
@@ -944,7 +944,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to update, showing previous data. %1$@"
+            "value" : "Couldn’t update, showing earlier data. %1$@"
           }
         },
         "ru" : {
@@ -980,7 +980,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Average score %1$@"
+            "value" : "Average grade %1$@"
           }
         },
         "ru" : {
@@ -998,7 +998,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "from %1$lld"
+            "value" : "of %1$lld"
           }
         },
         "ru" : {
@@ -1034,7 +1034,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Session"
+            "value" : "Exam session"
           }
         },
         "ru" : {
@@ -1088,7 +1088,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "table"
+            "value" : "spreadsheet"
           }
         },
         "ru" : {
@@ -1196,7 +1196,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "the item is not in BARS"
+            "value" : "subject not in BARS"
           }
         },
         "ru" : {
@@ -1214,7 +1214,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "control and minimums"
+            "value" : "tests and minimums"
           }
         },
         "ru" : {
@@ -1268,7 +1268,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "the result is stated here"
+            "value" : "the final result is recorded here"
           }
         },
         "ru" : {
@@ -1286,7 +1286,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open item"
+            "value" : "Open subject"
           }
         },
         "ru" : {
@@ -1304,7 +1304,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teacher table"
+            "value" : "Teacher’s spreadsheet"
           }
         },
         "ru" : {
@@ -1322,7 +1322,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "your string"
+            "value" : "your row"
           }
         },
         "ru" : {
@@ -1358,7 +1358,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "failed to update, previous value"
+            "value" : "couldn’t update, previous value"
           }
         },
         "ru" : {
@@ -1376,7 +1376,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "your string, updated %1$@"
+            "value" : "your row, updated %1$@"
           }
         },
         "ru" : {
@@ -1394,7 +1394,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "show"
+            "value" : "shown"
           }
         },
         "ru" : {
@@ -1412,7 +1412,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where do the points come from?"
+            "value" : "Where the points come from"
           }
         },
         "ru" : {
@@ -1430,7 +1430,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BARS is updated earlier than My ITMO and shows tests, so we take it if there is no fresh number in the teacher’s table. The result is still recorded in My ITMO"
+            "value" : "BARS updates before My ITMO and shows tests, so we use it when the teacher’s spreadsheet has no newer number. The final result is still recorded in My ITMO"
           }
         },
         "ru" : {
@@ -1448,7 +1448,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are no other numbers, so we show My ITMO, where they put the total"
+            "value" : "There are no other numbers, so we show My ITMO, where the final result is recorded"
           }
         },
         "ru" : {
@@ -1484,7 +1484,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The teacher’s table is updated before BARS and My ITMO, so we take it. The result is given only in My ITMO, so the difference will go away when the teacher transfers the points"
+            "value" : "The teacher’s spreadsheet updates before BARS and My ITMO, so we use it. The final result is recorded only in My ITMO, so the difference goes away once the teacher transfers the points"
           }
         },
         "ru" : {
@@ -1502,7 +1502,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visits"
+            "value" : "Attendance"
           }
         },
         "ru" : {
@@ -1574,7 +1574,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sports points did not load"
+            "value" : "Sports points didn’t load"
           }
         },
         "ru" : {
@@ -1592,7 +1592,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, points for sports"
+            "value" : "%1$@, sports points"
           }
         },
         "ru" : {
@@ -1610,7 +1610,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The academic and sports semesters did not coincide."
+            "value" : "The academic and sports semesters don’t match."
           }
         },
         "ru" : {
@@ -1628,7 +1628,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sports points did not load."
+            "value" : "Sports points didn’t load."
           }
         },
         "ru" : {
@@ -1646,7 +1646,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My sport"
+            "value" : "My sports"
           }
         },
         "ru" : {
@@ -1664,7 +1664,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sports: period did not coincide"
+            "value" : "Sports: periods don’t match"
           }
         },
         "ru" : {
@@ -1700,7 +1700,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld course, %2$@"
+            "value" : "Year %1$lld, %2$@"
           }
         },
         "ru" : {
@@ -1718,7 +1718,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passed %1$lld out of %2$lld"
+            "value" : "Passed %1$lld of %2$lld"
           }
         },
         "ru" : {
@@ -1736,7 +1736,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login"
+            "value" : "Sign in"
           }
         },
         "ru" : {
@@ -1754,7 +1754,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The session has ended, BARS points are not updated"
+            "value" : "Your session has ended, BARS points aren’t updating"
           }
         },
         "ru" : {
@@ -1772,7 +1772,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Session ended, BARS points are not updated from %1$@"
+            "value" : "Your session has ended, BARS points haven’t updated since %1$@"
           }
         },
         "ru" : {
@@ -1790,7 +1790,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to BARS again"
+            "value" : "Sign in to BARS again"
           }
         },
         "ru" : {
@@ -1826,7 +1826,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Count with AI"
+            "value" : "Calculate with AI"
           }
         },
         "ru" : {
@@ -1844,7 +1844,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to parse table"
+            "value" : "Couldn’t analyze the spreadsheet"
           }
         },
         "ru" : {
@@ -1862,7 +1862,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI didn’t understand how points are calculated"
+            "value" : "AI couldn’t work out how the points are calculated"
           }
         },
         "ru" : {
@@ -1898,7 +1898,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What does he think?"
+            "value" : "How it’s calculated"
           }
         },
         "ru" : {
@@ -1916,7 +1916,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parsing doesn’t match your string"
+            "value" : "The analysis doesn’t fit your row"
           }
         },
         "ru" : {
@@ -1934,7 +1934,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI will parse sheets, headings and formulas and find how the total is calculated"
+            "value" : "AI reads the sheets, headers and formulas to work out how the total is calculated"
           }
         },
         "ru" : {
@@ -1952,7 +1952,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Too much parsing, try again in an hour"
+            "value" : "Too many analyses, try again in an hour"
           }
         },
         "ru" : {
@@ -1988,7 +1988,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We parse the table, usually up to a minute"
+            "value" : "Analyzing the spreadsheet, usually under a minute"
           }
         },
         "ru" : {
@@ -2006,7 +2006,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analysis took a while, try again later"
+            "value" : "The analysis took too long, try again later"
           }
         },
         "ru" : {
@@ -2024,7 +2024,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parsing is not available for this table"
+            "value" : "Analysis isn’t available for this spreadsheet"
           }
         },
         "ru" : {
@@ -2042,7 +2042,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The formula has not changed"
+            "value" : "The formula hasn’t changed"
           }
         },
         "ru" : {
@@ -2096,7 +2096,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Amount: %1$@"
+            "value" : "Sum: %1$@"
           }
         },
         "ru" : {
@@ -2168,7 +2168,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actions with the table"
+            "value" : "Spreadsheet actions"
           }
         },
         "ru" : {
@@ -2222,7 +2222,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What table?"
+            "value" : "Which spreadsheet?"
           }
         },
         "ru" : {
@@ -2240,7 +2240,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Table closed"
+            "value" : "The sheet is private"
           }
         },
         "ru" : {
@@ -2258,7 +2258,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Points are read only from tables opened via the link"
+            "value" : "Points can only be read from spreadsheets shared by link"
           }
         },
         "ru" : {
@@ -2330,7 +2330,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disable"
+            "value" : "Disconnect"
           }
         },
         "ru" : {
@@ -2366,7 +2366,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone’s empty"
+            "value" : "Empty for everyone"
           }
         },
         "ru" : {
@@ -2384,7 +2384,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From the table: %1$@"
+            "value" : "From the spreadsheet: %1$@"
           }
         },
         "ru" : {
@@ -2402,7 +2402,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My points from the table"
+            "value" : "My points from the spreadsheet"
           }
         },
         "ru" : {
@@ -2438,7 +2438,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Table"
+            "value" : "Spreadsheet"
           }
         },
         "ru" : {
@@ -2456,7 +2456,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teacher’s result: %1$@"
+            "value" : "Teacher’s total: %1$@"
           }
         },
         "ru" : {
@@ -2492,7 +2492,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open table"
+            "value" : "Open spreadsheet"
           }
         },
         "ru" : {
@@ -2510,7 +2510,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Which line is yours?"
+            "value" : "Which row is yours?"
           }
         },
         "ru" : {
@@ -2528,7 +2528,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your name is on several lines"
+            "value" : "Your name is in several rows"
           }
         },
         "ru" : {
@@ -2546,7 +2546,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What sheet is your group on?"
+            "value" : "Which sheet is your group on?"
           }
         },
         "ru" : {
@@ -2564,7 +2564,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Didn’t find you by name and ISU"
+            "value" : "Couldn’t find you by name and ISU ID"
           }
         },
         "ru" : {
@@ -2582,7 +2582,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "String not found"
+            "value" : "Row not found"
           }
         },
         "ru" : {
@@ -2654,7 +2654,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No one was found"
+            "value" : "No one found"
           }
         },
         "ru" : {
@@ -2690,7 +2690,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mark two columns or more"
+            "value" : "Select two or more columns"
           }
         },
         "ru" : {
@@ -2708,7 +2708,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fold Columns"
+            "value" : "Add up columns"
           }
         },
         "ru" : {
@@ -2726,7 +2726,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sheet without title"
+            "value" : "Untitled sheet"
           }
         },
         "ru" : {
@@ -2762,7 +2762,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Table is too big"
+            "value" : "The spreadsheet is too large"
           }
         },
         "ru" : {
@@ -2780,7 +2780,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each sheet is more than 5 MB"
+            "value" : "Each of its sheets is over 5 MB"
           }
         },
         "ru" : {
@@ -2834,7 +2834,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI Formula"
+            "value" : "AI formula"
           }
         },
         "ru" : {
@@ -2852,7 +2852,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calculated using the AI formula, check with the table"
+            "value" : "Calculated with an AI formula, compare it with the spreadsheet"
           }
         },
         "ru" : {
@@ -2870,7 +2870,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legacy AI formula"
+            "value" : "Previous AI formula"
           }
         },
         "ru" : {
@@ -2924,7 +2924,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check: There are no scores in this column."
+            "value" : "Check: this column doesn’t contain points"
           }
         },
         "ru" : {
@@ -2942,7 +2942,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check: on another sheet you have a different total"
+            "value" : "Check: another sheet has a different total for you"
           }
         },
         "ru" : {
@@ -2960,7 +2960,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check: there is no “Total” column in the table"
+            "value" : "Check: the spreadsheet has no “Total” column"
           }
         },
         "ru" : {
@@ -2978,7 +2978,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Column \"%1$@\""
+            "value" : "Column “%1$@”"
           }
         },
         "ru" : {
@@ -3014,7 +3014,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Table Column"
+            "value" : "Spreadsheet column"
           }
         },
         "ru" : {
@@ -3032,7 +3032,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your amount"
+            "value" : "Your sum"
           }
         },
         "ru" : {
@@ -3050,7 +3050,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your summary"
+            "value" : "Your total"
           }
         },
         "ru" : {
@@ -3068,7 +3068,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are no points in your line yet"
+            "value" : "Your row has no points yet"
           }
         },
         "ru" : {
@@ -3086,7 +3086,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The table does not have a “Total” column"
+            "value" : "The spreadsheet has no “Total” column"
           }
         },
         "ru" : {
@@ -3140,7 +3140,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where to get the result"
+            "value" : "Where the total comes from"
           }
         },
         "ru" : {
@@ -3158,7 +3158,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leaf \"%1$@\""
+            "value" : "Sheet “%1$@”"
           }
         },
         "ru" : {
@@ -3212,7 +3212,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Looks like it’s \"%1$@\" on the schedule. Link?"
+            "value" : "This looks like “%1$@” on the schedule. Link them?"
           }
         },
         "ru" : {
@@ -3302,7 +3302,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "credit"
+            "value" : "pass"
           }
         },
         "ru" : {
@@ -3320,7 +3320,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ more for credit"
+            "value" : "%1$@ more to pass"
           }
         },
         "ru" : {
@@ -3338,7 +3338,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "up to %1$@ more %2$@"
+            "value" : "%2$@ more to %1$@"
           }
         },
         "ru" : {
@@ -3410,7 +3410,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let’s look at the schedule..."
+            "value" : "Checking the schedule…"
           }
         },
         "ru" : {
@@ -3464,7 +3464,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This subject was not on the schedule for the next four weeks."
+            "value" : "This subject isn’t on the schedule for the next four weeks."
           }
         },
         "ru" : {
@@ -3554,7 +3554,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actions with a link"
+            "value" : "Link actions"
           }
         },
         "ru" : {
@@ -3572,7 +3572,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "under inspection"
+            "value" : "under review"
           }
         },
         "ru" : {
@@ -3590,7 +3590,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "only with you"
+            "value" : "only you"
           }
         },
         "ru" : {
@@ -3644,7 +3644,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add a table of points, materials or group chat, and your classmates will see them"
+            "value" : "Add a points spreadsheet, materials or a group chat for your classmates to see"
           }
         },
         "ru" : {
@@ -3680,7 +3680,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They are collected by students on the ITMO.Widgets server"
+            "value" : "Students collect them on the ITMO.Widgets server"
           }
         },
         "ru" : {
@@ -3716,7 +3716,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A summary appears after three reviews. Tell us how classes are going. You can post anonymously."
+            "value" : "A summary appears after three reviews. Tell others how the classes go; you can stay anonymous"
           }
         },
         "ru" : {
@@ -3734,7 +3734,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are few reviews yet"
+            "value" : "Not many reviews yet"
           }
         },
         "ru" : {
@@ -3752,7 +3752,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reviews about teachers are stored on the ITMO.Widgets server. Without connection, only names are visible"
+            "value" : "Teacher reviews are stored on the ITMO.Widgets server. Without a connection, only names are visible"
           }
         },
         "ru" : {
@@ -3770,7 +3770,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reviews not available"
+            "value" : "Reviews unavailable"
           }
         },
         "ru" : {
@@ -3806,7 +3806,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laboratory"
+            "value" : "Labs"
           }
         },
         "ru" : {
@@ -3842,7 +3842,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Practices"
+            "value" : "Practical classes"
           }
         },
         "ru" : {
@@ -3896,7 +3896,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld semester"
+            "value" : "Semester %1$lld"
           }
         },
         "ru" : {
@@ -3914,7 +3914,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Column \"%1$@\", sheet \"%2$@\""
+            "value" : "Column “%1$@”, sheet “%2$@”"
           }
         },
         "ru" : {
@@ -3932,7 +3932,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, leaf \"%2$@\""
+            "value" : "%1$@, sheet “%2$@”"
           }
         },
         "ru" : {
@@ -3950,7 +3950,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If the teacher keeps a table"
+            "value" : "If the teacher keeps a spreadsheet"
           }
         },
         "ru" : {
@@ -3968,7 +3968,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@"
+            "value" : "%1$@, at %2$@"
           }
         },
         "ru" : {
@@ -3986,7 +3986,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Points for sports"
+            "value" : "Sports points"
           }
         },
         "ru" : {
@@ -4004,7 +4004,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$lld semester"
+            "value" : "%1$@, semester %2$lld"
           }
         },
         "ru" : {

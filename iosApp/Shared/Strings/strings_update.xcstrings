@@ -26,7 +26,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The update can already be downloaded. It contains new features and fixes."
+            "value" : "The update is ready to download. It brings new features and fixes."
           }
         },
         "ru" : {
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not open release page"
+            "value" : "Couldn’t open the release page"
           }
         },
         "ru" : {
@@ -98,7 +98,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The update is already available on Google Play. It contains new features and fixes."
+            "value" : "The update is available on Google Play. It brings new features and fixes."
           }
         },
         "ru" : {
@@ -116,7 +116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not open Google Play"
+            "value" : "Couldn’t open Google Play"
           }
         },
         "ru" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New version released"
+            "value" : "A new version is out"
           }
         },
         "ru" : {

@@ -368,7 +368,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You need to connect to ITMO.Widgets"
+            "value" : "Requires a connection to ITMO.Widgets"
           }
         },
         "ru" : {
@@ -440,7 +440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find friends and requests in Profile"
+            "value" : "Friends and requests are in Profile"
           }
         },
         "ru" : {
@@ -728,7 +728,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll book it for you when booking opens."
+            "value" : "We’ll book you when the class opens"
           }
         },
         "ru" : {
@@ -746,7 +746,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll book it for you when a spot opens."
+            "value" : "We’ll book you when a spot opens"
           }
         },
         "ru" : {
@@ -944,7 +944,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "English language"
+            "value" : "English"
           }
         },
         "ru" : {

@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unofficial application. Not affiliated with ITMO University."
+            "value" : "Unofficial app. Not affiliated with ITMO University."
           }
         },
         "ru" : {
@@ -80,7 +80,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ITMO.ID page did not open."
+            "value" : "The ITMO.ID page didn’t open."
           }
         },
         "ru" : {
@@ -98,7 +98,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ITMO.ID sign-in"
+            "value" : "Sign in with ITMO.ID"
           }
         },
         "ru" : {
@@ -170,7 +170,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no access to this data."
+            "value" : "You don’t have access to this data."
           }
         },
         "ru" : {
@@ -188,7 +188,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No connection. Check the Internet."
+            "value" : "No connection. Check your internet."
           }
         },
         "ru" : {
@@ -224,7 +224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Action is limited by moderation"
+            "value" : "Restricted by moderators"
           }
         },
         "ru" : {
@@ -260,7 +260,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The session has expired. Login again."
+            "value" : "Your session has expired. Sign in again."
           }
         },
         "ru" : {
@@ -278,7 +278,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The reason is unknown. Try again."
+            "value" : "Something went wrong. Try again."
           }
         },
         "ru" : {
@@ -314,7 +314,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to load"
+            "value" : "Couldn’t load"
           }
         },
         "ru" : {
@@ -422,7 +422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updated %1$lld hours ago"
+            "value" : "Updated %1$lld h ago"
           }
         },
         "ru" : {
@@ -476,7 +476,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ / %2$@ academic year"
+            "value" : "%1$@/%2$@ academic year"
           }
         },
         "ru" : {
@@ -548,7 +548,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Training agreement"
+            "value" : "Tuition agreement"
           }
         },
         "ru" : {
@@ -656,7 +656,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not open browser"
+            "value" : "Couldn’t open the browser"
           }
         },
         "ru" : {
@@ -710,7 +710,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Developer Tools"
+            "value" : "Developer tools"
           }
         },
         "ru" : {
@@ -782,7 +782,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not available in demo"
+            "value" : "Not available in demo mode"
           }
         },
         "ru" : {
@@ -1052,7 +1052,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "simultaneously with \"%1$@\""
+            "value" : "at the same time as “%1$@”"
           }
         },
         "ru" : {
@@ -1196,7 +1196,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "waitlist: %1$lld of %2$lld"
+            "value" : "waitlist %1$lld of %2$lld"
           }
         },
         "ru" : {
@@ -1232,7 +1232,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "you"
+            "value" : "You"
           }
         },
         "ru" : {
@@ -1250,7 +1250,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No app to open link"
+            "value" : "No app can open this link"
           }
         },
         "ru" : {
@@ -1430,7 +1430,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scores sheet"
+            "value" : "Points table"
           }
         },
         "ru" : {
@@ -1502,7 +1502,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rating %1$lld"
+            "value" : "Rating: %1$lld"
           }
         },
         "ru" : {
@@ -1538,7 +1538,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All"
+            "value" : "Everyone"
           }
         },
         "ru" : {
@@ -1556,7 +1556,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Course group from the schedule"
+            "value" : "Stream from the schedule"
           }
         },
         "ru" : {
@@ -1628,7 +1628,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Application"
+            "value" : "App"
           }
         },
         "ru" : {
@@ -1664,7 +1664,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "to %1$@"
+            "value" : "due %1$@"
           }
         },
         "ru" : {
@@ -1772,7 +1772,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expired"
+            "value" : "Overdue"
           }
         },
         "ru" : {
@@ -1808,7 +1808,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "paid %1$@"
+            "value" : "%1$@ paid"
           }
         },
         "ru" : {
@@ -1880,7 +1880,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today is the last day for payment"
+            "value" : "Today is the last day to pay"
           }
         },
         "ru" : {
@@ -1952,7 +1952,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pay up to %1$@, %2$@"
+            "value" : "Pay by %1$@, %2$@"
           }
         },
         "ru" : {
@@ -2024,7 +2024,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flow"
+            "value" : "Stream"
           }
         },
         "ru" : {
@@ -2078,7 +2078,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At first, only friends see the schedule and sports. You can turn off and delete everything in the settings, “ITMO.Widgets Server”."
+            "value" : "At first, only friends can see your schedule and sports. You can turn this off and delete everything in Settings, “ITMO.Widgets server”."
           }
         },
         "ru" : {
@@ -2114,7 +2114,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The server will check the ITMO.ID temporary token on requests to ensure it is you. The token itself is not saved."
+            "value" : "On each request, the server checks your temporary ITMO.ID token to make sure it’s you. The token itself isn’t stored."
           }
         },
         "ru" : {
@@ -2222,7 +2222,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU, name, photo and birthday from ITMO.ID"
+            "value" : "ISU ID, name, photo and birthday from ITMO.ID"
           }
         },
         "ru" : {
@@ -2240,7 +2240,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU, name and photo"
+            "value" : "ISU ID, name and photo"
           }
         },
         "ru" : {
@@ -2258,7 +2258,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your links to items"
+            "value" : "Your subject links"
           }
         },
         "ru" : {
@@ -2330,7 +2330,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrations and queues for sports, results of registration attempts"
+            "value" : "Sports bookings, waitlists and booking attempt results"
           }
         },
         "ru" : {
@@ -2348,7 +2348,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sports registration"
+            "value" : "sports bookings"
           }
         },
         "ru" : {
@@ -2366,7 +2366,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The server checks the ITMO.ID token once and does not save it. He never sees the password."
+            "value" : "The server checks your ITMO.ID token once and doesn’t store it. It never sees your password."
           }
         },
         "ru" : {
@@ -2420,7 +2420,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to save image"
+            "value" : "Couldn’t save the image"
           }
         },
         "ru" : {
@@ -2492,7 +2492,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The widget will show the code when touched."
+            "value" : "The widget shows the code when tapped."
           }
         },
         "ru" : {
@@ -2510,7 +2510,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide the QR code behind the spoiler"
+            "value" : "Hide the QR code behind a spoiler"
           }
         },
         "ru" : {
@@ -2906,7 +2906,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Place"
+            "value" : "Location"
           }
         },
         "ru" : {
@@ -2996,7 +2996,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll try to book if the class is published with the same details."
+            "value" : "We’ll book you if the class is published with the same details."
           }
         },
         "ru" : {
@@ -3032,7 +3032,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll try to book when a spot opens."
+            "value" : "We’ll try to book you when a spot opens."
           }
         },
         "ru" : {
@@ -3050,7 +3050,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll try to book when the class appears in My ITMO."
+            "value" : "We’ll try to book you when the class appears in My ITMO."
           }
         },
         "ru" : {
@@ -3284,7 +3284,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rather negative"
+            "value" : "Somewhat negative"
           }
         },
         "ru" : {
@@ -3302,7 +3302,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rather positive"
+            "value" : "Somewhat positive"
           }
         },
         "ru" : {
@@ -3392,7 +3392,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mostly critical"
+            "value" : "somewhat criticized"
           }
         },
         "ru" : {
@@ -3410,7 +3410,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mostly positive"
+            "value" : "somewhat praised"
           }
         },
         "ru" : {
@@ -3428,7 +3428,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "largely critical"
+            "value" : "mostly criticized"
           }
         },
         "ru" : {
@@ -3446,7 +3446,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "largely positive"
+            "value" : "mostly praised"
           }
         },
         "ru" : {

@@ -3,7 +3,7 @@
     <string name="ios_intent_open_route_title">Open section</string>
     <string name="ios_intent_route_parameter">Section</string>
     <string name="ios_shortcut_qr_phrase_open">Open the QR pass in ${applicationName}</string>
-    <string name="ios_shortcut_qr_phrase_show">Show the pass of ${applicationName}</string>
+    <string name="ios_shortcut_qr_phrase_show">Show my pass in ${applicationName}</string>
     <string name="ios_shortcut_today_phrase_schedule">Today in ${applicationName}</string>
-    <string name="ios_shortcut_today_phrase_lessons">Lessons today in ${applicationName}</string>
+    <string name="ios_shortcut_today_phrase_lessons">What classes do I have today in ${applicationName}</string>
 </resources>

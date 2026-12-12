@@ -22,9 +22,9 @@
     <string name="schedule_picker_done">classes are over</string>
     <string name="schedule_picker_no_lessons">no classes today</string>
     <string name="schedule_picker_empty">No friends yet</string>
-    <string name="schedule_picker_note">Find friends and requests in Profile</string>
+    <string name="schedule_picker_note">Friends and requests are in Profile</string>
     <string name="schedule_picker_gate_title">Friends’ schedules</string>
-    <string name="schedule_picker_gate_reason">You need to connect to ITMO.Widgets</string>
+    <string name="schedule_picker_gate_reason">Requires a connection to ITMO.Widgets</string>
     <string name="schedule_picker_gate_fix">Connect</string>
     <string name="schedule_sheet_now">%1$s left</string>
     <string name="schedule_sheet_soon">in %1$s</string>
@@ -41,12 +41,12 @@
     <string name="schedule_sheet_teacher">Teacher</string>
     <string name="schedule_sheet_friends_title">Friends in this class</string>
     <string name="schedule_sheet_queue">Waitlist</string>
-    <string name="schedule_sheet_queue_waiting">We’ll book it for you when a spot opens.</string>
-    <string name="schedule_sheet_queue_prediction">We’ll book it for you when booking opens.</string>
+    <string name="schedule_sheet_queue_waiting">We’ll book you when a spot opens</string>
+    <string name="schedule_sheet_queue_prediction">We’ll book you when the class opens</string>
     <string name="schedule_sheet_booked">Booked</string>
     <string name="schedule_sheet_booked_text">Manage your booking in Sports</string>
     <string name="widget_preview_subject_physics">Physics</string>
-    <string name="widget_preview_subject_english">English language</string>
+    <string name="widget_preview_subject_english">English</string>
     <string name="widget_preview_subject_swimming">Swimming</string>
     <string name="widget_preview_subject_algorithms">Algorithms and data structures</string>
     <string name="widget_preview_teacher">Ivanov I. I.</string>

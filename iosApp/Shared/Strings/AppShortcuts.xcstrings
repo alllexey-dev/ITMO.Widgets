@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lessons today in ${applicationName}"
+            "value" : "What classes do I have today in ${applicationName}"
           }
         },
         "ru" : {
@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show the pass of ${applicationName}"
+            "value" : "Show my pass in ${applicationName}"
           }
         },
         "ru" : {

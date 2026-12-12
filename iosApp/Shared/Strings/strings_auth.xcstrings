@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The session could not be confirmed. Login again or check Refresh token."
+            "value" : "Couldn’t confirm the session. Sign in again or check the Refresh token."
           }
         },
         "ru" : {
@@ -26,7 +26,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to contact ITMO.ID. Check the Internet."
+            "value" : "Couldn’t reach ITMO.ID. Check your internet."
           }
         },
         "ru" : {
@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login failed. Try again."
+            "value" : "Sign-in didn’t finish. Try again."
           }
         },
         "ru" : {
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Other login methods"
+            "value" : "Other ways to sign in"
           }
         },
         "ru" : {
@@ -98,7 +98,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The token will remain only on this device"
+            "value" : "The token stays on this device only"
           }
         },
         "ru" : {
@@ -134,7 +134,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insert Refresh token"
+            "value" : "Paste a Refresh token"
           }
         },
         "ru" : {
@@ -170,7 +170,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login and password are entered only on the ITMO.ID page"
+            "value" : "You enter your username and password only on the ITMO.ID page"
           }
         },
         "ru" : {
@@ -188,7 +188,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ITMO.ID is usually enough. These methods are needed if its page does not open."
+            "value" : "ITMO.ID is usually enough. Use these if its page doesn’t open."
           }
         },
         "ru" : {
@@ -206,7 +206,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The session has expired. Login again to continue."
+            "value" : "Your session has expired. Sign in again to continue."
           }
         },
         "ru" : {
@@ -242,7 +242,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ITMO classes, passes, grades, and sports in one app and on your widgets"
+            "value" : "ITMO classes, pass, points and sports, in the app and on widgets"
           }
         },
         "ru" : {

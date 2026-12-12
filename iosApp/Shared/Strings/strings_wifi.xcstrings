@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Password copied: select ITMO-Corp and enter login"
+            "value" : "Password copied: select ITMO-Corp and enter your username"
           }
         },
         "ru" : {
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy login"
+            "value" : "Copy username"
           }
         },
         "ru" : {
@@ -98,7 +98,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login"
+            "value" : "Username"
           }
         },
         "ru" : {
@@ -116,7 +116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manual: EAP method - PEAP, stage 2 - MSCHAPV2, certificate - system, domain - %1$@"
+            "value" : "Manual setup: EAP method PEAP, phase 2 MSCHAPV2, system certificate, domain %1$@"
           }
         },
         "ru" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get it in the ISU using the “Get or change Wi-Fi password” button and return here."
+            "value" : "Get it in ISU with the “Get or change Wi-Fi password” button, then come back."
           }
         },
         "ru" : {
@@ -260,7 +260,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The network was not preserved. Password copied: select ITMO-Corp in Wi-Fi settings"
+            "value" : "The network wasn’t saved. Password copied: select ITMO-Corp in Wi-Fi settings"
           }
         },
         "ru" : {
@@ -296,7 +296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log in to ITMO.ID on this phone and the password will appear here."
+            "value" : "Sign in to ITMO.ID on this phone to see your password here."
           }
         },
         "ru" : {
@@ -314,7 +314,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU did not open"
+            "value" : "ISU didn’t open"
           }
         },
         "ru" : {

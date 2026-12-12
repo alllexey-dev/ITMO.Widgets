@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The link is broken. Ask to send it again."
+            "value" : "The link is broken. Ask the sender to share it again."
           }
         },
         "ru" : {
@@ -26,7 +26,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The link doesn’t open"
+            "value" : "Can’t open the link"
           }
         },
         "ru" : {
@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login to ITMO.Widgets"
+            "value" : "Sign in to ITMO.Widgets"
           }
         },
         "ru" : {
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login"
+            "value" : "Sign in"
           }
         },
         "ru" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to add widget"
+            "value" : "Couldn’t add the widget"
           }
         },
         "ru" : {

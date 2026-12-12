@@ -10,7 +10,7 @@
     <string name="itmo_web_copy_link">Copy link</string>
     <string name="itmo_web_link_copied">Link copied</string>
     <string name="itmo_web_share">Share</string>
-    <string name="itmo_web_error_title">Could not open page</string>
+    <string name="itmo_web_error_title">Couldn’t open the page</string>
     <string name="itmo_web_error_description">Check your internet connection and try again</string>
     <string name="itmo_web_download_started">Downloading file</string>
     <string name="itmo_services_title">ITMO services</string>

@@ -26,7 +26,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy login"
+            "value" : "Copy username"
           }
         },
         "ru" : {
@@ -80,7 +80,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login"
+            "value" : "Username"
           }
         },
         "ru" : {
@@ -224,7 +224,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "se.ifmo.ru did not open"
+            "value" : "se.ifmo.ru didn’t open"
           }
         },
         "ru" : {
@@ -242,7 +242,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login and password for se.ifmo.ru and helios"
+            "value" : "Username and password for se.ifmo.ru and helios"
           }
         },
         "ru" : {

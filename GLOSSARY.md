@@ -48,6 +48,8 @@ The English catalog (`values-en/`, ADR 0042) uses one term for each of these. Th
 | Пара, занятие | class | lesson, pair |
 | Записаться, запись (спорт) | Book, booking | sign up, entry, record, write down |
 | Очередь (спорт) | waitlist | queue |
+| Автозапись | auto-booking | automatic registration, autorecord |
+| Вход (сессия) | sign-in, session | entry, entrance, login |
 | Очередь (общежитие) | waiting list | queue |
 | Зачёт (форма контроля) | Pass/fail | Test, credit |
 | Зачёт (оценка) | Pass | Test, credit |
