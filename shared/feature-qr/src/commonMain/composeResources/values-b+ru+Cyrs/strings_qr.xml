@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_preview_qr_hint">Образецъ подорожной. Коснитесь, дабы снять завѣсу.</string>
+    <string name="widget_preview_qr_open_hint">Образецъ подорожной. Коснитесь, дабы сокрыть.</string>
+    <string name="widget_preview_qr_plain_hint">Образецъ, не подорожная</string>
+    <string name="widget_preview_failed">Не удалось загрузить образецъ</string>
+    <string name="qr_pass_title">Подорожная</string>
+    <string name="qr_pass_sheet_title">Подорожная</string>
+    <string name="qr_pass_description">Предъявите знакъ привратнику у входа въ корпусъ</string>
+    <string name="qr_pass_image_description">Знакъ подорожной</string>
+    <string name="qr_pass_updated_at">Обновлена въ %1$s</string>
+    <string name="qr_pass_refreshing">Обновляется, знакъ отъ %1$s</string>
+    <string name="qr_pass_offline">Связи нѣтъ, показанъ знакъ отъ %1$s</string>
+    <string name="qr_pass_empty_title">Подорожная покуда недоступна</string>
+    <string name="qr_pass_empty_description">Извольте обновить подорожную чрезъ My ITMO</string>
+</resources>

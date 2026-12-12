@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_accounts">Учетныя записи</string>
+    <string name="settings_group_widgets">Окошечки</string>
+    <string name="settings_sections_title">Отдѣлы</string>
+    <string name="settings_about_title">О приложеніи</string>
+    <string name="settings_bars_connected">Подключенъ</string>
+    <string name="settings_bars_off">Не подключенъ</string>
+    <string name="settings_services_disabled">Не подключено</string>
+    <string name="settings_version_title">Изданіе</string>
+    <string name="settings_appearance_title">Убранство</string>
+    <string name="settings_theme_mode_title">Освѣщеніе</string>
+    <string name="settings_theme_mode_system">Какъ въ аппаратѣ</string>
+    <string name="settings_theme_mode_light">Дневное</string>
+    <string name="settings_theme_mode_dark">Ночное</string>
+    <string name="connection_title">Вычислительная машина ITMO.Widgets</string>
+    <string name="notifications_title">Извѣщенія</string>
+    <string name="notifications_subtitle_denied">воспрещены въ аппаратѣ</string>
+    <string name="settings_language_title">Языкъ</string>
+    <string name="settings_language_current">Русскій дореформенный</string>
+</resources>

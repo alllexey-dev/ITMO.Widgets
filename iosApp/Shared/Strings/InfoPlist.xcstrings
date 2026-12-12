@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "ITMO.Widgets"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ITMO.Widgets"
+          }
         }
       }
     },
@@ -30,6 +36,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы записывать пары в календарь «ITMO.Widgets» и обновлять их, когда меняется расписание"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чтобы записывать пары в календарь «ITMO.Widgets» и обновлять их, когда меняется расписание"
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "Камера нужна, чтобы сканировать QR-коды для подключения устройств"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камера нужна, чтобы сканировать QR-коды для подключения устройств"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID подтверждает, что устройство подключаете вы"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Face ID подтверждает, что устройство подключаете вы"
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "Открыть QR-пропуск"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предъявить подорожную"
+          }
         }
       }
     },
@@ -105,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расписание на сегодня"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Росписаніе на нынѣ"
           }
         }
       }

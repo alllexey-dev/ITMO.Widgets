@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Скопировано"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
+          }
         }
       }
     },
@@ -30,6 +36,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать логин"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать логин"
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "Скопировать пароль"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать пароль"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать команду ssh"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать команду ssh"
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "Логин"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Логин"
+          }
         }
       }
     },
@@ -102,6 +132,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Её выдают студентам ВТ."
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Её выдают студентам ВТ."
@@ -124,6 +160,12 @@
             "state" : "translated",
             "value" : "Учётной записи нет"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учётной записи нет"
+          }
         }
       }
     },
@@ -138,6 +180,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пароль"
@@ -160,6 +208,12 @@
             "state" : "translated",
             "value" : "Скрыть пароль"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть пароль"
+          }
         }
       }
     },
@@ -174,6 +228,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать пароль"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать пароль"
@@ -196,6 +256,12 @@
             "state" : "translated",
             "value" : "Работает на %1$@ и на сервере helios: ssh, порт %2$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает на %1$@ и на сервере helios: ssh, порт %2$@"
+          }
         }
       }
     },
@@ -210,6 +276,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите в ITMO.ID на этом телефоне, и пароль появится здесь."
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Войдите в ITMO.ID на этом телефоне, и пароль появится здесь."
@@ -232,6 +304,12 @@
             "state" : "translated",
             "value" : "Сайт se.ifmo.ru не открылся"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайт se.ifmo.ru не открылся"
+          }
         }
       }
     },
@@ -250,6 +328,12 @@
             "state" : "translated",
             "value" : "Логин и пароль se.ifmo.ru и helios"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Логин и пароль se.ifmo.ru и helios"
+          }
         }
       }
     },
@@ -264,6 +348,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учётная запись ВТ"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Учётная запись ВТ"

@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Подключиться"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключиться"
+          }
         }
       }
     },
@@ -30,6 +36,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировано"
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "Пароль скопирован: выберите ITMO-Corp и введите логин"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль скопирован: выберите ITMO-Corp и введите логин"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать логин"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать логин"
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "Скопировать пароль"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать пароль"
+          }
         }
       }
     },
@@ -102,6 +132,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Логин"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Логин"
@@ -124,6 +160,12 @@
             "state" : "translated",
             "value" : "Вручную: метод EAP — PEAP, этап 2 — MSCHAPV2, сертификат — системный, домен — %1$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вручную: метод EAP — PEAP, этап 2 — MSCHAPV2, сертификат — системный, домен — %1$@"
+          }
         }
       }
     },
@@ -138,6 +180,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеть"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сеть"
@@ -160,6 +208,12 @@
             "state" : "translated",
             "value" : "Получите его в ИСУ кнопкой «Получить или изменить пароль Wi-Fi» и вернитесь сюда."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получите его в ИСУ кнопкой «Получить или изменить пароль Wi-Fi» и вернитесь сюда."
+          }
         }
       }
     },
@@ -174,6 +228,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароля Wi-Fi ещё нет"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пароля Wi-Fi ещё нет"
@@ -196,6 +256,12 @@
             "state" : "translated",
             "value" : "Открыть ИСУ"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть ИСУ"
+          }
         }
       }
     },
@@ -210,6 +276,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пароль"
@@ -232,6 +304,12 @@
             "state" : "translated",
             "value" : "Скрыть пароль"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть пароль"
+          }
         }
       }
     },
@@ -246,6 +324,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать пароль"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать пароль"
@@ -268,6 +352,12 @@
             "state" : "translated",
             "value" : "Сеть не сохранилась. Пароль скопирован: выберите ITMO-Corp в настройках Wi-Fi"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеть не сохранилась. Пароль скопирован: выберите ITMO-Corp в настройках Wi-Fi"
+          }
         }
       }
     },
@@ -282,6 +372,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеть ITMO-Corp сохранена"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сеть ITMO-Corp сохранена"
@@ -304,6 +400,12 @@
             "state" : "translated",
             "value" : "Войдите в ITMO.ID на этом телефоне, и пароль появится здесь."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите в ITMO.ID на этом телефоне, и пароль появится здесь."
+          }
         }
       }
     },
@@ -322,6 +424,12 @@
             "state" : "translated",
             "value" : "ИСУ не открылась"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ не открылась"
+          }
         }
       }
     },
@@ -336,6 +444,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi"

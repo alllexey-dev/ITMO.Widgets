@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "О проекте"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О сочиненіи"
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Мои контакты"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мои адреса"
           }
         }
       }
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "Добавить"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибавить"
+          }
         }
       }
     },
@@ -69,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исправить"
           }
         }
       }
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "Написать нам"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написать намъ"
+          }
         }
       }
     },
@@ -102,6 +132,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не загрузились"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не загрузились"
@@ -124,6 +160,12 @@
             "state" : "translated",
             "value" : "Сервер не подключён"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вычислительная машина не подключена"
+          }
         }
       }
     },
@@ -142,6 +184,12 @@
             "state" : "translated",
             "value" : "Друзья"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сотоварищи"
+          }
         }
       }
     },
@@ -156,6 +204,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подключить"
@@ -178,6 +232,12 @@
             "state" : "translated",
             "value" : "GitHub"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub"
+          }
         }
       }
     },
@@ -196,6 +256,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$lld курс, %3$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld курсъ, %3$@"
+          }
         }
       }
     },
@@ -210,6 +276,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ %1$lld"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ИСУ %1$lld"
@@ -232,6 +304,12 @@
             "state" : "translated",
             "value" : "Номер ИСУ скопирован"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нумеръ ИСУ переписанъ"
+          }
         }
       }
     },
@@ -250,6 +328,12 @@
             "state" : "translated",
             "value" : "Номер ИСУ %1$lld, скопировать"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нумеръ ИСУ %1$lld, переписать"
+          }
         }
       }
     },
@@ -264,6 +348,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ИСУ"
@@ -286,6 +376,12 @@
             "state" : "translated",
             "value" : "Сообщения"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почта"
+          }
         }
       }
     },
@@ -303,6 +399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Письма преподавателей и деканата"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма наставниковъ и деканата"
           }
         }
       }
@@ -322,6 +424,12 @@
             "state" : "translated",
             "value" : "Сайт ИСУ"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайтъ ИСУ"
+          }
         }
       }
     },
@@ -339,6 +447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Личный кабинет на isu.ifmo.ru"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Личная контора на isu.ifmo.ru"
           }
         }
       }
@@ -358,6 +472,12 @@
             "state" : "translated",
             "value" : "Сервисы ИТМО"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учрежденія ИТМО"
+          }
         }
       }
     },
@@ -372,6 +492,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карта"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Карта"
@@ -394,6 +520,12 @@
             "state" : "translated",
             "value" : "Входящих заявок: %1$lld"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входящихъ прошеній: %1$lld"
+          }
         }
       }
     },
@@ -411,6 +543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выйти"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откланяться"
           }
         }
       }
@@ -430,6 +568,12 @@
             "state" : "translated",
             "value" : "С устройства удалятся данные аккаунта и содержимое виджетов. Настройки приложения останутся."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Съ аппарата пропадутъ свѣдѣнія учетной записи и содержимое окошечекъ. Уставъ приложенія останется."
+          }
         }
       }
     },
@@ -447,6 +591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выйти из аккаунта?"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откланяться?"
           }
         }
       }
@@ -466,6 +616,12 @@
             "state" : "translated",
             "value" : "Канал в Telegram"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листокъ въ Telegram"
+          }
         }
       }
     },
@@ -483,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Профиль не загрузился"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Личное дѣло не загрузилось"
           }
         }
       }
@@ -502,6 +664,12 @@
             "state" : "translated",
             "value" : "Виджеты"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окошечки"
+          }
         }
       }
     },
@@ -519,6 +687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Безпроводный телеграфъ"
           }
         }
       }
@@ -538,6 +712,12 @@
             "state" : "translated",
             "value" : "Логин и пароль ITMO-Corp"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя и пароль ITMO-Corp"
+          }
         }
       }
     },
@@ -555,6 +735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить контакт"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибавить адресъ"
           }
         }
       }
@@ -574,6 +760,12 @@
             "state" : "translated",
             "value" : "Удалить"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изничтожить"
+          }
         }
       }
     },
@@ -591,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "«%1$@» пропадёт из ИСУ."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» пропадетъ изъ ИСУ."
           }
         }
       }
@@ -610,6 +808,12 @@
             "state" : "translated",
             "value" : "Удалить контакт?"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изничтожить адресъ?"
+          }
         }
       }
     },
@@ -627,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готово"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исполнено"
           }
         }
       }
@@ -646,6 +856,12 @@
             "state" : "translated",
             "value" : "Контактов нет"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адресовъ нѣтъ"
+          }
         }
       }
     },
@@ -660,6 +876,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почта"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Почта"
@@ -682,6 +904,12 @@
             "state" : "translated",
             "value" : "Facebook"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facebook"
+          }
         }
       }
     },
@@ -696,6 +924,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Google"
@@ -718,6 +952,12 @@
             "state" : "translated",
             "value" : "LinkedIn"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinkedIn"
+          }
         }
       }
     },
@@ -732,6 +972,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Живой Журнал"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Живой Журнал"
@@ -754,6 +1000,12 @@
             "state" : "translated",
             "value" : "Другое"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое"
+          }
         }
       }
     },
@@ -768,6 +1020,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телефон"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Телефон"
@@ -790,6 +1048,12 @@
             "state" : "translated",
             "value" : "Сайт"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайт"
+          }
         }
       }
     },
@@ -804,6 +1068,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skype"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skype"
@@ -826,6 +1096,12 @@
             "state" : "translated",
             "value" : "Telegram"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telegram"
+          }
         }
       }
     },
@@ -840,6 +1116,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twitter"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Twitter"
@@ -862,6 +1144,12 @@
             "state" : "translated",
             "value" : "ВКонтакте"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ВКонтакте"
+          }
         }
       }
     },
@@ -879,6 +1167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ещё"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Еще"
           }
         }
       }
@@ -898,6 +1192,12 @@
             "state" : "translated",
             "value" : "Новый контакт"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый адресъ"
+          }
         }
       }
     },
@@ -912,6 +1212,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое значение сохранено, а старое удалить не удалось. Удалите его в списке."
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Новое значение сохранено, а старое удалить не удалось. Удалите его в списке."
@@ -934,6 +1240,12 @@
             "state" : "translated",
             "value" : "Открыть в ИСУ"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть в ИСУ"
+          }
         }
       }
     },
@@ -948,6 +1260,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ не говорит, что это за контакт, поэтому его можно только удалить."
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ИСУ не говорит, что это за контакт, поэтому его можно только удалить."
@@ -970,6 +1288,12 @@
             "state" : "translated",
             "value" : "Это не адрес почты"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сіе не почтовый адресъ"
+          }
         }
       }
     },
@@ -988,6 +1312,12 @@
             "state" : "translated",
             "value" : "Заполните поле"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Извольте заполнить поле"
+          }
         }
       }
     },
@@ -1002,6 +1332,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен российский номер: +7 и 10 цифр"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нужен российский номер: +7 и 10 цифр"
@@ -1024,6 +1360,12 @@
             "state" : "translated",
             "value" : "Не больше 4000 символов"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не больше 4000 символов"
+          }
         }
       }
     },
@@ -1038,6 +1380,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранить"
@@ -1060,6 +1408,12 @@
             "state" : "translated",
             "value" : "Войдите в ITMO.ID на этом телефоне, и контакты появятся здесь."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите в ITMO.ID на этом телефоне, и контакты появятся здесь."
+          }
         }
       }
     },
@@ -1074,6 +1428,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ не открылась"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ИСУ не открылась"
@@ -1096,6 +1456,12 @@
             "state" : "translated",
             "value" : "Соцсети здесь не показаны: их страница в ИСУ не прочиталась. Они меняются в ИСУ."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соцсети здесь не показаны: их страница в ИСУ не прочиталась. Они меняются в ИСУ."
+          }
         }
       }
     },
@@ -1114,6 +1480,12 @@
             "state" : "translated",
             "value" : "Хранятся в ИСУ, их видят студенты и сотрудники ИТМО"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранятся въ ИСУ, ихъ видятъ студенты и служащіе ИТМО"
+          }
         }
       }
     },
@@ -1128,6 +1500,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ показала незнакомую страницу, поэтому ничего не отправлено. Изменить контакт можно на сайте ИСУ."
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ИСУ показала незнакомую страницу, поэтому ничего не отправлено. Изменить контакт можно на сайте ИСУ."
@@ -1150,6 +1528,12 @@
             "state" : "translated",
             "value" : "Контакты можно изменить на сайте ИСУ."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контакты можно изменить на сайте ИСУ."
+          }
         }
       }
     },
@@ -1164,6 +1548,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ показала незнакомую страницу"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ИСУ показала незнакомую страницу"

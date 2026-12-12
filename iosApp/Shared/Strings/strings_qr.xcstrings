@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Покажите код считывателю на входе в корпус"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предъявите знакъ привратнику у входа въ корпусъ"
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Попробуйте обновить пропуск через My ITMO"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Извольте обновить подорожную чрезъ My ITMO"
           }
         }
       }
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "QR-код пока недоступен"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подорожная покуда недоступна"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, ИСУ %2$lld"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, ИСУ %2$lld"
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "QR-код пропуска"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знакъ подорожной"
+          }
         }
       }
     },
@@ -102,6 +132,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИСУ %1$lld"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ИСУ %1$lld"
@@ -124,6 +160,12 @@
             "state" : "translated",
             "value" : "Нет сети, показан код от %1$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связи нѣтъ, показанъ знакъ отъ %1$@"
+          }
         }
       }
     },
@@ -138,6 +180,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обновить"
@@ -160,6 +208,12 @@
             "state" : "translated",
             "value" : "Обновляется, код от %1$@"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновляется, знакъ отъ %1$@"
+          }
         }
       }
     },
@@ -177,6 +231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пропуск"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подорожная"
           }
         }
       }
@@ -196,6 +256,12 @@
             "state" : "translated",
             "value" : "QR-пропуск"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подорожная"
+          }
         }
       }
     },
@@ -213,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обновлён в %1$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновлена въ %1$@"
           }
         }
       }
@@ -232,6 +304,12 @@
             "state" : "translated",
             "value" : "Не удалось загрузить превью"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить образецъ"
+          }
         }
       }
     },
@@ -249,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пример QR-кода. Нажмите, чтобы открыть спойлер."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Образецъ подорожной. Коснитесь, дабы снять завѣсу."
           }
         }
       }
@@ -268,6 +352,12 @@
             "state" : "translated",
             "value" : "Пример QR-кода. Нажмите, чтобы скрыть."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Образецъ подорожной. Коснитесь, дабы сокрыть."
+          }
         }
       }
     },
@@ -285,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пример, не пропуск"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Образецъ, не подорожная"
           }
         }
       }

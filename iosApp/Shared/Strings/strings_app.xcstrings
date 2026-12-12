@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Ссылка повреждена. Попросите отправить её ещё раз."
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка повреждена. Попросите прислать ее паки."
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ссылка не открывается"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка не отворяется"
           }
         }
       }
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "Вход в ITMO.Widgets"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входъ въ ITMO.Widgets"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войти"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Войти"
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "Демо-режим · вымышленные данные"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показательный режимъ · вымышленныя свѣдѣнія"
+          }
         }
       }
     },
@@ -105,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пропуск"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подорожная"
           }
         }
       }
@@ -124,6 +160,12 @@
             "state" : "translated",
             "value" : "Обновление загружено"
           }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновленіе загружено"
+          }
         }
       }
     },
@@ -138,6 +180,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перезапустить"
+          }
+        },
+        "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перезапустить"
@@ -159,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось добавить виджет"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прибавить окошечко"
           }
         }
       }

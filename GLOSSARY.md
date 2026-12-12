@@ -66,7 +66,7 @@ Contractions (`don’t`, `didn’t`) are used throughout, with the typographic a
 
 ### Pre-reform Russian
 
-The `values-b+ru+Cyrs/` catalog (ADR 0043): Russian as a clerk of 1910 would write an app. A key it leaves out shows
+The `values-b+ru+Cyrs` catalog (ADR 0043): Russian as a clerk of 1910 would write an app. A key it leaves out shows
 in modern Russian, so a new string needs no pre-reform text.
 
 Orthography:
@@ -85,7 +85,7 @@ Words:
 |---|---|---|
 | Сегодня | Нынѣ | |
 | Расписание | Росписаніе | |
-| Спорт | Тѣлесныя упражненія | Спортъ |
+| Спорт | Гимнастика | Спортъ, Тѣлесныя упражненія (too long for a tab) |
 | Зачётка | Зачетная книжица | |
 | Профиль | Личное дѣло | |
 | Настройки | Уставъ | |
@@ -103,3 +103,12 @@ Words:
 | Интернет | Телеграфъ | |
 | Wi-Fi | Безпроводный телеграфъ | |
 | Телефон | Телефонный аппаратъ | |
+| Устройство | Аппаратъ | |
+| Преподаватель | Наставникъ | |
+| Пользователь | Подданный | |
+| Онлайн | По телеграфу | |
+| Окно (между парами) | Перемѣна | |
+| Неделя | Седмица | |
+| Заявка | Прошеніе | |
+| Модерация | Цензура | |
+| Тема (светлая/тёмная) | Освѣщеніе: дневное, ночное | |
