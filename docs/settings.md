@@ -5,8 +5,8 @@ listed here is not a setting.
 
 ## App language
 
-The app supports Russian and English. Choose a language in the operating system's settings for ITMO.Widgets
-on Android 13 or later or on iPhone. Earlier Android versions follow the device's preferred languages.
+The app supports Russian and English. «Язык» in the settings root, after «Оформление», names the app language and
+opens the system's choice: the per-app language page on Android 13 or later, the app's page in Settings on iPhone. Earlier Android versions follow the device's preferred languages.
 Russian is the fallback when the device has no supported language. Names and content supplied by My ITMO
 or other users retain their original language.
 
@@ -21,7 +21,8 @@ Every setting has exactly one home:
   only says so.
 - `Приложение`: `Уведомления` (`включено N из M`, or `запрещены в системе`),
   `Виджеты` (the gallery; `2 на главном экране` once widgets are placed),
-  `Оформление` (the colour's name) and `Разделы` (the settings of Сегодня,
+  `Оформление` (the colour's name), `Язык` (the app language; it opens the
+  system's choice, Android 13+ and iOS) and `Разделы` (the settings of Сегодня,
   Расписание and Спорт).
 - An untitled group with `О приложении`.
 

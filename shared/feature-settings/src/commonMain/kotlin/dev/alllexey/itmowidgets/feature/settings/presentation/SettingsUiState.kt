@@ -30,6 +30,8 @@ sealed interface SettingsEvent {
     data object OpenIcsExport : SettingsEvent
     /** The BARS sign-in: an activity on Android, a sheet on iOS. */
     data object OpenBarsLogin : SettingsEvent
+    /** The system's choice of the app language: the per-app language page on Android, the app's Settings on iOS. */
+    data object OpenLanguageSettings : SettingsEvent
     /** A screen outside the settings, such as the web sign-in or the connected devices. */
     data class OpenRoute(val route: AppRoute) : SettingsEvent
     /** A page of the ITMO.Widgets site, [path] relative to its base address. */

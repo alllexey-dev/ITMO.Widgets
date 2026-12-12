@@ -1,9 +1,13 @@
 package dev.alllexey.itmowidgets.app.shell.entries
 
 import android.appwidget.AppWidgetManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.view.View
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -184,6 +188,7 @@ private fun SettingsEntry(key: AppRoutes.Settings, navigator: Nav3AppNavigator) 
                     }
                     SettingsEvent.OpenIcsExport -> navigator.open(AppRoutes.IcsExport)
                     SettingsEvent.OpenBarsLogin -> context.startActivity(ActivityRoutes.barsLogin(context))
+                    SettingsEvent.OpenLanguageSettings -> if (!context.openAppLanguageSettings()) platform.openAppSettings()
                     is SettingsEvent.OpenRoute -> navigator.open(event.route)
                     // Android 13 and later confirm a copy themselves.
                     is SettingsEvent.CopyText ->
@@ -274,6 +279,18 @@ private fun countPlacedWidgets(context: Context, viewModel: SettingsViewModel) {
     val manager = AppWidgetManager.getInstance(context)
     WidgetFormat.entries.forEach { format ->
         viewModel.onPlacedWidgets(format, manager.getAppWidgetIds(ComponentName(context, WidgetProviders.of(format))).size)
+    }
+}
+
+/** The system's per-app language page; the row exists from Android 13 (`PlatformCapabilities.appLanguage`). */
+private fun Context.openAppLanguageSettings(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+    val intent = Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", packageName, null))
+    return try {
+        startActivity(intent)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
     }
 }
 

@@ -8,6 +8,7 @@ publication or deployment.
 
 - Android and iOS can display the interface in English, including widgets and notifications. The app follows the
   selected system language and uses Russian as its fallback ([ADR 0042](docs/adr/0042-app-localization.md)).
+  «Язык» in the settings opens the system's language choice on Android 13+ and iOS.
 
 - Home Screen widgets and their previews on Android and iOS follow the light, dark or system mode selected in
   `Оформление` while `Виджеты в цвет темы` is on.

@@ -27,7 +27,7 @@ class RootPageProvider(
 
     override val pages = setOf(SettingsPage.ROOT)
 
-    override val rows = setOf(SettingRowId.BARS)
+    override val rows = setOf(SettingRowId.BARS, SettingRowId.APP_LANGUAGE)
 
     /** Only the root reads BARS. */
     override fun observeState(page: SettingsPage, state: Flow<SettingsPageState>): Flow<SettingsPageState> =
@@ -53,7 +53,7 @@ class RootPageProvider(
         ),
         SettingSection(
             title = UiText.Res(CoreStrings.me_group_app),
-            items = listOf(
+            items = listOfNotNull(
                 SettingRows.navigation(
                     SettingsPage.NOTIFICATIONS,
                     value = notificationsSummary(
@@ -68,6 +68,7 @@ class RootPageProvider(
                     icon = AppIcon.WIDGETS
                 ),
                 SettingRows.navigation(SettingsPage.APPEARANCE, value = accentName(state.local.theme), icon = AppIcon.PALETTE),
+                language().takeIf { capabilities.appLanguage },
                 SettingRows.navigation(SettingsPage.SECTIONS, icon = AppIcon.TUNE)
             )
         ),
@@ -82,6 +83,15 @@ class RootPageProvider(
         val accent = theme.accent.takeUnless { it == AccentColor.WALLPAPER && !capabilities.wallpaperColors }
         return (accent ?: AccentColor.BRAND).label
     }
+
+    /** The language is the system's per-app choice; the value is the catalog's own name, so it reads in itself. */
+    private fun language() = SettingItem.Action(
+        id = SettingRowId.APP_LANGUAGE,
+        title = UiText.Res(SettingsStrings.settings_language_title),
+        value = UiText.Res(SettingsStrings.settings_language_current),
+        trailingIcon = AppIcon.OPEN_IN_NEW,
+        icon = AppIcon.LANGUAGE
+    )
 
     /** Connected BARS only says so; otherwise the row opens the sign-in. */
     private fun bars(bars: BarsConnection): SettingItem {
@@ -102,6 +112,10 @@ class RootPageProvider(
     }
 
     override fun onAction(scope: SettingsPageScope, id: SettingRowId) {
-        if (id == SettingRowId.BARS) scope.send(SettingsEvent.OpenBarsLogin)
+        when (id) {
+            SettingRowId.BARS -> scope.send(SettingsEvent.OpenBarsLogin)
+            SettingRowId.APP_LANGUAGE -> scope.send(SettingsEvent.OpenLanguageSettings)
+            else -> Unit
+        }
     }
 }

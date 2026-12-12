@@ -22,4 +22,5 @@ internal val EveryPlatformCapability = PlatformCapabilities(
     pinWidgets = true,
     lockScreenWidgets = true,
     pushSwitches = true,
+    appLanguage = true,
 )

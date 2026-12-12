@@ -50,6 +50,7 @@ class RootPageProviderTest {
                     SettingRowId.PAGE_NOTIFICATIONS,
                     SettingRowId.PAGE_WIDGETS,
                     SettingRowId.PAGE_APPEARANCE,
+                    SettingRowId.APP_LANGUAGE,
                     SettingRowId.PAGE_SECTIONS,
                     SettingRowId.PAGE_ABOUT
                 ),
@@ -92,6 +93,20 @@ class RootPageProviderTest {
             ),
             connected,
         )
+    }
+
+    @Test
+    fun theLanguageRowNamesTheAppLanguageAndOpensTheSystemChoice() = runTest(main.dispatcher) {
+        val fixture = createFixture()
+        val events = recordEvents(fixture)
+        advanceUntilIdle()
+
+        val language = fixture.viewModel.action(SettingRowId.APP_LANGUAGE)
+        assertEquals(UiText.Res(SettingsStrings.settings_language_title), language.title)
+        assertEquals(UiText.Res(SettingsStrings.settings_language_current), language.value)
+        fixture.viewModel.onAction(SettingRowId.APP_LANGUAGE)
+        advanceUntilIdle()
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.OpenLanguageSettings), events)
     }
 
     @Test

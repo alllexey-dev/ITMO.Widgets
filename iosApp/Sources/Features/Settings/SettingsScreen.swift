@@ -156,6 +156,9 @@ struct SettingsScreen: View {
             showsIcsExport = true
         case .openBarsLogin:
             showsBarsLogin = true
+        case .openLanguageSettings:
+            // iOS lists the app's languages on its page in Settings.
+            open(UIApplication.openSettingsURLString)
         case let .openRoute(opened):
             if router.open(opened.route) == .refusedInDemo { show(AppStrings.string("error_demo_unavailable")) }
         case .chooseCustomSpoiler, .resetCustomSpoiler, .requestQrTile:

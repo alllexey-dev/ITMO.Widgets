@@ -32,6 +32,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_grading
 import dev.alllexey.itmowidgets.shared.designsystem.ic_group
 import dev.alllexey.itmowidgets.shared.designsystem.ic_history
 import dev.alllexey.itmowidgets.shared.designsystem.ic_info
+import dev.alllexey.itmowidgets.shared.designsystem.ic_language
 import dev.alllexey.itmowidgets.shared.designsystem.ic_link
 import dev.alllexey.itmowidgets.shared.designsystem.ic_lock
 import dev.alllexey.itmowidgets.shared.designsystem.ic_login
@@ -93,6 +94,7 @@ val AppIcon.drawable: DrawableResource
         AppIcon.GROUP -> Res.drawable.ic_group
         AppIcon.HISTORY -> Res.drawable.ic_history
         AppIcon.INFO -> Res.drawable.ic_info
+        AppIcon.LANGUAGE -> Res.drawable.ic_language
         AppIcon.LINK -> Res.drawable.ic_link
         AppIcon.LOCK -> Res.drawable.ic_lock
         AppIcon.LOGIN -> Res.drawable.ic_login

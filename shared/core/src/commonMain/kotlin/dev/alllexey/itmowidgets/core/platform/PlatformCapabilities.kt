@@ -39,4 +39,6 @@ data class PlatformCapabilities(
      * iOS can hide a delivered push only with `com.apple.developer.usernotifications.filtering`.
      */
     val pushSwitches: Boolean,
+    /** The language row that opens the system's per-app language choice: Android 13+ and iOS. */
+    val appLanguage: Boolean,
 )
