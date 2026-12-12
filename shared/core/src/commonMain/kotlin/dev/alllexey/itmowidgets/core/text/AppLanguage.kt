@@ -1,6 +1,6 @@
 package dev.alllexey.itmowidgets.core.text
 
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlin.concurrent.Volatile
 
 /** The language of the app bundle, also used to format shared presentation values. */
 enum class AppLanguage(val tag: String, val decimalSeparator: String, val groupingSeparator: String) {
@@ -8,13 +8,13 @@ enum class AppLanguage(val tag: String, val decimalSeparator: String, val groupi
     ENGLISH("en", ".", ",");
 
     companion object {
-        private val selected = MutableStateFlow(RUSSIAN)
-
-        val current: AppLanguage
-            get() = selected.value
+        /** Read when text is formatted; Android recreates its screens on a change (`LocalizedActivity`). */
+        @Volatile
+        var current: AppLanguage = RUSSIAN
+            private set
 
         fun select(tag: String) {
-            selected.value = matching(tag) ?: RUSSIAN
+            current = matching(tag) ?: RUSSIAN
         }
 
         fun matching(tag: String): AppLanguage? =

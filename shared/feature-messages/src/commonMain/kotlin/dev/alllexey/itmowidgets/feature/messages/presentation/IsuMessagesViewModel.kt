@@ -241,8 +241,6 @@ class IsuMessagesViewModel(
         private const val PREVIEW_LENGTH = 160
         private val LINE_BREAKS = Regex("\\s*\\n\\s*")
 
-        /** `26 окт.` */
-
         /** The list's date: the time today, `26 окт.` this year, `2 июля 2025` before. */
         fun listDate(date: LocalDate?, time: LocalTime?, today: LocalDate): String = when {
             date == null -> time?.format(DateTexts.TIME).orEmpty()

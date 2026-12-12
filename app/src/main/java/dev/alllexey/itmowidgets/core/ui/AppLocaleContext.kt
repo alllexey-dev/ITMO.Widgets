@@ -4,6 +4,7 @@ import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
+import android.os.Bundle
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.LocaleManagerCompat
@@ -67,5 +68,21 @@ abstract class LocalizedActivity : AppCompatActivity() {
     override fun attachBaseContext(newBase: Context) {
         AppLocale.apply(newBase)
         super.attachBaseContext(newBase.withAppLocale())
+    }
+
+    /** ViewModels outlive the recreation a language change causes and hold text formatted in the old language. */
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val language = savedInstanceState?.getString(LANGUAGE_STATE)
+        if (language != null && language != AppLanguage.current.tag) viewModelStore.clear()
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(LANGUAGE_STATE, AppLanguage.current.tag)
+    }
+
+    private companion object {
+        const val LANGUAGE_STATE = "app_language"
     }
 }
