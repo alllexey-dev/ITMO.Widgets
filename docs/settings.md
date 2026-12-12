@@ -5,7 +5,7 @@ listed here is not a setting.
 
 ## App language
 
-The app supports Russian and English. «Язык» in the settings root, after «Оформление», names the app language and
+The app supports Russian, English and pre-reform Russian ([ADR 0043](adr/0043-pre-reform-russian.md)). «Язык» in the settings root, after «Оформление», names the app language and
 opens the system's choice: the per-app language page on Android 13 or later, the app's page in Settings on iPhone. Earlier Android versions follow the device's preferred languages.
 Russian is the fallback when the device has no supported language. Names and content supplied by My ITMO
 or other users retain their original language.

@@ -89,9 +89,11 @@ class TestingConventionPlugin : Plugin<Project> {
             File(it, galleryModule)
         }
         val locale = providers.gradleProperty("shots.locale").orElse("ru").get()
-        if (locale !in setOf("ru", "en")) throw GradleException("-Pshots.locale must be ru or en")
+        // Robolectric takes the Android qualifier; pre-reform Russian (ADR 0043) is `b+ru+Cyrs`.
+        val qualifier = SHOT_LOCALES[locale]
+            ?: throw GradleException("-Pshots.locale must be one of ${SHOT_LOCALES.keys}")
         if (locale != "ru" && gallery == null) {
-            throw GradleException("English screenshots require -P$GALLERY_PROPERTY=<dir> to protect Russian baselines")
+            throw GradleException("Screenshots in $locale require -P$GALLERY_PROPERTY=<dir> to protect Russian baselines")
         }
         extensions.configure<RoborazziExtension> {
             if (gallery != null) outputDir.set(gallery) else outputDir.set(layout.projectDirectory.dir(SCREENSHOTS_DIR))
@@ -105,7 +107,7 @@ class TestingConventionPlugin : Plugin<Project> {
             destinationFile.set(layout.buildDirectory.file("generated/robolectric/robolectric.properties"))
             property("sdk", ROBOLECTRIC_SDK)
             // Size and theme overrides use additive qualifiers (+w320dp, +night) to retain this locale.
-            property("qualifiers", locale)
+            property("qualifiers", qualifier)
         }
         val robolectricPropertiesDir = robolectricProperties.map { it.destinationFile.get().asFile.parentFile }
         pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
@@ -210,3 +212,5 @@ abstract class RobolectricOfflineArguments : CommandLineArgumentProvider {
         "-Drobolectric.dependency.dir=${runtimeJars.singleFile.parentFile.absolutePath}",
     )
 }
+
+private val SHOT_LOCALES = mapOf("ru" to "ru", "en" to "en", "ru-Cyrs" to "b+ru+Cyrs")

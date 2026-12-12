@@ -107,15 +107,20 @@ object XcStrings {
         val byTable = mutableMapOf<String, MutableMap<String, Any>>()
         val translations = catalog.filter { it.language != SOURCE_LANGUAGE }.groupBy { it.sourcePath }
         val byKey = mutableMapOf<String, Map<String, Any>>()
+        val optional = catalog.map { it.language }.filter { it in StringCatalogRules.OPTIONAL_LANGUAGES }.toSet()
         catalog.filter { it.language == SOURCE_LANGUAGE }.forEach { file ->
             val table = tableOf(file) ?: return@forEach
             val entriesByLanguage = (listOf(file) + translations[file.path].orEmpty()).associateWith { localized ->
                 localized.entries.associateBy { it.key }
             }
             file.entries.forEach { entry ->
-                val localizations = entriesByLanguage.entries.mapNotNull { (localized, entries) ->
+                val translated = entriesByLanguage.entries.mapNotNull { (localized, entries) ->
                     entries[entry.key]?.let { localized.language to localization(localized, it) }
                 }.toMap()
+                // A bundle does not fall back to the source language for a key its language lacks.
+                val source = translated.getValue(SOURCE_LANGUAGE)
+                val localizations = translated +
+                    optional.filter { it !in translated }.associateWith { source }
                 put(byTable, table, entry.key, unit("Generated from ${file.fileName}", localizations))
                 if (!entry.isPlural) {
                     byKey[entry.key] = unit("Generated from ${file.fileName} (${entry.key})", localizations)

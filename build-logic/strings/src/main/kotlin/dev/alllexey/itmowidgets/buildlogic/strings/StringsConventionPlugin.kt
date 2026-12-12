@@ -42,7 +42,7 @@ class StringsConventionPlugin : Plugin<Project> {
             description = "Android copies of the composeResources files named by androidExport(...) and of the " +
                 "drawables after androidExportDrawables()."
             module.set(project.name)
-            paths.set(extension.androidExports.map { AndroidStringsExport.withTranslations(it) })
+            paths.set(extension.androidExports.map { list -> AndroidStringsExport.withTranslations(list) { resources.file(it).asFile.isFile } })
             drawables.set(extension.androidDrawables)
             sourcePrefix.set(resources.asFile.relativeTo(root).invariantSeparatorsPath)
             resourcesDir.set(resources)

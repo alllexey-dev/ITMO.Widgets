@@ -58,7 +58,7 @@ val networkModule = module {
             engine = get(),
             version = get(),
             client = get(),
-            language = { AppLanguage.current.tag },
+            language = { AppLanguage.current.backendTag },
         )
     }
     single<UsersApi> { get<BackendClient>().users }

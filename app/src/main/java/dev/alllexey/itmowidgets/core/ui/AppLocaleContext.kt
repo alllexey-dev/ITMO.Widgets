@@ -47,7 +47,7 @@ object AppLocale {
 
     fun apply(context: Context) {
         val locale = selected(context)
-        AppLanguage.select(locale.language)
+        AppLanguage.select(locale.toLanguageTag())
         // Compose's resource environment reads the Java default locale, including in suspend calls.
         if (Locale.getDefault() != locale) LocaleList.setDefault(LocaleList(locale))
     }

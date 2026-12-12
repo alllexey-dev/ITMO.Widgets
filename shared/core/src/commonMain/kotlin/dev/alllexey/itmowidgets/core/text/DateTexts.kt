@@ -53,6 +53,25 @@ object DateTexts {
         val DAYS_SHORT = DayOfWeekNames("пн", "вт", "ср", "чт", "пт", "сб", "вс")
     }
 
+    /** The same names in the orthography before 1918 (ADR 0043): ъ after a final consonant, і before a vowel, ѣ. */
+    private object PreReformNames {
+        val MONTHS_GENITIVE = MonthNames(
+            "января", "февраля", "марта", "апрѣля", "мая", "іюня",
+            "іюля", "августа", "сентября", "октября", "ноября", "декабря",
+        )
+        val MONTHS_NOMINATIVE = MonthNames(
+            "январь", "февраль", "мартъ", "апрѣль", "май", "іюнь",
+            "іюль", "августъ", "сентябрь", "октябрь", "ноябрь", "декабрь",
+        )
+        val MONTHS_SHORT_GENITIVE = MonthNames(
+            "янв.", "февр.", "мар.", "апр.", "мая", "іюн.",
+            "іюл.", "авг.", "сент.", "окт.", "нояб.", "дек.",
+        )
+        val DAYS_FULL = DayOfWeekNames(
+            "понедѣльникъ", "вторникъ", "среда", "четвергъ", "пятница", "суббота", "воскресенье",
+        )
+    }
+
     /** `HH:mm`, "09:30". */
     val TIME: DateTimeFormat<LocalTime> = LocalTime.Format { hour(); char(':'); minute() }
 
@@ -132,9 +151,19 @@ object DateTexts {
         yearSuffix = "",
     )
 
+    private val preReform = CalendarFormats(
+        PreReformNames.MONTHS_GENITIVE,
+        PreReformNames.MONTHS_SHORT_GENITIVE,
+        PreReformNames.MONTHS_NOMINATIVE,
+        PreReformNames.DAYS_FULL,
+        Names.DAYS_SHORT,
+        yearSuffix = " г.",
+    )
+
     private val calendar get() = when (AppLanguage.current) {
         AppLanguage.RUSSIAN -> russian
         AppLanguage.ENGLISH -> english
+        AppLanguage.PRE_REFORM_RUSSIAN -> preReform
     }
 
     private class CalendarFormats(

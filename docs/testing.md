@@ -68,6 +68,7 @@ scripts/verify.sh shots app                             # :app (shell chrome, de
 scripts/verify.sh shots all                             # every module plus :app, as CI does
 scripts/verify.sh shots all --gallery /tmp/shots        # render everything into a new directory, no compare
 scripts/verify.sh shots feature-reviews --gallery /tmp/shots-en -Pshots.locale=en
+scripts/verify.sh shots feature-home --gallery /tmp/shots-old -Pshots.locale=ru-Cyrs
 ```
 
 - Baselines are `<module>/screenshots/<Preview>_<appearance>.png`. A run also

@@ -124,6 +124,34 @@ class StringCatalogRulesTest {
         )
     }
 
+    @Test
+    fun `pre-reform Russian may leave keys out but keeps the arguments and Russian plurals`() {
+        val plural = platform.entries.single { it.isPlural }
+        val partial = CatalogFile("app/src/main/res/values-b+ru+Cyrs/strings_platform.xml", listOf(plural))
+        assertEquals("ru-Cyrs", partial.language)
+        assertEquals("app/src/main/res/values/strings_platform.xml", partial.sourcePath)
+        assertEquals(emptyList<String>(), StringCatalogRules.check(listOf(platform, partial), frozen, setOf("en")).filterNot {
+            it.endsWith("missing its en translation")
+        })
+
+        val wrong = CatalogFile(partial.path, listOf(plural.copy(texts = listOf("%1\$s пара"), quantities = setOf("one", "other"))))
+        assertEquals(
+            listOf(
+                "${wrong.path}: lessons_count lacks the plural forms [few, many]",
+                "${wrong.path}: lessons_count must keep the source kind and format arguments",
+            ),
+            StringCatalogRules.check(listOf(platform, wrong), frozen),
+        )
+    }
+
+    @Test
+    fun `a language tag maps to its resource directory and back`() {
+        listOf("ru" to "values", "en" to "values-en", "ru-Cyrs" to "values-b+ru+Cyrs").forEach { (language, directory) ->
+            assertEquals(directory, StringCatalogRules.directoryOf(language))
+            assertEquals(language, StringCatalogRules.languageOf(directory))
+        }
+    }
+
     private fun fixture(name: String, path: String = "catalog/$name"): CatalogFile =
         CatalogFile.parse(path, File(requireNotNull(javaClass.getResource("/catalog/$name")).toURI()))
 }
