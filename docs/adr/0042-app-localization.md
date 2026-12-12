@@ -16,11 +16,14 @@ follow the language, with `one/few/many/other` for Russian and `one/other` for E
   The system selects the bundle language. Swift uses that language for plural selection and extension formatters.
   The development region remains Russian.
 - Shared calendar labels, displayed amounts and Backend `Accept-Language` use the selected app language.
+  English dates use British order ("Monday, 1 September", "1 Sep 2026"), as Russian ones do.
   Times remain in the academic time zone and use the 24-hour clock. My ITMO names, user content and text returned
   by Backend display as supplied. Backend can fall back to Russian for scope texts.
 
 **Why.** The locale is a platform preference. Using the existing catalog keeps one resource key for Compose,
 Android Views, widgets, Swift and APNs. It also keeps the app's catalog and the language of formatted values aligned.
+
+**Terms.** The English interface terms are in [GLOSSARY.md](../../GLOSSARY.md#english-interface).
 
 **Checks.** `checkStringCatalog` validates each locale against the Russian source and compares the committed Apple
 tables with a fresh export. UI fixtures that assert Russian copy set the language explicitly. English regressions

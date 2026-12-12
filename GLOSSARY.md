@@ -35,3 +35,29 @@ _Avoid_: installment, invoice
 **Долг**:
 A Договор with a negative balance or at least one overdue unpaid Платёж.
 _Avoid_: задолженность, недоплата, arrears
+
+### English interface
+
+The English catalog (`values-en/`, ADR 0042) uses one term for each of these. The Russian is the source text.
+
+| Russian | English | _Avoid_ |
+|---|---|---|
+| Войти, вход | Sign in, sign-in | log in, login, input, entry |
+| Выйти | Sign out | log out |
+| Повторить | Retry | Repeat, Try again (on a button) |
+| Пара, занятие | class | lesson, pair |
+| Записаться, запись (спорт) | Book, booking | sign up, entry, record, write down |
+| Очередь (спорт) | waitlist | queue |
+| Очередь (общежитие) | waiting list | queue |
+| Зачёт (форма контроля) | Pass/fail | Test, credit |
+| Зачёт (оценка) | Pass | Test, credit |
+| Зачёт (спорт) | PE credit, for credit | test |
+| Баллы | points | score, scores |
+| Оценка | grade | mark, score |
+| Зачётка | Record book | grade book |
+| Пропуск | Pass, QR pass | QR Pass |
+| Оформление | Appearance | Registration, design |
+| Общежитие | Dormitory | dorm, hostel |
+| Преподаватель | Teacher | lecturer, instructor |
+
+Contractions (`don’t`, `didn’t`) are used throughout, with the typographic apostrophe; an ellipsis is `…`.
