@@ -69,7 +69,7 @@ class ItmoWebPolicyTest {
         assertEquals(
             setOf(
                 "id.itmo.ru", "my.itmo.ru", "isu.ifmo.ru", "isu.itmo.ru", "bars.itmo.ru", "helpdesk.itmo.ru",
-                "se.ifmo.ru", "lms.tuxedo.se.ifmo.ru", "sso.tuxedo.se.ifmo.ru", "api.tuxedo.se.ifmo.ru",
+                "se.ifmo.ru", "spa.tuxedo.se.ifmo.ru", "lms.tuxedo.se.ifmo.ru", "sso.tuxedo.se.ifmo.ru", "api.tuxedo.se.ifmo.ru",
                 "study.physics.itmo.ru",
             ),
             ItmoWebPolicy.hosts,
