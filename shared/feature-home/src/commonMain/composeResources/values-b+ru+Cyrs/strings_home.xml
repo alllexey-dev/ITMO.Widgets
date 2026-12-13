@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="today_hero_now">Нынѣ</string>
-    <string name="today_hero_next">Далѣе</string>
-    <string name="today_left">еще %1$s</string>
     <string name="today_in">черезъ %1$s</string>
-    <string name="today_at">въ %1$s</string>
-    <string name="today_rest_title">Далѣе нынѣ</string>
-    <string name="today_rest_tomorrow_title">Далѣе завтра</string>
-    <string name="today_rest_count">еще %1$d изъ %2$d</string>
-    <string name="today_tomorrow_from">Съ %1$s</string>
+    <string name="today_window_left">Досугъ, еще %1$s</string>
+    <string name="today_free_today">Нынѣ паръ нѣтъ</string>
+    <string name="today_tomorrow_title">Завтра, %1$s</string>
+    <string name="today_tomorrow_since">съ %1$s</string>
+    <string name="today_tomorrow_online">по телеграфу</string>
+    <string name="today_birthdays_more">Еще %1$d на седмицѣ</string>
     <string name="today_free_title">Паръ нѣтъ</string>
     <string name="today_free_text">Нынѣ и завтра вы свободны</string>
-    <string name="today_over_title">Пары окончены</string>
     <string name="today_over_text">Завтра паръ нѣтъ</string>
     <string name="today_birthdays_title">Именины и дни рожденія</string>
     <string name="today_birthday_today">нынѣ</string>
@@ -24,7 +21,6 @@
     <string name="today_birthday_sunday">Въ воскресенье, %1$s</string>
     <string name="today_todo_title">Надлежитъ исполнить</string>
     <string name="today_stale">Свѣдѣнія на %1$s</string>
-    <string name="today_online">По телеграфу</string>
     <string name="today_route">Путь</string>
     <string name="bell_new">Свѣжее</string>
     <string name="bell_earlier">Прежде</string>

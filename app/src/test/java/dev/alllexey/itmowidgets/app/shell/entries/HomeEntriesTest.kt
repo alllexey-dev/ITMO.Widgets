@@ -139,10 +139,10 @@ class HomeEntriesTest {
     fun stopSportScope() = sportScope.cancel()
 
     @Test
-    fun todayTabRootRendersTheHeroAndTheDay() {
-        compose.onNodeWithTag(TodayTestTags.HERO).assertIsDisplayed()
-        scrollTo(TodayTestTags.DAY)
+    fun todayTabRootRendersTheDayWithTheWayToTheNextLesson() {
         compose.onNodeWithTag(TodayTestTags.DAY).assertIsDisplayed()
+        // Half an hour before the lesson, its place is the button.
+        compose.onNodeWithText(PLACE).assertIsDisplayed()
         compose.onNodeWithTag(EntryRegistry.placeholderTag(AppRoutes.TabRoot(AppTab.HOME))).assertDoesNotExist()
     }
 
@@ -188,8 +188,8 @@ class HomeEntriesTest {
     }
 
     @Test
-    fun theHeroAndTheTimelineOpenTheirLessonSheets() {
-        compose.onNodeWithTag(TodayTestTags.HERO).performClick()
+    fun theTimelineRowsOpenTheirLessonSheets() {
+        compose.onNodeWithTag(TodayTestTags.lesson(0)).performClick()
         compose.waitForIdle()
         assertEquals(listOf(AppRoutes.LessonDetails(LESSON)), navigator.state.floating)
 
@@ -261,6 +261,7 @@ class HomeEntriesTest {
     private companion object {
         const val CLOSE = "Закрыть"
         const val ACTION = "Открыть друзей"
+        const val PLACE = "1506, Кронверкский проспект, 49"
         val DATE = LocalDate(2026, 9, 7)
         val ZONE: TimeZone = TimeZone.of("Europe/Moscow")
 

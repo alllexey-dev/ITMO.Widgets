@@ -2,46 +2,33 @@ package dev.alllexey.itmowidgets.feature.home.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import dev.alllexey.itmowidgets.core.lesson.LessonTarget
 import dev.alllexey.itmowidgets.core.lesson.TimelineItem
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.EntryRoute
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.toUiText
-import dev.alllexey.itmowidgets.designsystem.components.expressive.ItmoWavyProgress
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.icons.drawable
-import dev.alllexey.itmowidgets.designsystem.kit.ActionCard
-import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
 import dev.alllexey.itmowidgets.designsystem.kit.LessonTimeline
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
@@ -50,23 +37,27 @@ import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.kit.SmallButton
 import dev.alllexey.itmowidgets.designsystem.kit.StaleContent
 import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
+import dev.alllexey.itmowidgets.designsystem.kit.TimelineAction
+import dev.alllexey.itmowidgets.designsystem.kit.TimelineLink
+import dev.alllexey.itmowidgets.designsystem.kit.TimelineRow
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
+import dev.alllexey.itmowidgets.designsystem.kit.lessonTypeAccent
 import dev.alllexey.itmowidgets.designsystem.kit.toTimelineRows
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.home.presentation.TodayBirthday
 import dev.alllexey.itmowidgets.feature.home.presentation.TodayDay
 import dev.alllexey.itmowidgets.feature.home.presentation.TodayFree
-import dev.alllexey.itmowidgets.feature.home.presentation.TodayHero
+import dev.alllexey.itmowidgets.feature.home.presentation.TodayLessonAction
+import dev.alllexey.itmowidgets.feature.home.presentation.TodayPast
 import dev.alllexey.itmowidgets.feature.home.presentation.TodayTomorrow
 import dev.alllexey.itmowidgets.feature.home.presentation.TodayUiState
 import dev.alllexey.itmowidgets.shared.compose.strings.Res
 import dev.alllexey.itmowidgets.shared.compose.strings.common_load_error_title
 import dev.alllexey.itmowidgets.shared.compose.strings.common_retry
 import dev.alllexey.itmowidgets.shared.compose.strings.today_birthday_today
+import dev.alllexey.itmowidgets.shared.compose.strings.today_birthdays_more
 import dev.alllexey.itmowidgets.shared.compose.strings.today_birthdays_title
 import dev.alllexey.itmowidgets.shared.compose.strings.today_join
-import dev.alllexey.itmowidgets.shared.compose.strings.today_online
-import dev.alllexey.itmowidgets.shared.compose.strings.today_route
 import dev.alllexey.itmowidgets.shared.compose.strings.today_todo_title
 import dev.alllexey.itmowidgets.shared.designsystem.ic_calendar_month
 import dev.alllexey.itmowidgets.shared.designsystem.ic_directions
@@ -81,11 +72,13 @@ object TodayTestTags {
     const val LOADING = "today:loading"
     const val ERROR = "today:error"
     const val FREE = "today:free"
-    const val HERO = "today:hero"
-    const val JOIN = "today:join"
-    const val ROUTE = "today:route"
     const val DAY = "today:day"
     const val TOMORROW = "today:tomorrow"
+    const val TOMORROW_DAY = "today:tomorrow-day"
+    const val BIRTHDAYS_MORE = "today:birthdays-more"
+
+    /** The row of today's rail at [index] (a past line or a lesson). */
+    fun lesson(index: Int) = "today:lesson:$index"
 
     fun todo(id: String) = "today:todo:$id"
 
@@ -106,10 +99,10 @@ data class TodayActions(
 )
 
 /**
- * Сегодня (docs/features/home.md): the hero with the lesson to go to now, what is left of its day as the kit's
- * timeline, then `Нужно сделать`, `Дни рождения` and the `Завтра` row, each when there is something; `Пар нет` in
- * place of the hero on a day without lessons. Pull to refresh; the shell's `Пропуск` button floats over the bottom
- * end, so the list keeps clear of it. Stateless; [TodayRoute] feeds it.
+ * Сегодня (docs/features/home.md): the day as one rail, the lessons that are over one line each, the rest with the
+ * countdown and the buttons in its rows, tomorrow as its last line; once today is over or free, tomorrow's lessons;
+ * then `Нужно сделать` and `Дни рождения`, each when there is something. Pull to refresh; the shell's `Пропуск`
+ * button floats over the bottom end, so the list keeps clear of it. Stateless; [TodayRoute] feeds it.
  */
 @Composable
 fun TodayScreen(
@@ -149,58 +142,131 @@ private fun Content(state: TodayUiState.Content, actions: TodayActions, listStat
         ),
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
-        if (state.dayWithConcurrentLessons == null) {
-            state.hero?.let { hero -> item(key = "hero") { Hero(hero, actions) } }
-        }
-        state.free?.let { free -> item(key = "free") { Free(free) } }
-        val day = state.dayWithConcurrentLessons ?: state.day
         val stale = state.stale
-        if (day != null) {
-            item(key = "day-title") { SectionHeader(day.title.asString(), count = day.count?.asString()) }
+        // A free day says so first; after a day that is over it follows the day (`Завтра пар нет`).
+        val free = state.free
+        if (free != null && state.past == null) item(key = "free") { Free(free) }
+        if (state.past != null || state.day != null) {
             item(key = "day") {
-                if (stale == null) Day(day, actions) else StaleContent(stale.asString()) { Day(day, actions) }
+                val today: @Composable () -> Unit = { Today(state.past, state.day, state.tomorrow, actions) }
+                if (stale == null) today() else StaleContent(stale.asString()) { today() }
             }
-        } else if (stale != null) {
-            // Nothing of the day is left to dim: the note alone says how old the lessons are.
+        } else if (stale != null && state.tomorrowDay == null) {
             item(key = "stale") { StaleContent(stale.asString()) {} }
+        }
+        if (free != null && state.past != null) item(key = "free") { Free(free) }
+        state.tomorrowDay?.let { day ->
+            item(key = "tomorrow-title") { SectionHeader(day.title?.asString().orEmpty(), count = day.count?.asString()) }
+            item(key = "tomorrow-day") {
+                val timeline: @Composable () -> Unit = { TomorrowDay(day, actions) }
+                if (stale != null && state.past == null) StaleContent(stale.asString()) { timeline() } else timeline()
+            }
         }
         if (state.todos.isNotEmpty()) {
             item(key = "todo-title") { SectionHeader(stringResource(Res.string.today_todo_title)) }
-            items(state.todos, key = { "todo-${it.id}" }) { todo ->
-                ActionCard(
-                    title = todo.title.asString(),
-                    reason = todo.reason.asString(),
-                    action = todo.action.asString(),
-                    onAction = { actions.onEntry(todo.target) },
-                    icon = painterResource(todo.icon.drawable),
-                    modifier = Modifier.testTag(TodayTestTags.todo(todo.id)),
-                    tone = Tone.Warning,
-                )
+            item(key = "todos") {
+                ListGroup {
+                    state.todos.forEach { todo ->
+                        item {
+                            ListRow(
+                                title = todo.title.asString(),
+                                modifier = Modifier.testTag(TodayTestTags.todo(todo.id)),
+                                subtitle = todo.reason.asString(),
+                                icon = painterResource(todo.icon.drawable),
+                                iconTone = Tone.Warning,
+                                accessory = { SmallButton(todo.action.asString(), onClick = { actions.onEntry(todo.target) }, tonal = true) },
+                            )
+                        }
+                    }
+                }
             }
         }
         if (state.birthdays.isNotEmpty()) {
             item(key = "birthdays-title") { SectionHeader(stringResource(Res.string.today_birthdays_title)) }
             item(key = "birthdays") { Birthdays(state.birthdays, actions) }
         }
-        state.tomorrow?.let { tomorrow -> item(key = "tomorrow") { Tomorrow(tomorrow, actions) } }
     }
 }
 
-/** A day without lessons: a quiet card where the hero would be, so the rest of Сегодня stays in its place. */
+/** `Сегодня пар нет`, or `Пар нет` over `Сегодня и завтра свободны`: the screen's only words about the day then. */
 @Composable
 private fun Free(free: TodayFree) {
-    ItmoCard(modifier = Modifier.testTag(TodayTestTags.FREE)) {
-        Text(free.title.asString(), style = ItmoTheme.typography.titleMedium)
-        Text(free.text.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+    Column(Modifier.padding(horizontal = ItmoTheme.spacing.related).testTag(TodayTestTags.FREE)) {
+        Text(free.title.asString(), style = ItmoTheme.typography.titleLarge)
+        free.text?.let { Text(it.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium) }
     }
 }
 
-/** Friends whose birthday is within a week: the person, the day, `сегодня` on the day itself; a row opens the person. */
+/**
+ * Today on one rail: the [past] lines, then the [day] (or the end mark once it is over), then [tomorrow] as its last
+ * line. A lesson row opens its lesson's sheet; the rows that matter now carry their button.
+ */
+@Composable
+private fun Today(past: TodayPast?, day: TodayDay?, tomorrow: TodayTomorrow?, actions: TodayActions) {
+    val briefs = past?.lessons.orEmpty().map { lesson ->
+        TimelineRow.Brief(
+            start = lesson.start,
+            text = listOfNotNull(lesson.subject, lesson.place?.asString()).joinToString(BRIEF_SEPARATOR),
+            accent = lessonTypeAccent(lesson.typeId),
+            cancelled = lesson.cancelled,
+        )
+    }
+    val end = past?.end?.let { listOf(TimelineRow.End(it, reached = true, label = past.endLabel?.asString())) }.orEmpty()
+    val rows = briefs + (day?.items?.toTimelineRows() ?: end)
+    val join = stringResource(Res.string.today_join)
+    val route = painterResource(KitRes.drawable.ic_directions)
+    val video = painterResource(KitRes.drawable.ic_videocam)
+    // Each button by its row on the rail, the briefs above the day counted in.
+    val buttons = day?.actions.orEmpty().associate { action ->
+        briefs.size + action.index to when (action) {
+            is TodayLessonAction.Route -> TimelineAction(action.place.asString(), route, prominent = false) { actions.onRoute(action.route) }
+            is TodayLessonAction.Join -> TimelineAction(join, video, prominent = action.now) { actions.onJoin(action.url) }
+        }
+    }
+    Column {
+        LessonTimeline(
+            rows,
+            Modifier.testTag(TodayTestTags.DAY),
+            showNow = true,
+            onLessonClick = { index ->
+                (day?.items?.getOrNull(index - briefs.size) as? TimelineItem.Lesson)?.let { actions.onLesson(it.lesson.target) }
+            },
+            lessonTag = TodayTestTags::lesson,
+            lessonAction = buttons::get,
+        )
+        tomorrow?.let {
+            TimelineLink(
+                it.text.asString(),
+                painterResource(KitRes.drawable.ic_calendar_month),
+                onClick = { actions.onEntry(it.target) },
+                modifier = Modifier.testTag(TodayTestTags.TOMORROW),
+            )
+        }
+    }
+}
+
+/** Tomorrow's lessons once today is over or free: a plain timeline, no countdown and no buttons. */
+@Composable
+private fun TomorrowDay(day: TodayDay, actions: TodayActions) {
+    LessonTimeline(
+        day.items.toTimelineRows(),
+        Modifier.testTag(TodayTestTags.TOMORROW_DAY),
+        onLessonClick = { index -> (day.items[index] as? TimelineItem.Lesson)?.let { actions.onLesson(it.lesson.target) } },
+    )
+}
+
+/**
+ * Friends whose birthday is within a week: the person, the day, `сегодня` on the day itself; a row opens the person.
+ * Past [VISIBLE_BIRTHDAYS] the rest fold into `Ещё 2 на неделе` with their names, which opens them in place.
+ */
 @Composable
 private fun Birthdays(birthdays: List<TodayBirthday>, actions: TodayActions) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val folded = !expanded && birthdays.size > VISIBLE_BIRTHDAYS + 1
+    val shown = if (folded) birthdays.take(VISIBLE_BIRTHDAYS) else birthdays
     val today = stringResource(Res.string.today_birthday_today)
     ListGroup {
-        birthdays.forEach { person ->
+        shown.forEach { person ->
             item {
                 PersonListRow(
                     title = person.title.asString(),
@@ -219,179 +285,23 @@ private fun Birthdays(birthdays: List<TodayBirthday>, actions: TodayActions) {
                 )
             }
         }
-    }
-}
-
-/** `Завтра 2 пары` with tomorrow's first lesson: the schedule on tomorrow. */
-@Composable
-private fun Tomorrow(tomorrow: TodayTomorrow, actions: TodayActions) {
-    ListGroup {
-        item {
-            ListRow(
-                title = tomorrow.title.asString(),
-                modifier = Modifier.testTag(TodayTestTags.TOMORROW),
-                subtitle = tomorrow.text.asString(),
-                icon = painterResource(KitRes.drawable.ic_calendar_month),
-                iconTone = Tone.Neutral,
-                chevron = true,
-                onClick = { actions.onEntry(tomorrow.target) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun Day(day: TodayDay, actions: TodayActions) {
-    LessonTimeline(
-        day.items.toTimelineRows(),
-        Modifier.testTag(TodayTestTags.DAY),
-        showNow = day.showNow,
-        onLessonClick = { index -> (day.items[index] as? TimelineItem.Lesson)?.let { actions.onLesson(it.lesson.target) } },
-    )
-}
-
-/**
- * The flow's one hero: where to go (the big room and the building in full) or `Онлайн` with `Войти`, how long
- * until it starts or ends, what it is; the current lesson's elapsed part on the wavy bar. The way there
- * (`Маршрут`) waits for the map.
- */
-@Composable
-private fun Hero(hero: TodayHero, actions: TodayActions) {
-    ItmoCard(
-        modifier = Modifier.testTag(TodayTestTags.HERO),
-        tone = Tone.Primary,
-        hero = true,
-        onClick = { actions.onLesson(hero.target) },
-    ) {
-        val quiet = LocalContentColor.current.copy(alpha = QUIET_ALPHA)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                hero.label.asString(),
-                Modifier.weight(1f),
-                style = ItmoTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(hero.countdown.asString(), color = quiet, style = ItmoTheme.typography.labelLarge)
-        }
-        Text(
-            hero.subject,
-            style = ItmoTheme.emphasizedTypography.headlineSmall,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(hero.byline.asString(), color = quiet, style = ItmoTheme.typography.bodyMedium)
-        when {
-            hero.online -> Online(hero, actions)
-            hero.room != null || hero.address != null -> Place(hero, quiet, actions)
-            else -> Text(hero.time, color = quiet, style = ItmoTheme.typography.titleSmall)
-        }
-        if (!hero.online && hero.note != null) {
-            Text(hero.note, color = quiet, style = ItmoTheme.typography.bodyMedium)
-        }
-    }
-}
-
-/**
- * `Онлайн` with the small `Войти` next to it (owner, 2026-10-13, hero lab variant 2): at least a `content` gap
- * between them, the button under the word when the row is too narrow for both.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Online(hero: TodayHero, actions: TodayActions) {
-    val quiet = LocalContentColor.current.copy(alpha = QUIET_ALPHA)
-    val gap = ItmoTheme.spacing.content
-    FlowRow(
-        Modifier.fillMaxWidth().padding(top = ItmoTheme.spacing.related),
-        horizontalArrangement = remember(gap) { SpaceBetweenAtLeast(gap) },
-        verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
-    ) {
-        Text(
-            stringResource(Res.string.today_online),
-            Modifier.align(Alignment.CenterVertically),
-            style = ItmoTheme.emphasizedTypography.displaySmall,
-        )
-        hero.videoUrl?.let { url ->
-            SmallButton(
-                stringResource(Res.string.today_join),
-                onClick = { actions.onJoin(url) },
-                modifier = Modifier.align(Alignment.CenterVertically).testTag(TodayTestTags.JOIN),
-                icon = painterResource(KitRes.drawable.ic_videocam),
-            )
-        }
-    }
-    Text(hero.time, color = quiet, style = ItmoTheme.typography.titleSmall)
-    hero.note?.let { Text(it, color = quiet, style = ItmoTheme.typography.bodyMedium) }
-}
-
-/** [Arrangement.SpaceBetween] with a minimum gap: a `FlowRow` wraps by [spacing], which `SpaceBetween` has as zero. */
-private class SpaceBetweenAtLeast(override val spacing: Dp) : Arrangement.Horizontal {
-    override fun Density.arrange(totalSize: Int, sizes: IntArray, layoutDirection: LayoutDirection, outPositions: IntArray) =
-        with(Arrangement.SpaceBetween) { arrange(totalSize, sizes, layoutDirection, outPositions) }
-}
-
-/** The big room never clips: the address goes under it when the row is too narrow for both. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Place(hero: TodayHero, quiet: Color, actions: TodayActions) {
-    val route = hero.route
-    if (route != null) {
-        // The small «Маршрут» next to the big room, as «Войти» next to «Онлайн»; the address goes under them.
-        val gap = ItmoTheme.spacing.content
-        FlowRow(
-            Modifier.fillMaxWidth().padding(top = ItmoTheme.spacing.related),
-            horizontalArrangement = remember(gap) { SpaceBetweenAtLeast(gap) },
-            verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
-        ) {
-            hero.room?.let {
-                Text(it.asString(), Modifier.align(Alignment.CenterVertically), style = ItmoTheme.emphasizedTypography.displayMedium)
+        if (folded) {
+            val rest = birthdays.drop(VISIBLE_BIRTHDAYS)
+            item {
+                ListRow(
+                    title = stringResource(Res.string.today_birthdays_more, rest.size),
+                    modifier = Modifier.testTag(TodayTestTags.BIRTHDAYS_MORE),
+                    subtitle = rest.map { it.title.asString() }.joinToString(BRIEF_LIST_SEPARATOR),
+                    chevron = true,
+                    onClick = { expanded = true },
+                )
             }
-            SmallButton(
-                stringResource(Res.string.today_route),
-                onClick = { actions.onRoute(route) },
-                modifier = Modifier.align(Alignment.CenterVertically).testTag(TodayTestTags.ROUTE),
-                icon = painterResource(KitRes.drawable.ic_directions),
-            )
-        }
-        hero.address?.let { Text(it, style = ItmoTheme.typography.titleMedium) }
-    } else {
-        RoomAndAddress(hero)
-    }
-    Timing(hero, quiet)
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RoomAndAddress(hero: TodayHero) {
-    FlowRow(
-        Modifier.padding(top = ItmoTheme.spacing.related),
-        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
-    ) {
-        hero.room?.let {
-            Text(it.asString(), Modifier.align(Alignment.Bottom), style = ItmoTheme.emphasizedTypography.displayMedium)
-        }
-        hero.address?.let {
-            Text(
-                it,
-                Modifier.align(Alignment.Bottom).padding(bottom = ItmoTheme.spacing.compact),
-                style = ItmoTheme.typography.titleMedium,
-            )
         }
     }
 }
 
-@Composable
-private fun Timing(hero: TodayHero, quiet: Color) {
-    val progress = hero.progress
-    if (progress != null) {
-        ItmoWavyProgress({ progress }, Modifier.fillMaxWidth().padding(top = ItmoTheme.spacing.related))
-        Row {
-            Text(hero.start, Modifier.weight(1f), color = quiet, style = ItmoTheme.typography.labelMedium)
-            Text(hero.end, color = quiet, style = ItmoTheme.typography.labelMedium)
-        }
-    } else {
-        Text(hero.time, color = quiet, style = ItmoTheme.typography.titleSmall)
-    }
-}
+/** The birthdays shown before the rest fold into one row; a single one more is shown as itself. */
+private const val VISIBLE_BIRTHDAYS = 2
 
-/** Secondary text on the hero's `primaryContainer`, as the kit's lesson card does. */
-private const val QUIET_ALPHA = 0.75f
+private const val BRIEF_SEPARATOR = " · "
+private const val BRIEF_LIST_SEPARATOR = ", "

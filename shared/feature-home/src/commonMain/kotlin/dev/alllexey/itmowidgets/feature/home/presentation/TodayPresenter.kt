@@ -1,6 +1,9 @@
 package dev.alllexey.itmowidgets.feature.home.presentation
 
+import dev.alllexey.itmowidgets.core.lesson.LessonPill
+import dev.alllexey.itmowidgets.core.lesson.LessonPillKind
 import dev.alllexey.itmowidgets.core.lesson.LessonTarget
+import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.CampusMapArgs
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.lesson.DayLesson
@@ -44,12 +47,23 @@ sealed interface TodayRefresh {
 }
 
 /**
- * What Сегодня shows at [now] (docs/features/home.md): while today has a lesson that is not over, the hero is the
- * current one or the next one, and under it is what is left of today; once today is over, tomorrow's first lesson and
- * the rest of tomorrow. The hero's lesson is never repeated under it. Cancelled lessons and sport queues are never the
- * hero. Friends whose birthday is within a week come from [friends]. Pure: the caller supplies the moment.
+ * What Сегодня shows at [now] (docs/features/home.md): today as one rail, the lessons that are over one line each, the
+ * rest on the timeline with the countdown and the buttons in its rows, tomorrow as the rail's last line; once today is
+ * over or free, tomorrow's lessons as their own timeline. A button is only for a lesson that matters now: an online
+ * one while it runs, an in-person one in its first [LATE_MINUTES] minutes, the next one within [SOON_MINUTES] minutes;
+ * never tomorrow's. Cancelled lessons and sport queues get neither a countdown nor a button. Friends whose birthday is
+ * within a week come from [friends]. Pure: the caller supplies the moment.
  */
 object TodayPresenter {
+
+    /** The next lesson's countdown is `primary` and its button shows from this many minutes before it starts. */
+    const val SOON_MINUTES = 30
+
+    /** An in-person lesson that runs keeps the way there this long after it starts, for the ones who are late. */
+    const val LATE_MINUTES = 15
+
+    /** The next lesson says `через …` from this many minutes before it starts. */
+    private const val COUNTDOWN_MINUTES = 60
 
     fun state(
         now: LocalDateTime,
@@ -69,130 +83,159 @@ object TodayPresenter {
                 TodayRefresh.Done -> Unit
             }
         }
-        val lessons = lessons(now, today?.lessons.orEmpty().sortedBy { it.start }, tomorrow?.lessons.orEmpty().sortedBy { it.start })
         val stale = (refresh as? TodayRefresh.Failed)?.let {
             listOfNotNull(today, tomorrow).mapNotNull { it.cachedAt }.minOrNull()?.let { at -> staleLabel(at.toLocalDateTime(zone), now) }
         }
-        return TodayUiState.Content(
-            hero = lessons.hero,
-            day = lessons.day,
+        return lessons(now, today?.lessons.orEmpty().sortedBy { it.start }, tomorrow?.lessons.orEmpty().sortedBy { it.start }).copy(
             todos = todos,
             birthdays = birthdays(now.date, friends),
-            tomorrow = lessons.tomorrow,
-            free = lessons.free,
             stale = stale,
             refreshing = refreshing,
-            dayWithConcurrentLessons = lessons.dayWithConcurrentLessons,
         )
     }
-
-    private class Lessons(
-        val hero: TodayHero?,
-        val day: TodayDay?,
-        val tomorrow: TodayTomorrow? = null,
-        val free: TodayFree? = null,
-        val dayWithConcurrentLessons: TodayDay? = null,
-    )
 
     /** [today] and [tomorrow] are sorted by start. */
-    private fun lessons(now: LocalDateTime, today: List<DayLesson>, tomorrow: List<DayLesson>): Lessons {
-        val time = now.time
-        val ahead = today.filter { canLead(it) && it.end > time }
-        if (ahead.isNotEmpty()) {
-            val current = ahead.firstOrNull { it.start <= time }
-            val lesson = current ?: ahead.first()
-            val (label, countdown) = when {
-                current != null -> HomeStrings.today_hero_now to left(time, lesson.end)
-                today.none { canLead(it) && it.end <= time } -> HomeStrings.today_hero_first to inTime(time, lesson.start)
-                else -> HomeStrings.today_hero_next to inTime(time, lesson.start)
-            }
-            val progress = current?.let { share(time, it.start, it.end) }
-            val moment = DayMoment.Today(time)
-            val dayWithConcurrentLessons = if (ahead.count { it.start <= time } > 1) {
-                rest(HomeStrings.today_rest_title, today, lesson, moment, now, includeHero = true)?.takeIf { day ->
-                    val firstCurrent = day.items.indexOfFirst { it.isCurrentLesson }
-                    day.items.getOrNull(firstCurrent + 1).isCurrentLesson
-                }
+    private fun lessons(now: LocalDateTime, today: List<DayLesson>, tomorrow: List<DayLesson>): TodayUiState.Content {
+        val tomorrowDate = now.date.plus(1, DateTimeUnit.DAY)
+        if (today.isEmpty()) {
+            val day = tomorrowDay(tomorrowDate, tomorrow, now.date)
+            val free = if (day != null) {
+                TodayFree(UiText.Res(HomeStrings.today_free_today))
             } else {
-                null
+                TodayFree(UiText.Res(HomeStrings.today_free_title), UiText.Res(HomeStrings.today_free_text))
             }
-            return Lessons(
-                hero = hero(lesson, UiText.Res(label), countdown, progress),
-                day = rest(HomeStrings.today_rest_title, today, lesson, moment, now),
-                tomorrow = tomorrowRow(now.date.plus(1, DateTimeUnit.DAY), tomorrow),
-                dayWithConcurrentLessons = dayWithConcurrentLessons,
+            return TodayUiState.Content(free = free, tomorrowDay = day)
+        }
+        val time = now.time
+        val items = LessonTimelines.build(today, DayMoment.Today(time), now.date)
+        // The lessons that are over and the windows behind them, up to the first row that is not over.
+        val split = items.indexOfFirst { !it.isOver }.let { if (it < 0) items.size else it }
+        val pastCount = items.take(split).count { it is TimelineItem.Lesson }
+        val pastLessons = items.take(split).filterIsInstance<TimelineItem.Lesson>().mapIndexed { index, item ->
+            pastLesson(item, today[index])
+        }
+        val rest = items.drop(split)
+        if (rest.none { it is TimelineItem.Lesson }) {
+            val end = rest.lastOrNull() as? TimelineItem.End
+            val day = tomorrowDay(tomorrowDate, tomorrow, now.date)
+            return TodayUiState.Content(
+                past = TodayPast(pastLessons, end?.time, end?.label),
+                tomorrowDay = day,
+                free = if (day == null) TodayFree(UiText.Res(HomeStrings.today_over_text)) else null,
             )
         }
-        val first = tomorrow.firstOrNull(::canLead)
-        if (first != null) {
-            val countdown = UiText.Res(HomeStrings.today_at, listOf(first.start.format(DateTexts.TIME)))
-            return Lessons(
-                hero = hero(first, UiText.Res(HomeStrings.today_hero_tomorrow), countdown, progress = null),
-                day = rest(HomeStrings.today_rest_tomorrow_title, tomorrow, first, DayMoment.Future(), now),
-            )
-        }
-        // Nothing to go to today any more and tomorrow: what is left of today (a sport queue), else the quiet card.
-        val day = rest(HomeStrings.today_rest_title, today, hero = null, DayMoment.Today(time), now)
-        val free = when {
-            day != null -> null
-            today.any(::canLead) -> TodayFree(UiText.Res(HomeStrings.today_over_title), UiText.Res(HomeStrings.today_over_text))
-            else -> TodayFree(UiText.Res(HomeStrings.today_free_title), UiText.Res(HomeStrings.today_free_text))
-        }
-        return Lessons(hero = null, day = day, free = free)
-    }
-
-    /**
-     * What is left of [lessons] (sorted by start): skips finished lessons and windows, and includes the [hero]
-     * only with [includeHero]. A window before the hero is skipped too.
-     */
-    private fun rest(
-        title: String,
-        lessons: List<DayLesson>,
-        hero: DayLesson?,
-        moment: DayMoment,
-        now: LocalDateTime,
-        includeHero: Boolean = false,
-    ): TodayDay? {
-        val heroAt = lessons.indexOfFirst { it === hero }
-        val kept = mutableListOf<Int>()
-        // The timeline keeps the order of the lessons: the n-th lesson row is the n-th lesson.
-        var index = -1
-        val items = LessonTimelines.build(lessons, moment, now.date).filter { item ->
-            when (item) {
-                is TimelineItem.Lesson -> {
-                    index++
-                    ((includeHero || index != heroAt) && item.lesson.state != LessonState.DONE).also { if (it) kept += index }
-                }
-                // A window sits between the lesson before it and the next one.
-                is TimelineItem.Gap -> index >= heroAt && item.progress < 1f
-                is TimelineItem.End -> true
-            }
-        }
-        if (kept.isEmpty()) return null
-        val left = kept.count { canLead(lessons[it]) }
-        return TodayDay(
-            title = UiText.Res(title),
-            count = UiText.Res(HomeStrings.today_rest_count, listOf(left, lessons.count(::canLead))).takeIf { left > 0 },
-            items = items,
-            showNow = moment is DayMoment.Today,
+        val (rows, actions) = rest(rest, today.drop(pastCount), time)
+        return TodayUiState.Content(
+            past = pastLessons.takeIf { it.isNotEmpty() }?.let { TodayPast(it) },
+            day = TodayDay(rows, showNow = true, actions = actions),
+            tomorrow = tomorrowLine(tomorrowDate, tomorrow),
         )
     }
 
-    private val TimelineItem?.isCurrentLesson: Boolean
-        get() = this is TimelineItem.Lesson && lesson.state == LessonState.NOW
+    private val TimelineItem.isOver: Boolean
+        get() = (this is TimelineItem.Lesson && lesson.state == LessonState.DONE) || (this is TimelineItem.Gap && progress >= 1f)
 
-    /** `Завтра 2 пары` over `С 10:00, Алгоритмы, 1404`: the lessons of [date] to go to; null without one. */
-    private fun tomorrowRow(date: LocalDate, lessons: List<DayLesson>): TodayTomorrow? {
+    private fun pastLesson(item: TimelineItem.Lesson, lesson: DayLesson) = TodayPastLesson(
+        start = item.lesson.start,
+        subject = item.lesson.subject,
+        place = room(lesson),
+        typeId = lesson.typeId,
+        cancelled = item.lesson.cancelled,
+    )
+
+    /**
+     * What is left of today ([items], whose lesson rows are [lessons] in order): the next lesson within the hour says
+     * `через 15 мин` in place of `далее`, unless a window says how long is left (`Окно, ещё 1 ч 40 мин`); a lesson
+     * that matters now gets its button, and its row drops what the button says.
+     */
+    private fun rest(items: List<TimelineItem>, lessons: List<DayLesson>, time: LocalTime): Pair<List<TimelineItem>, List<TodayLessonAction>> {
+        val current = lessons.filter { canLead(it) && it.start <= time && time < it.end }
+        val next = lessons.firstOrNull { canLead(it) && it.start > time }
+        val untilNext = next?.let { minutesUntil(time, it.start) }
+        val inWindow = items.any { it is TimelineItem.Gap && it.progress > 0f && it.progress < 1f }
+        val actions = mutableListOf<TodayLessonAction>()
+        var lessonIndex = 0
+        val rows = items.mapIndexed { index, item ->
+            when (item) {
+                is TimelineItem.Gap -> {
+                    val until = (items.getOrNull(index + 1) as? TimelineItem.Lesson)?.lesson?.start?.let(LocalTime::parse)
+                    if (item.progress > 0f && item.progress < 1f && until != null) {
+                        item.copy(label = UiText.Res(HomeStrings.today_window_left, listOf(durationText(minutesUntil(time, until)))))
+                    } else {
+                        item
+                    }
+                }
+                is TimelineItem.End -> item
+                is TimelineItem.Lesson -> {
+                    val lesson = lessons[lessonIndex++]
+                    var ui = item.lesson
+                    if (lesson === next && untilNext != null) {
+                        val others = ui.pills.filterNot { it.kind == LessonPillKind.NEXT }
+                        ui = if (!inWindow && untilNext <= COUNTDOWN_MINUTES) {
+                            val kind = if (untilNext <= SOON_MINUTES) LessonPillKind.SOON else LessonPillKind.NEXT
+                            ui.copy(pills = listOf(LessonPill(kind, inTime(untilNext))) + others)
+                        } else {
+                            ui.copy(pills = others)
+                        }
+                    }
+                    val matters = when {
+                        lesson in current -> lesson.isOnline || minutesUntil(lesson.start, time) <= LATE_MINUTES
+                        lesson === next -> untilNext!! <= SOON_MINUTES
+                        else -> false
+                    }
+                    val action = if (matters) action(index, lesson, now = lesson in current) else null
+                    if (action != null) {
+                        actions += action
+                        ui = when (action) {
+                            is TodayLessonAction.Join -> ui.copy(pills = ui.pills.filterNot { it.kind == LessonPillKind.ONLINE })
+                            // A moved lesson keeps its place line: the struck old room is worth seeing on the way.
+                            is TodayLessonAction.Route -> if (ui.previousPlace == null) ui.copy(place = null) else ui
+                        }
+                    }
+                    item.copy(lesson = ui)
+                }
+            }
+        }
+        return rows to actions
+    }
+
+    /** `Подключиться` for an online lesson with a link, the place as the way there for one in a room; null without. */
+    private fun action(index: Int, lesson: DayLesson, now: Boolean): TodayLessonAction? {
+        if (lesson.isOnline) return lesson.videoUrl?.let { TodayLessonAction.Join(index, it, now) }
+        val route = route(lesson) ?: return null
+        val parts = listOfNotNull(room(lesson), lesson.building?.trim()?.takeIf(String::isNotEmpty)?.let { UiText.Dynamic(it) })
+        if (parts.isEmpty()) return null
+        return TodayLessonAction.Route(index, UiText.Joined(parts, SEPARATOR), route)
+    }
+
+    private fun route(lesson: DayLesson): AppRoute? = (lesson.target as? LessonTarget.Lesson)?.args
+        ?.takeIf { !lesson.isOnline && !(lesson.room.isNullOrBlank() && lesson.building.isNullOrBlank()) }
+        ?.let { AppRoutes.CampusMap(CampusMapArgs(it, route = true)) }
+
+    /** Tomorrow's lessons as their own timeline under `Завтра, вторник` with `2 пары`; null without lessons. */
+    private fun tomorrowDay(date: LocalDate, lessons: List<DayLesson>, today: LocalDate): TodayDay? {
+        if (lessons.isEmpty()) return null
+        val leading = lessons.count(::canLead)
+        return TodayDay(
+            items = LessonTimelines.build(lessons, DayMoment.Future(), today),
+            showNow = false,
+            title = UiText.Res(HomeStrings.today_tomorrow_title, listOf(DateTexts.weekday(date.dayOfWeek))),
+            count = UiText.Plural(CorePlurals.schedule_lesson_count, leading, listOf(leading)).takeIf { leading > 0 },
+        )
+    }
+
+    /** `Завтра 2 пары, с 10:00, 1404` (or `онлайн`): the lessons of [date] to go to; null without one. */
+    private fun tomorrowLine(date: LocalDate, lessons: List<DayLesson>): TodayTomorrow? {
         val leading = lessons.filter(::canLead)
         val first = leading.firstOrNull() ?: return null
         val count = UiText.Plural(CorePlurals.schedule_lesson_count, leading.size, listOf(leading.size))
+        val where = if (first.isOnline) UiText.Res(HomeStrings.today_tomorrow_online) else room(first)
         return TodayTomorrow(
-            title = UiText.Res(HomeStrings.today_tomorrow_row, listOf(count)),
             text = UiText.Joined(
                 listOfNotNull(
-                    UiText.Res(HomeStrings.today_tomorrow_from, listOf(first.start.format(DateTexts.TIME))),
-                    UiText.Dynamic(first.subject.trim()),
-                    room(first),
+                    UiText.Res(HomeStrings.today_tomorrow_row, listOf(count)),
+                    UiText.Res(HomeStrings.today_tomorrow_since, listOf(first.start.format(DateTexts.TIME))),
+                    where,
                 ),
                 SEPARATOR,
             ),
@@ -233,25 +276,6 @@ object TodayPresenter {
         DayOfWeek.SUNDAY -> HomeStrings.today_birthday_sunday
     }
 
-    private fun hero(lesson: DayLesson, label: UiText, countdown: UiText, progress: Float?) = TodayHero(
-        label = label,
-        countdown = countdown,
-        subject = lesson.subject.trim(),
-        byline = LessonTimelines.byline(lesson),
-        room = room(lesson),
-        address = lesson.building?.trim()?.takeIf { it.isNotEmpty() && !lesson.isOnline },
-        online = lesson.isOnline,
-        videoUrl = lesson.videoUrl,
-        start = lesson.start.format(DateTexts.TIME),
-        end = lesson.end.format(DateTexts.TIME),
-        progress = progress,
-        note = lesson.noteText,
-        target = lesson.target,
-        route = (lesson.target as? LessonTarget.Lesson)?.args
-            ?.takeIf { !lesson.isOnline && !(lesson.room.isNullOrBlank() && lesson.building.isNullOrBlank()) }
-            ?.let { AppRoutes.CampusMap(CampusMapArgs(it, route = true)) },
-    )
-
     /** `1506`; null online or without a room. */
     private fun room(lesson: DayLesson): UiText? =
         lesson.room?.trim()?.takeIf { it.isNotEmpty() && !lesson.isOnline }?.let(::roomShortTitle)
@@ -259,21 +283,12 @@ object TodayPresenter {
     /** A lesson one goes to: not cancelled and not waiting in a sport queue. */
     private fun canLead(lesson: DayLesson) = lesson.change?.cancelled != true && lesson.sport != SportMark.QUEUED
 
-    private fun left(now: LocalTime, end: LocalTime) = UiText.Res(HomeStrings.today_left, listOf(durationText(minutesUntil(now, end))))
-
-    private fun inTime(now: LocalTime, start: LocalTime) =
-        UiText.Res(HomeStrings.today_in, listOf(durationText(minutesUntil(now, start))))
+    private fun inTime(minutes: Int) = UiText.Res(HomeStrings.today_in, listOf(durationText(minutes)))
 
     /** Whole minutes from [from] to [to], rounded up, at least one. */
     private fun minutesUntil(from: LocalTime, to: LocalTime): Int {
         val seconds = to.toSecondOfDay() - from.toSecondOfDay()
         return ((seconds + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE).coerceAtLeast(1)
-    }
-
-    private fun share(now: LocalTime, start: LocalTime, end: LocalTime): Float {
-        val total = end.toSecondOfDay() - start.toSecondOfDay()
-        if (total <= 0) return 1f
-        return ((now.toSecondOfDay() - start.toSecondOfDay()).toFloat() / total).coerceIn(0f, 1f)
     }
 
     /** `Данные на 11:44` today, `Данные на 7 окт., 11:44` before. */

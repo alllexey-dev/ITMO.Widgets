@@ -2,9 +2,10 @@ import Shared
 import SwiftUI
 import UIKit
 
-/// Today (docs/features/home.md) over the shared `TodayViewModel`: the hero with the lesson to go to now, what is left
-/// of its day as the kit's timeline, the things to do, the friends' birthdays and the "tomorrow" row, each when there
-/// is something, under the root header of `TodayHeaderViewModel` (the date, the bell with the count of unseen events); the header stays static
+/// Today (docs/features/home.md) over the shared `TodayViewModel`: the day as one rail (the lessons that are over one
+/// line each, the rest with the countdown and the buttons in its rows, tomorrow as its last line), tomorrow's lessons
+/// once today is over or free, the things to do and the friends' birthdays, each when there is something, under the
+/// root header of `TodayHeaderViewModel` (the date, the bell with the count of unseen events); the header stays static
 /// while the list scrolls under it. A key the demo refuses says `error_demo_unavailable`, as Android's shell does.
 struct TodayScreen: View {
     let router: AppRouter
@@ -80,12 +81,16 @@ struct TodayContentActions {
     var retry: () -> Void = {}
 }
 
-/// Today's list without the ViewModel: loading, the error with retry, the hero (a quiet "no lessons" card in its
-/// place on a free day), the rest of the day (dimmed under "data as of 11:44" after a failed refresh), the things to
-/// do, the birthdays and the "tomorrow" row.
+/// Today's list without the ViewModel: loading, the error with retry, a free day's words, today's rail (dimmed under
+/// "data as of 11:44" after a failed refresh), tomorrow's lessons once today is over or free, the things to do and
+/// the birthdays.
 struct TodayContent: View {
     let state: TodayUiState
     var actions = TodayContentActions()
+
+    /// The birthdays shown before the rest fold into one row; a single one more is shown as itself.
+    private static let visibleBirthdays = 2
+    @State private var birthdaysExpanded = false
 
     var body: some View {
         ItmoScreenStack {
@@ -111,60 +116,144 @@ struct TodayContent: View {
 
     @ViewBuilder
     private func body(of content: TodayUiStateContent) -> some View {
-        let groupedDay = content.dayWithConcurrentLessons
-        if groupedDay == nil, let hero = content.hero {
-            TodayHeroCard(hero: hero, actions: actions)
-        }
-        if let free = content.free {
-            ItmoCard {
-                Text(verbatim: free.title.resolved).font(.itmo(.titleMedium))
-                Text(verbatim: free.text.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("today.free")
-        }
-        if let day = groupedDay ?? content.day {
-            ItmoSectionHeader(title: day.title.resolved, count: day.count?.resolved)
+        // A free day says so first; after a day that is over it follows the day ("no classes tomorrow").
+        if let free = content.free, content.past == nil { self.free(free) }
+        if content.past != nil || content.day != nil {
             if let stale = content.stale {
-                ItmoStale(since: stale.resolved) { timeline(day) }
+                ItmoStale(since: stale.resolved) { today(content) }
             } else {
-                timeline(day)
+                today(content)
             }
-        } else if let stale = content.stale {
+        } else if let stale = content.stale, content.tomorrowDay == nil {
             // Nothing of the day is left to dim: the note alone says how old the lessons are.
             ItmoStale(since: stale.resolved) { EmptyView() }
         }
+        if let free = content.free, content.past != nil { self.free(free) }
+        if let day = content.tomorrowDay {
+            ItmoSectionHeader(title: day.title?.resolved ?? "", count: day.count?.resolved)
+            if let stale = content.stale, content.past == nil {
+                ItmoStale(since: stale.resolved) { tomorrow(day) }
+            } else {
+                tomorrow(day)
+            }
+        }
         if !content.todos.isEmpty {
             ItmoSectionHeader(title: AppStrings.string("today_todo_title"))
-            ForEach(content.todos, id: \.id) { todo in
-                ItmoActionCard(
-                    title: todo.title.resolved,
-                    reason: todo.reason.resolved,
-                    action: (todo.action.resolved, { actions.entry(todo.target) }),
-                    symbol: todo.icon.symbol,
-                    tone: .warn
-                )
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("today.todo.\(todo.id)")
+            ItmoListGroup {
+                ForEach(content.todos, id: \.id) { todo in
+                    ItmoActionsRow(
+                        title: todo.title.resolved,
+                        subtitle: todo.reason.resolved,
+                        symbol: todo.icon.symbol,
+                        tone: .warn
+                    ) {
+                        ItmoRowButton(title: todo.action.resolved) { actions.entry(todo.target) }
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("today.todo.\(todo.id)")
+                }
             }
         }
         if !content.birthdays.isEmpty {
             ItmoSectionHeader(title: AppStrings.string("today_birthdays_title"))
-            ItmoListGroup(inset: 68) {
-                ForEach(content.birthdays, id: \.isu) { person in birthday(person) }
+            birthdays(content.birthdays)
+        }
+    }
+
+    /// "No classes today", or "No classes" over "Today and tomorrow are free": the screen's only words about the day.
+    private func free(_ free: TodayFree) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: free.title.resolved).font(.itmo(.titleLarge))
+            if let text = free.text {
+                Text(verbatim: text.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
             }
         }
-        if let tomorrow = content.tomorrow {
-            ItmoListGroup {
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, ItmoSpacing.related)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("today.free")
+    }
+
+    /// Today on one rail: the lessons that are over, then the day (or the end mark once it is over), then tomorrow as
+    /// its last line. A lesson row opens its sheet; the rows that matter now carry their button.
+    private func today(_ content: TodayUiStateContent) -> some View {
+        let past = content.past
+        let briefs: [ItmoTimelineRow] = (past?.lessons ?? []).enumerated().map { index, lesson in
+            .brief(
+                id: "brief-\(index)",
+                start: LessonUi.minutes(lesson.start),
+                text: ([lesson.subject] + [lesson.place?.resolved].compactMap { $0 }).joined(separator: " · "),
+                type: ItmoLessonType(typeId: Int(lesson.typeId)),
+                cancelled: lesson.cancelled
+            )
+        }
+        let rest: [ItmoTimelineRow] = if let day = content.day {
+            day.items.kitRows
+        } else if let end = past?.end {
+            [.end(time: LessonUi.minutes(end), reached: true, label: past?.endLabel?.resolved)]
+        } else {
+            []
+        }
+        let offset = briefs.count
+        return VStack(alignment: .leading, spacing: 0) {
+            ItmoLessonTimeline(
+                rows: briefs + rest,
+                showsNow: true,
+                action: { index in
+                    content.day?.actions.first { Int($0.index) == index - offset }.map(button)
+                },
+                onLesson: { index in
+                    guard let items = content.day?.items, items.indices.contains(index - offset),
+                          let lesson = items[index - offset] as? TimelineItemLesson else { return }
+                    actions.lesson(lesson.lesson.target)
+                }
+            )
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("today.day")
+            if let tomorrow = content.tomorrow {
+                ItmoTimelineLink(text: tomorrow.text.resolved, symbol: .calendarMonth) { actions.entry(tomorrow.target) }
+                    .accessibilityIdentifier("today.tomorrow")
+            }
+        }
+    }
+
+    /// The way to the room is the place itself, tonal; "join" is filled while the lesson runs.
+    private func button(_ action: TodayLessonAction) -> ItmoTimelineAction {
+        switch onEnum(of: action) {
+        case let .route(route):
+            ItmoTimelineAction(title: route.place.resolved, symbol: .directions) { actions.route(route.route) }
+        case let .join(join):
+            ItmoTimelineAction(title: AppStrings.string("today_join"), symbol: .videocam, prominent: join.now) {
+                actions.join(join.url)
+            }
+        }
+    }
+
+    /// Tomorrow's lessons once today is over or free: a plain timeline, no countdown and no buttons.
+    private func tomorrow(_ day: TodayDay) -> some View {
+        ItmoLessonTimeline(rows: day.items.kitRows) { index in
+            if let lesson = day.items[index] as? TimelineItemLesson { actions.lesson(lesson.lesson.target) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("today.tomorrowDay")
+    }
+
+    /// Friends whose birthday is within a week; past two the rest fold into "3 more this week" with their names,
+    /// which opens them in place.
+    private func birthdays(_ birthdays: [TodayBirthday]) -> some View {
+        let folded = !birthdaysExpanded && birthdays.count > Self.visibleBirthdays + 1
+        let shown = folded ? Array(birthdays.prefix(Self.visibleBirthdays)) : birthdays
+        let rest = birthdays.dropFirst(Self.visibleBirthdays)
+        return ItmoListGroup(inset: 68) {
+            ForEach(shown, id: \.isu) { person in birthday(person) }
+            if folded {
                 ItmoRow(
-                    title: tomorrow.title.resolved,
-                    subtitle: tomorrow.text.resolved,
-                    symbol: .calendarMonth,
-                    tone: .neutral,
+                    title: AppStrings.string("today_birthdays_more", [rest.count]),
+                    subtitle: rest.map { $0.title.resolved }.joined(separator: ", "),
                     chevron: true,
-                    action: { actions.entry(tomorrow.target) }
+                    action: { birthdaysExpanded = true }
                 )
-                .accessibilityIdentifier("today.tomorrow")
+                .accessibilityIdentifier("today.birthdaysMore")
             }
         }
     }
@@ -184,139 +273,5 @@ struct TodayContent: View {
             }
         )
         .accessibilityIdentifier("today.birthday.\(person.isu)")
-    }
-
-    private func timeline(_ day: TodayDay) -> some View {
-        ItmoLessonTimeline(rows: day.items.kitRows, showsNow: day.showNow) { index in
-            if let lesson = day.items[index] as? TimelineItemLesson { actions.lesson(lesson.lesson.target) }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("today.day")
-    }
-}
-
-/// The flow's one hero: where to go (the big room and the building in full) or "online" with a small "join", how long
-/// until it starts or ends, what it is; the current lesson's elapsed part. The way there ("route") waits for the
-/// map.
-struct TodayHeroCard: View {
-    let hero: TodayHero
-    var actions = TodayContentActions()
-
-    var body: some View {
-        Button { actions.lesson(hero.target) } label: { card.contentShape(.rect) }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("today.hero")
-    }
-
-    private var card: some View {
-        ItmoCard(tone: .primary, hero: true) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: hero.label.resolved)
-                    .font(.itmo(.labelLarge, emphasized: true))
-                    .foregroundStyle(ItmoColor.primary)
-                Spacer(minLength: ItmoSpacing.compact)
-                Text(verbatim: hero.countdown.resolved)
-                    .font(.itmo(.labelLarge))
-                    .foregroundStyle(.secondary)
-            }
-            Text(verbatim: hero.subject)
-                .font(.itmo(.headlineSmall, emphasized: true))
-                .lineLimit(3)
-                .padding(.top, 2)
-            Text(verbatim: hero.byline.resolved)
-                .font(.itmo(.bodyMedium))
-                .foregroundStyle(.secondary)
-            if hero.online {
-                online
-            } else {
-                place
-            }
-            if let note = hero.note {
-                Text(verbatim: note).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var online: some View {
-        VStack(alignment: .leading, spacing: ItmoSpacing.related) {
-            // The small "join" sits next to the big word, at least a content gap from it (owner, 2026-10-13, hero lab
-            // variant 2); under it when the row is too narrow for both.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 0) {
-                    onlineTitle
-                    Spacer(minLength: ItmoSpacing.content)
-                    join
-                }
-                VStack(alignment: .leading, spacing: ItmoSpacing.compact) {
-                    onlineTitle
-                    join
-                }
-            }
-            Text(verbatim: hero.time).font(.itmo(.titleSmall)).foregroundStyle(.secondary).monospacedDigit()
-        }
-        .padding(.top, ItmoSpacing.related)
-    }
-
-    private var onlineTitle: some View {
-        Text(verbatim: AppStrings.string("today_online")).font(.itmo(.displaySmall, emphasized: true))
-    }
-
-    @ViewBuilder private var join: some View {
-        if let url = hero.videoUrl {
-            ItmoProminentButton(title: AppStrings.string("today_join"), symbol: .videocam) { actions.join(url) }
-                .controlSize(.small)
-                .fixedSize()
-                .accessibilityIdentifier("today.join")
-        }
-    }
-
-    private var place: some View {
-        VStack(alignment: .leading, spacing: ItmoSpacing.related) {
-            if let route = hero.route {
-                // The small route button next to the big room, as "join" next to "online"; the address goes under them.
-                HStack(spacing: 0) {
-                    if let room = hero.room {
-                        Text(verbatim: room.resolved).font(.itmo(.displayMedium, emphasized: true)).monospacedDigit()
-                    }
-                    Spacer(minLength: ItmoSpacing.content)
-                    ItmoProminentButton(title: AppStrings.string("today_route"), symbol: .directions) { actions.route(route) }
-                        .controlSize(.small)
-                        .fixedSize()
-                        .accessibilityIdentifier("today.route")
-                }
-                if let address = hero.address {
-                    Text(verbatim: address).font(.itmo(.titleMedium))
-                }
-            } else if hero.room != nil || hero.address != nil {
-                // The big room never clips: the address goes under it when the row is too narrow for both.
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: ItmoSpacing.content) { roomAndAddress }
-                    VStack(alignment: .leading, spacing: ItmoSpacing.related) { roomAndAddress }
-                }
-            }
-            if let progress = hero.progress {
-                ItmoProgressBar(value: Double(truncating: progress))
-                HStack {
-                    Text(verbatim: hero.start)
-                    Spacer()
-                    Text(verbatim: hero.end)
-                }
-                .font(.itmo(.labelMedium))
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-            } else {
-                Text(verbatim: hero.time).font(.itmo(.titleSmall)).foregroundStyle(.secondary).monospacedDigit()
-            }
-        }
-        .padding(.top, ItmoSpacing.related)
-    }
-
-    @ViewBuilder private var roomAndAddress: some View {
-        if let room = hero.room {
-            Text(verbatim: room.resolved).font(.itmo(.displayMedium, emphasized: true)).monospacedDigit()
-        }
-        if let address = hero.address {
-            Text(verbatim: address).font(.itmo(.titleMedium))
-        }
     }
 }

@@ -40,17 +40,37 @@ internal class TodayScreenFeedPreview {
     fun TodayScreen() = TodayPreview(TodaySamples.Feed)
 }
 
-/** The feed from `Нужно сделать` on: the hero, the rest's title and the rest are above. */
+/** The feed from `Нужно сделать` on: the day is above. */
 internal class TodayScreenFeedEndPreview {
     @Preview(name = "feedEnd")
     @Composable
-    fun TodayScreen() = TodayPreview(TodaySamples.Feed, firstItem = 3)
+    fun TodayScreen() = TodayPreview(TodaySamples.Feed, firstItem = 1)
+}
+
+/** Five birthdays this week: two rows and `Ещё 3 на неделе`. */
+internal class TodayScreenBirthdaysPreview {
+    @Preview(name = "birthdays")
+    @Composable
+    fun TodayScreen() = TodayPreview(TodaySamples.ManyBirthdays, firstItem = 1)
 }
 
 internal class TodayScreenFreeFeedPreview {
     @Preview(name = "freeFeed")
     @Composable
     fun TodayScreen() = TodayPreview(TodaySamples.FreeFeed)
+}
+
+internal class TodayScreenFreeTodayPreview {
+    @Preview(name = "freeToday")
+    @Composable
+    fun TodayScreen() = TodayPreview(TodaySamples.FreeToday)
+}
+
+/** Eight minutes into a lesson in a room: the way there stays for the ones who are late. */
+internal class TodayScreenLatePreview {
+    @Preview(name = "late")
+    @Composable
+    fun TodayScreen() = TodayPreview(TodaySamples.at("11:48"))
 }
 
 internal class TodayScreenMorningPreview {
@@ -69,6 +89,13 @@ internal class TodayScreenOnlinePreview {
     @Preview(name = "online")
     @Composable
     fun TodayScreen() = TodayPreview(TodaySamples.at("15:30"))
+}
+
+/** The online lesson within half an hour, at the end of a window: a tonal `Подключиться`. */
+internal class TodayScreenOnlineSoonPreview {
+    @Preview(name = "onlineSoon")
+    @Composable
+    fun TodayScreen() = TodayPreview(TodaySamples.at("15:05"))
 }
 
 internal class TodayScreenLongRoomPreview {

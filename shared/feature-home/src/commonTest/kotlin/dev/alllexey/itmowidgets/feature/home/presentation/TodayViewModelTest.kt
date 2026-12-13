@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.feature.home.presentation
 
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
+import dev.alllexey.itmowidgets.core.lesson.TimelineItem
 import dev.alllexey.itmowidgets.core.model.Birthday
 import dev.alllexey.itmowidgets.core.model.RelationshipState
 import dev.alllexey.itmowidgets.core.model.UserProfile
@@ -54,10 +55,10 @@ class TodayViewModelTest {
 
         vm.ensureDataLoaded()
         vm.ensureDataLoaded()
-        val state = vm.uiState.first { it is TodayUiState.Content && it.hero != null } as TodayUiState.Content
+        val state = vm.uiState.first { it is TodayUiState.Content && it.day != null } as TodayUiState.Content
 
         assertEquals(listOf(monday to LocalDate(2026, 9, 8)), gateway.refreshes)
-        assertEquals("Физика", state.hero!!.subject)
+        assertEquals("Физика", state.firstLesson().subject)
     }
 
     @Test
@@ -75,7 +76,7 @@ class TodayViewModelTest {
 
         val content = vm.uiState.first { it is TodayUiState.Content } as TodayUiState.Content
         assertEquals(2, gateway.refreshes.size)
-        assertEquals("15:20–16:50", content.hero!!.time)
+        assertEquals("15:20", content.firstLesson().start)
     }
 
     @Test
@@ -125,4 +126,6 @@ class TodayViewModelTest {
         advanceUntilIdle()
         assertEquals(2, gateway.refreshes.size)
     }
+
+    private fun TodayUiState.Content.firstLesson() = day!!.items.filterIsInstance<TimelineItem.Lesson>().first().lesson
 }

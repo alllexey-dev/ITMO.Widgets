@@ -3,9 +3,10 @@
 Product behaviour: [Как это работает: расписание](../how-it-works/schedule.md)
 (Сегодня), [QR-пропуск](../how-it-works/qr.md) (tile and shortcuts).
 
-Сегодня is the first tab: under its root header (the date and the bell) the hero with the lesson to go to now, what
-is left of the day as the timeline, then `Нужно сделать`, `Дни рождения` and the `Завтра` row, each when there is
-something, with the `Пропуск` button ([design](../design.md#shell)). The bell opens its sheet over it.
+Сегодня is the first tab: under its root header (the date and the bell) the day as one rail, tomorrow's lessons once
+today is over or free, then `Нужно сделать` and `Дни рождения`, each when there is something, with the `Пропуск`
+button ([design](../design.md#shell)). The bell opens its sheet over it. Nothing is a hero: no lesson takes more room
+than its row, so a lesson tomorrow never looks as if it were about to start.
 
 ## Сегодня
 
@@ -13,33 +14,36 @@ something, with the `Пропуск` button ([design](../design.md#shell)). The 
   implemented by the schedule's `ScheduleDaysImpl`), every Koin `TodayTodoSource` (`core/today`, an open set read
   with `getAll()`) and the friends `SocialRepository` already has, re-evaluated every minute by the academic clock.
   `TodayPresenter` is the pure rule:
-  - while today has a lesson that is not over, the hero is the current one or the next one; once today is over, the
-    hero is tomorrow's first lesson;
-  - under the hero is what is left of its day, `Дальше сегодня` or `Дальше завтра` with `ещё 2 из 5`: the timeline
-    without the hero's lesson (it is never repeated), without the lessons that are over and without the windows
-    before the hero. Nothing left means no section;
-  - while the hero is today's and tomorrow has lessons, the row `Завтра 2 пары` with `С 10:00, Алгоритмы, 1404`
-    opens the own schedule on tomorrow (`TabRequest.ScheduleDay`);
-  - without a hero, a sport queue or a cancelled lesson still ahead today stays as that section; else a quiet card
-    takes the hero's place, `Пары закончились` over `Завтра пар нет` after the day's lessons or `Пар нет` over
-    `Сегодня и завтра свободны`, and the rest of Сегодня stays under it;
-  - cancelled lessons and sport queues are never the hero and do not count.
+  - the lessons that are over fold into one quiet line each on the passed rail (`08:20 Физика · 331`, no windows
+    between them); the rest of today follows as the timeline (`TodayPast`, `TodayDay`);
+  - the next lesson's `далее` becomes `через 15 мин` within the hour: `primary` (`SOON`) from 30 minutes before it,
+    neutral before that, none further away. While a window runs, its row says `Окно, ещё 1 ч 40 мин` instead and the
+    lesson has no countdown, so the time is said once;
+  - a button only for a lesson that matters now (`TodayLessonAction`): an online lesson with a link while it runs
+    (`Подключиться`, filled) or within 30 minutes (tonal); an in-person lesson within 30 minutes or in its first 15
+    (for the ones who are late), where the place itself is the button, `1506, Кронверкский пр., 49`, which opens the
+    [campus map](map.md) with the route. The row then drops what the button says: the `онлайн` pill, or the place
+    line (kept for a moved lesson, whose struck old room is worth seeing). Tomorrow's lessons never get one;
+  - while today has lessons ahead, tomorrow is the rail's last line, `Завтра 2 пары, с 10:00, 1404` (`онлайн` for
+    an online first lesson), which opens the own schedule on tomorrow (`TabRequest.ScheduleDay`);
+  - once today's lessons are over, the rail ends in `Пары закончились` and tomorrow follows as its own timeline under
+    `Завтра, вторник` with `2 пары`, without countdowns or buttons; `Завтра пар нет` when it is free. A free day says
+    `Сегодня пар нет` over tomorrow's timeline, or `Пар нет` over `Сегодня и завтра свободны`;
+  - cancelled lessons and sport queues get neither a countdown nor a button and do not count.
 - `Дни рождения` lists the friends whose birthday (`UserSummary.birthday`, sent by Backend only for a friend who
   shares it, [social](social.md#birthdays)) is today or in the next six days, the nearest first: the person with
   `7 сентября` and the `сегодня` pill, `Завтра, 8 сентября` or `В пятницу, 11 сентября`; a row opens the person.
+  Past two people the rest fold into `Ещё 3 на неделе` with their names, which opens them in place.
   Computed on the device from the loaded friends, which the bell's request source refreshes.
-- The hero says where to go: the room with the building's full address, or `Онлайн` with `Войти` (the meeting link).
-  A placeholder room (`дистант`) means online. The big text never clips and never touches the button: the address or
-  the button goes under it when the row is too narrow. `Маршрут` next to the room of an in-person lesson opens the
-  [campus map](map.md) with the route to it.
+- A placeholder room (`дистант`) means online. The button keeps to one line: a long place ends in an ellipsis, the
+  whole of it is in the lesson sheet.
 - The day is the shared lesson timeline (`core/lesson/LessonTimelines`) with the found
-  [schedule changes](schedule-changes.md), own sport queues and gaps of an hour or more. Every row opens the lesson
-  sheet ([Лист пары](schedule.md#lesson-sheet)). Overlapping lessons have rows in start order with no window between
-  them. The rail fills once with one `сейчас` marker on the earliest lesson going on. Outside a shared card, the
-  later row says `одновременно с «…»`.
-- Adjacent current lessons share a tinted card in the timeline. When this includes the hero's lesson,
-  Сегодня shows that lesson in the timeline with the others. Meeting links and routes are available in the lesson sheet.
-- `Нужно сделать`: `BarsTodoSource` (recordbook) while the background mark check found the BARS session ended
+  [schedule changes](schedule-changes.md), own sport queues and gaps of an hour or more. Every lesson row opens the
+  lesson sheet ([Лист пары](schedule.md#lesson-sheet)); the folded lines are no targets (shorter than one; the sheet
+  is in Расписание). Overlapping lessons have rows in start order with no window between them, and each that runs
+  gets its own button. The rail fills once with one `сейчас` marker on the earliest lesson going on. Adjacent current
+  lessons share a tinted card; outside one, the later row says `одновременно с «…»`.
+- `Нужно сделать` is a group of rows, each with its small tonal button: `BarsTodoSource` (recordbook) while the background mark check found the BARS session ended
   (`BarsLoginPrompt` not `NONE`); `Войти` opens the BARS sign-in.
   `DormitoryTodoSource` ([dormitory](dormitory.md#нужно-сделать)) from the stored dormitory answer: `Выберите дату
   заселения` while `Место предоставлено` and one item per Документ для заселения ITMO has not confirmed, then the
