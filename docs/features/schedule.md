@@ -37,8 +37,12 @@ sync, atomic move).
 
 - `ScheduleDaysImpl` joins the cache of one user with the found changes (the newest on each occurrence; a cancelled
   lesson of the own schedule stays on its old day, struck through) and, for the own schedule, the sport queues while
-  their rows are on; for another user it marks `Вы` on the occurrences the own cache has too.
-- Cache: a file per user and date, 24-hour TTL. A refresh keeps the loaded range (including pages fetched by
+  their rows are on; for another user it marks `Вы` on the occurrences the own cache has too. The join runs on the
+  default dispatcher.
+- Cache: a file per user and date, kept however old until a refresh replaces it or a clear removes it: offline or
+  while MyITMO is down the screens and widgets show the last known days, and `LessonDay.cachedAt` says when they were
+  saved (Сегодня's stale label). Memory holds each day decoded once; an observer emits only when one of its own days
+  changes. A refresh keeps the loaded range (including pages fetched by
   scrolling) and replaces it with one snapshot after success; partial lists are never published. Dates missing from
   the response are removed; other ranges and users are kept. Refreshing the own schedule skips sport requests while
   queue rows are off.

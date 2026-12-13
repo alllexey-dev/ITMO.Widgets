@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.schedule.data.days
 
+import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.lesson.LessonTarget
 import dev.alllexey.itmowidgets.core.lesson.QueuePlace
 import dev.alllexey.itmowidgets.core.lesson.SportMark
@@ -21,6 +22,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -148,6 +150,7 @@ class ScheduleDaysImplTest {
         pending = pending,
         preferences = FakeSchedulePreferencesRepository(enabled = queues),
         time = FixedAcademicTime(tuesday),
+        dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined),
     )
 
     /** Every cached day was saved at [CACHED_AT]; nothing else is read. */

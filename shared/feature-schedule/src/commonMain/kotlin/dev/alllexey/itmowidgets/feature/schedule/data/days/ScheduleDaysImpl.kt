@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.schedule.data.days
 
+import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.lesson.DayLesson
 import dev.alllexey.itmowidgets.core.lesson.LessonChange
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
@@ -32,6 +33,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -44,7 +46,7 @@ import kotlin.time.Instant
  * schedule: each cached lesson with the newest change found on it, the cancelled lessons of the change history on
  * their old day, and the own sport queues while the queue rows are on. Another user's: their cached lessons, a change
  * mark where the occurrence is one of the viewer's own, and `Вы` on the lessons the viewer's own cache has too. Cache
- * only; [refresh] fetches.
+ * only; [refresh] fetches. The join runs on the default dispatcher: the feed's window can hold a whole semester.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScheduleDaysImpl(
@@ -54,6 +56,7 @@ class ScheduleDaysImpl(
     private val pending: PendingSportBookingsRepository,
     private val preferences: SchedulePreferencesRepository,
     private val time: AcademicTimeProvider,
+    private val dispatchers: AppDispatchers,
 ) : ScheduleDays, DayLessonsGateway {
 
     override fun observe(from: LocalDate, to: LocalDate): Flow<List<LessonDay>> = observe(null, from, to)
@@ -80,18 +83,21 @@ class ScheduleDaysImpl(
         queues(),
     ) { days, found, queued -> Triple(days, found, queued) }.map { (days, found, queued) ->
         val byDate = days.associateBy { it.date }
-        val dates = (days.map { it.date } + found.cancelledDates() + queued.map { it.date() })
+        val newest = found.newestByOccurrence()
+        val cancelled = found.filter { it.kind == ScheduleChangeKind.CANCELLED }.groupBy { it.before?.date }
+        val queuedByDate = queued.groupBy { it.date() }
+        val dates = (days.map { it.date } + cancelled.keys.filterNotNull() + queuedByDate.keys)
             .filter { it in from..to }
             .distinct()
             .sorted()
         dates.map { date ->
             val cached = byDate[date]
-            val lessons = cached?.lessons.orEmpty().map { it.toDayLesson(date, found) } +
-                found.cancelledOn(date, cached?.lessons.orEmpty()) +
-                queued.filter { it.date() == date }.map { it.toDayLesson() }
+            val lessons = cached?.lessons.orEmpty().map { it.toDayLesson(date, newest) } +
+                cancelled[date].orEmpty().cancelledOn(cached?.lessons.orEmpty()) +
+                queuedByDate[date].orEmpty().map { it.toDayLesson() }
             LessonDay(date, lessons.sortedBy { it.start }, cachedAt(null, date), cached?.week())
         }
-    }
+    }.flowOn(dispatchers.default)
 
     private fun other(userIsu: Int, from: LocalDate, to: LocalDate): Flow<List<LessonDay>> = combine(
         repository.observeScheduleForRange(userIsu, from, to),
@@ -99,13 +105,14 @@ class ScheduleDaysImpl(
         changes.observeChanges(),
     ) { days, own, found -> Triple(days, own, found) }.map { (days, own, found) ->
         val mine = own.flatMap { day -> day.lessons.map { LessonOccurrence(it.pairId, day.date) } }.toSet()
+        val newest = found.newestByOccurrence()
         days.sortedBy { it.date }.map { day ->
             val lessons = day.lessons.map { lesson ->
-                lesson.toDayLesson(day.date, found).copy(withYou = LessonOccurrence(lesson.pairId, day.date) in mine)
+                lesson.toDayLesson(day.date, newest).copy(withYou = LessonOccurrence(lesson.pairId, day.date) in mine)
             }
             LessonDay(day.date, lessons.sortedBy { it.start }, cachedAt(userIsu, day.date), day.week())
         }
-    }
+    }.flowOn(dispatchers.default)
 
     private fun queues(): Flow<List<PendingSportBooking>> = preferences.observeSportAutoSignEnabled().flatMapLatest { on ->
         if (!on) {
@@ -122,10 +129,8 @@ class ScheduleDaysImpl(
 
     private fun DaySchedule.week(): Int? = weekNumber.takeIf { it > 0 }
 
-    private fun Lesson.toDayLesson(date: LocalDate, found: List<ScheduleChange>): DayLesson {
-        val occurrence = LessonOccurrence(pairId, date)
-        val change = found.filter { occurrence in it.occurrences() }
-            .maxByOrNull { it.detectedAt }
+    private fun Lesson.toDayLesson(date: LocalDate, newest: Map<LessonOccurrence, ScheduleChange>): DayLesson {
+        val change = newest[LessonOccurrence(pairId, date)]
         return DayLesson(
             start = start,
             end = end,
@@ -149,13 +154,24 @@ class ScheduleDaysImpl(
         cancelled = kind == ScheduleChangeKind.CANCELLED,
     )
 
-    private fun List<ScheduleChange>.cancelledDates(): List<LocalDate> =
-        filter { it.kind == ScheduleChangeKind.CANCELLED }.mapNotNull { it.before?.date }
+    /** The newest change on each occurrence it touches; of two found at once, the first. */
+    private fun List<ScheduleChange>.newestByOccurrence(): Map<LessonOccurrence, ScheduleChange> {
+        val newest = HashMap<LessonOccurrence, ScheduleChange>()
+        forEach { change ->
+            change.occurrences().forEach { occurrence ->
+                val current = newest[occurrence]
+                if (current == null || change.detectedAt > current.detectedAt) newest[occurrence] = change
+            }
+        }
+        return newest
+    }
 
-    /** A cancelled lesson stays on its day struck through, unless the cache still has it (then it is marked there). */
-    private fun List<ScheduleChange>.cancelledOn(date: LocalDate, cached: List<Lesson>): List<DayLesson> =
-        filter { it.kind == ScheduleChangeKind.CANCELLED && it.before?.date == date }
-            .filter { change -> cached.none { it.pairId == change.before?.pairId } }
+    /**
+     * The day's cancellations (all of them on that day): a cancelled lesson stays on its day struck through, unless
+     * the cache still has it (then it is marked there).
+     */
+    private fun List<ScheduleChange>.cancelledOn(cached: List<Lesson>): List<DayLesson> =
+        filter { change -> cached.none { it.pairId == change.before?.pairId } }
             .distinctBy { it.before?.pairId }
             .map { change ->
                 val slot = checkNotNull(change.before)

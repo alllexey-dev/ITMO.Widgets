@@ -6,6 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
+- The schedule no longer empties itself when the last successful refresh is more than a day old: offline or while
+  MyITMO is down, the feed, Сегодня and the widgets keep the last known lessons. The schedule cache decodes each day
+  once and wakes only the screens whose days changed, and the feed joins lessons with changes off the main thread.
 - A website among a person’s contacts shows a globe instead of the link icon.
 - Your own profile card no longer shows the «это вы» pill.
 - The app's browser of ITMO sites: BARS and Физика sign in with ITMO.ID by themselves, the LMS opens the student

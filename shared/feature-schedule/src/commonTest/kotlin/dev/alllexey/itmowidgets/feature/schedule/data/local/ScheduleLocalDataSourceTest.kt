@@ -11,6 +11,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
@@ -50,17 +51,18 @@ class ScheduleLocalDataSourceTest {
     }
 
     @Test
-    fun timestampsOfHydratedDaysComeFromMemoryAndRespectTtlAndClear() = withCache { fixture ->
+    fun timestampsOfHydratedDaysComeFromMemoryAndSurviveAgeUntilClear() = withCache { fixture ->
         val writer = fixture.local()
+        val savedAt = clock.now().toEpochMilliseconds()
         writer.save(day(DATE), null)
         val reader = fixture.local()
         assertNull(reader.peekTimestamp(null, DATE), "peek must not hydrate from disk")
         reader.observeRange(null, DATE, DATE).first()
         fileSystem.delete(reader.cacheDir / "default_$DATE.json")
 
-        repeat(100) { assertEquals(clock.now().toEpochMilliseconds(), reader.peekTimestamp(null, DATE)) }
-        clock.advanceBy(24.hours + 1.milliseconds)
-        assertNull(reader.peekTimestamp(null, DATE))
+        repeat(100) { assertEquals(savedAt, reader.peekTimestamp(null, DATE)) }
+        clock.advanceBy(30.days)
+        assertEquals(savedAt, reader.peekTimestamp(null, DATE), "the age is the caller's to show, not a reason to hide")
         reader.clear()
         assertNull(reader.peekTimestamp(null, DATE))
     }
@@ -140,18 +142,40 @@ class ScheduleLocalDataSourceTest {
     }
 
     @Test
-    fun unchangedTwentyFourHourTtlAppliesToDiskAndObservedSnapshots() = withCache { fixture ->
+    fun daysOlderThanADayStayInMemoryOnDiskAndAfterAReopen() = withCache { fixture ->
         val local = fixture.local()
         val schedule = day(DATE)
         local.save(schedule, null)
-        clock.advanceBy(24.hours)
+        clock.advanceBy(7.days + 1.milliseconds)
+
         assertNotNull(local.get(null, DATE))
         assertEquals(listOf(schedule), local.observeRange(null, DATE, DATE).first())
+        assertEquals(listOf(schedule), fixture.local().observeRange(null, DATE, DATE).first())
+        assertEquals(listOf(schedule), local.peekRange(null, DATE, DATE))
+    }
 
-        clock.advanceBy(1.milliseconds)
-        assertNull(local.get(null, DATE))
-        assertEquals(emptyList<DaySchedule>(), local.observeRange(null, DATE, DATE).first())
-        assertEquals(emptyList<DaySchedule>(), fixture.local().observeRange(null, DATE, DATE).first())
+    @Test
+    fun anObserverDoesNotEmitForWritesToOtherDaysOtherUsersOrTheSameDays() = withCache { fixture ->
+        val local = fixture.local()
+        val week = (0L..6L).map { day(DATE.plus(it, DateTimeUnit.DAY), "own") }
+        local.replaceRange(null, DATE, week.last().date, week)
+        val snapshots = Channel<List<DaySchedule>>(Channel.UNLIMITED)
+        val collector = launch { local.observeRange(null, DATE, week.last().date).collect { snapshots.send(it) } }
+        try {
+            assertEquals(week, withTimeout(5_000) { snapshots.receive() })
+            local.save(day(DATE.plus(30, DateTimeUnit.DAY), "later"), null)
+            local.replaceRange(900001, DATE, week.last().date, week.map { it.copy(note = "friend") })
+            clock.advanceBy(1.hours)
+            local.replaceRange(null, DATE, week.last().date, week)
+            runCurrent()
+            assertTrue(snapshots.tryReceive().isFailure, "Nothing this observer shows changed")
+
+            val changed = week[3].copy(note = "moved")
+            local.save(changed, null)
+            assertEquals(week.toMutableList().also { it[3] = changed }, withTimeout(5_000) { snapshots.receive() })
+        } finally {
+            collector.cancelAndJoin()
+        }
     }
 
     @Test
