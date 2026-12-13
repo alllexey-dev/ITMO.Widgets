@@ -30,8 +30,11 @@ final class ShellUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(element(app, "shell.root.home").waitForExistence(timeout: rootTimeout))
         let tabs = app.tabBars.firstMatch.buttons
-        XCTAssertEqual(tabs.element(boundBy: 0).label, "Today")
-        XCTAssertEqual(tabs.element(boundBy: 1).label, "Schedule")
+        func label(_ root: String) -> String {
+            tabs.element(boundBy: XCUIApplication.shellTabs.firstIndex(of: root)!).label
+        }
+        XCTAssertEqual(label("home"), "Today")
+        XCTAssertEqual(label("schedule"), "Schedule")
         attachScreenshot(named: "today-en")
     }
 

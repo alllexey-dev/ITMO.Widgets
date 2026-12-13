@@ -13,6 +13,7 @@ import dev.alllexey.itmowidgets.core.schedule.CalendarSync
 import dev.alllexey.itmowidgets.core.schedule.ScheduleChangeTracking
 import dev.alllexey.itmowidgets.core.session.BackendDeviceSession
 import dev.alllexey.itmowidgets.core.session.BackendIdentitySync
+import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.session.SessionRepository
 import dev.alllexey.itmowidgets.core.session.SessionState
 import dev.alllexey.itmowidgets.core.social.SocialRepository
@@ -144,10 +145,10 @@ class SettingsIosModuleTest {
     }.koin
 
     /**
-     * The account module's types (`accountIosModule`, `authDataModule`), the onboarding flag, the recordbook graph's
-     * mark tracking (`recordbookModule`), the schedule data graph's change tracking and calendar sync
-     * (`scheduleDataModule`), the social repository (`socialModule`), the app's directories under [root], and no main
-     * queue (the test blocks it).
+     * The account module's types (`accountIosModule`, `authDataModule`, the current user), the onboarding flag, the
+     * recordbook graph's mark tracking (`recordbookModule`), the schedule data graph's change tracking and calendar
+     * sync (`scheduleDataModule`), the social repository (`socialModule`), the app's directories under [root], and no
+     * main queue (the test blocks it).
      */
     private fun standIns(): Module = module {
         single<DemoMode> { FakeDemoMode(active = true) }
@@ -165,6 +166,11 @@ class SettingsIosModuleTest {
         }
         single<FcmTokenSync> { FcmTokenSync { } }
         single<SessionRepository> { FakeSessionRepository(SessionState.SignedOut) }
+        single<CurrentUserProvider> {
+            object : CurrentUserProvider {
+                override suspend fun getCurrentUser() = null
+            }
+        }
         single<OnboardingRepository> { FakeOnboardingRepository(completed = true) }
         single<MarkTracking> { FakeMarkTracking() }
         single<ScheduleChangeTracking> { FakeScheduleChangeTracking() }

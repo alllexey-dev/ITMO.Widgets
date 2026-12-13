@@ -13,6 +13,7 @@ import com.canhub.cropper.CropImageOptions
 import com.canhub.cropper.CropImageView
 import com.google.android.material.color.MaterialColors
 import dev.alllexey.itmowidgets.R
+import dev.alllexey.itmowidgets.core.ui.withAppLocale
 
 sealed interface SpoilerCropResult {
     data class Image(val uri: Uri) : SpoilerCropResult
@@ -45,8 +46,9 @@ class SpoilerCropContract : ActivityResultContract<Uri, SpoilerCropResult>() {
                 imageSourceIncludeCamera = false,
                 imageSourceIncludeGallery = false,
                 allowFlipping = false,
-                activityTitle = context.getString(R.string.spoiler_crop_title),
-                cropMenuCropButtonTitle = context.getString(R.string.spoiler_crop_done),
+                // The caller may pass the application context, which follows the system language, not the app's.
+                activityTitle = context.withAppLocale().getString(R.string.spoiler_crop_title),
+                cropMenuCropButtonTitle = context.withAppLocale().getString(R.string.spoiler_crop_done),
                 activityBackgroundColor = MaterialColors.getColor(
                     context, com.google.android.material.R.attr.colorSurface, 0
                 )

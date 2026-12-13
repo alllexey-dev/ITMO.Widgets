@@ -84,7 +84,7 @@ class MarksNotificationTest {
         listOf(journal, null).forEach { bars ->
             val target = MarkSubjectTarget(programId = 1, semester = 3, studyYear = "2026/2027", entryId = 11, bars = bars)
             val captured = CapturingNotifier()
-            AndroidMarksNotifier(context, captured).showDigest(MarkDigest(names(1), single = null), target)
+            AndroidMarksNotifier(captured).showDigest(MarkDigest(names(1), single = null), target)
 
             val intent = AndroidAppNotifier(context).intentFor(captured.shown.single())
 

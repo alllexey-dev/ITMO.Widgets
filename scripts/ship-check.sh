@@ -51,7 +51,7 @@ ship_dir=${SHIP_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/itmo-widgets-ship}
 verify_sh="$root/scripts/verify.sh"
 adb="$ANDROID_HOME/platform-tools/adb"
 assets="$root/app/src/androidTest/assets/upgrade-2.2"
-sign_in_strings="$root/shared/core/src/commonMain/composeResources/values/strings_common.xml"
+sign_in_resources="$root/shared/core/src/commonMain/composeResources"
 
 usage() {
   sed -n '2,2p' "$0" | sed 's/^# //' >&2
@@ -453,28 +453,38 @@ EOF
 
 # ---- 6 shrunk --------------------------------------------------------------------------------------------
 
-# The sign-in button's text, read from its resource so the check follows the copy.
-sign_in_text() {
-  sed -n 's:.*<string name="auth_login_itmo_id">\(.*\)</string>.*:\1:p' "$sign_in_strings" | head -n 1
+# The sign-in button's text in every language of the app, read from its resources so the check follows the copy. A
+# fresh install follows the emulator's language, so any of them may show.
+sign_in_texts() {
+  local file
+  for file in "$sign_in_resources"/values*/strings_common.xml; do
+    sed -n 's:.*<string name="auth_login_itmo_id">\(.*\)</string>.*:\1:p' "$file" | head -n 1
+  done
 }
 
-# Polls the window hierarchy for <text> until SMOKE_WAIT_SECONDS have passed.
-wait_for_text() { # text
-  local deadline=$(($(date +%s) + SMOKE_WAIT_SECONDS))
+# Polls the window hierarchy until it shows one of the lines of <texts>, or SMOKE_WAIT_SECONDS have passed; prints
+# the text it found.
+wait_for_text() { # texts
+  local deadline=$(($(date +%s) + SMOKE_WAIT_SECONDS)) window line
   while [ "$(date +%s)" -lt "$deadline" ]; do
-    if dev_sh "uiautomator dump /sdcard/ship-window.xml > /dev/null 2>&1 && cat /sdcard/ship-window.xml" 2> /dev/null |
-      grep -qF "text=\"$1\""; then
-      return 0
-    fi
+    window=$(dev_sh "uiautomator dump /sdcard/ship-window.xml > /dev/null 2>&1 && cat /sdcard/ship-window.xml" \
+      2> /dev/null)
+    while IFS= read -r line; do
+      [ -n "$line" ] || continue
+      if printf '%s' "$window" | grep -qF "text=\"$line\""; then
+        echo "$line"
+        return 0
+      fi
+    done <<< "$1"
     sleep 2
   done
   return 1
 }
 
 stage_shrunk() {
-  local text flavor apk since ok=0
-  text=$(sign_in_text)
-  [ -n "$text" ] || { echo "FAIL: no auth_login_itmo_id in $sign_in_strings"; return 1; }
+  local texts shown flavor apk since ok=0
+  texts=$(sign_in_texts)
+  [ -n "$texts" ] || { echo "FAIL: no auth_login_itmo_id in $sign_in_resources/values*/strings_common.xml"; return 1; }
   ./gradlew :app:assembleGithubMinifiedSmoke :app:assemblePlayMinifiedSmoke || return 1
   for flavor in github play; do
     apk="$root/app/build/outputs/apk/$flavor/minifiedSmoke/app-$flavor-minifiedSmoke.apk"
@@ -484,11 +494,11 @@ stage_shrunk() {
     dev install "$apk" || { ok=1; continue; }
     since=$(device_now) || return 1
     dev_sh am start -W -n "$PACKAGE/$HEAD_ACTIVITY" || { ok=1; continue; }
-    if wait_for_text "$text"; then
-      echo "ok: $flavor: sign-in screen (\"$text\") shown"
+    if shown=$(wait_for_text "$texts"); then
+      echo "ok: $flavor: sign-in screen (\"$shown\") shown"
       sleep "$SHRUNK_SETTLE_SECONDS"
     else
-      echo "FAIL: $flavor: no sign-in screen (\"$text\") within ${SMOKE_WAIT_SECONDS}s"
+      echo "FAIL: $flavor: no sign-in screen ($(printf '%s' "$texts" | paste -sd '/' -)) within ${SMOKE_WAIT_SECONDS}s"
       ok=1
     fi
     started_cleanly "$since" || ok=1

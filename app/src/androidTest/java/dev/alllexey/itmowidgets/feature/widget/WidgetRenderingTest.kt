@@ -14,6 +14,7 @@ import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetFormat
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetSettings
 import dev.alllexey.itmowidgets.core.settings.WidgetPreviewSettings
 import dev.alllexey.itmowidgets.core.settings.WidgetTheme
+import dev.alllexey.itmowidgets.core.ui.withAppLocale
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewMoment
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewScenario
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSelector
@@ -36,13 +37,17 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class WidgetRenderingTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    /** Widgets resolve text in the app's language; the application context follows the system's without an activity. */
+    private val strings get() = context.withAppLocale()
     private val scenario = SchedulePreviewScenario(ScheduleWidgetSelector())
 
     @Test
     fun theNextLessonWidgetShowsTheLessonItsRoomAndItsCountdown() {
         val view = applied(schedule(ScheduleWidgetFormat.COMPACT, SchedulePreviewMoment.LESSON))
 
-        assertTrue(text(view, R.id.next_headline).startsWith(context.getString(R.string.widget_next_now, "13:10").take(7)))
+        val headline = strings.getString(R.string.widget_next_now, "13:10")
+        assertTrue(text(view, R.id.next_headline).startsWith(headline.take(7)))
         assertTrue(text(view, R.id.next_place).startsWith("1506"))
         assertEquals(View.VISIBLE, view.findViewById<View>(R.id.next_progress).visibility)
         assertEquals(2, view.findViewById<android.view.ViewGroup>(R.id.next_rest_list).childCount)
@@ -56,7 +61,7 @@ class WidgetRenderingTest {
             )
         )
         assertEquals(View.VISIBLE, small.findViewById<View>(R.id.widget_message).visibility)
-        assertEquals(context.getString(R.string.schedule_widget_signed_out), text(small, R.id.widget_message))
+        assertEquals(strings.getString(R.string.schedule_widget_signed_out), text(small, R.id.widget_message))
     }
 
     @Test
@@ -80,7 +85,7 @@ class WidgetRenderingTest {
         val rows = ScheduleListRows(context).rows(snapshot).map { applied(it.views) }
 
         assertEquals(snapshot.day.lessons.size + 2, rows.size)
-        assertTrue(text(rows.first(), R.id.day_title).startsWith(context.getString(R.string.schedule_widget_today)))
+        assertTrue(text(rows.first(), R.id.day_title).startsWith(strings.getString(R.string.schedule_widget_today)))
         assertEquals(snapshot.day.lessons.first().subject, text(rows[1], R.id.title))
     }
 
