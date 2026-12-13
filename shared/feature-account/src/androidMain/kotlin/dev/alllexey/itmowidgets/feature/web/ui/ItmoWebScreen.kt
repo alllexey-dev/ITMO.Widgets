@@ -41,6 +41,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.common_retry
 import dev.alllexey.itmowidgets.shared.compose.strings.itmo_web_error_description
 import dev.alllexey.itmowidgets.shared.compose.strings.itmo_web_error_title
 import dev.alllexey.itmowidgets.shared.compose.strings.itmo_web_copy_link
+import dev.alllexey.itmowidgets.shared.compose.strings.itmo_web_desktop
 import dev.alllexey.itmowidgets.shared.compose.strings.itmo_web_external
 import dev.alllexey.itmowidgets.shared.compose.strings.itmo_web_forward
 import dev.alllexey.itmowidgets.shared.compose.strings.itmo_web_more
@@ -49,6 +50,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.itmo_web_share
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
 import dev.alllexey.itmowidgets.shared.designsystem.ic_arrow_forward
 import dev.alllexey.itmowidgets.shared.designsystem.ic_close
+import dev.alllexey.itmowidgets.shared.designsystem.ic_computer
 import dev.alllexey.itmowidgets.shared.designsystem.ic_content_copy
 import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.designsystem.ic_more_vert
@@ -81,6 +83,8 @@ data class ItmoWebActions(
     val onOpenExternal: () -> Unit = {},
     val onCopyLink: () -> Unit = {},
     val onShare: () -> Unit = {},
+    /** «Версия для ПК»: the site in its desktop layout, or back; null on a page of no listed site. */
+    val onToggleDesktop: (() -> Unit)? = null,
 )
 
 /**
@@ -107,6 +111,8 @@ fun ItmoWebScreen(
     canGoForward: Boolean,
     actions: ItmoWebActions,
     browser: @Composable (Modifier) -> Unit,
+    /** The site shows its desktop version: «Версия для ПК» is checked. */
+    desktop: Boolean = false,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -134,7 +140,7 @@ fun ItmoWebScreen(
                         actions.onReload,
                         Modifier.testTag(ItmoWebTestTags.RELOAD),
                     )
-                    OverflowMenu(canGoForward, actions)
+                    OverflowMenu(canGoForward, desktop, actions)
                 },
             )
             LoadingLine(visible = state == ItmoWebState.Loading)
@@ -192,7 +198,7 @@ private fun LoadingLine(visible: Boolean) {
 
 /** The toolbar's overflow: the history's next page, then what leaves the app with the current page's address. */
 @Composable
-private fun OverflowMenu(canGoForward: Boolean, actions: ItmoWebActions) {
+private fun OverflowMenu(canGoForward: Boolean, desktop: Boolean, actions: ItmoWebActions) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     Box {
         AppTopBarAction(
@@ -234,6 +240,19 @@ private fun OverflowMenu(canGoForward: Boolean, actions: ItmoWebActions) {
                         ),
                     ),
                 ),
+            ) + listOfNotNull(
+                actions.onToggleDesktop?.let { toggle ->
+                    ItmoMenuGroup(
+                        listOf(
+                            ItmoMenuItem(
+                                stringResource(Res.string.itmo_web_desktop),
+                                toggle,
+                                icon = painterResource(KitRes.drawable.ic_computer),
+                                selected = desktop,
+                            ),
+                        ),
+                    )
+                },
             ),
         )
     }

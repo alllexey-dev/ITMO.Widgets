@@ -107,6 +107,24 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(ItmoWebDecision.of(url: nil, isMainFrame: true, userGesture: true), .block(showsError: true))
     }
 
+    func testDesktopVersionIsRememberedPerSite() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "ItmoWebDesktopSitesTests"))
+        defaults.removePersistentDomain(forName: "ItmoWebDesktopSitesTests")
+        ItmoWebDesktopSites.set("bars", true, in: defaults)
+        ItmoWebDesktopSites.set("se", true, in: defaults)
+        ItmoWebDesktopSites.set("bars", false, in: defaults)
+        XCTAssertFalse(ItmoWebDesktopSites.contains("bars", in: defaults))
+        XCTAssertTrue(ItmoWebDesktopSites.contains("se", in: defaults))
+        XCTAssertFalse(ItmoWebDesktopSites.contains(nil, in: defaults))
+    }
+
+    func testThePageScriptsAreInstalledEachCheckingItsHost() {
+        let browser = ItmoWebBrowser(url: "https://bars.itmo.ru/")
+        let scripts = browser.webView.configuration.userContentController.userScripts
+        XCTAssertEqual(scripts.count, ItmoWebScripts.shared.autoSignIn.count)
+        XCTAssertTrue(scripts.allSatisfy { $0.source.contains("indexOf(location.host) < 0) return;") })
+    }
+
     func testItmoWebIsASwiftUIScreenUnderTheNativeBar() {
         XCTAssertEqual(target(AppRoutes.ItmoWeb(url: "https://my.itmo.ru/")), .swiftUI)
         XCTAssertEqual(target(AppRoutes.ItmoServices.shared), .swiftUI)

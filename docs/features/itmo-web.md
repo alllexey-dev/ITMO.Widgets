@@ -4,7 +4,8 @@ Product behaviour: [Как это работает: вход и аккаунт](
 
 `feature/web` opens the university's websites in the app's browser, signed in with the phone's ITMO.ID session, for
 everything the app does not show natively. Each site keeps its own browser session: the app injects no token and no
-cookie, adds no JavaScript bridge and logs no console output or page address. App sign-in is a separate WebView
+cookie, adds no JavaScript bridge and logs no console output or page address. Its only additions to a page are its
+own bundled [page scripts](#page-scripts) ([ADR 0044](../adr/0044-browser-page-scripts.md)). App sign-in is a separate WebView
 ([Sign-in](auth.md)); the isolated browser of a client's sign-in (`ClientSignInPage`,
 [connected clients](connections.md)) is not part of this.
 
@@ -22,7 +23,7 @@ It is code, not a setting and not Backend data. `ItmoSites.cards` are the two ca
 | Helpdesk | `SUPPORT` | `https://helpdesk.itmo.ru/servicedesk/customer/portals` | `helpdesk.itmo.ru` | ITMO.ID, client `db-jira` |
 | Физика | `BRAND_PHYSICS` | `https://study.physics.itmo.ru/` | `study.physics.itmo.ru` | the ITMO.ID button of Moodle, client `physics-study` |
 | se.ifmo.ru | `BRAND_VT` | `https://se.ifmo.ru/` | `se.ifmo.ru` | the site's own login; `/passwd` through ITMO.ID, client `se-ifmo` |
-| LMS кафедры ВТ | `BRAND_VT_LMS` | `https://lms.tuxedo.se.ifmo.ru/` | `lms.`, `sso.` and `api.tuxedo.se.ifmo.ru` | the site's own Keycloak behind ITMO.ID |
+| LMS кафедры ВТ | `BRAND_VT_LMS` | `https://spa.tuxedo.se.ifmo.ru/` (the student cabinet) | `spa.`, `lms.`, `sso.` and `api.tuxedo.se.ifmo.ru` | the site's own Keycloak behind ITMO.ID; the sign-in returns to `spa.` |
 
 Each site has a mark of its own: the `BRAND_*` ones are custom one-colour glyphs (the registry,
 `docs/design/icons.tsv`; symbol images on iOS), БАРС and Helpdesk are Material Symbols (on iOS БАРС is a symbol
@@ -94,8 +95,13 @@ leaves ([Wi-Fi](wifi.md)).
   internal becomes the home page of my.itmo.ru. The demo session refuses the key before it opens (`ShellGate`). No
   ViewModel: the WebView is the state.
 - The bar: close, the page's title over its host, reload, and a menu with `Вперёд`, `Открыть в браузере` (the page
-  on screen), `Скопировать ссылку` and `Поделиться`. Before the page has a title the bar shows the site's name
-  (`ItmoSites.of(host)`).
+  on screen), `Скопировать ссылку` and `Поделиться`, and on a page of a listed site the check item `Версия для ПК`.
+  Before the page has a title the bar shows the site's name (`ItmoSites.of(host)`).
+- `Версия для ПК` is remembered per site (`ItmoSite.id`; Android `DeviceHintPreferences.observeDesktopSites`, iOS
+  `ItmoWebDesktopSites` in `UserDefaults`), kept on sign-out. It sends a computer's user agent (Android: the
+  WebView's Chrome version on Linux, `desktopUserAgent`; iOS: `preferredContentMode = .desktop`) and lays the page
+  out 1280 px wide through the `desktop-viewport` page script, since sites ask for the phone's width even then.
+- A page that paints no background of its own is white, as in a browser, not the app's surface colour.
 - Android: `ItmoBrowser` (`:app`) derives `ItmoWebState` (`Loading`, `Shown`, `Failed`) from WebView callbacks. The
   browser slot is never removed from composition, so the WebView survives every state; in `Failed` the host hides it
   from touches and TalkBack. Retry and refresh load the last trusted page.
@@ -107,6 +113,22 @@ leaves ([Wi-Fi](wifi.md)).
   ([Wi-Fi](wifi.md)), the dormitory's `Выбрать дату заселения` and `Загрузить`, and `My ITMO` and `ИСУ` of the
   person card, which open that person's page there ([person profile](social.md#person-profile)). `Оплатить` of the
   dormitory and of tuition stays in the system browser: the bank's pages are not on the list.
+
+## Page scripts
+
+`ItmoWebScripts` (`:shared:feature-account`) holds the only scripts the browser adds to pages
+([ADR 0044](../adr/0044-browser-page-scripts.md)). They are part of the app, run before a page's own scripts on the
+hosts they name only (Android: `addDocumentStartJavaScript` with those origins; iOS: a `WKUserScript` that checks
+`location.host` first), call no app code and send nothing anywhere. A script that finds nothing does nothing.
+
+- `auto-sign-in-bars`: presses «Войти через ITMO ID» on bars.itmo.ru.
+- `auto-sign-in-physics`: on a Moodle page of a guest (`notloggedin`), presses the ITMO.ID button (the OAuth 2 link)
+  or, on the front page, «Вход», which leads to it.
+- Each presses at most once per page path and tab (`sessionStorage`), so a failing sign-in never loops. A sign-out
+  is followed by one automatic sign-in on that page; after that the page stays signed out in that tab.
+- `desktop-viewport`: while `Версия для ПК` is on for the site.
+
+My ITMO, ISU and Helpdesk sign in by redirect on their own; the LMS signs in when its cabinet opens.
 
 ## Navigation policy
 

@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- The app's browser of ITMO sites: BARS and Физика sign in with ITMO.ID by themselves, the LMS opens the student
+  cabinet signed in (its sign-in returned to a host the browser blocked), `Версия для ПК` shows a site's desktop
+  layout and is remembered per site, pages laid out by the screen height (My ITMO's sidebar) are no longer empty
+  or cut off, and pages without a background of their own are white
+  ([ADR 0044](docs/adr/0044-browser-page-scripts.md)).
 - Android 17: the widgets gallery and widgets with a status pill no longer crash; the pill colour is a tint of
   its rounded background on Android 12 and later.
 - Android and iOS can display the interface in English, including widgets and notifications. The app follows the

@@ -30,4 +30,5 @@
     <string name="itmo_site_physics">Physics</string>
     <string name="itmo_site_physics_subtitle">FTMF courses</string>
     <string name="itmo_web_dialog_ok">OK</string>
+    <string name="itmo_web_desktop">Desktop site</string>
 </resources>

@@ -433,6 +433,30 @@
         }
       }
     },
+    "itmo_web_desktop" : {
+      "comment" : "Generated from strings_web.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desktop site"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия для ПК"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия для ПК"
+          }
+        }
+      }
+    },
     "itmo_web_dialog_ok" : {
       "comment" : "Generated from strings_web.xml",
       "extractionState" : "manual",

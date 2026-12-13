@@ -49,3 +49,4 @@ and keep their numbers.
 - [0041 Birthdays: day and month from ITMO.ID, shared only after the owner says so](0041-birthdays.md) - accepted
 - [0042 One catalog for Russian and English](0042-app-localization.md) - accepted
 - [0043 Pre-reform Russian, an optional handwritten language](0043-pre-reform-russian.md) - accepted
+- [0044 The ITMO browser's own page scripts](0044-browser-page-scripts.md) - accepted

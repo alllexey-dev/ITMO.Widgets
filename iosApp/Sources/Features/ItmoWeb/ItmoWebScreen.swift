@@ -7,7 +7,7 @@ import WebKit
 /// Android's `ItmoWebScreen`: an official university page (`url` of `AppRoutes.ItmoWeb`) in a `WKWebView`
 /// (`ItmoWebBrowser`), pushed on the tab's stack under the native bar. The bar shows the page's title (`ItmoWebTitle`)
 /// over the host of the page, `itmo_web_reload` and the `itmo_web_more` menu: back, forward, `itmo_web_external` for
-/// the page on screen, `itmo_web_copy_link` and `itmo_web_share`. A downloaded file opens in Quick Look. The system
+/// the page on screen, `itmo_web_copy_link`, `itmo_web_share` and the `itmo_web_desktop` toggle. A downloaded file opens in Quick Look. The system
 /// back button replaces Android's close; the edge swipe inside the page goes back in its history. The demo session
 /// never opens it (`ShellGate`).
 struct ItmoWebScreen: View {
@@ -70,6 +70,14 @@ struct ItmoWebScreen: View {
                         label("itmo_web_share", .share)
                     }
                     .accessibilityIdentifier("itmoWeb.share")
+                }
+            }
+            if browser.canSwitchDesktop {
+                Section {
+                    Toggle(isOn: Binding(get: { browser.desktop }, set: { browser.setDesktop($0) })) {
+                        label("itmo_web_desktop", .computer)
+                    }
+                    .accessibilityIdentifier("itmoWeb.desktop")
                 }
             }
         } label: {

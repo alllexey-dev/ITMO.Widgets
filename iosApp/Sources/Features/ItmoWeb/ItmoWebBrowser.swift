@@ -137,6 +137,8 @@ final class ItmoWebBrowser: NSObject, WKNavigationDelegate, WKUIDelegate, WKDown
     private(set) var pageURL: URL?
     private(set) var canGoBack = false
     private(set) var canGoForward = false
+    /// The page shows its site's desktop version (`itmo_web_desktop`), remembered per site.
+    private(set) var desktop = false
     /// The downloaded file Quick Look shows; the screen clears it when the preview closes.
     var file: URL?
 
@@ -161,13 +163,16 @@ final class ItmoWebBrowser: NSObject, WKNavigationDelegate, WKUIDelegate, WKDown
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
+        desktop = ItmoWebDesktopSites.contains(ItmoSites.shared.of(host: start.host())?.id)
+        installScripts()
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
         webView.accessibilityIdentifier = "itmoWeb.page"
-        // The page area follows the theme until the site draws.
+        // A page that paints no background of its own is white, as in Safari: the theme's dark background under a
+        // short page looked like a broken page.
         webView.isOpaque = false
-        webView.backgroundColor = .systemBackground
+        webView.backgroundColor = .white
         observations = [
             webView.observe(\.estimatedProgress, options: [.new]) { [weak self] view, _ in
                 let value = view.estimatedProgress
@@ -215,6 +220,34 @@ final class ItmoWebBrowser: NSObject, WKNavigationDelegate, WKUIDelegate, WKDown
         } else {
             webView.load(URLRequest(url: lastTrustedURL))
         }
+    }
+
+    /// The site of the shown page in its desktop version or back; remembered for the site, then the page reloads.
+    func setDesktop(_ on: Bool) {
+        guard let site = ItmoSites.shared.of(host: (pageURL ?? lastTrustedURL).host()) else { return }
+        ItmoWebDesktopSites.set(site.id, on)
+        desktop = on
+        installScripts()
+        webView.reload()
+    }
+
+    /// Whether the shown page belongs to a listed site, which the desktop version is remembered for.
+    var canSwitchDesktop: Bool { ItmoSites.shared.of(host: (pageURL ?? lastTrustedURL).host()) != nil }
+
+    /// The app's own page scripts (ADR 0044) and the desktop layout. WebKit adds a script to every page, so each one
+    /// checks its host itself (`ItmoWebScripts.guarded`).
+    private func installScripts() {
+        let content = webView.configuration.userContentController
+        content.removeAllUserScripts()
+        var scripts = ItmoWebScripts.shared.autoSignIn.map { ItmoWebScripts.shared.guarded(script: $0) }
+        let site = ItmoSites.shared.of(host: (pageURL ?? lastTrustedURL).host())
+        if desktop, let site {
+            scripts.append(ItmoWebScripts.shared.desktopViewport(hosts: site.hosts).source)
+        }
+        for source in scripts {
+            content.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        webView.configuration.defaultWebpagePreferences.preferredContentMode = desktop ? .desktop : .mobile
     }
 
     func goBack() {
@@ -459,4 +492,21 @@ final class ItmoWebBrowser: NSObject, WKNavigationDelegate, WKUIDelegate, WKDown
 
     /// `WebKitErrorFrameLoadInterruptedByPolicyChange`, which WebKit reports for a navigation the policy cancelled.
     private static let frameLoadInterruptedByPolicyChange = 102
+}
+
+/// The ids of the sites (`ItmoSite.id`) the browser shows in their desktop version, on this device only. Android keeps
+/// the same set in `DeviceHintPreferences`.
+enum ItmoWebDesktopSites {
+    static let key = "itmoWeb.desktopSites"
+
+    static func contains(_ siteId: String?, in defaults: UserDefaults = .standard) -> Bool {
+        guard let siteId else { return false }
+        return (defaults.stringArray(forKey: key) ?? []).contains(siteId)
+    }
+
+    static func set(_ siteId: String, _ on: Bool, in defaults: UserDefaults = .standard) {
+        var sites = Set(defaults.stringArray(forKey: key) ?? [])
+        if on { sites.insert(siteId) } else { sites.remove(siteId) }
+        defaults.set(sites.sorted(), forKey: key)
+    }
 }

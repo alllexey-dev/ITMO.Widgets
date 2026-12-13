@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Bundle
@@ -27,8 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
-import dev.alllexey.itmowidgets.core.ui.color
+import androidx.webkit.ScriptHandler
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import dev.alllexey.itmowidgets.feature.web.domain.ItmoSites
 import dev.alllexey.itmowidgets.feature.web.domain.ItmoWebPolicy
+import dev.alllexey.itmowidgets.feature.web.domain.ItmoWebScripts
 import dev.alllexey.itmowidgets.feature.web.domain.WebDownload
 
 /**
@@ -43,6 +48,7 @@ fun ItmoWebContent(
     onCopyLink: (url: String) -> Unit,
     onShare: (url: String) -> Unit,
     snackbarHostState: SnackbarHostState,
+    onToggleDesktop: (() -> Unit)? = null,
 ) {
     val host = browser.lastTrustedUrl.toUri().host
     ItmoWebScreen(
@@ -57,7 +63,9 @@ fun ItmoWebContent(
             onOpenExternal = browser::openCurrentExternally,
             onCopyLink = { onCopyLink(browser.lastTrustedUrl) },
             onShare = { onShare(browser.lastTrustedUrl) },
+            onToggleDesktop = onToggleDesktop,
         ),
+        desktop = browser.desktop,
         browser = { modifier ->
             AndroidView(
                 factory = browser::create,
@@ -120,6 +128,40 @@ class ItmoBrowser(
 
     var canGoForward by mutableStateOf(false)
         private set
+
+    /** The page shows the site's desktop version: a computer's user agent and a page as wide as one. */
+    var desktop by mutableStateOf(false)
+        private set
+
+    /** Switches [desktop] and loads the page again in that version. */
+    fun applyDesktop(desktop: Boolean) {
+        if (this.desktop == desktop) return
+        this.desktop = desktop
+        web?.let { page ->
+            applyLayout(page)
+            page.reload()
+        }
+    }
+
+    /** The desktop viewport script of the shown site while [desktop]; removed when the mode goes off. */
+    private var desktopScript: ScriptHandler? = null
+
+    private fun applyLayout(page: WebView) = with(page.settings) {
+        desktopScript?.remove()
+        desktopScript = null
+        val hosts = ItmoSites.of(lastTrustedUrl.toUri().host)?.hosts
+        if (desktop && hosts != null && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            val script = ItmoWebScripts.desktopViewport(hosts)
+            desktopScript = WebViewCompat.addDocumentStartJavaScript(page, script.source, script.origins)
+
+        }
+        userAgentString = if (desktop) desktopUserAgent(WebSettings.getDefaultUserAgent(page.context)) else null
+        useWideViewPort = desktop
+        loadWithOverviewMode = desktop
+        setSupportZoom(desktop)
+        builtInZoomControls = desktop
+        displayZoomControls = false
+    }
 
     /** The WebView while a host shows it. */
     val page: WebView? get() = web
@@ -216,7 +258,14 @@ class ItmoBrowser(
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun configure(page: WebView, context: Context) = with(page) {
-        setBackgroundColor(context.color.surface)
+        // A page that does not paint its own background is white, as in a browser: under a short page the app's
+        // dark surface looked like a broken page.
+        setBackgroundColor(Color.WHITE)
+        // The app's own page scripts (ADR 0044), each on its site's origins only: they press a site's ITMO.ID sign-in.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            ItmoWebScripts.autoSignIn.forEach { WebViewCompat.addDocumentStartJavaScript(page, it.source, it.origins) }
+        }
+        applyLayout(page)
         settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -323,4 +372,13 @@ class ItmoBrowser(
         const val STATE_URL = "itmo_web_url"
         const val STATE_ERROR = "itmo_web_error"
     }
+}
+
+/**
+ * The user agent of a computer's Chrome of the same version as [mobile], WebView's own: sites that pick a layout by
+ * user agent serve their desktop version. Without a Chrome version in [mobile] a current one stands in.
+ */
+internal fun desktopUserAgent(mobile: String): String {
+    val chrome = Regex("""Chrome/([\d.]+)""").find(mobile)?.groupValues?.get(1) ?: "140.0.0.0"
+    return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chrome Safari/537.36"
 }

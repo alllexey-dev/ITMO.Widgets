@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -50,6 +51,7 @@ import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.navigation.OpenDecision
 import dev.alllexey.itmowidgets.core.navigation.ShareLinkFactory
+import dev.alllexey.itmowidgets.core.storage.DeviceHintPreferences
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.UiTextResolver
 import dev.alllexey.itmowidgets.core.text.asString
@@ -85,16 +87,16 @@ import dev.alllexey.itmowidgets.feature.me.ui.MeHost
 import dev.alllexey.itmowidgets.feature.me.ui.MeRoute
 import dev.alllexey.itmowidgets.feature.me.ui.openProjectLink
 import dev.alllexey.itmowidgets.feature.me.ui.shareOwnProfile
+import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactEditorViewModel
+import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactsViewModel
+import dev.alllexey.itmowidgets.feature.mycontacts.ui.MyContactEditorRoute
+import dev.alllexey.itmowidgets.feature.mycontacts.ui.MyContactsRoute
 import dev.alllexey.itmowidgets.feature.onboarding.presentation.OnboardingViewModel
 import dev.alllexey.itmowidgets.feature.onboarding.ui.OnboardingContent
 import dev.alllexey.itmowidgets.feature.onboarding.ui.canStepBack
 import dev.alllexey.itmowidgets.feature.onboarding.ui.handleOnboardingEvent
 import dev.alllexey.itmowidgets.feature.onboarding.ui.onNotificationsEnabled
 import dev.alllexey.itmowidgets.feature.onboarding.ui.onboardingActions
-import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactEditorViewModel
-import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactsViewModel
-import dev.alllexey.itmowidgets.feature.mycontacts.ui.MyContactEditorRoute
-import dev.alllexey.itmowidgets.feature.mycontacts.ui.MyContactsRoute
 import dev.alllexey.itmowidgets.feature.seaccount.presentation.SeAccountViewModel
 import dev.alllexey.itmowidgets.feature.seaccount.ui.SeAccountRoute
 import dev.alllexey.itmowidgets.feature.settings.presentation.SettingsPage
@@ -107,6 +109,7 @@ import dev.alllexey.itmowidgets.feature.update.ui.toBundle
 import dev.alllexey.itmowidgets.feature.web.data.WebFile
 import dev.alllexey.itmowidgets.feature.web.data.WebFileDownloader
 import dev.alllexey.itmowidgets.feature.web.domain.ItmoSite
+import dev.alllexey.itmowidgets.feature.web.domain.ItmoSites
 import dev.alllexey.itmowidgets.feature.web.domain.ItmoWebPolicy
 import dev.alllexey.itmowidgets.feature.web.domain.WebDownload
 import dev.alllexey.itmowidgets.feature.web.presentation.ItmoServicesViewModel
@@ -418,6 +421,11 @@ private fun ItmoWebEntry(url: String, onClose: () -> Unit) {
         ItmoBrowser(openExternal, startUrl, download, chooseFiles).apply { restore(null) }
     }
     BackHandler(enabled = browser.canGoBack) { if (!browser.goBack()) onClose() }
+    // «Версия для ПК» is remembered per site; the page follows the site it is on.
+    val hints = remember(context) { KoinStarter.ensureStarted(context).get<DeviceHintPreferences>() }
+    val desktopSites by hints.observeDesktopSites().collectAsStateWithLifecycle(initialValue = emptySet())
+    val site = ItmoSites.of(browser.lastTrustedUrl.toUri().host)
+    LaunchedEffect(site, desktopSites) { browser.applyDesktop(site?.id in desktopSites) }
     LifecycleResumeEffect(browser) {
         browser.onResume()
         onPauseOrDispose { browser.onPause() }
@@ -432,6 +440,7 @@ private fun ItmoWebEntry(url: String, onClose: () -> Unit) {
         },
         onShare = { page -> sharePage(context, page) { say(linkFailed) } },
         snackbarHostState = snackbars,
+        onToggleDesktop = site?.let { shown -> { scope.launch { hints.setDesktopSite(shown.id, !browser.desktop) } } },
     )
 }
 

@@ -29,4 +29,5 @@
     <string name="itmo_site_physics">Физика</string>
     <string name="itmo_site_physics_subtitle">Курсы ФТМФ</string>
     <string name="itmo_web_dialog_ok">ОК</string>
+    <string name="itmo_web_desktop">Версия для ПК</string>
 </resources>
