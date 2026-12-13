@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.feature.qr
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,6 +17,7 @@ import dev.alllexey.itmowidgets.core.navigation.AppEntryIntents
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.navigation.AppTab
 import dev.alllexey.itmowidgets.core.storage.DeviceHintPreferences
+import dev.alllexey.itmowidgets.core.text.AppLanguage
 import dev.alllexey.itmowidgets.feature.qr.ui.QrTileService
 import dev.alllexey.itmowidgets.testing.ShellProbe
 import dev.alllexey.itmowidgets.testing.TestGraph
@@ -29,6 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 
 /** The QR pass tile in the emulator's real SystemUI, driven by `cmd statusbar`. */
 @RunWith(AndroidJUnit4::class)
@@ -81,11 +84,17 @@ class QrTileFlowTest {
         assertEquals(flags, intent.flags)
     }
 
-    /** The open shade shows the tile, so SystemUI listens to it. */
+    /**
+     * The open shade shows the tile, so SystemUI listens to it. Its label is the manifest's, resolved in the system's
+     * language, until the service sets its own in the app's language.
+     */
     private fun tileShown(): Boolean {
-        val label = context.getString(R.string.qr_tile_label)
         val shade = instrumentation.uiAutomation.rootInActiveWindow ?: return false
-        return shade.findAccessibilityNodeInfosByText(label).any { it.isClickable && it.isVisibleToUser }
+        return AppLanguage.entries.any { language ->
+            val configuration = Configuration().apply { setLocale(Locale.forLanguageTag(language.tag)) }
+            val label = context.createConfigurationContext(configuration).getString(R.string.qr_tile_label)
+            shade.findAccessibilityNodeInfosByText(label).any { it.isClickable && it.isVisibleToUser }
+        }
     }
 
     private fun onActivity(block: (MainActivity) -> Unit) {
