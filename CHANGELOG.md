@@ -4,7 +4,7 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
-## Unreleased
+## 2.3.9 — 2026-12-13
 
 - The schedule no longer empties itself when the last successful refresh is more than a day old: offline or while
   MyITMO is down, the feed, Сегодня and the widgets keep the last known lessons. The schedule cache decodes each day
