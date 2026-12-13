@@ -148,7 +148,7 @@ class UserProfileStateTest {
         )
         val card = content(state(ProfilePart.Ready(person.copy(contacts = contacts)), ProfilePart.Absent))
         assertEquals(
-            listOf(AppIcon.CALL, AppIcon.BRAND_TELEGRAM, AppIcon.BRAND_VK, AppIcon.LINK, AppIcon.BRAND_TELEGRAM,
+            listOf(AppIcon.CALL, AppIcon.BRAND_TELEGRAM, AppIcon.BRAND_VK, AppIcon.GLOBE, AppIcon.BRAND_TELEGRAM,
                 AppIcon.BRAND_VK, AppIcon.INFO, AppIcon.INFO),
             card.contacts.map { it.icon },
         )
@@ -255,7 +255,7 @@ class UserProfileStateTest {
         assertEquals(
             listOf(
                 AppIcon.BRAND_MY_ITMO, AppIcon.BRAND_ITMO, AppIcon.BRAND_TELEGRAM, AppIcon.BRAND_VK, AppIcon.MAIL,
-                AppIcon.CALL, AppIcon.LINK,
+                AppIcon.CALL, AppIcon.GLOBE,
             ),
             card.links.map { it.icon },
         )
@@ -357,7 +357,7 @@ class UserProfileStateTest {
         // Expanded: all of them in the card's order and no row.
         val open = lines(5, expanded = true)
         assertEquals(
-            listOf(AppIcon.BRAND_TELEGRAM, AppIcon.BRAND_VK, AppIcon.MAIL, AppIcon.CALL, AppIcon.LINK),
+            listOf(AppIcon.BRAND_TELEGRAM, AppIcon.BRAND_VK, AppIcon.MAIL, AppIcon.CALL, AppIcon.GLOBE),
             open.shown.map { it.contact?.icon },
         )
         assertEquals(open.all, open.shown)

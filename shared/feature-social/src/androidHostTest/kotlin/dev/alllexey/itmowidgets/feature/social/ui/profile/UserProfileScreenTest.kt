@@ -597,9 +597,10 @@ class UserProfileScreenTest {
         waitForIdle()
         onNodeWithText("Доцент, ПИиКТ").assertExists()
 
+        // The own card has no mark: the name and photo already say whose it is.
         state = SocialSamples.ownCard
         waitForIdle()
-        onNodeWithText("это вы").assertExists()
+        onNodeWithText("это вы").assertDoesNotExist()
     }
 
     @Test

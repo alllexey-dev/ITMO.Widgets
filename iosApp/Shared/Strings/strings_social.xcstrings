@@ -3493,30 +3493,6 @@
         }
       }
     },
-    "user_profile_self" : {
-      "comment" : "Generated from strings_social.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "it’s you"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "это вы"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "это вы"
-          }
-        }
-      }
-    },
     "user_profile_write" : {
       "comment" : "Generated from strings_social.xml",
       "extractionState" : "manual",

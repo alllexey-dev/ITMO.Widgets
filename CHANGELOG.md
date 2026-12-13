@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- A website among a person’s contacts shows a globe instead of the link icon.
+- Your own profile card no longer shows the «это вы» pill.
 - Android 17: the widgets gallery and widgets with a status pill no longer crash; the pill colour is a tint of
   its rounded background on Android 12 and later.
 - Android and iOS can display the interface in English, including widgets and notifications. The app follows the
