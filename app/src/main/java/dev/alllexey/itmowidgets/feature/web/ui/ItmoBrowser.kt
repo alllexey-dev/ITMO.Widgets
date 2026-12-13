@@ -146,6 +146,9 @@ class ItmoBrowser(
     }
 
     fun create(context: Context): WebView = WebView(context).also { page ->
+        // Fill the slot: a WebView that wraps its content gives pages a viewport height of 0, so `100vh` was 0 and
+        // sites laid out by the screen height (My ITMO's sidebar) came out empty or cut off.
+        page.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         web = page
         configure(page, context)
         onBrowserCreated(page)
