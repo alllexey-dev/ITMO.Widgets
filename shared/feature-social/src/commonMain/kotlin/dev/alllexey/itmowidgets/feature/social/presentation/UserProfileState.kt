@@ -529,7 +529,8 @@ private fun contactIcon(url: String?): AppIcon = when {
     url == null -> AppIcon.INFO
     url.startsWith("mailto:") -> AppIcon.MAIL
     url.startsWith("tel:") -> AppIcon.CALL
-    else -> messengerIcon(url) ?: AppIcon.LINK
+    // A website: the globe, not the chain of a link.
+    else -> messengerIcon(url) ?: AppIcon.GLOBE
 }
 
 /** `9:05` as `09:05`. */

@@ -40,7 +40,6 @@
     <string name="user_profile_write_review">Write a review</string>
     <string name="user_profile_invite">Invite to ITMO.Widgets</string>
     <string name="user_profile_invite_prefix">Invite to</string>
-    <string name="user_profile_self">it’s you</string>
     <string name="user_profile_birthday">Birthday: %1$s</string>
     <string name="user_profile_not_found_title">Profile not found</string>
     <string name="user_friends_empty_title">No friends yet</string>

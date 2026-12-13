@@ -179,7 +179,7 @@ builds it:
   a teacher's reviews. It is denser than the rest of the app on purpose ([design](../design.md#the-m3-expressive-kit)).
 - The header sits at the leading side: a 64 dp avatar, the full name (it wraps; a double surname breaks at its
   hyphen), the `headline` lines (each position as `Доцент, ПИиКТ`, then the first study group as
-  `M3206, 2 курс, ФИТиП`), `это вы` on the own card (`own`) and `ИСУ N` with copy. The ISU line keeps the height of
+  `M3206, 2 курс, ФИТиП`) and `ИСУ N` with copy; the own card has no extra mark. The ISU line keeps the height of
   a text line; its 48 dp target is laid over it.
 - The buttons (`actions`, at most two, `cardActions`) are 36 dp to the eye inside 48 dp targets and share the width
   in halves; they stack at full width when a label does not fit its half (`CompactButtonRow`, `ItmoCompactButtonRow`),

@@ -28,6 +28,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.designsystem.ic_event_repeat
 import dev.alllexey.itmowidgets.shared.designsystem.ic_folder
 import dev.alllexey.itmowidgets.shared.designsystem.ic_format_list_numbered
+import dev.alllexey.itmowidgets.shared.designsystem.ic_globe
 import dev.alllexey.itmowidgets.shared.designsystem.ic_grading
 import dev.alllexey.itmowidgets.shared.designsystem.ic_group
 import dev.alllexey.itmowidgets.shared.designsystem.ic_history
@@ -91,6 +92,7 @@ val AppIcon.drawable: DrawableResource
         AppIcon.FOLDER -> Res.drawable.ic_folder
         AppIcon.FORMAT_LIST_NUMBERED -> Res.drawable.ic_format_list_numbered
         AppIcon.GRADING -> Res.drawable.ic_grading
+        AppIcon.GLOBE -> Res.drawable.ic_globe
         AppIcon.GROUP -> Res.drawable.ic_group
         AppIcon.HISTORY -> Res.drawable.ic_history
         AppIcon.INFO -> Res.drawable.ic_info

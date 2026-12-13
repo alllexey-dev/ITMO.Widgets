@@ -268,7 +268,7 @@ struct UserProfileContent: View {
 }
 
 /// The header at the leading side, as a contact row grown large: a 64 pt avatar, then the name (it wraps), the
-/// position or group lines, the own card's mark (`user_profile_self`) and the ISU with copy.
+/// position or group lines and the ISU with copy.
 struct ProfileHeader: View {
     let page: UserProfileUiStateContent
     let copyIsu: (Int32) -> Void
@@ -289,9 +289,6 @@ struct ProfileHeader: View {
                         .font(.itmo(.bodyMedium))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                }
-                if page.own {
-                    ItmoStatusPill(pill: ItmoPill(text: AppStrings.string("user_profile_self")))
                 }
                 isu
             }

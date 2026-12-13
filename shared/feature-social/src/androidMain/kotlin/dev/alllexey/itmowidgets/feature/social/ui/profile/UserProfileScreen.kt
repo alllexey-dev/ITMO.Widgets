@@ -68,7 +68,6 @@ import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupScope
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
-import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.social.presentation.CardAction
@@ -278,7 +277,6 @@ private fun Header(state: UserProfileUiState.Content, actions: UserProfileAction
             state.headline.forEach { line ->
                 Text(line.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
             }
-            if (state.own) StatusPill(text(SocialStrings.user_profile_self))
             IsuLine(state.isu, actions.onCopyIsu)
         }
     }

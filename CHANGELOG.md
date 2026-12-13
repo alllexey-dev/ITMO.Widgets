@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- A website among a person’s contacts shows a globe instead of the link icon.
+- Your own profile card no longer shows the «это вы» pill.
 - The app's browser of ITMO sites: BARS and Физика sign in with ITMO.ID by themselves, the LMS opens the student
   cabinet signed in (its sign-in returned to a host the browser blocked), `Версия для ПК` shows a site's desktop
   layout and is remembered per site, pages laid out by the screen height (My ITMO's sidebar) are no longer empty
