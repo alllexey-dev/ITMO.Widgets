@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">Далѣе</string>
+    <string name="onboarding_done">Исполнено</string>
+    <string name="onboarding_step_progress">%1$d изъ %2$d</string>
+    <string name="onboarding_permissions_title">Разрѣшенія</string>
+    <string name="onboarding_permission_granted">разрѣшено</string>
+    <string name="onboarding_notifications_title">Извѣщенія</string>
+    <string name="onboarding_notifications_text">Переносы паръ, баллы, очередь</string>
+    <string name="onboarding_notifications_allow">Разрѣшить</string>
+    <string name="onboarding_notifications_open_settings">Открыть уставъ</string>
+    <string name="onboarding_calendar_text">Пары въ календарѣ телефоннаго аппарата</string>
+    <string name="onboarding_calendar_add">Прибавить пары</string>
+    <string name="onboarding_connection_title">Сотоварищи и очередь</string>
+    <string name="onboarding_connection_text">Для нихъ потребна вычислительная машина ITMO.Widgets, прочее работаетъ безъ нея.</string>
+    <string name="onboarding_connection_details">Подробнѣе</string>
+    <string name="onboarding_connection_not_now">Не нынѣ</string>
+</resources>

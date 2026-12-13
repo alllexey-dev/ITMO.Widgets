@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_title">Вышло новое изданіе</string>
+    <string name="app_update_description">Обновленіе уже можно скачать. Въ немъ новыя возможности и исправленія.</string>
+    <string name="app_update_unsupported_title">Сіе изданіе устарѣло</string>
+    <string name="app_update_unsupported_description">ITMO.Widgets болѣе не поддерживаетъ установленное изданіе, и часть возможностей можетъ не работать. Послѣ обновленія онѣ вернутся.</string>
+    <string name="app_update_later">Напомнить позднѣе</string>
+    <string name="app_update_skip">Пропустить изданіе</string>
+    <string name="app_update_open_failed">Не удалось открыть страницу съ изданіемъ</string>
+    <string name="app_update_play_description">Обновленіе уже доступно въ Google Play. Въ немъ новыя возможности и исправленія.</string>
+</resources>

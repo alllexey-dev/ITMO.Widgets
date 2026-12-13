@@ -49,6 +49,7 @@
     <string name="schedule_auto_sign_prediction_description">Самозапись: занятіе еще не обнародовано</string>
     <string name="widget_preview_subject_history">Исторія</string>
     <string name="widget_preview_subject_math">Математическій анализъ</string>
+    <string name="widget_preview_subject_programming">Программированіе</string>
     <string name="notification_channel_sport">Гимнастика: самозапись</string>
     <string name="notification_channel_friends">Сотоварищи</string>
     <string name="notification_channel_schedule_changes">Измѣненія росписанія</string>
@@ -57,6 +58,7 @@
     <string name="notification_channel_moderation">Цензура ссылокъ и отзывовъ</string>
     <string name="notification_channel_dormitory_payments">Общежитіе и уплата</string>
     <string name="marks_new_title">Новыя отмѣтки</string>
+    <string name="marks_subjects_more">%1$s и еще\u00A0%2$d</string>
     <string name="marks_bars_login_title">Извольте войти въ БАРС</string>
     <string name="marks_bars_login_text">Безъ входа отмѣтки БАРС не провѣряются.</string>
     <plurals name="schedule_changes_notification_title">

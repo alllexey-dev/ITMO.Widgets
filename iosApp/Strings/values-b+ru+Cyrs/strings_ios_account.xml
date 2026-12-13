@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ios_web_login_camera_usage">Фотографическій аппаратъ надобенъ, дабы читать QR-коды для подключенія аппаратовъ</string>
+    <string name="ios_web_login_scan_hint">Наведите объективъ на QR-кодъ на экранѣ аппарата</string>
+    <string name="ios_pair_face_id_usage">Face ID удостовѣряетъ, что аппаратъ подключаете именно вы</string>
+</resources>

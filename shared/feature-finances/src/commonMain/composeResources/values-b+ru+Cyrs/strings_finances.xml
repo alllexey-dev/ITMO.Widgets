@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tuition_title">Плата за ученіе</string>
+    <string name="tuition_none_title">Договоровъ объ обученіи нѣтъ</string>
+    <string name="tuition_none_text">Ежели вы учитесь за плату, договоръ явится здѣсь, когда ИТМО его оформитъ</string>
+</resources>

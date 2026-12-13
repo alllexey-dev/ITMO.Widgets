@@ -28,7 +28,15 @@
     <string name="me_isu_site_subtitle">Личная контора на isu.ifmo.ru</string>
     <string name="my_contacts_subtitle">Хранятся въ ИСУ, ихъ видятъ студенты и служащіе ИТМО</string>
     <string name="my_contacts_add">Прибавить адресъ</string>
+    <string name="my_contacts_open_isu">Открыть въ ИСУ</string>
     <string name="my_contacts_empty_title">Адресовъ нѣтъ</string>
+    <string name="my_contacts_social_unavailable">Общественныя сѣти здѣсь не показаны: ихъ страница въ ИСУ не прочлась. Онѣ мѣняются въ ИСУ.</string>
+    <string name="my_contacts_unreadable_description">Адреса можно измѣнить на сайтѣ ИСУ.</string>
+    <string name="my_contacts_sign_in_description">Войдите въ ITMO.ID на семъ телефонномъ аппаратѣ, и адреса явятся здѣсь.</string>
+    <string name="my_contacts_kind_phone">Телефонъ</string>
+    <string name="my_contacts_kind_site">Сайтъ</string>
+    <string name="my_contacts_kind_livejournal">Живой Журналъ</string>
+    <string name="my_contacts_kind_other">Прочее</string>
     <string name="my_contacts_new">Новый адресъ</string>
     <string name="my_contacts_more">Еще</string>
     <string name="my_contacts_save">Сохранить</string>
@@ -37,5 +45,10 @@
     <string name="my_contacts_delete_text">«%1$s» пропадетъ изъ ИСУ.</string>
     <string name="my_contacts_problem_empty">Извольте заполнить поле</string>
     <string name="my_contacts_problem_email">Сіе не почтовый адресъ</string>
+    <string name="my_contacts_problem_phone">Потребенъ россійскій нумеръ: +7 и 10 цифръ</string>
+    <string name="my_contacts_problem_too_long">Не болѣе 4000 знаковъ</string>
+    <string name="my_contacts_old_kept">Новое значеніе сохранено, а прежнее изничтожить не удалось. Изничтожьте его въ спискѣ.</string>
+    <string name="my_contacts_unreadable_change">ИСУ показала незнакомую страницу, посему ничего не отправлено. Измѣнить адресъ можно на сайтѣ ИСУ.</string>
+    <string name="my_contacts_other_note">ИСУ не сказываетъ, что это за адресъ, посему его можно лишь изничтожить.</string>
     <string name="my_contacts_done">Исполнено</string>
 </resources>

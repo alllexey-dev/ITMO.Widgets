@@ -44,7 +44,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выключено в настройках iOS. Без него проверки не приходят вовремя."
+            "value" : "Выключено въ уставѣ iOS. Безъ него провѣрки не поспѣваютъ."
           }
         }
       }
@@ -68,7 +68,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть настройки"
+            "value" : "Открыть уставъ"
           }
         }
       }
@@ -92,7 +92,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запрещено ограничениями устройства"
+            "value" : "Воспрещено ограниченіями аппарата"
           }
         }
       }
@@ -116,7 +116,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновление контента"
+            "value" : "Обновленіе содержимаго"
           }
         }
       }
@@ -140,7 +140,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без уведомлений работает только через itmo-widgets-agent на компьютере или сервере"
+            "value" : "Безъ извѣщеній работаетъ лишь чрезъ itmo-widgets-agent на вашей собственной вычислительной машинѣ"
           }
         }
       }
@@ -164,7 +164,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автозапись на спорт"
+            "value" : "Самозапись на гимнастику"
           }
         }
       }
@@ -188,7 +188,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В Telegram-канале ITMO.Widgets"
+            "value" : "Въ Telegram-листкѣ ITMO.Widgets"
           }
         }
       }
@@ -212,7 +212,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вопросы и баги"
+            "value" : "Вопросы и оплошности"
           }
         }
       }
@@ -236,7 +236,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Понятно"
+            "value" : "Слушаюсь"
           }
         }
       }
@@ -260,7 +260,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пока не всё работает как на Android"
+            "value" : "Покуда не все исправно, какъ на Android"
           }
         }
       }
@@ -284,7 +284,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бета для iPhone"
+            "value" : "Пробное изданіе для iPhone"
           }
         }
       }
@@ -308,7 +308,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Колокольчик обновляется, только пока приложение открыто"
+            "value" : "Колокольчикъ обновляется, лишь покуда приложеніе отворено"
           }
         }
       }
@@ -332,7 +332,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уведомлений пока нет"
+            "value" : "Извѣщеній покуда нѣтъ"
           }
         }
       }
@@ -356,7 +356,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Так бывает после установки не через AltStore: с SideStore и Sideloadly виджеты не работают"
+            "value" : "Такъ бываетъ послѣ установки не чрезъ AltStore: съ SideStore и Sideloadly окошечки не работаютъ"
           }
         }
       }
@@ -380,7 +380,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виджеты просят войти"
+            "value" : "Окошечки просятъ войти"
           }
         }
       }
@@ -404,7 +404,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы записывать пары в календарь «ITMO.Widgets» и обновлять их, когда меняется расписание"
+            "value" : "Дабы вносить пары въ календарь «ITMO.Widgets» и обновлять ихъ, когда мѣняется росписаніе"
           }
         }
       }
@@ -428,7 +428,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открывает пропуск"
+            "value" : "Отворяетъ подорожную"
           }
         }
       }
@@ -452,7 +452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поделиться"
+            "value" : "Подѣлиться"
           }
         }
       }
@@ -476,7 +476,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбрать"
+            "value" : "Избрать"
           }
         }
       }
@@ -500,7 +500,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Последний день"
+            "value" : "Послѣдній день"
           }
         }
       }
@@ -548,7 +548,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть раздел"
+            "value" : "Открыть отдѣлъ"
           }
         }
       }
@@ -572,7 +572,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Раздел"
+            "value" : "Отдѣлъ"
           }
         }
       }
@@ -596,7 +596,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID подтверждает, что устройство подключаете вы"
+            "value" : "Face ID удостовѣряетъ, что аппаратъ подключаете именно вы"
           }
         }
       }
@@ -716,7 +716,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Камера нужна, чтобы сканировать QR-коды для подключения устройств"
+            "value" : "Фотографическій аппаратъ надобенъ, дабы читать QR-коды для подключенія аппаратовъ"
           }
         }
       }
@@ -740,7 +740,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Наведите камеру на QR-код на экране устройства"
+            "value" : "Наведите объективъ на QR-кодъ на экранѣ аппарата"
           }
         }
       }
@@ -788,7 +788,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ в %2$@"
+            "value" : "%1$@ въ %2$@"
           }
         }
       }
@@ -836,7 +836,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите, чтобы обновить"
+            "value" : "Коснитесь, дабы обновить"
           }
         }
       }
@@ -860,7 +860,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите, чтобы показать"
+            "value" : "Коснитесь, дабы показать"
           }
         }
       }
@@ -956,7 +956,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ и ещё %2$lld"
+            "value" : "%1$@ и еще %2$lld"
           }
         }
       }
@@ -4232,7 +4232,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Программирование"
+            "value" : "Программированіе"
           }
         }
       }

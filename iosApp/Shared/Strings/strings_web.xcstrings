@@ -20,7 +20,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ещё"
+            "value" : "Еще"
           }
         }
       }
@@ -44,7 +44,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На телефоне нет сессии ITMO.ID. Войдите один раз, и сайты будут открываться сразу"
+            "value" : "На телефонномъ аппаратѣ нѣтъ сеанса ITMO.ID. Войдите единожды, и сайты будутъ отворяться сразу"
           }
         }
       }
@@ -68,7 +68,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сайты попросят войти"
+            "value" : "Сайты попросятъ войти"
           }
         }
       }
@@ -92,7 +92,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сервисы ИТМО"
+            "value" : "Учрежденія ИТМО"
           }
         }
       }
@@ -140,7 +140,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Баллы текущего семестра"
+            "value" : "Баллы текущаго семестра"
           }
         }
       }
@@ -188,7 +188,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обращения в службы университета"
+            "value" : "Обращенія въ службы университета"
           }
         }
       }
@@ -332,7 +332,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "LMS кафедры ВТ"
+            "value" : "LMS каѳедры ВТ"
           }
         }
       }
@@ -356,7 +356,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Курсы и учебные материалы"
+            "value" : "Курсы и учебные матеріалы"
           }
         }
       }
@@ -380,7 +380,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сайт кафедры ВТ"
+            "value" : "Сайтъ каѳедры ВТ"
           }
         }
       }
@@ -404,7 +404,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Назад"
+            "value" : "Назадъ"
           }
         }
       }
@@ -428,7 +428,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировать ссылку"
+            "value" : "Переписать ссылку"
           }
         }
       }
@@ -452,7 +452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Версия для ПК"
+            "value" : "Версія для ПК"
           }
         }
       }
@@ -476,7 +476,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ОК"
+            "value" : "Добро"
           }
         }
       }
@@ -500,7 +500,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось скачать файл. Попробуйте открыть страницу в браузере"
+            "value" : "Не удалось скачать файлъ. Попробуйте открыть страницу въ обозрѣвателѣ"
           }
         }
       }
@@ -524,7 +524,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скачиваем файл"
+            "value" : "Скачиваемъ файлъ"
           }
         }
       }
@@ -548,7 +548,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проверьте подключение к интернету и попробуйте ещё раз"
+            "value" : "Провѣрьте телеграфъ и извольте попытаться паки"
           }
         }
       }
@@ -596,7 +596,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть в браузере"
+            "value" : "Открыть въ обозрѣвателѣ"
           }
         }
       }
@@ -620,7 +620,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет приложения, чтобы открыть файл"
+            "value" : "Нѣтъ приложенія, дабы открыть файлъ"
           }
         }
       }
@@ -644,7 +644,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вперёд"
+            "value" : "Впередъ"
           }
         }
       }
@@ -668,7 +668,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылка скопирована"
+            "value" : "Ссылка переписана"
           }
         }
       }
@@ -692,7 +692,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ещё"
+            "value" : "Еще"
           }
         }
       }
@@ -740,7 +740,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поделиться"
+            "value" : "Подѣлиться"
           }
         }
       }

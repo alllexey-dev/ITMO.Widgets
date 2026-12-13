@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="links_visibility_all_review">Послѣ провѣрки</string>
+    <string name="links_visibility_flow_review">%1$s · послѣ провѣрки</string>
+    <string name="links_status_pending">на провѣркѣ</string>
+    <string name="links_invalid_url">Потребна ссылка https://</string>
+    <string name="links_title_too_long">Не болѣе 120 знаковъ</string>
+    <string name="links_previous">Съ прошлыхъ лѣтъ</string>
+    <string name="links_empty">Ссылокъ покуда нѣтъ</string>
+    <string name="links_editor_edit">Исправить ссылку</string>
+    <string name="links_name_hint">Названіе</string>
+    <string name="links_who_sees">Кто видитъ</string>
+    <string name="links_connection_required">Подѣлиться можно съ подключеніемъ къ ITMO.Widgets</string>
+    <string name="links_author">Сочинитель: %1$s</string>
+    <string name="links_copy">Переписать ссылку</string>
+    <string name="links_copied">Ссылка переписана</string>
+    <string name="links_pin">Закрѣпить</string>
+    <string name="links_unpin">Открѣпить</string>
+    <string name="links_edit">Исправить</string>
+    <string name="links_delete">Изничтожить</string>
+    <string name="links_delete_confirm">Изничтожить ссылку?</string>
+    <string name="links_report">Подать жалобу</string>
+    <string name="links_pinned">закрѣплена</string>
+    <string name="links_report_broken">Не отворяется</string>
+    <string name="links_report_wrong_subject">Иной предметъ</string>
+    <string name="links_report_spam">Спамъ</string>
+    <string name="links_report_other">Прочее</string>
+    <string name="links_report_comment">Примѣчаніе</string>
+    <string name="links_report_send">Отослать</string>
+</resources>

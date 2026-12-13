@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_editor_new">Новый отзывъ</string>
+    <string name="review_editor_edit">Исправить отзывъ</string>
+    <string name="review_editor_close">Затворить</string>
+    <string name="review_subject_hint">Предметъ</string>
+    <string name="review_text_hint">Отзывъ</string>
+    <string name="review_anonymous">Безымянно</string>
+    <string name="review_anonymous_off">Имя будетъ видно всѣмъ</string>
+    <string name="review_send">Отослать</string>
+    <string name="review_text_too_short">Не короче %1$d знаковъ</string>
+    <string name="review_text_too_long">Не болѣе %1$d знаковъ</string>
+    <string name="review_subject_too_long">Не болѣе %1$d знаковъ</string>
+    <string name="review_discard_title">Не сохранять отзывъ?</string>
+    <string name="review_report_title">Жалоба на отзывъ</string>
+    <string name="review_report_offensive">Оскорбленія</string>
+    <string name="review_report_wrong_teacher">Не тотъ наставникъ</string>
+    <string name="review_report_spam">Спамъ</string>
+    <string name="review_report_other">Прочее</string>
+    <string name="review_report_comment">Примѣчаніе</string>
+    <string name="review_report_send">Отослать</string>
+</resources>

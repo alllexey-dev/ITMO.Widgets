@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="itmo_web_more">Еще</string>
+    <string name="itmo_web_back">Назадъ</string>
+    <string name="itmo_web_forward">Впередъ</string>
+    <string name="itmo_web_external">Открыть въ обозрѣвателѣ</string>
+    <string name="itmo_web_copy_link">Переписать ссылку</string>
+    <string name="itmo_web_link_copied">Ссылка переписана</string>
+    <string name="itmo_web_share">Подѣлиться</string>
+    <string name="itmo_web_error_description">Провѣрьте телеграфъ и извольте попытаться паки</string>
+    <string name="itmo_web_download_started">Скачиваемъ файлъ</string>
+    <string name="itmo_web_download_failed">Не удалось скачать файлъ. Попробуйте открыть страницу въ обозрѣвателѣ</string>
+    <string name="itmo_web_file_open_failed">Нѣтъ приложенія, дабы открыть файлъ</string>
+    <string name="itmo_services_title">Учрежденія ИТМО</string>
+    <string name="itmo_services_more">Еще</string>
+    <string name="itmo_services_sign_in_title">Сайты попросятъ войти</string>
+    <string name="itmo_services_sign_in_text">На телефонномъ аппаратѣ нѣтъ сеанса ITMO.ID. Войдите единожды, и сайты будутъ отворяться сразу</string>
+    <string name="itmo_site_bars_subtitle">Баллы текущаго семестра</string>
+    <string name="itmo_site_helpdesk_subtitle">Обращенія въ службы университета</string>
+    <string name="itmo_site_se_subtitle">Сайтъ каѳедры ВТ</string>
+    <string name="itmo_site_se_lms">LMS каѳедры ВТ</string>
+    <string name="itmo_site_se_lms_subtitle">Курсы и учебные матеріалы</string>
+    <string name="itmo_web_dialog_ok">Добро</string>
+    <string name="itmo_web_desktop">Версія для ПК</string>
+</resources>

@@ -20,7 +20,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировано"
+            "value" : "Переписано"
           }
         }
       }
@@ -44,7 +44,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировать логин"
+            "value" : "Переписать логинъ"
           }
         }
       }
@@ -68,7 +68,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировать пароль"
+            "value" : "Переписать пароль"
           }
         }
       }
@@ -92,7 +92,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировать команду ssh"
+            "value" : "Переписать команду ssh"
           }
         }
       }
@@ -116,7 +116,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Логин"
+            "value" : "Логинъ"
           }
         }
       }
@@ -140,7 +140,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Её выдают студентам ВТ."
+            "value" : "Ее выдаютъ студентамъ ВТ."
           }
         }
       }
@@ -164,7 +164,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Учётной записи нет"
+            "value" : "Учетной записи нѣтъ"
           }
         }
       }
@@ -260,7 +260,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Работает на %1$@ и на сервере helios: ssh, порт %2$@"
+            "value" : "Работаетъ на %1$@ и на вычислительной машинѣ helios: ssh, портъ %2$@"
           }
         }
       }
@@ -284,7 +284,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Войдите в ITMO.ID на этом телефоне, и пароль появится здесь."
+            "value" : "Войдите въ ITMO.ID на семъ телефонномъ аппаратѣ, и пароль явится здѣсь."
           }
         }
       }
@@ -308,7 +308,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сайт se.ifmo.ru не открылся"
+            "value" : "Сайтъ se.ifmo.ru не открылся"
           }
         }
       }
@@ -332,7 +332,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Логин и пароль se.ifmo.ru и helios"
+            "value" : "Логинъ и пароль se.ifmo.ru и helios"
           }
         }
       }
@@ -356,7 +356,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Учётная запись ВТ"
+            "value" : "Учетная запись ВТ"
           }
         }
       }

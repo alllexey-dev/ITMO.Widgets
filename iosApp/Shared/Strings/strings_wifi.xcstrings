@@ -44,7 +44,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировано"
+            "value" : "Переписано"
           }
         }
       }
@@ -68,7 +68,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пароль скопирован: выберите ITMO-Corp и введите логин"
+            "value" : "Пароль переписанъ: изберите ITMO-Corp и введите логинъ"
           }
         }
       }
@@ -92,7 +92,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировать логин"
+            "value" : "Переписать логинъ"
           }
         }
       }
@@ -116,7 +116,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировать пароль"
+            "value" : "Переписать пароль"
           }
         }
       }
@@ -140,7 +140,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Логин"
+            "value" : "Логинъ"
           }
         }
       }
@@ -188,7 +188,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сеть"
+            "value" : "Сѣть"
           }
         }
       }
@@ -212,7 +212,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Получите его в ИСУ кнопкой «Получить или изменить пароль Wi-Fi» и вернитесь сюда."
+            "value" : "Получите его въ ИСУ кнопкой «Получить или изменить пароль Wi-Fi» и вернитесь сюда."
           }
         }
       }
@@ -236,7 +236,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пароля Wi-Fi ещё нет"
+            "value" : "Пароля отъ безпроводнаго телеграфа еще нѣтъ"
           }
         }
       }
@@ -356,7 +356,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сеть не сохранилась. Пароль скопирован: выберите ITMO-Corp в настройках Wi-Fi"
+            "value" : "Сѣть не сохранилась. Пароль переписанъ: изберите ITMO-Corp въ настройкахъ Wi-Fi"
           }
         }
       }
@@ -380,7 +380,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сеть ITMO-Corp сохранена"
+            "value" : "Сѣть ITMO-Corp сохранена"
           }
         }
       }
@@ -404,7 +404,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Войдите в ITMO.ID на этом телефоне, и пароль появится здесь."
+            "value" : "Войдите въ ITMO.ID на семъ телефонномъ аппаратѣ, и пароль явится здѣсь."
           }
         }
       }
@@ -452,7 +452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wi-Fi"
+            "value" : "Безпроводный телеграфъ"
           }
         }
       }
