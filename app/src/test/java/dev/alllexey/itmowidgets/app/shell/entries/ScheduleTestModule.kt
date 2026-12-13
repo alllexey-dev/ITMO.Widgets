@@ -56,7 +56,10 @@ internal fun scheduleTestModule(schedules: FakeScheduleRepository = ScheduleSamp
     single<AcademicTimeProvider> { ScheduleSamples.time }
     single { BuildingDirectory(emptyList()) }
     single<ScheduleDays> {
-        ScheduleDaysImpl(schedules, NoCache, FakeScheduleChangesRepository(), NoPendingSport, NoAutoSign, ScheduleSamples.time)
+        ScheduleDaysImpl(
+            schedules, NoCache, FakeScheduleChangesRepository(), NoPendingSport, NoAutoSign, ScheduleSamples.time,
+            AppDispatchers(Dispatchers.Main, Dispatchers.Main, Dispatchers.Main),
+        )
     }
     single<TeacherScheduleDays> { NoTeacherLessons }
     viewModel { ScheduleFeedViewModel(get<SavedStateHandle>(), get(), get(), get(), NoCalendarSync, FakeAppForeground(), AppDispatchers(Dispatchers.Main, Dispatchers.Main, Dispatchers.Main)) }
