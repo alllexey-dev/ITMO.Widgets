@@ -28,12 +28,16 @@ enum class ItmoSite(val id: String, val icon: AppIcon, val url: String, val host
      */
     SE("se", AppIcon.BRAND_VT, "https://se.ifmo.ru/", setOf("se.ifmo.ru")),
 
-    /** The department's course platform; signs in at its own Keycloak, through its gateway. */
+    /**
+     * The department's course platform; signs in at its own Keycloak, through its gateway. It starts at the student's
+     * cabinet (`spa.`, «ЛК Студента», the programmes a student studies), where the sign-in also returns; `lms.` is
+     * the public catalogue.
+     */
     SE_LMS(
         "se_lms",
         AppIcon.BRAND_VT_LMS,
-        "https://lms.tuxedo.se.ifmo.ru/",
-        setOf("lms.tuxedo.se.ifmo.ru", "sso.tuxedo.se.ifmo.ru", "api.tuxedo.se.ifmo.ru"),
+        "https://spa.tuxedo.se.ifmo.ru/",
+        setOf("spa.tuxedo.se.ifmo.ru", "lms.tuxedo.se.ifmo.ru", "sso.tuxedo.se.ifmo.ru", "api.tuxedo.se.ifmo.ru"),
     ),
 
     /** The physics faculty's Moodle; its sign-in page has an ITMO.ID button (`physics-study`). */

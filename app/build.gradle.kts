@@ -208,6 +208,8 @@ dependencies {
     // The BARS engine of di/RecordbookModule: OkHttp with the BARS timeouts, apart from MyITMO's engine.
     implementation(libs.ktor.client.okhttp)
     implementation(libs.androidx.datastore.preferences)
+    // Page scripts of the ITMO browser (addDocumentStartJavaScript, ADR 0044).
+    implementation(libs.androidx.webkit)
     // Storage foundation: okio files, DataStore by okio path, the common lock of AtomicTextFile.
     implementation(libs.androidx.datastore.preferences.core)
     implementation(libs.okio)

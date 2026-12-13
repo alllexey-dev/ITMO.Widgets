@@ -146,6 +146,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.compose.KoinContext
 import org.koin.core.Koin
+import dev.alllexey.itmowidgets.core.storage.DeviceHintPreferences
+import dev.alllexey.itmowidgets.core.testing.InMemoryPreferencesDataStore
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -228,6 +230,7 @@ class AccountEntriesTest {
                     viewModel { IsuMessagesViewModel(NoIsuMessages, FixedAcademicTime()) }
                     single<WidgetPreviewFactory> { NoPreviews }
                     single { ShareLinkFactory("https://widgets.alllexey.dev") }
+                    single { DeviceHintPreferences(InMemoryPreferencesDataStore()) }
                     single<UpdateAction> { NoUpdateAction }
                     single { AppUpdateCopy.Download }
                 },
