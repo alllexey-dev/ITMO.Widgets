@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wifi_title">Безпроводный телеграфъ</string>
+    <string name="wifi_network">Сѣть</string>
+    <string name="wifi_login">Логинъ</string>
+    <string name="wifi_copy_login">Переписать логинъ</string>
+    <string name="wifi_copy_password">Переписать пароль</string>
+    <string name="wifi_copied">Переписано</string>
+    <string name="wifi_saved">Сѣть ITMO-Corp сохранена</string>
+    <string name="wifi_save_failed">Сѣть не сохранилась. Пароль переписанъ: изберите ITMO-Corp въ настройкахъ Wi-Fi</string>
+    <string name="wifi_copied_open_settings">Пароль переписанъ: изберите ITMO-Corp и введите логинъ</string>
+    <string name="wifi_no_password_title">Пароля отъ безпроводнаго телеграфа еще нѣтъ</string>
+    <string name="wifi_no_password_description">Получите его въ ИСУ кнопкой «Получить или изменить пароль Wi-Fi» и вернитесь сюда.</string>
+    <string name="wifi_sign_in_description">Войдите въ ITMO.ID на семъ телефонномъ аппаратѣ, и пароль явится здѣсь.</string>
+</resources>

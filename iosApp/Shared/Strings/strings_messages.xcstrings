@@ -20,7 +20,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Архив"
+            "value" : "Архивъ"
           }
         }
       }
@@ -44,7 +44,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вложений: %1$lld"
+            "value" : "Вложеній: %1$lld"
           }
         }
       }
@@ -68,7 +68,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В архиве пусто"
+            "value" : "Въ архивѣ пусто"
           }
         }
       }
@@ -92,7 +92,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сообщения прошлых лет ИСУ хранит в архиве"
+            "value" : "Письма прошлыхъ лѣтъ ИСУ хранитъ въ архивѣ"
           }
         }
       }
@@ -116,7 +116,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сообщений нет"
+            "value" : "Писемъ нѣтъ"
           }
         }
       }
@@ -140,7 +140,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Здесь появятся письма преподавателей и деканата из ИСУ за этот год"
+            "value" : "Здѣсь явятся письма наставниковъ и деканата изъ ИСУ за сей годъ"
           }
         }
       }
@@ -164,7 +164,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сообщения не загрузились"
+            "value" : "Письма не загрузились"
           }
         }
       }
@@ -188,7 +188,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл не скачался"
+            "value" : "Файлъ не скачался"
           }
         }
       }
@@ -212,7 +212,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вложения"
+            "value" : "Вложенія"
           }
         }
       }
@@ -236,7 +236,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Входящие"
+            "value" : "Входящія"
           }
         }
       }
@@ -260,7 +260,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Архив"
+            "value" : "Архивъ"
           }
         }
       }
@@ -308,7 +308,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл"
+            "value" : "Файлъ"
           }
         }
       }
@@ -332,7 +332,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изображение"
+            "value" : "Изображеніе"
           }
         }
       }
@@ -380,7 +380,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Документ Word"
+            "value" : "Документъ Word"
           }
         }
       }
@@ -428,7 +428,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не загрузилось. Повторить"
+            "value" : "Не загрузилось. Паки"
           }
         }
       }
@@ -452,7 +452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет приложения, чтобы открыть этот файл"
+            "value" : "Нѣтъ приложенія, дабы открыть сей файлъ"
           }
         }
       }
@@ -476,7 +476,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИСУ не узнаёт вход"
+            "value" : "ИСУ не признаетъ входа"
           }
         }
       }
@@ -500,7 +500,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Войдите в ITMO.ID на этом телефоне, и сообщения откроются."
+            "value" : "Войдите въ ITMO.ID на семъ телефонномъ аппаратѣ, и письма откроются."
           }
         }
       }
@@ -524,7 +524,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сообщения ИСУ"
+            "value" : "Почта ИСУ"
           }
         }
       }
@@ -548,7 +548,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не прочитано"
+            "value" : "Не прочтено"
           }
         }
       }
@@ -611,25 +611,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld непрочитанных"
+                  "value" : "%1$lld непрочтенныхъ"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld непрочитанных"
+                  "value" : "%1$lld непрочтенныхъ"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld непрочитанное"
+                  "value" : "%1$lld непрочтенное"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld непрочитанных"
+                  "value" : "%1$lld непрочтенныхъ"
                 }
               }
             }
@@ -656,7 +656,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В ИСУ сообщение останется непрочитанным"
+            "value" : "Въ ИСУ письмо останется непрочтеннымъ"
           }
         }
       }

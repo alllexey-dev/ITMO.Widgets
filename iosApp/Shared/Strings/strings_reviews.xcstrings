@@ -20,7 +20,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Анонимно"
+            "value" : "Безымянно"
           }
         }
       }
@@ -44,7 +44,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Имя будет видно всем"
+            "value" : "Имя будетъ видно всѣмъ"
           }
         }
       }
@@ -92,7 +92,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не сохранять отзыв?"
+            "value" : "Не сохранять отзывъ?"
           }
         }
       }
@@ -116,7 +116,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Закрыть"
+            "value" : "Затворить"
           }
         }
       }
@@ -140,7 +140,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изменить отзыв"
+            "value" : "Исправить отзывъ"
           }
         }
       }
@@ -164,7 +164,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новый отзыв"
+            "value" : "Новый отзывъ"
           }
         }
       }
@@ -188,7 +188,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Комментарий"
+            "value" : "Примѣчаніе"
           }
         }
       }
@@ -212,7 +212,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оскорбления"
+            "value" : "Оскорбленія"
           }
         }
       }
@@ -236,7 +236,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Другое"
+            "value" : "Прочее"
           }
         }
       }
@@ -260,7 +260,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправить"
+            "value" : "Отослать"
           }
         }
       }
@@ -284,7 +284,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спам"
+            "value" : "Спамъ"
           }
         }
       }
@@ -308,7 +308,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Жалоба на отзыв"
+            "value" : "Жалоба на отзывъ"
           }
         }
       }
@@ -332,7 +332,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не тот преподаватель"
+            "value" : "Не тотъ наставникъ"
           }
         }
       }
@@ -380,7 +380,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправить"
+            "value" : "Отослать"
           }
         }
       }
@@ -404,7 +404,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Предмет"
+            "value" : "Предметъ"
           }
         }
       }
@@ -428,7 +428,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не больше %1$lld символов"
+            "value" : "Не болѣе %1$lld знаковъ"
           }
         }
       }
@@ -452,7 +452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отзыв"
+            "value" : "Отзывъ"
           }
         }
       }
@@ -476,7 +476,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не больше %1$lld символов"
+            "value" : "Не болѣе %1$lld знаковъ"
           }
         }
       }
@@ -500,7 +500,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не короче %1$lld символов"
+            "value" : "Не короче %1$lld знаковъ"
           }
         }
       }

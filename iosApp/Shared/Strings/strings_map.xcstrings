@@ -20,7 +20,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Корпус"
+            "value" : "Корпусъ"
           }
         }
       }
@@ -44,7 +44,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Закрыть"
+            "value" : "Затворить"
           }
         }
       }
@@ -68,7 +68,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показать корпус целиком"
+            "value" : "Показать корпусъ цѣликомъ"
           }
         }
       }
@@ -92,7 +92,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld этаж"
+            "value" : "%1$lld этажъ"
           }
         }
       }
@@ -164,7 +164,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Банкомат"
+            "value" : "Банкоматъ"
           }
         }
       }
@@ -188,7 +188,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Велопарковка"
+            "value" : "Стоянка велосипедовъ"
           }
         }
       }
@@ -236,7 +236,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Гардероб"
+            "value" : "Гардеробъ"
           }
         }
       }
@@ -260,7 +260,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Конференц-зал"
+            "value" : "Залъ собраній"
           }
         }
       }
@@ -284,7 +284,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коворкинг"
+            "value" : "Коворкингъ"
           }
         }
       }
@@ -308,7 +308,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аудитория"
+            "value" : "Аудиторія"
           }
         }
       }
@@ -332,7 +332,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход"
+            "value" : "Входъ"
           }
         }
       }
@@ -356,7 +356,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фитнес-зал"
+            "value" : "Гимнастическій залъ"
           }
         }
       }
@@ -380,7 +380,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Еда"
+            "value" : "Ѣда"
           }
         }
       }
@@ -404,7 +404,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Медкабинет"
+            "value" : "Врачебный кабинетъ"
           }
         }
       }
@@ -428,7 +428,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Библиотека"
+            "value" : "Библіотека"
           }
         }
       }
@@ -452,7 +452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Раздевалка"
+            "value" : "Раздѣвалка"
           }
         }
       }
@@ -524,7 +524,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Офис"
+            "value" : "Контора"
           }
         }
       }
@@ -548,7 +548,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Туалет"
+            "value" : "Уборная"
           }
         }
       }
@@ -572,7 +572,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Студофис"
+            "value" : "Студенческая контора"
           }
         }
       }
@@ -620,7 +620,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загружаем план…"
+            "value" : "Загружаемъ планъ…"
           }
         }
       }
@@ -644,7 +644,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У корпуса нет плана"
+            "value" : "У корпуса нѣтъ плана"
           }
         }
       }
@@ -668,7 +668,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть в Картах"
+            "value" : "Открыть въ Картахъ"
           }
         }
       }
@@ -716,7 +716,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Гардероб"
+            "value" : "Гардеробъ"
           }
         }
       }
@@ -788,7 +788,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Еда"
+            "value" : "Ѣда"
           }
         }
       }
@@ -812,7 +812,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Медпункт"
+            "value" : "Врачебный пунктъ"
           }
         }
       }
@@ -836,7 +836,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Библиотека"
+            "value" : "Библіотека"
           }
         }
       }
@@ -860,7 +860,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Туалеты"
+            "value" : "Уборныя"
           }
         }
       }
@@ -884,7 +884,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Студофис"
+            "value" : "Студенческая контора"
           }
         }
       }
@@ -932,7 +932,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ нет на плане, показана %2$@"
+            "value" : "%1$@ нѣтъ на планѣ, показана %2$@"
           }
         }
       }
@@ -956,7 +956,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Помещение"
+            "value" : "Помѣщеніе"
           }
         }
       }
@@ -980,7 +980,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аудитории %1$@ нет на плане"
+            "value" : "Аудиторіи %1$@ нѣтъ на планѣ"
           }
         }
       }
@@ -1052,7 +1052,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход"
+            "value" : "Входъ"
           }
         }
       }
@@ -1124,7 +1124,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дальше"
+            "value" : "Далѣе"
           }
         }
       }
@@ -1148,7 +1148,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Путь по плану не найден"
+            "value" : "Путь по плану не сысканъ"
           }
         }
       }
@@ -1196,7 +1196,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Найдите место или нажмите на него на плане"
+            "value" : "Сыщите мѣсто или нажмите на него на планѣ"
           }
         }
       }
@@ -1244,7 +1244,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Назад"
+            "value" : "Назадъ"
           }
         }
       }
@@ -1268,7 +1268,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Шаг %1$lld из %2$lld"
+            "value" : "Шагъ %1$lld изъ %2$lld"
           }
         }
       }
@@ -1292,7 +1292,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поменять местами"
+            "value" : "Помѣнять мѣстами"
           }
         }
       }
@@ -1316,7 +1316,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ничего не нашлось"
+            "value" : "Ничего не сыскалось"
           }
         }
       }
@@ -1340,7 +1340,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аудитория или место"
+            "value" : "Аудиторія или мѣсто"
           }
         }
       }
@@ -1364,7 +1364,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В других корпусах"
+            "value" : "Въ иныхъ корпусахъ"
           }
         }
       }
@@ -1436,7 +1436,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По лестнице вниз на %1$lld этаж"
+            "value" : "По лѣстницѣ внизъ на %1$lld этажъ"
           }
         }
       }
@@ -1460,7 +1460,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спуск"
+            "value" : "Спускъ"
           }
         }
       }
@@ -1508,7 +1508,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По %1$lld этажу к %2$@: вход на плане не отмечен"
+            "value" : "По %1$lld этажу къ %2$@: входъ на планѣ не отмѣченъ"
           }
         }
       }
@@ -1532,7 +1532,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld этаж"
+            "value" : "%1$lld этажъ"
           }
         }
       }
@@ -1556,7 +1556,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По %1$lld этажу к выходу"
+            "value" : "По %1$lld этажу къ выходу"
           }
         }
       }
@@ -1580,7 +1580,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По %1$lld этажу до выхода во двор"
+            "value" : "По %1$lld этажу до выхода во дворъ"
           }
         }
       }
@@ -1604,7 +1604,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По %1$lld этажу до лестницы"
+            "value" : "По %1$lld этажу до лѣстницы"
           }
         }
       }
@@ -1652,7 +1652,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Путь по плану не найден: %1$@, %2$@"
+            "value" : "Путь по плану не сысканъ: %1$@, %2$@"
           }
         }
       }
@@ -1676,7 +1676,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы уже здесь: %1$@"
+            "value" : "Вы уже здѣсь: %1$@"
           }
         }
       }
@@ -1700,7 +1700,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По лестнице на %1$lld этаж"
+            "value" : "По лѣстницѣ на %1$lld этажъ"
           }
         }
       }
@@ -1724,7 +1724,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подъём"
+            "value" : "Подъемъ"
           }
         }
       }
@@ -1748,7 +1748,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Через двор"
+            "value" : "Черезъ дворъ"
           }
         }
       }
@@ -1772,7 +1772,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двор"
+            "value" : "Дворъ"
           }
         }
       }
@@ -1796,7 +1796,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Через двор ко входу"
+            "value" : "Черезъ дворъ ко входу"
           }
         }
       }

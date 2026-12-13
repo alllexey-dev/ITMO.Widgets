@@ -20,7 +20,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Назначено общежитие"
+            "value" : "Назначено общежитіе"
           }
         }
       }
@@ -44,7 +44,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Место в очереди на общежитие"
+            "value" : "Мѣсто въ очереди на общежитіе"
           }
         }
       }
@@ -68,7 +68,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбрать дату заселения"
+            "value" : "Избрать число заселенія"
           }
         }
       }
@@ -92,7 +92,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дата выбрана. Перед заселением ИТМО должен подтвердить документы"
+            "value" : "Число избрано. Предъ заселеніемъ ИТМО долженъ подтвердить документы"
           }
         }
       }
@@ -116,7 +116,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИТМО пока не запросил документы"
+            "value" : "ИТМО покуда не запросилъ документовъ"
           }
         }
       }
@@ -140,7 +140,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Документы для заселения"
+            "value" : "Документы для заселенія"
           }
         }
       }
@@ -164,7 +164,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как заселиться"
+            "value" : "Какъ заселиться"
           }
         }
       }
@@ -212,7 +212,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда вы встанете в очередь в My ITMO, здесь появится ваш этап"
+            "value" : "Когда вы встанете въ очередь въ My ITMO, здѣсь явится вашъ этапъ"
           }
         }
       }
@@ -236,7 +236,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заявки на общежитие нет"
+            "value" : "Прошенія объ общежитіи нѣтъ"
           }
         }
       }
@@ -260,7 +260,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Место в общежитии предоставлено"
+            "value" : "Мѣсто въ общежитіи предоставлено"
           }
         }
       }
@@ -284,7 +284,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На карте"
+            "value" : "На картѣ"
           }
         }
       }
@@ -308,7 +308,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Приложение видит этот этап с %1$@"
+            "value" : "Приложеніе видитъ сей этапъ съ %1$@"
           }
         }
       }
@@ -332,7 +332,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите дату заселения в My ITMO: время на выбор ограничено"
+            "value" : "Изберите число заселенія въ My ITMO: время на выборъ ограничено"
           }
         }
       }
@@ -356,7 +356,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваше общежитие"
+            "value" : "Ваше общежитіе"
           }
         }
       }
@@ -380,7 +380,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Место в очереди: %1$lld"
+            "value" : "Мѣсто въ очереди: %1$lld"
           }
         }
       }
@@ -404,7 +404,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда подойдёт очередь, ИТМО предоставит место"
+            "value" : "Когда подойдетъ очередь, ИТМО предоставитъ мѣсто"
           }
         }
       }
@@ -428,7 +428,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы живёте в общежитии ИТМО"
+            "value" : "Вы живете въ общежитіи ИТМО"
           }
         }
       }
@@ -452,7 +452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дата заселения выбрана"
+            "value" : "Число заселенія избрано"
           }
         }
       }
@@ -476,7 +476,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Место предоставлено"
+            "value" : "Мѣсто предоставлено"
           }
         }
       }
@@ -500,7 +500,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В очереди"
+            "value" : "Въ очереди"
           }
         }
       }
@@ -524,7 +524,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заселён"
+            "value" : "Заселенъ"
           }
         }
       }
@@ -548,7 +548,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заявка на общежитие"
+            "value" : "Прошеніе объ общежитіи"
           }
         }
       }
@@ -572,7 +572,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Общежитие"
+            "value" : "Общежитіе"
           }
         }
       }
@@ -596,7 +596,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Место предоставлено (видим с %1$@), время на выбор ограничено"
+            "value" : "Мѣсто предоставлено (видимъ съ %1$@), время на выборъ ограничено"
           }
         }
       }
@@ -620,7 +620,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите дату заселения"
+            "value" : "Изберите число заселенія"
           }
         }
       }
@@ -644,7 +644,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ — нужен для заселения"
+            "value" : "%1$@ — потребенъ для заселенія"
           }
         }
       }
@@ -668,7 +668,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Документ «%1$@»"
+            "value" : "Документъ «%1$@»"
           }
         }
       }
@@ -716,7 +716,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подробности — в My ITMO"
+            "value" : "Подробности — въ My ITMO"
           }
         }
       }
@@ -764,7 +764,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Документы загружаются в My ITMO"
+            "value" : "Документы загружаются въ My ITMO"
           }
         }
       }

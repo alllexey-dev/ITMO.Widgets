@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dormitory_title">Общежитіе</string>
+    <string name="dormitory_stage_queue">Въ очереди</string>
+    <string name="dormitory_stage_place_offered">Мѣсто предоставлено</string>
+    <string name="dormitory_stage_date_chosen">Число заселенія избрано</string>
+    <string name="dormitory_stage_settled">Заселенъ</string>
+    <string name="dormitory_stage_unknown">Прошеніе объ общежитіи</string>
+    <string name="dormitory_queue_place">Мѣсто въ очереди: %1$d</string>
+    <string name="dormitory_queue_text">Когда подойдетъ очередь, ИТМО предоставитъ мѣсто</string>
+    <string name="dormitory_place_offered_text">Изберите число заселенія въ My ITMO: время на выборъ ограничено</string>
+    <string name="dormitory_date_chosen_text">Число избрано. Предъ заселеніемъ ИТМО долженъ подтвердить документы</string>
+    <string name="dormitory_settled_text">Вы живете въ общежитіи ИТМО</string>
+    <string name="dormitory_unknown_text">Подробности — въ My ITMO</string>
+    <string name="dormitory_place_offered_seen">Приложеніе видитъ сей этапъ съ %1$s</string>
+    <string name="dormitory_choose_date">Избрать число заселенія</string>
+    <string name="dormitory_place_section">Ваше общежитіе</string>
+    <string name="dormitory_on_map">На картѣ</string>
+    <string name="dormitory_instructions_section">Какъ заселиться</string>
+    <string name="dormitory_documents_section">Документы для заселенія</string>
+    <string name="dormitory_documents_none">ИТМО покуда не запросилъ документовъ</string>
+    <string name="dormitory_upload_subtitle">Документы загружаются въ My ITMO</string>
+    <string name="dormitory_todo_date_title">Изберите число заселенія</string>
+    <string name="dormitory_todo_date_reason">Мѣсто предоставлено (видимъ съ %1$s), время на выборъ ограничено</string>
+    <string name="dormitory_todo_document_title">Документъ «%1$s»</string>
+    <string name="dormitory_todo_document_reason">%1$s — потребенъ для заселенія</string>
+    <string name="dormitory_notification_offered_title">Мѣсто въ общежитіи предоставлено</string>
+    <string name="dormitory_bell_queue">Мѣсто въ очереди на общежитіе</string>
+    <string name="dormitory_bell_assigned">Назначено общежитіе</string>
+    <string name="dormitory_none_title">Прошенія объ общежитіи нѣтъ</string>
+    <string name="dormitory_none_text">Когда вы встанете въ очередь въ My ITMO, здѣсь явится вашъ этапъ</string>
+</resources>

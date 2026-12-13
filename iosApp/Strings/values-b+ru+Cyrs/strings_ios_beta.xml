@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ios_beta_notice_title">Пробное изданіе для iPhone</string>
+    <string name="ios_beta_notice_text">Покуда не все исправно, какъ на Android</string>
+    <string name="ios_beta_notifications_title">Извѣщеній покуда нѣтъ</string>
+    <string name="ios_beta_notifications_text">Колокольчикъ обновляется, лишь покуда приложеніе отворено</string>
+    <string name="ios_beta_agent_title">Самозапись на гимнастику</string>
+    <string name="ios_beta_agent_text">Безъ извѣщеній работаетъ лишь чрезъ itmo-widgets-agent на вашей собственной вычислительной машинѣ</string>
+    <string name="ios_beta_widgets_title">Окошечки просятъ войти</string>
+    <string name="ios_beta_widgets_text">Такъ бываетъ послѣ установки не чрезъ AltStore: съ SideStore и Sideloadly окошечки не работаютъ</string>
+    <string name="ios_beta_feedback_title">Вопросы и оплошности</string>
+    <string name="ios_beta_feedback_text">Въ Telegram-листкѣ ITMO.Widgets</string>
+    <string name="ios_beta_notice_done">Слушаюсь</string>
+</resources>

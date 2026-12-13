@@ -39,7 +39,9 @@
     <string name="schedule_sheet_queue_prediction">Запишемъ, когда занятіе откроютъ</string>
     <string name="schedule_sheet_booked_text">Запись и отмѣна — въ Гимнастикѣ</string>
     <string name="widget_preview_subject_english">Аглицкій языкъ</string>
+    <string name="widget_preview_subject_swimming">Плаваніе</string>
     <string name="widget_preview_subject_algorithms">Алгориѳмы и строенія данныхъ</string>
+    <string name="widget_preview_teacher">Ивановъ И. И.</string>
     <string name="schedule_bell_change_moved">%1$s: пара перенесена</string>
     <string name="schedule_bell_change_cancelled">%1$s: пара отмѣнена</string>
     <string name="schedule_bell_change_added">%1$s: новая пара</string>

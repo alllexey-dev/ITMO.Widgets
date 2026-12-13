@@ -20,7 +20,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешить"
+            "value" : "Разрѣшить"
           }
         }
       }
@@ -44,7 +44,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы проверки приходили вовремя, разрешите приложению работу без ограничений."
+            "value" : "Дабы провѣрки поспѣвали вовремя, разрѣшите приложенію работу безъ ограниченій."
           }
         }
       }
@@ -68,7 +68,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешите работу без ограничений."
+            "value" : "Разрѣшите работу безъ ограниченій."
           }
         }
       }
@@ -92,7 +92,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не сейчас"
+            "value" : "Не нынѣ"
           }
         }
       }
@@ -116,7 +116,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, без года"
+            "value" : "%1$@, безъ года"
           }
         }
       }
@@ -140,7 +140,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывать друзьям день рождения?"
+            "value" : "Показывать сотоварищамъ день рожденія?"
           }
         }
       }
@@ -164,7 +164,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешить"
+            "value" : "Разрѣшить"
           }
         }
       }
@@ -188,7 +188,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет доступа к календарю"
+            "value" : "Нѣтъ доступа къ календарю"
           }
         }
       }
@@ -212,7 +212,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не сейчас"
+            "value" : "Не нынѣ"
           }
         }
       }
@@ -236,7 +236,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть настройки"
+            "value" : "Открыть уставъ"
           }
         }
       }
@@ -260,7 +260,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы записывать пары в календарь телефона."
+            "value" : "Дабы вносить пары въ календарь телефоннаго аппарата."
           }
         }
       }
@@ -284,7 +284,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступ к календарю"
+            "value" : "Доступъ къ календарю"
           }
         }
       }
@@ -308,7 +308,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кто видит"
+            "value" : "Кто видитъ"
           }
         }
       }
@@ -332,7 +332,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "День рождения"
+            "value" : "День рожденія"
           }
         }
       }
@@ -356,7 +356,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сервер не ответил"
+            "value" : "Вычислительная машина не отвѣтила"
           }
         }
       }
@@ -380,7 +380,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Список друзей"
+            "value" : "Списокъ сотоварищей"
           }
         }
       }
@@ -404,7 +404,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Имя, группу и ИСУ видят все в ITMO.Widgets: это официальные данные ИТМО. День рождения показывается без года."
+            "value" : "Имя, группу и ИСУ видятъ всѣ въ ITMO.Widgets: это офиціальныя свѣдѣнія ИТМО. День рожденія показывается безъ года."
           }
         }
       }
@@ -428,7 +428,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расписание"
+            "value" : "Росписаніе"
           }
         }
       }
@@ -452,7 +452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спорт"
+            "value" : "Гимнастика"
           }
         }
       }
@@ -476,7 +476,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не выбрано"
+            "value" : "Не избрано"
           }
         }
       }
@@ -500,7 +500,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить аккаунт ITMO.Widgets"
+            "value" : "Изничтожить учетную запись ITMO.Widgets"
           }
         }
       }
@@ -524,7 +524,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удаление подтверждается входом в ИТМО. Данные ИТМО это не затронет."
+            "value" : "Изничтоженіе подтверждается входомъ въ ИТМО. Свѣдѣній ИТМО сіе не затронетъ."
           }
         }
       }
@@ -548,7 +548,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "С сервера, без возврата"
+            "value" : "Съ вычислительной машины, безвозвратно"
           }
         }
       }
@@ -572,7 +572,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Друзья"
+            "value" : "Сотоварищи"
           }
         }
       }
@@ -596,7 +596,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заявки, пары друзей и где они сейчас"
+            "value" : "Прошенія, пары сотоварищей и гдѣ они нынѣ"
           }
         }
       }
@@ -620,7 +620,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что даёт подключение"
+            "value" : "Что даетъ подключеніе"
           }
         }
       }
@@ -644,7 +644,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылки к предметам"
+            "value" : "Ссылки къ предметамъ"
           }
         }
       }
@@ -668,7 +668,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сейчас хранятся только на этом устройстве"
+            "value" : "Нынѣ хранятся лишь на семъ аппаратѣ"
           }
         }
       }
@@ -692,7 +692,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очередь на спорт"
+            "value" : "Очередь на гимнастику"
           }
         }
       }
@@ -716,7 +716,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Место займётся само, когда освободится"
+            "value" : "Мѣсто займется само, когда освободится"
           }
         }
       }
@@ -740,7 +740,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Код сервера на GitHub"
+            "value" : "Кодъ вычислительной машины на GitHub"
           }
         }
       }
@@ -788,7 +788,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "по умолчанию выключено"
+            "value" : "по умолчанію выключено"
           }
         }
       }
@@ -836,7 +836,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "к серверу ITMO.Widgets"
+            "value" : "къ вычислительной машинѣ ITMO.Widgets"
           }
         }
       }
@@ -860,7 +860,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Друзья, очередь на спорт и ссылки работают через сервер ITMO.Widgets. Его держат студенты, не ИТМО."
+            "value" : "Сотоварищи, очередь на гимнастику и ссылки работаютъ чрезъ вычислительную машину ITMO.Widgets. Ее содержатъ студенты, не ИТМО."
           }
         }
       }
@@ -884,7 +884,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что будет хранить сервер"
+            "value" : "Что будетъ хранить вычислительная машина"
           }
         }
       }
@@ -908,7 +908,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что хранит сервер"
+            "value" : "Что хранитъ вычислительная машина"
           }
         }
       }
@@ -932,7 +932,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключение"
+            "value" : "Подключеніе"
           }
         }
       }
@@ -1004,7 +1004,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записи удалятся с устройства, восстановить их не получится."
+            "value" : "Записи изничтожатся съ аппарата, возстановить ихъ не выйдетъ."
           }
         }
       }
@@ -1028,7 +1028,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очистить журнал?"
+            "value" : "Очистить журналъ?"
           }
         }
       }
@@ -1052,7 +1052,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Журнал скопирован"
+            "value" : "Журналъ переписанъ"
           }
         }
       }
@@ -1076,7 +1076,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Копировать"
+            "value" : "Переписать"
           }
         }
       }
@@ -1100,7 +1100,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хранится только на устройстве."
+            "value" : "Хранится лишь на аппаратѣ."
           }
         }
       }
@@ -1124,7 +1124,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ошибок нет"
+            "value" : "Оплошностей нѣтъ"
           }
         }
       }
@@ -1148,7 +1148,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Падение"
+            "value" : "Паденіе"
           }
         }
       }
@@ -1172,7 +1172,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ошибка"
+            "value" : "Оплошность"
           }
         }
       }
@@ -1196,7 +1196,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Предупреждение"
+            "value" : "Предупрежденіе"
           }
         }
       }
@@ -1220,7 +1220,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Журнал ошибок"
+            "value" : "Журналъ оплошностей"
           }
         }
       }
@@ -1244,7 +1244,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом периоде пар нет"
+            "value" : "Въ семъ срокѣ паръ нѣтъ"
           }
         }
       }
@@ -1268,7 +1268,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть в календаре"
+            "value" : "Открыть въ календарѣ"
           }
         }
       }
@@ -1292,7 +1292,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбрать другой период"
+            "value" : "Избрать иной срокъ"
           }
         }
       }
@@ -1316,7 +1316,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Готовим файл…"
+            "value" : "Готовимъ файлъ…"
           }
         }
       }
@@ -1340,7 +1340,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Свои даты"
+            "value" : "Свои числа"
           }
         }
       }
@@ -1364,7 +1364,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбрать в календаре"
+            "value" : "Избрать въ календарѣ"
           }
         }
       }
@@ -1412,7 +1412,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2 недели"
+            "value" : "2 седмицы"
           }
         }
       }
@@ -1460,7 +1460,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неделя"
+            "value" : "Седмица"
           }
         }
       }
@@ -1484,7 +1484,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Импортируйте в отдельный календарь: так его легко удалить или заменить свежим файлом"
+            "value" : "Внесите въ отдѣльный календарь: такъ его легко изничтожить или замѣнить свѣжимъ файломъ"
           }
         }
       }
@@ -1532,7 +1532,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл готов"
+            "value" : "Файлъ готовъ"
           }
         }
       }
@@ -1556,7 +1556,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправить"
+            "value" : "Отослать"
           }
         }
       }
@@ -1580,7 +1580,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Своё расписание из My ITMO"
+            "value" : "Свое росписаніе изъ My ITMO"
           }
         }
       }
@@ -1604,7 +1604,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изменения расписания"
+            "value" : "Измѣненія росписанія"
           }
         }
       }
@@ -1628,7 +1628,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть настройки"
+            "value" : "Открыть уставъ"
           }
         }
       }
@@ -1652,7 +1652,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Система не покажет некоторые из включённых здесь."
+            "value" : "Система не покажетъ нѣкоторыя изъ включенныхъ здѣсь."
           }
         }
       }
@@ -1676,7 +1676,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Часть уведомлений выключена"
+            "value" : "Часть извѣщеній выключена"
           }
         }
       }
@@ -1700,7 +1700,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новые устройства"
+            "value" : "Новые аппараты"
           }
         }
       }
@@ -1724,7 +1724,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход на сайт или в агент"
+            "value" : "Входъ на сайтъ или въ агентъ"
           }
         }
       }
@@ -1748,7 +1748,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Общежитие и оплата"
+            "value" : "Общежитіе и уплата"
           }
         }
       }
@@ -1772,7 +1772,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Место в общежитии и сроки платежей"
+            "value" : "Мѣсто въ общежитіи и сроки платежей"
           }
         }
       }
@@ -1796,7 +1796,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Друзья"
+            "value" : "Сотоварищи"
           }
         }
       }
@@ -1820,7 +1820,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешить"
+            "value" : "Разрѣшить"
           }
         }
       }
@@ -1844,7 +1844,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Система не даёт их показывать."
+            "value" : "Система не даетъ ихъ показывать."
           }
         }
       }
@@ -1868,7 +1868,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уведомления запрещены"
+            "value" : "Извѣщенія воспрещены"
           }
         }
       }
@@ -1964,7 +1964,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Таблицы преподавателей"
+            "value" : "Таблицы наставниковъ"
           }
         }
       }
@@ -1988,7 +1988,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Модерация"
+            "value" : "Цензура"
           }
         }
       }
@@ -2012,7 +2012,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Решения о ваших ссылках и отзывах"
+            "value" : "Рѣшенія о вашихъ ссылкахъ и отзывахъ"
           }
         }
       }
@@ -2036,7 +2036,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нужно подключение к ITMO.Widgets"
+            "value" : "Потребно подключеніе къ ITMO.Widgets"
           }
         }
       }
@@ -2060,7 +2060,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Звук и вибрация"
+            "value" : "Звукъ и вибрація"
           }
         }
       }
@@ -2084,7 +2084,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спорт"
+            "value" : "Гимнастика"
           }
         }
       }
@@ -2108,7 +2108,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "включено %1$lld из %2$lld"
+            "value" : "включено %1$lld изъ %2$lld"
           }
         }
       }
@@ -2276,7 +2276,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Свой цвет"
+            "value" : "Свой цвѣтъ"
           }
         }
       }
@@ -2300,7 +2300,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зелёный"
+            "value" : "Зеленый"
           }
         }
       }
@@ -2348,7 +2348,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фиолетовый"
+            "value" : "Фіолетовый"
           }
         }
       }
@@ -2420,7 +2420,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как обои"
+            "value" : "Какъ обои"
           }
         }
       }
@@ -2444,7 +2444,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цвет"
+            "value" : "Цвѣтъ"
           }
         }
       }
@@ -2468,7 +2468,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Высокий контраст делает текст и кнопки заметнее"
+            "value" : "Высокій контрастъ дѣлаетъ письмена и кнопки замѣтнѣе"
           }
         }
       }
@@ -2492,7 +2492,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тёмная тема"
+            "value" : "Ночное освѣщеніе"
           }
         }
       }
@@ -2516,7 +2516,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Светлая тема"
+            "value" : "Дневное освѣщеніе"
           }
         }
       }
@@ -2540,7 +2540,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В палитре «Монохром» цвет не используется, выберите другую палитру"
+            "value" : "Въ палитрѣ «Монохромъ» цвѣтъ не используется, изберите иную палитру"
           }
         }
       }
@@ -2588,7 +2588,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пример оформления в светлой и тёмной теме"
+            "value" : "Образецъ убранства при дневномъ и ночномъ освѣщеніи"
           }
         }
       }
@@ -2636,7 +2636,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пример оформления в тёмной теме"
+            "value" : "Образецъ убранства при ночномъ освѣщеніи"
           }
         }
       }
@@ -2660,7 +2660,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пример оформления в светлой теме"
+            "value" : "Образецъ убранства при дневномъ освѣщеніи"
           }
         }
       }
@@ -2708,7 +2708,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цвет берётся из обоев телефона и меняется вместе с ними"
+            "value" : "Цвѣтъ берется изъ обоевъ телефоннаго аппарата и мѣняется вмѣстѣ съ ними"
           }
         }
       }
@@ -2732,7 +2732,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виджеты берут эти цвета, если в разделе «Виджеты» включено «Виджеты в цвет темы»"
+            "value" : "Окошечки берутъ сіи цвѣта, ежели въ отдѣлѣ «Окошечки» включено «Окошечки въ цвѣтъ убранства»"
           }
         }
       }
@@ -2756,7 +2756,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На iPhone приложение остаётся в системных цветах. Эти цвета получают виджеты, если в разделе «Виджеты» включено «Виджеты в цвет темы»"
+            "value" : "На iPhone приложеніе остается въ системныхъ цвѣтахъ. Сіи цвѣта получаютъ окошечки, ежели въ отдѣлѣ «Окошечки» включено «Окошечки въ цвѣтъ убранства»"
           }
         }
       }
@@ -2780,7 +2780,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Работа в фоне"
+            "value" : "Работа въ фонѣ"
           }
         }
       }
@@ -2900,7 +2900,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выключена: календарь удалён."
+            "value" : "Выключена: календарь изничтоженъ."
           }
         }
       }
@@ -2924,7 +2924,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пары на 4 недели вперёд в системном календаре телефона."
+            "value" : "Пары на 4 седмицы впередъ въ системномъ календарѣ телефоннаго аппарата."
           }
         }
       }
@@ -2948,7 +2948,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выключена: нет доступа к календарю."
+            "value" : "Выключена: нѣтъ доступа къ календарю."
           }
         }
       }
@@ -2972,7 +2972,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Синхронизация с календарём"
+            "value" : "Синхронизація съ календаремъ"
           }
         }
       }
@@ -3044,7 +3044,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Шесть знаков 0–9 и A–F, например #4984E2"
+            "value" : "Шесть знаковъ 0–9 и A–F, напримѣръ #4984E2"
           }
         }
       }
@@ -3068,7 +3068,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оттенок"
+            "value" : "Оттѣнокъ"
           }
         }
       }
@@ -3092,7 +3092,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбранный цвет"
+            "value" : "Избранный цвѣтъ"
           }
         }
       }
@@ -3140,7 +3140,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Только в тёмной теме: фон чёрный, карточки остаются видны"
+            "value" : "Лишь при ночномъ освѣщеніи: фонъ черный, карточки остаются видны"
           }
         }
       }
@@ -3164,7 +3164,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чёрный фон"
+            "value" : "Черный фонъ"
           }
         }
       }
@@ -3212,7 +3212,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Журнал ошибок"
+            "value" : "Журналъ оплошностей"
           }
         }
       }
@@ -3260,7 +3260,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расписание"
+            "value" : "Росписаніе"
           }
         }
       }
@@ -3284,7 +3284,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спойлер"
+            "value" : "Завѣса"
           }
         }
       }
@@ -3308,7 +3308,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спорт"
+            "value" : "Гимнастика"
           }
         }
       }
@@ -3356,7 +3356,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изменения в расписании"
+            "value" : "Измѣненія въ росписаніи"
           }
         }
       }
@@ -3380,7 +3380,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виджет и быстрые команды пропуска останутся доступны."
+            "value" : "Окошечко и быстрыя команды подорожной останутся доступны."
           }
         }
       }
@@ -3404,7 +3404,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывать кнопку пропуска"
+            "value" : "Показывать кнопку подорожной"
           }
         }
       }
@@ -3428,7 +3428,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл с парами за выбранный период"
+            "value" : "Файлъ съ парами за избранный срокъ"
           }
         }
       }
@@ -3452,7 +3452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выгрузить в .ics"
+            "value" : "Выгрузить въ .ics"
           }
         }
       }
@@ -3620,7 +3620,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Данные"
+            "value" : "Свѣдѣнія"
           }
         }
       }
@@ -3644,7 +3644,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Лицензия"
+            "value" : "Лицензія"
           }
         }
       }
@@ -3716,7 +3716,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Планы этажей, маршруты, оформление и значки карты взяты из приложения ITMO Campus Университета ИТМО."
+            "value" : "Планы этажей, маршруты, убранство и значки карты взяты изъ приложенія ITMO Campus Университета ИТМО."
           }
         }
       }
@@ -3740,7 +3740,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Планы корпусов"
+            "value" : "Планы корпусовъ"
           }
         }
       }
@@ -3764,7 +3764,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Университет ИТМО"
+            "value" : "Университетъ ИТМО"
           }
         }
       }
@@ -3788,7 +3788,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Лицензии"
+            "value" : "Лицензіи"
           }
         }
       }
@@ -3812,7 +3812,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Все"
+            "value" : "Всѣ"
           }
         }
       }
@@ -3836,7 +3836,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Друзья"
+            "value" : "Сотоварищи"
           }
         }
       }
@@ -3884,7 +3884,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Политика конфиденциальности"
+            "value" : "Политика конфиденціальности"
           }
         }
       }
@@ -3908,7 +3908,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Круг"
+            "value" : "Кругъ"
           }
         }
       }
@@ -3932,7 +3932,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плавное появление"
+            "value" : "Плавное появленіе"
           }
         }
       }
@@ -3956,7 +3956,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без анимации"
+            "value" : "Безъ анимаціи"
           }
         }
       }
@@ -3980,7 +3980,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Анимация открытия"
+            "value" : "Анимація открытія"
           }
         }
       }
@@ -4004,7 +4004,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вернули стандартное изображение"
+            "value" : "Вернули обыкновенное изображеніе"
           }
         }
       }
@@ -4028,7 +4028,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изображение спойлера сохранено"
+            "value" : "Изображеніе завѣсы сохранено"
           }
         }
       }
@@ -4052,7 +4052,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сбросить изображение спойлера"
+            "value" : "Сбросить изображеніе завѣсы"
           }
         }
       }
@@ -4076,7 +4076,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR-код"
+            "value" : "QR-кодъ"
           }
         }
       }
@@ -4100,7 +4100,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плитка уже в шторке"
+            "value" : "Плитка уже въ шторкѣ"
           }
         }
       }
@@ -4124,7 +4124,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плитка «QR-пропуск» в быстрых настройках"
+            "value" : "Плитка «Подорожная» въ быстрыхъ настройкахъ"
           }
         }
       }
@@ -4148,7 +4148,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось добавить плитку"
+            "value" : "Не удалось прибавить плитку"
           }
         }
       }
@@ -4172,7 +4172,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавить в шторку"
+            "value" : "Прибавить въ шторку"
           }
         }
       }
@@ -4196,7 +4196,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновляем виджеты"
+            "value" : "Обновляемъ окошечки"
           }
         }
       }
@@ -4220,7 +4220,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновить все виджеты"
+            "value" : "Обновить всѣ окошечки"
           }
         }
       }
@@ -4244,7 +4244,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Возможности, разрешения и подключение"
+            "value" : "Возможности, разрѣшенія и подключеніе"
           }
         }
       }
@@ -4268,7 +4268,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Повторить первоначальную настройку"
+            "value" : "Паки пройти первоначальную настройку"
           }
         }
       }
@@ -4292,7 +4292,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для автозаписи нужно подключение к ITMO.Widgets."
+            "value" : "Для самозаписи потребно подключеніе къ ITMO.Widgets."
           }
         }
       }
@@ -4316,7 +4316,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывать ожидание записи в своём расписании и виджетах."
+            "value" : "Показывать ожиданіе записи въ своемъ росписаніи и окошечкахъ."
           }
         }
       }
@@ -4340,7 +4340,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автозапись на спорт"
+            "value" : "Самозапись на гимнастику"
           }
         }
       }
@@ -4436,7 +4436,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывать фильтр по преподавателю"
+            "value" : "Показывать отборъ по наставнику"
           }
         }
       }
@@ -4460,7 +4460,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывать фильтр по времени"
+            "value" : "Показывать отборъ по времени"
           }
         }
       }
@@ -4484,7 +4484,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Высокий"
+            "value" : "Высокій"
           }
         }
       }
@@ -4508,7 +4508,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Средний"
+            "value" : "Средній"
           }
         }
       }
@@ -4532,7 +4532,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обычный"
+            "value" : "Обыкновенный"
           }
         }
       }
@@ -4556,7 +4556,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Контраст"
+            "value" : "Контрастъ"
           }
         }
       }
@@ -4700,7 +4700,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбранный цвет и близкие к нему оттенки"
+            "value" : "Избранный цвѣтъ и близкіе къ нему оттѣнки"
           }
         }
       }
@@ -4748,7 +4748,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавляет неожиданные оттенки"
+            "value" : "Прибавляетъ нежданные оттѣнки"
           }
         }
       }
@@ -4796,7 +4796,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кнопки почти точно в выбранном цвете"
+            "value" : "Кнопки почти точно въ избранномъ цвѣтѣ"
           }
         }
       }
@@ -4820,7 +4820,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Монохром"
+            "value" : "Монохромъ"
           }
         }
       }
@@ -4844,7 +4844,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Только оттенки серого"
+            "value" : "Лишь оттѣнки сѣраго"
           }
         }
       }
@@ -4892,7 +4892,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Приглушённые, почти серые цвета"
+            "value" : "Приглушенные, почти сѣрые цвѣта"
           }
         }
       }
@@ -4940,7 +4940,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мягкие цвета, как в Android по умолчанию"
+            "value" : "Мягкіе цвѣта, какъ въ Android по умолчанію"
           }
         }
       }
@@ -4988,7 +4988,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ярче и насыщеннее"
+            "value" : "Ярче и насыщеннѣе"
           }
         }
       }
@@ -5012,7 +5012,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Версия скопирована"
+            "value" : "Изданіе переписано"
           }
         }
       }
@@ -5036,7 +5036,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "своя сборка"
+            "value" : "самодѣльное изданіе"
           }
         }
       }
@@ -5084,7 +5084,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавить"
+            "value" : "Прибавить"
           }
         }
       }
@@ -5108,7 +5108,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настройки применятся ко всем таким виджетам"
+            "value" : "Уставъ примѣнится ко всѣмъ такимъ окошечкамъ"
           }
         }
       }
@@ -5132,7 +5132,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бета"
+            "value" : "Проба"
           }
         }
       }
@@ -5156,7 +5156,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пары карточками, стрелки листают неделю"
+            "value" : "Пары карточками, стрѣлки листаютъ седмицу"
           }
         }
       }
@@ -5180,7 +5180,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эти настройки общие с «Расписанием на день». Прошедшие пары сегодня карточки не показывают."
+            "value" : "Сей уставъ общій съ «Росписаніемъ на день». Минувшихъ нынѣшнихъ паръ карточки не показываютъ."
           }
         }
       }
@@ -5228,7 +5228,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "С линией «сейчас»"
+            "value" : "Съ линіей «нынѣ»"
           }
         }
       }
@@ -5252,7 +5252,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расписание на день"
+            "value" : "Росписаніе на день"
           }
         }
       }
@@ -5276,7 +5276,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пары дня по порядку, как раньше"
+            "value" : "Пары дня по порядку, какъ встарь"
           }
         }
       }
@@ -5300,7 +5300,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эти настройки общие с «Расписанием на день»."
+            "value" : "Сей уставъ общій съ «Росписаніемъ на день»."
           }
         }
       }
@@ -5324,7 +5324,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Список пар"
+            "value" : "Списокъ паръ"
           }
         }
       }
@@ -5348,7 +5348,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сейчас и далее"
+            "value" : "Нынѣ и далѣе"
           }
         }
       }
@@ -5396,7 +5396,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "на экране"
+            "value" : "на экранѣ"
           }
         }
       }
@@ -5420,7 +5420,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Под спойлером"
+            "value" : "Подъ завѣсой"
           }
         }
       }
@@ -5444,7 +5444,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR-код сразу"
+            "value" : "QR-кодъ сразу"
           }
         }
       }
@@ -5468,7 +5468,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пропуск"
+            "value" : "Подорожная"
           }
         }
       }
@@ -5492,7 +5492,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пример на 12:22, настройки применятся ко всем таким виджетам"
+            "value" : "Образецъ на 12:22, уставъ примѣнится ко всѣмъ такимъ окошечкамъ"
           }
         }
       }
@@ -5516,7 +5516,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настройки виджета"
+            "value" : "Уставъ окошечка"
           }
         }
       }
@@ -5540,7 +5540,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывать преподавателя"
+            "value" : "Показывать наставника"
           }
         }
       }
@@ -5588,7 +5588,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спорт"
+            "value" : "Гимнастика"
           }
         }
       }
@@ -5612,7 +5612,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В пункте управления и на экране блокировки — кнопка «Пропуск»."
+            "value" : "Въ пунктѣ управленія и на экранѣ блокировки — кнопка «Подорожная»."
           }
         }
       }
@@ -5636,7 +5636,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как добавить"
+            "value" : "Какъ прибавить"
           }
         }
       }
@@ -5660,7 +5660,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите и удерживайте экран «Домой», затем «Изменить» → «Добавить виджет» и найдите ITMO.Widgets."
+            "value" : "Нажмите и удерживайте экранъ «Домой», затѣмъ «Изменить» → «Добавить виджет» и сыщите ITMO.Widgets."
           }
         }
       }
@@ -5684,7 +5684,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите и удерживайте экран блокировки, затем «Настроить» → «Экран блокировки»: строка у даты, ближайшая пара и обратный отсчёт."
+            "value" : "Нажмите и удерживайте экранъ блокировки, затѣмъ «Настроить» → «Экран блокировки»: строка у числа, ближайшая пара и обратный отсчетъ."
           }
         }
       }
@@ -5708,7 +5708,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Экран блокировки"
+            "value" : "Экранъ блокировки"
           }
         }
       }
@@ -5732,7 +5732,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настройки формата общие для всех его виджетов и применяются сразу."
+            "value" : "Уставъ формата общій для всѣхъ его окошечекъ и примѣняется сразу."
           }
         }
       }
@@ -5756,7 +5756,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld на главном экране"
+            "value" : "%1$lld на главномъ экранѣ"
           }
         }
       }
@@ -5780,7 +5780,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld на экране «Домой»"
+            "value" : "%1$lld на экранѣ «Домой»"
           }
         }
       }
@@ -5804,7 +5804,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виджеты в цвет темы"
+            "value" : "Окошечки въ цвѣтъ убранства"
           }
         }
       }

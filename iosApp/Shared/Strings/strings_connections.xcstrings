@@ -20,7 +20,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировать"
+            "value" : "Переписать"
           }
         }
       }
@@ -92,7 +92,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход виден как"
+            "value" : "Входъ видѣнъ какъ"
           }
         }
       }
@@ -116,7 +116,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "БАРС, ИСУ и другие сервисы ИТМО"
+            "value" : "БАРС, ИСУ и иныя учрежденія ИТМО"
           }
         }
       }
@@ -140,7 +140,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Устройство отключено"
+            "value" : "Аппаратъ отключенъ"
           }
         }
       }
@@ -164,7 +164,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переданы при подключении"
+            "value" : "Переданы при подключеніи"
           }
         }
       }
@@ -188,7 +188,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Имя и номер ИСУ"
+            "value" : "Имя и нумеръ ИСУ"
           }
         }
       }
@@ -212,7 +212,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход %1$@ в ИТМО закрыт"
+            "value" : "Входъ %1$@ въ ИТМО закрытъ"
           }
         }
       }
@@ -236,7 +236,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновите его в «Устройствах»"
+            "value" : "Обновите его въ «Аппаратахъ»"
           }
         }
       }
@@ -260,7 +260,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход %1$@ в ИТМО закончится %2$@"
+            "value" : "Входъ %1$@ въ ИТМО окончится %2$@"
           }
         }
       }
@@ -284,7 +284,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновить вход"
+            "value" : "Обновить входъ"
           }
         }
       }
@@ -308,7 +308,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запустите на %1$@ команду, она покажет QR-код:"
+            "value" : "Запустите на %1$@ команду, она покажетъ QR-кодъ:"
           }
         }
       }
@@ -332,7 +332,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступ и настройки %1$@ не изменятся, обновится только вход в ИТМО."
+            "value" : "Доступъ и уставъ %1$@ не измѣнятся, обновится лишь входъ въ ИТМО."
           }
         }
       }
@@ -356,7 +356,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сканировать QR-код"
+            "value" : "Прочесть QR-кодъ"
           }
         }
       }
@@ -380,7 +380,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновить вход для %1$@"
+            "value" : "Обновить входъ для %1$@"
           }
         }
       }
@@ -428,7 +428,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступ к ITMO.Widgets и вход в ИТМО на нём закончатся сразу."
+            "value" : "Доступъ къ ITMO.Widgets и входъ въ ИТМО на немъ окончатся сразу."
           }
         }
       }
@@ -452,7 +452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступ к ITMO.Widgets закончится сразу. Вход в ИТМО закончится, когда устройство выйдет на связь."
+            "value" : "Доступъ къ ITMO.Widgets окончится сразу. Входъ въ ИТМО окончится, когда аппаратъ выйдетъ на связь."
           }
         }
       }
@@ -500,7 +500,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Браузер выйдет из ITMO.Widgets сразу."
+            "value" : "Обозрѣватель откланяется изъ ITMO.Widgets сразу."
           }
         }
       }
@@ -524,7 +524,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступ к ITMO.Widgets закончится сразу."
+            "value" : "Доступъ къ ITMO.Widgets окончится сразу."
           }
         }
       }
@@ -548,7 +548,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступ изменён"
+            "value" : "Доступъ измѣненъ"
           }
         }
       }
@@ -572,7 +572,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Об устройстве"
+            "value" : "Объ аппаратѣ"
           }
         }
       }
@@ -596,7 +596,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступ"
+            "value" : "Доступъ"
           }
         }
       }
@@ -620,7 +620,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в ИТМО"
+            "value" : "Входъ въ ИТМО"
           }
         }
       }
@@ -668,7 +668,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход закрыт"
+            "value" : "Входъ закрытъ"
           }
         }
       }
@@ -692,7 +692,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ не может обращаться к My ITMO"
+            "value" : "%1$@ не можетъ обращаться къ My ITMO"
           }
         }
       }
@@ -755,25 +755,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Осталось %1$lld дня. Потом %2$@ не сможет обращаться к My ITMO"
+                  "value" : "Осталось %1$lld дня. Засимъ %2$@ не сможетъ обращаться къ My ITMO"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Осталось %1$lld дней. Потом %2$@ не сможет обращаться к My ITMO"
+                  "value" : "Осталось %1$lld дней. Засимъ %2$@ не сможетъ обращаться къ My ITMO"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Остался %1$lld день. Потом %2$@ не сможет обращаться к My ITMO"
+                  "value" : "Остался %1$lld день. Засимъ %2$@ не сможетъ обращаться къ My ITMO"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Осталось %1$lld дня. Потом %2$@ не сможет обращаться к My ITMO"
+                  "value" : "Осталось %1$lld дня. Засимъ %2$@ не сможетъ обращаться къ My ITMO"
                 }
               }
             }
@@ -800,7 +800,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Войти в ИТМО"
+            "value" : "Войти въ ИТМО"
           }
         }
       }
@@ -824,7 +824,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступ к ITMO.Widgets не изменится, у %1$@ появится вход в ИТМО."
+            "value" : "Доступъ къ ITMO.Widgets не измѣнится, у %1$@ явится входъ въ ИТМО."
           }
         }
       }
@@ -848,7 +848,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в ИТМО для %1$@"
+            "value" : "Входъ въ ИТМО для %1$@"
           }
         }
       }
@@ -872,7 +872,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Входа в ИТМО нет"
+            "value" : "Входа въ ИТМО нѣтъ"
           }
         }
       }
@@ -896,7 +896,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ работает только с ITMO.Widgets"
+            "value" : "%1$@ работаетъ лишь съ ITMO.Widgets"
           }
         }
       }
@@ -944,7 +944,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выйти в этом браузере"
+            "value" : "Откланяться въ семъ обозрѣвателѣ"
           }
         }
       }
@@ -968,7 +968,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выйти в браузере %1$@?"
+            "value" : "Откланяться въ обозрѣвателѣ %1$@?"
           }
         }
       }
@@ -1016,7 +1016,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ потеряет вход в My ITMO и перестанет работать за вас, пока вы снова не войдёте через «Войти в ИТМО». Доступ к ITMO.Widgets останется."
+            "value" : "%1$@ потеряетъ входъ въ My ITMO и перестанетъ работать за васъ, покуда вы снова не войдете чрезъ «Войти въ ИТМО». Доступъ къ ITMO.Widgets останется."
           }
         }
       }
@@ -1040,7 +1040,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ потеряет вход в My ITMO и полный доступ к ITMO.ID. Доступ к ITMO.Widgets останется. Вернуть вход можно здесь же, через «Войти в ИТМО»; полный доступ нужно будет дать заново."
+            "value" : "%1$@ потеряетъ входъ въ My ITMO и полный доступъ къ ITMO.ID. Доступъ къ ITMO.Widgets останется. Вернуть входъ можно здѣсь же, чрезъ «Войти въ ИТМО»; полный доступъ придется дать заново."
           }
         }
       }
@@ -1064,7 +1064,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Забрать доступ к ИТМО"
+            "value" : "Забрать доступъ къ ИТМО"
           }
         }
       }
@@ -1088,7 +1088,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ потеряет вход в My ITMO. Доступ к ITMO.Widgets останется. Вернуть вход можно здесь же, через «Войти в ИТМО»."
+            "value" : "%1$@ потеряетъ входъ въ My ITMO. Доступъ къ ITMO.Widgets останется. Вернуть входъ можно здѣсь же, чрезъ «Войти въ ИТМО»."
           }
         }
       }
@@ -1112,7 +1112,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Забрать доступ к ИТМО?"
+            "value" : "Забрать доступъ къ ИТМО?"
           }
         }
       }
@@ -1136,7 +1136,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить"
+            "value" : "Изничтожить"
           }
         }
       }
@@ -1160,7 +1160,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вернуть его не получится. После удаления приложение выйдет из аккаунта."
+            "value" : "Вернуть ее не выйдетъ. Послѣ изничтоженія приложеніе откланяется изъ учетной записи."
           }
         }
       }
@@ -1184,7 +1184,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить аккаунт ITMO.Widgets?"
+            "value" : "Изничтожить учетную запись ITMO.Widgets?"
           }
         }
       }
@@ -1232,7 +1232,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Личные и неопубликованные ссылки и отзывы, все ваши голоса"
+            "value" : "Личныя и неопубликованныя ссылки и отзывы, всѣ ваши голоса"
           }
         }
       }
@@ -1280,7 +1280,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для подтверждения войдите в ИТМО ещё раз."
+            "value" : "Для подтвержденія войдите въ ИТМО еще разъ."
           }
         }
       }
@@ -1304,7 +1304,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В демо нет аккаунта ITMO.Widgets."
+            "value" : "Въ показательномъ режимѣ нѣтъ учетной записи ITMO.Widgets."
           }
         }
       }
@@ -1328,7 +1328,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Устройства"
+            "value" : "Аппараты"
           }
         }
       }
@@ -1352,7 +1352,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уведомления, подключённые устройства и вход на сайт"
+            "value" : "Извѣщенія, подключенные аппараты и входъ на сайтъ"
           }
         }
       }
@@ -1376,7 +1376,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выйти"
+            "value" : "Откланяться"
           }
         }
       }
@@ -1400,7 +1400,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аккаунта ITMO.Widgets на сервере больше нет. Теперь приложение выйдет из аккаунта на этом телефоне."
+            "value" : "Учетной записи ITMO.Widgets на вычислительной машинѣ болѣе нѣтъ. Нынѣ приложеніе откланяется изъ учетной записи на семъ телефонномъ аппаратѣ."
           }
         }
       }
@@ -1424,7 +1424,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аккаунт удалён"
+            "value" : "Учетная запись изничтожена"
           }
         }
       }
@@ -1448,7 +1448,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аккаунт не удалён. Продолжите и войдите в ИТМО ещё раз."
+            "value" : "Учетная запись не изничтожена. Продолжите и войдите въ ИТМО еще разъ."
           }
         }
       }
@@ -1472,7 +1472,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход устарел"
+            "value" : "Входъ устарѣлъ"
           }
         }
       }
@@ -1496,7 +1496,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аккаунт не удалён"
+            "value" : "Учетная запись не изничтожена"
           }
         }
       }
@@ -1520,7 +1520,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Друзья"
+            "value" : "Сотоварищи"
           }
         }
       }
@@ -1544,7 +1544,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Друзья, заявки и настройки «Кто видит»"
+            "value" : "Сотоварищи, прошенія и уставъ «Кто видитъ»"
           }
         }
       }
@@ -1568,7 +1568,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аккаунт ИТМО"
+            "value" : "Учетная запись ИТМО"
           }
         }
       }
@@ -1592,7 +1592,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход через ITMO.ID и данные в My ITMO"
+            "value" : "Входъ чрезъ ITMO.ID и свѣдѣнія въ My ITMO"
           }
         }
       }
@@ -1616,7 +1616,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Остаётся последняя одобренная версия, черновики и правки на проверке удалятся."
+            "value" : "Остается послѣднее одобренное изданіе, черновики и правки на провѣркѣ изничтожатся."
           }
         }
       }
@@ -1640,7 +1640,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аккаунт ITMO.Widgets удалится с сервера сразу и без возврата."
+            "value" : "Учетная запись ITMO.Widgets изничтожится съ вычислительной машины сразу и безвозвратно."
           }
         }
       }
@@ -1664,7 +1664,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылки для потока и для всех"
+            "value" : "Ссылки для потока и для всѣхъ"
           }
         }
       }
@@ -1688,7 +1688,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "С автором «Удалённый пользователь»"
+            "value" : "Съ сочинителемъ «Удалённый пользователь»"
           }
         }
       }
@@ -1712,7 +1712,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Жалобы и решения модерации"
+            "value" : "Жалобы и рѣшенія цензуры"
           }
         }
       }
@@ -1736,7 +1736,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без привязки к вам"
+            "value" : "Безъ привязки къ вамъ"
           }
         }
       }
@@ -1760,7 +1760,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалять нечего. Подключение к ITMO.Widgets выключено."
+            "value" : "Изничтожать нечего. Подключеніе къ ITMO.Widgets выключено."
           }
         }
       }
@@ -1784,7 +1784,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аккаунта на сервере нет"
+            "value" : "Учетной записи на вычислительной машинѣ нѣтъ"
           }
         }
       }
@@ -1808,7 +1808,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Войдите под тем же аккаунтом, что и в приложении. Ничего не удалено."
+            "value" : "Войдите подъ той же учетной записью, что и въ приложеніи. Ничего не изничтожено."
           }
         }
       }
@@ -1832,7 +1832,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Данные на телефоне"
+            "value" : "Свѣдѣнія на телефонномъ аппаратѣ"
           }
         }
       }
@@ -1856,7 +1856,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Их сотрёт выход из аккаунта сразу после удаления"
+            "value" : "Ихъ сотретъ выходъ изъ учетной записи сразу послѣ изничтоженія"
           }
         }
       }
@@ -1880,7 +1880,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Профиль"
+            "value" : "Личное дѣло"
           }
         }
       }
@@ -1904,7 +1904,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИСУ, имя, фото и группы"
+            "value" : "ИСУ, имя, карточка и группы"
           }
         }
       }
@@ -1952,7 +1952,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Станут анонимными"
+            "value" : "Станутъ безыменными"
           }
         }
       }
@@ -1976,7 +1976,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расписание и спорт"
+            "value" : "Росписаніе и гимнастика"
           }
         }
       }
@@ -2000,7 +2000,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расписание на сервере, записи, очереди и итоги попыток записи на спорт"
+            "value" : "Росписаніе на вычислительной машинѣ, записи, очереди и итоги попытокъ записи на гимнастику"
           }
         }
       }
@@ -2024,7 +2024,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалится"
+            "value" : "Изничтожится"
           }
         }
       }
@@ -2048,7 +2048,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Останется без вашего имени"
+            "value" : "Останется безъ вашего имени"
           }
         }
       }
@@ -2072,7 +2072,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не затронет"
+            "value" : "Не затронетъ"
           }
         }
       }
@@ -2096,7 +2096,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не получилось войти в ИТМО"
+            "value" : "Войти въ ИТМО не вышло"
           }
         }
       }
@@ -2120,7 +2120,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подтверждение удаления"
+            "value" : "Подтвержденіе изничтоженія"
           }
         }
       }
@@ -2144,7 +2144,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удаление аккаунта"
+            "value" : "Изничтоженіе учетной записи"
           }
         }
       }
@@ -2168,7 +2168,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неизвестно, удалён ли аккаунт. Попробуйте ещё раз."
+            "value" : "Невѣдомо, изничтожена ли учетная запись. Извольте попытаться паки."
           }
         }
       }
@@ -2192,7 +2192,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет ответа от сервера"
+            "value" : "Нѣтъ отвѣта отъ вычислительной машины"
           }
         }
       }
@@ -2216,7 +2216,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновите Android System WebView, чтобы подтвердить удаление."
+            "value" : "Обновите Android System WebView, дабы подтвердить изничтоженіе."
           }
         }
       }
@@ -2264,7 +2264,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld мин назад"
+            "value" : "%1$lld мин. тому назадъ"
           }
         }
       }
@@ -2288,7 +2288,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "только что"
+            "value" : "сію минуту"
           }
         }
       }
@@ -2312,7 +2312,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "сегодня в %1$@"
+            "value" : "нынѣ въ %1$@"
           }
         }
       }
@@ -2336,7 +2336,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "вчера в %1$@"
+            "value" : "вчера въ %1$@"
           }
         }
       }
@@ -2360,7 +2360,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выглядеть как обычный браузер"
+            "value" : "Выглядѣть какъ обыкновенный обозрѣватель"
           }
         }
       }
@@ -2384,7 +2384,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новые входы в ИТМО подписываются как браузер, а не как ITMO.Widgets"
+            "value" : "Новые входы въ ИТМО подписываются какъ обозрѣватель, а не какъ ITMO.Widgets"
           }
         }
       }
@@ -2408,7 +2408,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Агент"
+            "value" : "Агентъ"
           }
         }
       }
@@ -2432,7 +2432,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Агент ITMO.Widgets %1$@"
+            "value" : "Агентъ ITMO.Widgets %1$@"
           }
         }
       }
@@ -2528,7 +2528,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Устройство"
+            "value" : "Аппаратъ"
           }
         }
       }
@@ -2552,7 +2552,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Браузер"
+            "value" : "Обозрѣватель"
           }
         }
       }
@@ -2576,7 +2576,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключить устройство"
+            "value" : "Подключить аппаратъ"
           }
         }
       }
@@ -2600,7 +2600,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Агент, MCP или браузер по QR-коду"
+            "value" : "Агентъ, MCP или обозрѣватель по QR-коду"
           }
         }
       }
@@ -2624,7 +2624,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключённые"
+            "value" : "Подключенные"
           }
         }
       }
@@ -2648,7 +2648,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершить вход"
+            "value" : "Завершить входъ"
           }
         }
       }
@@ -2672,7 +2672,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершить все другие входы"
+            "value" : "Завершить всѣ иные входы"
           }
         }
       }
@@ -2696,7 +2696,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На этих устройствах придётся снова войти в ИТМО. Этот телефон и подключённые устройства не затронет."
+            "value" : "На сихъ аппаратахъ придется снова войти въ ИТМО. Сего телефоннаго аппарата и подключенныхъ аппаратовъ сіе не затронетъ."
           }
         }
       }
@@ -2759,25 +2759,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Завершить %1$lld других входа?"
+                  "value" : "Завершить %1$lld иныхъ входа?"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Завершить %1$lld других входов?"
+                  "value" : "Завершить %1$lld иныхъ входовъ?"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Завершить %1$lld другой вход?"
+                  "value" : "Завершить %1$lld иной входъ?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Завершить %1$lld других входа?"
+                  "value" : "Завершить %1$lld иныхъ входа?"
                 }
               }
             }
@@ -2828,7 +2828,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На этом устройстве придётся снова войти в ИТМО."
+            "value" : "На семъ аппаратѣ придется снова войти въ ИТМО."
           }
         }
       }
@@ -2852,7 +2852,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершить вход?"
+            "value" : "Завершить входъ?"
           }
         }
       }
@@ -2876,7 +2876,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход завершён"
+            "value" : "Входъ завершенъ"
           }
         }
       }
@@ -2924,7 +2924,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "IP-адрес"
+            "value" : "IP-адресъ"
           }
         }
       }
@@ -2948,7 +2948,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уведомления"
+            "value" : "Извѣщенія"
           }
         }
       }
@@ -2972,7 +2972,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в ИТМО"
+            "value" : "Входъ въ ИТМО"
           }
         }
       }
@@ -2996,7 +2996,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход"
+            "value" : "Входъ"
           }
         }
       }
@@ -3020,7 +3020,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Действует до"
+            "value" : "Дѣйствуетъ до"
           }
         }
       }
@@ -3068,7 +3068,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без него здесь видны только входы в ИТМО, а подключить агента, MCP или браузер нельзя"
+            "value" : "Безъ нея здѣсь видны лишь входы въ ИТМО, а подключить агента, MCP или обозрѣватель нельзя"
           }
         }
       }
@@ -3092,7 +3092,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сервер ITMO.Widgets выключен"
+            "value" : "Вычислительная машина ITMO.Widgets выключена"
           }
         }
       }
@@ -3188,7 +3188,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мои устройства"
+            "value" : "Мои аппараты"
           }
         }
       }
@@ -3212,7 +3212,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет входа в ITMO.ID на этом телефоне: войдите в приложение через ITMO.ID"
+            "value" : "Нѣтъ входа въ ITMO.ID на семъ телефонномъ аппаратѣ: войдите въ приложеніе чрезъ ITMO.ID"
           }
         }
       }
@@ -3332,7 +3332,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Другие входы в ITMO.ID"
+            "value" : "Иные входы въ ITMO.ID"
           }
         }
       }
@@ -3356,7 +3356,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы видеть входы в ИТМО, войдите в приложение через ITMO.ID"
+            "value" : "Дабы видѣть входы въ ИТМО, войдите въ приложеніе чрезъ ITMO.ID"
           }
         }
       }
@@ -3452,7 +3452,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход %1$@, активность %2$@"
+            "value" : "Входъ %1$@, активность %2$@"
           }
         }
       }
@@ -3476,7 +3476,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в ITMO.ID не через ITMO.Widgets"
+            "value" : "Входъ въ ITMO.ID не чрезъ ITMO.Widgets"
           }
         }
       }
@@ -3500,7 +3500,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "вход в ИТМО закрыт"
+            "value" : "входъ въ ИТМО закрытъ"
           }
         }
       }
@@ -3524,7 +3524,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в ИТМО закончен"
+            "value" : "Входъ въ ИТМО оконченъ"
           }
         }
       }
@@ -3548,7 +3548,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "вход в ИТМО до %1$@"
+            "value" : "входъ въ ИТМО до %1$@"
           }
         }
       }
@@ -3572,7 +3572,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в ИТМО до %1$@"
+            "value" : "Входъ въ ИТМО до %1$@"
           }
         }
       }
@@ -3596,7 +3596,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выйти на этом устройстве"
+            "value" : "Откланяться на семъ аппаратѣ"
           }
         }
       }
@@ -3620,7 +3620,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выйти"
+            "value" : "Откланяться"
           }
         }
       }
@@ -3644,7 +3644,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Приложение на нём попросит войти заново в течение получаса."
+            "value" : "Приложеніе на немъ попроситъ войти заново въ теченіе получаса."
           }
         }
       }
@@ -3668,7 +3668,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выйти на %1$@?"
+            "value" : "Откланяться на %1$@?"
           }
         }
       }
@@ -3692,7 +3692,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: вход в ИТМО закрыт"
+            "value" : "%1$@: входъ въ ИТМО закрытъ"
           }
         }
       }
@@ -3716,7 +3716,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: вход в ИТМО до %2$@"
+            "value" : "%1$@: входъ въ ИТМО до %2$@"
           }
         }
       }
@@ -3740,7 +3740,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот телефон"
+            "value" : "Сей телефонный аппаратъ"
           }
         }
       }
@@ -3764,7 +3764,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выйти из аккаунта можно в профиле"
+            "value" : "Откланяться изъ учетной записи можно въ личномъ дѣлѣ"
           }
         }
       }
@@ -3788,7 +3788,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Устройства"
+            "value" : "Аппараты"
           }
         }
       }
@@ -3812,7 +3812,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Другой доступ к ИТМО"
+            "value" : "Иной доступъ къ ИТМО"
           }
         }
       }
@@ -3836,7 +3836,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зачем: %1$@"
+            "value" : "Зачѣмъ: %1$@"
           }
         }
       }
@@ -3860,7 +3860,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расписание, зачётка и заявки на dev.my.itmo.su от вашего имени"
+            "value" : "Росписаніе, зачетная книжица и прошенія на dev.my.itmo.su отъ вашего имени"
           }
         }
       }
@@ -3884,7 +3884,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в тестовый My ITMO"
+            "value" : "Входъ въ пробный My ITMO"
           }
         }
       }
@@ -3908,7 +3908,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расписание, зачётка, физкультура и заявки от вашего имени. Без БАРС"
+            "value" : "Росписаніе, зачетная книжица, физкультура и прошенія отъ вашего имени. Безъ БАРС"
           }
         }
       }
@@ -3932,7 +3932,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в My ITMO"
+            "value" : "Входъ въ My ITMO"
           }
         }
       }
@@ -3956,7 +3956,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нужно для работы"
+            "value" : "Потребно для работы"
           }
         }
       }
@@ -3980,7 +3980,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дать доступ"
+            "value" : "Дать доступъ"
           }
         }
       }
@@ -4004,7 +4004,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ сможет действовать в ITMO.ID от вашего имени, пока вы не заберёте доступ в «Устройствах» или вход не закончится, самое позднее через 90 дней."
+            "value" : "%1$@ сможетъ дѣйствовать въ ITMO.ID отъ вашего имени, покуда вы не заберете доступъ въ «Аппаратахъ» или входъ не окончится, самое позднее черезъ 90 дней."
           }
         }
       }
@@ -4028,7 +4028,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дать полный доступ к ITMO.ID?"
+            "value" : "Дать полный доступъ къ ITMO.ID?"
           }
         }
       }
@@ -4052,7 +4052,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в любой сервис ИТМО от вашего имени: My ITMO, БАРС, ИСУ и сам ITMO.ID."
+            "value" : "Входъ въ любое учрежденіе ИТМО отъ вашего имени: My ITMO, БАРС, ИСУ и самъ ITMO.ID."
           }
         }
       }
@@ -4076,7 +4076,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Полный доступ к ITMO.ID"
+            "value" : "Полный доступъ къ ITMO.ID"
           }
         }
       }
@@ -4100,7 +4100,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включайте, только если это ваше устройство и вы ему доверяете."
+            "value" : "Включайте, лишь ежели сіе вашъ аппаратъ и вы ему довѣряете."
           }
         }
       }
@@ -4124,7 +4124,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Недоступно в этой версии приложения: обновите его, чтобы дать этот доступ"
+            "value" : "Недоступно въ семъ изданіи приложенія: обновите его, дабы дать сей доступъ"
           }
         }
       }
@@ -4148,7 +4148,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Получит доступ"
+            "value" : "Получитъ доступъ"
           }
         }
       }
@@ -4172,7 +4172,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход не завершён, устройство не подключено"
+            "value" : "Входъ не завершенъ, аппаратъ не подключенъ"
           }
         }
       }
@@ -4196,7 +4196,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключайте, только если сами открыли этот QR-код или ссылку на своём устройстве. Если их прислал кто-то другой, нажмите «Отмена»."
+            "value" : "Подключайте, лишь ежели сами открыли сей QR-кодъ или ссылку на своемъ аппаратѣ. Ежели ихъ прислалъ кто-то другой, нажмите «Отставить»."
           }
         }
       }
@@ -4220,7 +4220,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот QR-код на вашем экране?"
+            "value" : "Сей QR-кодъ на вашемъ экранѣ?"
           }
         }
       }
@@ -4244,7 +4244,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сервер сейчас не подключает такие устройства"
+            "value" : "Вычислительная машина нынѣ не подключаетъ такіе аппараты"
           }
         }
       }
@@ -4268,7 +4268,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Закрыть"
+            "value" : "Затворить"
           }
         }
       }
@@ -4340,7 +4340,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ подключён"
+            "value" : "%1$@ подключенъ"
           }
         }
       }
@@ -4364,7 +4364,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Готово"
+            "value" : "Исполнено"
           }
         }
       }
@@ -4388,7 +4388,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход для %1$@ обновлён"
+            "value" : "Входъ для %1$@ обновленъ"
           }
         }
       }
@@ -4412,7 +4412,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в ИТМО действует до %1$@. Перед концом срока приложение напомнит обновить его."
+            "value" : "Входъ въ ИТМО дѣйствуетъ до %1$@. Предъ концомъ срока приложеніе напомнитъ обновить его."
           }
         }
       }
@@ -4436,7 +4436,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в %1$@ подтверждён"
+            "value" : "Входъ въ %1$@ подтвержденъ"
           }
         }
       }
@@ -4460,7 +4460,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отключить браузер можно в «Устройствах»."
+            "value" : "Отключить обозрѣватель можно въ «Аппаратахъ»."
           }
         }
       }
@@ -4484,7 +4484,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Входа в ИТМО у него нет. Отключить устройство можно в «Устройствах»."
+            "value" : "Входа въ ИТМО у него нѣтъ. Отключить аппаратъ можно въ «Аппаратахъ»."
           }
         }
       }
@@ -4508,7 +4508,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запустите подключение на устройстве заново"
+            "value" : "Запустите подключеніе на аппаратѣ заново"
           }
         }
       }
@@ -4532,7 +4532,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылка устарела"
+            "value" : "Ссылка устарѣла"
           }
         }
       }
@@ -4556,7 +4556,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не получилось подключить"
+            "value" : "Подключить не вышло"
           }
         }
       }
@@ -4628,7 +4628,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось получить полный доступ к ITMO.ID для устройства. Войдите заново или подключите без него"
+            "value" : "Не удалось получить полный доступъ къ ITMO.ID для аппарата. Войдите заново или подключите безъ него"
           }
         }
       }
@@ -4652,7 +4652,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "QR не совпадает с запросом. Запустите подключение на устройстве заново"
+            "value" : "QR не совпадаетъ съ запросомъ. Запустите подключеніе на аппаратѣ заново"
           }
         }
       }
@@ -4676,7 +4676,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это не ссылка для подключения"
+            "value" : "Сіе не ссылка для подключенія"
           }
         }
       }
@@ -4700,7 +4700,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включите блокировку экрана, чтобы подключать устройства"
+            "value" : "Включите блокировку экрана, дабы подключать аппараты"
           }
         }
       }
@@ -4724,7 +4724,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дальше войдите в ИТМО за %1$@. Пароль останется на телефоне: %2$@ получит только свой вход, который можно отключить в «Устройствах»."
+            "value" : "Далѣе войдите въ ИТМО за %1$@. Пароль останется на телефонномъ аппаратѣ: %2$@ получитъ лишь свой входъ, который можно отключить въ «Аппаратахъ»."
           }
         }
       }
@@ -4748,7 +4748,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дальше войдите в ИТМО за %1$@. Пароль останется на телефоне: %2$@ получит свой вход с полным доступом к ITMO.ID. Забрать его можно в «Устройствах»."
+            "value" : "Далѣе войдите въ ИТМО за %1$@. Пароль останется на телефонномъ аппаратѣ: %2$@ получитъ свой входъ съ полнымъ доступомъ къ ITMO.ID. Забрать его можно въ «Аппаратахъ»."
           }
         }
       }
@@ -4772,7 +4772,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Браузер увидит то же, что и приложение, кроме входа в ИТМО. Отключить его можно отсюда."
+            "value" : "Обозрѣватель увидитъ то же, что и приложеніе, кромѣ входа въ ИТМО. Отключить его можно отсюда."
           }
         }
       }
@@ -4796,7 +4796,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ получит только доступ к ITMO.Widgets, без входа в ИТМО. Отключить его можно в «Устройствах»."
+            "value" : "%1$@ получитъ лишь доступъ къ ITMO.Widgets, безъ входа въ ИТМО. Отключить его можно въ «Аппаратахъ»."
           }
         }
       }
@@ -4844,7 +4844,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Войдите под тем же аккаунтом, что и в приложении. Вход под другим аккаунтом уже завершён."
+            "value" : "Войдите подъ той же учетной записью, что и въ приложеніи. Входъ подъ иной учетной записью уже завершенъ."
           }
         }
       }
@@ -4868,7 +4868,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это другой аккаунт ИТМО"
+            "value" : "Сіе иная учетная запись ИТМО"
           }
         }
       }
@@ -4892,7 +4892,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылка с устройства"
+            "value" : "Ссылка съ аппарата"
           }
         }
       }
@@ -4916,7 +4916,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вернуться в %1$@"
+            "value" : "Вернуться въ %1$@"
           }
         }
       }
@@ -4940,7 +4940,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сканировать QR"
+            "value" : "Прочесть QR"
           }
         }
       }
@@ -4964,7 +4964,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сканировать снова"
+            "value" : "Прочесть снова"
           }
         }
       }
@@ -4988,7 +4988,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сканер недоступен, вставьте ссылку"
+            "value" : "Читальщикъ кодовъ недоступенъ, вставьте ссылку"
           }
         }
       }
@@ -5012,7 +5012,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нужно подключение к серверу ITMO.Widgets"
+            "value" : "Потребно подключеніе къ вычислительной машинѣ ITMO.Widgets"
           }
         }
       }
@@ -5036,7 +5036,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось получить все входы в ИТМО для устройства. Войдите заново"
+            "value" : "Не удалось получить всѣ входы въ ИТМО для аппарата. Войдите заново"
           }
         }
       }
@@ -5108,7 +5108,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход в ИТМО для %1$@"
+            "value" : "Входъ въ ИТМО для %1$@"
           }
         }
       }
@@ -5132,7 +5132,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключить устройство"
+            "value" : "Подключить аппаратъ"
           }
         }
       }
@@ -5156,7 +5156,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключено слишком много устройств этого типа. Отключите одно в «Устройствах»"
+            "value" : "Подключено слишкомъ много аппаратовъ сего рода. Отключите одинъ въ «Аппаратахъ»"
           }
         }
       }
@@ -5180,7 +5180,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подтвердите подключение устройства"
+            "value" : "Подтвердите подключеніе аппарата"
           }
         }
       }
@@ -5204,7 +5204,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновите приложение, чтобы подключить это устройство"
+            "value" : "Обновите приложеніе, дабы подключить сей аппаратъ"
           }
         }
       }
@@ -5228,7 +5228,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проверено ITMO.Widgets"
+            "value" : "Провѣрено ITMO.Widgets"
           }
         }
       }
@@ -5252,7 +5252,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Браузер, ITMO.Widgets на сайте"
+            "value" : "Обозрѣватель, ITMO.Widgets на сайтѣ"
           }
         }
       }
@@ -5276,7 +5276,7 @@
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновите Android System WebView, чтобы войти в ИТМО за устройство"
+            "value" : "Обновите Android System WebView, дабы войти въ ИТМО за аппаратъ"
           }
         }
       }
