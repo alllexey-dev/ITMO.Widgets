@@ -6,6 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
+- The schedule no longer empties itself when the last successful refresh is more than a day old: offline or while
+  MyITMO is down, the feed, Сегодня and the widgets keep the last known lessons. The schedule cache decodes each day
+  once and wakes only the screens whose days changed, and the feed joins lessons with changes off the main thread.
 - A website among a person’s contacts shows a globe instead of the link icon.
 - Your own profile card no longer shows the «это вы» pill.
 - The app's browser of ITMO sites: BARS and Физика sign in with ITMO.ID by themselves, the LMS opens the student
@@ -135,10 +138,14 @@ publication or deployment.
 - Nightly `build-health` runs again: the dependency-analysis plugin goes from 3.20.1 to 3.21.0. 3.20.1 crashed in
   `:shared:core:computeActualUsageAndroidMain` (`Empty collection can't be reduced` in its new search for the lowest
   common ancestor of KMP source sets), so the advisory report was missing in every nightly since 2026-11-11.
-- Сегодня shows what is left of the day: under the hero only the lessons still ahead (`Дальше сегодня`, `ещё 2 из
-  5`), the hero's lesson is not repeated; then `Нужно сделать`, `Дни рождения` and the row `Завтра 2 пары`, which
-  opens the schedule on tomorrow. A day without lessons is a small `Пар нет` card with the rest of the screen under
-  it. Android and iOS.
+- Сегодня is the day on one rail, with no big card for one lesson: the lessons that are over fold into one line
+  each, the rest follow as the timeline, and `Завтра 2 пары, с 10:00, 1404` is its last line, which opens the
+  schedule on tomorrow. The next lesson says `через 15 мин` within the hour, a running window `Окно, ещё 1 ч 40 мин`.
+  A button only while a lesson matters: `Подключиться` on an online lesson from half an hour before it, the place
+  itself (`1506, Кронверкский пр., 49`) as the way there from half an hour before an in-person lesson to a quarter
+  of an hour into it; never for tomorrow. Once today is over, tomorrow's lessons follow under `Завтра, вторник`; a
+  free day says `Сегодня пар нет` over them. Then `Нужно сделать` as rows with a small button and `Дни рождения`,
+  two people and `Ещё 3 на неделе`. Android and iOS.
 - The bell no longer shows a mark as new after its subject was opened, for example by a tap on the notification: an
   event read at its home is neither counted on the bell nor listed under `Новое` (`BellItem.read`). Android and iOS.
 

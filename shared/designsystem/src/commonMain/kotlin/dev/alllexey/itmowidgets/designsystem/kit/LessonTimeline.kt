@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,11 +33,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.shared.designsystem.Res
+import dev.alllexey.itmowidgets.shared.designsystem.ic_chevron_right
 import dev.alllexey.itmowidgets.shared.designsystem.ic_history
 import org.jetbrains.compose.resources.painterResource
 
@@ -60,6 +65,14 @@ sealed interface TimelineRow {
         val elapsed: Float? = null,
     ) : TimelineRow
 
+    /**
+     * A lesson that is over in one quiet line on the passed rail: [start] `08:20`, [text] `Физика · 331`, a small dot
+     * in its type's [accent]; [cancelled] strikes it through. Сегодня folds the morning into these. Not a tap
+     * target: the line is shorter than one, and the lesson's sheet is in Расписание.
+     */
+    @Immutable
+    data class Brief(val start: String, val text: String, val accent: Color, val cancelled: Boolean = false) : TimelineRow
+
     /** A gap of an hour or more: [label] `Окно 2 ч 10 мин`, [progress] 0..1 of it elapsed. */
     @Immutable
     data class Gap(val label: String, val progress: Float) : TimelineRow
@@ -73,15 +86,21 @@ sealed interface TimelineRow {
 }
 
 /**
+ * A lesson row's own button under its lines (Сегодня's way to the room or `Подключиться`): [label] with [icon], filled
+ * when [prominent], else tonal.
+ */
+@Immutable
+data class TimelineAction(val label: String, val icon: Painter, val prominent: Boolean, val onClick: () -> Unit)
+
+/**
  * The lessons of one day on a time rail, the app's one day list: the time column, a rail with a dot per lesson in
  * its type's colour, the elapsed part of the day in `primary`, and the lesson's lines without a card around them; a
  * [TimelineRow.End] closes the rail with the time the day ends, which the lesson above it then leaves out;
- * done lessons are dimmed, and adjacent current lessons share a `primary` tint with a divider and separate times left.
- * With [showNow] the `сейчас`
- * marker stands where
- * the elapsed part ends inside the current lesson or gap (today); without it another day shows no marker. With
- * [onLessonClick] each lesson is a target that reports its index in [rows] (the lesson sheet); [lessonTag] names it
- * for tests.
+ * done lessons are dimmed or, as [TimelineRow.Brief] rows, folded into one line each, and adjacent current lessons
+ * share a `primary` tint with a divider and separate times left. With [showNow] the `сейчас` marker stands where the
+ * elapsed part ends inside the current lesson or gap (today); without it another day shows no marker. With
+ * [onLessonClick] each lesson, a brief one too, is a target that reports its index in [rows] (the lesson sheet);
+ * [lessonTag] names it for tests; [lessonAction] gives a lesson row its own button under its lines.
  */
 @Composable
 fun LessonTimeline(
@@ -90,7 +109,10 @@ fun LessonTimeline(
     showNow: Boolean = false,
     onLessonClick: ((index: Int) -> Unit)? = null,
     lessonTag: ((index: Int) -> String)? = null,
+    lessonAction: ((index: Int) -> TimelineAction?)? = null,
 ) {
+    // The rail starts at the first dot, a brief one included.
+    val firstDot = rows.indexOfFirst { it is TimelineRow.Lesson || it is TimelineRow.Brief }
     val firstLesson = rows.indexOfFirst { it is TimelineRow.Lesson }
     val lastLesson = rows.indexOfLast { it is TimelineRow.Lesson }
     val end = rows.lastOrNull() as? TimelineRow.End
@@ -99,7 +121,7 @@ fun LessonTimeline(
             when (row) {
                 is TimelineRow.Lesson -> LessonRow(
                     row,
-                    index == firstLesson,
+                    index == firstDot,
                     last = index == lastLesson && end == null,
                     // The mark right under the last lesson says this time.
                     showEnd = !(index == lastLesson && row.lesson.end == end?.time),
@@ -108,6 +130,13 @@ fun LessonTimeline(
                     lessonTag?.invoke(index),
                     joinsPrevious = row.isCurrent && rows.getOrNull(index - 1).isCurrent,
                     joinsNext = row.isCurrent && rows.getOrNull(index + 1).isCurrent,
+                    action = lessonAction?.invoke(index),
+                )
+                is TimelineRow.Brief -> BriefRow(
+                    row,
+                    first = index == firstDot,
+                    last = index == rows.lastIndex,
+                    tag = lessonTag?.invoke(index),
                 )
                 is TimelineRow.Gap -> GapRow(row, showNow)
                 is TimelineRow.End -> EndRow(row)
@@ -130,6 +159,7 @@ private fun LessonRow(
     tag: String?,
     joinsPrevious: Boolean,
     joinsNext: Boolean,
+    action: TimelineAction?,
 ) {
     val lesson = row.lesson
     val now = row.isCurrent
@@ -275,8 +305,79 @@ private fun LessonRow(
                         Text(row.changeNote, color = secondary(false), style = ItmoTheme.typography.bodySmall)
                     }
                 }
+                if (action != null) {
+                    SmallButton(
+                        action.label,
+                        onClick = action.onClick,
+                        modifier = Modifier.padding(top = ItmoTheme.spacing.related),
+                        icon = action.icon,
+                        tonal = !action.prominent,
+                    )
+                }
             }
         }
+    }
+}
+
+/**
+ * A line under a [LessonTimeline] that leads on (`Завтра 2 пары, с 10:00, 1404`): [icon] in the rail's column, the
+ * [text] where the lessons' lines start, a chevron; the whole line is the target.
+ */
+@Composable
+fun TimelineLink(text: String, icon: Painter, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val muted = ItmoTheme.colorScheme.onSurfaceVariant
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = ItmoTheme.spacing.touchTarget)
+            .clip(ItmoTheme.shapes.cardContent)
+            .clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Spacer(Modifier.width(TimeColumn))
+        Box(Modifier.width(RailWidth), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, Modifier.size(NoteIconSize + 2.dp), tint = muted)
+        }
+        Text(
+            text,
+            Modifier.weight(1f).padding(start = ItmoTheme.spacing.related + ItmoTheme.spacing.content),
+            style = ItmoTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+        )
+        Icon(painterResource(Res.drawable.ic_chevron_right), contentDescription = null, tint = muted)
+    }
+}
+
+/** One line of a lesson that is over: the rail runs through its small dot, in `passed` above and below. */
+@Composable
+private fun BriefRow(row: TimelineRow.Brief, first: Boolean, last: Boolean, tag: String?) {
+    val rail = railColors()
+    val muted = ItmoTheme.colorScheme.onSurfaceVariant
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = BriefHeight)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(row.start, Modifier.widthIn(min = TimeColumn), color = muted, style = ItmoTheme.typography.bodySmall, softWrap = false)
+        Box(
+            Modifier.width(RailWidth).height(BriefHeight).drawBehind {
+                val stroke = RailStroke.toPx()
+                drawLine(rail.passed, Offset(center.x, if (first) center.y else 0f), Offset(center.x, if (last) center.y else size.height), stroke)
+                drawCircle(rail.under, DotRadius.toPx(), center)
+                drawCircle(row.accent.copy(alpha = DONE_DOT_ALPHA), BriefDotRadius.toPx(), center)
+            },
+        )
+        Text(
+            row.text,
+            Modifier.padding(start = ItmoTheme.spacing.related + ItmoTheme.spacing.content),
+            color = muted,
+            style = ItmoTheme.typography.bodyMedium,
+            textDecoration = if (row.cancelled) TextDecoration.LineThrough else null,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -381,6 +482,8 @@ private val MarkerHole = 2.dp
 private val DashOn = 3.dp
 private val GapHeight = 32.dp
 private val EndHeight = 28.dp
+private val BriefHeight = 32.dp
+private val BriefDotRadius = 4.dp
 private val EndRingRadius = 4.dp
 private val LessonTopGap = 2.dp
 private val LessonBottomGap = 6.dp

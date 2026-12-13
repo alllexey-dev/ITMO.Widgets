@@ -118,7 +118,7 @@ object TodaySamples {
     ): TodayUiState =
         TodayPresenter.state(LocalDateTime(Monday, LocalTime.parse(time)), days, todos, friends, refresh, refreshing = false, Zone)
 
-    /** The whole feed: a lesson that runs, the rest of the day, a thing to do, birthdays and tomorrow. */
+    /** The whole feed: the lessons that are over, one that runs, the rest of the day, tomorrow, a thing to do, birthdays. */
     val Feed: TodayUiState = at("12:22", todos = listOf(BarsTodo), friends = Friends)
 
     val Overlap: TodayUiState = TodayPresenter.state(
@@ -143,7 +143,24 @@ object TodaySamples {
         Zone,
     )
 
-    /** The next lesson in a room with a long name: the address goes under it on a narrow phone. */
+    /** Five friends with a birthday this week: two rows and the rest folded. */
+    val ManyBirthdays: TodayUiState = at(
+        "12:22",
+        friends = Friends + friend(100005, "Ким Сергей", 9, 9) + friend(100006, "Лебедева Ольга", 9, 12),
+    )
+
+    /** No lessons on Monday, three on Tuesday: tomorrow's timeline under `Сегодня пар нет`. */
+    val FreeToday: TodayUiState = TodayPresenter.state(
+        LocalDateTime(Monday, LocalTime(9, 0)),
+        listOf(LessonDay(Monday, emptyList(), null), LessonDay(Tuesday, tomorrow, null)),
+        emptyList(),
+        emptyList(),
+        TodayRefresh.Done,
+        refreshing = false,
+        Zone,
+    )
+
+    /** The next lesson in a room with a long name: its button wraps on a narrow phone. */
     val LongRoom: TodayUiState = TodayPresenter.state(
         LocalDateTime(Monday, LocalTime(9, 30)),
         listOf(

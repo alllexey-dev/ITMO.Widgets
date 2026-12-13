@@ -1,19 +1,14 @@
 <resources>
-    <string name="today_hero_now">Сейчас</string>
-    <string name="today_hero_first">Первая пара</string>
-    <string name="today_hero_next">Далее</string>
-    <string name="today_hero_tomorrow">Завтра</string>
-    <string name="today_left">ещё %1$s</string>
     <string name="today_in">через %1$s</string>
-    <string name="today_at">в %1$s</string>
-    <string name="today_rest_title">Дальше сегодня</string>
-    <string name="today_rest_tomorrow_title">Дальше завтра</string>
-    <string name="today_rest_count">ещё %1$d из %2$d</string>
+    <string name="today_window_left">Окно, ещё %1$s</string>
+    <string name="today_free_today">Сегодня пар нет</string>
+    <string name="today_tomorrow_title">Завтра, %1$s</string>
+    <string name="today_tomorrow_since">с %1$s</string>
+    <string name="today_tomorrow_online">онлайн</string>
+    <string name="today_birthdays_more">Ещё %1$d на неделе</string>
     <string name="today_tomorrow_row">Завтра %1$s</string>
-    <string name="today_tomorrow_from">С %1$s</string>
     <string name="today_free_title">Пар нет</string>
     <string name="today_free_text">Сегодня и завтра свободны</string>
-    <string name="today_over_title">Пары закончились</string>
     <string name="today_over_text">Завтра пар нет</string>
     <string name="today_birthdays_title">Дни рождения</string>
     <string name="today_birthday_today">сегодня</string>
@@ -27,8 +22,7 @@
     <string name="today_birthday_sunday">В воскресенье, %1$s</string>
     <string name="today_todo_title">Нужно сделать</string>
     <string name="today_stale">Данные на %1$s</string>
-    <string name="today_online">Онлайн</string>
-    <string name="today_join">Войти</string>
+    <string name="today_join">Подключиться</string>
     <string name="today_route">Маршрут</string>
     <string name="bell_new">Новое</string>
     <string name="bell_earlier">Раньше</string>

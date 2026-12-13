@@ -169,30 +169,6 @@
         }
       }
     },
-    "today_at" : {
-      "comment" : "Generated from strings_home.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "at %1$@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "в %1$@"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "въ %1$@"
-          }
-        }
-      }
-    },
     "today_birthday_friday" : {
       "comment" : "Generated from strings_home.xml",
       "extractionState" : "manual",
@@ -409,6 +385,30 @@
         }
       }
     },
+    "today_birthdays_more" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld more this week"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё %1$lld на неделе"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Еще %1$lld на седмицѣ"
+          }
+        }
+      }
+    },
     "today_birthdays_title" : {
       "comment" : "Generated from strings_home.xml",
       "extractionState" : "manual",
@@ -481,98 +481,26 @@
         }
       }
     },
-    "today_hero_first" : {
+    "today_free_today" : {
       "comment" : "Generated from strings_home.xml",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First class"
+            "value" : "No classes today"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Первая пара"
+            "value" : "Сегодня пар нет"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Первая пара"
-          }
-        }
-      }
-    },
-    "today_hero_next" : {
-      "comment" : "Generated from strings_home.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Далее"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Далѣе"
-          }
-        }
-      }
-    },
-    "today_hero_now" : {
-      "comment" : "Generated from strings_home.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сейчас"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нынѣ"
-          }
-        }
-      }
-    },
-    "today_hero_tomorrow" : {
-      "comment" : "Generated from strings_home.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tomorrow"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завтра"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завтра"
+            "value" : "Нынѣ паръ нѣтъ"
           }
         }
       }
@@ -614,61 +542,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Войти"
+            "value" : "Подключиться"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Войти"
-          }
-        }
-      }
-    },
-    "today_left" : {
-      "comment" : "Generated from strings_home.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ left"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ещё %1$@"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "еще %1$@"
-          }
-        }
-      }
-    },
-    "today_online" : {
-      "comment" : "Generated from strings_home.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Online"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Онлайн"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "По телеграфу"
+            "value" : "Подключиться"
           }
         }
       }
@@ -693,102 +573,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завтра паръ нѣтъ"
-          }
-        }
-      }
-    },
-    "today_over_title" : {
-      "comment" : "Generated from strings_home.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Classes are over"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пары закончились"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пары окончены"
-          }
-        }
-      }
-    },
-    "today_rest_count" : {
-      "comment" : "Generated from strings_home.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld more of %2$lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ещё %1$lld из %2$lld"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "еще %1$lld изъ %2$lld"
-          }
-        }
-      }
-    },
-    "today_rest_title" : {
-      "comment" : "Generated from strings_home.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Later today"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дальше сегодня"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Далѣе нынѣ"
-          }
-        }
-      }
-    },
-    "today_rest_tomorrow_title" : {
-      "comment" : "Generated from strings_home.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Later tomorrow"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дальше завтра"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Далѣе завтра"
           }
         }
       }
@@ -865,26 +649,26 @@
         }
       }
     },
-    "today_tomorrow_from" : {
+    "today_tomorrow_online" : {
       "comment" : "Generated from strings_home.xml",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From %1$@"
+            "value" : "online"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "С %1$@"
+            "value" : "онлайн"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Съ %1$@"
+            "value" : "по телеграфу"
           }
         }
       }
@@ -909,6 +693,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завтра %1$@"
+          }
+        }
+      }
+    },
+    "today_tomorrow_since" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %1$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "с %1$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "съ %1$@"
+          }
+        }
+      }
+    },
+    "today_tomorrow_title" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow, %1$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра, %1$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра, %1$@"
+          }
+        }
+      }
+    },
+    "today_window_left" : {
+      "comment" : "Generated from strings_home.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free, %1$@ left"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно, ещё %1$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Досугъ, еще %1$@"
           }
         }
       }

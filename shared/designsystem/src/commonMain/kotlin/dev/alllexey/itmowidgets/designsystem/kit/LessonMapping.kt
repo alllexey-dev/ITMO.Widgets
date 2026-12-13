@@ -66,6 +66,7 @@ fun List<TimelineItem>.toTimelineRows(): List<TimelineRow> = map { item ->
 fun LessonPill.toPillSpec(): PillSpec = when (kind) {
     LessonPillKind.NOW -> PillSpec(text.asString(), Tone.Primary, solid = true)
     LessonPillKind.NEXT -> PillSpec(text.asString(), Tone.Neutral)
+    LessonPillKind.SOON -> PillSpec(text.asString(), Tone.Primary)
     LessonPillKind.CHANGED -> PillSpec(text.asString(), Tone.Warning)
     LessonPillKind.CANCELLED -> PillSpec(text.asString(), Tone.Error)
     LessonPillKind.QUEUE -> PillSpec(text.asString(), Tone.Warning)

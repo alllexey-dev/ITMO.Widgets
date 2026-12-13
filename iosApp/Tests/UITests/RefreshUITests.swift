@@ -14,17 +14,18 @@ final class RefreshUITests: XCTestCase {
     }
 
     func testSportMineShowsTheSpinnerUnderTheHeader() {
-        assertPullShowsTheSpinner(tab: "sport", content: "sport.score", under: "sport.tabs")
+        assertPullShowsTheSpinner(tab: "sport", content: ["sport.score"], under: "sport.tabs")
     }
 
     func testTodayShowsTheSpinnerUnderTheHeader() {
-        assertPullShowsTheSpinner(tab: "home", content: "today.hero")
+        // The day, or a free day's words: the first thing under the header either way.
+        assertPullShowsTheSpinner(tab: "home", content: ["today.day", "today.free"])
     }
 
     // MARK: Helpers
 
     private func assertPullShowsTheSpinner(
-        tab: String, content identifier: String, under top: String = "kit.rootHeader"
+        tab: String, content identifiers: [String], under top: String = "kit.rootHeader"
     ) {
         let app = XCUIApplication.itmo(arguments: ["-itmoSlowRefresh"])
         app.launch()
@@ -33,7 +34,8 @@ final class RefreshUITests: XCTestCase {
         let root = app.descendants(matching: .any)["shell.root.\(tab)"].firstMatch
         XCTAssertTrue(root.waitForExistence(timeout: stepTimeout))
         let header = root.descendants(matching: .any)[top].firstMatch
-        let content = root.descendants(matching: .any)[identifier].firstMatch
+        let content = root.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier IN %@", identifiers)).firstMatch
         XCTAssertTrue(content.waitForExistence(timeout: stepTimeout))
         let restingTop = content.frame.minY
 

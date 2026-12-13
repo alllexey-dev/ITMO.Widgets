@@ -212,17 +212,21 @@ final class ScheduleUITests: XCTestCase {
         XCTAssertTrue(element(app, "schedule.lessonSheet").waitForExistence(timeout: stepTimeout))
     }
 
-    func testTheTodayHeroOpensTheLessonSheet() throws {
+    func testATodayLessonOpensTheLessonSheet() throws {
         let app = XCUIApplication.itmo()
         app.launch()
         XCTAssertTrue(element(app, "shell.root.home").waitForExistence(timeout: rootTimeout))
-        let hero = element(app, "today.hero")
-        guard hero.waitForExistence(timeout: stepTimeout) else {
-            // Nothing to go to today or tomorrow in the demo's week now.
-            throw XCTSkip("no hero on Сегодня now")
+        let list = element(app, "today.list")
+        XCTAssertTrue(list.waitForExistence(timeout: stepTimeout))
+        // Today's lessons, or tomorrow's on a day that is over or free.
+        let lesson = list.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'timeline.lesson.'")).firstMatch
+        guard lesson.waitForExistence(timeout: stepTimeout) else {
+            // Nothing today or tomorrow in the demo's week now.
+            throw XCTSkip("no lesson on Сегодня now")
         }
 
-        hero.tap()
+        lesson.tap()
 
         XCTAssertTrue(element(app, "schedule.lessonSheet").waitForExistence(timeout: stepTimeout))
         attachScreenshot(named: "today-lesson")

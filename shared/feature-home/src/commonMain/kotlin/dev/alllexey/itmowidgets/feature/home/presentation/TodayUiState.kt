@@ -2,7 +2,6 @@ package dev.alllexey.itmowidgets.feature.home.presentation
 
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.EntryRoute
-import dev.alllexey.itmowidgets.core.lesson.LessonTarget
 import dev.alllexey.itmowidgets.core.lesson.TimelineItem
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.UiText
@@ -16,62 +15,73 @@ sealed interface TodayUiState {
     data class Failed(val error: AppError, val retrying: Boolean) : TodayUiState
 
     /**
-     * The [hero] (the lesson to go to now, or tomorrow's first in the evening), under it what is left of its [day],
-     * `Нужно сделать` ([todos]), `Дни рождения` ([birthdays]) and the [tomorrow] row, each only when there is
-     * something. Without a hero and a day the [free] card says that there are no lessons. [stale] (`Данные на 11:44`)
-     * dims the day after a failed refresh; [refreshing] is a pull's indicator. [dayWithConcurrentLessons] replaces
-     * the hero and day when the hero's lesson can share the current highlight.
+     * The day as one rail (docs/features/home.md): the lessons that are over one line each ([past]), the rest of today
+     * on the timeline with the countdowns and the buttons in its rows ([day]), and tomorrow as the rail's last line
+     * ([tomorrow]); once today is over or free, tomorrow's lessons as their own timeline ([tomorrowDay]). [free] says
+     * there is nothing (`Сегодня пар нет`, `Завтра пар нет`). Then `Нужно сделать` ([todos]) and `Дни рождения`
+     * ([birthdays]), each only when there is something. [stale] (`Данные на 11:44`) dims the lessons after a failed
+     * refresh; [refreshing] is a pull's indicator.
      */
     data class Content(
-        val hero: TodayHero?,
-        val day: TodayDay?,
-        val todos: List<TodayTodo>,
-        val birthdays: List<TodayBirthday> = emptyList(),
+        val past: TodayPast? = null,
+        val day: TodayDay? = null,
         val tomorrow: TodayTomorrow? = null,
+        val tomorrowDay: TodayDay? = null,
         val free: TodayFree? = null,
+        val todos: List<TodayTodo> = emptyList(),
+        val birthdays: List<TodayBirthday> = emptyList(),
         val stale: UiText? = null,
         val refreshing: Boolean = false,
-        val dayWithConcurrentLessons: TodayDay? = null,
     ) : TodayUiState
 }
 
 /**
- * The lesson to go to now: [label] (`Сейчас`, `Первая пара`, `Далее`, `Завтра`) and [countdown] (`ещё 48 мин`,
- * `через 15 мин`, `в 10:00`) over the [subject] and [byline]; the big [room] with the building's full [address], or
- * `Онлайн` with `Войти` for [videoUrl]; [time] `10:00–11:30`, the current lesson's elapsed [progress] between
- * [start] and [end]; the lesson's [note]; [route] the campus map's «Маршрут» to an in-person lesson.
+ * Today's lessons that are over, one quiet line each on the rail above the [TodayDay]; once the whole day is over the
+ * rail ends in [end] (`18:30`) with [endLabel] `Пары закончились`.
  */
-data class TodayHero(
-    val label: UiText,
-    val countdown: UiText,
-    val subject: String,
-    val byline: UiText,
-    val room: UiText?,
-    val address: String?,
-    val online: Boolean,
-    val videoUrl: String?,
+data class TodayPast(val lessons: List<TodayPastLesson>, val end: String? = null, val endLabel: UiText? = null)
+
+/** A lesson that is over: [start] `08:20`, the [subject], the short [place] `331` (null online), its [typeId]'s colour. */
+data class TodayPastLesson(
     val start: String,
-    val end: String,
-    val progress: Float?,
-    val note: String?,
-    val target: LessonTarget,
-    val route: AppRoute? = null,
-) {
-    val time: String get() = "$start–$end"
-}
+    val subject: String,
+    val place: UiText?,
+    val typeId: Int,
+    val cancelled: Boolean,
+)
 
 /**
- * What is left of the hero's day under it: [title] (`Дальше сегодня` or `Дальше завтра`), [count] (`ещё 2 из 5`, null
- * when none of what is left is a lesson to go to) and its [items], without the hero's lesson and the ones that are
- * over; [showNow] for today.
+ * A day on the rail: today's lessons from the first one that is not over, or tomorrow's under [title]
+ * (`Завтра, вторник`) with [count] (`2 пары`). The lesson to go to soon says `через 15 мин` and a window the day is in
+ * says `Окно, ещё 1 ч 40 мин`; [actions] are the buttons of its rows, each with the index of its lesson in [items];
+ * [showNow] for today.
  */
-data class TodayDay(val title: UiText, val count: UiText?, val items: List<TimelineItem>, val showNow: Boolean)
+data class TodayDay(
+    val items: List<TimelineItem>,
+    val showNow: Boolean,
+    val actions: List<TodayLessonAction> = emptyList(),
+    val title: UiText? = null,
+    val count: UiText? = null,
+)
 
-/** `Завтра 2 пары` over `С 10:00, Алгоритмы, 1404` while the hero is today's; [target] is the schedule on tomorrow. */
-data class TodayTomorrow(val title: UiText, val text: UiText, val target: EntryRoute)
+/**
+ * The button of a row: the place to go as the button that opens the route (`1506, Кронверкский пр., 49`), or `Войти
+ * в пару` with the meeting link, [now] (filled) while the lesson runs. The row it belongs to has no place line and no
+ * `онлайн` pill then: the button says both.
+ */
+sealed interface TodayLessonAction {
+    val index: Int
 
-/** No lessons to show: `Пар нет` over `Сегодня и завтра свободны`, or `Пары закончились` over `Завтра пар нет`. */
-data class TodayFree(val title: UiText, val text: UiText)
+    data class Route(override val index: Int, val place: UiText, val route: AppRoute) : TodayLessonAction
+
+    data class Join(override val index: Int, val url: String, val now: Boolean) : TodayLessonAction
+}
+
+/** The rail's last line `Завтра 2 пары, с 10:00, 1404` while today has lessons; [target] is the schedule on tomorrow. */
+data class TodayTomorrow(val text: UiText, val target: EntryRoute)
+
+/** Nothing to show: `Сегодня пар нет`, `Пар нет` over `Сегодня и завтра свободны`, or `Завтра пар нет` after today. */
+data class TodayFree(val title: UiText, val text: UiText? = null)
 
 /**
  * A friend whose birthday is within a week: [title] is the name, [name], [initials] and [pictureUrl] are the avatar's,

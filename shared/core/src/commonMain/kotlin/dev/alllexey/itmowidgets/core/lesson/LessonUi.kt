@@ -6,8 +6,11 @@ import kotlinx.datetime.LocalTime
 /** Where a lesson stands in its day. */
 enum class LessonState { UPCOMING, NEXT, NOW, DONE }
 
-/** The pills a lesson can carry; each platform picks the tone, the text says the meaning. */
-enum class LessonPillKind { NOW, NEXT, CHANGED, CANCELLED, QUEUE, BOOKED, ONLINE }
+/**
+ * The pills a lesson can carry; each platform picks the tone, the text says the meaning. [SOON] is Сегодня's
+ * `через 15 мин` on the next lesson, in `primary`.
+ */
+enum class LessonPillKind { NOW, NEXT, SOON, CHANGED, CANCELLED, QUEUE, BOOKED, ONLINE }
 
 data class LessonPill(val kind: LessonPillKind, val text: UiText)
 
