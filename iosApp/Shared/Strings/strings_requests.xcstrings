@@ -1,0 +1,174 @@
+{
+  "sourceLanguage" : "ru",
+  "strings" : {
+    "requests_empty_text" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests and certificates you file in My ITMO will appear here"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь появятся заявки и справки, которые вы подаёте в My ITMO"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здѣсь явятся прошенія и справки, поданныя вами въ My ITMO"
+          }
+        }
+      }
+    },
+    "requests_empty_title" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No requests"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявок нет"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошеній нѣтъ"
+          }
+        }
+      }
+    },
+    "requests_filed" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filed %1$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подана %1$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подано %1$@"
+          }
+        }
+      }
+    },
+    "requests_filed_updated" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filed %1$@ · updated %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подана %1$@ · обновлена %2$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подано %1$@ · обновлено %2$@"
+          }
+        }
+      }
+    },
+    "requests_open_count" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld in progress"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld в работе"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld на разсмотрѣніи"
+          }
+        }
+      }
+    },
+    "requests_status_unknown" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No status"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Статус не указан"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Безъ отмѣтки"
+          }
+        }
+      }
+    },
+    "requests_title" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests and certificates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявки и справки"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошенія и справки"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

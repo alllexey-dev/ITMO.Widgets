@@ -1,0 +1,16 @@
+{
+  "error_code": 0,
+  "error_message": "",
+  "result": [
+    {
+      "id": 5004,
+      "name": "Справка для военкомата",
+      "notice": "Готово",
+      "status": 1,
+      "status_name": "Обработана",
+      "template_id": 9102,
+      "created_at": "2026-12-13T10:15:00+03:00",
+      "updated_at": "2026-12-15T11:00:00+03:00"
+    }
+  ]
+}

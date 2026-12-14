@@ -26,6 +26,7 @@ import dev.alllexey.itmowidgets.feature.qr.di.qrIosModule
 import dev.alllexey.itmowidgets.feature.qr.di.qrModule
 import dev.alllexey.itmowidgets.feature.recordbook.di.recordbookIosModule
 import dev.alllexey.itmowidgets.feature.recordbook.di.recordbookModule
+import dev.alllexey.itmowidgets.feature.requests.di.requestsModule
 import dev.alllexey.itmowidgets.feature.resources.di.resourcesIosModule
 import dev.alllexey.itmowidgets.feature.resources.di.resourcesModule
 import dev.alllexey.itmowidgets.feature.reviews.di.reviewsIosModule
@@ -115,5 +116,7 @@ object IosKoinModules {
         financesModule,
         // The check `Общежитие и оплата` over both parts above, with its iOS notifier and refresh step.
         paymentsCheckIosModule,
+        // The own Заявки from my.itmo with their stored answer and the row in Профиль.
+        requestsModule,
     )
 }

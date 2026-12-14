@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- Профиль has `Заявки и справки` for every student: the own requests from My ITMO, newest first, with the date filed
+  and updated, My ITMO's own status and the office's comment in full, kept on the phone for offline. The row and the
+  screen title say how many requests are in work, counting every request whose status is not known to be final.
+  The demo shows four fictional requests. Android and iOS.
+- For developers: new module `:shared:feature-requests` and route `AppRoutes.Requests`.
 - iOS: the QR widget's spoiler draws noise in the code's colours, as on Android, instead of the pass symbol with
   its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an

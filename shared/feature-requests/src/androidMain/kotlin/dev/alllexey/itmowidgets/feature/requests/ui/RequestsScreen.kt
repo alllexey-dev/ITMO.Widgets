@@ -1,0 +1,125 @@
+package dev.alllexey.itmowidgets.feature.requests.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.core.text.asString
+import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
+import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
+import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
+import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
+import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
+import dev.alllexey.itmowidgets.designsystem.kit.ListRow
+import dev.alllexey.itmowidgets.designsystem.kit.StaleContent
+import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
+import dev.alllexey.itmowidgets.designsystem.kit.Tone
+import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestRow
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsContent
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsUiState
+import dev.alllexey.itmowidgets.shared.core.CoreStrings
+import dev.alllexey.itmowidgets.shared.designsystem.Res
+import dev.alllexey.itmowidgets.shared.designsystem.ic_assignment
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
+import dev.alllexey.itmowidgets.shared.feature.requests.RequestsStrings
+import org.jetbrains.compose.resources.painterResource
+
+/** What the requests screen asks of its route. */
+data class RequestsActions(
+    val onBack: () -> Unit = {},
+    val onRefresh: () -> Unit = {},
+    val onRetry: () -> Unit = {},
+)
+
+/** Tags for host tests. */
+object RequestsTestTags {
+    const val ROW = "requests_row"
+}
+
+/**
+ * `Заявки и справки` (docs/features/requests.md): the student's own requests, newest filed first, each with its dates,
+ * my.itmo's status in a pill and the office's comment in full; `2 в работе` under the title; the stored answer dimmed
+ * under `Обновлено 2 ч назад` when my.itmo did not answer. Rows open nothing yet. Stateless; [RequestsRoute] feeds it.
+ */
+@Composable
+fun RequestsScreen(state: RequestsUiState, actions: RequestsActions, modifier: Modifier = Modifier) {
+    ItmoDetailScreen(
+        title = text(RequestsStrings.requests_title),
+        onBack = actions.onBack,
+        backLabel = text(CoreStrings.common_back),
+        modifier = modifier,
+        subtitle = state.open?.asString(),
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            AppRefreshBox(refreshing = state.refreshing, onRefresh = actions.onRefresh, modifier = Modifier.fillMaxSize()) {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
+                        start = ItmoTheme.spacing.screenMargin,
+                        end = ItmoTheme.spacing.screenMargin,
+                        top = ItmoTheme.spacing.related,
+                        bottom = ItmoTheme.spacing.section,
+                    ),
+                ) {
+                    when (val content = state.content) {
+                        RequestsContent.Loading -> ContentStateLoading()
+                        is RequestsContent.Failed -> ContentState(
+                            text(CoreStrings.common_load_error_title),
+                            icon = painterResource(Res.drawable.ic_error),
+                            description = content.text.asString(),
+                            action = ContentStateAction(text(CoreStrings.common_retry), actions.onRetry),
+                        )
+                        RequestsContent.Empty -> ContentState(
+                            text(RequestsStrings.requests_empty_title),
+                            icon = painterResource(Res.drawable.ic_assignment),
+                            description = text(RequestsStrings.requests_empty_text),
+                        )
+                        is RequestsContent.Shown -> {
+                            val stale = state.stale
+                            if (stale != null) {
+                                StaleContent(stale.asString()) { Requests(content.rows) }
+                            } else {
+                                Requests(content.rows)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Requests(rows: List<RequestRow>) {
+    ListGroup {
+        rows.forEach { row -> item { Request(row) } }
+    }
+}
+
+/** The name, the dates, the status pill and the office's comment, read as one item by a screen reader. */
+@Composable
+private fun Request(row: RequestRow) {
+    ListRow(
+        row.name,
+        Modifier.semantics(mergeDescendants = true) {}.testTag(RequestsTestTags.ROW),
+        subtitle = row.dates.asString(),
+        below = {
+            StatusPill(row.status.asString(), tone = if (row.open) Tone.Primary else Tone.Success)
+            row.notice?.let { notice ->
+                Text(notice, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+            }
+        },
+    )
+}
+
+@Composable
+private fun text(key: String): String = UiText.Res(key).asString()
