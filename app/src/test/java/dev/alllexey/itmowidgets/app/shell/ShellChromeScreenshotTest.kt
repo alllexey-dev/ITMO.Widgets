@@ -62,7 +62,8 @@ import org.robolectric.annotation.Config
  * Back held halfway on the second of two pushed screens (the first one peeking from under it), each in the appearances of the run (light, dark
  * and both narrow ones are recorded), with every action at least 48 dp. The tab roots are the real frames over
  * synthetic content. The whole screen is captured, so a sheet's own window is in the picture. No preview renders
- * these, so `references.txt` lists them for `DebugToolsScreenshotTest`'s baseline check.
+ * these, so `references.txt` lists them for `DebugToolsScreenshotTest`'s baseline check. A case with `foldable` is
+ * also captured in the foldable windows ([PreviewAppearance.Foldables]) in every run.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = PreviewHostApplication::class)
@@ -73,12 +74,18 @@ class ShellChromeScreenshotTest(private val case: Case, private val appearance: 
         val surface: ShellSurface,
         val stack: ShellBackStack,
         val gesture: Gesture = Gesture.None,
+        val foldable: Boolean = false,
     ) {
-        Bar("ShellBar", ShellSurface.Tabs(demoBanner = false), ShellBackStack()),
+        Bar("ShellBar", ShellSurface.Tabs(demoBanner = false), ShellBackStack(), foldable = true),
         Overlay("ShellOverlay", ShellSurface.Tabs(demoBanner = false), ShellBackStack().open(AppRoutes.Friends)),
-        DemoBanner("ShellDemoBanner", ShellSurface.Tabs(demoBanner = true), ShellBackStack()),
+        DemoBanner("ShellDemoBanner", ShellSurface.Tabs(demoBanner = true), ShellBackStack(), foldable = true),
         Sheet("ShellSheet", ShellSurface.Tabs(demoBanner = false), ShellBackStack().open(AppRoutes.IcsExport)),
-        PassSheet("ShellPassSheet", ShellSurface.Tabs(demoBanner = false), ShellBackStack().open(AppRoutes.QrPass)),
+        PassSheet(
+            "ShellPassSheet",
+            ShellSurface.Tabs(demoBanner = false),
+            ShellBackStack().open(AppRoutes.QrPass),
+            foldable = true,
+        ),
         FullSheet("ShellFullSheet", ShellSurface.Tabs(demoBanner = false), ShellBackStack().open(FullSheetRoute)),
         PredictiveBack(
             "ShellPredictiveBack",
@@ -137,7 +144,8 @@ class ShellChromeScreenshotTest(private val case: Case, private val appearance: 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}_{1}")
         fun cases(): List<Array<Any>> = Case.entries.flatMap { case ->
-            AppScreenshotRule.appBaselines.appearances(case.base, ShotsRun.fullMatrix).map { arrayOf(case, it) }
+            AppScreenshotRule.appBaselines.appearances(case.base, ShotsRun.fullMatrix, case.foldable)
+                .map { arrayOf(case, it) }
         }
 
         /**
