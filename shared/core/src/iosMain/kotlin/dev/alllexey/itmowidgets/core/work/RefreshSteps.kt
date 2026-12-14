@@ -21,13 +21,14 @@ class RefreshStep(
 
 /**
  * The steps of the iOS background runner (`shared/ios`) by key, in the order they run: widget snapshots
- * first (the schedule timeline, then the sport widget), then the checks (schedule changes, marks with the BARS renewal,
+ * first (the schedule timeline, the sport widget, then the QR pass while a QR widget is placed), then the checks (schedule changes, marks with the BARS renewal,
  * the dormitory and payments, the calendar sync). Each later check adds one line here and binds its [RefreshStep]
  * under its key in its feature's iOS module.
  */
 object RefreshStepKeys {
     const val WIDGET_SNAPSHOTS = "widget-snapshots"
     const val SPORT_WIDGET = "sport-widget"
+    const val QR_PASS = "qr-pass"
     const val SCHEDULE_CHANGES = "schedule-changes"
     const val MARKS = "marks"
     const val PAYMENTS = "dormitory-payments"
@@ -36,6 +37,7 @@ object RefreshStepKeys {
     val ORDER: List<String> = listOf(
         WIDGET_SNAPSHOTS,
         SPORT_WIDGET,
+        QR_PASS,
         SCHEDULE_CHANGES,
         MARKS,
         PAYMENTS,

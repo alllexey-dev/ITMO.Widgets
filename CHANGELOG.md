@@ -6,10 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
-- Android, foldables and tablets: on a window at least 840 dp wide and not phone-short (an unfolded book-style
-  foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, with the demo banner
-  under the content beside it; phones, in landscape too, and flip phones keep the bar. The shell provides the
-  window's size classes to every screen as a plain model (ADR 0045). The content still stretches on a wide window.
+- iOS: a placed QR widget gets a new pass in the background: when iOS wakes the app, or the app opens, and the pass
+  is older than an hour, the app fetches it again, as Android's hourly refresh does, though iOS decides how often
+  that happens.
 - Профиль has `Заявки и справки` for every student: the own requests from My ITMO, newest first, with the date filed
   and updated, My ITMO's own status and the office's comment in full, kept on the phone for offline. The row and the
   screen title say how many requests are in work, counting every request whose status is not known to be final.
@@ -19,6 +18,8 @@ publication or deployment.
   its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an
   hour after the pass sheet loaded it; `qr-pass-v1.json` gains `savedAt`, the pass's load time.
+- iOS: the QR widget comes in medium and large sizes as well, as Android's resizes: the code and its spoiler are a
+  square centred in the tile, and the large tile draws the signed-out and no-pass messages bigger.
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.
 - Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
   the app language the shared formatters read now follows the capture's locale, so birthdays on Today read
@@ -30,6 +31,10 @@ publication or deployment.
   page the user was on loads again instead of a blank screen (ITMO.ID) or a fresh sign-in page (BARS). The campus map
   keeps its zoom and pan across recreation, and after process death also reopens the building, the floor and the
   selected room instead of the lesson's room.
+- Android, foldables and tablets: on a window at least 840 dp wide and not phone-short (an unfolded book-style
+  foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, with the demo banner
+  under the content beside it; phones, in landscape too, and flip phones keep the bar. The shell provides the
+  window's size classes to every screen as a plain model (ADR 0045). The content still stretches on a wide window.
 - Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`
   appearance is gone, since `green-narrow` already checks the narrow layout, and 27 kit previews that repeated a
   screen's state or another kit preview are gone from `shared/designsystem`.
