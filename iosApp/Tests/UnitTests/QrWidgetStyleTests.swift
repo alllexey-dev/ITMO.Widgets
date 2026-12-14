@@ -77,7 +77,7 @@ final class QrWidgetStyleTests: XCTestCase {
     }
 
     func testTheStatesWithoutACodeFollowTheSystemTheme() {
-        for content in [QrWidgetContent.signedOut, .expired] {
+        for content in [QrWidgetContent.signedOut, .noPass] {
             XCTAssertEqual(style(content, .standard, dark: false).tile, .light)
             XCTAssertEqual(style(content, .standard, dark: true).tile, .dark)
         }

@@ -238,8 +238,8 @@ final class WidgetSnapshotTests: XCTestCase {
         )
     }
 
-    func testQrExpired() {
-        assertQr(.expired, named: "expired")
+    func testQrWithoutAPass() {
+        assertQr(.noPass, named: "no-pass")
     }
 
     func testQrSignedOut() {

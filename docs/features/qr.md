@@ -37,8 +37,10 @@ All in `commonMain`, one Koin `single` per binding (`feature/qr/di/QrModule.kt`)
   `MyItmoClient.qr.getQrCode()`; an answer without a code gets one forced token refresh and one retry; a server error
   fails at once.
 - `QrCodeLocalDataSourceImpl` keeps `<epochMillis>|<hex>` in `cache/qr_hex` (`AtomicTextFile`), fresh for 60 minutes
-  of wall-clock time (`QrCodeSnapshot.FRESH_MILLIS`, a cache rule, not the pass's validity); the widgets read only a
-  fresh code, the sheet also an older one. A payload-only file (at least six characters) reads as fresh.
+  of wall-clock time (`QrCodeSnapshot.FRESH_MILLIS`, a cache rule, not the pass's validity). Freshness decides only
+  when the app asks My ITMO again: the widgets on both platforms and the sheet show the last code at any age
+  (Android's widget reads `currentQrHex(allowExpired = true)`, iOS's snapshot writer `lastQr()`). A payload-only file
+  (at least six characters) reads as fresh.
 - `QrWidgetStateStoreImpl` keeps `qr_widget_state_<appWidgetId>` in `app_preferences`; an unknown value reads as
   `HIDDEN`.
 - Persisted and kept byte-compatible: `cache/qr_hex`, the `qr_widget_state_<appWidgetId>` keys and the enum names of
@@ -59,5 +61,6 @@ The tile, its `qr_tile_added` hint and the `qr_pass` shortcut are described in
   `QrCodeGenerator`; the `QR-пропуск` tab bar accessory, the Control, the shortcuts and `itmowidgets://route/qr_pass`
   open it. Unlike Android it raises brightness while shown and restores it on leave or background.
 - The QR widget and the Control `dev.alllexey.itmowidgets.control.qr` are Swift only: the widget draws from
-  `qr-pass-v1.json`, which the app writes on every new valid pass, and never fetches itself
+  `qr-pass-v1.json`, which the app writes on every new pass and every changed widget option, with the last pass at
+  any age and its load time (`savedAt`; `expiresAt` is only the one-hour stale hint), and never fetches itself
   ([degradations](../ios.md#degradations)).

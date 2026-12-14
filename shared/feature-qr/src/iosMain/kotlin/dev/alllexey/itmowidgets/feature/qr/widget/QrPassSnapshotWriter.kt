@@ -11,6 +11,7 @@ import dev.alllexey.itmowidgets.core.storage.QrSettingsPreferences
 import dev.alllexey.itmowidgets.core.storage.SnapshotFile
 import dev.alllexey.itmowidgets.feature.qr.data.demo.DemoQr
 import dev.alllexey.itmowidgets.feature.qr.domain.QrCodeRepository
+import dev.alllexey.itmowidgets.feature.qr.domain.QrCodeSnapshot
 import dev.alllexey.itmowidgets.feature.qr.ui.rendering.QrCodeGenerator
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -42,7 +44,10 @@ import kotlinx.serialization.encoding.Encoder
 data class QrPassSnapshot(
     /** When this snapshot was written, on the wall clock. */
     @SerialName("generatedAt") @Serializable(with = IsoInstantSerializer::class) val generatedAt: Instant,
-    /** The local validity deadline of the pass; past it the widget shows no code. */
+    /**
+     * When the pass went stale under our cache rule ([QrCodeSnapshot.FRESH_MILLIS] after [savedAt]), a hint only: the
+     * widget draws the pass at any age, as Android's does.
+     */
     @SerialName("expiresAt") @Serializable(with = IsoInstantSerializer::class) val expiresAt: Instant,
     /** The demo session's pass: a code no turnstile accepts. */
     @SerialName("demo") val demo: Boolean,
@@ -60,6 +65,8 @@ data class QrPassSnapshot(
      * white.
      */
     @SerialName("palette") val palette: WidgetPalette? = null,
+    /** When the app loaded the pass from My ITMO; additive in version 1, absent in files of older builds. */
+    @SerialName("savedAt") @Serializable(with = IsoInstantSerializer::class) val savedAt: Instant? = null,
 )
 
 /**
@@ -80,11 +87,12 @@ data class QrWidgetAppearance(
 }
 
 /**
- * Keeps [FILE] on the pass that [QrCodeRepository] holds, on the QR widget options of [settings] and on the widget
- * theme of [appearance]: every new valid pass and every changed option is written with the pass's expiry and the QR
- * widget kind is reloaded, so a changed switch reaches placed widgets at once. Nothing is written while there is no
- * valid pass; on sign-out the App Group cleaner removes the file and the cleared cache emits nothing new, so the file
- * stays gone until the next pass. Times come from the wall [clock].
+ * Keeps [FILE] on the last pass that [QrCodeRepository] holds, whatever its age (`lastQr()`, as Android's widget reads
+ * `currentQrHex(allowExpired = true)`), on the QR widget options of [settings] and on the widget theme of
+ * [appearance]: every new pass and every changed option is written with the pass's load time and the QR widget kind
+ * is reloaded, so a changed switch reaches placed widgets at once, a stale pass included. Nothing is written while
+ * there is no pass; on sign-out the App Group cleaner removes the file and the cleared cache emits nothing new, so
+ * the file stays gone until the next pass. Times come from the wall [clock].
  */
 class QrPassSnapshotWriter(
     private val repository: QrCodeRepository,
@@ -98,17 +106,18 @@ class QrPassSnapshotWriter(
     private val generator = QrCodeGenerator()
 
     /** Follows the repository's pass and the widget options in [scope] until the scope ends. */
-    fun launchIn(scope: CoroutineScope): Job = combine(repository.observeQrHex(), appearance(), ::Pair)
+    fun launchIn(scope: CoroutineScope): Job = combine(passes(), appearance(), ::Pair)
         .onEach { (hex, appearance) -> publish(hex, appearance) }
         .launchIn(scope)
 
-    /** Writes the snapshot of [hex] with [appearance] when [hex] is still the repository's valid pass. */
+    /** Writes the snapshot of [hex] with [appearance] when [hex] is still the repository's last pass, at any age. */
     suspend fun publish(hex: String, appearance: QrWidgetAppearance) {
-        val pass = repository.currentQr()?.takeIf { it.hex == hex } ?: return
+        val pass = repository.lastQr()?.takeIf { it.hex == hex } ?: return
         val snapshot = try {
             QrPassSnapshot(
                 generatedAt = clock.now(),
                 expiresAt = Instant.fromEpochMilliseconds(pass.expiresAtMillis),
+                savedAt = Instant.fromEpochMilliseconds(pass.savedAtMillis),
                 demo = demo.isActive(),
                 matrix = matrixOf(pass.hex),
                 spoiler = appearance.spoiler,
@@ -128,6 +137,14 @@ class QrPassSnapshotWriter(
         } catch (error: Exception) {
             log.warn(TAG, "Could not write the QR pass snapshot", error)
         }
+    }
+
+    /**
+     * Every new pass; first the stale one the cache already holds, which `observeQrHex()` does not emit, so a changed
+     * option still reaches a widget that shows an old pass.
+     */
+    private fun passes(): Flow<String> = repository.observeQrHex().onStart {
+        if (repository.currentQr() == null) repository.lastQr()?.let { emit(it.hex) }
     }
 
     private fun appearance(): Flow<QrWidgetAppearance> = combine(
@@ -150,11 +167,12 @@ class QrPassSnapshotWriter(
 
         /**
          * The widgets gallery's pass at [at] with [appearance]: the demo session's code (`DemoQr`), which no turnstile
-         * accepts, valid for a day; never the user's pass.
+         * accepts, fresh for a day; never the user's pass.
          */
         fun sample(appearance: QrWidgetAppearance, at: Instant): QrPassSnapshot = QrPassSnapshot(
             generatedAt = at,
             expiresAt = at + 1.days,
+            savedAt = at,
             demo = false,
             matrix = QrCodeGenerator().matrixOf(DemoQr.HEX),
             spoiler = appearance.spoiler,

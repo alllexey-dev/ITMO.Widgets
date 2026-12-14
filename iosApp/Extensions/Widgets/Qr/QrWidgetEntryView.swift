@@ -35,8 +35,8 @@ struct QrWidgetEntryView: View {
         case let .revealed(matrix, demo):
             code(matrix, demo: demo)
                 .transition(style.revealTransition.transition)
-        case .expired:
-            message(symbol: .refresh, text: Text(.iosWidgetQrExpired))
+        case .noPass:
+            message(symbol: .refresh, text: Text(.iosWidgetQrNoPass))
         }
     }
 

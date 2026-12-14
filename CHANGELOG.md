@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an
+  hour after the pass sheet loaded it; `qr-pass-v1.json` gains `savedAt`, the pass's load time.
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.
 - Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
   the app language the shared formatters read now follows the capture's locale, so birthdays on Today read

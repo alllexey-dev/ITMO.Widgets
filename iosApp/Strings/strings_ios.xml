@@ -4,7 +4,7 @@
 <resources>
     <!-- QR widget states the Android widget shows without text. -->
     <string name="ios_widget_qr_reveal">Нажмите, чтобы показать</string>
-    <string name="ios_widget_qr_expired">Нажмите, чтобы обновить</string>
+    <string name="ios_widget_qr_no_pass">Нажмите, чтобы обновить</string>
     <!-- The cards widget's arrows: the intent Shortcuts never lists. -->
     <string name="ios_widget_cards_turn">Листать дни</string>
     <!-- QR Control in Control Center and on the Lock Screen. -->

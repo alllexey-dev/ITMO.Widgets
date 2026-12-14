@@ -124,7 +124,9 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
 - Widget, worker and renderer stay in `:app`; the pass, cache and per-widget reveal state
   (`qr_widget_state_<appWidgetId>`) are `QrCodeRepository` and `QrWidgetStateStore` of `:shared:feature-qr`, shared
   with the pass screen ([QR pass](qr.md#data)).
-- Expiry is passive: an expired code stops being emitted (known gap).
+- The widget draws the last cached code at any age (`currentQrHex(allowExpired = true)`), with no caption, until
+  `QrWidgetUpdateWorker` or a tap fetches a new one; the one-hour freshness of the cache never blanks it. iOS draws
+  the same way ([iOS app](../ios.md#widgets)).
 - The sheet's preview uses the real bitmap and animation renderers on a labelled sample payload, never an active
   pass; no network request or widget registration. It reflects every change at once; a tap reveals or hides the
   sample, a changed animation plays once, motion stops when the screen is hidden.
