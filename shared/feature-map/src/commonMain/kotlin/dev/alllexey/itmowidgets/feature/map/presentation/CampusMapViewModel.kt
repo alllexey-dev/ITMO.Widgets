@@ -30,8 +30,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -50,9 +54,13 @@ import kotlin.time.Duration.Companion.seconds
  * between any two rooms, in one building or two: «Сюда» and «Отсюда» on a room, then either end is picked again by
  * the search or a tap on the plan. Routing runs on [AppDispatchers.default]; a building or a route on its way sets
  * [CampusMapUiState.Plan.loading].
+ *
+ * The building, the floor and the selected room shown are kept in the saved state ([KEY_BUILDING], [KEY_LEVEL],
+ * [KEY_ROOM]): a map recreated after process death opens them again instead of the lesson's room or route. The
+ * camera is the map view's own (`IndoorMapView`).
  */
 class CampusMapViewModel(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val repository: CampusMapRepository,
     private val directory: BuildingDirectory,
     private val days: DayLessonsGateway,
@@ -69,6 +77,15 @@ class CampusMapViewModel(
 
     init {
         start()
+        model.map { state -> state.plan?.let { ShownView(it.building.id, state.level, state.selected) } }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .onEach { view ->
+                savedStateHandle[KEY_BUILDING] = view.buildingId
+                savedStateHandle[KEY_LEVEL] = view.level
+                savedStateHandle[KEY_ROOM] = view.roomId
+            }
+            .launchIn(viewModelScope)
     }
 
     fun retry() = start()
@@ -248,10 +265,13 @@ class CampusMapViewModel(
             is AppResult.Success -> result.value
         }
         model.update { it.copy(catalog = catalog) }
+        val saved = savedView()?.takeIf { it.buildingId in catalog.ids }
         val lesson = args.lesson
         if (lesson == null) {
             val default = catalog.buildings.firstOrNull { it.id == DEFAULT_BUILDING_ID } ?: catalog.buildings.firstOrNull()
-            default?.let { show(it.id, room = null) } ?: model.update { it.copy(failure = AppError.NotFound) }
+            val building = saved?.buildingId ?: default?.id
+            building?.let { show(it, room = null) } ?: model.update { it.copy(failure = AppError.NotFound) }
+            saved?.let(::reopen)
             return@launchLoad
         }
         val building = resolver.resolve(lesson.mainBuildingId, lesson.buildingId, lesson.building, catalog.ids)
@@ -263,7 +283,30 @@ class CampusMapViewModel(
             return@launchLoad
         }
         show(building, lesson.room)
+        if (saved != null) {
+            // The lesson's target stays (its notice, `Сюда` from the previous lesson); the view is the one left.
+            if (saved.buildingId != building) show(saved.buildingId, room = null)
+            return@launchLoad reopen(saved)
+        }
         if (args.route && model.value.selected != null) routeNow()
+    }
+
+    /** The view [savedStateHandle] kept from before process death, or from before a retry. */
+    private fun savedView(): ShownView? {
+        val building = savedStateHandle.get<Int>(KEY_BUILDING) ?: return null
+        return ShownView(building, savedStateHandle.get<Int>(KEY_LEVEL) ?: 0, savedStateHandle.get<Long>(KEY_ROOM))
+    }
+
+    /** The floor and the room of [view] over its shown plan, with no focus: the map view restores its own camera. */
+    private fun reopen(view: ShownView) = model.update { state ->
+        val plan = state.plan ?: return@update state
+        val room = view.roomId?.let(plan.plan::room)
+        state.copy(
+            level = view.level.takeIf { it in plan.building.levels } ?: state.level,
+            selected = room?.id,
+            approximate = state.approximate?.takeIf { it.room.id == room?.id },
+            focus = null,
+        )
     }
 
     /** Shows [buildingId]'s plan, on the floor of the lesson [room] when it is on it, else on the entrance floor. */
@@ -439,6 +482,9 @@ class CampusMapViewModel(
 
     private val MapRoom.point: MapPoint get() = MapPoint(longitude, latitude)
 
+    /** What the saved state keeps of the shown plan: the building, the floor and the selected room. */
+    private data class ShownView(val buildingId: Int, val level: Int, val roomId: Long?)
+
     /** The lesson room as typed in the timetable and the plan room it matched, if any. */
     private data class Target(val text: String, val room: MapRoom?)
 
@@ -473,6 +519,9 @@ class CampusMapViewModel(
     companion object {
         /** The saved-state key of the [CampusMapArgs] JSON ([argsOf]). */
         const val ARG = "campus_map_args"
+        private const val KEY_BUILDING = "campus_map_building"
+        private const val KEY_LEVEL = "campus_map_level"
+        private const val KEY_ROOM = "campus_map_room"
         private const val STOP_TIMEOUT_MILLIS = 5_000L
         private const val MAX_RESULTS = 30
         /** Кронверкский пр., 49 (`kronva` in `itmo_buildings.json`): the plan the map opens without a lesson. */

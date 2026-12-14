@@ -36,6 +36,10 @@ tokens ITMO.ID issues and never sees a password. See also
   `token_refresh_interceptor.js` watches `XMLHttpRequest` for the token
   endpoint and passes the response to the `ItmoAuthBridge` JS interface, which
   accepts it only while the WebView is still on the callback page.
+- Recreation (a fold or unfold, a resize): `onSaveInstanceState` keeps the WebView's back-forward list
+  (`WebViewRecreation` in `:app`), and the recreated activity loads the page the user was on, with the cookies of
+  the sign-in in progress; what was typed into its form is lost. Only in the same process: after process death,
+  or when nothing was saved, it starts a clean sign-in as on a fresh open. `BarsLoginActivity` does the same.
 
 ## Session
 

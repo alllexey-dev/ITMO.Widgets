@@ -15,6 +15,10 @@ publication or deployment.
 - Screenshot tests capture the shell and the five tab roots in three foldable windows (unfolded 840 x 700 dp, a flip
   phone's cover 360 x 374 dp and its tall inner screen 360 x 880 dp), and a shell test recreates it at a wider window
   and back with the tab and the back stack kept. The baselines show today's layouts, stretched on the unfolded screen.
+- Android, foldables: the ITMO.ID and BARS sign-in pages survive a fold or unfold (any activity recreation): the
+  page the user was on loads again instead of a blank screen (ITMO.ID) or a fresh sign-in page (BARS). The campus map
+  keeps its zoom and pan across recreation, and after process death also reopens the building, the floor and the
+  selected room instead of the lesson's room.
 
 ## 2.3.9 — 2026-12-13
 
