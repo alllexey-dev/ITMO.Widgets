@@ -6,9 +6,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 /**
  * One entry of the appearance matrix every preview is captured in: night mode, font scale, a colour seed (null: the
  * platform scheme) and a window width and height (null: the capture size's). [name] is the baseline file suffix
- * (`<Preview>_<state>_<name>.png`). The four entries ([All]) equal the View tests' `Appearances.all`, so an XML
- * reference and a Compose preview are captured alike. The [Foldables] are separate: only the screens that opt in are
- * captured in them (docs/testing.md "Foldable windows").
+ * (`<Preview>_<state>_<name>.png`). The three entries ([All]) equal the View tests' `Appearances.all`, so an XML
+ * reference and a Compose preview are captured alike. The one narrow appearance, [GreenNarrow], checks the 320 dp
+ * layout at font 1.3 and a seeded scheme together; dark is checked at the phone width only (docs/testing.md
+ * "Appearances"). The [Foldables] are separate: only the screens that opt in are captured in them
+ * (docs/testing.md "Foldable windows").
  */
 @Immutable
 data class PreviewAppearance(
@@ -28,13 +30,6 @@ data class PreviewAppearance(
             colorSeed = 0xFF087F5B.toInt(),
             widthDp = NARROW_WIDTH_DP,
         )
-        val DarkNarrow = PreviewAppearance(
-            "dark-narrow",
-            dark = true,
-            fontScale = NARROW_FONT_SCALE,
-            colorSeed = 0xFF826C24.toInt(),
-            widthDp = NARROW_WIDTH_DP,
-        )
 
         /**
          * The inner screen of a book-style foldable, unfolded: the Pixel Fold's 2208 x 1840 px at 2.625 are
@@ -49,7 +44,7 @@ data class PreviewAppearance(
         val TallFlip = PreviewAppearance("tall-flip", widthDp = 360, heightDp = 880)
 
         /** Every appearance a baseline can be recorded in, in capture order. */
-        val All: List<PreviewAppearance> = listOf(Light, Dark, GreenNarrow, DarkNarrow)
+        val All: List<PreviewAppearance> = listOf(Light, Dark, GreenNarrow)
 
         /** The foldable windows, light only, captured for the screens that opt in, in every run. */
         val Foldables: List<PreviewAppearance> = listOf(Unfolded, Cover, TallFlip)

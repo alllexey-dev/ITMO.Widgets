@@ -15,6 +15,9 @@ publication or deployment.
 - Screenshot tests capture the shell and the five tab roots in three foldable windows (unfolded 840 x 700 dp, a flip
   phone's cover 360 x 374 dp and its tall inner screen 360 x 880 dp), and a shell test recreates it at a wider window
   and back with the tab and the back stack kept. The baselines show today's layouts, stretched on the unfolded screen.
+- Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`
+  appearance is gone, since `green-narrow` already checks the narrow layout, and 27 kit previews that repeated a
+  screen's state or another kit preview are gone from `shared/designsystem`.
 
 ## 2.3.9 — 2026-12-13
 

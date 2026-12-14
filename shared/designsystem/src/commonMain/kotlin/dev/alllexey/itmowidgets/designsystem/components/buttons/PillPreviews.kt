@@ -12,19 +12,6 @@ import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 
 @Preview
 @Composable
-private fun PillPreview() = ItmoPreview {
-    Row(
-        Modifier.padding(ItmoTheme.spacing.screenMargin),
-        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Pill("моя")
-        Pill("12")
-    }
-}
-
-@Preview
-@Composable
 private fun PillStatusPreview() = ItmoPreview {
     Row(
         Modifier.padding(ItmoTheme.spacing.screenMargin),

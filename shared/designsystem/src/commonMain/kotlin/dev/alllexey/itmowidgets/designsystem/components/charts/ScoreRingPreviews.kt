@@ -12,13 +12,6 @@ import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 
-/** The sport score: 112 dp, 12 dp, attendance and bonus below the goal, the total in the middle. */
-@Preview
-@Composable
-private fun ScoreRingSportPreview() = ItmoPreview {
-    SportRing(attendance = 48f, bonus = 20f, total = "68", goal = "из 100")
-}
-
 /** The recordbook card's ring: 132 dp, 8 dp, on `outlineVariant`; the goal reached exactly closes the ring. */
 @Preview
 @Composable

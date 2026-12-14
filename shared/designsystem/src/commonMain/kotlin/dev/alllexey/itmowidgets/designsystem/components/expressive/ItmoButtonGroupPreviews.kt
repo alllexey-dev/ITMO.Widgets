@@ -10,12 +10,7 @@ import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.designsystem.theme.ProvideItmoExpressive
 
-/** The switch off: segmented buttons, two and four options, the long label cut at 1.3 in 320 dp. */
-@Preview
-@Composable
-private fun ItmoButtonGroupStandardPreview() = ItmoPreview { Groups() }
-
-/** The switch on: the connected group of toggle buttons. */
+/** The connected group of toggle buttons, two and four options; the long label is cut at 1.3 in 320 dp. */
 @Preview
 @Composable
 private fun ItmoButtonGroupExpressivePreview() = ItmoPreview {
