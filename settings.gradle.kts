@@ -48,6 +48,7 @@ include(
     ":shared:feature-messages",
     ":shared:feature-dormitory",
     ":shared:feature-finances",
+    ":shared:feature-requests",
     ":shared:ios",
 )
 include(":konsist")

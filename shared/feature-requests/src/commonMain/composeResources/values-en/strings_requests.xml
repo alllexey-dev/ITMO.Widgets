@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="requests_title">Requests and certificates</string>
+    <string name="requests_open_count">%1$d\u00A0in\u00A0progress</string>
+    <string name="requests_filed">Filed %1$s</string>
+    <string name="requests_filed_updated">Filed %1$s · updated %2$s</string>
+    <string name="requests_status_unknown">No status</string>
+    <string name="requests_empty_title">No requests</string>
+    <string name="requests_empty_text">Requests and certificates you file in My ITMO will appear here</string>
+</resources>
