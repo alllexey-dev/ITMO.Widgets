@@ -1,15 +1,20 @@
 import SwiftUI
 import WidgetKit
 
-/// One entry of the QR widget. The whole tile is one surface, as Android's widget bitmap is: the code and the spoiler
-/// take the QR widget options (`QrWidgetStyle`), dark on light in both themes (turnstile scanners read nothing else);
-/// the other states use the selected appearance. A tap outside the spoiler button opens the QR pass in the app
+/// One entry of the QR widget in `family`. The whole tile is one surface, as Android's widget bitmap is: the code and
+/// the spoiler take the QR widget options (`QrWidgetStyle`), dark on light in both themes (turnstile scanners read
+/// nothing else); the other states use the selected appearance. A tap outside the spoiler button opens the QR pass in the app
 /// (`QrWidget.passURL`).
+///
+/// Every family draws the same states: the code and the spoiler are a square centred in the tile and scaled to its
+/// shorter side, so the wide medium tile keeps the tile's background on both sides, as Android's resized widget
+/// does; nothing is added beside it. The large tile draws the symbols and captions bigger.
 ///
 /// Degradations against Android: the reveal fades instead of the circle (WidgetKit animates only between entries),
 /// and there is no custom spoiler image (iOS has no picker for it).
 struct QrWidgetEntryView: View {
     let entry: QrWidgetEntry
+    let family: WidgetFamily
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.widgetRenderingMode) private var renderingMode
@@ -84,7 +89,7 @@ struct QrWidgetEntryView: View {
     private func message(symbol: AppSymbol, text: Text) -> some View {
         VStack(spacing: Layout.captionPadding) {
             Image(systemName: symbol.systemName)
-                .font(.title2)
+                .font(large ? .largeTitle : .title2)
                 .foregroundStyle(style.foreground)
                 .accessibilityHidden(true)
             caption(text)
@@ -95,12 +100,17 @@ struct QrWidgetEntryView: View {
 
     private func caption(_ text: Text) -> some View {
         text
-            .font(.caption.weight(.semibold))
+            .font((large ? Font.body : .caption).weight(.semibold))
             .foregroundStyle(style.foreground)
             .multilineTextAlignment(.center)
             .lineLimit(3)
             .minimumScaleFactor(0.8)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    /// The large tile is twice the small one's height: its symbols and captions grow, the code fills it anyway.
+    private var large: Bool {
+        family == .systemLarge
     }
 
     private var style: QrWidgetStyle {

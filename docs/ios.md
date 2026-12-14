@@ -350,6 +350,10 @@ The widget extension reads App Group files on each timeline request and makes no
   and place, holes in a light plate like the code on a tinted or clear home screen. Options come from
   qr-pass-v1.json, which holds the last pass at any age, as Android's widget draws it: a code older than an hour
   shows like a fresh one, with no caption. Sign-out removes the file with the rest of the App Group container.
+  Small, medium and large (Android's widget resizes freely from 100 x 100 dp): every size draws the same states,
+  the code and the spoiler a square centred in the tile at its height, with the tile's background on both sides of
+  the wide medium one and nothing beside it, as on Android; the large tile draws the symbols and captions bigger.
+  The gallery previews the small size.
 - Next-lesson widget (`NextLessonWidget`, kind `.widget.single-lesson`): small, medium (two more lessons on the
   right), and on the Lock Screen the line beside the date, the rectangle and the countdown ring. The day widget
   (`DayWidget`, large only) draws the day to scale (`DayAxis`: linear time, every lesson at least one readable row, an hour at most 36 pt so a short day stays compact at the top),
