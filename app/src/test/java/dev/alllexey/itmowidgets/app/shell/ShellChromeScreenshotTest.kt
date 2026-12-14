@@ -60,7 +60,7 @@ import org.robolectric.annotation.Config
  * The shell's chrome in `app/screenshots/Shell*`: Сегодня with its root header, bell and `Пропуск` button, a pushed
  * screen over the bar, the demo banner, a content-height sheet, the pass sheet, a full-height sheet and a predictive
  * Back held halfway on the second of two pushed screens (the first one peeking from under it), each in the appearances of the run (light, dark
- * and both narrow ones are recorded), with every action at least 48 dp. The tab roots are the real frames over
+ * and, where recorded, the narrow one), with every action at least 48 dp. The tab roots are the real frames over
  * synthetic content. The whole screen is captured, so a sheet's own window is in the picture. No preview renders
  * these, so `references.txt` lists them for `DebugToolsScreenshotTest`'s baseline check. A case with `foldable` is
  * also captured in the foldable windows ([PreviewAppearance.Foldables]) in every run.

@@ -19,6 +19,9 @@ publication or deployment.
   page the user was on loads again instead of a blank screen (ITMO.ID) or a fresh sign-in page (BARS). The campus map
   keeps its zoom and pan across recreation, and after process death also reopens the building, the floor and the
   selected room instead of the lesson's room.
+- Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`
+  appearance is gone, since `green-narrow` already checks the narrow layout, and 27 kit previews that repeated a
+  screen's state or another kit preview are gone from `shared/designsystem`.
 
 ## 2.3.9 — 2026-12-13
 

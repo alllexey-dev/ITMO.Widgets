@@ -12,12 +12,7 @@ import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.designsystem.theme.ProvideItmoExpressive
 
-/** The switch off: today's flat bar and ring at 60 %. */
-@Preview
-@Composable
-private fun ItmoWavyProgressStandardPreview() = ItmoPreview { Progress() }
-
-/** The switch on: the wavy bar and ring at 60 %. */
+/** The wavy bar and ring at 60 %. */
 @Preview
 @Composable
 private fun ItmoWavyProgressExpressivePreview() = ItmoPreview {

@@ -7,11 +7,6 @@ import dev.alllexey.itmowidgets.designsystem.icons.drawable
 import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import org.jetbrains.compose.resources.painterResource
 
-/** The five tabs on Сегодня, as the shell starts. */
-@Preview
-@Composable
-private fun ItmoNavigationBarPreview() = ItmoPreview { AppTabs(AppTab.HOME) }
-
 /** The longest label selected. */
 @Preview
 @Composable

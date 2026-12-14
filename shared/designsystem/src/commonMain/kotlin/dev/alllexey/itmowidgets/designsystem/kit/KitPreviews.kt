@@ -34,7 +34,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_videocam
 import dev.alllexey.itmowidgets.shared.designsystem.ic_widgets
 import org.jetbrains.compose.resources.painterResource
 
-// The Material 3 Expressive kit's previews: synthetic data, captured in the four Material appearances.
+// The Material 3 Expressive kit's previews: synthetic data, captured in the three phone appearances.
 
 /** Every tone as a pill and a tile, and the solid `идёт`. */
 @Preview

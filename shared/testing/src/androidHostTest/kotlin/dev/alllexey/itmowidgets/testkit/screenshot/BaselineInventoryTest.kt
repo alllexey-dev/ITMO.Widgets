@@ -30,15 +30,24 @@ class BaselineInventoryTest {
     }
 
     @Test
-    fun `light and dark by default, all four when full, and every recorded appearance`() {
-        touch("Card_dark-narrow.png")
+    fun `light and dark by default, all three when full, and every recorded appearance`() {
+        touch("Card_green-narrow.png")
 
         assertEquals(PreviewAppearance.Default, directory.appearances("Other", full = false))
         assertEquals(PreviewAppearance.All, directory.appearances("Other", full = true))
         assertEquals(
-            listOf(PreviewAppearance.Light, PreviewAppearance.Dark, PreviewAppearance.DarkNarrow),
+            listOf(PreviewAppearance.Light, PreviewAppearance.Dark, PreviewAppearance.GreenNarrow),
             directory.appearances("Card", full = false),
         )
+    }
+
+    @Test
+    fun `a baseline in an appearance the matrix does not have is stale`() {
+        touch("Card_light.png", "Card_dark-narrow.png")
+
+        val inventory = BaselineInventory(previewBases = setOf("Card"), directory)
+
+        assertEquals(listOf("Card_dark-narrow.png"), inventory.stale)
     }
 
     @Test

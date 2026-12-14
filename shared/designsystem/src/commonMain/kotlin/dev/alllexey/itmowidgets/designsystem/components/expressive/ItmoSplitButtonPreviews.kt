@@ -10,12 +10,7 @@ import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.designsystem.theme.ProvideItmoExpressive
 
-/** The switch off: enabled and disabled, the menu closed. */
-@Preview
-@Composable
-private fun ItmoSplitButtonStandardPreview() = ItmoPreview { SplitButtons() }
-
-/** The switch on. */
+/** Enabled and disabled, the menu closed. */
 @Preview
 @Composable
 private fun ItmoSplitButtonExpressivePreview() = ItmoPreview {
