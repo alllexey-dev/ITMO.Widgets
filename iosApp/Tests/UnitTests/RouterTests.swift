@@ -691,6 +691,7 @@ final class RouterTests: XCTestCase {
             (AppRoutes.Dormitory.shared, .swiftUI),
             (AppRoutes.Tuition.shared, .swiftUI),
             (AppRoutes.Requests.shared, .swiftUI),
+            (AppRoutes.RequestDetails(requestId: 1004), .swiftUISheet),
             (AppRoutes.Isu.shared, .swiftUI),
             (AppRoutes.IsuMessages.shared, .swiftUI),
             (AppRoutes.ReportReview(args: teacher, reviewId: "review-1"), .swiftUISheet),

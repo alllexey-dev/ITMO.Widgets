@@ -11,6 +11,14 @@ publication or deployment.
   screen title say how many requests are in work, counting every request whose status is not known to be final.
   The demo shows four fictional requests. Android and iOS.
 - For developers: new module `:shared:feature-requests` and route `AppRoutes.Requests`.
+- A tap on a request opens its sheet: the status, the office's comment, the fields as entered (dates as dates, an
+  empty field as `Не заполнено`) and the request's files. A tap on `Заявление` or a ready document downloads it and
+  opens it in the system viewer, with a spinner while it loads and the reason when it fails. Opened files are kept
+  only in the cache, the last one at a time, and are removed on sign-out. The demo sheets have fictional fields and a
+  generated PDF. Android and iOS.
+- For developers: `AttachmentFiles` moved from `:shared:feature-messages` to core (`core.files`), one cache folder per
+  feature (`AttachmentFolder`); the FileProvider keeps `isu-files` and gains `request-files`. New route
+  `AppRoutes.RequestDetails`.
 - iOS: the QR widget's spoiler draws noise in the code's colours, as on Android, instead of the pass symbol with
   its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an

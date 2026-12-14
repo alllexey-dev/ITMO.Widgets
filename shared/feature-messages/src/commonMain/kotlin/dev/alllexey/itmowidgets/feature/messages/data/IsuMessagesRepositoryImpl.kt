@@ -3,6 +3,8 @@ package dev.alllexey.itmowidgets.feature.messages.data
 import com.fleeksoft.ksoup.Ksoup
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
+import dev.alllexey.itmowidgets.core.files.AttachmentFiles
+import dev.alllexey.itmowidgets.core.files.AttachmentNames
 import dev.alllexey.itmowidgets.core.network.IsuSession
 import dev.alllexey.itmowidgets.core.network.IsuWebClient
 import dev.alllexey.itmowidgets.core.network.isCausedByNetworkFailure
@@ -12,7 +14,6 @@ import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
 import dev.alllexey.itmowidgets.feature.messages.data.demo.DemoIsuMessages
 import dev.alllexey.itmowidgets.feature.messages.domain.AttachmentFile
-import dev.alllexey.itmowidgets.feature.messages.domain.AttachmentFiles
 import dev.alllexey.itmowidgets.feature.messages.domain.IsuAttachment
 import dev.alllexey.itmowidgets.feature.messages.domain.IsuFolder
 import dev.alllexey.itmowidgets.feature.messages.domain.IsuMessagesPage

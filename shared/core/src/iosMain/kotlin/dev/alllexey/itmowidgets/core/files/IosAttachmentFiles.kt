@@ -1,19 +1,18 @@
-package dev.alllexey.itmowidgets.feature.messages.data
+package dev.alllexey.itmowidgets.core.files
 
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
-import dev.alllexey.itmowidgets.feature.messages.domain.AttachmentFiles
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import platform.Foundation.NSURL
 
 /**
- * The opened attachment in the app's temporary directory (`tmp/isu-files`), which the screen shows with Quick Look by
- * its `file://` address. Only the latest file is kept.
+ * The opened file of [folder] in the app's temporary directory (`tmp/isu-files`, `tmp/request-files`), which the
+ * screen shows with Quick Look by its `file://` address. Only the latest file of the folder is kept.
  */
-class IosAttachmentFiles(private val dispatchers: AppDispatchers) : AttachmentFiles {
+class IosAttachmentFiles(private val dispatchers: AppDispatchers, folder: AttachmentFolder) : AttachmentFiles {
 
     private val fileSystem = FileSystem.SYSTEM
-    private val directory = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / DIRECTORY
+    private val directory = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / folder.directory
 
     override suspend fun save(name: String, mimeType: String, bytes: ByteArray): String = withContext(dispatchers.io) {
         fileSystem.deleteRecursively(directory)
@@ -24,8 +23,4 @@ class IosAttachmentFiles(private val dispatchers: AppDispatchers) : AttachmentFi
     }
 
     override suspend fun clear() = withContext(dispatchers.io) { fileSystem.deleteRecursively(directory) }
-
-    private companion object {
-        const val DIRECTORY = "isu-files"
-    }
 }

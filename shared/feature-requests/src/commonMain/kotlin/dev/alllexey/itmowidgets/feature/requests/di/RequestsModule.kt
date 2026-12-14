@@ -6,6 +6,7 @@ import dev.alllexey.itmowidgets.core.storage.AppDirectories
 import dev.alllexey.itmowidgets.feature.requests.data.RequestsFileStore
 import dev.alllexey.itmowidgets.feature.requests.data.RequestsRepositoryImpl
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsRepository
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetViewModel
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsProfileEntrySource
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsViewModel
 import org.koin.core.module.dsl.bind
@@ -16,14 +17,15 @@ import org.koin.dsl.module
 
 /**
  * Requests: the student's own Заявки. The platform provides the core types (`MyItmoClient`, `DemoMode`,
- * `CurrentUserProvider`, `Clock`, `AppDirectories`, `AppDispatchers`, `AcademicTimeProvider`); the module adds its row
- * to Профиль and its file to sign-out.
+ * `CurrentUserProvider`, `Clock`, `AppDirectories`, `AppDispatchers`, `AcademicTimeProvider`, `AttachmentFolders`);
+ * the module adds its row to Профиль and its files to sign-out.
  */
 val requestsModule = module {
     singleOf<RequestsFileStore, AppDirectories>(::RequestsFileStore)
-    // One instance keeps the answer in memory for the screen and Профиль; sign-out removes its file.
+    // One instance keeps the answers in memory for the screen, the sheet and Профиль; sign-out removes its files.
     singleOf(::RequestsRepositoryImpl) { bind<RequestsRepository>() }
     single<SessionDataCleaner>(named("requests")) { get<RequestsRepositoryImpl>() }
     single<ProfileEntrySource>(named("requests")) { RequestsProfileEntrySource(get(), get()) }
     viewModelOf(::RequestsViewModel)
+    viewModelOf(::RequestSheetViewModel)
 }

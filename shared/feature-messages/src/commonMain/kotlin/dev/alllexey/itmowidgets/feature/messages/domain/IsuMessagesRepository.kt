@@ -14,12 +14,3 @@ interface IsuMessagesRepository {
     /** Downloads [attachment] and saves it for the system viewer, replacing the previous one. */
     suspend fun download(attachment: IsuAttachment): AppResult<AttachmentFile>
 }
-
-/** Saves a downloaded attachment where the platform's viewer can open it; the previous file is removed. */
-interface AttachmentFiles {
-    /** [name] is already one safe path segment; answers the `content://` or `file://` address. */
-    suspend fun save(name: String, mimeType: String, bytes: ByteArray): String
-
-    /** Removes the saved files (sign-out). */
-    suspend fun clear()
-}

@@ -55,6 +55,7 @@ object RouteSamples {
         AppRoutes.Dormitory,
         AppRoutes.Tuition,
         AppRoutes.Requests,
+        AppRoutes.RequestDetails(1004),
         AppRoutes.Isu,
         AppRoutes.IsuMessages,
         AppRoutes.ReportReview(teacher, "review-1"),

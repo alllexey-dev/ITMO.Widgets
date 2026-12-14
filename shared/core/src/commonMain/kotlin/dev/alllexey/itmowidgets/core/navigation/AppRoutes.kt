@@ -309,6 +309,16 @@ object AppRoutes {
         override val kind get() = RouteKind.SCREEN
     }
 
+    /**
+     * The sheet of the own request [requestId] (docs/features/requests.md#sheet): its status, the office's comment, the
+     * print files and the fields; tall, so the fields arriving later never resize it.
+     */
+    @Serializable
+    data class RequestDetails(val requestId: Long) : AppRoute {
+        override val kind get() = RouteKind.SHEET
+        override val sheetPolicy get() = SheetPolicy(height = SheetPolicy.Height.TALL)
+    }
+
     /** `ИСУ` of Профиль (docs/features/me.md): the entries to [IsuMessages] and [Wifi]. */
     @Serializable
     data object Isu : AppRoute {
@@ -380,6 +390,7 @@ object AppRoutes {
         subclass(Dormitory::class)
         subclass(Tuition::class)
         subclass(Requests::class)
+        subclass(RequestDetails::class)
         subclass(Isu::class)
         subclass(IsuMessages::class)
         subclass(ReportReview::class)

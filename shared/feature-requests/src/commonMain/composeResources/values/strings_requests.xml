@@ -13,4 +13,22 @@
     <!-- States -->
     <string name="requests_empty_title">Заявок нет</string>
     <string name="requests_empty_text">Здесь появятся заявки и справки, которые вы подаёте в My ITMO</string>
+
+    <!-- The request sheet (docs/features/requests.md#sheet) -->
+    <string name="requests_sheet_title">Заявка</string>
+    <string name="requests_sheet_comment">Комментарий</string>
+    <string name="requests_sheet_files">Файлы</string>
+    <string name="requests_sheet_fields">Данные заявки</string>
+    <string name="requests_sheet_no_fields">My ITMO не показывает полей этой заявки</string>
+    <!-- A print file: the request's own application or a document the office prepared -->
+    <string name="requests_file_application">Заявление</string>
+    <string name="requests_file_ready">Готовый документ</string>
+    <string name="requests_file_unnamed">Файл заявки</string>
+    <string name="requests_file_unavailable">Открывается только в My ITMO</string>
+    <string name="requests_file_offline">Нет сети</string>
+    <string name="requests_file_failed">Не скачалось</string>
+    <string name="requests_file_no_viewer">Нет приложения для этого файла</string>
+    <!-- A field left empty, and a file field: the app gets no file for it -->
+    <string name="requests_field_empty">Не заполнено</string>
+    <string name="requests_field_file">Файл\u00A0— в My ITMO</string>
 </resources>

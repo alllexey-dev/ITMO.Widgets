@@ -1,6 +1,10 @@
 package dev.alllexey.itmowidgets.feature.requests.data.demo
 
 import dev.alllexey.itmowidgets.feature.requests.domain.Request
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestField
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFieldKind
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFile
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestStatus
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsAnswer
 import kotlin.time.Duration.Companion.days
@@ -9,11 +13,16 @@ import kotlin.time.Instant
 
 /**
  * The demo session's Заявки, fictional and dated back from the moment asked: one in work, the rest processed, one
- * with a long office comment. Ids are far from any real request; the in-work status number is made up.
+ * with a long office comment. Ids are far from any real request; the in-work status number is made up. Each request
+ * has a sheet with fictional fields; the print files are small PDFs built on the device ([DemoPdf]), the processed
+ * certificate also with a ready file of its own id.
  */
 internal object DemoRequests {
     /** A made-up status number of a request in work; any number but [RequestStatus.PROCESSED] counts as open. */
     private const val IN_WORK = 900
+
+    /** The print file id of the processed certificate's ready document: another id than any request's. */
+    private const val READY_CERTIFICATE = 990_103L
 
     fun answer(now: Instant) = RequestsAnswer(
         requests = listOf(
@@ -39,6 +48,58 @@ internal object DemoRequests {
         ),
         fetchedAt = now,
     )
+
+    /** The sheet of the demo request [id]; null for any other id. */
+    fun details(id: Long): RequestDetails? = when (id) {
+        990_004L -> RequestDetails(
+            id, "Справка об обучении для военкомата", "В работе", "in_work",
+            fields = listOf(
+                RequestField("Язык справки", RequestFieldKind.OPTION, "Русский"),
+                RequestField("Количество экземпляров", RequestFieldKind.TEXT, "1"),
+                RequestField("Куда предоставляется", RequestFieldKind.TEXT, "Военный комиссариат Петроградского района"),
+                RequestField("Способ получения", RequestFieldKind.OPTION, "Лично в студенческом офисе"),
+            ),
+            files = listOf(RequestFile("Заявление.pdf", id)),
+        )
+        990_003L -> RequestDetails(
+            id, "Справка об обучении", "Обработана", "processed",
+            fields = listOf(
+                RequestField("Язык справки", RequestFieldKind.OPTION, "Русский, английский"),
+                RequestField("Количество экземпляров", RequestFieldKind.TEXT, "2"),
+                RequestField("Период обучения с", RequestFieldKind.DATE, "01.09.2025"),
+                RequestField("Согласие на обработку данных", RequestFieldKind.FILE, ""),
+                RequestField("Комментарий", RequestFieldKind.TEXT, ""),
+            ),
+            files = listOf(RequestFile("Заявление.pdf", id), RequestFile("Справка об обучении.pdf", READY_CERTIFICATE)),
+        )
+        990_002L -> RequestDetails(
+            id, "Справка о размере стипендии", "Обработана", "processed",
+            fields = listOf(
+                RequestField("Период", RequestFieldKind.OPTION, "Последние 6 месяцев"),
+                RequestField("Электронная почта", RequestFieldKind.TEXT, "demo@example.org"),
+            ),
+            files = listOf(RequestFile("Заявление.pdf", id)),
+        )
+        990_001L -> RequestDetails(
+            id, "Копия приказа о зачислении", "Обработана", "processed",
+            fields = listOf(RequestField("Когда удобно забрать", RequestFieldKind.DATE_TIME, "15.09.2025 14:30")),
+            files = emptyList(),
+        )
+        else -> null
+    }
+
+    /** The PDF of the print file [downloadId] of a demo request; null for any other id. */
+    fun pdf(downloadId: Long): ByteArray? = when {
+        downloadId == READY_CERTIFICATE -> DemoPdf.document(
+            "Certificate of study",
+            listOf("ITMO.Widgets demo session.", "A fictional certificate: no real student, no real office."),
+        )
+        details(downloadId) != null -> DemoPdf.document(
+            "Application No. $downloadId",
+            listOf("ITMO.Widgets demo session.", "A fictional application: no real student, no real office."),
+        )
+        else -> null
+    }
 
     private fun request(
         id: Long,

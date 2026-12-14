@@ -1,19 +1,24 @@
-package dev.alllexey.itmowidgets.feature.messages.data
+package dev.alllexey.itmowidgets.core.files
 
 import android.content.Context
 import androidx.core.content.FileProvider
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
-import dev.alllexey.itmowidgets.feature.messages.domain.AttachmentFiles
 import java.io.File
 import kotlinx.coroutines.withContext
 
 /**
- * The opened ISU attachment in `cacheDir/isu-files`, handed to the system viewer through the app's `FileProvider`
- * (`content://`, read permission for that one intent). Only the latest file is kept.
+ * The opened file of [folder] in `cacheDir` (`isu-files`, `request-files`), handed to the system viewer through the
+ * app's `FileProvider` (`content://`, read permission for that one intent). Only the latest file of the folder is
+ * kept. ISU attachments keep the folder and the authority they had before this class moved to core's `files`.
  */
-class AndroidAttachmentFiles(private val context: Context, private val dispatchers: AppDispatchers) : AttachmentFiles {
+class AndroidAttachmentFiles(
+    private val context: Context,
+    private val dispatchers: AppDispatchers,
+    private val folder: AttachmentFolder,
+) : AttachmentFiles {
 
-    private val directory get() = File(context.cacheDir, DIRECTORY)
+    /** One of the cache paths of `res/xml/file_paths.xml`. */
+    private val directory get() = File(context.cacheDir, folder.directory)
 
     override suspend fun save(name: String, mimeType: String, bytes: ByteArray): String = withContext(dispatchers.io) {
         val directory = directory
@@ -28,9 +33,6 @@ class AndroidAttachmentFiles(private val context: Context, private val dispatche
     }
 
     companion object {
-        /** Matches `res/xml/file_paths.xml`. */
-        const val DIRECTORY = "isu-files"
-
         /** Matches the provider in the manifest: `${applicationId}.files`. */
         const val AUTHORITY_SUFFIX = ".files"
     }
