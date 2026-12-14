@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- Android, foldables and tablets: on a window at least 840 dp wide and not phone-short (an unfolded book-style
+  foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, with the demo banner
+  under the content beside it; phones, in landscape too, and flip phones keep the bar. The shell provides the
+  window's size classes to every screen as a plain model (ADR 0045). The content still stretches on a wide window.
 - iOS: the QR widget's spoiler draws noise in the code's colours, as on Android, instead of the pass symbol with
   its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an
