@@ -12,42 +12,8 @@ import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.core.preview.PreviewFixtures
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.shared.designsystem.Res
-import dev.alllexey.itmowidgets.shared.designsystem.ic_chat
 import dev.alllexey.itmowidgets.shared.designsystem.ic_link
-import dev.alllexey.itmowidgets.shared.designsystem.ic_menu_book
-import dev.alllexey.itmowidgets.shared.designsystem.ic_table
 import org.jetbrains.compose.resources.painterResource
-
-/** One connected group: another student's link with votes, an own link, a chat without a trailing element. */
-@Preview
-@Composable
-private fun LinkRowPreview() = ItmoPreview {
-    Column(Modifier.padding(ItmoTheme.spacing.screenMargin)) {
-        LinkRow(
-            "Баллы потока",
-            onClick = {},
-            modifier = Modifier.connectedGroupItem(GroupPosition.First),
-            icon = painterResource(Res.drawable.ic_table),
-            caption = "docs.google.com",
-            votes = { VotePill(12, myVote = Vote.Up, "Рейтинг 12", onVote = {}, PreviewLabels) },
-        )
-        LinkRow(
-            "Конспекты лекций",
-            onClick = {},
-            modifier = Modifier.connectedGroupItem(GroupPosition.Middle),
-            icon = painterResource(Res.drawable.ic_menu_book),
-            caption = "Видна группе P3119",
-            ownBadge = "моя",
-        )
-        LinkRow(
-            "Чат потока",
-            onClick = {},
-            modifier = Modifier.connectedGroupItem(GroupPosition.Last),
-            icon = painterResource(Res.drawable.ic_chat),
-            caption = "t.me",
-        )
-    }
-}
 
 /** Long titles wrap beside the badge and the pill; a row without an icon, inside a sheet. */
 @Preview

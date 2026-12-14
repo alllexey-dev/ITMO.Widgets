@@ -13,12 +13,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_search
 import dev.alllexey.itmowidgets.shared.designsystem.ic_share
 import org.jetbrains.compose.resources.painterResource
 
-/** The switch off: three actions. */
-@Preview
-@Composable
-private fun ItmoFloatingToolbarStandardPreview() = ItmoPreview { Toolbar() }
-
-/** The switch on. */
+/** Three actions. */
 @Preview
 @Composable
 private fun ItmoFloatingToolbarExpressivePreview() = ItmoPreview {

@@ -12,7 +12,7 @@
 #   from gradle/gradle-daemon-jvm.properties either way.
 # - shots all runs every shared module with a *ScreenshotTest class or a screenshots/ directory, plus :app, in one
 #   Gradle call with --continue, so one run reports every module's differences. --gallery <dir> (an absent or empty
-#   directory) renders every capture in all four appearances into <dir>/<module>/ without comparing and without
+#   directory) renders every capture in all three phone appearances into <dir>/<module>/ without comparing and without
 #   touching the baselines (screenshotsRecord with -Pshots.gallery and -Pshots.appearance=full).
 # - --shard <i>/<n> (0 <= i < n) runs one of n parts, so CI spreads a mode over parallel jobs: shots all keeps every
 #   n-th module of its list starting at the i-th; ui passes AndroidJUnitRunner's numShards and shardIndex, which split

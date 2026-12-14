@@ -17,7 +17,7 @@ import org.robolectric.Shadows.shadowOf
 /**
  * The rule of every `:app` screenshot test (a `*ScreenshotTest` class, run by `scripts/verify.sh shots app` on the
  * `githubDebug` unit tests). It captures one baseline per appearance of the run into a [BaselineDirectory]: light
- * and dark, `-Pshots.appearance=full` adds the narrow two, and an appearance that already has a baseline is always
+ * and dark, `-Pshots.appearance=full` adds the narrow one, and an appearance that already has a baseline is always
  * captured.
  *
  * ```

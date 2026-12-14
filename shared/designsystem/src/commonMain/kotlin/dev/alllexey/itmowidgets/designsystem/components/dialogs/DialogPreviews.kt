@@ -16,40 +16,6 @@ import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoSwitch
 import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.core.preview.PreviewFixtures
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
-import dev.alllexey.itmowidgets.shared.designsystem.Res
-import dev.alllexey.itmowidgets.shared.designsystem.ic_edit_calendar
-import org.jetbrains.compose.resources.painterResource
-
-@Preview
-@Composable
-private fun ConfirmDialogPreview() = ItmoPreview {
-    DialogPreviewFrame {
-        ConfirmDialogSurface(
-            title = "Удалить из друзей?",
-            text = "${PreviewFixtures.LongPersonName} больше не увидит ваше расписание.",
-            confirmLabel = "Удалить",
-            dismissLabel = "Отмена",
-            onConfirm = {},
-            onDismiss = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun ConfirmDialogIconPreview() = ItmoPreview {
-    DialogPreviewFrame {
-        ConfirmDialogSurface(
-            title = "Доступ к календарю",
-            text = "Пары и спорт появятся в выбранном календаре и будут обновляться сами.",
-            icon = painterResource(Res.drawable.ic_edit_calendar),
-            confirmLabel = "Разрешить",
-            dismissLabel = "Не сейчас",
-            onConfirm = {},
-            onDismiss = {},
-        )
-    }
-}
 
 /** A message-only confirmation, as a dialog without a title draws it. */
 @Preview
@@ -128,21 +94,6 @@ private fun InfoDialogUntitledPreview() = ItmoPreview {
 
 @Preview
 @Composable
-private fun ChoiceDialogPreview() = ItmoPreview {
-    DialogPreviewFrame {
-        ChoiceDialogSurface(
-            title = "Размер текста",
-            options = listOf("Обычный", "Крупный", "Очень крупный"),
-            selectedIndex = 1,
-            onSelect = {},
-            onDismiss = {},
-            dismissLabel = "Отмена",
-        )
-    }
-}
-
-@Preview
-@Composable
 private fun ChoiceDialogItemsPreview() = ItmoPreview {
     DialogPreviewFrame {
         ChoiceDialogSurface(
@@ -157,30 +108,8 @@ private fun ChoiceDialogItemsPreview() = ItmoPreview {
 
 @Preview
 @Composable
-private fun ReportDialogPreview() = ItmoPreview {
-    DialogPreviewFrame { PreviewReportDialog(ReportDialogState(selectedReason = 1, comment = "Отзыв о другом преподавателе")) }
-}
-
-@Preview
-@Composable
-private fun ReportDialogEmptyPreview() = ItmoPreview {
-    DialogPreviewFrame { PreviewReportDialog(ReportDialogState()) }
-}
-
-@Preview
-@Composable
 private fun ReportDialogSendingPreview() = ItmoPreview {
     DialogPreviewFrame { PreviewReportDialog(ReportDialogState(selectedReason = 3, sending = true)) }
-}
-
-@Preview
-@Composable
-private fun ReportDialogErrorPreview() = ItmoPreview {
-    DialogPreviewFrame {
-        PreviewReportDialog(
-            ReportDialogState(selectedReason = 0, comment = "Оскорбления", error = "Нет связи. Проверьте интернет."),
-        )
-    }
 }
 
 @Composable
