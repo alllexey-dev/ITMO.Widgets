@@ -261,7 +261,7 @@ class HomeEntriesTest {
     private companion object {
         const val CLOSE = "Закрыть"
         const val ACTION = "Открыть друзей"
-        const val PLACE = "1506, Кронверкский проспект, 49"
+        const val PLACE = "1506, Кронва"
         val DATE = LocalDate(2026, 9, 7)
         val ZONE: TimeZone = TimeZone.of("Europe/Moscow")
 
