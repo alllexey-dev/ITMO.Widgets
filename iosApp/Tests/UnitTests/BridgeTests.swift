@@ -28,6 +28,14 @@ final class BridgeTests: XCTestCase {
         XCTAssertTrue(IosKoin.shared.get(protocol: PlatformActions.self) is IosPlatformActions)
     }
 
+    /// The background QR step waits for this answer, so WidgetKit's callback must reach Kotlin even in a host that
+    /// places no widget (an empty list, or nil when WidgetKit gives none).
+    func testPlacedWidgetKindsAnswers() async {
+        let answered = expectation(description: "WidgetKit's placed widgets reached the completion")
+        AppPlatform().placedWidgetKinds { _ in answered.fulfill() }
+        await fulfillment(of: [answered], timeout: 10)
+    }
+
     // MARK: ObservableViewModel
 
     func testViewModelIsCreatedOnFirstUse() {

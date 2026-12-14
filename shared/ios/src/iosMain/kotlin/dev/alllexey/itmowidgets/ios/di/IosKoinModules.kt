@@ -63,8 +63,8 @@ object IosKoinModules {
         iosCoreModule(platform, academicDate = academicDate),
         // The shared session and demo switch on their iOS ports.
         authDataModule, accountIosModule,
-        // The QR pass screen and the App Group snapshot of the QR widget.
-        qrModule, qrIosModule,
+        // The QR pass screen, the App Group snapshot of the QR widget and its refresh step while one is placed.
+        qrModule, qrIosModule(platform),
         // The sign-in and first-run screens with the first-run flag.
         authModule, onboardingDataModule, onboardingModule,
         // The SwiftUI settings and diagnostics over the shared pages; the sign-in and first-run screens write the same
