@@ -32,6 +32,7 @@ import dev.alllexey.itmowidgets.core.connections.SignInLabel
 import dev.alllexey.itmowidgets.core.connections.appSignInUserAgent
 import dev.alllexey.itmowidgets.core.platform.AppBuild
 import dev.alllexey.itmowidgets.core.ui.LocalizedActivity
+import dev.alllexey.itmowidgets.core.ui.WebViewRecreation
 import dev.alllexey.itmowidgets.designsystem.host.ItmoComposeHost
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.auth.domain.ItmoAuthUrlPolicy
@@ -66,13 +67,17 @@ class LoginActivity : LocalizedActivity() {
     var browser: WebView? = null
         private set
 
-    /** A fresh start loads the sign-in page; a recreated activity does not. */
-    private var loadOnCreate = false
+    /**
+     * The state the activity was recreated with (a fold, a resize), read once by the first browser: it reloads the
+     * page the user was on ([WebViewRecreation]); a fresh start, or a list it cannot restore, loads a clean sign-in.
+     */
+    private var recreatedFrom: Bundle? = null
+    private var firstBrowser = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        loadOnCreate = savedInstanceState == null
+        recreatedFrom = savedInstanceState
 
         setContent {
             ItmoComposeHost.locals {
@@ -115,11 +120,18 @@ class LoginActivity : LocalizedActivity() {
             setOnRefreshListener { page.reload() }
             setOnChildScrollUpCallback { _, _ -> page.scrollY > 0 }
         }
-        if (loadOnCreate) {
-            loadOnCreate = false
-            loadCleanLogin()
+        if (firstBrowser) {
+            firstBrowser = false
+            val saved = recreatedFrom
+            recreatedFrom = null
+            if (!WebViewRecreation.restore(page, saved)) loadCleanLogin()
         }
         return layout
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        WebViewRecreation.save(browser, outState)
     }
 
     /** Destroys the browser once, from the composition's release or from [onDestroy], whichever comes first. */

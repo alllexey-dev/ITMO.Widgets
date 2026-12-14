@@ -21,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.ui.LocalizedActivity
+import dev.alllexey.itmowidgets.core.ui.WebViewRecreation
 import dev.alllexey.itmowidgets.core.ui.messageRes
 import dev.alllexey.itmowidgets.databinding.ActivityLoginBinding
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.BarsLoginViewModel
@@ -72,7 +73,15 @@ class BarsLoginActivity : LocalizedActivity() {
             setResult(Activity.RESULT_OK)
             finish()
         }.launchIn(lifecycleScope)
-        if (!viewModel.uiState.value.completing) loadLogin()
+        // A recreation (a fold, a resize) reloads the page the user was on; a fresh start, the sign-in page.
+        if (!viewModel.uiState.value.completing && !WebViewRecreation.restore(binding.loginWebView, savedInstanceState)) {
+            loadLogin()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        WebViewRecreation.save(binding.loginWebView, outState)
     }
 
     @Suppress("SetJavaScriptEnabled")

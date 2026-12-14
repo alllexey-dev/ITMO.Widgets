@@ -107,8 +107,9 @@ leaves ([Wi-Fi](wifi.md)).
   from touches and TalkBack. Retry and refresh load the last trusted page.
 - Back goes through the web history; the entry takes Back only while `ItmoBrowser.canGoBack`, so without history
   the system gesture previews closing.
-- Recreation restores from `rememberSaveable`: web history (`itmo_web_browser`), last trusted URL (`itmo_web_url`)
-  and the error flag (`itmo_web_error`).
+- Recreation (a fold or unfold, a resize, a rotation) restores from `rememberSaveable`: web history
+  (`itmo_web_browser`), last trusted URL (`itmo_web_url`) and the error flag (`itmo_web_error`). The page on screen
+  loads again: its scroll position and anything typed into its forms are lost. Accepted, not fixed.
 - Buttons of the app that lead to an ITMO page with no payment open the browser: `Открыть ИСУ` of the Wi-Fi sheet
   ([Wi-Fi](wifi.md)), the dormitory's `Выбрать дату заселения` and `Загрузить`, and `My ITMO` and `ИСУ` of the
   person card, which open that person's page there ([person profile](social.md#person-profile)). `Оплатить` of the
