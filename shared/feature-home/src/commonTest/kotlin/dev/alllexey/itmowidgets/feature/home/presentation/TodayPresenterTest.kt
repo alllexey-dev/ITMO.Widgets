@@ -16,12 +16,14 @@ import dev.alllexey.itmowidgets.core.navigation.LessonDetailsArgs
 import dev.alllexey.itmowidgets.core.navigation.EntryRoute
 import dev.alllexey.itmowidgets.core.navigation.TabRequest
 import dev.alllexey.itmowidgets.core.result.AppError
+import dev.alllexey.itmowidgets.core.text.AppLanguage
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.roomShortTitle
 import dev.alllexey.itmowidgets.feature.home.dayLesson
 import dev.alllexey.itmowidgets.shared.core.CorePlurals
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.feature.home.HomeStrings
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -47,6 +49,10 @@ class TodayPresenterTest {
     )
     private val tomorrow = listOf(dayLesson("10:00", "11:30", "Алгоритмы"), dayLesson("11:40", "13:10", "История"))
     private val days = listOf(LessonDay(monday, today, null), LessonDay(tuesday, tomorrow, null))
+    private val language = AppLanguage.current
+
+    @AfterTest
+    fun restoreLanguage() = AppLanguage.select(language.tag)
 
     @Test
     fun theLessonsThatAreOverFoldIntoOneLineEachAndTheRestStaysOnTheTimeline() {
@@ -247,6 +253,17 @@ class TodayPresenterTest {
         assertEquals(listOf(true, true, false, false), birthdays.map { it.today })
         assertEquals(AppRoutes.UserProfile(3), birthdays.first().target)
         assertEquals(UiText.Dynamic("Андреев Пётр"), birthdays.first().title)
+    }
+
+    @Test
+    fun birthdayDatesAreInTheAppLanguage() {
+        val friends = listOf(friend(1, "Каримов Тимур", Birthday(9, 7)), friend(2, "Соколова Вера", Birthday(4, 13)))
+        val birthdays = { state(LocalDateTime(LocalDate(2026, 4, 12), LocalTime(12, 22)), emptyList(), friends).birthdays.map { it.text } }
+
+        AppLanguage.select("en")
+        assertEquals(listOf(UiText.Res(HomeStrings.today_birthday_tomorrow, listOf("13 April"))), birthdays())
+        AppLanguage.select("ru-Cyrs")
+        assertEquals(listOf(UiText.Res(HomeStrings.today_birthday_tomorrow, listOf("13 апрѣля"))), birthdays())
     }
 
     @Test

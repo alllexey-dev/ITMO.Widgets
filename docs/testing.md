@@ -71,6 +71,9 @@ scripts/verify.sh shots feature-reviews --gallery /tmp/shots-en -Pshots.locale=e
 scripts/verify.sh shots feature-home --gallery /tmp/shots-old -Pshots.locale=ru-Cyrs
 ```
 
+- `-Pshots.locale` sets the Robolectric locale, and each capture selects the
+  matching `AppLanguage` (`CaptureSize.configure`), so dates and numbers formatted
+  in sample states follow it as the strings do.
 - Baselines are `<module>/screenshots/<Preview>_<appearance>.png`. A run also
   fails on a stale baseline or a preview without one.
 - Look at every new or changed PNG before committing it. A baseline changes
