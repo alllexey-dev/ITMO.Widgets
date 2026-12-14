@@ -39,6 +39,40 @@ The campus map shows ITMO's indoor floor plans and plans «Маршрут» to a
   and no stored copy: the error state with `Повторить`. The attribution `План: Университет ИТМО` comes from the
   manifest.
 
+## Booking
+
+The room card says whether MyITMO lets the student book the room and when it is free (#702); booking from the card
+is #703. Code: `domain/booking`, `data/booking/RoomAvailabilityRepositoryImpl`, the demo's
+`data/demo/DemoRoomAvailability`.
+
+- Join: a plan room's `isu:room_id` (`MapRoom.isuRoomId`) is the booking `room_id`. A room without one, or one the
+  service does not list, shows nothing new.
+- Catalog: `getRoomGroups` -> `getRoomCategories` per group -> `getRoomsInCategory` per category (four at a time),
+  every group, read once a building is shown and kept in memory for the process (a session change forgets it). A
+  group or category that still fails is left out and asked again next time; nothing loaded at all is a failure, and
+  then the card shows nothing new and the next room tapped asks again. Offline the map works as before.
+- Horizon (`BookableRoom.window`): the later of the category's `min_days` and the room's `min_booking_days`, the
+  earlier of the category's `max_days` and the room's `max_booking_days` (which one the server applies is unknown).
+  `max_days` is exclusive: 7 means today to today + 6 (checked live on 2026-12-14). Without an upper bound seven days
+  from the first are offered; the picker shows at most 14 days. `Бронь до 21 декабря` names the last day only when the
+  service sets it, else `Можно забронировать`.
+- The day: 08:00-23:00 in half hours (`DaySlots`), as the site offers it; the server does not enforce these hours.
+  A half hour is past once it has ended, busy when any booking overlaps it, else free. The strip draws free in green,
+  busy in grey, past faint; the text under it (`Свободна 12:00-13:00, 14:30-23:00`, `Свободна весь день`,
+  `Свободного времени нет`, `На сегодня время вышло`) is what screen readers read.
+- Busy time: `getRoomBookings(category, date, [1, 2, 5, 6, 8])`, the statuses that occupy a room as the site asks for
+  them. The answer lists every room of the category with the owners' names and ISU numbers: the data layer keeps only
+  `start` and `end` of the room's bookings (`BusyInterval`) and drops the rest at once. It is read anew for every room
+  and day, never cached, logged or stored; a room missing from the answer is an error, not a free day.
+- Retries: every read retries an HTTP 5xx twice (`retryingRead`, 0.4 s then 0.8 s): `roomsInCategory` sometimes
+  answers 500 and succeeds on a retry. Writes are never retried.
+- `Можно забронировать` is the first place chip when the building has a room with a bookable day ahead; it lists
+  those rooms. It means "the service lists the room", not "free now".
+- The picked day (`CampusMapViewModel.pickBookingDate`, `RoomBookingView.date`) stays picked for the next bookable
+  room that has it; it is what a booking from the card will start from.
+- Demo: the plan's coworkings, meeting rooms and conference halls that have an ISU id can be booked a week ahead,
+  with made-up busy hours per room and day; nothing is sent.
+
 ## Mirror and offline
 
 The mirror is a static tree on `https://map.alllexey.dev/app/v1/` (srvscripts `stacks/itmomap/mirror/sync.py`, a
@@ -127,5 +161,8 @@ walk from the target entrance.
   into the test resources; run with `CAMPUS_MAP_ROOMS=<the same rooms dir>`.
 - Screenshot tests use a placeholder instead of the GL view, which renders nothing in tests; the native view is
   checked on a device.
+- `RoomAvailabilityRepositoryImplTest` (host) runs the booking reads over MyItmoApi on synthetic answers: the join,
+  the horizon, the retries, what is dropped from the occupancy, the demo; `BookingRulesTest` and `BookingTextsTest`
+  cover the horizon, the half hours and the texts.
 - `MapCameraMemoryTest` (host) takes the camera memory through a saved-state restore; `CampusMapViewModelTest`
   covers the view coming back after process death.

@@ -3,7 +3,9 @@ package dev.alllexey.itmowidgets.feature.map.presentation
 import dev.alllexey.itmowidgets.core.location.MapDestination
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.feature.map.domain.booking.DaySlot
 import dev.alllexey.itmowidgets.feature.map.domain.catalog.MapPoint
+import kotlinx.datetime.LocalDate
 
 /** The campus map (`Карта`, docs/features/map.md): a building's plan with a room, a route or search over it. */
 sealed interface CampusMapUiState {
@@ -62,7 +64,7 @@ data class LevelChip(val level: Int, val label: UiText, val selected: Boolean, v
 
 /**
  * The selected room: «2403», «4 этаж, Кронверкский пр., 49», a [note] when the lesson room only nearly matched; [icon]
- * is the map sprite of its kind (`CampusMapStyle.SPRITES`).
+ * is the map sprite of its kind (`CampusMapStyle.SPRITES`). [booking] when MyITMO lets the student book the room.
  */
 data class RoomCard(
     val roomId: Long,
@@ -70,7 +72,38 @@ data class RoomCard(
     val subtitle: UiText,
     val note: UiText?,
     val icon: String,
+    val booking: RoomBookingView? = null,
 )
+
+/**
+ * The booking part of the room card: `Бронь до 21 декабря` ([title]), the bookable [days] with the
+ * picked one selected, and the picked day's [availability].
+ */
+data class RoomBookingView(
+    val title: UiText,
+    val days: List<BookingDayChip>,
+    val availability: RoomAvailability,
+) {
+    /** The picked day: what a booking from the card (#703) starts from. */
+    val date: LocalDate? get() = days.firstOrNull { it.selected }?.date
+}
+
+/** A day of the booking picker: `Сегодня`, `Завтра`, `чт, 17`. */
+data class BookingDayChip(val date: LocalDate, val label: UiText, val selected: Boolean)
+
+/** The picked day of a bookable room: on its way, failed (`Повторить`), or its half hours. */
+sealed interface RoomAvailability {
+    data object Loading : RoomAvailability
+
+    data object Failed : RoomAvailability
+
+    /**
+     * The day from `DaySlots.OPENS` to `DaySlots.CLOSES` in half hours ([slots], each with its times), the [ticks]
+     * under the strip (`08:00`, `13:00`, ...) spread evenly from its start to its end, and the free time in words
+     * ([summary]).
+     */
+    data class Ready(val slots: List<DaySlot>, val ticks: List<String>, val summary: UiText) : RoomAvailability
+}
 
 /** An end of the route: А, where it starts, or Б, where it goes. */
 enum class RouteEnd { FROM, TO }

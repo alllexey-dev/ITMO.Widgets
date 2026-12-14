@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- Campus map: the card of a room MyITMO lets students book shows the bookable days and the picked day from 08:00 to
+  23:00 in half hours, free and busy, with the free time in words; a new place chip `Можно забронировать` lists such
+  rooms. Other people's bookings reach the app only as busy times, never cached; reads retry MyITMO's occasional
+  HTTP 500. The demo offers its coworkings and meeting rooms with made-up busy hours.
 - iOS: the QR widget's spoiler draws noise in the code's colours, as on Android, instead of the pass symbol with
   its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an
