@@ -18,6 +18,7 @@ import dev.alllexey.itmowidgets.core.navigation.TabRequest
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.AppLanguage
 import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.core.text.buildingShortTitle
 import dev.alllexey.itmowidgets.core.text.roomShortTitle
 import dev.alllexey.itmowidgets.feature.home.dayLesson
 import dev.alllexey.itmowidgets.shared.core.CorePlurals
@@ -303,7 +304,7 @@ class TodayPresenterTest {
 
     private fun pills(day: TodayDay, subject: String) = lesson(day, subject).pills.map { it.kind }
 
-    private val place = UiText.Joined(listOf(roomShortTitle("1506"), UiText.Dynamic("Кронверкский пр., 49")), ", ")
+    private val place = UiText.Joined(listOf(roomShortTitle("1506"), buildingShortTitle("Кронверкский пр., 49")), ", ")
 
     private fun friend(isu: Int, name: String, birthday: Birthday?) =
         UserSummary(isu, name, pictureUrl = null, groups = emptyList(), sharing = UserSharing(sport = false, schedule = false), birthday = birthday)

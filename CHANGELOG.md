@@ -6,6 +6,7 @@ publication or deployment.
 
 ## Unreleased
 
+- Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.
 - Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
   the app language the shared formatters read now follows the capture's locale, so birthdays on Today read
   "Tomorrow, 8 September" instead of Russian month names.

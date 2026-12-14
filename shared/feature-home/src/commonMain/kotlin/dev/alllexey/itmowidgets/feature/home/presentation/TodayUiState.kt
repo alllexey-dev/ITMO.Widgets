@@ -65,7 +65,7 @@ data class TodayDay(
 )
 
 /**
- * The button of a row: the place to go as the button that opens the route (`1506, Кронверкский пр., 49`), or `Войти
+ * The button of a row: the place to go as the button that opens the route (`1506, Кронва`), or `Войти
  * в пару` with the meeting link, [now] (filled) while the lesson runs. The row it belongs to has no place line and no
  * `онлайн` pill then: the button says both.
  */

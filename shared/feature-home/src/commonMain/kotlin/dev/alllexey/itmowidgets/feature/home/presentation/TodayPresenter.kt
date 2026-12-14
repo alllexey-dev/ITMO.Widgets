@@ -23,6 +23,7 @@ import dev.alllexey.itmowidgets.core.lesson.SportMark
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.core.text.buildingShortTitle
 import dev.alllexey.itmowidgets.core.text.durationText
 import dev.alllexey.itmowidgets.core.text.roomShortTitle
 import dev.alllexey.itmowidgets.core.today.TodayTodo
@@ -203,7 +204,7 @@ object TodayPresenter {
     private fun action(index: Int, lesson: DayLesson, now: Boolean): TodayLessonAction? {
         if (lesson.isOnline) return lesson.videoUrl?.let { TodayLessonAction.Join(index, it, now) }
         val route = route(lesson) ?: return null
-        val parts = listOfNotNull(room(lesson), lesson.building?.trim()?.takeIf(String::isNotEmpty)?.let { UiText.Dynamic(it) })
+        val parts = listOfNotNull(room(lesson), lesson.building?.trim()?.takeIf(String::isNotEmpty)?.let { buildingShortTitle(it) })
         if (parts.isEmpty()) return null
         return TodayLessonAction.Route(index, UiText.Joined(parts, SEPARATOR), route)
     }
