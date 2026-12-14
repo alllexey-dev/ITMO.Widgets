@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +53,8 @@ import org.maplibre.android.style.sources.GeoJsonSource
  * dark app theme), the floor switches by the shared layer filters, the route and the selection replace their GeoJSON,
  * and a tap reports the room under it. The style and the icons are built off the main thread; a spinner shows until
  * the style has loaded, over the theme's background until the first one has, so the first frame never flashes white.
+ * The camera survives a recreation (a fold or unfold, a resize, process death) through [MapCameraMemory] in the saved
+ * state; the floor and the selection are the view model's.
  */
 @SuppressLint("ClickableViewAccessibility")
 @Composable
@@ -68,6 +71,7 @@ fun IndoorMapView(scene: MapScene, onRoomTap: (Long?) -> Unit, modifier: Modifie
     var style by remember { mutableStateOf<Style?>(null) }
     var sprites by remember { mutableStateOf<Map<String, Bitmap>?>(null) }
     var framed by remember { mutableStateOf<String?>(null) }
+    var memory by rememberSaveable(stateSaver = MapCameraMemory.Saver) { mutableStateOf(MapCameraMemory()) }
     /** A style has loaded once; until then the theme's background covers the view. */
     var shown by remember { mutableStateOf(false) }
     val tap by rememberUpdatedState(onRoomTap)
@@ -102,6 +106,10 @@ fun IndoorMapView(scene: MapScene, onRoomTap: (Long?) -> Unit, modifier: Modifie
             loaded.uiSettings.isAttributionEnabled = false
             // The plan turns with the building's bearing; a compass would sit under the search, and itmo-map-web has none.
             loaded.uiSettings.isCompassEnabled = false
+            loaded.addOnCameraIdleListener {
+                val path = framed ?: return@addOnCameraIdleListener
+                memory = memory.rested(path, loaded.cameraPosition.toMapCamera() ?: return@addOnCameraIdleListener)
+            }
             loaded.addOnMapClickListener { point ->
                 val screen = loaded.projection.toScreenLocation(point)
                 val feature = loaded.queryRenderedFeatures(screen, *CampusMapStyle.TAP_LAYERS.toTypedArray()).firstOrNull()
@@ -116,13 +124,15 @@ fun IndoorMapView(scene: MapScene, onRoomTap: (Long?) -> Unit, modifier: Modifie
         val icons = sprites ?: return@LaunchedEffect
         style = null
         // A theme switch keeps the camera; only another building is framed anew, before the style is built off the
-        // main thread, so the room or step the focus and frame effects below move to is not framed over.
+        // main thread, so the room or step the focus and frame effects below move to is not framed over. A recreated
+        // view opens its plan where the camera was.
         if (framed != scene.tilesPath) {
             framed = scene.tilesPath
             val (west, south, east, north) = scene.bounds
             val bounds = LatLngBounds.from(north, east, south, west)
             loaded.setLatLngBoundsForCameraTarget(bounds)
-            loaded.getCameraForLatLngBounds(bounds, IntArray(4) { PADDING }, scene.bearing, 0.0)?.let { loaded.cameraPosition = it }
+            val kept = memory.cameraFor(scene.tilesPath)?.toPosition()
+            (kept ?: loaded.getCameraForLatLngBounds(bounds, IntArray(4) { PADDING }, scene.bearing, 0.0))?.let { loaded.cameraPosition = it }
         }
         val json = withContext(Dispatchers.Default) { CampusMapStyle.json(scene, dark) }
         val builder = icons.entries.fold(Style.Builder().fromJson(json)) { b, (name, icon) -> b.withImage(name, icon) }
@@ -146,9 +156,12 @@ fun IndoorMapView(scene: MapScene, onRoomTap: (Long?) -> Unit, modifier: Modifie
         current.getSourceAs<GeoJsonSource>(CampusMapStyle.ROUTE_SOURCE)?.setGeoJson(scene.route)
         current.getSourceAs<GeoJsonSource>(CampusMapStyle.SELECTION_SOURCE)?.setGeoJson(scene.selection)
     }
+    // Each camera request moves the camera once: a recreated view finds it served in the memory and stays put.
     LaunchedEffect(map, scene.fit) {
         val loaded = map ?: return@LaunchedEffect
-        if (scene.fit == 0) return@LaunchedEffect
+        val fresh = memory.isNewFit(scene.fit)
+        memory = memory.copy(fit = scene.fit)
+        if (!fresh) return@LaunchedEffect
         val (west, south, east, north) = scene.bounds
         loaded.getCameraForLatLngBounds(LatLngBounds.from(north, east, south, west), IntArray(4) { PADDING }, scene.bearing, 0.0)?.let {
             loaded.animateCamera(CameraUpdateFactory.newCameraPosition(it), ANIMATION_MS)
@@ -156,6 +169,9 @@ fun IndoorMapView(scene: MapScene, onRoomTap: (Long?) -> Unit, modifier: Modifie
     }
     LaunchedEffect(map, scene.frame) {
         val loaded = map ?: return@LaunchedEffect
+        val fresh = memory.isNewFrame(scene.frame)
+        memory = memory.copy(frame = scene.frame)
+        if (!fresh) return@LaunchedEffect
         val (west, south, east, north) = scene.frame ?: return@LaunchedEffect
         val frame = LatLngBounds.from(north, east, south, west)
         loaded.getCameraForLatLngBounds(frame, IntArray(4) { FRAME_PADDING }, scene.bearing, 0.0)?.let { camera ->
@@ -165,7 +181,9 @@ fun IndoorMapView(scene: MapScene, onRoomTap: (Long?) -> Unit, modifier: Modifie
     }
     LaunchedEffect(map, scene.focus) {
         val loaded = map ?: return@LaunchedEffect
-        if (scene.frame != null) return@LaunchedEffect
+        val fresh = memory.isNewFocus(scene.focus)
+        memory = memory.copy(focus = scene.focus)
+        if (!fresh || scene.frame != null) return@LaunchedEffect
         val focus = scene.focus ?: return@LaunchedEffect
         val camera = CameraPosition.Builder()
             .target(LatLng(focus.latitude, focus.longitude))
@@ -192,6 +210,12 @@ private suspend fun loadSprites(context: Context): Map<String, Bitmap> = withCon
             .apply { density = DisplayMetrics.DENSITY_DEFAULT * CampusMapStyle.SPRITE_PIXEL_RATIO }
     }
 }
+
+private fun CameraPosition.toMapCamera(): MapCamera? =
+    target?.let { MapCamera(it.latitude, it.longitude, zoom, bearing, tilt) }
+
+private fun MapCamera.toPosition(): CameraPosition =
+    CameraPosition.Builder().target(LatLng(latitude, longitude)).zoom(zoom).bearing(bearing).tilt(tilt).build()
 
 private operator fun List<Double>.component1() = this[0]
 private operator fun List<Double>.component2() = this[1]
