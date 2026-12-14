@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- `Брони аудиторий` in Профиль on Android and iOS: the own room bookings from my.itmo, upcoming first with the
+  nearest on top, then the past and cancelled ones folded, each with its room, day and hours, event, organizer or
+  co-bookers and status; read-only, kept on the device for offline, a fixture in the demo
+  ([docs](docs/features/booking.md)).
 - iOS: a placed QR widget gets a new pass in the background: when iOS wakes the app, or the app opens, and the pass
   is older than an hour, the app fetches it again, as Android's hourly refresh does, though iOS decides how often
   that happens.

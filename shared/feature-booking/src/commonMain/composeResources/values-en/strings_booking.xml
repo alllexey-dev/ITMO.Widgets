@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="booking_title">Room bookings</string>
+    <string name="booking_upcoming_section">Upcoming</string>
+    <string name="booking_upcoming_none">No upcoming bookings</string>
+    <string name="booking_past_section">Past and cancelled</string>
+    <string name="booking_room_number">room %1$s</string>
+    <string name="booking_time_from">%1$s, from %2$s</string>
+    <string name="booking_organizer">Organizer: %1$s</string>
+    <string name="booking_you_co_book">You’re a co-booker</string>
+    <string name="booking_co_bookers">Co-bookers: %1$s</string>
+    <plurals name="booking_participants">
+        <item quantity="one">%1$d\u00A0participant</item>
+        <item quantity="other">%1$d\u00A0participants</item>
+    </plurals>
+    <string name="booking_status_agreed">approved</string>
+    <string name="booking_status_sent">sent</string>
+    <string name="booking_status_rejected">rejected</string>
+    <string name="booking_status_draft">draft</string>
+    <string name="booking_status_needs_editing">needs changes</string>
+    <string name="booking_status_under_review">under review</string>
+    <string name="booking_status_cancelled">cancelled</string>
+    <string name="booking_status_done">took place</string>
+    <string name="booking_status_unknown">unknown status</string>
+    <string name="booking_none_title">No bookings</string>
+    <string name="booking_none_text">Rooms and coworking spaces you book in my.itmo will appear here, along with bookings you’ve been added to as a co-booker</string>
+</resources>

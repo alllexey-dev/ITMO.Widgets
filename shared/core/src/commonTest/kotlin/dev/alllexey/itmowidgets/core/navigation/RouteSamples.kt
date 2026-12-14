@@ -54,6 +54,7 @@ object RouteSamples {
         AppRoutes.CampusMap(CampusMapArgs(lesson, route = true)),
         AppRoutes.Dormitory,
         AppRoutes.Tuition,
+        AppRoutes.RoomBookings,
         AppRoutes.Requests,
         AppRoutes.Isu,
         AppRoutes.IsuMessages,

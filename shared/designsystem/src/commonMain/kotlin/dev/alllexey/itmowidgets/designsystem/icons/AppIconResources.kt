@@ -25,6 +25,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_devices
 import dev.alllexey.itmowidgets.shared.designsystem.ic_download
 import dev.alllexey.itmowidgets.shared.designsystem.ic_edit_note
 import dev.alllexey.itmowidgets.shared.designsystem.ic_error
+import dev.alllexey.itmowidgets.shared.designsystem.ic_event_available
 import dev.alllexey.itmowidgets.shared.designsystem.ic_event_repeat
 import dev.alllexey.itmowidgets.shared.designsystem.ic_folder
 import dev.alllexey.itmowidgets.shared.designsystem.ic_format_list_numbered
@@ -88,6 +89,7 @@ val AppIcon.drawable: DrawableResource
         AppIcon.DOWNLOAD -> Res.drawable.ic_download
         AppIcon.EDIT_NOTE -> Res.drawable.ic_edit_note
         AppIcon.ERROR -> Res.drawable.ic_error
+        AppIcon.EVENT_AVAILABLE -> Res.drawable.ic_event_available
         AppIcon.EVENT_REPEAT -> Res.drawable.ic_event_repeat
         AppIcon.FOLDER -> Res.drawable.ic_folder
         AppIcon.FORMAT_LIST_NUMBERED -> Res.drawable.ic_format_list_numbered

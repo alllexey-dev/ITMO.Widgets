@@ -48,7 +48,7 @@ edit_calendar	edit_calendar	0	shared	calendar	SF Symbols has no calendar with a 
 edit_note	edit_note	0	shared	square.and.pencil	-
 emoji_events	emoji_events	0	shared	trophy	A bonus award in the sport points history
 error	error	0	shared	exclamationmark.circle	-
-event_available	event_available	0	shared	calendar.badge.checkmark	-
+event_available	event_available	0	shared	calendar.badge.checkmark	Room booking: its row in Профиль and its empty state
 event_busy	event_busy	0	shared	calendar.badge.exclamationmark	A sport lesson clashes with a lesson
 event_note	event_note	0	shared	calendar.day.timeline.left	-
 event_repeat	event_repeat	0	shared	repeat	The sport queue that repeats every two weeks

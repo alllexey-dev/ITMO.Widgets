@@ -39,6 +39,7 @@ enum class RouteFeature {
     MESSAGES,
     DORMITORY,
     FINANCES,
+    BOOKING,
     REQUESTS,
     DEBUG,
 }
@@ -124,6 +125,7 @@ object IosRoutes {
         AppRoutes.IsuMessages::class to RouteFeature.MESSAGES,
         AppRoutes.Dormitory::class to RouteFeature.DORMITORY,
         AppRoutes.Tuition::class to RouteFeature.FINANCES,
+        AppRoutes.RoomBookings::class to RouteFeature.BOOKING,
         AppRoutes.Requests::class to RouteFeature.REQUESTS,
         AppRoutes.UserSport::class to RouteFeature.SPORT,
         AppRoutes.SportPoints::class to RouteFeature.SPORT,
