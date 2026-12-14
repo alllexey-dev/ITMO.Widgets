@@ -186,6 +186,7 @@ class BackgroundRunnerTest {
             step(RefreshStepKeys.PAYMENTS),
             step(RefreshStepKeys.MARKS),
             step(RefreshStepKeys.SCHEDULE_CHANGES),
+            step(RefreshStepKeys.QR_PASS),
             step(RefreshStepKeys.SPORT_WIDGET),
             step(RefreshStepKeys.WIDGET_SNAPSHOTS),
         )

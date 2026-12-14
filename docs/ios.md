@@ -125,7 +125,8 @@ Swift reaches Kotlin through `Shared` and SKIE (`shared/ios/build.gradle.kts`): 
   `IosKoin.shared.get(protocol:)` or `get(type:)`.
 - `IosPlatform` is the one Kotlin interface Swift implements (`Sources/Bridge/AppPlatform.swift`): WidgetKit reloads,
   the top view controller, WebKit clearing and cookies, the hidden BARS web view, pairing's CryptoKit HPKE and
-  LocalAuthentication (`PairingHost`), and `resolveText`, the catalog text from the string tables.
+  LocalAuthentication (`PairingHost`), the kinds of the placed widgets (`PlacedWidgetKinds`, for the QR step), and
+  `resolveText`, the catalog text from the string tables.
 - SwiftUI screens. `ObservableViewModel<Model, State>` (`Sources/Bridge/ObservableViewModel.swift`) is `@Observable`,
   owns a `ScreenViewModelStore`, resolves the ViewModel from Koin on first use, follows `uiState` with
   `.observing(model)` and delivers events with `.onEvents(of:_:perform:)`. Its `deinit` clears the store, which
@@ -424,10 +425,18 @@ route id (`qr_pass`, `today`) through `RouteInbox` (`Shared/Intents/`), which th
 
 One app refresh task, `dev.alllexey.itmowidgets.refresh`. `BackgroundRunner` (`shared/ios`) is the entry point of the
 task, of every launch and every return to the foreground. It runs the bound `RefreshStep`s in `RefreshStepKeys.ORDER`
-(widget snapshots, the sport widget at most every 30 minutes, schedule changes, marks with the BARS cookie renewal,
-calendar sync), keeps Android's periods in
+(widget snapshots, the sport widget at most every 30 minutes, the QR pass, schedule changes, marks with the BARS
+cookie renewal, calendar sync), keeps Android's periods in
 `UserDefaultsRefreshStepLog`, and stops after 25 s. `IosAppNotifier` posts local notifications; anything found between
 00:00 and 06:00 Moscow time is scheduled for 06:00.
+
+The QR pass step (`QrPassRefresh`, `:shared:feature-qr`) is Android's hourly `QrWidgetUpdateWorker`: while
+WidgetKit lists a QR widget (`IosPlatform.placedWidgetKinds`, `getCurrentConfigurations`), a pass older than
+`QrCodeSnapshot.FRESH_MILLIS` is fetched again and written to qr-pass-v1.json with a widget reload. It is skipped in
+the demo, signed out and with no QR widget placed; a list WidgetKit cannot give does not skip it. A failed fetch keeps
+the last pass. The app refresh task runs when iOS decides, often hours apart and rarely for an app the user seldom
+opens, so this narrows the gap to Android's hourly worker but does not close it: the widget may still show a pass
+older than an hour.
 
 ## Notifications
 

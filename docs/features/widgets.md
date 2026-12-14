@@ -127,6 +127,8 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
 - The widget draws the last cached code at any age (`currentQrHex(allowExpired = true)`), with no caption, until
   `QrWidgetUpdateWorker` or a tap fetches a new one; the one-hour freshness of the cache never blanks it. iOS draws
   the same way ([iOS app](../ios.md#widgets)).
+- iOS has no hourly worker: the background runner's QR step fetches a pass older than an hour while a QR widget is
+  placed, when iOS wakes the app, at launch and on return to the app ([background refresh](../ios.md#background-refresh)).
 - The sheet's preview uses the real bitmap and animation renderers on a labelled sample payload, never an active
   pass; no network request or widget registration. It reflects every change at once; a tap reveals or hides the
   sample, a changed animation plays once, motion stops when the screen is hidden.
