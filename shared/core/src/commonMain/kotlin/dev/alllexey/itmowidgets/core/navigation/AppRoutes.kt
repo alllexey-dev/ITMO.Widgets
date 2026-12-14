@@ -303,6 +303,12 @@ object AppRoutes {
         override val kind get() = RouteKind.SCREEN
     }
 
+    /** `Заявки и справки` of Профиль (docs/features/requests.md): the student's own Заявки with their statuses. */
+    @Serializable
+    data object Requests : AppRoute {
+        override val kind get() = RouteKind.SCREEN
+    }
+
     /** `ИСУ` of Профиль (docs/features/me.md): the entries to [IsuMessages] and [Wifi]. */
     @Serializable
     data object Isu : AppRoute {
@@ -373,6 +379,7 @@ object AppRoutes {
         subclass(CampusMap::class)
         subclass(Dormitory::class)
         subclass(Tuition::class)
+        subclass(Requests::class)
         subclass(Isu::class)
         subclass(IsuMessages::class)
         subclass(ReportReview::class)

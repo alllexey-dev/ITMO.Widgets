@@ -63,6 +63,8 @@ Non-obvious per-area rules:
   one upcoming Платёж, 12 days ahead; `Выбрать дату заселения` and `Загрузить` would open My ITMO, which the demo
   refuses.
 - `Оплата обучения` has no row: the demo student is on a budget place (`DemoTuition`), no request is sent.
+- `Заявки и справки` lists four fictional requests (`DemoRequests`), one in work and three processed, one with a
+  long office comment; Профиль says `1 в работе`. No request is sent.
 - Widgets do not show demo data on Android: without an ITMO.ID token they stay
   signed out. Store widget images come from `WidgetPreviewImagesTest` (`ITMO_WRITE_WIDGET_PREVIEWS=1`).
 
