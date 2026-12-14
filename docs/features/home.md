@@ -21,7 +21,7 @@ than its row, so a lesson tomorrow never looks as if it were about to start.
     lesson has no countdown, so the time is said once;
   - a button only for a lesson that matters now (`TodayLessonAction`): an online lesson with a link while it runs
     (`Подключиться`, filled) or within 30 minutes (tonal); an in-person lesson within 30 minutes or in its first 15
-    (for the ones who are late), where the place itself is the button, `1506, Кронверкский пр., 49`, which opens the
+    (for the ones who are late), where the place itself is the button, `1506, Кронва`, which opens the
     [campus map](map.md) with the route. The row then drops what the button says: the `онлайн` pill, or the place
     line (kept for a moved lesson, whose struck old room is worth seeing). Tomorrow's lessons never get one;
   - while today has lessons ahead, tomorrow is the rail's last line, `Завтра 2 пары, с 10:00, 1404` (`онлайн` for
