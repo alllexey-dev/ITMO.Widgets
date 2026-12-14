@@ -11,12 +11,7 @@ import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.designsystem.theme.ProvideItmoExpressive
 
-/** The switch off: today's circular indicator, the same in both forms. */
-@Preview
-@Composable
-private fun ItmoLoadingIndicatorStandardPreview() = ItmoPreview { Indicators() }
-
-/** The switch on: the morphing indicator, plain and contained. */
+/** The morphing indicator, plain and contained. */
 @Preview
 @Composable
 private fun ItmoLoadingIndicatorExpressivePreview() = ItmoPreview {

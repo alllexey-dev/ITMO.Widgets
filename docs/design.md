@@ -368,7 +368,7 @@ Compose screens build from the kit in `shared/designsystem`
 callbacks in; text, icons and formatted dates as parameters; no feature or
 `core` domain types, no network or clock), each with previews (synthetic data,
 long Russian names, only in `@Preview` functions and `designsystem/preview/`)
-and baselines in all four Material appearances under
+and baselines in the three phone appearances under
 `shared/designsystem/screenshots/`. A screen uses the kit and grows it instead of
 drawing its own variant.
 

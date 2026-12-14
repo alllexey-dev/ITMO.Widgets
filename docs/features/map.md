@@ -28,6 +28,13 @@ The campus map shows ITMO's indoor floor plans and plans «Маршрут» to a
   The system Back (Android) closes one layer at a time, as a back stack: picking a route end, the route, the typed
   search, the room, the place; then it leaves the map (`CampusMapViewModel.back`, `Plan.canGoBack`).
 - Decoding, hashing, the style JSON, the icons and the router run off the main thread.
+- Recreation (a fold or unfold, a resize, process death) keeps the view. The building, the floor and the selected
+  room live in the view model and its `SavedStateHandle` (`campus_map_building`, `campus_map_level`,
+  `campus_map_room`), so after process death the map opens them instead of the lesson's room and route; a route in
+  progress is not kept. On Android the camera (target, zoom, bearing, tilt) is kept by `IndoorMapView` in
+  `rememberSaveable` (`MapCameraMemory`) when it comes to rest; a recreated view opens the same plan there instead of
+  framing the building, and does not repeat a focus, a route step's frame or `Показать корпус целиком` it has
+  already moved for.
 - A building without a plan (Вяземский, Чайковского today): `У корпуса нет плана` with `Открыть в Картах`. No mirror
   and no stored copy: the error state with `Повторить`. The attribution `План: Университет ИТМО` comes from the
   manifest.
@@ -120,3 +127,5 @@ walk from the target entrance.
   into the test resources; run with `CAMPUS_MAP_ROOMS=<the same rooms dir>`.
 - Screenshot tests use a placeholder instead of the GL view, which renders nothing in tests; the native view is
   checked on a device.
+- `MapCameraMemoryTest` (host) takes the camera memory through a saved-state restore; `CampusMapViewModelTest`
+  covers the view coming back after process death.

@@ -35,8 +35,7 @@ import dev.alllexey.itmowidgets.designsystem.tokens.toMaterialShapes
  *
  * [expressive] is the one switch of the kit's Material 3 Expressive variants ([ItmoTheme.expressive]): the loading
  * indicator, the pull-to-refresh indicator, the connected button group, wavy progress, the hero avatar mask and
- * [ItmoTheme.heroMotionScheme]. It is on for every screen; previews and tests turn it off to show the standard
- * component next to the expressive one.
+ * [ItmoTheme.heroMotionScheme]. It is on for every screen; tests turn it off to check the standard component.
  */
 @Composable
 fun ItmoTheme(

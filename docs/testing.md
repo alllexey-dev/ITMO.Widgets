@@ -63,7 +63,7 @@ through `verify.sh shots`.
 ```bash
 scripts/verify.sh shots feature-schedule                # compare with the baselines
 scripts/verify.sh shots feature-schedule --record       # re-record after a deliberate change
-scripts/verify.sh shots feature-schedule --record -Pshots.appearance=full  # also the two narrow appearances
+scripts/verify.sh shots feature-schedule --record -Pshots.appearance=full  # also the narrow appearance
 scripts/verify.sh shots app                             # :app (shell chrome, debug screens, widget theme)
 scripts/verify.sh shots all                             # every module plus :app, as CI does
 scripts/verify.sh shots all --gallery /tmp/shots        # render everything into a new directory, no compare
@@ -90,6 +90,31 @@ scripts/verify.sh shots feature-home --gallery /tmp/shots-old -Pshots.locale=ru-
 - Baselines use Russian. English captures require a gallery so that recording
   them leaves the Russian baselines intact. Sample names and user content stay
   in their original language.
+
+### Appearances
+
+A preview is captured in the phone appearances of `PreviewAppearance.All`, at the 411 dp phone width unless noted:
+
+| Appearance | What it checks | Which previews |
+|---|---|---|
+| `light` | the layout in the platform scheme | every preview |
+| `dark` | the dark scheme: contrast, surfaces, tints | every preview |
+| `green-narrow` | 320 dp at font scale 1.3 in a seeded green scheme: wrapping, stacking, truncation, an accent other than the platform one | the ones that opt in |
+
+- A run captures light and dark, and `green-narrow` for a preview that already has a `green-narrow` baseline.
+  `-Pshots.appearance=full` captures it for every preview, so `--record -Pshots.appearance=full` opts a screen in
+  (keep only the new files you want; restore the rest with `git checkout`). `allAppearances` of
+  `@PreviewScreenshots` opts in a whole module: the kit (`shared/designsystem`) and `feature-schedule`.
+- Opt a screen in when its layout reacts to the width or the font: rows that wrap or stack, long names, button
+  rows, sheets. A screen whose layout only grows is checked enough in light and dark.
+- There is no dark narrow appearance. Until December 2026 one existed, and a dark narrow baseline never changed
+  without its `green-narrow` twin: the narrow layout is the same in both themes, and dark is checked at the phone
+  width.
+- The kit's previews show the states and extremes screens do not reach: disabled, in progress, errors, long text,
+  every tone and accent, the token sets. A kit component in its ordinary state is checked through the screens that
+  use it, so a kit preview that only repeats a screen's state does not belong in `shared/designsystem`.
+- As of December 2026: 1215 phone baselines (458 previews in light and dark, 299 of them also in `green-narrow`)
+  and 24 foldable ones, 118 MB in all. `shared/designsystem` has 93 previews and 279 baselines.
 
 ### Foldable windows
 

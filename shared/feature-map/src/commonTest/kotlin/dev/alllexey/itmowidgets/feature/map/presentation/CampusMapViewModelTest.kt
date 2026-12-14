@@ -282,6 +282,59 @@ class CampusMapViewModelTest {
     }
 
     @Test
+    fun theFloorAndTheRoomShownComeBackAfterProcessDeath() = runTest(main.dispatcher) {
+        val handle = handle(lesson(room = "2403"), route = true)
+        val first = viewModel(handle)
+        collect(first)
+        first.closeTrip()
+        first.selectLevel(0)
+        first.selectRoom(77)
+        collect(first)
+
+        // A new view model over the same saved state, as after process death.
+        val again = plan(viewModel(handle))
+
+        assertEquals(13, again.map.buildingId)
+        assertEquals(0, again.map.level)
+        assertEquals(77L, again.room?.roomId)
+        // Neither the lesson's route again nor a focus that would move the camera the map view restores.
+        assertNull(again.trip)
+        assertNull(again.map.focus)
+        assertEquals(0, again.map.fit)
+    }
+
+    @Test
+    fun anotherBuildingShownComesBackAfterProcessDeath() = runTest(main.dispatcher) {
+        val handle = handle(null)
+        val first = viewModel(handle)
+        collect(first)
+        first.selectBuilding(273)
+        collect(first)
+        first.selectRoom(1124)
+        collect(first)
+
+        val again = plan(viewModel(handle))
+
+        assertEquals(273, again.map.buildingId)
+        assertEquals(1124L, again.room?.roomId)
+        assertEquals(again.levels.single { it.selected }.level, again.map.level)
+    }
+
+    @Test
+    fun aClosedRoomStaysClosedAfterProcessDeath() = runTest(main.dispatcher) {
+        val handle = handle(lesson(room = "2403"))
+        val first = viewModel(handle)
+        collect(first)
+        first.closeRoom()
+        collect(first)
+
+        val again = plan(viewModel(handle))
+
+        assertNull(again.room)
+        assertEquals(3, again.map.level)
+    }
+
+    @Test
     fun noMirrorIsAnError() = runTest(main.dispatcher) {
         val vm = CampusMapViewModel(SavedStateHandle(), FakeRepository(offline = true), DIRECTORY, gateway(), dispatchers())
         collect(vm)
@@ -299,10 +352,13 @@ class CampusMapViewModelTest {
         return assertIs<CampusMapUiState.Plan>(vm.uiState.value)
     }
 
-    private fun viewModel(lesson: LessonDetailsArgs?, route: Boolean = false): CampusMapViewModel {
-        val handle = SavedStateHandle(if (lesson == null) emptyMap() else CampusMapViewModel.argsOf(CampusMapArgs(lesson, route)))
-        return CampusMapViewModel(handle, FakeRepository(), DIRECTORY, gateway(), dispatchers())
-    }
+    private fun viewModel(lesson: LessonDetailsArgs?, route: Boolean = false): CampusMapViewModel = viewModel(handle(lesson, route))
+
+    private fun viewModel(handle: SavedStateHandle): CampusMapViewModel =
+        CampusMapViewModel(handle, FakeRepository(), DIRECTORY, gateway(), dispatchers())
+
+    private fun handle(lesson: LessonDetailsArgs?, route: Boolean = false): SavedStateHandle =
+        SavedStateHandle(if (lesson == null) emptyMap() else CampusMapViewModel.argsOf(CampusMapArgs(lesson, route)))
 
     private fun dispatchers() = AppDispatchers(main.dispatcher, main.dispatcher, main.dispatcher)
 

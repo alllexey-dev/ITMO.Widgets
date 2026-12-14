@@ -40,22 +40,22 @@ struct QrWidgetEntryView: View {
         }
     }
 
-    /// The pass under its spoiler: the code's symbol in a soft circle and its title; a tap reveals the code.
+    /// The pass under its spoiler: noise in the code's colours and in its place (`QrNoise`), as Android draws it; a tap
+    /// reveals the code. A custom spoiler image (#599) would take the place of `spoilerCover`.
     private var spoiler: some View {
-        VStack(spacing: Layout.captionPadding) {
-            Image(systemName: AppSymbol.qrCode.systemName)
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(style.foreground)
-                .frame(width: 56, height: 56)
-                .background(style.foreground.opacity(0.12), in: .circle)
-                .accessibilityHidden(true)
-            caption(Text(.StringsSettings.settingsWidgetPassTitle))
-        }
-        .padding(Layout.codePadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(Text(.iosWidgetQrReveal))
+        spoilerCover
+            .padding(Layout.codePadding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .accessibilityElement()
+            .accessibilityLabel(Text(.StringsSettings.settingsWidgetPassTitle))
+            .accessibilityHint(Text(.iosWidgetQrReveal))
+    }
+
+    /// Random modules drawn as the code is, seeded with the entry's hour: the same on every render of the entry.
+    private var spoilerCover: some View {
+        modules(QrNoise.matrix(seed: QrNoise.seed(at: entry.date)))
+            .aspectRatio(1, contentMode: .fit)
     }
 
     private func code(_ matrix: [[Bool]], demo: Bool) -> some View {
@@ -71,7 +71,7 @@ struct QrWidgetEntryView: View {
         .padding(Layout.codePadding)
     }
 
-    /// The code itself; on a tinted or clear home screen the modules are holes in a light plate.
+    /// The code or the spoiler's noise; on a tinted or clear home screen the modules are holes in a light plate.
     @ViewBuilder
     private func modules(_ matrix: [[Bool]]) -> some View {
         if style.fullColor {

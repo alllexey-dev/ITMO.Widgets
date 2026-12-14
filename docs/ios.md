@@ -345,7 +345,9 @@ The widget extension reads App Group files on each timeline request and makes no
   The Home Screen timelines and WidgetKit's picker read that mode for their full-colour views.
   A missing or unreadable file means `Системная`, and the device preference survives sign-out.
 - QR widget (`Extensions/Widgets/Qr/`): signed out, no pass yet (a tap opens the pass sheet), spoiler and revealed
-  states; the spoiler is a `Button(intent: RevealQrIntent())` that shows the code for 30 s. Options come from
+  states; the spoiler is a `Button(intent: RevealQrIntent())` that shows the code for 30 s. It draws noise, as
+  Android does: random modules (`QrNoise`, seeded with the entry's hour, never with the pass) in the code's colours
+  and place, holes in a light plate like the code on a tinted or clear home screen. Options come from
   qr-pass-v1.json, which holds the last pass at any age, as Android's widget draws it: a code older than an hour
   shows like a fresh one, with no caption. Sign-out removes the file with the rest of the App Group container.
 - Next-lesson widget (`NextLessonWidget`, kind `.widget.single-lesson`): small, medium (two more lessons on the

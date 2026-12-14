@@ -73,6 +73,57 @@ struct QrModulesShape: Shape {
     }
 }
 
+/// The spoiler's noise: random modules drawn as the code is (`QrModulesShape`, `QrPlateShape`), the idea of Android's
+/// `QrBitmapRenderer.renderNoise`. It depends only on its seed, never on the pass, so it gives nothing of the code
+/// away; Android seeds its noise with the hour, so the pattern changes once an hour and every render within it is the
+/// same.
+enum QrNoise {
+    /// Modules per side: a version 1 code, the size of the pass, so the noise covers the same square as the code.
+    static let size = 21
+
+    /// The seed for a widget entry at `date`: the hours since the epoch, as Android seeds its noise.
+    static func seed(at date: Date) -> UInt64 {
+        UInt64(max(0, date.timeIntervalSince1970) / 3600)
+    }
+
+    /// A `size` x `size` matrix of random modules, about half of them dark. The bits come straight from SplitMix64,
+    /// not from `Bool.random(using:)`, whose use of the generator the standard library may change.
+    static func matrix(seed: UInt64) -> [[Bool]] {
+        var generator = SplitMix64(seed: seed)
+        var bits: UInt64 = 0
+        var left = 0
+        return (0..<size).map { _ in
+            (0..<size).map { _ in
+                if left == 0 {
+                    bits = generator.next()
+                    left = 64
+                }
+                let dark = bits & 1 == 1
+                bits >>= 1
+                left -= 1
+                return dark
+            }
+        }
+    }
+}
+
+/// A small deterministic generator (SplitMix64), so the noise is the same on every render of one seed.
+struct SplitMix64: RandomNumberGenerator {
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        state = seed
+    }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}
+
 /// The code as holes in a light plate, for the tinted and clear home screens, where the system keeps only alpha: a
 /// filled module would come out as light as its background. Fill it with `FillStyle(eoFill: true)`: the plate is one
 /// layer, each module (fillets included) a second one inside it, so the modules stay empty and read dark on light.
