@@ -36,6 +36,16 @@ _Avoid_: installment, invoice
 A Договор with a negative balance or at least one overdue unpaid Платёж.
 _Avoid_: задолженность, недоплата, arrears
 
+### Room booking
+
+**Бронь**:
+A room, a coworking or a single seat the student booked in my.itmo for a time, or was added to by another student.
+_Avoid_: бронирование (for one booking), reservation
+
+**Соорганизатор**:
+A student another student added to their Бронь; only the owner, the организатор, may change or cancel it.
+_Avoid_: участник, co-owner
+
 ### English interface
 
 The English catalog (`values-en/`, ADR 0042) uses one term for each of these. The Russian is the source text.
@@ -60,6 +70,8 @@ The English catalog (`values-en/`, ADR 0042) uses one term for each of these. Th
 | Пропуск | Pass, QR pass | QR Pass |
 | Оформление | Appearance | Registration, design |
 | Общежитие | Dormitory | dorm, hostel |
+| Бронь (аудитории) | Room booking | reservation |
+| Соорганизатор | co-booker | co-organizer, co-owner |
 | Преподаватель | Teacher | lecturer, instructor |
 
 Contractions (`don’t`, `didn’t`) are used throughout, with the typographic apostrophe; an ellipsis is `…`.

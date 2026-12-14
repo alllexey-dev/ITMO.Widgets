@@ -690,6 +690,7 @@ final class RouterTests: XCTestCase {
             (AppRoutes.CampusMap(args: CampusMapArgs(lesson: lesson, route: true)), .fullScreen),
             (AppRoutes.Dormitory.shared, .swiftUI),
             (AppRoutes.Tuition.shared, .swiftUI),
+            (AppRoutes.RoomBookings.shared, .swiftUI),
             (AppRoutes.Isu.shared, .swiftUI),
             (AppRoutes.IsuMessages.shared, .swiftUI),
             (AppRoutes.ReportReview(args: teacher, reviewId: "review-1"), .swiftUISheet),

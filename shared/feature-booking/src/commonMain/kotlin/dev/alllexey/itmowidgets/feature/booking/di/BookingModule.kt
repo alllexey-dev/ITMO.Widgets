@@ -1,0 +1,29 @@
+package dev.alllexey.itmowidgets.feature.booking.di
+
+import dev.alllexey.itmowidgets.core.profile.ProfileEntrySource
+import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
+import dev.alllexey.itmowidgets.core.storage.AppDirectories
+import dev.alllexey.itmowidgets.feature.booking.data.RoomBookingFileStore
+import dev.alllexey.itmowidgets.feature.booking.data.RoomBookingRepositoryImpl
+import dev.alllexey.itmowidgets.feature.booking.domain.RoomBookingRepository
+import dev.alllexey.itmowidgets.feature.booking.presentation.RoomBookingsProfileEntrySource
+import dev.alllexey.itmowidgets.feature.booking.presentation.RoomBookingsViewModel
+import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+
+/**
+ * Room booking: the student's own bookings, read-only for now. The platform provides the core types (`MyItmoClient`,
+ * `DemoMode`, `CurrentUserProvider`, `Clock`, `AppDirectories`, `AppDispatchers`, `AcademicTimeProvider`); the module
+ * adds its row to Профиль and its file to sign-out.
+ */
+val bookingModule = module {
+    singleOf<RoomBookingFileStore, AppDirectories>(::RoomBookingFileStore)
+    // One instance keeps the answer in memory for the screen and Профиль; sign-out removes its file.
+    singleOf(::RoomBookingRepositoryImpl) { bind<RoomBookingRepository>() }
+    single<SessionDataCleaner>(named("booking")) { get<RoomBookingRepositoryImpl>() }
+    single<ProfileEntrySource>(named("booking")) { RoomBookingsProfileEntrySource(get(), get(), get()) }
+    viewModelOf(::RoomBookingsViewModel)
+}

@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- `Брони аудиторий` in Профиль on Android and iOS: the own room bookings from my.itmo, upcoming first with the
+  nearest on top, then the past and cancelled ones folded, each with its room, day and hours, event, organizer or
+  co-bookers and status; read-only, kept on the device for offline, a fixture in the demo
+  ([docs](docs/features/booking.md)).
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an
   hour after the pass sheet loaded it; `qr-pass-v1.json` gains `savedAt`, the pass's load time.
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.

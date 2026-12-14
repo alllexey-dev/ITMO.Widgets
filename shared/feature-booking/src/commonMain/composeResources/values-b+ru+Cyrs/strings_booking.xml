@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="booking_title">Заказы аудиторій</string>
+    <string name="booking_upcoming_section">Грядущіе</string>
+    <string name="booking_upcoming_none">Грядущихъ заказовъ нѣтъ</string>
+    <string name="booking_past_section">Минувшіе и отмѣнённые</string>
+    <string name="booking_room_number">ауд. %1$s</string>
+    <string name="booking_time_from">%1$s, съ %2$s</string>
+    <string name="booking_organizer">Устроитель: %1$s</string>
+    <string name="booking_you_co_book">Вы соустроитель</string>
+    <string name="booking_co_bookers">Соустроители: %1$s</string>
+    <plurals name="booking_participants">
+        <item quantity="one">%1$d\u00A0участникъ</item>
+        <item quantity="few">%1$d\u00A0участника</item>
+        <item quantity="many">%1$d\u00A0участниковъ</item>
+        <item quantity="other">%1$d\u00A0участника</item>
+    </plurals>
+    <string name="booking_status_agreed">дозволенъ</string>
+    <string name="booking_status_sent">поданъ</string>
+    <string name="booking_status_rejected">отказано</string>
+    <string name="booking_status_draft">черновикъ</string>
+    <string name="booking_status_needs_editing">надлежитъ исправить</string>
+    <string name="booking_status_under_review">на разсмотрѣніи</string>
+    <string name="booking_status_cancelled">отмѣнёнъ</string>
+    <string name="booking_status_done">состоялся</string>
+    <string name="booking_status_unknown">положеніе невѣдомо</string>
+    <string name="booking_none_title">Заказовъ нѣтъ</string>
+    <string name="booking_none_text">Здѣсь явятся аудиторіи и коворкинги, заказанные вами въ my.itmo, и заказы, куда васъ вписали соустроителемъ</string>
+</resources>

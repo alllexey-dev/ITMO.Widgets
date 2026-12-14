@@ -7,6 +7,7 @@ import dev.alllexey.itmowidgets.core.text.UiTextResolver
 import dev.alllexey.itmowidgets.feature.auth.di.accountIosModule
 import dev.alllexey.itmowidgets.feature.auth.di.authDataModule
 import dev.alllexey.itmowidgets.feature.auth.di.authModule
+import dev.alllexey.itmowidgets.feature.booking.di.bookingModule
 import dev.alllexey.itmowidgets.feature.connections.di.connectionsDataModule
 import dev.alllexey.itmowidgets.feature.me.di.moderationNoticesModule
 import dev.alllexey.itmowidgets.feature.connections.di.connectionsIosModule
@@ -113,6 +114,8 @@ object IosKoinModules {
         dormitoryModule,
         // The Договоры об обучении from my.itmo with their stored answer and the row in Профиль.
         financesModule,
+        // The own room bookings from my.itmo with their stored answer and the row in Профиль.
+        bookingModule,
         // The check `Общежитие и оплата` over both parts above, with its iOS notifier and refresh step.
         paymentsCheckIosModule,
     )
