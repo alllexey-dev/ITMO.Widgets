@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS: the QR widget's spoiler draws noise in the code's colours, as on Android, instead of the pass symbol with
+  its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an
   hour after the pass sheet loaded it; `qr-pass-v1.json` gains `savedAt`, the pass's load time.
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.

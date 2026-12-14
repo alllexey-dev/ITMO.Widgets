@@ -47,7 +47,7 @@ enum QrRevealTransition: Equatable {
     }
 }
 
-/// The two colours of a QR widget tile, `0xRRGGBB`, and the noise shades between them.
+/// The two colours of a QR widget tile, `0xRRGGBB`: the code and the spoiler's noise are drawn in them.
 struct QrWidgetTile: Equatable {
     let backgroundRGB: UInt32
     let foregroundRGB: UInt32

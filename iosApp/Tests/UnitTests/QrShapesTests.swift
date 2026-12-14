@@ -25,6 +25,20 @@ final class QrShapesTests: XCTestCase {
         }
     }
 
+    /// The spoiler's noise is a square of the code's size, the same within an hour and another in the next one.
+    func testNoiseIsStableWithinAnHourAndChangesWithIt() {
+        let hour = Date(timeIntervalSince1970: 1_788_249_600)
+        let noise = QrNoise.matrix(seed: QrNoise.seed(at: hour))
+
+        XCTAssertEqual(noise.count, QrNoise.size)
+        XCTAssertTrue(noise.allSatisfy { $0.count == QrNoise.size })
+        XCTAssertEqual(QrNoise.matrix(seed: QrNoise.seed(at: hour.addingTimeInterval(3599))), noise)
+        XCTAssertNotEqual(QrNoise.matrix(seed: QrNoise.seed(at: hour.addingTimeInterval(3600))), noise)
+        let modules = QrNoise.size * QrNoise.size
+        let dark = noise.joined().filter { $0 }.count
+        XCTAssertTrue((modules / 4...modules * 3 / 4).contains(dark), "\(dark) dark modules of \(modules)")
+    }
+
     private func rgba(of image: CGImage) throws -> [UInt8] {
         var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
         let context = try XCTUnwrap(CGContext(
