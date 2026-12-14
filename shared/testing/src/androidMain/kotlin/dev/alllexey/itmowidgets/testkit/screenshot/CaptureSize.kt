@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.testkit.screenshot
 
 import dev.alllexey.itmowidgets.designsystem.preview.PreviewAppearance
+import dev.alllexey.itmowidgets.designsystem.preview.selectPreviewLanguage
 import org.robolectric.RuntimeEnvironment
 
 /**
@@ -20,9 +21,11 @@ data class CaptureSize(
         return "+w${width}dp-h${heightDp}dp-$night-$density"
     }
 
+    /** Sets the window of [appearance] and the app language of the run's locale (`-Pshots.locale`). */
     fun configure(appearance: PreviewAppearance) {
         RuntimeEnvironment.setQualifiers(qualifiers(appearance))
         RuntimeEnvironment.setFontScale(appearance.fontScale)
+        selectPreviewLanguage(RuntimeEnvironment.getApplication().resources.configuration.locales[0].toLanguageTag())
     }
 
     companion object {

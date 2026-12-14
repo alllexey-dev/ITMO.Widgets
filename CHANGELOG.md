@@ -4,6 +4,12 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
+## Unreleased
+
+- Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
+  the app language the shared formatters read now follows the capture's locale, so birthdays on Today read
+  "Tomorrow, 8 September" instead of Russian month names.
+
 ## 2.3.9 — 2026-12-13
 
 - The schedule no longer empties itself when the last successful refresh is more than a day old: offline or while
