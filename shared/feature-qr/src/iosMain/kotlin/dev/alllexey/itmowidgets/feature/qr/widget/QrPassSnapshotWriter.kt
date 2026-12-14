@@ -22,6 +22,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -109,6 +110,16 @@ class QrPassSnapshotWriter(
     fun launchIn(scope: CoroutineScope): Job = combine(passes(), appearance(), ::Pair)
         .onEach { (hex, appearance) -> publish(hex, appearance) }
         .launchIn(scope)
+
+    /**
+     * Writes the repository's last pass, at any age, with the widget options as they are now, and reloads the QR
+     * widget; nothing while there is no pass. The background refresh calls it after a new pass, so the widget has it
+     * before the run ends rather than whenever [launchIn]'s collector gets to it.
+     */
+    suspend fun publish() {
+        val pass = repository.lastQr() ?: return
+        publish(pass.hex, appearance().first())
+    }
 
     /** Writes the snapshot of [hex] with [appearance] when [hex] is still the repository's last pass, at any age. */
     suspend fun publish(hex: String, appearance: QrWidgetAppearance) {

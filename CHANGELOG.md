@@ -6,10 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
-- Campus map: the card of a room MyITMO lets students book shows the bookable days and the picked day from 08:00 to
-  23:00 in half hours, free and busy, with the free time in words; a new place chip `Можно забронировать` lists such
-  rooms. Other people's bookings reach the app only as busy times, never cached; reads retry MyITMO's occasional
-  HTTP 500. The demo offers its coworkings and meeting rooms with made-up busy hours.
+- iOS: a placed QR widget gets a new pass in the background: when iOS wakes the app, or the app opens, and the pass
+  is older than an hour, the app fetches it again, as Android's hourly refresh does, though iOS decides how often
+  that happens.
 - Профиль has `Заявки и справки` for every student: the own requests from My ITMO, newest first, with the date filed
   and updated, My ITMO's own status and the office's comment in full, kept on the phone for offline. The row and the
   screen title say how many requests are in work, counting every request whose status is not known to be final.
@@ -19,7 +18,13 @@ publication or deployment.
   its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an
   hour after the pass sheet loaded it; `qr-pass-v1.json` gains `savedAt`, the pass's load time.
+- iOS: the QR widget comes in medium and large sizes as well, as Android's resizes: the code and its spoiler are a
+  square centred in the tile, and the large tile draws the signed-out and no-pass messages bigger.
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.
+- Campus map: the card of a room MyITMO lets students book shows the bookable days and the picked day from 08:00 to
+  23:00 in half hours, free and busy, with the free time in words; a new place chip `Можно забронировать` lists such
+  rooms. Other people's bookings reach the app only as busy times, never cached; reads retry MyITMO's occasional
+  HTTP 500. The demo offers its coworkings and meeting rooms with made-up busy hours.
 - Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
   the app language the shared formatters read now follows the capture's locale, so birthdays on Today read
   "Tomorrow, 8 September" instead of Russian month names.
