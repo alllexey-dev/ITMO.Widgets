@@ -5,6 +5,7 @@ import android.view.ViewConfiguration
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.ComponentDialog
+import androidx.activity.compose.setContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -43,6 +44,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import kotlin.math.ceil
@@ -190,6 +192,52 @@ class AppShellTest {
         compose.runOnIdle { restored.select(AppTab.HOME) }
         compose.onNodeWithTag("item:HOME:30").assertIsDisplayed()
         compose.onNodeWithTag("sub:HOME").assertTextEquals("sub:1")
+    }
+
+    /**
+     * A fold or an unfold recreates the activity in a window of another size (`MainActivity` handles no configuration
+     * change): compact -> expanded -> compact keeps the selected tab, the pushed screens and the tab's own state.
+     */
+    @Test
+    fun theBackStackAndTheTabSurviveARecreationAtAnotherWindowSize() {
+        lateinit var restored: Nav3AppNavigator
+        val showShell = {
+            compose.runOnUiThread {
+                compose.activity.setContent {
+                    restored = rememberNav3AppNavigator()
+                    ItmoTheme {
+                        ShellContent(restored, registry, ShellSurface.Tabs(demoBanner = false), onDemoSignIn = {})
+                    }
+                }
+            }
+            compose.waitForIdle()
+        }
+        showShell()
+        compose.onNodeWithTag(ShellTags.tab(AppTab.SPORT)).performClick()
+        compose.onNodeWithTag("nextSub:SPORT").performClick()
+        compose.runOnIdle {
+            restored.open(AppRoutes.Settings("PRIVACY"))
+            restored.open(AppRoutes.Friends)
+        }
+        val stack = listOf<AppRoute>(AppRoutes.Settings("PRIVACY"), AppRoutes.Friends)
+
+        listOf(EXPANDED to EXPANDED_WIDTH_DP, COMPACT to COMPACT_WIDTH_DP).forEach { (qualifiers, width) ->
+            RuntimeEnvironment.setQualifiers(qualifiers)
+            compose.activityRule.scenario.recreate()
+            showShell()
+
+            compose.runOnIdle {
+                assertEquals(width, compose.activity.resources.configuration.screenWidthDp)
+                assertEquals(AppTab.SPORT, restored.tab)
+                assertEquals(stack, restored.state.overlays)
+            }
+            compose.onNodeWithTag("screen:friends").assertIsDisplayed()
+        }
+
+        pressBack()
+        pressBack()
+        compose.onNodeWithTag(ShellTags.BAR).assertIsDisplayed()
+        compose.onNodeWithTag("sub:SPORT").assertTextEquals("sub:1")
     }
 
     @Test
@@ -531,5 +579,11 @@ class AppShellTest {
         const val STATUS_BAR_PX = 120
         const val DRAG_STEPS = 40
         const val DRAG_STEP_PX = 8f
+
+        /** An unfolded book-style inner screen and the phone it folds back into (the screenshot captures' sizes). */
+        const val EXPANDED = "+w840dp-h700dp-land"
+        const val EXPANDED_WIDTH_DP = 840
+        const val COMPACT = "+w411dp-h891dp-port"
+        const val COMPACT_WIDTH_DP = 411
     }
 }

@@ -42,6 +42,29 @@ class BaselineInventoryTest {
     }
 
     @Test
+    fun `a foldable base adds the foldable windows in every run`() {
+        assertEquals(
+            PreviewAppearance.Default + PreviewAppearance.Foldables,
+            directory.appearances("Root", full = false, foldable = true),
+        )
+        assertEquals(
+            PreviewAppearance.All + PreviewAppearance.Foldables,
+            directory.appearances("Root", full = true, foldable = true),
+        )
+        assertEquals(PreviewAppearance.Cover, BaselineDirectory.parse("Root_now_cover.png").appearance)
+        assertEquals("Root_now", BaselineDirectory.parse("Root_now_tall-flip.png").base)
+    }
+
+    @Test
+    fun `a foldable baseline of a preview that no longer opts in is stale`() {
+        touch("Root_light.png", "Root_unfolded.png", "Card_light.png", "Card_cover.png")
+
+        val inventory = BaselineInventory(previewBases = setOf("Root", "Card"), directory, foldableBases = setOf("Root"))
+
+        assertEquals(listOf("Card_cover.png"), inventory.stale)
+    }
+
+    @Test
     fun `a listed reference without its preview is a reference, not stale`() {
         touch("Card_light.png", "SportScreen_content_light.png", "SportScreen_content_dark.png")
         directory.addReference("SportScreen_content")

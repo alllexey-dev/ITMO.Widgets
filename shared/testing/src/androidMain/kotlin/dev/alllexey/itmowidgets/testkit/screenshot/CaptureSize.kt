@@ -6,7 +6,8 @@ import org.robolectric.RuntimeEnvironment
 
 /**
  * The window a capture renders in, as Robolectric qualifiers. A preview that wraps its content is captured at its own
- * size; one that fills the window gets this size, narrowed by the appearance's width (320 dp).
+ * size; one that fills the window gets this size, replaced by the appearance's width (320 dp for the narrow ones) and
+ * height (the foldable windows, which also set the orientation).
  */
 data class CaptureSize(
     val widthDp: Int = PHONE_WIDTH_DP,
@@ -18,7 +19,9 @@ data class CaptureSize(
     private fun qualifiers(appearance: PreviewAppearance): String {
         val width = appearance.widthDp ?: widthDp
         val night = if (appearance.dark) "night" else "notnight"
-        return "+w${width}dp-h${heightDp}dp-$night-$density"
+        val height = appearance.heightDp ?: return "+w${width}dp-h${heightDp}dp-$night-$density"
+        val orientation = if (width > height) "land" else "port"
+        return "+w${width}dp-h${height}dp-$orientation-$night-$density"
     }
 
     /** Sets the window of [appearance] and the app language of the run's locale (`-Pshots.locale`). */

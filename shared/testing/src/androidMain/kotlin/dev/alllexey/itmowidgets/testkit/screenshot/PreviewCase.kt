@@ -18,6 +18,10 @@ class PreviewCase(
     val name: String get() = "${baseName}_${appearance.name}"
 
     val fileName: String get() = BaselineDirectory.fileName(baseName, appearance)
+
+    /** An appearance narrower than the phone: the narrow ones (320 dp) and the flip phone's windows (360 dp). */
+    val narrowerThanPhone: Boolean
+        get() = appearance.widthDp?.let { it < CaptureSize.PHONE_WIDTH_DP } == true
 }
 
 /** The previews of one [PreviewScreenshotTest] subclass and the cases they make in this run. */
@@ -32,6 +36,9 @@ class PreviewSuite private constructor(testClass: Class<*>) {
     private val narrowTouchTargetExemptions: List<String> = settings?.narrowTouchTargetExemptions?.toList().orEmpty()
 
     private val denseTouchTargetExemptions: List<String> = settings?.denseTouchTargetExemptions?.toList().orEmpty()
+
+    /** The base names [PreviewScreenshots.foldables] opts in to the foldable windows. */
+    val foldables: Set<String> = settings?.foldables?.toSet().orEmpty()
 
     val directory = BaselineDirectory(File(System.getProperty(OUTPUT_DIR_PROPERTY) ?: DEFAULT_OUTPUT_DIR))
 
@@ -53,7 +60,7 @@ class PreviewSuite private constructor(testClass: Class<*>) {
     val cases: List<PreviewCase> = previews.flatMap { (base, preview) ->
         val window = size.forPreview(preview.previewInfo)
         val full = settings?.allAppearances == true || ShotsRun.fullMatrix
-        directory.appearances(base, full).map { PreviewCase(base, it, preview, window) }
+        directory.appearances(base, full, foldable = base in foldables).map { PreviewCase(base, it, preview, window) }
     }
 
     init {
@@ -67,15 +74,18 @@ class PreviewSuite private constructor(testClass: Class<*>) {
                 "denseTouchTargetExemptions of $packageTree: no preview starts with $prefix"
             }
         }
+        foldables.forEach { base ->
+            check(base in previews) { "foldables of $packageTree: no preview $base" }
+        }
     }
 
     /**
-     * Whether [case] runs ATF without its touch-target check: a narrow capture of
+     * Whether [case] runs ATF without its touch-target check: a capture narrower than the phone of
      * [PreviewScreenshots.narrowTouchTargetExemptions], any capture of [PreviewScreenshots.denseTouchTargetExemptions].
      */
     fun touchTargetsExempt(case: PreviewCase): Boolean =
         denseTouchTargetExemptions.any(case.baseName::startsWith) ||
-            case.appearance.widthDp != null && narrowTouchTargetExemptions.any(case.baseName::startsWith)
+            case.narrowerThanPhone && narrowTouchTargetExemptions.any(case.baseName::startsWith)
 
     fun case(name: String): PreviewCase = cases.singleOrNull { it.name == name }
         ?: error("No preview case $name in $packageTree; the previews changed during the run")

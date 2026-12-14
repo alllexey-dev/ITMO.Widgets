@@ -14,10 +14,12 @@ class BaselineDirectory(val dir: File) {
 
     /**
      * The appearances [base] is captured in: light and dark, all four when [full], and every appearance it already has
-     * a baseline in, so a recorded baseline is never skipped by a narrower run.
+     * a baseline in, so a recorded baseline is never skipped by a narrower run. A [foldable] base (opted in by
+     * [PreviewScreenshots.foldables] or its `:app` test) adds the [PreviewAppearance.Foldables] in every run.
      */
-    fun appearances(base: String, full: Boolean): List<PreviewAppearance> =
-        PreviewAppearance.All.filter { full || it in PreviewAppearance.Default || file(base, it).isFile }
+    fun appearances(base: String, full: Boolean, foldable: Boolean = false): List<PreviewAppearance> =
+        PreviewAppearance.All.filter { full || it in PreviewAppearance.Default || file(base, it).isFile } +
+            if (foldable) PreviewAppearance.Foldables else emptyList()
 
     /** Every PNG here with its base and appearance; both null for a name outside the scheme. */
     fun baselines(): List<Baseline> = dir.listFiles { file -> file.isFile && file.extension == PNG }
@@ -61,7 +63,7 @@ class BaselineDirectory(val dir: File) {
             BaselineDirectory(File(root, "shared/$module/screenshots"))
 
         fun parse(fileName: String): Baseline {
-            val appearance = PreviewAppearance.All
+            val appearance = PreviewAppearance.Known
                 .sortedByDescending { it.name.length }
                 .firstOrNull { fileName.endsWith("_${it.name}.$PNG") }
             val base = appearance?.let { fileName.removeSuffix("_${it.name}.$PNG") }?.takeIf(String::isNotEmpty)

@@ -91,6 +91,26 @@ scripts/verify.sh shots feature-home --gallery /tmp/shots-old -Pshots.locale=ru-
   them leaves the Russian baselines intact. Sample names and user content stay
   in their original language.
 
+### Foldable windows
+
+Besides the phone appearances, a screen can be captured in three foldable windows, light only
+(`PreviewAppearance.Foldables`): `unfolded` (840 x 700 dp, a book-style inner screen such as the Pixel Fold's),
+`cover` (360 x 374 dp, the Galaxy Z Flip5 and Flip6 cover screen) and `tall-flip` (360 x 880 dp, their inner
+screen). They run in every `shots` run, without `-Pshots.appearance=full`.
+
+- Only the shell chrome (`ShellBar`, `ShellDemoBanner`, `ShellPassSheet`) and one state of each tab root
+  (`TodayScreen_now`, `ScheduleFeed_today`, `RecordbookScreen_semester`, `SportScreen_my-active`, `MeScreen_full`)
+  opt in, so the set stays small.
+- Opt a screen in when a change touches how it uses the width or the height: the tab roots, a screen that gets a
+  two-pane or width-capped layout, a sheet or a pager that must fit the cover screen. One state per screen is
+  enough; the phone appearances keep covering the rest.
+- To opt in a preview, add its base name to `foldables` of the module's `@PreviewScreenshots`; a `:app` shell case
+  sets `foldable = true` (`ShellChromeScreenshotTest`). Then record the module and keep only the new
+  `*_unfolded`, `*_cover` and `*_tall-flip` files (a record rewrites every file of the module; restore the
+  untouched ones with `git checkout`). A foldable baseline of a preview that is no longer opted in fails the run
+  as stale.
+- `narrowTouchTargetExemptions` cover the 360 dp windows too, as any window narrower than the 411 dp phone.
+
 ## Instrumented tests
 
 They run only on an emulator, because they clear app data. Start one (Android

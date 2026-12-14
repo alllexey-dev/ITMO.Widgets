@@ -10,6 +10,9 @@ publication or deployment.
 - Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
   the app language the shared formatters read now follows the capture's locale, so birthdays on Today read
   "Tomorrow, 8 September" instead of Russian month names.
+- Screenshot tests capture the shell and the five tab roots in three foldable windows (unfolded 840 x 700 dp, a flip
+  phone's cover 360 x 374 dp and its tall inner screen 360 x 880 dp), and a shell test recreates it at a wider window
+  and back with the tab and the back stack kept. The baselines show today's layouts, stretched on the unfolded screen.
 
 ## 2.3.9 — 2026-12-13
 
