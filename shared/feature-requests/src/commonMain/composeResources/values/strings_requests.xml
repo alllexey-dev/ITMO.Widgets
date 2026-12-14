@@ -1,0 +1,16 @@
+<resources>
+    <!-- Профиль and the screen title -->
+    <string name="requests_title">Заявки и справки</string>
+    <!-- Профиль row status and screen subtitle: requests not known to be final (docs/features/requests.md) -->
+    <string name="requests_open_count">%1$d\u00A0в\u00A0работе</string>
+
+    <!-- A request in the list: the day it was filed, and the day my.itmo last changed it -->
+    <string name="requests_filed">Подана %1$s</string>
+    <string name="requests_filed_updated">Подана %1$s · обновлена %2$s</string>
+    <!-- my.itmo gave no status label -->
+    <string name="requests_status_unknown">Статус не указан</string>
+
+    <!-- States -->
+    <string name="requests_empty_title">Заявок нет</string>
+    <string name="requests_empty_text">Здесь появятся заявки и справки, которые вы подаёте в My ITMO</string>
+</resources>

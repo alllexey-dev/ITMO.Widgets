@@ -10,6 +10,11 @@ publication or deployment.
   foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, with the demo banner
   under the content beside it; phones, in landscape too, and flip phones keep the bar. The shell provides the
   window's size classes to every screen as a plain model (ADR 0045). The content still stretches on a wide window.
+- Профиль has `Заявки и справки` for every student: the own requests from My ITMO, newest first, with the date filed
+  and updated, My ITMO's own status and the office's comment in full, kept on the phone for offline. The row and the
+  screen title say how many requests are in work, counting every request whose status is not known to be final.
+  The demo shows four fictional requests. Android and iOS.
+- For developers: new module `:shared:feature-requests` and route `AppRoutes.Requests`.
 - iOS: the QR widget's spoiler draws noise in the code's colours, as on Android, instead of the pass symbol with
   its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an
