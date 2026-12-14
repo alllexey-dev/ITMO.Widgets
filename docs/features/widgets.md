@@ -139,8 +139,11 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
   (`StatusBarManager.requestAddTileService`). Added or already added: the flag is set and the row leaves (already
   added also says `Плитка уже в шторке`); declined or in progress: nothing; other errors: `Не удалось добавить
   плитку`. The flag survives sign-out; removing the tile from the shade clears it. The tile keeps the system's style.
-- iOS: `Динамические цвета` and the spoiler only, no animation or custom image; the code fades in instead of the
-  circle ([degradations](../ios.md#degradations)). Both switches reach placed widgets at once.
+- The spoiler is noise in the code's colours, never derived from the pass: on Android small rounded squares in the
+  shades between them (`QrBitmapRenderer.renderNoise`), unless a custom image replaces it.
+- iOS: `Динамические цвета` and the spoiler only, no animation or custom image; the noise is random modules drawn
+  like the code, and the code fades in instead of the circle ([degradations](../ios.md#degradations)). Both
+  switches reach placed widgets at once.
 
 ## Theme colours
 
