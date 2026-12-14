@@ -48,7 +48,7 @@ final class WidgetTileTests: XCTestCase {
             AnyView(CardsEntryView(entry: entry)),
             AnyView(ClassicListEntryView(entry: entry, family: .systemMedium)),
             AnyView(SportEntryView(entry: sport, family: .systemSmall)),
-            AnyView(QrWidgetEntryView(entry: pass)),
+            AnyView(QrWidgetEntryView(entry: pass, family: .systemSmall)),
         ]
     }
 

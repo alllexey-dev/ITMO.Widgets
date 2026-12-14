@@ -205,16 +205,24 @@ final class WidgetSnapshotTests: XCTestCase {
 
     // MARK: Pass
 
+    /// The medium and large tiles centre the same square: the wide medium tile keeps the background on both sides.
     func testQrSpoiler() {
         assertQr(.spoiler, named: "spoiler")
+        assertQr(.spoiler, family: .systemMedium, named: "spoiler-medium", appearances: [.light, .dark])
+        assertQr(.spoiler, family: .systemLarge, named: "spoiler-large", appearances: [.light, .dark])
     }
 
     func testQrRevealed() throws {
-        assertQr(.revealed(matrix: try fixtureMatrix(), demo: false), named: "revealed")
+        let revealed = QrWidgetContent.revealed(matrix: try fixtureMatrix(), demo: false)
+        assertQr(revealed, named: "revealed")
+        assertQr(revealed, family: .systemMedium, named: "revealed-medium", appearances: [.light, .dark])
+        assertQr(revealed, family: .systemLarge, named: "revealed-large", appearances: [.light, .dark])
     }
 
     func testQrRevealedInDemo() throws {
-        assertQr(.revealed(matrix: try fixtureMatrix(), demo: true), named: "demo")
+        let demo = QrWidgetContent.revealed(matrix: try fixtureMatrix(), demo: true)
+        assertQr(demo, named: "demo")
+        assertQr(demo, family: .systemLarge, named: "demo-large", appearances: [.light, .dark])
     }
 
     /// Dynamic colours off: the code and the spoiler are black on white in both themes, Android's static colours.
@@ -240,10 +248,14 @@ final class WidgetSnapshotTests: XCTestCase {
 
     func testQrWithoutAPass() {
         assertQr(.noPass, named: "no-pass")
+        assertQr(.noPass, family: .systemMedium, named: "no-pass-medium", appearances: [.light, .dark])
+        assertQr(.noPass, family: .systemLarge, named: "no-pass-large")
     }
 
     func testQrSignedOut() {
         assertQr(.signedOut, named: "signed-out")
+        assertQr(.signedOut, family: .systemMedium, named: "signed-out-medium", appearances: [.light, .dark])
+        assertQr(.signedOut, family: .systemLarge, named: "signed-out-large")
     }
 
     // MARK: Outside full colour
@@ -304,6 +316,11 @@ final class WidgetSnapshotTests: XCTestCase {
                 appearances: [.light, .dark]
             )
         }
+        assertQr(.spoiler, family: .systemMedium, renderingMode: .accented, named: "spoiler-medium-accented", appearances: [.light])
+        assertQr(
+            .revealed(matrix: matrix, demo: true), family: .systemLarge, renderingMode: .accented,
+            named: "demo-large-accented", appearances: [.light]
+        )
     }
 
     func testPlaceholderOutsideFullColour() {
@@ -459,6 +476,7 @@ final class WidgetSnapshotTests: XCTestCase {
     private func assertQr(
         _ content: QrWidgetContent,
         appearance: ITMOWidgets.QrWidgetAppearance = .standard,
+        family: WidgetFamily = .systemSmall,
         renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
         appearances: [SnapshotAppearance] = SnapshotAppearance.all,
@@ -468,12 +486,12 @@ final class WidgetSnapshotTests: XCTestCase {
     ) {
         assertAppearances(
             of: SystemWidgetLook(mode: renderingMode) {
-                QrWidgetEntryView(entry: QrWidgetEntry(date: date, content: content, appearance: appearance))
+                QrWidgetEntryView(entry: QrWidgetEntry(date: date, content: content, appearance: appearance), family: family)
             },
             named: name,
             appearances: appearances,
-            width: WidgetSizes.small.width,
-            height: WidgetSizes.small.height,
+            width: Self.size(of: family).width,
+            height: Self.size(of: family).height,
             file: file,
             testName: testName,
             line: line

@@ -14,6 +14,8 @@ import dev.alllexey.itmowidgets.core.storage.AppGroupDirectory
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
 import dev.alllexey.itmowidgets.core.testing.FakeSessionRepository
 import dev.alllexey.itmowidgets.core.testing.FakeSocialRepository
+import dev.alllexey.itmowidgets.core.work.RefreshStep
+import dev.alllexey.itmowidgets.core.work.RefreshStepKeys
 import dev.alllexey.itmowidgets.feature.qr.domain.QrCodeRepository
 import dev.alllexey.itmowidgets.feature.qr.presentation.QrPassViewModel
 import dev.alllexey.itmowidgets.feature.qr.widget.QrPassSnapshotWriter
@@ -51,7 +53,13 @@ class QrIosModuleTest {
     @OptIn(KoinInternalApi::class)
     @Test
     fun everyDefinitionOfTheQrRouteResolvesAndTheSnapshotWriterStartsWithTheGraph() {
-        val koin = graph(iosCoreModule(FakeHost(), ORIGIN), qrModule, qrIosModule, accountTypes(), testDevice())
+        val koin = graph(
+            iosCoreModule(FakeHost(), ORIGIN),
+            qrModule,
+            qrIosModule { completion -> completion(null) },
+            accountTypes(),
+            testDevice(),
+        )
         val definitions = koin.instanceRegistry.instances.values.map { it.beanDefinition }.distinct()
 
         definitions.forEach { definition -> koin.get<Any>(definition.primaryType, definition.qualifier) }
@@ -59,6 +67,7 @@ class QrIosModuleTest {
         koin.get<QrPassViewModel>()
         assertSame<Any>(koin.get<QrCodeRepository>(), koin.get<SessionDataCleaner>(named("qr")))
         koin.get<QrPassSnapshotWriter>()
+        assertEquals(RefreshStepKeys.QR_PASS, koin.get<RefreshStep>(named(RefreshStepKeys.QR_PASS)).key)
         assertEquals(emptyList(), requests)
         koin.close()
     }

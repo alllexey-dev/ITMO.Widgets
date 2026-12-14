@@ -5,7 +5,7 @@ gallery](../settings.md#widgets-gallery).
 
 Six home-screen widgets: the next lesson (`Пара`, small and medium), the day (`Расписание на день`, large), the
 cards (`Карточки`, Android 4 x 2 to 4 x 4, iOS medium and large) and sport (`Спорт`, small and medium), labelled beta (`(бета)` in the
-picker names, a `Бета` pill in the gallery); the classic list `Список пар` of 2.2; and the QR pass. Android draws them as RemoteViews (ADR 0027) from
+picker names, a `Бета` pill in the gallery); the classic list `Список пар` of 2.2; and the QR pass (Android resizable from 100 x 100 dp, iOS small, medium and large). Android draws them as RemoteViews (ADR 0027) from
 WorkManager workers and alarms; the app never registers a widget host. iOS draws them in WidgetKit from App Group
 timelines ([iOS widgets](../ios.md#widgets)).
 
@@ -127,6 +127,8 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
 - The widget draws the last cached code at any age (`currentQrHex(allowExpired = true)`), with no caption, until
   `QrWidgetUpdateWorker` or a tap fetches a new one; the one-hour freshness of the cache never blanks it. iOS draws
   the same way ([iOS app](../ios.md#widgets)).
+- iOS has no hourly worker: the background runner's QR step fetches a pass older than an hour while a QR widget is
+  placed, when iOS wakes the app, at launch and on return to the app ([background refresh](../ios.md#background-refresh)).
 - The sheet's preview uses the real bitmap and animation renderers on a labelled sample payload, never an active
   pass; no network request or widget registration. It reflects every change at once; a tap reveals or hides the
   sample, a changed animation plays once, motion stops when the screen is hidden.

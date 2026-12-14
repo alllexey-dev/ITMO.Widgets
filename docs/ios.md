@@ -125,7 +125,8 @@ Swift reaches Kotlin through `Shared` and SKIE (`shared/ios/build.gradle.kts`): 
   `IosKoin.shared.get(protocol:)` or `get(type:)`.
 - `IosPlatform` is the one Kotlin interface Swift implements (`Sources/Bridge/AppPlatform.swift`): WidgetKit reloads,
   the top view controller, WebKit clearing and cookies, the hidden BARS web view, pairing's CryptoKit HPKE and
-  LocalAuthentication (`PairingHost`), and `resolveText`, the catalog text from the string tables.
+  LocalAuthentication (`PairingHost`), the kinds of the placed widgets (`PlacedWidgetKinds`, for the QR step), and
+  `resolveText`, the catalog text from the string tables.
 - SwiftUI screens. `ObservableViewModel<Model, State>` (`Sources/Bridge/ObservableViewModel.swift`) is `@Observable`,
   owns a `ScreenViewModelStore`, resolves the ViewModel from Koin on first use, follows `uiState` with
   `.observing(model)` and delivers events with `.onEvents(of:_:perform:)`. Its `deinit` clears the store, which
@@ -350,6 +351,10 @@ The widget extension reads App Group files on each timeline request and makes no
   and place, holes in a light plate like the code on a tinted or clear home screen. Options come from
   qr-pass-v1.json, which holds the last pass at any age, as Android's widget draws it: a code older than an hour
   shows like a fresh one, with no caption. Sign-out removes the file with the rest of the App Group container.
+  Small, medium and large (Android's widget resizes freely from 100 x 100 dp): every size draws the same states,
+  the code and the spoiler a square centred in the tile at its height, with the tile's background on both sides of
+  the wide medium one and nothing beside it, as on Android; the large tile draws the symbols and captions bigger.
+  The gallery previews the small size.
 - Next-lesson widget (`NextLessonWidget`, kind `.widget.single-lesson`): small, medium (two more lessons on the
   right), and on the Lock Screen the line beside the date, the rectangle and the countdown ring. The day widget
   (`DayWidget`, large only) draws the day to scale (`DayAxis`: linear time, every lesson at least one readable row, an hour at most 36 pt so a short day stays compact at the top),
@@ -420,10 +425,18 @@ route id (`qr_pass`, `today`) through `RouteInbox` (`Shared/Intents/`), which th
 
 One app refresh task, `dev.alllexey.itmowidgets.refresh`. `BackgroundRunner` (`shared/ios`) is the entry point of the
 task, of every launch and every return to the foreground. It runs the bound `RefreshStep`s in `RefreshStepKeys.ORDER`
-(widget snapshots, the sport widget at most every 30 minutes, schedule changes, marks with the BARS cookie renewal,
-calendar sync), keeps Android's periods in
+(widget snapshots, the sport widget at most every 30 minutes, the QR pass, schedule changes, marks with the BARS
+cookie renewal, calendar sync), keeps Android's periods in
 `UserDefaultsRefreshStepLog`, and stops after 25 s. `IosAppNotifier` posts local notifications; anything found between
 00:00 and 06:00 Moscow time is scheduled for 06:00.
+
+The QR pass step (`QrPassRefresh`, `:shared:feature-qr`) is Android's hourly `QrWidgetUpdateWorker`: while
+WidgetKit lists a QR widget (`IosPlatform.placedWidgetKinds`, `getCurrentConfigurations`), a pass older than
+`QrCodeSnapshot.FRESH_MILLIS` is fetched again and written to qr-pass-v1.json with a widget reload. It is skipped in
+the demo, signed out and with no QR widget placed; a list WidgetKit cannot give does not skip it. A failed fetch keeps
+the last pass. The app refresh task runs when iOS decides, often hours apart and rarely for an app the user seldom
+opens, so this narrows the gap to Android's hourly worker but does not close it: the widget may still show a pass
+older than an hour.
 
 ## Notifications
 
