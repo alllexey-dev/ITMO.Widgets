@@ -29,6 +29,7 @@
     ],
     "spoiler": true,
     "dynamicColors": true,
-    "animation": "CIRCLE"
+    "animation": "CIRCLE",
+    "savedAt": "2026-09-01T08:00:00Z"
   }
 }

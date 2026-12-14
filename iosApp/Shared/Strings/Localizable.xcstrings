@@ -817,7 +817,7 @@
         }
       }
     },
-    "ios_widget_qr_expired" : {
+    "ios_widget_qr_no_pass" : {
       "comment" : "Generated from strings_ios.xml",
       "extractionState" : "manual",
       "localizations" : {

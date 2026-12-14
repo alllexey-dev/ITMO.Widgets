@@ -25,7 +25,7 @@ struct QrWidgetStyle: Equatable {
         switch entry.content {
         case .spoiler, .revealed:
             tile = .pass(dynamicColors: entry.appearance.dynamicColors, dark: dark, palette: entry.appearance.palette)
-        case .signedOut, .expired:
+        case .signedOut, .noPass:
             tile = dark ? .dark : .light
         }
         self.fullColor = fullColor

@@ -11,6 +11,8 @@ final class QrPassSnapshotTests: XCTestCase {
         // 2026-09-01T08:00:30.250Z and 09:00:00Z: Kotlin writes a fraction only when there is one.
         XCTAssertEqual(snapshot.generatedAt.timeIntervalSince1970, 1_788_249_630.25, accuracy: 0.001)
         XCTAssertEqual(snapshot.expiresAt.timeIntervalSince1970, 1_788_253_200, accuracy: 0.001)
+        // 2026-09-01T08:00:00Z: when the app loaded the pass.
+        XCTAssertEqual(try XCTUnwrap(snapshot.savedAt).timeIntervalSince1970, 1_788_249_600, accuracy: 0.001)
         XCTAssertTrue(snapshot.demo)
         XCTAssertEqual(snapshot.matrix.count, 21, "a version 1 code")
         XCTAssertTrue(snapshot.matrix.allSatisfy { $0.count == 21 })
@@ -58,6 +60,12 @@ final class QrPassSnapshotTests: XCTestCase {
         XCTAssertEqual(palette.light.primary, 0x006A60)
         XCTAssertEqual(palette.roles(dark: true).surface, 0x0E1513)
         XCTAssertEqual(palette.roles(dark: false).surface, 0xF4FBF8)
+    }
+
+    func testAFileWithoutTheLoadTimeStillDecodes() throws {
+        let old = try XCTUnwrap(QrPassSnapshot.decode(fixture(with: ["savedAt": nil])), "as builds before #716 wrote")
+        XCTAssertNil(old.savedAt)
+        XCTAssertEqual(old.matrix, try XCTUnwrap(QrPassSnapshot.decode(fixture())).matrix)
     }
 
     func testTheFileNameIsTheVersionedSnapshotName() {

@@ -41,7 +41,7 @@ final class WidgetTileTests: XCTestCase {
         var entry = self.entry
         entry.themeMode = themeMode
         let sport = SportWidgetEntry(date: entry.date, content: .placeholder(.unavailable), themeMode: themeMode)
-        let pass = QrWidgetEntry(date: entry.date, content: .expired, themeMode: themeMode)
+        let pass = QrWidgetEntry(date: entry.date, content: .noPass, themeMode: themeMode)
         return [
             AnyView(NextLessonEntryView(entry: entry, family: .systemSmall)),
             AnyView(DayEntryView(entry: entry)),

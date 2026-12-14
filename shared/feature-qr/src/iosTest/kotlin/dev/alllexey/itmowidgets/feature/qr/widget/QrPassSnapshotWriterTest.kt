@@ -27,6 +27,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -35,6 +36,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import okio.FileSystem
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -88,6 +91,7 @@ class QrPassSnapshotWriterTest {
         val snapshot = assertNotNull(snapshotWriter().read(QrPassSnapshotWriter.FILE))
         assertEquals(SAVED_AT + GENERATED_AFTER, snapshot.generatedAt)
         assertEquals(SAVED_AT + 60.minutes, snapshot.expiresAt)
+        assertEquals(SAVED_AT, snapshot.savedAt)
         assertTrue(snapshot.demo)
         val code = QrCodeGenerator().generate(DemoQr.HEX)
         assertEquals(code.size, snapshot.matrix.size)
@@ -138,7 +142,7 @@ class QrPassSnapshotWriterTest {
     }
 
     @Test
-    fun anOptionChangedWithoutAValidPassWritesNothing() = runTest(UnconfinedTestDispatcher()) {
+    fun anOptionChangedWithoutAPassWritesNothing() = runTest(UnconfinedTestDispatcher()) {
         val (repository, writer) = graph()
         writer.launchIn(backgroundScope)
         repository.refreshQrHex(force = true)
@@ -186,15 +190,61 @@ class QrPassSnapshotWriterTest {
     }
 
     @Test
-    fun anExpiredPassIsNotWritten() = runTest(UnconfinedTestDispatcher()) {
+    fun aPassOlderThanAnHourIsStillWrittenWithItsLoadTime() = runTest(UnconfinedTestDispatcher()) {
         val (repository, writer) = graph()
         repository.refreshQrHex(force = true)
-        clock.advanceBy(61.minutes)
+        clock.advanceBy(3.hours)
 
         writer.publish(DemoQr.HEX, QrWidgetAppearance.Default)
 
-        assertFalse(FileSystem.SYSTEM.exists(directory.file(FILE_NAME)))
-        assertEquals(emptyList(), reloads)
+        val snapshot = assertNotNull(snapshotWriter().read(QrPassSnapshotWriter.FILE))
+        assertEquals(SAVED_AT, snapshot.savedAt)
+        assertEquals(SAVED_AT + 60.minutes, snapshot.expiresAt)
+        assertEquals(SAVED_AT + 3.hours, snapshot.generatedAt)
+        assertEquals(DemoQr.HEX.matrix(), snapshot.matrix)
+        assertEquals(listOf(QrPassSnapshotWriter.QR_WIDGET_KIND), reloads)
+    }
+
+    @Test
+    fun aStalePassInTheCacheIsWrittenWhenTheWriterStartsAndOnEveryChangedOption() = runTest(UnconfinedTestDispatcher()) {
+        val (repository, writer) = graph()
+        repository.refreshQrHex(force = true)
+        clock.advanceBy(2.hours)
+
+        writer.launchIn(backgroundScope)
+        assertEquals(SAVED_AT, snapshotWriter().read(QrPassSnapshotWriter.FILE)?.savedAt)
+
+        settings.setQrSpoilerEnabled(false)
+
+        val snapshot = assertNotNull(snapshotWriter().read(QrPassSnapshotWriter.FILE))
+        assertFalse(snapshot.spoiler)
+        assertEquals(SAVED_AT, snapshot.savedAt)
+        assertEquals(2, reloads.size)
+    }
+
+    @Test
+    fun aFreshPassIsWrittenOnceWhenTheWriterStarts() = runTest(UnconfinedTestDispatcher()) {
+        val (repository, writer) = graph()
+        repository.refreshQrHex(force = true)
+
+        writer.launchIn(backgroundScope)
+
+        assertNotNull(snapshotWriter().read(QrPassSnapshotWriter.FILE))
+        assertEquals(1, reloads.size)
+    }
+
+    @Test
+    fun anOldFileWithoutSavedAtStillDecodes() {
+        val fixture = FileSystem.SYSTEM.read(repositoryRoot() / FIXTURE) { readUtf8() }
+        val old = Json.parseToJsonElement(fixture).jsonObject.let { envelope ->
+            val value = envelope.getValue("value").jsonObject
+            JsonObject(envelope + ("value" to JsonObject(value - "savedAt")))
+        }
+        FileSystem.SYSTEM.write(directory.file(FILE_NAME)) { writeUtf8(old.toString()) }
+
+        val snapshot = assertNotNull(snapshotWriter().read(QrPassSnapshotWriter.FILE))
+        assertNull(snapshot.savedAt)
+        assertTrue(snapshot.demo)
     }
 
     @Test

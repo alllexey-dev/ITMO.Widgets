@@ -3,11 +3,11 @@ import Foundation
 /// The QR pass the app leaves for the QR widget: `qr-pass-v1.json` in the App Group container, written by the shared
 /// `QrPassSnapshotWriter` (`:shared:feature-qr`, iosMain) inside the `{"version": N, "value": ...}` envelope of every
 /// App Group snapshot (docs/ios.md, Data sharing). The widget draws `matrix` as it is: the modules of the shared QR
-/// generator, so it encodes nothing itself.
+/// generator, so it encodes nothing itself. The app writes its last pass at any age, and so the widget draws it.
 struct QrPassSnapshot: Equatable {
     /// When the app wrote the snapshot.
     let generatedAt: Date
-    /// The local validity deadline of the pass; past it no code is shown.
+    /// When the pass went stale under the app's one-hour cache rule; a hint only, the widget draws the pass at any age.
     let expiresAt: Date
     /// The demo session's pass, a code no turnstile accepts.
     let demo: Bool
@@ -15,6 +15,8 @@ struct QrPassSnapshot: Equatable {
     let matrix: [[Bool]]
     /// The QR widget options the app wrote beside the pass; Android's defaults for any field the file lacks.
     var appearance: QrWidgetAppearance = .standard
+    /// When the app loaded the pass from My ITMO; nil in a file of an older build.
+    var savedAt: Date?
 
     /// The file name in the App Group container.
     static let fileName = AppGroupSnapshot.fileName("qr-pass", version: version)
@@ -48,7 +50,8 @@ struct QrPassSnapshot: Equatable {
                 dynamicColors: value.dynamicColors ?? QrWidgetAppearance.standard.dynamicColors,
                 animation: QrRevealAnimation(name: value.animation),
                 palette: value.palette
-            )
+            ),
+            savedAt: value.savedAt
         )
     }
 
@@ -61,5 +64,6 @@ struct QrPassSnapshot: Equatable {
         let dynamicColors: Bool?
         let animation: String?
         let palette: WidgetPalette?
+        let savedAt: Date?
     }
 }
