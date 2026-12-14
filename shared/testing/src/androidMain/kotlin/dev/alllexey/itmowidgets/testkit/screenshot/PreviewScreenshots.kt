@@ -7,7 +7,7 @@ import dev.alllexey.itmowidgets.designsystem.preview.PreviewAppearance
  * and dark at [CaptureSize]'s phone size, with accessibility checks.
  *
  * - [packageTree]: where the previews live, when the subclass sits elsewhere.
- * - [allAppearances]: always all four appearances (the kit), not only with `-Pshots.appearance=full`.
+ * - [allAppearances]: always all three phone appearances (the kit), not only with `-Pshots.appearance=full`.
  * - [widthDp], [heightDp], [density]: the capture window ([CaptureSize]); a preview's own `widthDp`/`heightDp`
  *   override them.
  * - [accessibilityChecks]: ATF (Roborazzi accessibility check, error level) on every capture.

@@ -13,12 +13,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_language
 import dev.alllexey.itmowidgets.shared.designsystem.ic_qr_code
 import org.jetbrains.compose.resources.painterResource
 
-/** The switch off, collapsed: the toggle alone. */
-@Preview
-@Composable
-private fun ItmoFabMenuStandardPreview() = ItmoPreview { FabMenu() }
-
-/** The switch on, collapsed. */
+/** Collapsed: the toggle alone. */
 @Preview
 @Composable
 private fun ItmoFabMenuExpressivePreview() = ItmoPreview {

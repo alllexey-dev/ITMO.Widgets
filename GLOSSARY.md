@@ -46,6 +46,21 @@ _Avoid_: бронирование (for one booking), reservation
 A student another student added to their Бронь; only the owner, the организатор, may change or cancel it.
 _Avoid_: участник, co-owner
 
+### Requests
+
+**Заявка**:
+A request the student files with a university office through My ITMO, such as a **Справка** or an application; it has
+my.itmo's status and the office's comment.
+_Avoid_: обращение, application (in UI text), ticket
+
+**Справка**:
+A certificate the university issues on a Заявка: a document confirming study, a scholarship and the like.
+_Avoid_: certificate (in Russian UI text), документ
+
+**Заявка в работе**:
+A Заявка whose status is not known to be final; the count Профиль shows. Only `Обработана` is known final today.
+_Avoid_: открытая, активная, незакрытая
+
 ### English interface
 
 The English catalog (`values-en/`, ADR 0042) uses one term for each of these. The Russian is the source text.
@@ -72,6 +87,7 @@ The English catalog (`values-en/`, ADR 0042) uses one term for each of these. Th
 | Общежитие | Dormitory | dorm, hostel |
 | Бронь (аудитории) | Room booking | reservation |
 | Соорганизатор | co-booker | co-organizer, co-owner |
+| Заявка, справка | request, certificate | application, petition, reference |
 | Преподаватель | Teacher | lecturer, instructor |
 
 Contractions (`don’t`, `didn’t`) are used throughout, with the typographic apostrophe; an ellipsis is `…`.

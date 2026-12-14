@@ -13,7 +13,7 @@ class BaselineDirectory(val dir: File) {
     fun file(base: String, appearance: PreviewAppearance): File = File(dir, fileName(base, appearance))
 
     /**
-     * The appearances [base] is captured in: light and dark, all four when [full], and every appearance it already has
+     * The appearances [base] is captured in: light and dark, all three ([PreviewAppearance.All]) when [full], and every appearance it already has
      * a baseline in, so a recorded baseline is never skipped by a narrower run. A [foldable] base (opted in by
      * [PreviewScreenshots.foldables] or its `:app` test) adds the [PreviewAppearance.Foldables] in every run.
      */

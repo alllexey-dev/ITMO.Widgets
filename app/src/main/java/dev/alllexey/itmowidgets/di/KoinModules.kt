@@ -17,6 +17,7 @@ import dev.alllexey.itmowidgets.feature.onboarding.di.onboardingDataModule
 import dev.alllexey.itmowidgets.feature.onboarding.di.onboardingModule
 import dev.alllexey.itmowidgets.feature.qr.di.qrModule
 import dev.alllexey.itmowidgets.feature.recordbook.di.recordbookModule
+import dev.alllexey.itmowidgets.feature.requests.di.requestsModule
 import dev.alllexey.itmowidgets.feature.resources.di.resourcesModule
 import dev.alllexey.itmowidgets.feature.reviews.di.reviewsModule
 import dev.alllexey.itmowidgets.feature.schedule.di.scheduleDataModule
@@ -69,6 +70,7 @@ object KoinModules {
         dormitoryModule,
         financesModule,
         bookingModule,
+        requestsModule,
         settingsDataModule,
         settingsModule,
         recordbookModule,

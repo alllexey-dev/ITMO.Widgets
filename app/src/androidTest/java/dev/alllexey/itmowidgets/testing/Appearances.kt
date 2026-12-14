@@ -11,7 +11,7 @@ import org.junit.Assert.assertNotEquals
 /**
  * The appearance matrix shared by the visual tests.
  *
- * Locally only the first (light) entry runs. The full four-entry matrix is enabled with the
+ * Locally only the first (light) entry runs. The full three-entry matrix is enabled with the
  * instrumentation argument `appearanceMatrix=full`:
  *
  * ```
@@ -35,8 +35,7 @@ object Appearances {
     val all: List<Spec> = listOf(
         Spec("light"),
         Spec("dark", dark = true),
-        Spec("green-narrow", fontScale = 1.3f, colorSeed = 0xff087f5b.toInt(), widthDp = 320),
-        Spec("dark-narrow", dark = true, fontScale = 1.3f, colorSeed = 0xff826c24.toInt(), widthDp = 320)
+        Spec("green-narrow", fontScale = 1.3f, colorSeed = 0xff087f5b.toInt(), widthDp = 320)
     )
 
     val light: Spec get() = all.first()

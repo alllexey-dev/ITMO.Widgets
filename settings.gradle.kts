@@ -49,6 +49,7 @@ include(
     ":shared:feature-dormitory",
     ":shared:feature-finances",
     ":shared:feature-booking",
+    ":shared:feature-requests",
     ":shared:ios",
 )
 include(":konsist")

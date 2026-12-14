@@ -11,7 +11,7 @@ object ShotsRun {
     val recording: Boolean
         get() = System.getProperty("roborazzi.test.record") == "true"
 
-    /** `-Pshots.appearance=full` or a gallery: the two narrow appearances join light and dark. */
+    /** `-Pshots.appearance=full` or a gallery: the narrow appearance joins light and dark. */
     val fullMatrix: Boolean
         get() = FULL in appearanceSets || gallery != null
 

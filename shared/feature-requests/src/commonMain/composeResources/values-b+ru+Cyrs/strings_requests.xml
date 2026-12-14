@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="requests_title">Прошенія и справки</string>
+    <string name="requests_open_count">%1$d\u00A0на\u00A0разсмотрѣніи</string>
+    <string name="requests_filed">Подано %1$s</string>
+    <string name="requests_filed_updated">Подано %1$s · обновлено %2$s</string>
+    <string name="requests_status_unknown">Безъ отмѣтки</string>
+    <string name="requests_empty_title">Прошеній нѣтъ</string>
+    <string name="requests_empty_text">Здѣсь явятся прошенія и справки, поданныя вами въ My ITMO</string>
+</resources>

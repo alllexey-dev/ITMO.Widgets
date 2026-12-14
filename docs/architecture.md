@@ -43,6 +43,7 @@ strings from `:shared:compose-strings` only, so its iOS klib has no Compose
 | `:shared:feature-dormitory` | The dormitory from my.itmo: Этап общежития, assigned dormitory, settlement documents, the Договор найма and its Платежи (over `core/payments`), the stored answer, the Профиль row |
 | `:shared:feature-finances` | Finances from my.itmo: the Договоры об обучении and their Платежи (over `core/payments`), the stored answer, the Профиль row; later the scholarship |
 | `:shared:feature-booking` | Room booking from my.itmo: the own room bookings, upcoming and past, the stored answer, the Профиль row |
+| `:shared:feature-requests` | The own Заявки from my.itmo with their statuses, the stored answer, the Профиль row with the open count |
 | `:shared:feature-home` | Сегодня and the bell over every feature's `DayLessonsGateway`, `TodayTodoSource`s and `BellSource`s |
 | `:shared:feature-qr` | QR pass, its cache and widget state |
 | `:shared:feature-recordbook` | Record book, BARS overlay, subject page, marks tracking, sheet scores |
@@ -209,6 +210,7 @@ never enforces privacy on its behalf.
 | Caches and feature state (schedule cache, QR cache, found changes, marks, queue results, sheet scores, calendar sync, links) | JSON files under `AppDirectories` written with `AtomicTextFile`; device-only state is excluded from backup |
 | Room bookings | A no-backup JSON file written with `AtomicTextFile`: booking/bookings.json; cleared on sign-out |
 | Dormitory and tuition answers, their bell events, the payments check's notices | No-backup JSON files written with `AtomicTextFile`: dormitory/state.json, finances/tuition.json, dormitory_bell.json, tuition_bell.json, payments_notices.json (the handled notice keys and each part's last request); all cleared on sign-out |
+| The own Заявки | A no-backup JSON file written with `AtomicTextFile`: requests/requests.json; cleared on sign-out |
 | Widget snapshots | Android: `widgets/schedule_snapshot.json` and the QR state; iOS: JSON files in the App Group container that the widget extension reads |
 
 `SharedPreferences` is not used. Every store of user-scoped data implements
