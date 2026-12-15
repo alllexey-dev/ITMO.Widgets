@@ -1,0 +1,22 @@
+{
+  "error_code": 0,
+  "error_message": null,
+  "result": [
+    {
+      "id": 41, "name": "Заказ документов", "color": "#000000", "icon": "synthetic", "order": null,
+      "requests": [
+        {"id": 9001, "name": "Синтетическая копия приказа", "category_id": 41, "type": null},
+        {"id": 2846, "name": "Справка об обучении", "category_id": 41, "type": null},
+        {"id": 2706, "name": " Справка с места учебы ", "category_id": 41, "type": null},
+        {"id": 3146, "name": "Выписка из зачетной книжки", "category_id": 41, "type": null}
+      ]
+    },
+    {
+      "id": 42, "name": "Синтетические заявления", "order": null,
+      "requests": [
+        {"id": 9002, "name": "Синтетическое заявление", "category_id": 42, "type": null},
+        {"id": 2966, "name": "Справка-вызов", "category_id": 42, "type": null}
+      ]
+    }
+  ]
+}

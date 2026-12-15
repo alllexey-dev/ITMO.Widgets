@@ -1,0 +1,10 @@
+{
+  "error_code": 0,
+  "error_message": null,
+  "result": {
+    "template_name": "Справка с места учебы",
+    "user_can_apply_now": false,
+    "user_cannot_apply_now_reason": " Синтетическая причина ",
+    "fields_data": [{"field_id": 11, "field_name": "Язык справки", "field_type": "text"}]
+  }
+}

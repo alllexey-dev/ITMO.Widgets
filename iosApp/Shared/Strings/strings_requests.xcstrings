@@ -1,6 +1,246 @@
 {
   "sourceLanguage" : "ru",
   "strings" : {
+    "requests_catalog_empty_text" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO offers no certificates you can order in the app right now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO сейчас не предлагает справок, которые можно заказать в приложении"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO нынѣ не предлагаетъ справокъ, кои можно заказать въ приложеніи"
+          }
+        }
+      }
+    },
+    "requests_catalog_empty_title" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No certificates yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справок пока нет"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справокъ покамѣстъ нѣтъ"
+          }
+        }
+      }
+    },
+    "requests_check_again" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить ещё раз"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провѣрить паки"
+          }
+        }
+      }
+    },
+    "requests_confirm_edit" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исправить"
+          }
+        }
+      }
+    },
+    "requests_confirm_send" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить"
+          }
+        }
+      }
+    },
+    "requests_confirm_title" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the request"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте заявку"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провѣрьте прошеніе"
+          }
+        }
+      }
+    },
+    "requests_done_lost_text" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO didn’t answer in time, but the request appeared in your list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не ответил вовремя, но заявка появилась в списке"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не отвѣтилъ во время, но прошеніе явилось въ спискѣ"
+          }
+        }
+      }
+    },
+    "requests_done_text" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s in your requests: its status and the office’s reply will appear there"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Она уже в списке заявок: там появятся её статус и ответ подразделения"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оно уже въ спискѣ прошеній: тамъ явятся его отмѣтка и отвѣтъ присутствія"
+          }
+        }
+      }
+    },
+    "requests_done_title" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request sent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявка отправлена"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошеніе отправлено"
+          }
+        }
+      }
+    },
+    "requests_done_to_list" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To requests"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К заявкам"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Къ прошеніямъ"
+          }
+        }
+      }
+    },
     "requests_empty_text" : {
       "comment" : "Generated from strings_requests.xml",
       "extractionState" : "manual",
@@ -313,6 +553,510 @@
         }
       }
     },
+    "requests_form_clear" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
+        }
+      }
+    },
+    "requests_form_closed_text" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO doesn’t accept this request yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO пока не принимает эту заявку"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO покамѣстъ не принимаетъ сего прошенія"
+          }
+        }
+      }
+    },
+    "requests_form_closed_title" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t file this request now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас эту заявку не подать"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нынѣ сего прошенія не подать"
+          }
+        }
+      }
+    },
+    "requests_form_done" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исполнено"
+          }
+        }
+      }
+    },
+    "requests_form_next" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далее"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далѣе"
+          }
+        }
+      }
+    },
+    "requests_form_number" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a number"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите число"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Извольте вписать число"
+          }
+        }
+      }
+    },
+    "requests_form_options_empty" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No options"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет вариантов"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Варіантовъ нѣтъ"
+          }
+        }
+      }
+    },
+    "requests_form_options_failed" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load the options. Tap to try again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить варианты. Нажмите, чтобы повторить"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Варіанты не получены. Нажмите, дабы испросить паки"
+          }
+        }
+      }
+    },
+    "requests_form_options_loading" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading options…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружаем варианты…"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Испрашиваемъ варіанты…"
+          }
+        }
+      }
+    },
+    "requests_form_pick" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Избрать"
+          }
+        }
+      }
+    },
+    "requests_form_rejected" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO didn’t accept the request: check the fields"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не принял заявку: проверьте поля"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не принялъ прошенія: провѣрьте поля"
+          }
+        }
+      }
+    },
+    "requests_form_required" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in this field"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заполните поле"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Извольте заполнить"
+          }
+        }
+      }
+    },
+    "requests_form_sync_failed" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t update the form"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось обновить форму"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Форма не обновилась"
+          }
+        }
+      }
+    },
+    "requests_form_units" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handled by: %1$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обрабатывает: %1$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вѣдаетъ: %1$@"
+          }
+        }
+      }
+    },
+    "requests_form_website_open" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open My ITMO"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть My ITMO"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть My ITMO"
+          }
+        }
+      }
+    },
+    "requests_form_website_text" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its form can only be filled in on the website"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Её форму можно заполнить только на сайте"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Форму его заполнить можно лишь на сайтѣ"
+          }
+        }
+      }
+    },
+    "requests_form_website_title" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This request is filed in My ITMO"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта заявка подаётся в My ITMO"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сіе прошеніе подаётся въ My ITMO"
+          }
+        }
+      }
+    },
+    "requests_missing_back" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the request"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуться к заявке"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуться къ прошенію"
+          }
+        }
+      }
+    },
+    "requests_missing_text" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO didn’t answer, and there’s no new request in the list. Check again, or go back to the request to send it again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не ответил, и новой заявки в списке нет. Проверьте ещё раз или вернитесь к заявке, чтобы отправить её снова"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не отвѣтилъ, и новаго прошенія въ спискѣ нѣтъ. Провѣрьте паки или вернитесь къ прошенію, дабы отправить его снова"
+          }
+        }
+      }
+    },
+    "requests_missing_title" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request isn’t in the list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявки нет в списке"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошенія нѣтъ въ спискѣ"
+          }
+        }
+      }
+    },
+    "requests_new" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New request"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая заявка"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое прошеніе"
+          }
+        }
+      }
+    },
     "requests_notification_public" : {
       "comment" : "Generated from strings_requests.xml",
       "extractionState" : "manual",
@@ -549,6 +1293,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прошенія и справки"
+          }
+        }
+      }
+    },
+    "requests_unknown_text" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO didn’t answer, and your requests didn’t load. Don’t send it again until you’ve checked the list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не ответил, а список заявок не загрузился. Не отправляйте заявку снова, пока не проверите список"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не отвѣтилъ, а списокъ прошеній не полученъ. Не отправляйте прошенія снова, пока не провѣрите списка"
+          }
+        }
+      }
+    },
+    "requests_unknown_title" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not known whether the request was sent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестно, ушла ли заявка"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невѣдомо, ушло ли прошеніе"
           }
         }
       }

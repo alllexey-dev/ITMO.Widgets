@@ -380,6 +380,24 @@ object AppRoutes {
         override val sheetPolicy get() = SheetPolicy(height = SheetPolicy.Height.TALL)
     }
 
+    /**
+     * `Новая заявка`, pushed from [Requests] (docs/features/requests.md#new-request): the templates the app files with
+     * its own form, in My ITMO's names and order.
+     */
+    @Serializable
+    data object RequestCatalog : AppRoute {
+        override val kind get() = RouteKind.SCREEN
+    }
+
+    /**
+     * The native form of the request template [templateId] (docs/features/requests.md#form): the fields, a
+     * confirmation of the values, one submit and its result.
+     */
+    @Serializable
+    data class RequestForm(val templateId: Long) : AppRoute {
+        override val kind get() = RouteKind.SCREEN
+    }
+
     /** `ИСУ` of Профиль (docs/features/me.md): the entries to [IsuMessages] and [Wifi]. */
     @Serializable
     data object Isu : AppRoute {
@@ -456,6 +474,8 @@ object AppRoutes {
         subclass(RoomBookings::class)
         subclass(Requests::class)
         subclass(RequestDetails::class)
+        subclass(RequestCatalog::class)
+        subclass(RequestForm::class)
         subclass(Isu::class)
         subclass(IsuMessages::class)
         subclass(ReportReview::class)

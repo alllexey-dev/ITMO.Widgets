@@ -2,14 +2,15 @@
 
 `Заявки и справки` lists the student's own Заявки from my.itmo (certificates, applications) with their status and the
 handling office's comment; a request opens its sheet with the fields as entered and the application PDF. A status
-change goes to the bell and, from the background check, to a notification. Read-only for now. The code is the
-`:shared:feature-requests` module; the spec is issue #592 (the list #708, the sheet #709, the bell #710).
-Vocabulary: [GLOSSARY.md](../../GLOSSARY.md#requests).
+change goes to the bell and, from the background check, to a notification. A few certificates are filed from a native
+form (`Новая заявка`). The code is the `:shared:feature-requests` module; the spec is issue #592 (the list #708, the
+sheet #709, the bell #710, the form #712). Vocabulary: [GLOSSARY.md](../../GLOSSARY.md#requests).
 
-Not here yet, each with its own issue: filing a request from a native form (#712) and cancelling one (#713). The seams
-they build on: `RequestRow.id` and `Request.templateId` name the request and its template; `RequestDetails.isOpen` (the
+Not here yet, with its own issue: cancelling a request and the other templates opening my.itmo.ru (#713). The seams
+it builds on: `RequestRow.id` and `Request.templateId` name the request and its template; `RequestDetails.isOpen` (the
 sheet's tag is neither `processed` nor `rejected`) is where a cancel action would appear on the sheet, under the
-header.
+header; `RequestCatalogRow.route` is where a template filed on the website would open `AppRoutes.ItmoWeb` instead of
+the form.
 
 ## Open requests
 
@@ -130,6 +131,96 @@ app.
   only. A newer status of the same request replaces its notification. A tap opens the request's sheet over Сегодня
   (`ACTION_OPEN_REQUEST` with the id; without a usable id `Заявки и справки` over Профиль). An event found by the
   screen is posted by the next run of the check too. With the switch off the bell still fills and nothing comes later.
+## New request
+
+`AppRoutes.RequestCatalog`, a screen titled `Новая заявка` pushed from the list's `+` in the header and from the
+button of its empty state, over `RequestCatalogViewModel` (Android `ui/RequestCatalogScreen.kt`, iOS
+`RequestCatalogScreen.swift`). It lists the **native templates** that my.itmo's live catalog
+(`requests.getRequestCatalog()`) has, in my.itmo's names, categories (section headers) and order; a row opens the form.
+
+The native templates are a whitelist, `NativeRequestTemplates.IDS`: 2706, 2846, 3146, 3706, 2966 and 7826. A
+whitelisted id the live catalog lacks is simply absent; when none is there the screen says `Справок пока нет`.
+Templates about the student's status are never native, and neither is the electronic
+certificate (`p100`). A template id outside the whitelist (a deep link) opens the website state without asking
+my.itmo anything.
+
+Read live on 2026-12-15 (reads only, nothing was filed): the six templates are in the catalog's `Заказ документов`, in
+the order 3146, 7826, 3706, 2846, 2706, 2966; each accepts requests and has three to nine fields of the kinds
+`text`, `date` and `dictionary` only.
+
+## Form
+
+`AppRoutes.RequestForm(templateId)`, a screen pushed over the catalog, over `RequestFormViewModel` (Android
+`ui/RequestFormScreen.kt`, iOS `RequestFormScreen.swift`; `RequestFormPresenter` builds every text). It loads the live
+template (`requests.getRequestTemplate`) and goes one step at a time.
+
+**Before the form.**
+
+- `user_can_apply_now = false`: `Сейчас эту заявку не подать` with the template's name and my.itmo's own reason, no
+  form.
+- A visible or required field of a kind the app does not fill (a file, anything but the kinds below), now or after a
+  visibility update: `Эта заявка подаётся в My ITMO` with `Открыть My ITMO`, which opens the template's own form on
+  my.itmo.ru in the app's browser (`AppRoutes.ItmoWeb.myItmo("/requests/new/<id>")`, the address the site's catalog
+  links to). The demo refuses the browser, as everywhere.
+
+**1. Fields.** The name, my.itmo's description as plain text and `Обрабатывает: ...`, then the visible fields in
+my.itmo's order, a required one marked `*`, my.itmo's hint under it.
+
+| my.itmo kind | Control |
+| --- | --- |
+| `text` | a text field; one line on Android, up to six on iOS |
+| `number` | a numeric text field; `1,5` and `1.5` are both accepted, anything else is `Введите число` |
+| `date` | a date picker; an empty one starts at today (`AcademicTimeProvider`) |
+| `date_time` | a date, then a time |
+| `dictionary`, one choice | a list of my.itmo's options for the field (`requests.getRequestDictionary`) |
+| `dictionary`, `multiple` | a list with checkboxes and `Готово` (Android `MultiChoiceDialog`) |
+| `dictionary` with `dep` | its options are asked with the value of the field it depends on; a change of that field empties it and asks again |
+
+Prefilled values (`init`: the e-mail, the name, a language) come filled in; a disabled field is shown and not
+editable. A required dictionary with exactly one option is chosen for the student. Options load when the field
+shows: a loading line, `Не удалось загрузить варианты. Нажмите, чтобы повторить` (a tap asks again) or
+`Нет вариантов`.
+
+**Visibility** follows my.itmo's `form_update`: after every change (a typed text after a 600 ms pause) the app sends
+the changed field with every field of the template in `current_values` and shows and hides what the answer names.
+Updates run one at a time. A failed update keeps the fields as they are and shows a red banner with `Повторить`;
+`Далее` waits for running updates and does nothing while one has failed. A hidden field keeps its value for the next
+update but is never sent.
+
+**2. Confirmation.** `Далее` checks that every visible required field is filled (`Заполните поле`) and the numbers,
+then shows `Проверьте заявку`: the name and every visible field with its value (`Не заполнено` when empty), with
+`Изменить` and `Отправить`. Back on this step returns to the fields.
+
+**3. Result.** `Отправить` sends once (`requests.submitRequest`, only the visible fields, an empty one as `""`); a
+second tap while it runs does nothing, and so does Back. Then:
+
+- **Filed** (my.itmo answered with the id): `Заявка отправлена`, the list is read again; `К заявкам` closes the form
+  and the catalog.
+- **My ITMO named fields** (`error_list`): back to the fields, each error under its field, an error without a field
+  in the banner (`My ITMO не принял заявку: проверьте поля` when it gave no
+text).
+- **Refused** (an ITMO error with a message): the message as my.itmo wrote it on the confirmation, which stays.
+- **Failed before sending** (offline, the session): the error on the confirmation; nothing went out.
+- **The answer was lost** (no connection mid-request, a timeout, a 5xx without a message, an answer that does not
+  decode): the app does not know whether the office got it. It reads the own requests again and compares them with
+  the list read just before the send (`RequestFormRepositoryImpl.check`): a new request of this template (its
+  `template_id`, or its name when my.itmo gives none) means `Заявка отправлена` with `My ITMO не ответил вовремя, но
+  заявка появилась в списке`; none means `Заявки нет в списке` with `Проверить ещё раз` and `Вернуться к заявке` (to the
+  confirmation, where the student sends again by hand); a list that does not load either means `Неизвестно, ушла ли
+  заявка` with the reason, `Проверить ещё раз` and `К заявкам`. The app never retries a send by itself and never
+  offers a send without the student seeing the list first.
+
+The list read before the send is the baseline: when it fails, nothing is sent and the error shows on the
+confirmation.
+
+### Form data
+
+`RequestFormRepositoryImpl` (`requestsModule`) is the only place that writes: it maps the catalog and the template
+(`RequestFormMapping.kt`), keeps the loaded templates in memory, encodes the values with MyItmoApi's
+`RequestFormValue` builders (`dd.MM.yyyy`, `dd.MM.yyyy HH:mm`, the options as `{id, text}`) and classifies the
+answer. The values are personal: memory only, never logged, never sent to Backend; the form's models hide them in
+`toString`. In the demo the catalog and the forms come from `DemoRequestForms` (five native templates, one closed,
+and two that are not native) and `Отправить` fails with `AppError.DemoUnavailable` before any client.
 
 ## Data
 
@@ -162,8 +253,12 @@ app.
 
 `RequestsScreen` is a SwiftUI screen over the same view model (`Routes+Requests.swift`, `RouteFeature.REQUESTS`); the
 Профиль row comes from the same `ProfileEntrySource` through `MeViewModel`. A row opens `RequestSheet` through
-`AppRouter` (a SwiftUI sheet). Snapshot tests: `iosApp/Tests/SnapshotTests/Features/RequestsSnapshotTests.swift` over
-`RequestsSamples` and `RequestSheetSamples`, the list and the sheet also at AX1.
+`AppRouter` (a SwiftUI sheet). The bar's `+` opens `RequestCatalogScreen`; the form `RequestFormScreen` is a native
+`Form` whose pickers open in a sheet (my.itmo's options, a graphical date picker, `Очистить` for a field that is not
+required), and `К заявкам` closes the catalog with `AppRouter.close`. Snapshot tests:
+`iosApp/Tests/SnapshotTests/Features/RequestsSnapshotTests.swift` over `RequestsSamples` and `RequestSheetSamples`,
+the list and the sheet also at AX1; `RequestFormSnapshotTests.swift` over `RequestFormSamples`, every step and
+result, the catalog and the form also at AX1.
 
 ## Tests
 
@@ -181,6 +276,14 @@ app.
   lacks, offline and `Повторить`, the memory-only answer, the application and a ready file downloaded and opened, a
   failed download and its retry, no viewer, bytes that are no PDF, sign-out and another account removing the files.
   `RequestsDemoGateTest` also opens every demo file.
+- `RequestFormViewModelTest`: the real client over the `MockEngine` with synthetic catalog, template, dictionary,
+  `form_update` and `send` fixtures in `myitmo/requests/form/`: the catalog's order and whitelist, prefilled values,
+  the `form_update` body with every field, the typing pause, a dependent dictionary, a file field that shows or is
+  required, a template outside the whitelist asking nothing, a closed template, the checks, one send of the visible
+  fields, a lost answer with the request in the list, not in it (500, 502) and a list that fails then a recheck,
+  named errors, a refusal as written, offline sending nothing, Back, and `toString` without values.
+  `RequestsDemoGateTest` also opens the demo catalog and forms and checks that the demo submit sends nothing.
+  `RequestFormScreenTest`: texts, touch targets, a picker, `Далее` and `Отправить`.
 - `RequestsScreenTest` (texts, touch targets, a row opening its sheet), `RequestSheetTest` (texts, touch targets,
   a file tap, `Повторить`), `RequestsScreenshotTest` (baselines in `shared/feature-requests/screenshots/`),
   `RequestsModuleTest`; app `AttachmentFoldersTest` (every folder is a FileProvider path).
