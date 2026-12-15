@@ -165,6 +165,8 @@
     <string name="notifications_changes">Измѣненія росписанія</string>
     <string name="notifications_dormitory_payments">Общежитіе и уплата</string>
     <string name="notifications_dormitory_payments_text">Мѣсто въ общежитіи и сроки платежей</string>
+    <string name="notifications_requests">Прошенія и справки</string>
+    <string name="notifications_requests_text">Измѣненія отмѣтокъ вашихъ прошеній</string>
     <string name="notifications_sport">Гимнастика</string>
     <string name="notifications_friends">Сотоварищи</string>
     <string name="notifications_devices">Новые аппараты</string>

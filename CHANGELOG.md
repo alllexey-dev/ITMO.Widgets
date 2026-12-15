@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- A status change of an own request reaches the bell and a notification without opening the app: the request's name
+  with My ITMO's status before and after (`Справка для военкомата`: `На рассмотрении` -> `Готова к выдаче`), and a
+  tap opens the request's sheet. The background check asks My ITMO every three hours while a request is in work,
+  otherwise once a day; the first load only remembers the statuses. New channel and switch `Заявки и справки` in
+  `Уведомления`. Nothing in the demo. Android and iOS ([docs](docs/features/requests.md#bell-and-notification)).
 - `Брони аудиторий` in Профиль on Android and iOS: the own room bookings from my.itmo, upcoming first with the
   nearest on top, then the past and cancelled ones folded, each with its room, day and hours, event, organizer or
   co-bookers and status; read-only, kept on the device for offline, a fixture in the demo

@@ -202,6 +202,8 @@ struct BellEventRow: View {
             ItmoIconTile(symbol: .apartment, tone: .primary)
         case .payment:
             ItmoIconTile(symbol: .payments, tone: .ok)
+        case .request:
+            ItmoIconTile(symbol: .assignment, tone: .primary)
         case .linkModeration:
             ItmoIconTile(symbol: .link, tone: item.failed ? .bad : .ok)
         case .reviewModeration:

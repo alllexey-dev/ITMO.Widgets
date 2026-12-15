@@ -211,7 +211,7 @@ never enforces privacy on its behalf.
 | Tokens, the BARS session and the Wi-Fi password | `SecureStore`: `FileSecureStore` on Android (files in `noBackupFilesDir` sealed with an Android Keystore key), `KeychainSecureStore` on iOS |
 | Caches and feature state (schedule cache, QR cache, found changes, marks, queue results, sheet scores, calendar sync, links) | JSON files under `AppDirectories` written with `AtomicTextFile`; device-only state is excluded from backup |
 | Room bookings | A no-backup JSON file written with `AtomicTextFile`: booking/bookings.json; cleared on sign-out |
-| Dormitory and tuition answers, their bell events, the payments check's notices | No-backup JSON files written with `AtomicTextFile`: dormitory/state.json, finances/tuition.json, dormitory_bell.json, tuition_bell.json, payments_notices.json (the handled notice keys and each part's last request); all cleared on sign-out |
+| Dormitory and tuition answers, their bell events, the requests' bell events, the payments check's notices | No-backup JSON files written with `AtomicTextFile`: dormitory/state.json, finances/tuition.json, dormitory_bell.json, tuition_bell.json, requests_bell.json, payments_notices.json (the handled notice keys and each part's last request); all cleared on sign-out |
 | The own Заявки | A no-backup JSON file written with `AtomicTextFile`: requests/requests.json; cleared on sign-out |
 | Opened files (ISU message attachments, request print files) | core's `AttachmentFiles`, one folder per feature in the cache (Android `cacheDir/isu-files` and `cacheDir/request-files`, shared through the app's `FileProvider`; iOS `tmp/isu-files` and `tmp/request-files`), never backed up; only the last opened file per folder; cleared on sign-out |
 | Widget snapshots | Android: `widgets/schedule_snapshot.json` and the QR state; iOS: JSON files in the App Group container that the widget extension reads |
@@ -237,7 +237,7 @@ Widget data is shared, rendering is native.
   (`ScheduleTimelineWriter`, the QR pass snapshot); the extension only picks
   the entry for the moment.
 - **Background checks** (schedule changes, new marks, calendar sync, dormitory
-  and payments) implement `BackgroundCheck` (`core/work`). The check logic is
+  and payments with the requests' status changes as one of its parts) implement `BackgroundCheck` (`core/work`). The check logic is
   shared (`ScheduleChangesCheck`, `MarksCheck`, `PaymentsCheck` over the
   features' `PaymentsCheckPart`s); Android runs it from a WorkManager
   `CoroutineWorker` scheduled by `PeriodicCheckScheduler`, iOS from one

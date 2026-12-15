@@ -31,4 +31,9 @@
     <!-- A field left empty, and a file field: the app gets no file for it -->
     <string name="requests_field_empty">Не заполнено</string>
     <string name="requests_field_file">Файл\u00A0— в My ITMO</string>
+
+    <!-- A status change of an own request (docs/features/requests.md#bell-and-notification): the notification's text
+         under the request's name, with my.itmo's new status label, and its lock-screen title, which names neither -->
+    <string name="requests_notification_status">Новый статус: %1$s</string>
+    <string name="requests_notification_public">Статус заявки изменился</string>
 </resources>

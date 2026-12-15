@@ -313,6 +313,54 @@
         }
       }
     },
+    "requests_notification_public" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request status changed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Статус заявки изменился"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмѣтка прошенія измѣнилась"
+          }
+        }
+      }
+    },
+    "requests_notification_status" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New status: %1$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый статус: %1$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая отмѣтка: %1$@"
+          }
+        }
+      }
+    },
     "requests_open_count" : {
       "comment" : "Generated from strings_requests.xml",
       "extractionState" : "manual",

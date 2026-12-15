@@ -50,6 +50,9 @@ object NotificationTapRoutes {
     /** The key of the connection id next to [AppEntryIntents.ACTION_OPEN_CONNECTION]. */
     const val CONNECTION_KEY = "connection"
 
+    /** The key of the request id next to [AppEntryIntents.ACTION_OPEN_REQUEST]. */
+    const val REQUEST_KEY = "request"
+
     /**
      * The `userInfo` of a local notification that opens [destination]: plain strings only, so the system stores it
      * as it is. A subject's arguments use the keys of Android's intent extras ([RecordbookSubjectArgs]).
@@ -68,6 +71,7 @@ object NotificationTapRoutes {
             action(AppEntryIntents.ACTION_OPEN_CONNECTION) + (CONNECTION_KEY to destination.id)
         NotificationDestination.Dormitory -> action(AppEntryIntents.ACTION_OPEN_DORMITORY)
         NotificationDestination.Tuition -> action(AppEntryIntents.ACTION_OPEN_TUITION)
+        is NotificationDestination.Request -> action(AppEntryIntents.ACTION_OPEN_REQUEST) + (REQUEST_KEY to destination.id.toString())
         is NotificationDestination.SubjectLinks -> action(AppEntryIntents.ACTION_OPEN_SUBJECT_LINKS) + mapOf(
             SubjectLinksArgs.SUBJECT_ID to destination.args.subjectId.toString(),
             SubjectLinksArgs.SUBJECT_NAME to destination.args.subjectName,
@@ -107,6 +111,7 @@ object NotificationTapRoutes {
             subject = userInfo.subjectArgs(),
             connection = userInfo[CONNECTION_KEY] as? String,
             links = userInfo.linksArgs(),
+            request = userInfo.number(REQUEST_KEY),
         )
     }
 
@@ -172,6 +177,7 @@ object NotificationTapRoutes {
         AppEntryIntents.ACTION_OPEN_CONNECTION,
         AppEntryIntents.ACTION_OPEN_DORMITORY,
         AppEntryIntents.ACTION_OPEN_TUITION,
+        AppEntryIntents.ACTION_OPEN_REQUEST,
         AppEntryIntents.ACTION_OPEN_SUBJECT_LINKS,
     )
 

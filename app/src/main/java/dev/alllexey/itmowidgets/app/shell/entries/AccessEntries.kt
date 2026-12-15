@@ -136,6 +136,7 @@ internal fun NotificationSettingsEntry(key: AppRoutes.Settings, navigator: Nav3A
             onMarkSource = viewModel::setMarkSource,
             onScheduleChanges = viewModel::setScheduleChanges,
             onDormitoryPayments = viewModel::setDormitoryPayments,
+            onRequests = viewModel::setRequests,
             onPush = viewModel::setPush,
             onConnection = viewModel::openConnection,
             onRequestPermission = viewModel::requestPermission,

@@ -9,7 +9,8 @@ import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.home.ui.preview.TodaySamples
 
-// The bell's sheet with new events, with nothing new, empty, with the dormitory and payments events and with birthdays;
+// The bell's sheet with new events, with nothing new, empty, with the dormitory and payments events, with a request's
+// status change and with birthdays;
 // the names are `BellSheet_<state>`.
 
 /** The sheet's colour under the body, as the shell's sheet draws it. */
@@ -40,6 +41,12 @@ internal class BellSheetDormitoryPaymentsPreview {
     @Preview(name = "dormitory-payments")
     @Composable
     fun BellSheet() = BellPreview { BellSheetContent(TodaySamples.BellDormitoryPayments, BellActions()) }
+}
+
+internal class BellSheetRequestsPreview {
+    @Preview(name = "requests")
+    @Composable
+    fun BellSheet() = BellPreview { BellSheetContent(TodaySamples.BellRequests, BellActions()) }
 }
 
 internal class BellSheetBirthdayQuestionPreview {

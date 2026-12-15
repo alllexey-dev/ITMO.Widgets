@@ -2041,6 +2041,54 @@
         }
       }
     },
+    "notifications_requests" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests and certificates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявки и справки"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошенія и справки"
+          }
+        }
+      }
+    },
+    "notifications_requests_text" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status changes of your requests"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения статусов ваших заявок"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Измѣненія отмѣтокъ вашихъ прошеній"
+          }
+        }
+      }
+    },
     "notifications_sound" : {
       "comment" : "Generated from strings_settings.xml",
       "extractionState" : "manual",

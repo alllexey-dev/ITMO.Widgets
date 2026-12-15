@@ -106,7 +106,7 @@ class NotificationSettingsViewModelTest {
         assertEquals(
             dev.alllexey.itmowidgets.core.text.UiText.Res(
                 dev.alllexey.itmowidgets.shared.feature.settings.SettingsStrings.notifications_subtitle_count,
-                listOf(3, 3),
+                listOf(4, 4),
             ),
             state.subtitle,
         )
@@ -279,7 +279,7 @@ class NotificationSettingsViewModelTest {
         assertEquals(
             dev.alllexey.itmowidgets.core.text.UiText.Res(
                 dev.alllexey.itmowidgets.shared.feature.settings.SettingsStrings.notifications_subtitle_count,
-                listOf(2, 3),
+                listOf(3, 4),
             ),
             fixture.viewModel.uiState.value.subtitle,
         )
@@ -290,7 +290,7 @@ class NotificationSettingsViewModelTest {
         assertEquals(
             dev.alllexey.itmowidgets.core.text.UiText.Res(
                 dev.alllexey.itmowidgets.shared.feature.settings.SettingsStrings.notifications_subtitle_count,
-                listOf(5, 7),
+                listOf(6, 8),
             ),
             connected.viewModel.uiState.value.subtitle,
         )

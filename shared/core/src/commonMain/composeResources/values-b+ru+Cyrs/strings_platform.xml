@@ -57,6 +57,7 @@
     <string name="notification_channel_connections">Подключенія аппаратовъ</string>
     <string name="notification_channel_moderation">Цензура ссылокъ и отзывовъ</string>
     <string name="notification_channel_dormitory_payments">Общежитіе и уплата</string>
+    <string name="notification_channel_requests">Прошенія и справки</string>
     <string name="marks_new_title">Новыя отмѣтки</string>
     <string name="marks_subjects_more">%1$s и еще\u00A0%2$d</string>
     <string name="marks_bars_login_title">Извольте войти въ БАРС</string>

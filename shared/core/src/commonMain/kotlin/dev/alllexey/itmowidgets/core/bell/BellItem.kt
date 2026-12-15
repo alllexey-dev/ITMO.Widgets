@@ -20,6 +20,9 @@ enum class BellKind {
     /** A Платёж became paid. */
     PAYMENT,
 
+    /** An own request got a new status. */
+    REQUEST,
+
     /** A moderation decision on the user's link. */
     LINK_MODERATION,
 

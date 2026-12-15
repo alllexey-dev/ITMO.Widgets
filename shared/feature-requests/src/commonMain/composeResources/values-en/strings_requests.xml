@@ -21,4 +21,6 @@
     <string name="requests_file_no_viewer">No app can open this file</string>
     <string name="requests_field_empty">Not filled in</string>
     <string name="requests_field_file">File\u00A0— in My ITMO</string>
+    <string name="requests_notification_status">New status: %1$s</string>
+    <string name="requests_notification_public">Request status changed</string>
 </resources>

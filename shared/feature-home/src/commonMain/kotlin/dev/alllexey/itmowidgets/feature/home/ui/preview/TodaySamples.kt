@@ -264,4 +264,16 @@ object TodaySamples {
             ),
         ).map { BellRow(it, new = false, time = UiText.Dynamic("вчера")) },
     )
+
+    /** A status change of an own request: its name with my.itmo's label before and after. */
+    val BellRequests = BellUiState(
+        loading = false,
+        fresh = listOf(
+            BellItem(
+                id = "request", kind = BellKind.REQUEST, at = at,
+                title = UiText.Dynamic("Справка об обучении"),
+                was = UiText.Dynamic("На рассмотрении"), now = UiText.Dynamic("Готова к выдаче"),
+            ),
+        ).map { BellRow(it, new = true, time = UiText.Dynamic("12:05")) },
+    )
 }
