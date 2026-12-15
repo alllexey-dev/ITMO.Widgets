@@ -19,7 +19,10 @@ final class BackgroundRunnerTests: XCTestCase {
 
         XCTAssertEqual(
             report.steps.map(\.key),
-            ["widget-snapshots", "sport-widget", "schedule-changes", "marks", "dormitory-payments", "calendar-sync"]
+            [
+                "widget-snapshots", "sport-widget", "qr-pass", "schedule-changes", "marks", "dormitory-payments",
+                "calendar-sync"
+            ]
         )
         XCTAssertEqual(report.resultOf(key: "widget-snapshots"), .done)
         // The hosted tests' session has no ITMO.ID token, so the checks skip without a request.
