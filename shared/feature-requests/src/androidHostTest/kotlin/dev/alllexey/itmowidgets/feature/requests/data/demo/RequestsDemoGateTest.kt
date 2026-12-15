@@ -1,8 +1,16 @@
 package dev.alllexey.itmowidgets.feature.requests.data.demo
 
 import dev.alllexey.itmowidgets.core.profile.ProfileEntry
+import dev.alllexey.itmowidgets.core.result.AppError
+import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.requests.RequestsHarness
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCatalogContent
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCatalogViewModel
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormContent
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormInput
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormOptions
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormViewModel
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetContent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetEvent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetViewModel
@@ -72,6 +80,40 @@ class RequestsDemoGateTest {
 
         // Three requests have the application, the processed certificate also its ready document.
         assertEquals(4, events.size)
+        assertEquals(emptyList<HttpRequestData>(), harness.requests)
+    }
+    @Test
+    fun theDemoCatalogAndFormsWorkOnTheFixtureAndTheSubmitSendsNothing() = runTest(main.dispatcher) {
+        val harness = RequestsHarness(main.dispatcher, demo = true)
+        val forms = harness.formRepository(harness.repository())
+
+        val catalog = RequestCatalogViewModel(forms).also { advanceUntilIdle() }.uiState.value.content as RequestCatalogContent.Shown
+        val rows = catalog.sections.flatMap { it.rows }
+        assertEquals(listOf(2706L, 2846L, 3146L, 3706L, 2966L), rows.map { it.templateId })
+
+        for (row in rows) {
+            val form = RequestFormViewModel(forms, harness.time).also { it.start(row.templateId); advanceUntilIdle() }
+            val content = form.uiState.value.content
+            if (row.templateId == 3706L) {
+                assertTrue(content is RequestFormContent.Closed, "$content")
+                continue
+            }
+            val editing = content as RequestFormContent.Editing
+            // Every visible dictionary has its fictional options.
+            editing.fields.filter { it.input == RequestFormInput.CHOICE }.forEach { assertTrue(it.options is RequestFormOptions.Ready, "$it") }
+        }
+
+        val form = RequestFormViewModel(forms, harness.time).also { it.start(2706); advanceUntilIdle() }
+        form.select(103, "4")
+        advanceUntilIdle()
+        assertTrue(104L in (form.uiState.value.content as RequestFormContent.Editing).fields.map { it.id }, "the organization shows")
+        form.setText(104, "ООО Пример")
+        form.next()
+        advanceUntilIdle()
+        form.send()
+        advanceUntilIdle()
+
+        assertEquals(AppError.DemoUnavailable.toUiText(), (form.uiState.value.content as RequestFormContent.Confirming).banner)
         assertEquals(emptyList<HttpRequestData>(), harness.requests)
     }
 }

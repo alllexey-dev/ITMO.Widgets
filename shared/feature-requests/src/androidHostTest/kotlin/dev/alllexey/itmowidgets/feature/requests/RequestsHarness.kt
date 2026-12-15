@@ -13,6 +13,7 @@ import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.storage.AtomicTextFile
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
+import dev.alllexey.itmowidgets.feature.requests.data.RequestFormRepositoryImpl
 import dev.alllexey.itmowidgets.feature.requests.data.RequestsFileStore
 import dev.alllexey.itmowidgets.feature.requests.data.RequestsRepositoryImpl
 import dev.alllexey.itmowidgets.feature.requests.data.bell.RequestsBellEvents
@@ -20,10 +21,13 @@ import dev.alllexey.itmowidgets.testkit.FakeClock
 import dev.alllexey.itmowidgets.testkit.respondJson
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockEngineConfig
+import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
+import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -69,6 +73,18 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
     var isu: Int? = OWNER
     val demoMode = FakeDemoMode(active = demo)
 
+    /** The native form's answers: the catalog, templates by id, dictionaries by id and `dep`, `form_update`. */
+    var catalog: String? = null
+    val templates = mutableMapOf<Long, String>()
+    val dictionaries = mutableMapOf<Pair<Long, String?>, String>()
+    var formUpdate: (String) -> String = { fixture("form/form-update-null.json") }
+
+    /** The answer to `send`; null fails the test, so no test files a request it did not mean to. */
+    var send: (suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData)? = null
+
+    /** The JSON bodies sent, by path. */
+    val bodies = mutableListOf<Pair<String, String>>()
+
     /** Runs once before the next my.itmo answer is sent, then clears itself: sign-out while a request is on its way. */
     var beforeAnswer: (suspend () -> Unit)? = null
 
@@ -83,9 +99,20 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
                 val path = request.url.encodedPath
                 val download = DOWNLOAD.matchEntire(path)?.groupValues?.get(1)?.toLong()
                 val details = DETAILS.matchEntire(path)?.groupValues?.get(1)?.toLong()
+                val template = TEMPLATE.matchEntire(path)?.groupValues?.get(1)?.toLong()
+                val dictionary = DICTIONARY.matchEntire(path)?.groupValues?.get(1)?.toLong()
+                (request.body as? TextContent)?.let { bodies += path to it.text }
                 when {
                     request.url.host != "my.itmo.ru" -> throw AssertionError("Unexpected host ${request.url.host}")
                     path == MY -> respondJson(answer ?: throw AssertionError("No answer for $MY"))
+                    path == CATALOG -> respondJson(catalog ?: throw AssertionError("No catalog"))
+                    path == FORM_UPDATE -> respondJson(formUpdate((request.body as TextContent).text))
+                    path == SEND -> (send ?: throw AssertionError("Unexpected send"))(request)
+                    template != null -> respondJson(templates[template] ?: throw AssertionError("No template $template"))
+                    dictionary != null -> respondJson(
+                        dictionaries[dictionary to request.url.parameters["dep"]]
+                            ?: throw AssertionError("No dictionary $dictionary for ${request.url.parameters["dep"]}"),
+                    )
                     download != null -> respond(
                         downloads[download] ?: throw AssertionError("No file $download"),
                         HttpStatusCode.OK,
@@ -129,6 +156,9 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
         },
     )
 
+    /** The native form's repository over [requests], the list's repository. */
+    fun formRepository(requests: RequestsRepositoryImpl) = RequestFormRepositoryImpl(client, demoMode, requests, dispatchers)
+
     /** my.itmo answers [MY] with the fixture [name]. */
     fun answers(name: String) {
         answer = fixture(name)
@@ -141,7 +171,7 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
 
     fun paths(): List<String> = requests.filter { it.url.host == "my.itmo.ru" }.map { it.url.encodedPath }
 
-    private fun fixture(name: String): String =
+    fun fixture(name: String): String =
         checkNotNull(javaClass.getResourceAsStream("/myitmo/requests/$name")) { "No fixture $name" }
             .use { it.readBytes().decodeToString() }
 
@@ -176,5 +206,10 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
         const val MY = "/api/requests/my"
         private val DETAILS = Regex("/api/requests/my/(\\d+)")
         private val DOWNLOAD = Regex("/api/requests/my/(\\d+)/download")
+        const val CATALOG = "/api/requests/all"
+        const val FORM_UPDATE = "/api/requests/form_update"
+        const val SEND = "/api/requests/send"
+        private val TEMPLATE = Regex("/api/requests/(\\d+)")
+        private val DICTIONARY = Regex("/api/requests/dict/(\\d+)")
     }
 }

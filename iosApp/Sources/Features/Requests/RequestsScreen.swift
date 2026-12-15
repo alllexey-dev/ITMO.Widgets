@@ -3,7 +3,8 @@ import SwiftUI
 
 /// `requests_title` (`AppRoutes.Requests`, docs/features/requests.md) over the shared `RequestsViewModel`: the
 /// student's own requests, newest filed first, each with its dates, my.itmo's status in a pill and the office's
-/// comment in full; `requests_open_count` under the title. A row opens the request's sheet (`RequestSheet`).
+/// comment in full; `requests_open_count` under the title. A row opens the request's sheet (`RequestSheet`); the `+`
+/// in the bar and the empty state's button open `requests_new` (`RequestCatalogScreen`).
 struct RequestsScreen: View {
     @Environment(AppRouter.self) private var router
     @State private var model = ObservableViewModel(RequestsViewModel.self, state: \.uiState)
@@ -12,15 +13,27 @@ struct RequestsScreen: View {
         RequestsContentView(
             state: model.state,
             retry: { model.viewModel.refresh(mode: .force) },
-            open: { router.open(AppRoutes.RequestDetails(requestId: $0)) }
+            open: { router.open(AppRoutes.RequestDetails(requestId: $0)) },
+            new: newRequest
         )
             .refreshable {
                 await model.pullRefresh({ $0.refresh(mode: .pull) }, while: { $0.uiState.value.refreshing })
             }
             .itmoDetailHeader(title: AppStrings.string("requests_title"), subtitle: model.state.open?.resolved)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: newRequest) { AppSymbol.add.image }
+                        .accessibilityLabel(Text(verbatim: AppStrings.string("requests_new")))
+                        .accessibilityIdentifier("requests.new")
+                }
+            }
             .observing(model)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("requests.screen")
+    }
+
+    private func newRequest() {
+        router.open(AppRoutes.RequestCatalog.shared)
     }
 }
 
@@ -29,6 +42,7 @@ struct RequestsContentView: View {
     let state: RequestsUiState
     var retry: () -> Void = {}
     var open: (Int64) -> Void = { _ in }
+    var new: () -> Void = {}
 
     var body: some View {
         ItmoScreenStack {
@@ -46,7 +60,8 @@ struct RequestsContentView: View {
                 ItmoEmptyView(
                     symbol: .assignment,
                     title: AppStrings.string("requests_empty_title"),
-                    description: AppStrings.string("requests_empty_text")
+                    description: AppStrings.string("requests_empty_text"),
+                    action: (AppStrings.string("requests_new"), new)
                 )
             case let .shown(shown):
                 if let stale = state.stale {

@@ -1,0 +1,8 @@
+{
+  "error_code": 0,
+  "error_message": "",
+  "result": [
+    {"id": 5003, "name": "Справка об обучении", "notice": "", "status": 1, "status_name": "Обработана",
+     "template_id": 9101, "created_at": "2026-12-01T11:00:00+03:00", "updated_at": "2026-12-03T16:40:00+03:00"}
+  ]
+}

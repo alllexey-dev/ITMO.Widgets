@@ -58,6 +58,8 @@ object RouteSamples {
         AppRoutes.RoomBookings,
         AppRoutes.Requests,
         AppRoutes.RequestDetails(1004),
+        AppRoutes.RequestCatalog,
+        AppRoutes.RequestForm(2706),
         AppRoutes.Isu,
         AppRoutes.IsuMessages,
         AppRoutes.ReportReview(teacher, "review-1"),

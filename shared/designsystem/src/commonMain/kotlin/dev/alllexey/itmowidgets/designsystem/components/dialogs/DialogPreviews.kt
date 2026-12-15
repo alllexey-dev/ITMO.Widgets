@@ -106,6 +106,23 @@ private fun ChoiceDialogItemsPreview() = ItmoPreview {
     }
 }
 
+/** A multiple choice with two options checked and a long one wrapping. */
+@Preview
+@Composable
+private fun MultiChoiceDialogPreview() = ItmoPreview {
+    DialogPreviewFrame {
+        MultiChoiceDialogSurface(
+            title = "Куда предоставляется",
+            options = listOf("В банк", "По месту работы", "В визовый центр", PreviewFixtures.LongSubjectName),
+            selected = setOf(0, 2),
+            confirmLabel = "Готово",
+            dismissLabel = "Отмена",
+            onConfirm = {},
+            onDismiss = {},
+        )
+    }
+}
+
 @Preview
 @Composable
 private fun ReportDialogSendingPreview() = ItmoPreview {

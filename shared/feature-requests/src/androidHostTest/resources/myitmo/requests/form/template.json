@@ -1,0 +1,35 @@
+{
+  "error_code": 0,
+  "error_message": null,
+  "result": {
+    "template_name": "Справка с места учебы",
+    "template_description": "<p>Синтетическое описание &amp; срок</p>",
+    "template_files": [],
+    "responsible_units": [{"dep_name": "Синтетический офис", "dep_link": null}],
+    "unique_flag": false,
+    "user_can_apply_now": true,
+    "user_cannot_apply_now_reason": null,
+    "fields_data": [
+      {"field_id": 11, "field_name": "Язык справки", "field_type": "dictionary", "required_field_flag": true,
+       "show_condition_flag": true, "dictionary_id": 301, "multiple_choice": false,
+       "init_dictionary": {"id": "1", "text": "Русский"}},
+      {"field_id": 12, "field_name": "Куда предоставляется", "field_type": "dictionary", "required_field_flag": true,
+       "show_condition_flag": true, "dictionary_id": 302, "multiple_choice": true, "field_note": "<b>Можно</b> несколько"},
+      {"field_id": 13, "field_name": "Название организации", "field_type": "text", "required_field_flag": true,
+       "show_condition_flag": false},
+      {"field_id": 14, "field_name": "Количество экземпляров", "field_type": "number", "required_field_flag": true,
+       "show_condition_flag": true, "default_value": 1},
+      {"field_id": 15, "field_name": "Электронная почта", "field_type": "text", "disabled_field_flag": true,
+       "show_condition_flag": true, "default_value": "synthetic@example.com"},
+      {"field_id": 16, "field_name": "Обучение с", "field_type": "date", "show_condition_flag": true,
+       "default_value": "01.09.2024"},
+      {"field_id": 17, "field_name": "Когда забрать", "field_type": "date_time", "show_condition_flag": true},
+      {"field_id": 18, "field_name": "Способ получения", "field_type": "dictionary", "required_field_flag": true,
+       "show_condition_flag": true, "dictionary_id": 303, "init_dictionary": {"id": "1", "text": "Лично"}},
+      {"field_id": 19, "field_name": "Где забрать", "field_type": "dictionary", "required_field_flag": true,
+       "show_condition_flag": true, "dictionary_id": 304, "dependent_field_id": 18},
+      {"field_id": 20, "field_name": "Скан документа", "field_type": "file", "show_condition_flag": false,
+       "default_value": {}}
+    ]
+  }
+}

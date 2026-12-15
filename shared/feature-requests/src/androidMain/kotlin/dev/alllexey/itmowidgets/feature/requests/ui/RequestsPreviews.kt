@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormSamples
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetSamples
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsSamples
 
@@ -72,6 +73,98 @@ internal class RequestSheetFailedPreview {
     @Preview(name = "failed", heightDp = 1000)
     @Composable
     fun RequestSheet() = SheetSurface { RequestSheetContent(RequestSheetSamples.failed, RequestSheetActions()) }
+}
+
+// The catalog and the native form in each state; the names are `RequestCatalog_<state>` and `RequestForm_<state>`.
+
+internal class RequestCatalogShownPreview {
+    @Preview(name = "shown", heightDp = 1000)
+    @Composable
+    fun RequestCatalog() = ItmoPreview { RequestCatalogScreen(RequestFormSamples.catalog, RequestCatalogActions()) }
+}
+
+internal class RequestCatalogEmptyPreview {
+    @Preview(name = "empty", heightDp = 800)
+    @Composable
+    fun RequestCatalog() = ItmoPreview { RequestCatalogScreen(RequestFormSamples.catalogEmpty, RequestCatalogActions()) }
+}
+
+internal class RequestCatalogFailedPreview {
+    @Preview(name = "failed", heightDp = 800)
+    @Composable
+    fun RequestCatalog() = ItmoPreview { RequestCatalogScreen(RequestFormSamples.catalogFailed, RequestCatalogActions()) }
+}
+
+internal class RequestFormEditingPreview {
+    @Preview(name = "editing", heightDp = 1700)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.editing, RequestFormActions()) }
+}
+
+internal class RequestFormProblemsPreview {
+    @Preview(name = "problems", heightDp = 1800)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.editingProblems, RequestFormActions()) }
+}
+
+internal class RequestFormConfirmingPreview {
+    @Preview(name = "confirming", heightDp = 1300)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.confirming, RequestFormActions()) }
+}
+
+internal class RequestFormSendingPreview {
+    @Preview(name = "sending", heightDp = 1300)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.sending, RequestFormActions()) }
+}
+
+internal class RequestFormRefusedPreview {
+    @Preview(name = "refused", heightDp = 1400)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.refused, RequestFormActions()) }
+}
+
+internal class RequestFormFiledPreview {
+    @Preview(name = "filed", heightDp = 800)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.filed, RequestFormActions()) }
+}
+
+internal class RequestFormFiledLostPreview {
+    @Preview(name = "filed-lost", heightDp = 800)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.filedAfterLostAnswer, RequestFormActions()) }
+}
+
+internal class RequestFormNotInListPreview {
+    @Preview(name = "not-in-list", heightDp = 800)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.notInList, RequestFormActions()) }
+}
+
+internal class RequestFormUnknownPreview {
+    @Preview(name = "unknown", heightDp = 900)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.unknown, RequestFormActions()) }
+}
+
+internal class RequestFormClosedPreview {
+    @Preview(name = "closed", heightDp = 800)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.closed, RequestFormActions()) }
+}
+
+internal class RequestFormWebsitePreview {
+    @Preview(name = "website", heightDp = 800)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.onWebsite, RequestFormActions()) }
+}
+
+internal class RequestFormLoadingPreview {
+    @Preview(name = "loading", heightDp = 800)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.loading, RequestFormActions()) }
 }
 
 /** The sheet's colour under the body, as the shell's sheet draws it. */

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -125,6 +126,33 @@ class DialogsTest {
         assertTouchTargets()
 
         assertEquals(listOf(0, 2), picks)
+    }
+
+    @Test
+    fun multipleChoiceRowsAreCheckboxesThatReportOnlyOnConfirm() = runComposeUiTest {
+        val confirmed = mutableListOf<List<Int>>()
+        var dismissals = 0
+        setContent {
+            ItmoTheme {
+                MultiChoiceDialog(
+                    TITLE, OPTIONS, selected = setOf(1), confirmLabel = OK, dismissLabel = CANCEL,
+                    onConfirm = { confirmed += it }, onDismiss = { dismissals++ },
+                )
+            }
+        }
+
+        onNodeWithText(OPTIONS[1]).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
+        onNodeWithText(OPTIONS[2]).performClick()
+        onNodeWithText(OPTIONS[1]).performClick()
+        onNodeWithText(OPTIONS[0]).performClick()
+        assertEquals(emptyList<List<Int>>(), confirmed)
+        assertTouchTargets()
+        onNodeWithText(OK).performClick()
+        onNodeWithText(CANCEL).performClick()
+
+        assertEquals(listOf(listOf(0, 2)), confirmed)
+        assertEquals(1, dismissals)
     }
 
     @Test

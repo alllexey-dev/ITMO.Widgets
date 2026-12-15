@@ -17,6 +17,7 @@ import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.kit.HeaderAction
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
@@ -29,6 +30,7 @@ import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsContent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsUiState
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
+import dev.alllexey.itmowidgets.shared.designsystem.ic_add
 import dev.alllexey.itmowidgets.shared.designsystem.ic_assignment
 import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.feature.requests.RequestsStrings
@@ -41,17 +43,20 @@ data class RequestsActions(
     val onRetry: () -> Unit = {},
     /** A request's sheet by its id. */
     val onOpen: (Long) -> Unit = {},
+    /** `Новая заявка`: the catalog of the native templates. */
+    val onNew: () -> Unit = {},
 )
 
 /** Tags for host tests. */
 object RequestsTestTags {
     const val ROW = "requests_row"
+    const val NEW = "requests_new"
 }
 
 /**
  * `Заявки и справки` (docs/features/requests.md): the student's own requests, newest filed first, each with its dates,
  * my.itmo's status in a pill and the office's comment in full; `2 в работе` under the title; the stored answer dimmed
- * under `Обновлено 2 ч назад` when my.itmo did not answer. A row opens the request's sheet. Stateless; [RequestsRoute]
+ * under `Обновлено 2 ч назад` when my.itmo did not answer. A row opens the request's sheet; `Новая заявка` in the header (and on the empty screen) opens the catalog. Stateless; [RequestsRoute]
  * feeds it.
  */
 @Composable
@@ -62,6 +67,14 @@ fun RequestsScreen(state: RequestsUiState, actions: RequestsActions, modifier: M
         backLabel = text(CoreStrings.common_back),
         modifier = modifier,
         subtitle = state.open?.asString(),
+        actions = {
+            HeaderAction(
+                painterResource(Res.drawable.ic_add),
+                text(RequestsStrings.requests_new),
+                actions.onNew,
+                Modifier.testTag(RequestsTestTags.NEW),
+            )
+        },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             AppRefreshBox(refreshing = state.refreshing, onRefresh = actions.onRefresh, modifier = Modifier.fillMaxSize()) {
@@ -85,6 +98,7 @@ fun RequestsScreen(state: RequestsUiState, actions: RequestsActions, modifier: M
                             text(RequestsStrings.requests_empty_title),
                             icon = painterResource(Res.drawable.ic_assignment),
                             description = text(RequestsStrings.requests_empty_text),
+                            action = ContentStateAction(text(RequestsStrings.requests_new), actions.onNew),
                         )
                         is RequestsContent.Shown -> {
                             val stale = state.stale
