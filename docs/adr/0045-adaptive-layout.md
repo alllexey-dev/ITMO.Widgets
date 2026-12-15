@@ -86,8 +86,12 @@ whole stack, not of the top two entries. It would also bring two artifacts not i
 `adaptive-navigation3`) on an experimental API, and the shell would still need its own predictive Back. The own
 strategy is about 220 lines on the stable Navigation 3 API already in use and adds no dependency.
 
-**Left for later.** The tabletop posture (#726) and the cover screen (#728) build on this model and record their own
-breakpoints here or in a new ADR.
+**Not supported.** The tabletop posture (a half-opened device, the hinge horizontal) has no layout of its own: a sheet
+and the QR pass span the hinge. The pass is shown to a reader from the hand, so the posture has no real case here, and
+it would cost an `androidx.window` dependency and a posture mode in the shell (#726, closed).
+
+**Left for later.** The cover screen (#728) builds on this model and records its own breakpoints here or in a new
+ADR.
 
 **Checks.** `WindowLayoutTest` (the classes at each breakpoint, which windows get the rail), `ItmoNavigationRailTest`,
 `AppShellTest` (bar and rail across a recreation at another width with the tab, the stack and the state kept; the
