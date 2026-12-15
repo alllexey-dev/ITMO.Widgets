@@ -6,11 +6,6 @@ publication or deployment.
 
 ## Unreleased
 
-- Android: two panes on an unfolded foldable or a tablet (where the rail is): a list (Зачётка, Расписание,
-  Профиль, `Настройки`, `Друзья`, a person's card, `Устройства`, `ИСУ`) sits beside a placeholder until something
-  is opened, then beside the screen it opened; Back closes the second pane first, folding turns the pair into a push
-  and unfolding pairs it again. Сегодня, Спорт, the campus map, the ITMO browser and the app update keep the whole
-  window ([design](docs/design.md#two-panes), [ADR 0045](docs/adr/0045-adaptive-layout.md)).
 - `Брони аудиторий` in Профиль on Android and iOS: the own room bookings from my.itmo, upcoming first with the
   nearest on top, then the past and cancelled ones folded, each with its room, day and hours, event, organizer or
   co-bookers and status; read-only, kept on the device for offline, a fixture in the demo
@@ -65,6 +60,11 @@ publication or deployment.
   the pagers (Расписание's weeks, Спорт, a Зачётка subject) still swipe from either edge, the campus map stays full
   width with its search and bottom card capped, and `Оформление` fits five colours to a row there. On iOS the same cap applies to
   the screens on the shared scrolling column and to `Оформление`'s colours (#724).
+- Android: two panes on an unfolded foldable or a tablet (where the rail is): a list (Зачётка, Расписание,
+  Профиль, `Настройки`, `Друзья`, a person's card, `Устройства`, `ИСУ`) sits beside a placeholder until something
+  is opened, then beside the screen it opened; Back closes the second pane first, folding turns the pair into a push
+  and unfolding pairs it again. Сегодня, Спорт, the campus map, the ITMO browser and the app update keep the whole
+  window ([design](docs/design.md#two-panes), [ADR 0045](docs/adr/0045-adaptive-layout.md)).
 - For developers: CI resolves Maven Central through Google's mirror first (an init script the setup actions put
   into the Gradle home), so a job that misses the Gradle home cache no longer fails on Maven Central's 429.
 - Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`
