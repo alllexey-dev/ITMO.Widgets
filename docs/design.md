@@ -376,6 +376,7 @@ drawing its own variant.
 |---|---|
 | `AppTopBar`, `AppTopBarAction` | The WebView screens with a close button (the ITMO websites browser, the web sign-in): close, a title of up to two lines (one over an optional one-line subtitle, the page's host), trailing actions; every other pushed screen is `ItmoDetailScreen` |
 | `ItmoNavigationBar`, `ItmoNavigationBarItem` | Root tabs: M3E's `ShortNavigationBar`, a label on every tab, the FILL 1 icon on the selected one |
+| `ItmoNavigationRail`, `ItmoNavigationRailItem` | Root tabs on an expanded window (ADR 0045): M3E's collapsed `WideNavigationRail` on `surface`, the items from the top, labelled as on the bar |
 | `ContentState`, `ContentStateLoading` | Full and compact loading, empty and error states with an optional action |
 | `Skeleton` | First load without a cache, list or cards |
 | `LoadingPulse` | A shown value that a slower source is about to replace |
@@ -432,6 +433,11 @@ The Android shell (`app/shell/`, [architecture](architecture.md#navigation)) is 
   Профиль (`AppTab`, which also names each tab's label key and its outlined and FILL 1 icons: `book_2`,
   `calendar_month`, `today`, `sprint`, `person`). The bar is `ItmoNavigationBar` (M3E `ShortNavigationBar`) with
   labels.
+- On an expanded window that is not of a compact height (an unfolded book-style foldable, a tablet; never a phone
+  in landscape) the tabs are on a rail at the start side instead: `ItmoNavigationRail` (M3E's collapsed
+  `WideNavigationRail` on `surface`), the same labels and icons from the top. The roots sit beside it at the full
+  height; the demo banner is at the bottom of their column. The shell provides the window's size classes as
+  `LocalWindowLayout` ([ADR 0045](adr/0045-adaptive-layout.md)); the content is not capped yet.
 - Every tab root has the root header (`ItmoRootScreen`, `app/shell/entries/TabRootFrames.kt`), one line: the title (`titleLarge`) and its subtitle (`bodyMedium`) on one baseline on the
   left, the actions in the same row, centred on the title block; 56 dp. When the subtitle does not fit next to the
   title (a narrow window, a large font) it goes under it; the title never truncates, the header grows instead. It is
@@ -441,8 +447,8 @@ The Android shell (`app/shell/`, [architecture](architecture.md#navigation)) is 
   header (Расписание the month `Сентябрь ▾` over the week, Зачётка the period, Спорт and Профиль their actions).
 - The `Пропуск` extended FAB is on Сегодня only and opens the pass sheet; the widgets, the tile and the shortcut open
   the same sheet.
-- Pushed screens cover the bar: back, a title, no navigation bar. The bar stays in place under them, so the
-  predictive Back uncovers the root with its bar. The title and its subtitle flow as one paragraph
+- Pushed screens cover the bar (or the rail): back, a title, no navigation bar. The bar stays in place under them,
+  so the predictive Back uncovers the root with its bar. The title and its subtitle flow as one paragraph
   (`ItmoDetailScreen`, 64 dp in one line) and a long title wraps in full, never truncated.
 - Sheets come in three sizes (`SheetPolicy.Height`): content height (`FIT_CONTENT`, the pass, the links, the month
   sheet, the friend picker), 82 % of the window (`TALL`, the bell's sheet, the sport lesson sheet, a request's sheet) or the whole height

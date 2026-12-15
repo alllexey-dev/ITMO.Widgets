@@ -47,6 +47,10 @@ publication or deployment.
   page the user was on loads again instead of a blank screen (ITMO.ID) or a fresh sign-in page (BARS). The campus map
   keeps its zoom and pan across recreation, and after process death also reopens the building, the floor and the
   selected room instead of the lesson's room.
+- Android, foldables and tablets: on a window at least 840 dp wide and not phone-short (an unfolded book-style
+  foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, with the demo banner
+  under the content beside it; phones, in landscape too, and flip phones keep the bar. The shell provides the
+  window's size classes to every screen as a plain model (ADR 0045). The content still stretches on a wide window.
 - Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`
   appearance is gone, since `green-narrow` already checks the narrow layout, and 27 kit previews that repeated a
   screen's state or another kit preview are gone from `shared/designsystem`.
