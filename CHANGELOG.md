@@ -6,6 +6,12 @@ publication or deployment.
 
 ## Unreleased
 
+- Campus map on Android and iOS: `Забронировать` on a coworking or meeting room (and the quiet coworking) opens a form
+  with the day, start and end, name, participants and phone (prefilled from my.itmo); the app checks my.itmo.ru's rules
+  before sending, names the room and time for a last check, sends once, and after a lost answer looks for the booking
+  in `bookings/my` instead of sending again. The card lists the student's own bookings of the room with
+  `Отменить бронь`, which `Брони аудиторий` now has too; classrooms and halls say they are booked on my.itmo.ru. The
+  demo refuses writes ([docs](docs/features/map.md#booking)).
 - `Брони аудиторий` in Профиль on Android and iOS: the own room bookings from my.itmo, upcoming first with the
   nearest on top, then the past and cancelled ones folded, each with its room, day and hours, event, organizer or
   co-bookers and status; read-only, kept on the device for offline, a fixture in the demo

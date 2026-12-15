@@ -52,6 +52,7 @@ object RouteSamples {
         AppRoutes.LessonDetails(lesson),
         AppRoutes.PendingSportDetails(pendingSport),
         AppRoutes.CampusMap(CampusMapArgs(lesson, route = true)),
+        AppRoutes.RoomBookingForm(RoomBookingFormArgs(262, "1419", "Кронверкский пр., 49", 3, "2026-12-16")),
         AppRoutes.Dormitory,
         AppRoutes.Tuition,
         AppRoutes.RoomBookings,

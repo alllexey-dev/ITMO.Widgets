@@ -1,8 +1,11 @@
 package dev.alllexey.itmowidgets.feature.booking.presentation
 
+import dev.alllexey.itmowidgets.core.booking.RoomBookingRefusal
+import dev.alllexey.itmowidgets.core.booking.RoomBookingWrite
 import dev.alllexey.itmowidgets.core.presentation.RefreshMode
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.testing.FakeRoomBookingGateway
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.feature.booking.BookingHarness
@@ -16,9 +19,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import okio.Path.Companion.toPath
@@ -186,7 +192,7 @@ class RoomBookingsViewModelTest {
         assertFalse(harness.files.exists(BookingHarness.DIRECTORY.toPath()))
         assertEquals(
             RoomBookingsContent.Loading,
-            RoomBookingsViewModel(repository, harness.time).uiState.value.content,
+            RoomBookingsViewModel(repository, FakeRoomBookingGateway(), harness.time).uiState.value.content,
         )
     }
 
@@ -211,7 +217,70 @@ class RoomBookingsViewModelTest {
         assertFalse(harness.files.exists("${BookingHarness.DIRECTORY}/bookings.json".toPath()))
     }
 
-    private fun viewModel() = RoomBookingsViewModel(harness.repository(), harness.time)
+    @Test
+    fun onlyTheStudentsOwnBookingsBeforeTheirStartOfferCancelling() = runTest(main.dispatcher) {
+        val shown = shown(viewModel().also { advanceUntilIdle() }.uiState.value)
+
+        // 9702 agreed and 9705 under review are the student's; 9704 is co-booked; the past offer nothing.
+        assertEquals(listOf(9702L, 9705L), (shown.upcoming + shown.past).filter { it.cancellable }.map { it.id })
+    }
+
+    @Test
+    fun cancellingAsksFirstAndSaysHowItEnded() = runTest(main.dispatcher) {
+        val gateway = FakeRoomBookingGateway()
+        val vm = viewModel(gateway).also { advanceUntilIdle() }
+        val events = mutableListOf<RoomBookingsEvent>()
+        backgroundScope.launch { vm.events.collect { events += it } }
+
+        vm.askCancel(9704)
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.cancelQuestion)
+
+        vm.askCancel(9702)
+        advanceUntilIdle()
+        val question = assertNotNull(vm.uiState.value.cancelQuestion)
+        assertEquals(9702L, question.bookingId)
+        assertTrue("12:00" in question.text.toString() && "Синтетическая переговорная" in question.text.toString())
+        vm.dismissCancel()
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.cancelQuestion)
+        assertEquals(emptyList(), gateway.cancelled)
+
+        vm.askCancel(9702)
+        vm.confirmCancel()
+        advanceUntilIdle()
+
+        assertEquals(listOf(9702L), gateway.cancelled)
+        assertEquals(listOf<RoomBookingsEvent>(RoomBookingsEvent.Message(UiText.Res(CoreStrings.room_booking_cancelled))), events)
+        assertNull(vm.uiState.value.cancelQuestion)
+    }
+
+    @Test
+    fun aRowShowsItsCancellationOnItsWayAndARefusalAsMyItmoWroteIt() = runTest(main.dispatcher) {
+        val hold = CompletableDeferred<Unit>()
+        val gateway = FakeRoomBookingGateway(cancelAnswer = RoomBookingWrite.Refused(RoomBookingRefusal.Said("Нельзя")))
+        gateway.hold = hold
+        val vm = viewModel(gateway).also { advanceUntilIdle() }
+        val events = mutableListOf<RoomBookingsEvent>()
+        backgroundScope.launch { vm.events.collect { events += it } }
+
+        vm.askCancel(9702)
+        vm.confirmCancel()
+        advanceUntilIdle()
+        assertTrue(shown(vm.uiState.value).upcoming.first { it.id == 9702L }.cancelling)
+        // A second tap while it is on its way sends nothing.
+        vm.askCancel(9702)
+        vm.confirmCancel()
+
+        hold.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf(9702L), gateway.cancelled)
+        assertFalse(shown(vm.uiState.value).upcoming.first { it.id == 9702L }.cancelling)
+        assertEquals(listOf<RoomBookingsEvent>(RoomBookingsEvent.Message(UiText.Res(CoreStrings.room_booking_said, listOf("Нельзя")))), events)
+    }
+
+    private fun viewModel(gateway: FakeRoomBookingGateway = FakeRoomBookingGateway()) =
+        RoomBookingsViewModel(harness.repository(), gateway, harness.time)
 
     private fun shown(state: RoomBookingsUiState): RoomBookingsContent.Shown = assertIs(state.content)
 

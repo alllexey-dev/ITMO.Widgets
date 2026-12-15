@@ -205,4 +205,10 @@
     </plurals>
     <string name="payment_reminder_today">Today is the last day to pay</string>
     <string name="payment_bell_paid">Payment credited</string>
+    <string name="room_booking_refused_too_late">MyITMO didn’t accept the booking: the start time has passed</string>
+    <string name="room_booking_refused_too_early">MyITMO didn’t accept the booking: this day can’t be booked yet</string>
+    <string name="room_booking_said">MyITMO said: “%1$s”</string>
+    <string name="room_booking_cancel_question">Cancel the booking?</string>
+    <string name="room_booking_cancel_action">Cancel booking</string>
+    <string name="room_booking_cancelled">Booking cancelled</string>
 </resources>

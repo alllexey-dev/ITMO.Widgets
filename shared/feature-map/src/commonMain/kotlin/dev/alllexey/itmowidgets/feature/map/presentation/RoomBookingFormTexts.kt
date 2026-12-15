@@ -1,0 +1,132 @@
+package dev.alllexey.itmowidgets.feature.map.presentation
+
+import dev.alllexey.itmowidgets.core.booking.OwnRoomBooking
+import dev.alllexey.itmowidgets.core.booking.RoomBookingTexts
+import dev.alllexey.itmowidgets.core.booking.RoomBookingWrite
+import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
+import dev.alllexey.itmowidgets.core.result.AppError
+import dev.alllexey.itmowidgets.core.text.DateTexts
+import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.core.text.toUiText
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingDraft
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingProblem
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingRules
+import dev.alllexey.itmowidgets.shared.feature.map.MapStrings
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.format
+
+/** What the booking form of a room says (docs/features/map.md "Booking"). */
+internal object RoomBookingFormTexts {
+
+    /** `Бронь 1419` */
+    fun title(room: String): UiText = UiText.Res(MapStrings.map_book_title, listOf(room))
+
+    /** `4 этаж · Кронверкский пр., 49` */
+    fun place(args: RoomBookingFormArgs): UiText = UiText.Joined(listOf(RoomTexts.floor(args.level), UiText.Dynamic(args.building)), " · ")
+
+    fun error(error: AppError): UiText = error.toUiText()
+
+    /** The service no longer offers the room, or no day of it can be booked. */
+    fun unavailable(): UiText = UiText.Res(MapStrings.map_book_unavailable)
+
+    /** A room of a group the app does not book: it is booked on my.itmo.ru. */
+    fun onSite(): UiText = UiText.Res(MapStrings.map_booking_on_site)
+
+    /** `Бронь пройдёт согласование: до решения она «Отправлена»` for a group whose bookings need approval. */
+    fun approval(room: BookableRoom): UiText? = if (room.needsApproval) UiText.Res(MapStrings.map_book_approval) else null
+
+    /** `От 1 до 6 человек` or `Не меньше 2 человек`. */
+    fun participants(room: BookableRoom): UiText {
+        val max = room.maxCapacity
+        return if (max != null) {
+            UiText.Res(MapStrings.map_book_participants_range, listOf(room.fewestParticipants, max))
+        } else {
+            UiText.Res(MapStrings.map_book_participants_min, listOf(room.fewestParticipants))
+        }
+    }
+
+    fun time(time: LocalTime): String = time.format(DateTexts.TIME)
+
+    /** The problems shown before `Далее` is pressed: the picked time itself. */
+    fun isTimeProblem(problem: BookingProblem): Boolean = when (problem) {
+        BookingProblem.OutsideHours, BookingProblem.EndNotAfterStart, BookingProblem.TooShort, BookingProblem.Past,
+        BookingProblem.OutsideHorizon, is BookingProblem.Overlap -> true
+        else -> false
+    }
+
+    /** The first problem of the day and hours. */
+    fun timeError(problems: List<BookingProblem>): UiText? = problems.firstNotNullOfOrNull { problem ->
+        when (problem) {
+            BookingProblem.OutsideHorizon -> UiText.Res(MapStrings.map_book_error_horizon)
+            BookingProblem.OutsideHours -> UiText.Res(MapStrings.map_book_error_hours)
+            BookingProblem.EndNotAfterStart -> UiText.Res(MapStrings.map_book_error_order)
+            BookingProblem.TooShort -> UiText.Res(MapStrings.map_book_error_short, listOf(BookingRules.MIN_MINUTES))
+            BookingProblem.Past -> UiText.Res(MapStrings.map_book_error_past)
+            is BookingProblem.Overlap -> UiText.Res(MapStrings.map_book_error_overlap, listOf(time(problem.start), time(problem.end)))
+            else -> null
+        }
+    }
+
+    fun nameError(problems: List<BookingProblem>): UiText? =
+        if (BookingProblem.NoTitle in problems) UiText.Res(MapStrings.map_book_error_name) else null
+
+    fun participantsError(problems: List<BookingProblem>): UiText? =
+        problems.filterIsInstance<BookingProblem.Participants>().firstOrNull()?.let { problem ->
+            val max = problem.max
+            if (max != null) {
+                UiText.Res(MapStrings.map_book_error_participants, listOf(problem.min, max))
+            } else {
+                UiText.Res(MapStrings.map_book_error_participants_min, listOf(problem.min))
+            }
+        }
+
+    fun phoneError(problems: List<BookingProblem>): UiText? =
+        if (BookingProblem.Phone in problems) UiText.Res(MapStrings.map_book_error_phone) else null
+
+    /** `ср, 16 декабря, 12:00–14:00` */
+    fun period(date: LocalDate, start: LocalTime, end: LocalTime): UiText = UiText.Res(
+        MapStrings.map_book_when,
+        listOf(date.format(DateTexts.SHORT_WEEKDAY_DAY_MONTH), time(start), time(end)),
+    )
+
+    /** The lines of the confirmation, the [phone] in MyITMO's form. */
+    fun confirmRows(args: RoomBookingFormArgs, draft: BookingDraft, phone: String): List<ConfirmRow> = listOf(
+        ConfirmRow(UiText.Res(MapStrings.map_book_room), UiText.Joined(listOf(UiText.Dynamic(args.title), place(args)), " · ")),
+        ConfirmRow(UiText.Res(MapStrings.map_book_when_label), period(draft.date, draft.start, draft.end)),
+        ConfirmRow(UiText.Res(MapStrings.map_book_name), UiText.Dynamic(draft.title)),
+        ConfirmRow(UiText.Res(MapStrings.map_book_participants), UiText.Dynamic(draft.participants?.toString().orEmpty())),
+        ConfirmRow(UiText.Res(MapStrings.map_book_phone), UiText.Dynamic(phone)),
+    )
+
+    fun outcome(write: RoomBookingWrite): FormOutcome = when (write) {
+        is RoomBookingWrite.Booked, RoomBookingWrite.Cancelled -> FormOutcome.BOOKED
+        is RoomBookingWrite.Refused -> FormOutcome.REFUSED
+        is RoomBookingWrite.Failed -> FormOutcome.FAILED
+        RoomBookingWrite.Unconfirmed -> FormOutcome.UNCONFIRMED
+    }
+
+    /** The last step: `Аудитория забронирована`, `Бронь отправлена`, MyITMO's refusal, a failure or a lost answer. */
+    fun result(write: RoomBookingWrite, whenText: UiText?, roomTitle: String): RoomBookingFormContent.Result {
+        val what = UiText.Joined(listOfNotNull(UiText.Dynamic(roomTitle), whenText), ", ")
+        return when (write) {
+            is RoomBookingWrite.Booked -> if (write.statusId == OwnRoomBooking.AGREED) {
+                RoomBookingFormContent.Result(FormOutcome.BOOKED, UiText.Res(MapStrings.map_book_done), what)
+            } else {
+                RoomBookingFormContent.Result(
+                    FormOutcome.BOOKED,
+                    UiText.Res(MapStrings.map_book_sent),
+                    UiText.Joined(listOf(what, UiText.Res(MapStrings.map_book_sent_text)), "\n"),
+                )
+            }
+            RoomBookingWrite.Cancelled -> RoomBookingFormContent.Result(FormOutcome.BOOKED, RoomBookingTexts.cancelled, what)
+            is RoomBookingWrite.Refused ->
+                RoomBookingFormContent.Result(FormOutcome.REFUSED, UiText.Res(MapStrings.map_book_refused), RoomBookingTexts.refusal(write.reason))
+            is RoomBookingWrite.Failed ->
+                RoomBookingFormContent.Result(FormOutcome.FAILED, UiText.Res(MapStrings.map_book_failed), write.error.toUiText())
+            RoomBookingWrite.Unconfirmed ->
+                RoomBookingFormContent.Result(FormOutcome.UNCONFIRMED, UiText.Res(MapStrings.map_book_unconfirmed), UiText.Res(MapStrings.map_book_unconfirmed_text))
+        }
+    }
+}

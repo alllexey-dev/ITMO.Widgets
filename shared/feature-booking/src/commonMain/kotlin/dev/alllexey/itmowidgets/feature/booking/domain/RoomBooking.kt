@@ -32,8 +32,11 @@ data class RoomBooking(
     val effectiveEnd: Instant get() = if (hasValidEnd) end else start
 }
 
-/** The booked room: its name (a coworking, a meeting room, a seat), its number and where it is. */
-data class BookedRoom(val name: String, val number: String, val building: String, val address: String)
+/**
+ * The booked room: its name (a coworking, a meeting room, a seat), its number and where it is; [id] is MyITMO's
+ * `room_id` (the plan's `isu:room_id`), 0 in an answer stored before it was kept.
+ */
+data class BookedRoom(val name: String, val number: String, val building: String, val address: String, val id: Long = 0)
 
 /**
  * The status of a booking by my.itmo's ids (MyItmoApi `BookingStatus`). [isActive] ones may still take place: the

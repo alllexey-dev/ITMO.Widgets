@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.feature.booking.data.demo
 
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.profile.ProfileEntry
+import dev.alllexey.itmowidgets.core.testing.FakeRoomBookingGateway
 import dev.alllexey.itmowidgets.feature.booking.BookingHarness
 import dev.alllexey.itmowidgets.feature.booking.presentation.RoomBookingsContent
 import dev.alllexey.itmowidgets.feature.booking.presentation.RoomBookingsProfileEntrySource
@@ -34,7 +35,7 @@ class BookingDemoGateTest {
         val harness = BookingHarness(main.dispatcher, demo = true)
         val repository = harness.repository()
 
-        val state = RoomBookingsViewModel(repository, harness.time).also { advanceUntilIdle() }.uiState.value
+        val state = RoomBookingsViewModel(repository, FakeRoomBookingGateway(), harness.time).also { advanceUntilIdle() }.uiState.value
         val rows = mutableListOf<ProfileEntry?>()
         val reading = launch {
             RoomBookingsProfileEntrySource(repository, harness.clock, harness.time).observe().collect { rows += it }

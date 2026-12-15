@@ -22,6 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -45,13 +46,26 @@ class RoomAvailabilityRepositoryImplTest {
 
         val rooms = assertIs<AppResult.Success<Map<Long, BookableRoom>>>(result).value
         // 501: category 7 days, room 14 -> 7. 601: category without a bound, the room's 3 days after 1 day.
+        // 501's group books without approval; 601's needs it. A zero capacity is no bound.
         assertEquals(
             mapOf(
-                501L to BookableRoom(501, 9201, minDays = 0, maxDays = 7),
-                601L to BookableRoom(601, 9203, minDays = 1, maxDays = 3),
+                501L to BookableRoom(501, 9201, minDays = 0, maxDays = 7, groupId = 9101, needsApproval = false, maxCapacity = 6),
+                601L to BookableRoom(601, 9203, minDays = 1, maxDays = 3, groupId = 9102, needsApproval = true, minCapacity = 10, maxCapacity = 120),
             ),
             rooms,
         )
+        assertTrue(rooms.getValue(501).formOffered)
+        assertFalse(rooms.getValue(601).formOffered)
+    }
+
+    @Test
+    fun theFormFindsItsRoomInTheCatalog() = test { harness ->
+        val repository = harness.repository()
+
+        assertEquals(9201, assertIs<AppResult.Success<BookableRoom?>>(repository.room(501)).value?.categoryId)
+        assertNull(assertIs<AppResult.Success<BookableRoom?>>(repository.room(999)).value)
+        // One catalog read serves both.
+        assertEquals(1, harness.requests.count { it.url.encodedPath == GROUPS })
     }
 
     @Test
@@ -144,6 +158,8 @@ class RoomAvailabilityRepositoryImplTest {
         assertEquals(setOf(4242L), rooms.keys)
         assertTrue(busy.all { it.end > it.start })
         assertEquals(busy, assertIs<AppResult.Success<List<BusyInterval>>>(repository.busy(rooms.getValue(4242), DATE)).value)
+        assertEquals(BookableRoom(4242, 9001, maxDays = 7, groupId = 9101, needsApproval = false, minCapacity = 1, maxCapacity = 20), rooms.getValue(4242))
+        assertEquals(rooms.getValue(4242), assertIs<AppResult.Success<BookableRoom?>>(repository.room(4242)).value)
         assertEquals(emptyList<HttpRequestData>(), harness.requests)
     }
 
@@ -248,10 +264,10 @@ class RoomAvailabilityRepositoryImplTest {
 
         val ROOMS_JSON = mapOf(
             "9201" to """{"error_code":null,"error_message":null,"result":[
-                {"room_id":501,"room_name":"Синтетический коворкинг","room_number":"1","min_booking_days":0,"max_booking_days":14}]}""",
+                {"room_id":501,"room_name":"Синтетический коворкинг","room_number":"1","min_booking_days":0,"max_booking_days":14,"min_cap":0,"max_cap":6}]}""",
             "9202" to """{"error_code":null,"error_message":null,"result":[]}""",
             "9203" to """{"error_code":null,"error_message":null,"result":[
-                {"room_id":601,"room_name":"Синтетическая аудитория","room_number":"2","min_booking_days":1,"max_booking_days":3},
+                {"room_id":601,"room_name":"Синтетическая аудитория","room_number":"2","min_booking_days":1,"max_booking_days":3,"min_cap":10,"max_cap":120},
                 {"room_id":501,"room_name":"Тот же коворкинг ещё раз","room_number":"1","min_booking_days":5,"max_booking_days":6}]}""",
         )
 

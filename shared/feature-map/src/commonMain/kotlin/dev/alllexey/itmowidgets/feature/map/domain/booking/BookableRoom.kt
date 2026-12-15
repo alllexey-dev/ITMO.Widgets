@@ -8,14 +8,26 @@ import kotlinx.datetime.plus
  * A plan room that MyITMO's booking service offers: [isuRoomId] is the booking `room_id` (the plan's `isu:room_id`),
  * [categoryId] the category whose occupancy holds it. [minDays] and [maxDays] are the booking horizon in days from
  * today (Moscow), the narrower of the category's and the room's own; [maxDays] is exclusive (7: today + 6 is the last
- * bookable day, checked live on 2026-12-14) and null when neither sets it.
+ * bookable day, checked live on 2026-12-14) and null when neither sets it. [groupId] is the room group; a group whose
+ * bookings MyITMO's staff confirm has [needsApproval] (its `can_book_unconfirmed` false). [minCapacity] and
+ * [maxCapacity] bound the number of participants, null when the room sets no bound.
  */
 data class BookableRoom(
     val isuRoomId: Long,
     val categoryId: Long,
     val minDays: Int = 0,
     val maxDays: Int? = null,
+    val groupId: Long = 0,
+    val needsApproval: Boolean = false,
+    val minCapacity: Int? = null,
+    val maxCapacity: Int? = null,
 ) {
+    /** The app offers its own form for it ([BookingScope]); otherwise it is booked on my.itmo.ru. */
+    val formOffered: Boolean get() = BookingScope.offersForm(this)
+
+    /** The fewest participants the room takes: [minCapacity], at least 1. */
+    val fewestParticipants: Int get() = (minCapacity ?: 1).coerceAtLeast(1)
+
     /**
      * The days that can be booked from [today]: today + [minDays] to today + [maxDays] - 1. Without [maxDays] the
      * server's bound is unknown and [UNBOUNDED_DAYS] days from the first are offered; a long horizon is cut to

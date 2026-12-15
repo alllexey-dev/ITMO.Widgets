@@ -1,7 +1,9 @@
 package dev.alllexey.itmowidgets.feature.map.presentation
 
 import dev.alllexey.itmowidgets.core.location.MapDestination
+import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
 import dev.alllexey.itmowidgets.core.result.AppError
+import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BusyInterval
@@ -11,6 +13,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
 import kotlinx.datetime.toInstant
 
 /** Fictional map states for the previews, the screenshot baselines and the iOS snapshot tests. */
@@ -135,12 +138,29 @@ object CampusMapSamples {
         icon = "coworking",
     )
 
-    private fun bookable(day: Int, availability: RoomAvailability) = Room.copy(
+    private fun bookable(day: Int, availability: RoomAvailability, own: List<OwnBookingRow> = emptyList(), onSite: Boolean = false) = Room.copy(
         room = coworkingCard.copy(
-            booking = BookingTexts.view(coworking, coworking.window(today)!!, LocalDate(2026, 12, day), today, availability),
+            booking = BookingTexts.view(coworking, coworking.window(today)!!, LocalDate(2026, 12, day), today, availability).copy(
+                form = formArgs(LocalDate(2026, 12, day)).takeIf { !onSite },
+                onSite = UiText.Res(MapStrings.map_booking_on_site).takeIf { onSite },
+                own = own,
+            ),
         ),
         search = idle.copy(places = bookablePlaces),
     )
+
+    private fun formArgs(date: LocalDate) = RoomBookingFormArgs(262, "1419", "Кронверкский пр., 49", 3, date.toString())
+
+    private fun ownRow(id: Long, day: Int, from: LocalTime, to: LocalTime, status: String, cancellable: Boolean = true, cancelling: Boolean = false) =
+        OwnBookingRow(
+            id = id,
+            text = UiText.Res(
+                MapStrings.map_booking_own_row,
+                listOf(BookingTexts.day(LocalDate(2026, 12, day), today), from.format(DateTexts.TIME), to.format(DateTexts.TIME), UiText.Res(status)),
+            ),
+            cancellable = cancellable,
+            cancelling = cancelling,
+        )
 
     private fun day(day: Int, vararg busy: Pair<LocalTime, LocalTime>): RoomAvailability {
         val date = LocalDate(2026, 12, day)
@@ -160,6 +180,35 @@ object CampusMapSamples {
     val BookingLoading: CampusMapUiState.Plan get() = bookable(15, RoomAvailability.Loading)
 
     val BookingFailed: CampusMapUiState.Plan get() = bookable(15, RoomAvailability.Failed)
+
+    /** The student's own bookings of the room under the day: one today, one being cancelled. */
+    val BookingOwn: CampusMapUiState.Plan
+        get() = bookable(
+            15,
+            day(15, LocalTime(13, 0) to LocalTime(14, 30), LocalTime(17, 0) to LocalTime(19, 0)),
+            own = listOf(
+                ownRow(9702, 15, LocalTime(17, 0), LocalTime(19, 0), MapStrings.map_booking_status_agreed),
+                ownRow(9705, 17, LocalTime(10, 0), LocalTime(12, 0), MapStrings.map_booking_status_sent, cancelling = true),
+            ),
+        )
+
+    /** `Отменить бронь?` over the map. */
+    val BookingCancel: CampusMapUiState.Plan
+        get() = BookingOwn.copy(
+            cancelQuestion = BookingCancelQuestion(
+                9702,
+                UiText.Joined(
+                    listOf(
+                        UiText.Dynamic("1419"),
+                        UiText.Res(MapStrings.map_book_when, listOf(BookingTexts.day(today, today), "17:00", "19:00")),
+                    ),
+                    ", ",
+                ),
+            ),
+        )
+
+    /** A room of a group the app does not book: it is booked on my.itmo.ru. */
+    val BookingOnSite: CampusMapUiState.Plan get() = bookable(16, day(16), onSite = true)
 
     /** `Можно забронировать` chosen: the building's bookable rooms. */
     val BookablePlace = Room.copy(

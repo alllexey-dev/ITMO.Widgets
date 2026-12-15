@@ -9,9 +9,13 @@ import dev.alllexey.itmowidgets.core.location.BuildingDirectory
 import dev.alllexey.itmowidgets.core.location.KnownBuilding
 import dev.alllexey.itmowidgets.core.navigation.CampusMapArgs
 import dev.alllexey.itmowidgets.core.navigation.LessonDetailsArgs
+import dev.alllexey.itmowidgets.core.booking.OwnRoomBooking
+import dev.alllexey.itmowidgets.core.booking.RoomBookingTexts
+import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.schedule.DayLessonsGateway
+import dev.alllexey.itmowidgets.core.testing.FakeRoomBookingGateway
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.map.MapFixtures
 import dev.alllexey.itmowidgets.feature.map.data.graph.TransitionJson
@@ -347,7 +351,7 @@ class CampusMapViewModelTest {
 
     @Test
     fun noMirrorIsAnError() = runTest(main.dispatcher) {
-        val vm = CampusMapViewModel(SavedStateHandle(), FakeRepository(offline = true), DIRECTORY, gateway(), FakeAvailability(), TIME, dispatchers())
+        val vm = CampusMapViewModel(SavedStateHandle(), FakeRepository(offline = true), DIRECTORY, gateway(), FakeAvailability(), FakeRoomBookingGateway(), TIME, dispatchers())
         collect(vm)
 
         assertEquals(CampusMapUiState.Failed(AppError.Network), vm.uiState.value)
@@ -457,6 +461,122 @@ class CampusMapViewModelTest {
         assertEquals(3, availability.catalogCalls)
     }
 
+    @Test
+    fun aRoomOfAGroupWithoutApprovalOffersTheFormForThePickedDay() = runTest(main.dispatcher) {
+        val vm = viewModel(lesson(room = "2403"), availability = FakeAvailability(rooms = mapOf(59L to ROOM_2403)))
+        collect(vm)
+        vm.pickBookingDate(TODAY.plus(DatePeriod(days = 2)))
+
+        val booking = assertNotNull(plan(vm).room?.booking)
+
+        assertEquals(RoomBookingFormArgs(59, "2403", "Кронверкский пр., 49", 3, "2026-10-08"), booking.form)
+        assertNull(booking.onSite)
+    }
+
+    @Test
+    fun aRoomOfAGroupThatNeedsApprovalIsBookedOnTheSite() = runTest(main.dispatcher) {
+        val hall = ROOM_2403.copy(needsApproval = true)
+        val booking = assertNotNull(plan(viewModel(lesson(room = "2403"), availability = FakeAvailability(rooms = mapOf(59L to hall)))).room?.booking)
+
+        assertNull(booking.form)
+        assertEquals(UiText.Res(MapStrings.map_booking_on_site), booking.onSite)
+        // The quiet coworking category needs approval, and the form still offers it.
+        val quiet = assertNotNull(
+            plan(viewModel(lesson(room = "2403"), availability = FakeAvailability(rooms = mapOf(59L to hall.copy(categoryId = 1262))))).room?.booking,
+        )
+        assertNotNull(quiet.form)
+    }
+
+    @Test
+    fun theCardListsTheStudentsUpcomingBookingsOfTheRoomAndReadsThemOnce() = runTest(main.dispatcher) {
+        val bookings = FakeRoomBookingGateway()
+        bookings.own.value = listOf(
+            own(1, roomId = 59, day = TODAY.plus(DatePeriod(days = 1)), from = 10, status = OwnRoomBooking.AGREED),
+            own(2, roomId = 59, day = TODAY, from = 9, status = OwnRoomBooking.AGREED),
+            own(3, roomId = 60, day = TODAY.plus(DatePeriod(days = 1)), from = 10, status = OwnRoomBooking.SENT),
+            own(4, roomId = 59, day = TODAY.plus(DatePeriod(days = 2)), from = 10, status = 7),
+            own(5, roomId = 59, day = TODAY, from = 18, status = 6),
+        )
+        val vm = viewModel(handle(lesson(room = "2403")), FakeAvailability(rooms = mapOf(59L to ROOM_2403)), bookings)
+
+        val own = assertNotNull(plan(vm).room?.booking).own
+
+        // 2 is over, 3 is another room's, 4 is cancelled; 5 comes first, today.
+        assertEquals(listOf(5L, 1L), own.map { it.id })
+        assertTrue(own.all { it.cancellable })
+        assertEquals(
+            UiText.Res(
+                MapStrings.map_booking_own_row,
+                listOf(UiText.Res(MapStrings.map_booking_today), "18:00", "19:00", UiText.Res(MapStrings.map_booking_status_under_review)),
+            ),
+            own[0].text,
+        )
+        vm.selectRoom(77)
+        vm.selectRoom(71)
+        collect(vm)
+        assertEquals(1, bookings.ownRefreshes)
+    }
+
+    @Test
+    fun cancellingFromTheCardAsksFirstAndSaysHowItEnded() = runTest(main.dispatcher) {
+        val bookings = FakeRoomBookingGateway()
+        bookings.own.value = listOf(own(1, roomId = 59, day = TODAY.plus(DatePeriod(days = 1)), from = 10, status = OwnRoomBooking.AGREED))
+        val vm = viewModel(handle(lesson(room = "2403")), FakeAvailability(rooms = mapOf(59L to ROOM_2403)), bookings)
+        collect(vm)
+        val events = mutableListOf<CampusMapEvent>()
+        backgroundScope.launch { vm.events.collect { events += it } }
+
+        vm.askCancel(1)
+        val question = assertNotNull(plan(vm).cancelQuestion)
+        assertEquals(1L, question.bookingId)
+        vm.dismissCancel()
+        assertNull(plan(vm).cancelQuestion)
+        assertEquals(emptyList(), bookings.cancelled)
+
+        vm.askCancel(1)
+        vm.confirmCancel()
+        collect(vm)
+
+        assertEquals(listOf(1L), bookings.cancelled)
+        assertEquals(listOf<CampusMapEvent>(CampusMapEvent.Message(RoomBookingTexts.cancelled)), events)
+    }
+
+    @Test
+    fun aBookingStartedOrNotTheStudentsCannotBeCancelled() = runTest(main.dispatcher) {
+        val bookings = FakeRoomBookingGateway()
+        bookings.own.value = listOf(own(1, roomId = 59, day = TODAY, from = 12, status = OwnRoomBooking.AGREED))
+        val vm = viewModel(handle(lesson(room = "2403")), FakeAvailability(rooms = mapOf(59L to ROOM_2403)), bookings)
+
+        // 12:00-13:00 started at 12:00; now is 12:10.
+        assertFalse(assertNotNull(plan(vm).room?.booking).own.single().cancellable)
+        vm.askCancel(1)
+        vm.askCancel(99)
+        assertNull(plan(vm).cancelQuestion)
+    }
+
+    @Test
+    fun aWriteReadsTheShownDaysBusyTimeAgain() = runTest(main.dispatcher) {
+        val bookings = FakeRoomBookingGateway()
+        val availability = FakeAvailability(rooms = mapOf(59L to ROOM_2403))
+        val vm = viewModel(handle(lesson(room = "2403")), availability, bookings)
+        collect(vm)
+        assertEquals(listOf(TODAY), availability.days)
+
+        bookings.change()
+        collect(vm)
+
+        assertEquals(listOf(TODAY, TODAY), availability.days)
+    }
+
+    private fun own(id: Long, roomId: Long, day: LocalDate, from: Int, status: Int) = OwnRoomBooking(
+        id = id,
+        roomId = roomId,
+        start = LocalDateTime(day, LocalTime(from, 0)).toInstant(MOSCOW),
+        end = LocalDateTime(day, LocalTime(from + 1, 0)).toInstant(MOSCOW),
+        statusId = status,
+        title = "Семинар",
+    )
+
     private fun kotlinx.coroutines.test.TestScope.collect(vm: CampusMapViewModel) {
         backgroundScope.launch { vm.uiState.collect {} }
         testScheduler.advanceUntilIdle()
@@ -470,8 +590,11 @@ class CampusMapViewModelTest {
     private fun viewModel(lesson: LessonDetailsArgs?, route: Boolean = false, availability: FakeAvailability = FakeAvailability()): CampusMapViewModel =
         viewModel(handle(lesson, route), availability)
 
-    private fun viewModel(handle: SavedStateHandle, availability: FakeAvailability = FakeAvailability()): CampusMapViewModel =
-        CampusMapViewModel(handle, FakeRepository(), DIRECTORY, gateway(), availability, TIME, dispatchers())
+    private fun viewModel(
+        handle: SavedStateHandle,
+        availability: FakeAvailability = FakeAvailability(),
+        bookings: FakeRoomBookingGateway = FakeRoomBookingGateway(),
+    ): CampusMapViewModel = CampusMapViewModel(handle, FakeRepository(), DIRECTORY, gateway(), availability, bookings, TIME, dispatchers())
 
     private fun handle(lesson: LessonDetailsArgs?, route: Boolean = false): SavedStateHandle =
         SavedStateHandle(if (lesson == null) emptyMap() else CampusMapViewModel.argsOf(CampusMapArgs(lesson, route)))
@@ -504,6 +627,9 @@ class CampusMapViewModelTest {
             val ids = rooms.mapNotNull { it.isuRoomId }.toSet()
             return AppResult.Success(this.rooms.filterKeys { it in ids })
         }
+
+        override suspend fun room(isuRoomId: Long): AppResult<BookableRoom?> =
+            if (failCatalog) AppResult.Failure(AppError.Network) else AppResult.Success(rooms[isuRoomId])
 
         override suspend fun busy(room: BookableRoom, date: LocalDate): AppResult<List<BusyInterval>> {
             days += date

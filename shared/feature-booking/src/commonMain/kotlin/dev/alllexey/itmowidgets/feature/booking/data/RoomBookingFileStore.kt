@@ -30,6 +30,7 @@ internal data class StoredRoomBookings(
 @Serializable
 internal data class StoredRoomBooking(
     val id: Long,
+    val roomId: Long = 0,
     val roomName: String = "",
     val roomNumber: String = "",
     val building: String = "",

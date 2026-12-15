@@ -42,7 +42,7 @@ strings from `:shared:compose-strings` only, so its iOS klib has no Compose
 | `:shared:feature-messages` | ISU messages over core's `IsuWebClient`: the inbox and archive, attachments; bodies through core's `SafeHtml` |
 | `:shared:feature-dormitory` | The dormitory from my.itmo: Этап общежития, assigned dormitory, settlement documents, the Договор найма and its Платежи (over `core/payments`), the stored answer, the Профиль row |
 | `:shared:feature-finances` | Finances from my.itmo: the Договоры об обучении and their Платежи (over `core/payments`), the stored answer, the Профиль row; later the scholarship |
-| `:shared:feature-booking` | Room booking from my.itmo: the own room bookings, upcoming and past, the stored answer, the Профиль row |
+| `:shared:feature-booking` | Room booking from my.itmo: the own room bookings, upcoming and past, the stored answer, the Профиль row, booking and cancelling (`RoomBookingGateway`) |
 | `:shared:feature-requests` | The own Заявки from my.itmo with their statuses, the stored answer, the Профиль row with the open count |
 | `:shared:feature-home` | Сегодня and the bell over every feature's `DayLessonsGateway`, `TodayTodoSource`s and `BellSource`s |
 | `:shared:feature-qr` | QR pass, its cache and widget state |
@@ -87,7 +87,8 @@ under `dev.alllexey.itmowidgets`. Dependencies point inward:
 Not every feature has every layer. A contract two features share lives in
 `:shared:core` (`core/<topic>`); the feature that owns the data implements it.
 For example, the sport tab and recordbook share `SportScoreSummary` in
-`core/sport` for the credited total and whether it meets the goal.
+`core/sport` for the credited total and whether it meets the goal, and the campus
+map books rooms through `core/booking/RoomBookingGateway`, which `:shared:feature-booking` implements.
 Wire types of MyItmoApi and the Backend client stop in `data`.
 
 ### Screen state and events

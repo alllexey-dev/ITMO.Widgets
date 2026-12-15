@@ -8,6 +8,7 @@ import dev.alllexey.itmowidgets.core.storage.AppDirectories
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import kotlin.test.Test
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineScope
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.test.verify.verify
 
@@ -26,6 +27,7 @@ class BookingModuleTest {
                 AcademicTimeProvider::class,
                 AppDirectories::class,
                 AppDispatchers::class,
+                CoroutineScope::class,
             ),
         )
     }

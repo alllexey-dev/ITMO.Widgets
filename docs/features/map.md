@@ -41,9 +41,10 @@ The campus map shows ITMO's indoor floor plans and plans «Маршрут» to a
 
 ## Booking
 
-The room card says whether MyITMO lets the student book the room and when it is free (#702); booking from the card
-is #703. Code: `domain/booking`, `data/booking/RoomAvailabilityRepositoryImpl`, the demo's
-`data/demo/DemoRoomAvailability`.
+The room card says whether MyITMO lets the student book the room and when it is free (#702), books it and cancels
+the student's own bookings of it (#703). Code: `domain/booking`, `data/booking/RoomAvailabilityRepositoryImpl`, the
+demo's `data/demo/DemoRoomAvailability`; the form is `presentation/RoomBookingFormViewModel`; the writes go through
+core's `RoomBookingGateway` to `:shared:feature-booking` ([Room booking](booking.md#writes)).
 
 - Join: a plan room's `isu:room_id` (`MapRoom.isuRoomId`) is the booking `room_id`. A room without one, or one the
   service does not list, shows nothing new.
@@ -69,9 +70,74 @@ is #703. Code: `domain/booking`, `data/booking/RoomAvailabilityRepositoryImpl`, 
 - `Можно забронировать` is the first place chip when the building has a room with a bookable day ahead; it lists
   those rooms. It means "the service lists the room", not "free now".
 - The picked day (`CampusMapViewModel.pickBookingDate`, `RoomBookingView.date`) stays picked for the next bookable
-  room that has it; it is what a booking from the card will start from.
+  room that has it; the form opens on it.
 - Demo: the plan's coworkings, meeting rooms and conference halls that have an ISU id can be booked a week ahead,
-  with made-up busy hours per room and day; nothing is sent.
+  with made-up busy hours per room and day (the halls need approval and are booked on my.itmo.ru); the form opens
+  with the demo phone, and `Забронировать` and `Отменить бронь` end in the demo's `DemoUnavailable` text: nothing is
+  sent.
+
+### Which rooms the app books
+
+`BookingScope`: every room of a group that needs no approval (`can_book_unconfirmed` true: the coworkings and meeting
+rooms), plus the quiet coworking (category 1262), whose group needs approval but whose seats are booked like a
+coworking's. Classrooms and halls (the other groups that need approval) keep the availability and say
+`Эту аудиторию бронируют на my.itmo.ru` instead of `Забронировать`. Widening the form is a change of this data: the form
+already says `Бронь пройдёт согласование: до решения она «Отправлена»` for a group that needs approval
+(`BookableRoom.needsApproval`), and a booking MyITMO answers with status 2 ends in `Бронь отправлена`.
+
+### Form
+
+`Забронировать` on the card opens `AppRoutes.RoomBookingForm` (`RoomBookingFormArgs`: the ISU room id, its title,
+building, floor and the picked day), a form sheet over the map (Android `ui/RoomBookingFormSheet.kt`, iOS
+`iosApp/Sources/Features/Map/RoomBookingFormSheet.swift`). Its title is `Бронь 1419`, under it the floor and the
+building.
+
+1. **Edit.** The bookable days as chips, the picked day's strip, `Начало` and `Конец` as half-hour pickers (busy and
+   past half hours disabled), `Название`, `Участники` with `От 1 до 6` (the room's `min_cap..max_cap`, at least 1),
+   `Телефон` prefilled from `users/status` as `+7 (XXX) XXX-XX-XX` and editable. The first free half hour that has not
+   started is the default start, an hour later (clipped to the free run) the default end; the participants default to
+   the fewest the room takes. `Далее` checks `BookingRules`; each broken rule shows under its field:
+   - outside the horizon: `Этот день нельзя забронировать`;
+   - outside 08:00-23:00: `Бронь возможна с 08:00 до 23:00`;
+   - the end not after the start: `Конец должен быть позже начала`; shorter than 30 minutes:
+     `Бронь не короче 30 минут`;
+   - a start that has passed: `Это время уже прошло`;
+   - overlapping a busy status (1, 2, 5, 6, 8): `Пересекается с другой бронью: 12:30–13:30`;
+   - no name: `Введите название`;
+   - the participants: `Участников: от 1 до 6` (`не меньше 1` without a maximum);
+   - the phone: `Номер в виде +7 (XXX) XXX-XX-XX` (10 digits, or 11 starting with 7 or 8, with `+`, `(`, `)`, `-` and spaces, are sent in that form).
+2. **Confirm.** `Проверьте бронь`: `Аудитория`, `Когда` (`ср, 16 дек., 14:00–16:00`), the name, the participants and
+   the phone, with the approval note; `Забронировать` or `Назад`. Nothing is sent before this step.
+3. **Send.** The day's busy time is read once more and the rules checked again (a new problem goes back to the form
+   with it shown); then one `createBooking`. The sheet cannot be closed while it is on its way.
+4. **Result.**
+   - Status 1: `Аудитория забронирована`, the room and the time; `Готово`.
+   - Another status (2, sent for approval): `Бронь отправлена`, `Её подтвердят сотрудники ИТМО, до решения она
+     «Отправлена»`; `Готово`.
+   - MyITMO refused: `Бронь не создана` with `MyITMO не принял бронь: время начала уже прошло`, `...: на этот день
+     бронировать ещё нельзя`, or `Ответ MyITMO: «...»` with MyITMO's own text; `К форме` or `Закрыть`.
+   - Failed before MyITMO answered with a change (offline, signed out, demo): `Не удалось отправить бронь` with the
+     error; `К форме` or `Закрыть`.
+   - The answer was lost (a network failure or a 5xx): `bookings/my` is read; a booking of the student for the same
+     room, day and hours that is active counts as made. Otherwise `Ответ не пришёл`, `Пока не видно, создана ли
+     бронь...`, with `Проверить ещё раз` (reads `bookings/my` again, never resends) or `Закрыть`.
+
+Closing the form with something typed asks `Не отправлять бронь?`. The day, hours, name and participants survive
+process death in `SavedStateHandle`; the phone stays in the view model's memory only and is read from `users/status`
+again.
+
+### Own bookings and cancelling
+
+Under the availability the card lists the student's own upcoming bookings of the room (`Ваши брони`,
+`16 дек., 14:00–16:00 · согласована`), the nearest first, read from `bookings/my` once when the first bookable card
+shows. A booking the student owns with status 1, 2, 4, 5 or 6 that has not started has `Отменить бронь`, which asks
+`Отменить бронь?` with the room and the time, then cancels once; the snackbar says `Бронь отменена`, MyITMO's
+refusal as MyITMO wrote it, or the error. An already cancelled booking counts as cancelled; a lost answer reads
+`bookings/my` and reports the cancel only when it shows status 7.
+
+After a booking or a cancel, `bookings/my` is read at once and once more about a second later (MyITMO often answers
+the first read with the old state); each read ticks `RoomBookingGateway.changes`, on which the card reads the room's
+busy time again. `Брони аудиторий` observes the same stored answer, so it changes too.
 
 ## Mirror and offline
 
@@ -163,6 +229,10 @@ walk from the target entrance.
   checked on a device.
 - `RoomAvailabilityRepositoryImplTest` (host) runs the booking reads over MyItmoApi on synthetic answers: the join,
   the horizon, the retries, what is dropped from the occupancy, the demo; `BookingRulesTest` and `BookingTextsTest`
-  cover the horizon, the half hours and the texts.
+  cover the horizon, the half hours and the texts; `BookingCheckTest` every rule of the form and `BookingScope`.
+- `RoomBookingFormViewModelTest` (common) takes the form through its steps over `FakeRoomBookingGateway`: the
+  defaults, the errors, the confirmation, one send, the re-check before it, every result, the lost answer and its
+  check, the phone kept out of the saved state; `CampusMapViewModelTest` the form arguments, the own bookings and
+  the cancel. The writes themselves are tested in `:shared:feature-booking`.
 - `MapCameraMemoryTest` (host) takes the camera memory through a saved-state restore; `CampusMapViewModelTest`
   covers the view coming back after process death.

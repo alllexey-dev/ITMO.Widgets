@@ -291,6 +291,16 @@ object AppRoutes {
         override val kind get() = RouteKind.SCREEN
     }
 
+    /**
+     * The booking form of a room of the campus map (docs/features/map.md "Booking"): the form, the confirmation and
+     * the answer; a form sheet that asks before a filled form is discarded.
+     */
+    @Serializable
+    data class RoomBookingForm(val args: RoomBookingFormArgs) : AppRoute {
+        override val kind get() = RouteKind.SHEET
+        override val sheetPolicy get() = SheetPolicy(dismissal = SheetPolicy.Dismissal.FORM, textInput = true)
+    }
+
     /** `Общежитие` of Профиль (docs/features/dormitory.md): the Этап общежития and the assigned dormitory. */
     @Serializable
     data object Dormitory : AppRoute {
@@ -303,7 +313,7 @@ object AppRoutes {
         override val kind get() = RouteKind.SCREEN
     }
 
-    /** `Брони аудиторий` of Профиль (docs/features/booking.md): the student's own room bookings, read-only. */
+    /** `Брони аудиторий` of Профиль (docs/features/booking.md): the student's own room bookings. */
     @Serializable
     data object RoomBookings : AppRoute {
         override val kind get() = RouteKind.SCREEN
@@ -383,6 +393,7 @@ object AppRoutes {
         subclass(LessonDetails::class)
         subclass(PendingSportDetails::class)
         subclass(CampusMap::class)
+        subclass(RoomBookingForm::class)
         subclass(Dormitory::class)
         subclass(Tuition::class)
         subclass(RoomBookings::class)

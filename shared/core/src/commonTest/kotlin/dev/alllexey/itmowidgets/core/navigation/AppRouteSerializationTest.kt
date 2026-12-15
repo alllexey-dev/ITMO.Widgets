@@ -70,6 +70,10 @@ class AppRouteSerializationTest {
         }
         assertEquals(SheetPolicy.Dismissal.FORM, AppRoutes.ReviewEditor(RouteSamples.teacher).sheetPolicy.dismissal)
         assertEquals(
+            SheetPolicy.Dismissal.FORM,
+            RouteSamples.ofKind(RouteKind.SHEET).filterIsInstance<AppRoutes.RoomBookingForm>().single().sheetPolicy.dismissal,
+        )
+        assertEquals(
             listOf(AppRoutes.LessonDetails::class, AppRoutes.PendingSportDetails::class),
             RouteSamples.ofKind(RouteKind.SHEET)
                 .filter { it.sheetPolicy?.height == SheetPolicy.Height.FULL }
@@ -80,7 +84,7 @@ class AppRouteSerializationTest {
             RouteSamples.ofKind(RouteKind.SHEET).filter { it.sheetPolicy?.height == SheetPolicy.Height.TALL }.map { it::class }
         )
         assertEquals(
-            listOf(24, 17, 4, 2),
+            listOf(24, 18, 4, 2),
             listOf(RouteKind.SCREEN, RouteKind.SHEET, RouteKind.DIALOG, RouteKind.GATE)
                 .map { RouteSamples.ofKind(it).size }
         )

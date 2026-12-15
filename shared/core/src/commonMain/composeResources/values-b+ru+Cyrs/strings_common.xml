@@ -194,4 +194,10 @@
     </plurals>
     <string name="payment_reminder_today">Нынѣ послѣдній день платежа</string>
     <string name="payment_bell_paid">Платежъ зачисленъ</string>
+    <string name="room_booking_refused_too_late">MyITMO не принялъ брони: время начала уже истекло</string>
+    <string name="room_booking_refused_too_early">MyITMO не принялъ брони: на сей день бронировать ещё нельзя</string>
+    <string name="room_booking_said">Отвѣтъ MyITMO: «%1$s»</string>
+    <string name="room_booking_cancel_question">Отмѣнить бронь?</string>
+    <string name="room_booking_cancel_action">Отмѣнить бронь</string>
+    <string name="room_booking_cancelled">Бронь отмѣнена</string>
 </resources>

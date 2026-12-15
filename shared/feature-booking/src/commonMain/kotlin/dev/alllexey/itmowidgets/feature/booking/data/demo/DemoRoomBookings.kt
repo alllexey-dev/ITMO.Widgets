@@ -22,6 +22,9 @@ import kotlinx.datetime.toLocalDateTime
  */
 internal object DemoRoomBookings {
 
+    /** The phone the demo's booking form starts with: a made-up number. */
+    const val PHONE = "+7 (900) 000-00-00"
+
     private val meetingRoom = BookedRoom("Переговорная", "1410", "Кронверкский пр., 49", "Кронверкский пр., 49")
     private val quietSeat = BookedRoom("Рабочее место 05", "1302", "Тихий коворкинг в аудитории 1302", "Кронверкский пр., 49")
     private val coworking = BookedRoom("Коворкинг", "2304", "Ломоносова ул., 9", "Ломоносова ул., 9")

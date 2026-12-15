@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.feature.map.data.mirror.CampusMapEndpoint
 import dev.alllexey.itmowidgets.feature.map.presentation.CampusMapViewModel
+import dev.alllexey.itmowidgets.feature.map.presentation.RoomBookingFormViewModel
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import platform.Foundation.NSBundle
@@ -20,6 +21,10 @@ internal fun campusMapUrl(value: String?): String = value?.takeIf { it.startsWit
 
 /** The Koin parameters of the SwiftUI map: what Android's shell seeds from the route. */
 fun campusMapParameters(route: AppRoutes.CampusMap): List<Any> = listOf(SavedStateHandle(CampusMapViewModel.argsOf(route.args)))
+
+/** The Koin parameters of the SwiftUI booking form of a room. */
+fun roomBookingFormParameters(route: AppRoutes.RoomBookingForm): List<Any> =
+    listOf(SavedStateHandle(RoomBookingFormViewModel.argsOf(route.args)))
 
 private const val INFO_KEY = "CampusMapURL"
 private const val DEFAULT_URL = "https://map.alllexey.dev/app/v1/"

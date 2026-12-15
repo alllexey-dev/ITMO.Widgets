@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.feature.map.data.booking
 import dev.alllexey.itmoapi.myitmo.MyItmoClient
 import dev.alllexey.itmoapi.myitmo.booking.BookingRoom
 import dev.alllexey.itmoapi.myitmo.booking.BookingRoomCategory
+import dev.alllexey.itmoapi.myitmo.booking.BookingRoomGroup
 import dev.alllexey.itmoapi.myitmo.booking.RoomOccupancy
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
@@ -47,17 +48,27 @@ class RoomAvailabilityRepositoryImpl(
 ) : RoomAvailabilityRepository, SessionDataCleaner {
 
     private val lock = Mutex()
-    private var groups: List<Long>? = null
+    private var groups: List<BookingRoomGroup>? = null
     private val categoriesOfGroup = LinkedHashMap<Long, List<BookingRoomCategory>>()
     private val roomsOfCategory = HashMap<Long, List<BookableRoom>>()
 
+    /** The demo's rooms the map has asked about, for the booking form, which knows a room by its id only. */
+    private val demoRooms = HashMap<Long, BookableRoom>()
+
     override suspend fun bookable(rooms: List<MapRoom>): AppResult<Map<Long, BookableRoom>> {
-        if (demo.isActive()) return AppResult.Success(DemoRoomAvailability.bookable(rooms))
+        if (demo.isActive()) {
+            return AppResult.Success(DemoRoomAvailability.bookable(rooms).also { lock.withLock { demoRooms.putAll(it) } })
+        }
         val ids = rooms.mapNotNullTo(HashSet()) { it.isuRoomId }
         if (ids.isEmpty()) return AppResult.Success(emptyMap())
         return appResultOf({ it.toMyItmoAppError() }) {
             withContext(dispatchers.io) { catalog() }.filterKeys { it in ids }
         }
+    }
+
+    override suspend fun room(isuRoomId: Long): AppResult<BookableRoom?> {
+        if (demo.isActive()) return AppResult.Success(lock.withLock { demoRooms[isuRoomId] })
+        return appResultOf({ it.toMyItmoAppError() }) { withContext(dispatchers.io) { catalog()[isuRoomId] } }
     }
 
     override suspend fun busy(room: BookableRoom, date: LocalDate): AppResult<List<BusyInterval>> {
@@ -74,6 +85,7 @@ class RoomAvailabilityRepositoryImpl(
         groups = null
         categoriesOfGroup.clear()
         roomsOfCategory.clear()
+        demoRooms.clear()
     }
 
     /**
@@ -81,7 +93,8 @@ class RoomAvailabilityRepositoryImpl(
      * fails after the retries is left out and asked again next time; with nothing loaded at all the failure is thrown.
      */
     private suspend fun catalog(): Map<Long, BookableRoom> = lock.withLock {
-        val groupIds = groups ?: retryingRead { client.booking.getRoomGroups() }.map { it.groupId }.also { groups = it }
+        val known = groups ?: retryingRead { client.booking.getRoomGroups() }.also { groups = it }
+        val groupIds = known.map { it.groupId }
         var failure: Exception? = null
         coroutineScope {
             val gate = Semaphore(PARALLEL_READS)
@@ -91,21 +104,26 @@ class RoomAvailabilityRepositoryImpl(
                 .forEach { (id, result) ->
                     result.fold({ categoriesOfGroup[id] = it }, { failure = failure ?: it })
                 }
-            categories().filter { it.categoryId !in roomsOfCategory }
-                .map { category -> async { category to attempt(gate) { client.booking.getRoomsInCategory(category.categoryId) } } }
+            categories().filter { (category, _) -> category.categoryId !in roomsOfCategory }
+                .map { (category, groupId) -> async { Triple(category, groupId, attempt(gate) { client.booking.getRoomsInCategory(category.categoryId) }) } }
                 .awaitAll()
-                .forEach { (category, result) ->
-                    result.fold({ rooms -> roomsOfCategory[category.categoryId] = rooms.mapNotNull { it.toBookable(category) } }, { failure = failure ?: it })
+                .forEach { (category, groupId, result) ->
+                    val group = known.firstOrNull { it.groupId == groupId }
+                    result.fold(
+                        { rooms -> roomsOfCategory[category.categoryId] = rooms.mapNotNull { it.toBookable(category, group) } },
+                        { failure = failure ?: it },
+                    )
                 }
         }
         val index = LinkedHashMap<Long, BookableRoom>()
-        categories().forEach { category -> roomsOfCategory[category.categoryId].orEmpty().forEach { index.getOrPut(it.isuRoomId) { it } } }
+        categories().forEach { (category, _) -> roomsOfCategory[category.categoryId].orEmpty().forEach { index.getOrPut(it.isuRoomId) { it } } }
         if (index.isEmpty()) failure?.let { throw it }
         index
     }
 
-    private fun categories(): List<BookingRoomCategory> =
-        categoriesOfGroup.values.flatten().distinctBy { it.categoryId }
+    /** Every category with the group that lists it first. */
+    private fun categories(): List<Pair<BookingRoomCategory, Long>> =
+        categoriesOfGroup.flatMap { (groupId, categories) -> categories.map { it to groupId } }.distinctBy { it.first.categoryId }
 
     /** [block] through [retryingRead] under [gate], its failure kept as a value; cancellation still cancels. */
     private suspend fun <T> attempt(gate: Semaphore, block: suspend () -> T): Outcome<T> = try {
@@ -138,15 +156,20 @@ class RoomAvailabilityRepositoryImpl(
 
 /**
  * The bookable room with the horizon that applies: the later first day and the earlier last day of [category]'s and
- * the room's own (which of them the server applies is unknown). Null without a room id.
+ * the room's own (which of them the server applies is unknown); [group]'s `can_book_unconfirmed` false means its
+ * bookings need approval (an unknown group counts as needing it). Null without a room id.
  */
-internal fun BookingRoom.toBookable(category: BookingRoomCategory): BookableRoom? {
+internal fun BookingRoom.toBookable(category: BookingRoomCategory, group: BookingRoomGroup?): BookableRoom? {
     if (roomId <= 0) return null
     return BookableRoom(
         isuRoomId = roomId,
         categoryId = category.categoryId,
         minDays = listOfNotNull(category.minDays, minBookingDays).maxOrNull()?.coerceAtLeast(0) ?: 0,
         maxDays = listOfNotNull(category.maxDays, maxBookingDays).minOrNull(),
+        groupId = group?.groupId ?: 0,
+        needsApproval = group?.canBookUnconfirmed != true,
+        minCapacity = minCapacity?.takeIf { it > 0 },
+        maxCapacity = maxCapacity?.takeIf { it > 0 },
     )
 }
 
