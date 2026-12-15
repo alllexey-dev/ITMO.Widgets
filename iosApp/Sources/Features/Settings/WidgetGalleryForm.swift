@@ -161,7 +161,7 @@ struct WidgetPreview: View {
             }
         case .pass:
             WidgetStage(size: WidgetFamilySizes.small, mode: mode) {
-                previews.pass.map { QrWidgetEntryView(entry: $0) }
+                previews.pass.map { QrWidgetEntryView(entry: $0, family: .systemSmall) }
             }
         }
     }

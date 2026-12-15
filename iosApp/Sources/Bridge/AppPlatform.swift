@@ -3,13 +3,20 @@ import UIKit
 import WebKit
 import WidgetKit
 
-/// The app's `IosPlatform`: what the Kotlin graph needs from UIKit, WidgetKit and WebKit, the BARS
-/// session's cookies and hidden view included, pairing's CryptoKit HPKE and LocalAuthentication, and the catalog
-/// text from the bundle's string tables. `App.init` passes it to `startKoinIos`; Kotlin calls it on the main thread,
+/// The app's `IosPlatform`: what the Kotlin graph needs from UIKit, WidgetKit (reloads, the placed widgets) and
+/// WebKit, the BARS session's cookies and hidden view included, pairing's CryptoKit HPKE and LocalAuthentication, and
+/// the catalog text from the bundle's string tables. `App.init` passes it to `startKoinIos`; Kotlin calls it on the main thread,
 /// except `resolveText`, which any thread may call.
 final class AppPlatform: NSObject, IosPlatform {
     func reload(kind: String) {
         WidgetCenter.shared.reloadTimelines(ofKind: kind)
+    }
+
+    /// The kind of every placed widget, any family, for the background QR step; nil when WidgetKit gives no list.
+    func placedWidgetKinds(completion: @escaping ([String]?) -> Void) {
+        WidgetCenter.shared.getCurrentConfigurations { result in
+            completion(try? result.get().map(\.kind))
+        }
     }
 
     func topViewController() -> UIViewController? {

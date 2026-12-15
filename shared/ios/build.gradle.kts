@@ -48,6 +48,8 @@ kotlin {
             export(project(":shared:feature-dormitory"))
             // The tuition ViewModel and its samples.
             export(project(":shared:feature-finances"))
+            // The room bookings ViewModel and its samples.
+            export(project(":shared:feature-booking"))
             // The requests ViewModel and its samples.
             export(project(":shared:feature-requests"))
         }
@@ -65,6 +67,7 @@ kotlin {
             api(project(":shared:feature-messages"))
             api(project(":shared:feature-dormitory"))
             api(project(":shared:feature-finances"))
+            api(project(":shared:feature-booking"))
             api(project(":shared:feature-requests"))
             api(project(":shared:feature-recordbook"))
             api(project(":shared:feature-social"))

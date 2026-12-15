@@ -29,6 +29,7 @@ enum class AppIcon(val id: String) {
     DOWNLOAD("download"),
     EDIT_NOTE("edit_note"),
     ERROR("error"),
+    EVENT_AVAILABLE("event_available"),
     EVENT_REPEAT("event_repeat"),
     FOLDER("folder"),
     FORMAT_LIST_NUMBERED("format_list_numbered"),
