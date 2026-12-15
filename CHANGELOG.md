@@ -26,6 +26,14 @@ publication or deployment.
 - For developers: `AttachmentFiles` moved from `:shared:feature-messages` to core (`core.files`), one cache folder per
   feature (`AttachmentFolder`); the FileProvider keeps `isu-files` and gains `request-files`. New route
   `AppRoutes.RequestDetails`.
+- `Новая заявка` in `Заявки и справки`: six certificates are filed from a native form, in My ITMO's own names and
+  order. The form shows and hides fields as My ITMO says, fills in what My ITMO prefills, picks dates and options
+  natively, checks required fields and numbers, then shows the request once more before `Отправить`, which sends it
+  once. My ITMO's errors show under their fields, a refusal as My ITMO wrote it. When My ITMO does not answer, the
+  app reads the list again and says whether the request appeared, or that it cannot tell, and never sends again by
+  itself. A template My ITMO closed shows its reason; one with fields the app does not fill opens my.itmo.ru. The
+  demo fills the forms with fictional data and sends nothing. Android and iOS. For developers: routes
+  `AppRoutes.RequestCatalog` and `AppRoutes.RequestForm`, the kit's `MultiChoiceDialog`, iOS `AppRouter.close`.
 - iOS: the QR widget's spoiler draws noise in the code's colours, as on Android, instead of the pass symbol with
   its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an

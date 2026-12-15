@@ -31,4 +31,49 @@
     <!-- A field left empty, and a file field: the app gets no file for it -->
     <string name="requests_field_empty">Не заполнено</string>
     <string name="requests_field_file">Файл\u00A0— в My ITMO</string>
+
+    <!-- A new request: the action on the list and the catalog's title (docs/features/requests.md#new-request) -->
+    <string name="requests_new">Новая заявка</string>
+    <string name="requests_catalog_empty_title">Справок пока нет</string>
+    <string name="requests_catalog_empty_text">My ITMO сейчас не предлагает справок, которые можно заказать в приложении</string>
+
+    <!-- The native form (docs/features/requests.md#form) -->
+    <string name="requests_form_units">Обрабатывает: %1$s</string>
+    <string name="requests_form_next">Далее</string>
+    <string name="requests_form_pick">Выбрать</string>
+    <string name="requests_form_clear">Очистить</string>
+    <string name="requests_form_done">Готово</string>
+    <string name="requests_form_required">Заполните поле</string>
+    <string name="requests_form_number">Введите число</string>
+    <string name="requests_form_options_loading">Загружаем варианты…</string>
+    <string name="requests_form_options_failed">Не удалось загрузить варианты. Нажмите, чтобы повторить</string>
+    <string name="requests_form_options_empty">Нет вариантов</string>
+    <string name="requests_form_sync_failed">Не удалось обновить форму</string>
+    <string name="requests_form_rejected">My ITMO не принял заявку: проверьте поля</string>
+    <!-- My ITMO does not take the request now and gave no reason -->
+    <string name="requests_form_closed_title">Сейчас эту заявку не подать</string>
+    <string name="requests_form_closed_text">My ITMO пока не принимает эту заявку</string>
+    <!-- The form has fields the app does not fill -->
+    <string name="requests_form_website_title">Эта заявка подаётся в My ITMO</string>
+    <string name="requests_form_website_text">Её форму можно заполнить только на сайте</string>
+    <string name="requests_form_website_open">Открыть My ITMO</string>
+
+    <!-- The confirmation before the one submit -->
+    <string name="requests_confirm_title">Проверьте заявку</string>
+    <string name="requests_confirm_edit">Изменить</string>
+    <string name="requests_confirm_send">Отправить</string>
+
+    <!-- After the submit -->
+    <string name="requests_done_title">Заявка отправлена</string>
+    <string name="requests_done_text">Она уже в списке заявок: там появятся её статус и ответ подразделения</string>
+    <string name="requests_done_lost_text">My ITMO не ответил вовремя, но заявка появилась в списке</string>
+    <string name="requests_done_to_list">К заявкам</string>
+    <!-- The answer was lost and the list has no new request of the template -->
+    <string name="requests_missing_title">Заявки нет в списке</string>
+    <string name="requests_missing_text">My ITMO не ответил, и новой заявки в списке нет. Проверьте ещё раз или вернитесь к заявке, чтобы отправить её снова</string>
+    <string name="requests_missing_back">Вернуться к заявке</string>
+    <!-- The answer was lost and the list did not load: nobody can tell -->
+    <string name="requests_unknown_title">Неизвестно, ушла ли заявка</string>
+    <string name="requests_unknown_text">My ITMO не ответил, а список заявок не загрузился. Не отправляйте заявку снова, пока не проверите список</string>
+    <string name="requests_check_again">Проверить ещё раз</string>
 </resources>

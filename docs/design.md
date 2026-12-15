@@ -394,7 +394,7 @@ drawing its own variant.
 | `LinkRow`, `VotePill` | A link with its own badge; the one vote pill of links and reviews: like and dislike thumbs around the score, the own vote filled and in `primary`, only the score when voting is not allowed |
 | `DetailsHeader` | The head of every details sheet |
 | `SheetScaffold`, `SheetHandle` | A bottom sheet body: handle, header, one bounded content area (288 dp minimum where states switch), footer; `SheetClose(back = true)` draws a back arrow for a step inside the sheet |
-| `ConfirmDialog`, `ChoiceDialog`, `ReportDialog` | A confirmation, a single choice, reporting a review or a link |
+| `ConfirmDialog`, `ChoiceDialog`, `MultiChoiceDialog`, `ReportDialog` | A confirmation, a single choice, several choices with `Готово`, reporting a review or a link |
 | `InfoDialog` | A message with one button |
 | `ItmoMenu`, `ItmoMenuGroup`, `ItmoMenuItem` | The one Android menu anchored to its parent, for actions and pickers: groups with separators and an optional label, two-line items with supporting text and Material's 12 dp around them, the current choice checked, destructive items in the error colour; no screen draws `DropdownMenu` itself |
 | `ScoreRing` | The sport score ring |

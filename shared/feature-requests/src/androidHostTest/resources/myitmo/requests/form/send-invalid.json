@@ -1,0 +1,11 @@
+{
+  "error_code": 112,
+  "error_message": "Ошибка валидации заявки",
+  "result": {
+    "error_list": [
+      {"id": 13, "error_info": {"text": "Заполните поле", "obj_list": null}},
+      {"id": 99, "error_info": {"text": "Синтетическая ошибка без поля", "obj_list": null}}
+    ],
+    "error": null
+  }
+}

@@ -69,6 +69,11 @@ _Avoid_: бланк, application PDF (in UI text)
 Any other print file of a Заявка, attached by the office as the result (a signed Справка, say).
 _Avoid_: результат, вложение
 
+**Шаблон заявки** (template):
+A kind of Заявка in my.itmo's catalog with its own form; a **native** template is one the app files from its own form
+(a fixed whitelist), the rest are filed on my.itmo.ru.
+_Avoid_: тип заявки, форма (for the template itself)
+
 ### English interface
 
 The English catalog (`values-en/`, ADR 0042) uses one term for each of these. The Russian is the source text.

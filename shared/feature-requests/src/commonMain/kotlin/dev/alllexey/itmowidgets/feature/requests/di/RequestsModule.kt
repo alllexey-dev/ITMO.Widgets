@@ -3,9 +3,13 @@ package dev.alllexey.itmowidgets.feature.requests.di
 import dev.alllexey.itmowidgets.core.profile.ProfileEntrySource
 import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
 import dev.alllexey.itmowidgets.core.storage.AppDirectories
+import dev.alllexey.itmowidgets.feature.requests.data.RequestFormRepositoryImpl
 import dev.alllexey.itmowidgets.feature.requests.data.RequestsFileStore
 import dev.alllexey.itmowidgets.feature.requests.data.RequestsRepositoryImpl
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormRepository
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsRepository
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCatalogViewModel
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormViewModel
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetViewModel
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsProfileEntrySource
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsViewModel
@@ -28,4 +32,8 @@ val requestsModule = module {
     single<ProfileEntrySource>(named("requests")) { RequestsProfileEntrySource(get(), get()) }
     viewModelOf(::RequestsViewModel)
     viewModelOf(::RequestSheetViewModel)
+    // The native form: the catalog, a template's form and the one submit; it reads the list through the repository above.
+    singleOf(::RequestFormRepositoryImpl) { bind<RequestFormRepository>() }
+    viewModelOf(::RequestCatalogViewModel)
+    viewModelOf(::RequestFormViewModel)
 }

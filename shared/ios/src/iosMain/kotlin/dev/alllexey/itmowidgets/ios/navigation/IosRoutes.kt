@@ -128,6 +128,8 @@ object IosRoutes {
         AppRoutes.RoomBookings::class to RouteFeature.BOOKING,
         AppRoutes.Requests::class to RouteFeature.REQUESTS,
         AppRoutes.RequestDetails::class to RouteFeature.REQUESTS,
+        AppRoutes.RequestCatalog::class to RouteFeature.REQUESTS,
+        AppRoutes.RequestForm::class to RouteFeature.REQUESTS,
         AppRoutes.UserSport::class to RouteFeature.SPORT,
         AppRoutes.SportPoints::class to RouteFeature.SPORT,
         AppRoutes.CancelBookingConfirm::class to RouteFeature.SPORT,

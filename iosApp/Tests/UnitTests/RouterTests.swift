@@ -288,6 +288,22 @@ final class RouterTests: XCTestCase {
         XCTAssertNil(router.sheet, "a screen closes the sheet it was opened from")
     }
 
+    /// `К заявкам` after a filed request closes the form and the catalog under it, back to the list.
+    func testCloseRemovesTheScreenAndEverythingPushedOverIt() {
+        let router = readyRouter()
+        router.selectedTab = .profile
+        let list = ShellDestination(AppRoutes.Requests.shared)
+        router.open(list.route)
+        router.open(AppRoutes.RequestCatalog.shared)
+        router.open(AppRoutes.RequestForm(templateId: 2706))
+
+        XCTAssertTrue(router.close(AppRoutes.RequestCatalog.shared))
+
+        XCTAssertEqual(router.path(of: .profile), [list])
+        XCTAssertFalse(router.close(AppRoutes.RequestCatalog.shared), "a screen the tab does not show")
+        XCTAssertEqual(router.path(of: .profile), [list])
+    }
+
     /// The campus map takes the whole screen: the shell drops the pass accessory and the demo banner under it.
     func testTheCampusMapIsFullScreenWhileOnTop() {
         let router = readyRouter()
@@ -693,6 +709,8 @@ final class RouterTests: XCTestCase {
             (AppRoutes.RoomBookings.shared, .swiftUI),
             (AppRoutes.Requests.shared, .swiftUI),
             (AppRoutes.RequestDetails(requestId: 1004), .swiftUISheet),
+            (AppRoutes.RequestCatalog.shared, .swiftUI),
+            (AppRoutes.RequestForm(templateId: 2706), .swiftUI),
             (AppRoutes.Isu.shared, .swiftUI),
             (AppRoutes.IsuMessages.shared, .swiftUI),
             (AppRoutes.ReportReview(args: teacher, reviewId: "review-1"), .swiftUISheet),

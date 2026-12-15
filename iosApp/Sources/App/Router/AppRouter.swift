@@ -155,6 +155,18 @@ final class AppRouter {
         return opening
     }
 
+    /// Closes the screen of `route` and every screen pushed over it on the selected tab, as a screen that hands the
+    /// user back past its opener does; `false` when the tab does not show it.
+    @discardableResult
+    func close(_ route: any AppRoute) -> Bool {
+        let key = RouteKey(route)
+        var path = paths[selectedTab, default: []]
+        guard let index = path.lastIndex(where: { $0.key == key }) else { return false }
+        path.removeSubrange(index...)
+        paths[selectedTab] = path
+        return true
+    }
+
     /// The answer of the screen of `route`; runs its opener's callback once.
     func deliver(_ result: Any, from route: any AppRoute) {
         results.removeValue(forKey: RouteKey(route))?(result)
