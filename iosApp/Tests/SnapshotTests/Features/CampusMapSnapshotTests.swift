@@ -7,7 +7,8 @@ import XCTest
 /// The campus map under the native bar on the shared `CampusMapSamples`, the GL view replaced by `MapPlaceholder`
 /// (MapLibre draws nothing in a snapshot): the room, a near match, the route on a floor and the city step, picking
 /// where a route goes, another building loading, search across buildings, a room missing from the plan, a building
-/// without a plan and the error.
+/// without a plan and the error; a bookable room's card with today, a free and a full day, its busy time loading and
+/// failed, and the rooms that can be booked.
 @MainActor
 final class CampusMapSnapshotTests: XCTestCase {
     private let samples = CampusMapSamples.shared
@@ -29,6 +30,18 @@ final class CampusMapSnapshotTests: XCTestCase {
     func testMissing() { assertMap(samples.Missing, named: "missing", appearances: [.light, .dark]) }
 
     func testNoPlan() { assertMap(samples.NoPlan, named: "no-plan", appearances: [.light, .dark]) }
+
+    func testBookingToday() { assertMap(samples.BookingToday, named: "booking-today") }
+
+    func testBookingFree() { assertMap(samples.BookingFree, named: "booking-free", appearances: [.light, .dark]) }
+
+    func testBookingFull() { assertMap(samples.BookingFull, named: "booking-full", appearances: [.light, .dark]) }
+
+    func testBookingLoading() { assertMap(samples.BookingLoading, named: "booking-loading", appearances: [.light, .dark]) }
+
+    func testBookingError() { assertMap(samples.BookingFailed, named: "booking-error") }
+
+    func testBookablePlace() { assertMap(samples.BookablePlace, named: "bookable-place", appearances: [.light, .dark]) }
 
     func testError() { assertMap(samples.Failed, named: "error", appearances: [.light, .dark]) }
 

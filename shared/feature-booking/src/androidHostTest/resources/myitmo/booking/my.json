@@ -1,0 +1,245 @@
+{
+  "error_code": null,
+  "error_message": null,
+  "result": {
+    "count": 6,
+    "list": [
+      {
+        "booking_id": 9701,
+        "start_datetime": "2026-12-01T10:00:00+03:00",
+        "end_datetime": "2026-12-01T12:00:00+03:00",
+        "name": "Синтетическая бронь",
+        "participants": 3,
+        "owner_isu": 100001,
+        "owner_fio": "Тестов Тест Тестович",
+        "contact_phone": "+7 (900) 000-00-00",
+        "room": {
+          "room_id": 9301,
+          "room_name": "Синтетическая переговорная",
+          "room_number": "0001",
+          "address": "Тестовая ул., 1",
+          "min_booking_days": null,
+          "max_booking_days": null
+        },
+        "equipment": [],
+        "status": {
+          "status_id": 8,
+          "status_name": "Выполнена"
+        },
+        "invite": null,
+        "additional_info": null,
+        "event": null,
+        "co_bookers": [],
+        "created_at": "synthetic",
+        "category": {
+          "category_id": 9201,
+          "category_name": "Синтетический корпус"
+        },
+        "building_id": 9401,
+        "link_to_virtual_room": null,
+        "link_for_invite_to_virtual_room": null,
+        "password_for_virtual_room": null,
+        "password_for_room": "synthetic-secret"
+      },
+      {
+        "booking_id": 9702,
+        "start_datetime": "2026-12-18T12:00:00+03:00",
+        "end_datetime": "2026-12-18T14:00:00+03:00",
+        "name": "Синтетическая бронь",
+        "participants": 3,
+        "owner_isu": 100001,
+        "owner_fio": "Тестов Тест Тестович",
+        "contact_phone": "+7 (900) 000-00-00",
+        "room": {
+          "room_id": 9301,
+          "room_name": "Синтетическая переговорная",
+          "room_number": "0001",
+          "address": "Тестовая ул., 1",
+          "min_booking_days": null,
+          "max_booking_days": null
+        },
+        "equipment": [],
+        "status": {
+          "status_id": 1,
+          "status_name": "Согласована"
+        },
+        "invite": null,
+        "additional_info": null,
+        "event": null,
+        "co_bookers": [
+          {
+            "isu": 100003,
+            "fio": "Примеров Пример Примерович"
+          }
+        ],
+        "created_at": "synthetic",
+        "category": {
+          "category_id": 9201,
+          "category_name": "Синтетический корпус"
+        },
+        "building_id": 9401,
+        "link_to_virtual_room": null,
+        "link_for_invite_to_virtual_room": null,
+        "password_for_virtual_room": null,
+        "password_for_room": "synthetic-secret"
+      },
+      {
+        "booking_id": 9703,
+        "start_datetime": "2026-12-17T09:00:00+03:00",
+        "end_datetime": "2026-12-17T10:00:00+03:00",
+        "name": "Синтетическая бронь",
+        "participants": 3,
+        "owner_isu": 100001,
+        "owner_fio": "Тестов Тест Тестович",
+        "contact_phone": "+7 (900) 000-00-00",
+        "room": {
+          "room_id": 9301,
+          "room_name": "Синтетическая переговорная",
+          "room_number": "0001",
+          "address": "Тестовая ул., 1",
+          "min_booking_days": null,
+          "max_booking_days": null
+        },
+        "equipment": [],
+        "status": {
+          "status_id": 7,
+          "status_name": "Отменена"
+        },
+        "invite": null,
+        "additional_info": null,
+        "event": null,
+        "co_bookers": [],
+        "created_at": "synthetic",
+        "category": {
+          "category_id": 9201,
+          "category_name": "Синтетический корпус"
+        },
+        "building_id": 9401,
+        "link_to_virtual_room": null,
+        "link_for_invite_to_virtual_room": null,
+        "password_for_virtual_room": null,
+        "password_for_room": "synthetic-secret"
+      },
+      {
+        "booking_id": 9704,
+        "start_datetime": "2026-12-16T16:00:00+03:00",
+        "end_datetime": "2026-12-16T18:00:00+03:00",
+        "name": "Синтетическая бронь",
+        "participants": 3,
+        "owner_isu": 100002,
+        "owner_fio": "Тестова Тестина Тестовна",
+        "contact_phone": "+7 (900) 000-00-00",
+        "room": {
+          "room_id": 9301,
+          "room_name": "Синтетическая переговорная",
+          "room_number": "0001",
+          "address": "Тестовая ул., 1",
+          "min_booking_days": null,
+          "max_booking_days": null
+        },
+        "equipment": [],
+        "status": {
+          "status_id": 2,
+          "status_name": "Отправлена"
+        },
+        "invite": null,
+        "additional_info": null,
+        "event": null,
+        "co_bookers": [
+          {
+            "isu": 100001,
+            "fio": "Тестов Тест Тестович"
+          },
+          {
+            "isu": 100003,
+            "fio": "Примеров Пример Примерович"
+          }
+        ],
+        "created_at": "synthetic",
+        "category": {
+          "category_id": 9201,
+          "category_name": "Синтетический корпус"
+        },
+        "building_id": 9401,
+        "link_to_virtual_room": null,
+        "link_for_invite_to_virtual_room": null,
+        "password_for_virtual_room": null,
+        "password_for_room": "synthetic-secret"
+      },
+      {
+        "booking_id": 9705,
+        "start_datetime": "2026-12-19T15:00:00+03:00",
+        "end_datetime": "2026-12-19T13:00:00+03:00",
+        "name": "Синтетическая бронь",
+        "participants": 3,
+        "owner_isu": 100001,
+        "owner_fio": "Тестов Тест Тестович",
+        "contact_phone": "+7 (900) 000-00-00",
+        "room": {
+          "room_id": 9301,
+          "room_name": "Синтетическая переговорная",
+          "room_number": "0001",
+          "address": "Тестовая ул., 1",
+          "min_booking_days": null,
+          "max_booking_days": null
+        },
+        "equipment": [],
+        "status": {
+          "status_id": 6,
+          "status_name": "На рассмотрении"
+        },
+        "invite": null,
+        "additional_info": null,
+        "event": null,
+        "co_bookers": [],
+        "created_at": "synthetic",
+        "category": {
+          "category_id": 9201,
+          "category_name": "Синтетический корпус"
+        },
+        "building_id": 9401,
+        "link_to_virtual_room": null,
+        "link_for_invite_to_virtual_room": null,
+        "password_for_virtual_room": null,
+        "password_for_room": "synthetic-secret"
+      },
+      {
+        "booking_id": 9706,
+        "start_datetime": "2026-11-20T18:00:00+03:00",
+        "end_datetime": "2026-11-20T20:00:00+03:00",
+        "name": "Синтетическая бронь",
+        "participants": 3,
+        "owner_isu": 100001,
+        "owner_fio": "Тестов Тест Тестович",
+        "contact_phone": "+7 (900) 000-00-00",
+        "room": {
+          "room_id": 9301,
+          "room_name": "Синтетическая переговорная",
+          "room_number": "0001",
+          "address": "Тестовая ул., 1",
+          "min_booking_days": null,
+          "max_booking_days": null
+        },
+        "equipment": [],
+        "status": {
+          "status_id": 9,
+          "status_name": "Архивная"
+        },
+        "invite": null,
+        "additional_info": null,
+        "event": null,
+        "co_bookers": [],
+        "created_at": "synthetic",
+        "category": {
+          "category_id": 9201,
+          "category_name": "Синтетический корпус"
+        },
+        "building_id": 9401,
+        "link_to_virtual_room": null,
+        "link_for_invite_to_virtual_room": null,
+        "password_for_virtual_room": null,
+        "password_for_room": "synthetic-secret"
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "error_code": null,
+  "error_message": null,
+  "result": {
+    "count": 1,
+    "list": [
+      {
+        "booking_id": "not a number",
+        "start_datetime": "yesterday"
+      }
+    ]
+  }
+}

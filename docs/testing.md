@@ -125,7 +125,8 @@ screen). They run in every `shots` run, without `-Pshots.appearance=full`.
 
 - Only the shell chrome (`ShellBar`, `ShellDemoBanner`, `ShellPassSheet`) and one state of each tab root
   (`TodayScreen_now`, `ScheduleFeed_today`, `RecordbookScreen_semester`, `SportScreen_my-active`, `MeScreen_full`)
-  opt in, so the set stays small.
+  opt in, so the set stays small. The shell's `unfolded` captures show the tabs on the rail (ADR 0045); the tab
+  roots' captures are the screens alone, without the shell's chrome.
 - Opt a screen in when a change touches how it uses the width or the height: the tab roots, a screen that gets a
   two-pane or width-capped layout, a sheet or a pager that must fit the cover screen. One state per screen is
   enough; the phone appearances keep covering the rest.

@@ -1,0 +1,37 @@
+<resources>
+    <!-- Профиль and the screen title -->
+    <string name="booking_title">Брони аудиторий</string>
+
+    <!-- Sections -->
+    <string name="booking_upcoming_section">Предстоящие</string>
+    <string name="booking_upcoming_none">Предстоящих броней нет</string>
+    <string name="booking_past_section">Прошедшие и отменённые</string>
+
+    <!-- A booking -->
+    <string name="booking_room_number">ауд. %1$s</string>
+    <string name="booking_time_from">%1$s, с %2$s</string>
+    <string name="booking_organizer">Организатор: %1$s</string>
+    <string name="booking_you_co_book">Вы соорганизатор</string>
+    <string name="booking_co_bookers">Соорганизаторы: %1$s</string>
+    <plurals name="booking_participants">
+        <item quantity="one">%1$d\u00A0участник</item>
+        <item quantity="few">%1$d\u00A0участника</item>
+        <item quantity="many">%1$d\u00A0участников</item>
+        <item quantity="other">%1$d\u00A0участника</item>
+    </plurals>
+
+    <!-- Statuses, as pills -->
+    <string name="booking_status_agreed">согласована</string>
+    <string name="booking_status_sent">отправлена</string>
+    <string name="booking_status_rejected">отклонена</string>
+    <string name="booking_status_draft">черновик</string>
+    <string name="booking_status_needs_editing">нужно исправить</string>
+    <string name="booking_status_under_review">на рассмотрении</string>
+    <string name="booking_status_cancelled">отменена</string>
+    <string name="booking_status_done">состоялась</string>
+    <string name="booking_status_unknown">статус неизвестен</string>
+
+    <!-- States -->
+    <string name="booking_none_title">Броней нет</string>
+    <string name="booking_none_text">Здесь появятся аудитории и коворкинги, которые вы забронировали в my.itmo, и брони, куда вас добавили соорганизатором</string>
+</resources>

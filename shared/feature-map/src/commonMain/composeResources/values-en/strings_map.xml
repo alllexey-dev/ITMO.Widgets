@@ -40,6 +40,7 @@
     <string name="map_place_restrooms">Restrooms</string>
     <string name="map_place_food">Food</string>
     <string name="map_place_coworking">Coworking spaces</string>
+    <string name="map_place_bookable">Bookable</string>
     <string name="map_place_cloakroom">Cloakroom</string>
     <string name="map_place_students">Student office</string>
     <string name="map_place_library">Library</string>
@@ -76,4 +77,18 @@
     <string name="map_step_same_room">You are already here: %1$s</string>
     <string name="map_step_floor_near_target">Along floor %1$d to %2$s: the entrance isn’t marked on the plan</string>
     <string name="map_step_no_path">No route found on the plan: %1$s, %2$s</string>
+
+    <!-- Booking in the room card -->
+    <string name="map_booking_bookable">Can be booked</string>
+    <string name="map_booking_until">Bookable until %1$s</string>
+    <string name="map_booking_today">Today</string>
+    <string name="map_booking_tomorrow">Tomorrow</string>
+    <string name="map_booking_day">%1$s %2$d</string>
+    <string name="map_booking_loading">Loading availability…</string>
+    <string name="map_booking_error">Couldn’t load availability</string>
+    <string name="map_booking_free">Free %1$s</string>
+    <string name="map_booking_free_all_day">Free all day</string>
+    <string name="map_booking_no_free">No free time</string>
+    <string name="map_booking_day_over">No more time today</string>
+    <string name="map_booking_range">%1$s–%2$s</string>
 </resources>

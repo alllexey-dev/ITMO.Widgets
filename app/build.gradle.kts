@@ -192,6 +192,7 @@ dependencies {
     implementation(project(":shared:feature-messages"))
     implementation(project(":shared:feature-dormitory"))
     implementation(project(":shared:feature-finances"))
+    implementation(project(":shared:feature-booking"))
     implementation(project(":shared:feature-requests"))
     implementation(project(":shared:feature-account"))
     // @Preview of the Compose screens that stay in :app (debug tools); DebugToolsScreenshotTest renders them.
@@ -200,6 +201,8 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    // The window size class: the tabs move to a rail on a wide window (ADR 0045).
+    implementation(libs.androidx.material3.adaptive)
     testImplementation(project(":shared:testing"))
     implementation(platform(libs.kotlinx.coroutines.bom))
     implementation(libs.coil)
