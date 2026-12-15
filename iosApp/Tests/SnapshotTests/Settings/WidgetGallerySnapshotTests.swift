@@ -6,8 +6,8 @@ import XCTest
 
 /// The widgets gallery as the shared provider builds it on iOS (`SettingsPage.WIDGETS`, iOS capabilities), with its
 /// live previews on the shared sample: two formats on the home screen, the others with how to add one, the Lock
-/// Screen section and the theme switch; and the day format's sheet with the past lessons hidden. Drawn in a window,
-/// which renders the glass buttons.
+/// Screen section and the theme switch; the day format's sheet with the past lessons hidden; the pass sheet with its
+/// spoiler image rows, without and with a custom image. Drawn in a window, which renders the glass buttons.
 @MainActor
 final class WidgetGallerySnapshotTests: XCTestCase {
     func testGallery() async throws {
@@ -16,7 +16,7 @@ final class WidgetGallerySnapshotTests: XCTestCase {
             SettingsFixtures.pageState(notificationsGranted: true, placedWidgets: [.next: KotlinInt(int: 1), .day: KotlinInt(int: 1)])
         )
         let gallery = try XCTUnwrap(state.gallery)
-        let previews = await WidgetGalleryPreviews.load(gallery.cards)
+        let previews = await WidgetGalleryPreviews.load(gallery.cards, spoilerImage: nil)
         XCTAssertNotNil(previews.next)
         XCTAssertNotNil(previews.day)
         XCTAssertNotNil(previews.list)
@@ -35,7 +35,7 @@ final class WidgetGallerySnapshotTests: XCTestCase {
     func testLoadedLockScreenPreviewFitsBetweenTheGalleryMargins() async throws {
         let state = SettingsFixtures.page(.widgets, SettingsFixtures.pageState(notificationsGranted: true))
         let gallery = try XCTUnwrap(state.gallery)
-        let previews = await WidgetGalleryPreviews.load(gallery.cards)
+        let previews = await WidgetGalleryPreviews.load(gallery.cards, spoilerImage: nil)
         let entry = try XCTUnwrap(previews.next)
         let cardWidth = SnapshotMatrix.width - 2 * ItmoKit.margin
         let renderer = ImageRenderer(content: WidgetLockScreenCard(entry: entry))
@@ -54,7 +54,7 @@ final class WidgetGallerySnapshotTests: XCTestCase {
         )
         let gallery = try XCTUnwrap(state.gallery)
         let card = try XCTUnwrap(gallery.cards.first { $0.format == .day })
-        let previews = await WidgetGalleryPreviews.load(gallery.cards)
+        let previews = await WidgetGalleryPreviews.load(gallery.cards, spoilerImage: nil)
 
         let view = ScrollView {
             WidgetSettingsSheetContent(card: card, previews: previews)
@@ -68,13 +68,32 @@ final class WidgetGallerySnapshotTests: XCTestCase {
         let state = SettingsFixtures.page(.widgets, SettingsFixtures.pageState(notificationsGranted: true))
         let gallery = try XCTUnwrap(state.gallery)
         let card = try XCTUnwrap(gallery.cards.first { $0.format == .pass })
-        let previews = await WidgetGalleryPreviews.load(gallery.cards)
+        let previews = await WidgetGalleryPreviews.load(gallery.cards, spoilerImage: nil)
 
         let view = ScrollView {
             WidgetSettingsSheetContent(card: card, previews: previews)
                 .padding(.horizontal, ItmoKit.margin)
         }
         .background(Color(.systemGroupedBackground))
-        assertScreenAppearances(of: view, named: "pass-sheet", appearances: [.light, .dark], height: 560)
+        assertScreenAppearances(of: view, named: "pass-sheet", appearances: [.light, .dark], height: 760)
+    }
+
+    /// The pass sheet once the user set an image: the preview draws it in place of the noise, the image row says
+    /// `settings_qr_custom_image_selected`, and the reset row is enabled.
+    func testPassSheetWithACustomImage() async throws {
+        let state = SettingsFixtures.page(
+            .widgets, SettingsFixtures.pageState(notificationsGranted: true, hasCustomSpoiler: true)
+        )
+        let gallery = try XCTUnwrap(state.gallery)
+        let card = try XCTUnwrap(gallery.cards.first { $0.format == .pass })
+        let previews = await WidgetGalleryPreviews.load(gallery.cards, spoilerImage: SpoilerFixtures.spoilerImage())
+        XCTAssertNotNil(previews.pass?.spoilerImage)
+
+        let view = ScrollView {
+            WidgetSettingsSheetContent(card: card, previews: previews)
+                .padding(.horizontal, ItmoKit.margin)
+        }
+        .background(Color(.systemGroupedBackground))
+        assertScreenAppearances(of: view, named: "pass-sheet-custom", appearances: [.light, .dark], height: 760)
     }
 }

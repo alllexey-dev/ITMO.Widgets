@@ -32,6 +32,10 @@ publication or deployment.
   hour after the pass sheet loaded it; `qr-pass-v1.json` gains `savedAt`, the pass's load time.
 - iOS: the QR widget comes in medium and large sizes as well, as Android's resizes: the code and its spoiler are a
   square centred in the tile, and the large tile draws the signed-out and no-pass messages bigger.
+- iOS: the QR widget's spoiler can be your own picture, as on Android: `Изображение спойлера` in the pass settings
+  opens the photo picker and a square crop with rotate; `Сбросить изображение спойлера` brings the noise back. The
+  picture stays on the phone, survives sign-out as on Android, and shows in full colour; tinted and clear home
+  screens keep the noise.
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.
 - Campus map: the card of a room MyITMO lets students book shows the bookable days and the picked day from 08:00 to
   23:00 in half hours, free and busy, with the free time in words; a new place chip `Можно забронировать` lists such

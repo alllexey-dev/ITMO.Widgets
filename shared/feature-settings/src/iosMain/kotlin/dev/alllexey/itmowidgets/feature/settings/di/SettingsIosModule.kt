@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import dev.alllexey.itmowidgets.core.platform.IosClientVersion
 import dev.alllexey.itmowidgets.core.settings.CustomSpoilerRepository
 import dev.alllexey.itmowidgets.feature.settings.data.IosBackgroundWorkAccess
+import dev.alllexey.itmowidgets.feature.settings.data.IosCustomSpoilerRepository
 import dev.alllexey.itmowidgets.feature.settings.data.IosWidgetRefreshRequester
 import dev.alllexey.itmowidgets.feature.settings.domain.BackgroundWorkAccess
 import dev.alllexey.itmowidgets.feature.settings.domain.QuickSettingsTileAccess
@@ -15,8 +16,8 @@ import org.koin.dsl.module
 
 /**
  * The iOS side of [settingsDataModule] and [settingsModule], what `androidSettingsModule` and `androidScheduleModule`
- * give Android: widget reloads, Background App Refresh as the background work access, no quick settings tile, no custom
- * spoiler image (iOS hides that row), the bundle's version and build identity. The first-run flow resolves the opt-in
+ * give Android: widget reloads, Background App Refresh as the background work access, no quick settings tile, the
+ * custom spoiler image in the App Group (`IosCustomSpoilerRepository`), the bundle's version and build identity. The first-run flow resolves the opt-in
  * and the widget appearance through it too. The core contracts come from `iosCoreModule`, the onboarding flag from
  * `onboardingDataModule`.
  *
@@ -28,7 +29,7 @@ val settingsIosModule = module {
     single<WidgetRefreshRequester> { IosWidgetRefreshRequester(get()) }
     single<BackgroundWorkAccess> { IosBackgroundWorkAccess() }
     single<QuickSettingsTileAccess> { NoQuickSettingsTile }
-    single<CustomSpoilerRepository> { NoCustomSpoilerRepository }
+    single<CustomSpoilerRepository> { IosCustomSpoilerRepository(get(), get(), get()) }
     single { IosClientVersion.appBuildFromMainBundle() }
 }
 
@@ -57,13 +58,4 @@ fun pickIcsExportDates(viewModel: IcsExportViewModel, start: String, end: String
 /** iOS has no quick settings. */
 private object NoQuickSettingsTile : QuickSettingsTileAccess {
     override fun canRequestAdd(): Boolean = false
-}
-
-/** The QR widget keeps the standard spoiler image on iOS; a save or reset changes nothing and reports so. */
-internal object NoCustomSpoilerRepository : CustomSpoilerRepository {
-    override suspend fun hasImage(): Boolean = false
-
-    override suspend fun saveImage(sourceUri: String): Boolean = false
-
-    override suspend fun resetImage(): Boolean = false
 }

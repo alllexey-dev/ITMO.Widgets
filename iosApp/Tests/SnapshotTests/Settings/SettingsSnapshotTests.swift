@@ -81,12 +81,13 @@ enum SettingsFixtures {
         notificationsGranted: Bool,
         calendar: CalendarSyncState = CalendarSyncState(enabled: false, problem: nil),
         local: LocalSettings = SettingsFixtures.local,
-        placedWidgets: [WidgetFormat: KotlinInt] = [:]
+        placedWidgets: [WidgetFormat: KotlinInt] = [:],
+        hasCustomSpoiler: Bool = false
     ) -> SettingsPageState {
         SettingsPageState(
             local: local,
             notificationsGranted: KotlinBoolean(bool: notificationsGranted),
-            hasCustomSpoiler: false,
+            hasCustomSpoiler: hasCustomSpoiler,
             imageBusy: false,
             calendar: calendar,
             diagnosticsCount: 0,

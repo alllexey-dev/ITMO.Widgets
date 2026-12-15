@@ -16,6 +16,10 @@ struct WidgetGalleryForm: View {
     var actions = SettingsFormActions()
     /// The sheet of a format open from the start, for snapshot tests.
     var openFormat: WidgetFormat?
+    /// The custom spoiler image's picker, presented from the pass sheet; nil in snapshot tests.
+    var spoilerPicker: CustomSpoilerPicker?
+    /// The page's message, shown in the open sheet too, which covers the page's own.
+    var message: SettingsMessage?
 
     @State private var sheet: WidgetFormat?
     @State private var showsHowToAdd = false
@@ -43,7 +47,10 @@ struct WidgetGalleryForm: View {
         .onAppear { if sheet == nil { sheet = openFormat } }
         .sheet(item: $sheet) { format in
             if let card = gallery.cards.first(where: { $0.format == format }) {
-                WidgetSettingsSheet(card: card, previews: previews, pendingToggles: pendingToggles, actions: actions)
+                WidgetSettingsSheet(
+                    card: card, previews: previews, pendingToggles: pendingToggles, actions: actions, message: message
+                )
+                .customSpoilerPicker(card.format == .pass ? spoilerPicker : nil)
             }
         }
         .alert(Text(verbatim: AppStrings.string("settings_widgets_how_to_add")), isPresented: $showsHowToAdd) {
@@ -275,11 +282,18 @@ struct WidgetSettingsSheet: View {
     let previews: WidgetGalleryPreviews
     var pendingToggles: [SettingRowId: Bool] = [:]
     var actions = SettingsFormActions()
+    var message: SettingsMessage?
 
     var body: some View {
         ItmoSheet(title: card.title.resolved, height: .tall) {
             WidgetSettingsSheetContent(card: card, previews: previews, pendingToggles: pendingToggles, actions: actions)
         }
+        .overlay(alignment: .bottom) {
+            if let message {
+                SettingsMessageBanner(text: message.text)
+            }
+        }
+        .animation(.default, value: message?.id)
     }
 }
 
