@@ -15,7 +15,8 @@ object EntryRouteParser {
      * An intent replayed from Recents ([launchedFromHistory]) already ran its route and opens the app as it was.
      * A [ACTION_VIEW] intent carries an app [link]; links that are not the app's open nothing. A widget's [lesson] is
      * the JSON of its [LessonDetailsArgs] (malformed: the schedule alone), [sportLesson] a positive sport lesson id,
-     * [connection] a connection id (blank: «Устройства» alone), [links] a subject period's links.
+     * [connection] a connection id (blank: «Устройства» alone), [links] a subject period's links, [request] an own
+     * request's id (not positive: `Заявки и справки` alone).
      */
     fun parse(
         action: String?,
@@ -28,6 +29,7 @@ object EntryRouteParser {
         sportPredicted: Boolean = false,
         connection: String? = null,
         links: SubjectLinksArgs? = null,
+        request: Long? = null,
     ): EntryRoute? = if (launchedFromHistory) null else when (action) {
         ACTION_VIEW -> linkRoute(AppLinks.parse(link))
         AppEntryIntents.ACTION_OPEN_SCHEDULE -> EntryRoute(AppTab.SCHEDULE)
@@ -53,6 +55,7 @@ object EntryRouteParser {
             EntryRoute(AppTab.RECORDBOOK, overlay = links?.validOrNull()?.let(AppRoutes::SubjectLinks))
         AppEntryIntents.ACTION_OPEN_DORMITORY -> EntryRoute(AppTab.HOME, overlay = AppRoutes.Dormitory)
         AppEntryIntents.ACTION_OPEN_TUITION -> EntryRoute(AppTab.HOME, overlay = AppRoutes.Tuition)
+        AppEntryIntents.ACTION_OPEN_REQUEST -> request?.takeIf { it > 0 }?.let(::requestRoute) ?: REQUESTS
         AppEntryIntents.ACTION_OPEN_QR_PASS ->
             EntryRoute(AppTab.HOME, overlay = AppRoutes.QrPass, shortcutId = EntryShortcuts.QR_PASS)
         AppEntryIntents.ACTION_OPEN_TODAY ->
@@ -80,6 +83,12 @@ object EntryRouteParser {
     private val lessonJson = Json { ignoreUnknownKeys = true }
 
     private fun profileRoute(isu: Int) = EntryRoute(AppTab.ME, overlay = AppRoutes.UserProfile(isu))
+
+    /** The sheet of the own request [id] over Сегодня, where the bell is: a status change opens it. */
+    fun requestRoute(id: Long) = EntryRoute(AppTab.HOME, overlay = AppRoutes.RequestDetails(id))
+
+    /** `Заявки и справки` over Профиль: a request notification without a usable id. */
+    private val REQUESTS = EntryRoute(AppTab.ME, overlay = AppRoutes.Requests)
 
     /** «Устройства» over the Me tab: a new-connection notification opens it. */
     val DEVICES = EntryRoute(AppTab.ME, overlay = AppRoutes.Devices)

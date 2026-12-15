@@ -73,6 +73,7 @@ than its row, so a lesson tomorrow never looks as if it were about to start.
 | `Показывать друзьям день рождения?` while the owner has not chosen the audience | `BirthdayAudienceBellSource` (settings), behind the opt-in, for an account whose id token has a birthdate | `Сервер ITMO.Widgets` |
 | A dormitory queue place that moved, an assigned dormitory, a paid Платёж of the Договор найма | `DormitoryBellSource` over `DormitoryBellEvents` (dormitory), written by every refresh ([dormitory](dormitory.md#background-check)) | `Общежитие` |
 | A paid Платёж of the Договор об обучении | `TuitionBellSource` over `TuitionBellEvents` (finances) | `Оплата обучения` |
+| A new status of an own request, `было` and `стало` | `RequestsBellSource` over `RequestsBellEvents` (requests), written by every refresh ([requests](requests.md#bell-and-notification)) | the request's sheet |
 | A moderation decision on the user's link or review (`Ссылка отклонена`, `Отзыв опубликован`, ...) | `ModerationBellSource` (feature-account, `feature/me/moderation`) over Backend's list, behind the opt-in ([notifications](notifications.md#moderation)) | the subject's links, the teacher's profile |
 
 - `BellRepositoryImpl` joins the sources (requests and the rows marked `leading`, the birthday question, first; each part

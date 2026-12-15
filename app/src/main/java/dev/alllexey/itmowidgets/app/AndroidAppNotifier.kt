@@ -116,6 +116,10 @@ class AndroidAppNotifier(
             }
             NotificationDestination.Dormitory -> action = AppEntryIntents.ACTION_OPEN_DORMITORY
             NotificationDestination.Tuition -> action = AppEntryIntents.ACTION_OPEN_TUITION
+            is NotificationDestination.Request -> {
+                action = AppEntryIntents.ACTION_OPEN_REQUEST
+                putExtra(AppEntryIntents.EXTRA_REQUEST, target.id)
+            }
             is NotificationDestination.SubjectLinks -> {
                 action = AppEntryIntents.ACTION_OPEN_SUBJECT_LINKS
                 putExtra(SubjectLinksArgs.SUBJECT_ID, target.args.subjectId)

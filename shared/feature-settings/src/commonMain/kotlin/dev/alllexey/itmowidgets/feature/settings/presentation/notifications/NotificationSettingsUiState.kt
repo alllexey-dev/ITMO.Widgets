@@ -19,6 +19,8 @@ data class NotificationSettingsUiState(
     val scheduleChanges: Boolean = true,
     /** `Общежитие и оплата`: Место предоставлено and the Платежи reminders. */
     val dormitoryPayments: Boolean = true,
+    /** `Заявки и справки`: a status change of an own request. */
+    val requests: Boolean = true,
     /** The pushes of ITMO.Widgets, each with the app's switch. */
     val pushes: List<PushNotifications> = emptyList(),
     /** The connection to ITMO.Widgets is on; without it Backend sends no push, so their switches wait for it. */
@@ -34,7 +36,7 @@ data class NotificationSettingsUiState(
             !loaded -> null
             else -> notificationsSummary(
                 denied = permission == NotificationPermission.DENIED,
-                switches = listOfNotNull(marks?.enabled, scheduleChanges, dormitoryPayments) +
+                switches = listOfNotNull(marks?.enabled, scheduleChanges, dormitoryPayments, requests) +
                     if (connected) pushes.map { it.enabled } else emptyList(),
             )
         }
@@ -56,7 +58,7 @@ internal fun notificationSwitches(local: LocalSettings, capabilities: PlatformCa
     } else {
         emptyList()
     }
-    return listOfNotNull(marks, local.scheduleChangesEnabled, local.dormitoryPaymentsEnabled) + pushes
+    return listOfNotNull(marks, local.scheduleChangesEnabled, local.dormitoryPaymentsEnabled, local.requestsEnabled) + pushes
 }
 
 enum class NotificationPermission { UNKNOWN, ALLOWED, DENIED }

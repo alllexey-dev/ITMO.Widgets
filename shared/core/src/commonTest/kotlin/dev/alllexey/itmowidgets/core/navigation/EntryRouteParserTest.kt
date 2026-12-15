@@ -75,6 +75,21 @@ class EntryRouteParserTest {
     }
 
     @Test
+    fun aRequestNotificationOpensItsSheetOverTodayAndWithoutAnIdTheRequests() {
+        assertEquals(
+            EntryRoute(AppTab.HOME, overlay = AppRoutes.RequestDetails(5004)),
+            EntryRouteParser.parse(AppEntryIntents.ACTION_OPEN_REQUEST, request = 5004),
+        )
+        listOf(null, 0L, -1L).forEach { request ->
+            assertEquals(
+                EntryRoute(AppTab.ME, overlay = AppRoutes.Requests),
+                EntryRouteParser.parse(AppEntryIntents.ACTION_OPEN_REQUEST, request = request),
+                "$request",
+            )
+        }
+    }
+
+    @Test
     fun aSubjectRouteWithoutValidArgumentsOpensOnlyTheRecordbook() {
         listOf(null, SUBJECT.copy(entryId = 0), SUBJECT.copy(studyYear = "2026")).forEach { subject ->
             assertEquals(

@@ -21,4 +21,6 @@
     <string name="requests_file_no_viewer">Нѣтъ приложенія для сего файла</string>
     <string name="requests_field_empty">Не заполнено</string>
     <string name="requests_field_file">Файлъ\u00A0— въ My ITMO</string>
+    <string name="requests_notification_status">Новая отмѣтка: %1$s</string>
+    <string name="requests_notification_public">Отмѣтка прошенія измѣнилась</string>
 </resources>

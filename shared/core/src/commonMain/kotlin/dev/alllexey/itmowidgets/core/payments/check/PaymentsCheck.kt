@@ -18,8 +18,8 @@ import kotlinx.datetime.toInstant
  * One background run of `Общежитие и оплата` over every feature's [parts]: ask my.itmo for each part
  * [PaymentsCadence] finds due, recording the attempt (the parts store their answers and write their bell events),
  * then post what waits from the stored answers, even when a request failed, so reminders work offline. Each notice
- * is handled once ([PaymentsNoticeLog]): posted, or dropped with the switch off, so turning it back on posts only what
- * comes after. In the quiet hours a notice goes to the system for 06:00 where the platform can, otherwise it waits
+ * is handled once ([PaymentsNoticeLog]): posted, or dropped with its channel's switch off (`Общежитие и оплата`, or
+ * `Заявки и справки` for the requests), so turning it back on posts only what comes after. In the quiet hours a notice goes to the system for 06:00 where the platform can, otherwise it waits
  * for the first run after them. The demo sends nothing and posts nothing. Nothing is logged: the notices carry
  * amounts.
  */
@@ -50,10 +50,12 @@ class PaymentsCheck(
         val waiting = parts.flatMap { part ->
             part.stored()?.let { it.notices + PaymentReminders.of(it.contracts, now.date, part.feature, part.destination) }.orEmpty()
         }.filter { it.key !in sent }.distinctBy { it.key }
-        // With the switch off a notice is handled unposted, so turning it back on brings no stale backlog.
-        if (!preferences.getNotificationsEnabled()) return log.record(waiting.map { it.key })
+        // With its switch off a notice is handled unposted, so turning it back on brings no stale backlog.
+        val (enabled, off) = waiting.partition { isEnabled(it.channel) }
+        log.record(off.map { it.key })
+        if (enabled.isEmpty()) return
         val morning = if (QuietHours.isQuiet(now.time)) LocalDateTime(now.date, QuietHours.UNTIL).toInstant(time.timeZone) else null
-        val posted = waiting.filter { notice ->
+        val posted = enabled.filter { notice ->
             val notification = notice.toNotification()
             if (morning == null) {
                 notifier.show(notification)
@@ -65,8 +67,13 @@ class PaymentsCheck(
         log.record(posted.map { it.key })
     }
 
+    private suspend fun isEnabled(channel: String): Boolean = when (channel) {
+        AppNotificationChannels.REQUESTS -> preferences.getRequestsNotificationsEnabled()
+        else -> preferences.getNotificationsEnabled()
+    }
+
     private fun PaymentsNotice.toNotification() = AppNotification(
-        channel = AppNotificationChannels.DORMITORY_PAYMENTS,
+        channel = channel,
         id = slot.hashCode(),
         title = title,
         text = text,

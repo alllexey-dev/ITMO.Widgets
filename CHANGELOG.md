@@ -23,6 +23,11 @@ publication or deployment.
   opens it in the system viewer, with a spinner while it loads and the reason when it fails. Opened files are kept
   only in the cache, the last one at a time, and are removed on sign-out. The demo sheets have fictional fields and a
   generated PDF. Android and iOS.
+- A status change of an own request reaches the bell and a notification without opening the app: the request's name
+  with My ITMO's status before and after (`Справка для военкомата`: `На рассмотрении` -> `Готова к выдаче`), and a
+  tap opens the request's sheet. The background check asks My ITMO every three hours while a request is in work,
+  otherwise once a day; the first load only remembers the statuses. New channel and switch `Заявки и справки` in
+  `Уведомления`. Nothing in the demo. Android and iOS ([docs](docs/features/requests.md#bell-and-notification)).
 - For developers: `AttachmentFiles` moved from `:shared:feature-messages` to core (`core.files`), one cache folder per
   feature (`AttachmentFolder`); the FileProvider keeps `isu-files` and gains `request-files`. New route
   `AppRoutes.RequestDetails`.

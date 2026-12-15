@@ -56,6 +56,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.bell_settings
 import dev.alllexey.itmowidgets.shared.compose.strings.common_close
 import dev.alllexey.itmowidgets.shared.compose.strings.today_notifications
 import dev.alllexey.itmowidgets.shared.designsystem.ic_apartment
+import dev.alllexey.itmowidgets.shared.designsystem.ic_assignment
 import dev.alllexey.itmowidgets.shared.designsystem.ic_check_circle
 import dev.alllexey.itmowidgets.shared.designsystem.ic_edit_calendar
 import dev.alllexey.itmowidgets.shared.designsystem.ic_menu_book
@@ -257,6 +258,7 @@ private fun Lead(item: BellItem) {
         BellKind.CONNECTION -> IconTile(painterResource(KitRes.drawable.ic_key), if (item.failed) Tone.Error else Tone.Warning)
         BellKind.DORMITORY -> IconTile(painterResource(KitRes.drawable.ic_apartment), Tone.Primary)
         BellKind.PAYMENT -> IconTile(painterResource(KitRes.drawable.ic_payments), Tone.Success)
+        BellKind.REQUEST -> IconTile(painterResource(KitRes.drawable.ic_assignment), Tone.Primary)
         BellKind.LINK_MODERATION -> IconTile(painterResource(KitRes.drawable.ic_link), if (item.failed) Tone.Error else Tone.Success)
         BellKind.REVIEW_MODERATION ->
             IconTile(painterResource(KitRes.drawable.ic_edit_note), if (item.failed) Tone.Error else Tone.Success)

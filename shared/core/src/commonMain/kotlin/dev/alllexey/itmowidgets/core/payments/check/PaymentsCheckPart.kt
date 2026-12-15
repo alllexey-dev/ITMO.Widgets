@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.core.payments.check
 
+import dev.alllexey.itmowidgets.core.notification.AppNotificationChannels
 import dev.alllexey.itmowidgets.core.notification.NotificationDestination
 import dev.alllexey.itmowidgets.core.payments.Contract
 import dev.alllexey.itmowidgets.core.result.AppResult
@@ -7,12 +8,12 @@ import dev.alllexey.itmowidgets.core.text.UiText
 import kotlin.time.Instant
 
 /**
- * One feature's part of the check `Общежитие и оплата` (`docs/features/notifications.md`): the dormitory and the
- * tuition each bind one under their own qualifier, and [PaymentsCheck] runs them all with one cadence and one
- * switch, so the features never import each other. A part writes its own bell events when its stored answer changes.
+ * One feature's part of the check `Общежитие и оплата` (`docs/features/notifications.md`): the dormitory, the
+ * tuition and the requests each bind one under their own qualifier, and [PaymentsCheck] runs them all with one
+ * cadence, so the features never import each other. A part writes its own bell events when its stored answer changes.
  */
 interface PaymentsCheckPart {
-    /** `dormitory`, `tuition`: the prefix of its Платежи reminders' keys and the name of its last attempt. */
+    /** `dormitory`, `tuition`, `requests`: the prefix of its Платежи reminders' keys and the name of its last attempt. */
     val feature: String
 
     /** Where a tap on a reminder of its Платежи leads. */
@@ -40,7 +41,8 @@ data class PaymentsCheckState(
 /**
  * A system notification the check posts at most once per [key]. Notices with the same [slot] share one system
  * notification, so the due day's reminder replaces the one three days before. The [text] may carry an amount; the
- * lock screen shows [publicTitle] only, so it never does.
+ * lock screen shows [publicTitle] only, so it never does. [channel] is [AppNotificationChannels.DORMITORY_PAYMENTS]
+ * or [AppNotificationChannels.REQUESTS], each with its own switch.
  */
 data class PaymentsNotice(
     val key: String,
@@ -49,4 +51,5 @@ data class PaymentsNotice(
     val text: UiText,
     val publicTitle: UiText,
     val destination: NotificationDestination,
+    val channel: String = AppNotificationChannels.DORMITORY_PAYMENTS,
 )

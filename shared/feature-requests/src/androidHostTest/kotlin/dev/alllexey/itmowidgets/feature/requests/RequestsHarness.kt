@@ -10,10 +10,12 @@ import dev.alllexey.itmowidgets.core.files.AttachmentFolder
 import dev.alllexey.itmowidgets.core.files.AttachmentFolders
 import dev.alllexey.itmowidgets.core.session.CurrentUser
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
+import dev.alllexey.itmowidgets.core.storage.AtomicTextFile
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.requests.data.RequestsFileStore
 import dev.alllexey.itmowidgets.feature.requests.data.RequestsRepositoryImpl
+import dev.alllexey.itmowidgets.feature.requests.data.bell.RequestsBellEvents
 import dev.alllexey.itmowidgets.testkit.FakeClock
 import dev.alllexey.itmowidgets.testkit.respondJson
 import io.ktor.client.engine.mock.MockEngine
@@ -109,11 +111,15 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
 
     val dispatchers = AppDispatchers(io = dispatcher, default = dispatcher, main = dispatcher)
 
+    /** The bell events every [repository] of the test writes. */
+    val bell = RequestsBellEvents(AtomicTextFile("/no-backup/requests_bell.json".toPath(), files), clock, dispatchers)
+
     /** A new repository over the same files: a restart of the app. */
     fun repository() = RequestsRepositoryImpl(
         client,
         demoMode,
         RequestsFileStore("/no-backup/requests".toPath(), files),
+        bell,
         user,
         clock,
         dispatchers,

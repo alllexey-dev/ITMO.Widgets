@@ -87,7 +87,7 @@ object SettingsPreviewData {
             items = listOf(
                 navigation(
                     SettingsPage.NOTIFICATIONS,
-                    value = UiText.Res(SettingsStrings.notifications_subtitle_count, listOf(7, 7)),
+                    value = UiText.Res(SettingsStrings.notifications_subtitle_count, listOf(8, 8)),
                     icon = AppIcon.NOTIFICATION
                 ),
                 navigation(SettingsPage.WIDGETS, icon = AppIcon.WIDGETS),

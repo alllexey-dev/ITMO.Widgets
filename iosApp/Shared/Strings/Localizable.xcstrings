@@ -1081,6 +1081,30 @@
         }
       }
     },
+    "notification_channel_requests" : {
+      "comment" : "Generated from strings_platform.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests and certificates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявки и справки"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошенія и справки"
+          }
+        }
+      }
+    },
     "notification_channel_schedule_changes" : {
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",
