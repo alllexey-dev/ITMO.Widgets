@@ -40,14 +40,14 @@ plan() { # [--full] < paths
     case "$path" in
       app/* | shared/* | konsist/* | build-logic/* | gradle/* | gradle.properties | gradlew | settings.gradle.kts | \
         build.gradle.kts | scripts/verify.sh | .github/workflows/ci.yml | .github/actions/android-setup/* | \
-        .github/actions/build-cache-save/*)
+        .github/actions/build-cache-save/* | .github/gradle/*)
         android=true
         ;;
     esac
     case "$path" in
       iosApp/* | scripts/ios/* | shared/ios/* | shared/*/src/ios* | shared/*/build.gradle.kts | build-logic/* | \
         gradle/* | gradle.properties | settings.gradle.kts | build.gradle.kts | app/src/main/assets/* | \
-        .github/workflows/ci.yml | .github/actions/ios-setup/*)
+        .github/workflows/ci.yml | .github/actions/ios-setup/* | .github/gradle/*)
         ios=true
         ;;
     esac
@@ -56,7 +56,7 @@ plan() { # [--full] < paths
       shared/*/src/ios* | shared/ios/* | app/src/androidTest*) ;;
       shared/designsystem/* | shared/core/* | shared/testing/* | build-logic/* | gradle/* | gradle.properties | \
         settings.gradle.kts | build.gradle.kts | scripts/verify.sh | .github/workflows/ci.yml | \
-        .github/actions/android-setup/* | .github/actions/build-cache-save/*)
+        .github/actions/android-setup/* | .github/actions/build-cache-save/* | .github/gradle/*)
         all=true
         ;;
       app/*) add_module app ;;
@@ -127,6 +127,8 @@ self_test() {
   printf '.github/actions/ios-setup/action.yml\n' | expect "ios-setup: iOS" "ios=true"
   printf '.github/actions/ios-setup/action.yml\n' | expect "ios-setup: no Android" "android=false"
   printf '.github/actions/android-setup/action.yml\n' | expect "android-setup: no iOS" "ios=false"
+  printf '.github/gradle/maven-central-mirror.init.gradle.kts\n' | expect "CI init script: Android" "android=true"
+  printf '.github/gradle/maven-central-mirror.init.gradle.kts\n' | expect "CI init script: iOS" "ios=true"
   printf 'app/src/androidTest/kotlin/A.kt\n' | expect "androidTest: Android" "android=true"
   printf 'app/src/androidTest/kotlin/A.kt\n' | expect "androidTest: no shots" "shots=[]"
   printf 'app/src/androidTest/kotlin/A.kt\n' | expect "androidTest: compiled on a PR" \

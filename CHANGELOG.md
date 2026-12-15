@@ -43,6 +43,8 @@ publication or deployment.
   foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, with the demo banner
   under the content beside it; phones, in landscape too, and flip phones keep the bar. The shell provides the
   window's size classes to every screen as a plain model (ADR 0045). The content still stretches on a wide window.
+- For developers: CI resolves Maven Central through Google's mirror first (an init script the setup actions put
+  into the Gradle home), so a job that misses the Gradle home cache no longer fails on Maven Central's 429.
 - Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`
   appearance is gone, since `green-narrow` already checks the narrow layout, and 27 kit previews that repeated a
   screen's state or another kit preview are gone from `shared/designsystem`.
