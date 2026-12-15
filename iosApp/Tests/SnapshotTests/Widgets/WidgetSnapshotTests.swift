@@ -246,6 +246,18 @@ final class WidgetSnapshotTests: XCTestCase {
         )
     }
 
+    /// The user's own spoiler image (a synthetic landscape) in every size, light and dark, and in the app's theme: the
+    /// image replaces the noise in the code's square, the tile keeps the code's colours around it.
+    func testQrCustomSpoiler() {
+        let image = SpoilerFixtures.spoilerImage()
+        assertQr(.spoiler, spoilerImage: image, named: "custom", appearances: [.light, .dark])
+        assertQr(.spoiler, family: .systemMedium, spoilerImage: image, named: "custom-medium", appearances: [.light, .dark])
+        assertQr(.spoiler, family: .systemLarge, spoilerImage: image, named: "custom-large", appearances: [.light, .dark])
+        var themed = ITMOWidgets.QrWidgetAppearance.standard
+        themed.palette = WidgetPaletteFixtures.teal
+        assertQr(.spoiler, appearance: themed, spoilerImage: image, named: "custom-themed", appearances: [.dark])
+    }
+
     func testQrWithoutAPass() {
         assertQr(.noPass, named: "no-pass")
         assertQr(.noPass, family: .systemMedium, named: "no-pass-medium", appearances: [.light, .dark])
@@ -320,6 +332,19 @@ final class WidgetSnapshotTests: XCTestCase {
         assertQr(
             .revealed(matrix: matrix, demo: true), family: .systemLarge, renderingMode: .accented,
             named: "demo-large-accented", appearances: [.light]
+        )
+    }
+
+    /// Tinted, clear and the faded Mac desktop keep only alpha, so an opaque photo would be a flat plate: the custom
+    /// image gives way to the noise plate there (docs/ios.md, Widgets).
+    func testQrCustomSpoilerOutsideFullColour() {
+        let image = SpoilerFixtures.spoilerImage()
+        for look in Self.monochrome {
+            assertQr(.spoiler, renderingMode: look.mode, spoilerImage: image, named: "custom-\(look.name)", appearances: [.light])
+        }
+        assertQr(
+            .spoiler, family: .systemLarge, renderingMode: .accented, spoilerImage: image, named: "custom-large-accented",
+            appearances: [.dark]
         )
     }
 
@@ -478,15 +503,17 @@ final class WidgetSnapshotTests: XCTestCase {
         appearance: ITMOWidgets.QrWidgetAppearance = .standard,
         family: WidgetFamily = .systemSmall,
         renderingMode: WidgetRenderingMode = .fullColor,
+        spoilerImage: QrSpoilerImage? = nil,
         named name: String,
         appearances: [SnapshotAppearance] = SnapshotAppearance.all,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line
     ) {
+        let entry = QrWidgetEntry(date: date, content: content, appearance: appearance, spoilerImage: spoilerImage)
         assertAppearances(
             of: SystemWidgetLook(mode: renderingMode) {
-                QrWidgetEntryView(entry: QrWidgetEntry(date: date, content: content, appearance: appearance), family: family)
+                QrWidgetEntryView(entry: entry, family: family)
             },
             named: name,
             appearances: appearances,

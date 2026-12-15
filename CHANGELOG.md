@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS: the QR widget's spoiler can be your own picture, as on Android: `Изображение спойлера` in the pass settings
+  opens the photo picker and a square crop with rotate; `Сбросить изображение спойлера` brings the noise back. The
+  picture stays on the phone, survives sign-out as on Android, and shows in full colour; tinted and clear home
+  screens keep the noise.
 - iOS: a placed QR widget gets a new pass in the background: when iOS wakes the app, or the app opens, and the pass
   is older than an hour, the app fetches it again, as Android's hourly refresh does, though iOS decides how often
   that happens.
