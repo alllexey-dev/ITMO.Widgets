@@ -1,14 +1,15 @@
 # Requests
 
 `Заявки и справки` lists the student's own Заявки from my.itmo (certificates, applications) with their status and the
-handling office's comment. Read-only for now. The code is the `:shared:feature-requests` module; the spec is issue
-#592 (this screen #708). Vocabulary: [GLOSSARY.md](../../GLOSSARY.md#requests).
+handling office's comment; a request opens its sheet with the fields as entered and the application PDF. Read-only
+for now. The code is the `:shared:feature-requests` module; the spec is issue #592 (the list #708, the sheet #709).
+Vocabulary: [GLOSSARY.md](../../GLOSSARY.md#requests).
 
-Not here yet, each with its own issue: the request sheet with the fields and the application PDF (#709), the bell
-event when a status changes (#710), filing a request from a native form (#712) and cancelling one (#713). The seams
-they build on: `RequestRow.id` and `Request.templateId` name the request and its template, a row is a plain
-`ListRow` that gains `onClick` for the sheet, and `RequestsRepositoryImpl.refresh` is where the previous and the new
-answer meet, as `TuitionRepositoryImpl` hands them to its bell events.
+Not here yet, each with its own issue: the bell event when a status changes (#710), filing a request from a native
+form (#712) and cancelling one (#713). The seams they build on: `RequestRow.id` and `Request.templateId` name the
+request and its template; `RequestsRepositoryImpl.refresh` is where the previous and the new answer meet, as
+`TuitionRepositoryImpl` hands them to its bell events; `RequestDetails.isOpen` (the sheet's tag is neither
+`processed` nor `rejected`) is where a cancel action would appear on the sheet, under the header.
 
 ## Open requests
 
@@ -43,10 +44,67 @@ my.itmo again once; a failure keeps the stored answer and its count.
   name; `Подана 12 ноября`, or `Подана 1 декабря · обновлена 3 декабря` when my.itmo changed it on a later day
   (dates in Moscow, the year only outside the current one); my.itmo's status in a pill, primary while open, success
   when final; the office's comment in full under it, with character references decoded (`htmlText`). Comments run to
-  a few hundred characters and are not cut: there is no sheet to read the rest in yet.
-- A row is one element for TalkBack and VoiceOver and opens nothing.
+  a few hundred characters and are not cut.
+- A row is one element for TalkBack and VoiceOver; a tap opens the request's sheet. The row draws no chevron.
 - States: loading (no stored answer yet); `Заявок нет` for none; `Не удалось загрузить` with the error and `Повторить`
   when nothing is stored and the request failed. Pull to refresh on both platforms.
+
+## Sheet
+
+`AppRoutes.RequestDetails(requestId)`, a sheet at the tall height (`SheetPolicy.TALL`, so it does not jump when the
+fields arrive) titled `Заявка`, over `RequestSheetViewModel` (Android `ui/RequestSheet.kt` and `RequestSheetRoute.kt`,
+iOS `iosApp/Sources/Features/Requests/RequestSheet.swift`). `RequestSheetPresenter` builds every text. Top to bottom:
+
+1. **Header**: the request's name as a heading, the list's dates line and my.itmo's status in a pill (primary while
+   open, success when final), read as one heading. It comes from the stored list at once; for a request the list lacks
+   (a deep link to an id) the name and status come from my.itmo's answer and there is no dates line.
+2. **Комментарий**: the office's comment from the stored list in full, selectable. Hidden without one.
+3. **Файлы**: the request's print files (`print_files` of `GET /api/requests/my/{id}`), with their count. Hidden when
+   my.itmo lists none.
+4. **Данные заявки**: the fields as entered, in my.itmo's order, the label over the value. `My ITMO не показывает полей этой заявки`
+   when the request has none.
+
+While my.itmo answers, sections 3 and 4 are a spinner; a failure with nothing of this process kept is
+`Не удалось загрузить`, the reason and `Повторить` in their place, while the header and the comment stay.
+
+### Fields
+
+Each field is my.itmo's `entered_fields` entry, label and value with character references decoded and trimmed:
+
+| my.itmo kind | Shown |
+| --- | --- |
+| `text`, `number`, anything unknown | the text as entered |
+| `date` (`dd.MM.yyyy`) | `1 сентября 2025`; a value that is no such date stays as written |
+| `date_time` (`dd.MM.yyyy HH:mm`) | `18 декабря 2026, 14:30`; otherwise as written |
+| `option` (one choice) | the chosen option's text as my.itmo sends it |
+| several options | my.itmo's text as sent (`В банк, По месту работы`); the app does not split or reorder it |
+| `file` | `Файл - в My ITMO` in the secondary colour: my.itmo gives no way to download an attached file |
+| empty value of any kind | `Не заполнено` in the secondary colour |
+
+The format of a field with several options was not seen live; the sheet shows whatever text my.itmo sends.
+
+### Files: the application and ready documents
+
+my.itmo lists print files per request; each has a name and a download id.
+
+- **The application** (`Заявление`) is the file whose id is the request's own: the PDF my.itmo generates from the
+  entered fields, the one my.itmo offers as "download the request". Every request seen live has exactly this one.
+- **A ready document** (`Готовый документ`) is any other numeric id: a document the office attaches as the result
+  (a signed certificate, say). Not seen live; it is downloaded the same way, by its own id.
+- A file without a numeric id (a path) cannot be downloaded here: no action, `Открывается только в My ITMO` in a pill.
+
+Two entries with the same id are the same bytes and show once. A tap downloads the file through
+`requests.downloadMyRequest(id)` and opens it: Android an `ACTION_VIEW` intent on a `content://` URI with a read grant
+(`Нет приложения для этого файла` on the file when no app opens it), iOS Quick Look. One file at a time:
+
+- **In progress**: a spinner in place of the download icon; taps do nothing.
+- **Failed**: a red pill on the file, `Нет сети` offline or `Не скачалось` for anything else, and a retry icon; a tap
+  tries again. A file whose download lands after sign-out is not saved.
+- **Offline**: the header and the comment show from the stored list; the fields and files show if this process has
+  fetched them, else the error with `Повторить`; a file tap fails with `Нет сети`.
+
+A downloaded file keeps my.itmo's name made safe (core's `AttachmentNames`), with `.pdf` added to a PDF (detected by
+its `%PDF-` header) that lacks it; anything else opens as `application/octet-stream`.
 
 ## Data
 
@@ -62,15 +120,25 @@ my.itmo again once; a failure keeps the stored answer and its count.
   `Обновлено N ч назад` (core's `updatedAgo`); a later successful refresh drops the line. Errors map in core's
   `toMyItmoAppError`; an answer MyItmoApi cannot decode is its redacted `MyItmoException.Decode`. A file that cannot
   be written is `AppError.Unknown` and changes nothing.
-- **Privacy.** Nothing goes to Backend or a widget, nothing is logged; exception messages carry no request text.
+- **The sheet's answer** (`requests.getMyRequest(id)`, `GET /api/requests/my/{id}`) is kept in memory only, per
+  request, for this process: it is shown at once on the next opening and asked again. Sign-out drops it; an answer
+  that lands after sign-out is dropped.
+- **Downloaded files.** Only the last opened file is kept, in the app's cache (Android `cacheDir/request-files`, iOS
+  `tmp/request-files`), which no backup includes. Both platforms share core's `AttachmentFiles`
+  ([ISU messages](isu-messages.md) use another folder of it). Sign-out removes the folder (`SessionDataCleaner`
+  `requests`), and so does a stored list of another account found at the next sign-in.
+- **Privacy.** Requests, fields and files are personal. Nothing goes to Backend or a widget, nothing is logged;
+  exception messages and `toString` carry no request text.
 - **Demo.** `DemoMode` is checked before the client: the demo answers with `DemoRequests` (four fictional requests,
-  one in work, one with a long comment) and sends nothing (`RequestsDemoGateTest`).
+  one in work, one with a long comment) and sends nothing (`RequestsDemoGateTest`). Their sheets have fictional
+  fields of every kind and a small generated one-page PDF (`DemoPdf`) as the application; one has a ready document.
 
 ## iOS
 
 `RequestsScreen` is a SwiftUI screen over the same view model (`Routes+Requests.swift`, `RouteFeature.REQUESTS`); the
-Профиль row comes from the same `ProfileEntrySource` through `MeViewModel`. Snapshot tests:
-`iosApp/Tests/SnapshotTests/Features/RequestsSnapshotTests.swift` over `RequestsSamples`, the list also at AX1.
+Профиль row comes from the same `ProfileEntrySource` through `MeViewModel`. A row opens `RequestSheet` through
+`AppRouter` (a SwiftUI sheet). Snapshot tests: `iosApp/Tests/SnapshotTests/Features/RequestsSnapshotTests.swift` over
+`RequestsSamples` and `RequestSheetSamples`, the list and the sheet also at AX1.
 
 ## Tests
 
@@ -80,5 +148,10 @@ my.itmo again once; a failure keeps the stored answer and its count.
   dates, the open rule with an unknown number and an empty label, none, offline from the stored answer with its age,
   an ITMO error and an undecodable answer, a write failure, sign-out (also while a request is on its way) and another
   account's file; the row with and without a count, before any answer, and its 3-hour refresh.
-- `RequestsScreenTest` (texts and touch targets), `RequestsScreenshotTest` (baselines in
-  `shared/feature-requests/screenshots/`), `RequestsModuleTest`.
+- `RequestSheetViewModelTest`: every field type and an empty request, the header from my.itmo for a request the list
+  lacks, offline and `Повторить`, the memory-only answer, the application and a ready file downloaded and opened, a
+  failed download and its retry, no viewer, bytes that are no PDF, sign-out and another account removing the files.
+  `RequestsDemoGateTest` also opens every demo file.
+- `RequestsScreenTest` (texts, touch targets, a row opening its sheet), `RequestSheetTest` (texts, touch targets,
+  a file tap, `Повторить`), `RequestsScreenshotTest` (baselines in `shared/feature-requests/screenshots/`),
+  `RequestsModuleTest`; app `AttachmentFoldersTest` (every folder is a FileProvider path).

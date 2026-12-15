@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.feature.requests.di
 import dev.alllexey.itmoapi.myitmo.MyItmoClient
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
+import dev.alllexey.itmowidgets.core.files.AttachmentFolders
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.storage.AppDirectories
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
@@ -26,6 +27,7 @@ class RequestsModuleTest {
                 AcademicTimeProvider::class,
                 AppDirectories::class,
                 AppDispatchers::class,
+                AttachmentFolders::class,
             ),
         )
     }

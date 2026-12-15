@@ -1,10 +1,10 @@
-package dev.alllexey.itmowidgets.feature.messages.data
+package dev.alllexey.itmowidgets.core.files
 
 /**
- * A file name ISU gave, safe as one path segment: no separators, control characters or leading dots, at most 120
- * characters with the extension kept.
+ * A file name a service gave (an ISU attachment, a request's print file), safe as one path segment: no separators,
+ * control characters or leading dots, at most 120 characters with the extension kept.
  */
-internal object AttachmentNames {
+object AttachmentNames {
 
     fun safe(name: String): String {
         val cleaned = name.map { if (it in FORBIDDEN || it.code < 0x20) '_' else it }.joinToString("").trim().trimStart('.')

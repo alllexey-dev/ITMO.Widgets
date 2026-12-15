@@ -54,7 +54,7 @@ The iOS app renders the same pages from the same page model
 kit (`ItmoListGroup`, `ItmoRow`, `ItmoSwitchRow`) on the Me tab's stack ([iOS app](ios.md#settings-and-diagnostics)). Nothing
 renders until the page is loaded, so stored values never animate in. Rows a
 platform does not offer are hidden through `PlatformCapabilities`: on iOS the
-quick settings tile, the spoiler animation and the custom spoiler image. The
+quick settings tile and the spoiler animation. The
 root's notifications row says `запрещены в системе` while iOS denies them (or
 has not asked yet); the BARS row opens `BarsLoginSheet`. The error journal is
 shared as plain text through the share sheet; a Kotlin crash shows on the next

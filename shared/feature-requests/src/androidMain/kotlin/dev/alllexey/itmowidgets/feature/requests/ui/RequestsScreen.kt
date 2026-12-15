@@ -39,6 +39,8 @@ data class RequestsActions(
     val onBack: () -> Unit = {},
     val onRefresh: () -> Unit = {},
     val onRetry: () -> Unit = {},
+    /** A request's sheet by its id. */
+    val onOpen: (Long) -> Unit = {},
 )
 
 /** Tags for host tests. */
@@ -49,7 +51,8 @@ object RequestsTestTags {
 /**
  * `Заявки и справки` (docs/features/requests.md): the student's own requests, newest filed first, each with its dates,
  * my.itmo's status in a pill and the office's comment in full; `2 в работе` under the title; the stored answer dimmed
- * under `Обновлено 2 ч назад` when my.itmo did not answer. Rows open nothing yet. Stateless; [RequestsRoute] feeds it.
+ * under `Обновлено 2 ч назад` when my.itmo did not answer. A row opens the request's sheet. Stateless; [RequestsRoute]
+ * feeds it.
  */
 @Composable
 fun RequestsScreen(state: RequestsUiState, actions: RequestsActions, modifier: Modifier = Modifier) {
@@ -86,9 +89,9 @@ fun RequestsScreen(state: RequestsUiState, actions: RequestsActions, modifier: M
                         is RequestsContent.Shown -> {
                             val stale = state.stale
                             if (stale != null) {
-                                StaleContent(stale.asString()) { Requests(content.rows) }
+                                StaleContent(stale.asString()) { Requests(content.rows, actions.onOpen) }
                             } else {
-                                Requests(content.rows)
+                                Requests(content.rows, actions.onOpen)
                             }
                         }
                     }
@@ -99,15 +102,18 @@ fun RequestsScreen(state: RequestsUiState, actions: RequestsActions, modifier: M
 }
 
 @Composable
-private fun Requests(rows: List<RequestRow>) {
+private fun Requests(rows: List<RequestRow>, onOpen: (Long) -> Unit) {
     ListGroup {
-        rows.forEach { row -> item { Request(row) } }
+        rows.forEach { row -> item { Request(row) { onOpen(row.id) } } }
     }
 }
 
-/** The name, the dates, the status pill and the office's comment, read as one item by a screen reader. */
+/**
+ * The name, the dates, the status pill and the office's comment, read as one item by a screen reader; a tap opens
+ * the request's sheet.
+ */
 @Composable
-private fun Request(row: RequestRow) {
+private fun Request(row: RequestRow, onClick: () -> Unit) {
     ListRow(
         row.name,
         Modifier.semantics(mergeDescendants = true) {}.testTag(RequestsTestTags.ROW),
@@ -118,6 +124,7 @@ private fun Request(row: RequestRow) {
                 Text(notice, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
             }
         },
+        onClick = onClick,
     )
 }
 

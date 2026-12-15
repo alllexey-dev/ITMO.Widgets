@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.Preferences
 import dev.alllexey.itmoapi.itmoid.TokenStorage
 import dev.alllexey.itmowidgets.R
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
+import dev.alllexey.itmowidgets.core.files.AndroidAttachmentFiles
+import dev.alllexey.itmowidgets.core.files.AttachmentFolders
 import dev.alllexey.itmowidgets.core.platform.AndroidPlatformCapabilities
 import dev.alllexey.itmowidgets.core.platform.AppForeground
 import dev.alllexey.itmowidgets.core.platform.FileSecureStore
@@ -51,7 +53,10 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.binds
 import org.koin.dsl.module
 
-/** Storage and the platform ports over it (`SecureStore`, the lock, the capabilities), and the app's foreground. */
+/**
+ * Storage and the platform ports over it (`SecureStore`, the lock, the capabilities, the folders of downloaded files),
+ * and the app's foreground.
+ */
 val storageModule = module {
     singleOf(::AndroidKeystoreTokenCipher) { bind<TokenCipher>() }
     // One writer of `myitmo_tokens.enc`: MyItmoApi's token storage and the session's store are the same instance.
@@ -91,6 +96,12 @@ val storageModule = module {
     single<CrossProcessLock> { SingleProcessLock() }
     single<PlatformCapabilities> { AndroidPlatformCapabilities }
     single<AppForeground> { ProcessAppForeground() }
+    // Downloaded files for the system viewer, one cache folder per feature, shared through the `FileProvider`.
+    single<AttachmentFolders> {
+        val context = androidContext()
+        val dispatchers = get<AppDispatchers>()
+        AttachmentFolders { folder -> AndroidAttachmentFiles(context, dispatchers, folder) }
+    }
 }
 
 private const val TOKEN_FILE_NAME = "myitmo_tokens.enc"

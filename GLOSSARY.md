@@ -70,6 +70,14 @@ _Avoid_: certificate (in Russian UI text), документ
 A Заявка whose status is not known to be final; the count Профиль shows. Only `Обработана` is known final today.
 _Avoid_: открытая, активная, незакрытая
 
+**Заявление**:
+The PDF my.itmo generates from a Заявка's entered fields; the print file whose download id is the request's own.
+_Avoid_: бланк, application PDF (in UI text)
+
+**Готовый документ**:
+Any other print file of a Заявка, attached by the office as the result (a signed Справка, say).
+_Avoid_: результат, вложение
+
 ### English interface
 
 The English catalog (`values-en/`, ADR 0042) uses one term for each of these. The Russian is the source text.

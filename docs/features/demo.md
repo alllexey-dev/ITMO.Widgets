@@ -64,7 +64,8 @@ Non-obvious per-area rules:
   refuses.
 - `Оплата обучения` has no row: the demo student is on a budget place (`DemoTuition`), no request is sent.
 - `Заявки и справки` lists four fictional requests (`DemoRequests`), one in work and three processed, one with a
-  long office comment; Профиль says `1 в работе`. No request is sent.
+  long office comment; Профиль says `1 в работе`. Each opens a sheet with fictional fields of every kind; the
+  application is a generated one-page PDF, and one processed request also has a ready document. No request is sent.
 - Room booking: the campus map's form opens on the demo's bookable rooms with the fictional phone
   `DemoRoomBookings.PHONE`; `Забронировать` in the form and `Отменить бронь` on the map and in `Брони аудиторий` end in
   the `DemoUnavailable` text (`RoomBookingGatewayImpl`), no request is sent.

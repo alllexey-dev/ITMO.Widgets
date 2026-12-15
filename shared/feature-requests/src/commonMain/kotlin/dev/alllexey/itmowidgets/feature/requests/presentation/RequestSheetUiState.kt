@@ -1,0 +1,70 @@
+package dev.alllexey.itmowidgets.feature.requests.presentation
+
+import dev.alllexey.itmowidgets.core.text.UiText
+
+/**
+ * The sheet of one request (docs/features/requests.md#sheet). [header] is the request's name, dates and status, from
+ * the stored list at once (from my.itmo's answer for a request the list lacks), null until either is there; [notice]
+ * the office's comment in full; [content] the files and fields my.itmo answers for the request.
+ */
+data class RequestSheetUiState(
+    val header: RequestHeader? = null,
+    val notice: String? = null,
+    val content: RequestSheetContent = RequestSheetContent.Loading,
+)
+
+/** [dates] is `Подана 12 ноября · обновлена 3 декабря`, null for a request the stored list lacks. */
+data class RequestHeader(val name: String, val dates: UiText?, val status: UiText, val open: Boolean)
+
+sealed interface RequestSheetContent {
+    /** my.itmo has not answered yet and no answer of this process is kept. */
+    data object Loading : RequestSheetContent
+
+    /** my.itmo did not answer and nothing is kept: [text] says why, the sheet offers `Повторить`. */
+    data class Failed(val text: UiText) : RequestSheetContent
+
+    /** The print files, then the fields; [fields] empty when my.itmo lists none. */
+    data class Shown(val files: List<RequestFileRow>, val fields: List<RequestFieldRow>) : RequestSheetContent
+}
+
+/**
+ * A print file: [name] my.itmo's file name (`Файл заявки` without one), [kind] `Заявление` (the request's own
+ * application), `Готовый документ` (another download id) or `Файл заявки` (no id), [status] what a tap does, [note] the reason a download
+ * failed or why the file does not open here. [key] names the file for [RequestSheetViewModel.openFile].
+ */
+data class RequestFileRow(
+    val key: String,
+    val name: UiText,
+    val kind: UiText,
+    val status: RequestFileStatus,
+    val note: UiText? = null,
+)
+
+enum class RequestFileStatus {
+    /** A tap downloads and opens it. */
+    READY,
+
+    /** On its way: a spinner, a tap does nothing. */
+    DOWNLOADING,
+
+    /** The last download failed ([RequestFileRow.note]); a tap tries again. */
+    FAILED,
+
+    /** my.itmo gives no id to download it by: no action. */
+    UNAVAILABLE,
+}
+
+/**
+ * A field of the request: [label] over [value]. [quiet] draws the value in the secondary colour: `Не заполнено`, or
+ * a file field, whose file is only on my.itmo.
+ */
+data class RequestFieldRow(val label: String, val value: UiText, val quiet: Boolean = false)
+
+/** What the sheet asks of its platform. */
+sealed interface RequestSheetEvent {
+    /**
+     * Show the downloaded print file [key] at [uri] (`content://` or `file://`) in the system viewer; without one the
+     * platform calls [RequestSheetViewModel.onOpenFailed].
+     */
+    data class OpenFile(val key: String, val uri: String, val mimeType: String) : RequestSheetEvent
+}

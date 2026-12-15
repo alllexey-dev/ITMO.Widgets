@@ -6,12 +6,6 @@ publication or deployment.
 
 ## Unreleased
 
-- Campus map on Android and iOS: `Забронировать` on a coworking or meeting room (and the quiet coworking) opens a form
-  with the day, start and end, name, participants and phone (prefilled from my.itmo); the app checks my.itmo.ru's rules
-  before sending, names the room and time for a last check, sends once, and after a lost answer looks for the booking
-  in `bookings/my` instead of sending again. The card lists the student's own bookings of the room with
-  `Отменить бронь`, which `Брони аудиторий` now has too; classrooms and halls say they are booked on my.itmo.ru. The
-  demo refuses writes ([docs](docs/features/map.md#booking)).
 - `Брони аудиторий` in Профиль on Android and iOS: the own room bookings from my.itmo, upcoming first with the
   nearest on top, then the past and cancelled ones folded, each with its room, day and hours, event, organizer or
   co-bookers and status; read-only, kept on the device for offline, a fixture in the demo
@@ -24,17 +18,35 @@ publication or deployment.
   screen title say how many requests are in work, counting every request whose status is not known to be final.
   The demo shows four fictional requests. Android and iOS.
 - For developers: new module `:shared:feature-requests` and route `AppRoutes.Requests`.
+- A tap on a request opens its sheet: the status, the office's comment, the fields as entered (dates as dates, an
+  empty field as `Не заполнено`) and the request's files. A tap on `Заявление` or a ready document downloads it and
+  opens it in the system viewer, with a spinner while it loads and the reason when it fails. Opened files are kept
+  only in the cache, the last one at a time, and are removed on sign-out. The demo sheets have fictional fields and a
+  generated PDF. Android and iOS.
+- For developers: `AttachmentFiles` moved from `:shared:feature-messages` to core (`core.files`), one cache folder per
+  feature (`AttachmentFolder`); the FileProvider keeps `isu-files` and gains `request-files`. New route
+  `AppRoutes.RequestDetails`.
 - iOS: the QR widget's spoiler draws noise in the code's colours, as on Android, instead of the pass symbol with
   its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an
   hour after the pass sheet loaded it; `qr-pass-v1.json` gains `savedAt`, the pass's load time.
 - iOS: the QR widget comes in medium and large sizes as well, as Android's resizes: the code and its spoiler are a
   square centred in the tile, and the large tile draws the signed-out and no-pass messages bigger.
+- iOS: the QR widget's spoiler can be your own picture, as on Android: `Изображение спойлера` in the pass settings
+  opens the photo picker and a square crop with rotate; `Сбросить изображение спойлера` brings the noise back. The
+  picture stays on the phone, survives sign-out as on Android, and shows in full colour; tinted and clear home
+  screens keep the noise.
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.
 - Campus map: the card of a room MyITMO lets students book shows the bookable days and the picked day from 08:00 to
   23:00 in half hours, free and busy, with the free time in words; a new place chip `Можно забронировать` lists such
   rooms. Other people's bookings reach the app only as busy times, never cached; reads retry MyITMO's occasional
   HTTP 500. The demo offers its coworkings and meeting rooms with made-up busy hours.
+- Campus map on Android and iOS: `Забронировать` on a coworking or meeting room (and the quiet coworking) opens a form
+  with the day, start and end, name, participants and phone (prefilled from my.itmo); the app checks my.itmo.ru's rules
+  before sending, names the room and time for a last check, sends once, and after a lost answer looks for the booking
+  in `bookings/my` instead of sending again. The card lists the student's own bookings of the room with
+  `Отменить бронь`, which `Брони аудиторий` now has too; classrooms and halls say they are booked on my.itmo.ru. The
+  demo refuses writes ([docs](docs/features/map.md#booking)).
 - Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
   the app language the shared formatters read now follows the capture's locale, so birthdays on Today read
   "Tomorrow, 8 September" instead of Russian month names.
@@ -49,6 +61,8 @@ publication or deployment.
   foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, with the demo banner
   under the content beside it; phones, in landscape too, and flip phones keep the bar. The shell provides the
   window's size classes to every screen as a plain model (ADR 0045). The content still stretches on a wide window.
+- For developers: CI resolves Maven Central through Google's mirror first (an init script the setup actions put
+  into the Gradle home), so a job that misses the Gradle home cache no longer fails on Maven Central's 429.
 - Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`
   appearance is gone, since `green-narrow` already checks the narrow layout, and 27 kit previews that repeated a
   screen's state or another kit preview are gone from `shared/designsystem`.
