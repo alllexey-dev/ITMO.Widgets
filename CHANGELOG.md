@@ -52,9 +52,10 @@ publication or deployment.
   keeps its zoom and pan across recreation, and after process death also reopens the building, the floor and the
   selected room instead of the lesson's room.
 - Android, foldables and tablets: on a window at least 840 dp wide and not phone-short (an unfolded book-style
-  foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, with the demo banner
-  under the content beside it; phones, in landscape too, and flip phones keep the bar. The shell provides the
-  window's size classes to every screen as a plain model (ADR 0045). The content still stretches on a wide window.
+  foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, centred along its
+  height, with the demo banner under the content beside it; phones, in landscape too, and flip phones keep the
+  bar. The shell provides the window's size classes to every screen as a plain model (ADR 0045). The content
+  still stretches on a wide window.
 - Foldables and tablets: on a window wider than 640 dp the content of every tab and pushed screen is a centred column
   of 640 dp beside the rail instead of stretching to the edges; the headers and the background still span the window,
   the pagers (Расписание's weeks, Спорт, a Зачётка subject) still swipe from either edge, the campus map stays full
