@@ -141,9 +141,30 @@ class BookingCheckTest {
     }
 
     @Test
-    fun theFormIsOfferedForGroupsWithoutApprovalAndForTheQuietCoworking() {
-        assertTrue(BookingScope.offersForm(room.copy(needsApproval = false)))
-        assertTrue(BookingScope.offersForm(room.copy(needsApproval = true, categoryId = 1262)))
-        assertFalse(BookingScope.offersForm(room.copy(needsApproval = true, categoryId = 5)))
+    fun theFormIsOfferedForTheGroupOfCoworkingsAndMeetingRoomsOnly() {
+        assertTrue(BookingScope.offersForm(room.copy(groupId = 4)))
+        // The quiet coworking is a category of group 4.
+        assertTrue(BookingScope.offersForm(room.copy(groupId = 4, categoryId = 1262)))
+        // The general classrooms take competing requests and are still booked on the site.
+        assertFalse(BookingScope.offersForm(room.copy(groupId = 6, competingRequests = true)))
+        assertFalse(BookingScope.offersForm(room.copy(groupId = 2)))
+        assertFalse(BookingScope.offersForm(room.copy(groupId = 0, categoryId = 1262)))
+    }
+
+    @Test
+    fun someoneElsesBookingThatIsNotAgreedLeavesTheTimeOpenOnlyInARoomTakingCompetingRequests() {
+        val competing = room.copy(groupId = 6, competingRequests = true)
+        val strict = room.copy(groupId = 4, competingRequests = false)
+
+        assertFalse(competing.takenBy(statusId = 2, own = false))
+        assertTrue(strict.takenBy(statusId = 2, own = false))
+        // Agreed takes the time everywhere, and so does the student's own booking in any busy status.
+        listOf(competing, strict).forEach { room ->
+            assertTrue(room.takenBy(statusId = 1, own = false))
+            assertTrue(room.takenBy(statusId = 2, own = true))
+            assertTrue(room.takenBy(statusId = 6, own = true))
+        }
+        // A booking without a status takes the time, as nobody can tell it is not agreed.
+        assertTrue(competing.takenBy(statusId = null, own = false))
     }
 }

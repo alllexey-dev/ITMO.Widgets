@@ -6,6 +6,7 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingScope
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BusyInterval
 import dev.alllexey.itmowidgets.feature.map.domain.booking.DaySlots
 import dev.alllexey.itmowidgets.shared.feature.map.MapStrings
@@ -127,7 +128,7 @@ object CampusMapSamples {
     private val moscow = TimeZone.of("Europe/Moscow")
     private val today = LocalDate(2026, 12, 15)
     private val now = LocalDateTime(today, LocalTime(12, 10)).toInstant(moscow)
-    private val coworking = BookableRoom(isuRoomId = 262, categoryId = 1, minDays = 0, maxDays = 7)
+    private val coworking = BookableRoom(isuRoomId = 262, categoryId = 1, minDays = 0, maxDays = 7, groupId = BookingScope.COWORKINGS_AND_MEETING_ROOMS)
     private val bookablePlaces = listOf(PlaceChip(Place.BOOKABLE, Place.BOOKABLE.text, selected = false)) + places
 
     private val coworkingCard = RoomCard(

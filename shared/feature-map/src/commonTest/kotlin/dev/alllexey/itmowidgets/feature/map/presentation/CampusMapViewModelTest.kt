@@ -462,7 +462,7 @@ class CampusMapViewModelTest {
     }
 
     @Test
-    fun aRoomOfAGroupWithoutApprovalOffersTheFormForThePickedDay() = runTest(main.dispatcher) {
+    fun aRoomOfTheGroupOfCoworkingsOffersTheFormForThePickedDay() = runTest(main.dispatcher) {
         val vm = viewModel(lesson(room = "2403"), availability = FakeAvailability(rooms = mapOf(59L to ROOM_2403)))
         collect(vm)
         vm.pickBookingDate(TODAY.plus(DatePeriod(days = 2)))
@@ -474,15 +474,16 @@ class CampusMapViewModelTest {
     }
 
     @Test
-    fun aRoomOfAGroupThatNeedsApprovalIsBookedOnTheSite() = runTest(main.dispatcher) {
-        val hall = ROOM_2403.copy(needsApproval = true)
+    fun aRoomOfAnotherGroupIsBookedOnTheSite() = runTest(main.dispatcher) {
+        // A general classroom: group 6 takes competing requests, and still the app does not book it.
+        val hall = ROOM_2403.copy(groupId = 6, competingRequests = true)
         val booking = assertNotNull(plan(viewModel(lesson(room = "2403"), availability = FakeAvailability(rooms = mapOf(59L to hall)))).room?.booking)
 
         assertNull(booking.form)
         assertEquals(UiText.Res(MapStrings.map_booking_on_site), booking.onSite)
-        // The quiet coworking category needs approval, and the form still offers it.
+        // The quiet coworking is a category of group 4: the form offers it.
         val quiet = assertNotNull(
-            plan(viewModel(lesson(room = "2403"), availability = FakeAvailability(rooms = mapOf(59L to hall.copy(categoryId = 1262))))).room?.booking,
+            plan(viewModel(lesson(room = "2403"), availability = FakeAvailability(rooms = mapOf(59L to ROOM_2403.copy(categoryId = 1262))))).room?.booking,
         )
         assertNotNull(quiet.form)
     }
@@ -664,7 +665,7 @@ class CampusMapViewModelTest {
         }
 
         /** 2403 (ISU 59), bookable a week ahead. */
-        val ROOM_2403 = BookableRoom(isuRoomId = 59, categoryId = 1, minDays = 0, maxDays = 7)
+        val ROOM_2403 = BookableRoom(isuRoomId = 59, categoryId = 1, minDays = 0, maxDays = 7, groupId = 4)
 
         fun busy(date: LocalDate, from: LocalTime, to: LocalTime) =
             BusyInterval(LocalDateTime(date, from).toInstant(MOSCOW), LocalDateTime(date, to).toInstant(MOSCOW))

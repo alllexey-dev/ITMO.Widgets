@@ -63,8 +63,15 @@ core's `RoomBookingGateway` to `:shared:feature-booking` ([Room booking](booking
   `Свободного времени нет`, `На сегодня время вышло`) is what screen readers read.
 - Busy time: `getRoomBookings(category, date, [1, 2, 5, 6, 8])`, the statuses that occupy a room as the site asks for
   them. The answer lists every room of the category with the owners' names and ISU numbers: the data layer keeps only
-  `start` and `end` of the room's bookings (`BusyInterval`) and drops the rest at once. It is read anew for every room
-  and day, never cached, logged or stored; a room missing from the answer is an error, not a free day.
+  `start` and `end` of the room's bookings that take the time (`BusyInterval`) and drops the rest at once. It is read
+  anew for every room and day, never cached, logged or stored; a room missing from the answer is an error, not a free
+  day.
+- Competing requests (`BookableRoom.competingRequests`, the group's `can_book_unconfirmed`; on 2026-12-15 only group 6
+  `Общий аудиторный фонд` has it): as on my.itmo.ru, someone else's booking that is not agreed (status other than 1)
+  does not take the time there, so another student may still ask for it and staff choose. Agreed bookings and the
+  student's own ones (by booking id among `RoomBookingGateway`'s own bookings) take it everywhere; in every other room,
+  and in a room of an unknown group, every busy status does (`BookableRoom.takenBy`). The card's strip and the form's
+  overlap rule both read this busy time.
 - Retries: every read retries an HTTP 5xx twice (`retryingRead`, 0.4 s then 0.8 s): `roomsInCategory` sometimes
   answers 500 and succeeds on a retry. Writes are never retried.
 - `Можно забронировать` is the first place chip when the building has a room with a bookable day ahead; it lists
@@ -72,18 +79,19 @@ core's `RoomBookingGateway` to `:shared:feature-booking` ([Room booking](booking
 - The picked day (`CampusMapViewModel.pickBookingDate`, `RoomBookingView.date`) stays picked for the next bookable
   room that has it; the form opens on it.
 - Demo: the plan's coworkings, meeting rooms and conference halls that have an ISU id can be booked a week ahead,
-  with made-up busy hours per room and day (the halls need approval and are booked on my.itmo.ru); the form opens
+  with made-up busy hours per room and day (the coworkings and meeting rooms are in group 4, the halls in a made-up
+  group and booked on my.itmo.ru); the form opens
   with the demo phone, and `Забронировать` and `Отменить бронь` end in the demo's `DemoUnavailable` text: nothing is
   sent.
 
 ### Which rooms the app books
 
-`BookingScope`: every room of a group that needs no approval (`can_book_unconfirmed` true: the coworkings and meeting
-rooms), plus the quiet coworking (category 1262), whose group needs approval but whose seats are booked like a
-coworking's. Classrooms and halls (the other groups that need approval) keep the availability and say
-`Эту аудиторию бронируют на my.itmo.ru` instead of `Забронировать`. Widening the form is a change of this data: the form
-already says `Бронь пройдёт согласование: до решения она «Отправлена»` for a group that needs approval
-(`BookableRoom.needsApproval`), and a booking MyITMO answers with status 2 ends in `Бронь отправлена`.
+`BookingScope.FORM_GROUPS`: the rooms of MyITMO's group 4 `Коворкинги и переговорные` (the coworkings, the meeting
+rooms, the quiet coworking's seats in category 1262, ITMO PLACE, the university museum). Every other group, whatever its
+`can_book_unconfirmed`, keeps the availability and says `Эту аудиторию бронируют на my.itmo.ru` instead of
+`Забронировать`. Widening the form is a change of this data. Staff decide every booking (MyITMO answers status 2): the
+form says `Бронь пройдёт согласование: до решения она «Отправлена»` for every room it is offered for, and the result
+follows the status of the answer.
 
 ### Form
 
@@ -102,12 +110,12 @@ building.
    - the end not after the start: `Конец должен быть позже начала`; shorter than 30 minutes:
      `Бронь не короче 30 минут`;
    - a start that has passed: `Это время уже прошло`;
-   - overlapping a busy status (1, 2, 5, 6, 8): `Пересекается с другой бронью: 12:30–13:30`;
+   - overlapping the busy time (see Competing requests above): `Пересекается с другой бронью: 12:30–13:30`;
    - no name: `Введите название`;
    - the participants: `Участников: от 1 до 6` (`не меньше 1` without a maximum);
    - the phone: `Номер в виде +7 (XXX) XXX-XX-XX` (10 digits, or 11 starting with 7 or 8, with `+`, `(`, `)`, `-` and spaces, are sent in that form).
 2. **Confirm.** `Проверьте бронь`: `Аудитория`, `Когда` (`ср, 16 дек., 14:00–16:00`), the name, the participants and
-   the phone, with the approval note; `Забронировать` or `Назад`. Nothing is sent before this step.
+   the phone, with the note that staff decide the booking; `Забронировать` or `Назад`. Nothing is sent before this step.
 3. **Send.** The day's busy time is read once more and the rules checked again (a new problem goes back to the form
    with it shown); then one `createBooking`. The sheet cannot be closed while it is on its way.
 4. **Result.**
@@ -228,8 +236,9 @@ walk from the target entrance.
 - Screenshot tests use a placeholder instead of the GL view, which renders nothing in tests; the native view is
   checked on a device.
 - `RoomAvailabilityRepositoryImplTest` (host) runs the booking reads over MyItmoApi on synthetic answers: the join,
-  the horizon, the retries, what is dropped from the occupancy, the demo; `BookingRulesTest` and `BookingTextsTest`
-  cover the horizon, the half hours and the texts; `BookingCheckTest` every rule of the form and `BookingScope`.
+  the horizon, the retries, what is dropped from the occupancy, competing requests, the demo; `BookingRulesTest` and
+  `BookingTextsTest` cover the horizon, the half hours and the texts; `BookingCheckTest` every rule of the form,
+  `BookingScope` and `BookableRoom.takenBy`.
 - `RoomBookingFormViewModelTest` (common) takes the form through its steps over `FakeRoomBookingGateway`: the
   defaults, the errors, the confirmation, one send, the re-check before it, every result, the lost answer and its
   check, the phone kept out of the saved state; `CampusMapViewModelTest` the form arguments, the own bookings and

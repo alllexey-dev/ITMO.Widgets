@@ -8,9 +8,11 @@ import kotlinx.datetime.plus
  * A plan room that MyITMO's booking service offers: [isuRoomId] is the booking `room_id` (the plan's `isu:room_id`),
  * [categoryId] the category whose occupancy holds it. [minDays] and [maxDays] are the booking horizon in days from
  * today (Moscow), the narrower of the category's and the room's own; [maxDays] is exclusive (7: today + 6 is the last
- * bookable day, checked live on 2026-12-14) and null when neither sets it. [groupId] is the room group; a group whose
- * bookings MyITMO's staff confirm has [needsApproval] (its `can_book_unconfirmed` false). [minCapacity] and
- * [maxCapacity] bound the number of participants, null when the room sets no bound.
+ * bookable day, checked live on 2026-12-14) and null when neither sets it. [groupId] is the room group (0 when
+ * unknown). [competingRequests] is the group's `can_book_unconfirmed`: in such a room someone else's booking that is not
+ * agreed does not take the time, so another person may still ask for it and staff choose ([takenBy]); it says nothing
+ * about approval, which every booking goes through. [minCapacity] and [maxCapacity] bound the number of participants,
+ * null when the room sets no bound.
  */
 data class BookableRoom(
     val isuRoomId: Long,
@@ -18,12 +20,19 @@ data class BookableRoom(
     val minDays: Int = 0,
     val maxDays: Int? = null,
     val groupId: Long = 0,
-    val needsApproval: Boolean = false,
+    val competingRequests: Boolean = false,
     val minCapacity: Int? = null,
     val maxCapacity: Int? = null,
 ) {
     /** The app offers its own form for it ([BookingScope]); otherwise it is booked on my.itmo.ru. */
     val formOffered: Boolean get() = BookingScope.offersForm(this)
+
+    /**
+     * Whether a booking in an occupying status ([statusId], null when MyITMO sent none) takes the room's time, as
+     * my.itmo.ru decides it: always the student's [own] and an agreed one (status 1); someone else's in another status
+     * only where the room takes no [competingRequests]. A booking without a status takes the time.
+     */
+    fun takenBy(statusId: Int?, own: Boolean): Boolean = !competingRequests || own || statusId == null || statusId == AGREED
 
     /** The fewest participants the room takes: [minCapacity], at least 1. */
     val fewestParticipants: Int get() = (minCapacity ?: 1).coerceAtLeast(1)
@@ -47,6 +56,9 @@ data class BookableRoom(
 
         /** The most days the date picker offers. */
         const val MAX_DAYS = 14
+
+        /** MyITMO's status `Согласована`. */
+        const val AGREED = 1
     }
 }
 

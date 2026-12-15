@@ -203,7 +203,7 @@ private fun ColumnScope.Edit(form: RoomBookingFormContent.Edit, actions: RoomBoo
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
     )
-    form.approval?.let { Text(it.asString(), margin, color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium) }
+    Text(form.approval.asString(), margin, color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
 }
 
 /** A time picked from the day's half hours; a busy or past one, or an end before the start, cannot be picked. */
@@ -249,7 +249,7 @@ private fun ColumnScope.Confirm(confirm: RoomBookingFormContent.Confirm) {
             Text(row.value.asString(), style = ItmoTheme.typography.bodyLarge)
         }
     }
-    confirm.approval?.let { Text(it.asString(), Modifier.padding(horizontal = spacing.group), color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium) }
+    Text(confirm.approval.asString(), Modifier.padding(horizontal = spacing.group), color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
 }
 
 @Composable

@@ -4,10 +4,12 @@ import dev.alllexey.itmoapi.itmoid.TokenSet
 import dev.alllexey.itmoapi.itmoid.TokenStorage
 import dev.alllexey.itmoapi.myitmo.MyItmoClient
 import dev.alllexey.itmoapi.myitmo.MyItmoConfiguration
+import dev.alllexey.itmowidgets.core.booking.OwnRoomBooking
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
+import dev.alllexey.itmowidgets.core.testing.FakeRoomBookingGateway
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BusyInterval
@@ -35,8 +37,9 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 /**
- * The booking service over the real MyItmoApi client on a `MockEngine`, with synthetic answers: two groups, three
- * categories, and an occupancy whose owners are made up. Every name and number in it is fictional.
+ * The booking service over the real MyItmoApi client on a `MockEngine`, with synthetic answers: two groups (4, the
+ * coworkings the form books, and 6, with `can_book_unconfirmed`), three categories, and an occupancy whose owners are
+ * made up. Every name and number in it is fictional except the two group ids.
  */
 class RoomAvailabilityRepositoryImplTest {
 
@@ -46,11 +49,12 @@ class RoomAvailabilityRepositoryImplTest {
 
         val rooms = assertIs<AppResult.Success<Map<Long, BookableRoom>>>(result).value
         // 501: category 7 days, room 14 -> 7. 601: category without a bound, the room's 3 days after 1 day.
-        // 501's group books without approval; 601's needs it. A zero capacity is no bound.
+        // 501 is in group 4, which the form books; 601 in group 6, which takes competing requests. A zero capacity is
+        // no bound.
         assertEquals(
             mapOf(
-                501L to BookableRoom(501, 9201, minDays = 0, maxDays = 7, groupId = 9101, needsApproval = false, maxCapacity = 6),
-                601L to BookableRoom(601, 9203, minDays = 1, maxDays = 3, groupId = 9102, needsApproval = true, minCapacity = 10, maxCapacity = 120),
+                501L to BookableRoom(501, 9201, minDays = 0, maxDays = 7, groupId = 4, competingRequests = false, maxCapacity = 6),
+                601L to BookableRoom(601, 9203, minDays = 1, maxDays = 3, groupId = 6, competingRequests = true, minCapacity = 10, maxCapacity = 120),
             ),
             rooms,
         )
@@ -133,6 +137,28 @@ class RoomAvailabilityRepositoryImplTest {
     }
 
     @Test
+    fun inARoomTakingCompetingRequestsOnlyAgreedAndOwnBookingsTakeTheTime() = test { harness ->
+        harness.gateway.own.value = listOf(
+            OwnRoomBooking(9006, 601, Instant.parse("2026-12-16T15:00:00Z"), Instant.parse("2026-12-16T16:00:00Z"), OwnRoomBooking.SENT, "Своя"),
+        )
+        val room = BookableRoom(601, 9203, groupId = 6, competingRequests = true)
+
+        val busy = assertIs<AppResult.Success<List<BusyInterval>>>(harness.repository().busy(room, DATE)).value
+
+        // 9004, someone else's sent booking, leaves the time open; 9005 is agreed, 9006 the student's own.
+        assertEquals(
+            listOf(
+                BusyInterval(Instant.parse("2026-12-16T11:00:00Z"), Instant.parse("2026-12-16T12:00:00Z")),
+                BusyInterval(Instant.parse("2026-12-16T15:00:00Z"), Instant.parse("2026-12-16T16:00:00Z")),
+            ),
+            busy,
+        )
+        // Elsewhere the same occupancy takes the time in every busy status.
+        val elsewhere = assertIs<AppResult.Success<List<BusyInterval>>>(harness.repository().busy(room.copy(competingRequests = false), DATE)).value
+        assertEquals(3, elsewhere.size)
+    }
+
+    @Test
     fun theOccupancyIsReadAnewEveryTime() = test { harness ->
         val repository = harness.repository()
         repository.busy(BookableRoom(501, 9201), DATE)
@@ -158,7 +184,8 @@ class RoomAvailabilityRepositoryImplTest {
         assertEquals(setOf(4242L), rooms.keys)
         assertTrue(busy.all { it.end > it.start })
         assertEquals(busy, assertIs<AppResult.Success<List<BusyInterval>>>(repository.busy(rooms.getValue(4242), DATE)).value)
-        assertEquals(BookableRoom(4242, 9001, maxDays = 7, groupId = 9101, needsApproval = false, minCapacity = 1, maxCapacity = 20), rooms.getValue(4242))
+        assertEquals(BookableRoom(4242, 9001, maxDays = 7, groupId = 4, minCapacity = 1, maxCapacity = 20), rooms.getValue(4242))
+        assertTrue(rooms.getValue(4242).formOffered)
         assertEquals(rooms.getValue(4242), assertIs<AppResult.Success<BookableRoom?>>(repository.room(4242)).value)
         assertEquals(emptyList<HttpRequestData>(), harness.requests)
     }
@@ -185,6 +212,7 @@ class RoomAvailabilityRepositoryImplTest {
         val clock = FakeClock(Instant.parse("2026-12-15T09:10:00Z"))
         val requests = mutableListOf<HttpRequestData>()
         val demo = FakeDemoMode()
+        val gateway = FakeRoomBookingGateway()
 
         /** How many more times a path (with its query, if given so) answers HTTP 500 before it succeeds. */
         val failures = mutableMapOf<String, Int>()
@@ -236,7 +264,7 @@ class RoomAvailabilityRepositoryImplTest {
             override fun now(): Instant = clock.now()
         }
 
-        fun repository() = RoomAvailabilityRepositoryImpl(client, demo, time, AppDispatchers(dispatcher, dispatcher, dispatcher))
+        fun repository() = RoomAvailabilityRepositoryImpl(client, demo, time, AppDispatchers(dispatcher, dispatcher, dispatcher), gateway)
     }
 
     private companion object {
@@ -250,14 +278,14 @@ class RoomAvailabilityRepositoryImplTest {
 
         val GROUPS_JSON = """
             {"error_code":null,"error_message":null,"result":[
-              {"group_id":9101,"group_name":"Синтетические коворкинги","can_book_unconfirmed":true},
-              {"group_id":9102,"group_name":"Синтетические аудитории","can_book_unconfirmed":false}
+              {"group_id":4,"group_name":"Синтетические коворкинги","can_book_unconfirmed":false},
+              {"group_id":6,"group_name":"Синтетические аудитории","can_book_unconfirmed":true}
             ]}
         """.trimIndent()
 
         val CATEGORIES_JSON = mapOf(
-            "9101" to """{"error_code":null,"error_message":null,"result":[{"category_id":9201,"category_name":"Синтетический корпус","min_days":0,"max_days":7}]}""",
-            "9102" to """{"error_code":null,"error_message":null,"result":[
+            "4" to """{"error_code":null,"error_message":null,"result":[{"category_id":9201,"category_name":"Синтетический корпус","min_days":0,"max_days":7}]}""",
+            "6" to """{"error_code":null,"error_message":null,"result":[
                 {"category_id":9202,"category_name":"Синтетический зал","min_days":0,"max_days":30},
                 {"category_id":9203,"category_name":"Синтетические аудитории","min_days":null,"max_days":null}]}""",
         )
@@ -271,7 +299,8 @@ class RoomAvailabilityRepositoryImplTest {
                 {"room_id":501,"room_name":"Тот же коворкинг ещё раз","room_number":"1","min_booking_days":5,"max_booking_days":6}]}""",
         )
 
-        // Two bookings of 501 and one of another room; the owners and events are made up.
+        // Two bookings of 501, three of 601 (9006 is the student's own) and one of another room; the owners and events are
+        // made up.
         val OCCUPANCY_JSON = """
             {"error_code":null,"error_message":null,"result":[
               {"room_id":501,"room_name":"Синтетический коворкинг","room_number":"1","address":"","bookings":[
@@ -279,6 +308,13 @@ class RoomAvailabilityRepositoryImplTest {
                  "owner_isu":100001,"owner_fio":"Фамилия Имя","status":{"status_id":2,"status_name":"Отправлена"}},
                 {"booking_id":9002,"booking_name":"Мероприятие","start_datetime":"2026-12-16T16:00:00+03:00","end_datetime":"2026-12-16T17:00:00+03:00",
                  "owner_isu":100001,"owner_fio":"Фамилия Имя","status":{"status_id":1,"status_name":"Согласована"}}]},
+              {"room_id":601,"room_name":"Синтетическая аудитория","room_number":"2","address":"","bookings":[
+                {"booking_id":9004,"booking_name":"Мероприятие","start_datetime":"2026-12-16T10:00:00+03:00","end_datetime":"2026-12-16T11:30:00+03:00",
+                 "owner_isu":100001,"owner_fio":"Фамилия Имя","status":{"status_id":2,"status_name":"Отправлена"}},
+                {"booking_id":9005,"booking_name":"Мероприятие","start_datetime":"2026-12-16T14:00:00+03:00","end_datetime":"2026-12-16T15:00:00+03:00",
+                 "owner_isu":100002,"owner_fio":"Фамилия Имя","status":{"status_id":1,"status_name":"Согласована"}},
+                {"booking_id":9006,"booking_name":"Мероприятие","start_datetime":"2026-12-16T18:00:00+03:00","end_datetime":"2026-12-16T19:00:00+03:00",
+                 "owner_isu":100003,"owner_fio":"Фамилия Имя","status":{"status_id":2,"status_name":"Отправлена"}}]},
               {"room_id":502,"room_name":"Другая","room_number":"3","address":"","bookings":[
                 {"booking_id":9003,"booking_name":"Мероприятие","start_datetime":"2026-12-16T09:00:00+03:00","end_datetime":"2026-12-16T10:00:00+03:00",
                  "owner_isu":100002,"owner_fio":"Фамилия Имя","status":{"status_id":2,"status_name":"Отправлена"}}]}

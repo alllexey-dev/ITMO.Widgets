@@ -39,13 +39,15 @@ publication or deployment.
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.
 - Campus map: the card of a room MyITMO lets students book shows the bookable days and the picked day from 08:00 to
   23:00 in half hours, free and busy, with the free time in words; a new place chip `Можно забронировать` lists such
-  rooms. Other people's bookings reach the app only as busy times, never cached; reads retry MyITMO's occasional
+  rooms. Other people's bookings reach the app only as busy times, never cached; in the general classrooms someone
+  else's booking that is not agreed yet leaves the time open, as on my.itmo.ru. Reads retry MyITMO's occasional
   HTTP 500. The demo offers its coworkings and meeting rooms with made-up busy hours.
-- Campus map on Android and iOS: `Забронировать` on a coworking or meeting room (and the quiet coworking) opens a form
-  with the day, start and end, name, participants and phone (prefilled from my.itmo); the app checks my.itmo.ru's rules
-  before sending, names the room and time for a last check, sends once, and after a lost answer looks for the booking
+- Campus map on Android and iOS: `Забронировать` on a coworking or meeting room, the quiet coworking included (MyITMO's
+  group of coworkings and meeting rooms), opens a form with the day, start and end, name, participants and phone
+  (prefilled from my.itmo); the app checks my.itmo.ru's rules before sending, says that staff will decide the booking,
+  names the room and time for a last check, sends once, and after a lost answer looks for the booking
   in `bookings/my` instead of sending again. The card lists the student's own bookings of the room with
-  `Отменить бронь`, which `Брони аудиторий` now has too; classrooms and halls say they are booked on my.itmo.ru. The
+  `Отменить бронь`, which `Брони аудиторий` now has too; every other room says it is booked on my.itmo.ru. The
   demo refuses writes ([docs](docs/features/map.md#booking)).
 - Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
   the app language the shared formatters read now follows the capture's locale, so birthdays on Today read

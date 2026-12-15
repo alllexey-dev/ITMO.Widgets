@@ -5,6 +5,7 @@ import dev.alllexey.itmoapi.myitmo.booking.BookingRoom
 import dev.alllexey.itmoapi.myitmo.booking.BookingRoomCategory
 import dev.alllexey.itmoapi.myitmo.booking.BookingRoomGroup
 import dev.alllexey.itmoapi.myitmo.booking.RoomOccupancy
+import dev.alllexey.itmowidgets.core.booking.RoomBookingGateway
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
 import dev.alllexey.itmowidgets.core.network.toMyItmoAppError
@@ -22,6 +23,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -37,14 +39,17 @@ import kotlinx.datetime.LocalDate
  * The catalog of bookable rooms (groups -> categories -> `roomsInCategory`) holds no one's data: it is kept in memory
  * for the process, a part that failed is asked again on the next call; a session change forgets it, since what the
  * service offers may depend on the account. The occupancy (`roomBookings`) names the
- * people who booked: it is read anew on every call and turned into [BusyInterval]s at once; names, ISU numbers,
- * event names and booking ids are dropped here, never logged, stored or passed on.
+ * people who booked: it is read anew on every call and turned into [BusyInterval]s at once, keeping only the bookings
+ * that take the time ([BookableRoom.takenBy]); which of them are the student's own is told by [gateway]'s own
+ * bookings, matched by booking id. Names, ISU numbers, event names and booking ids are dropped here, never logged,
+ * stored or passed on.
  */
 class RoomAvailabilityRepositoryImpl(
     private val client: MyItmoClient,
     private val demo: DemoMode,
     private val time: AcademicTimeProvider,
     private val dispatchers: AppDispatchers,
+    private val gateway: RoomBookingGateway,
 ) : RoomAvailabilityRepository, SessionDataCleaner {
 
     private val lock = Mutex()
@@ -76,7 +81,10 @@ class RoomAvailabilityRepositoryImpl(
         return appResultOf({ if (it is RoomNotInAnswer) AppError.NotFound else it.toMyItmoAppError() }) {
             withContext(dispatchers.io) {
                 val occupancy = retryingRead { client.booking.getRoomBookings(room.categoryId, date, OCCUPYING_STATUSES) }
-                occupancy.firstOrNull { it.roomId == room.isuRoomId }?.busy() ?: throw RoomNotInAnswer()
+                val slots = occupancy.firstOrNull { it.roomId == room.isuRoomId } ?: throw RoomNotInAnswer()
+                // Only a room that takes competing requests needs to know which bookings are own.
+                val own = if (room.competingRequests) gateway.observeOwn().first().mapTo(HashSet()) { it.id } else emptySet()
+                slots.busy(room, own)
             }
         }
     }
@@ -156,8 +164,8 @@ class RoomAvailabilityRepositoryImpl(
 
 /**
  * The bookable room with the horizon that applies: the later first day and the earlier last day of [category]'s and
- * the room's own (which of them the server applies is unknown); [group]'s `can_book_unconfirmed` false means its
- * bookings need approval (an unknown group counts as needing it). Null without a room id.
+ * the room's own (which of them the server applies is unknown); [group]'s `can_book_unconfirmed` is
+ * [BookableRoom.competingRequests] (false for an unknown group: everything busy takes the time). Null without a room id.
  */
 internal fun BookingRoom.toBookable(category: BookingRoomCategory, group: BookingRoomGroup?): BookableRoom? {
     if (roomId <= 0) return null
@@ -167,12 +175,17 @@ internal fun BookingRoom.toBookable(category: BookingRoomCategory, group: Bookin
         minDays = listOfNotNull(category.minDays, minBookingDays).maxOrNull()?.coerceAtLeast(0) ?: 0,
         maxDays = listOfNotNull(category.maxDays, maxBookingDays).minOrNull(),
         groupId = group?.groupId ?: 0,
-        needsApproval = group?.canBookUnconfirmed != true,
+        competingRequests = group?.canBookUnconfirmed == true,
         minCapacity = minCapacity?.takeIf { it > 0 },
         maxCapacity = maxCapacity?.takeIf { it > 0 },
     )
 }
 
-/** Only the times of the room's bookings: who booked, what for and the booking ids are dropped here. */
-internal fun RoomOccupancy.busy(): List<BusyInterval> =
-    bookings.map { BusyInterval(it.start, it.end) }.filter { it.end > it.start }
+/**
+ * Only the times of the bookings that take [room]'s time ([BookableRoom.takenBy]; [own] are the student's booking ids):
+ * who booked, what for and the booking ids are dropped here.
+ */
+internal fun RoomOccupancy.busy(room: BookableRoom, own: Set<Long>): List<BusyInterval> = bookings
+    .filter { room.takenBy(it.status?.statusId, it.bookingId in own) }
+    .map { BusyInterval(it.start, it.end) }
+    .filter { it.end > it.start }

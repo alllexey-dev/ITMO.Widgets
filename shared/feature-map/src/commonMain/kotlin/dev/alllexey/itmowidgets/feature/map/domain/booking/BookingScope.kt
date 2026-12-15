@@ -1,15 +1,19 @@
 package dev.alllexey.itmowidgets.feature.map.domain.booking
 
 /**
- * Which bookable rooms the app books itself in this version (docs/features/map.md "Booking"): every room of a group
- * that needs no approval (the coworkings and meeting rooms, `can_book_unconfirmed` true), plus the categories in
- * [FORM_CATEGORIES]. Classrooms and halls (groups that need approval, with longer horizons) show their availability
- * only and are booked on my.itmo.ru. Widening the form to more groups is a change of this data; the form already says
- * when a booking needs approval.
+ * Which bookable rooms the app books itself in this version (docs/features/map.md "Booking"): the rooms of the MyITMO
+ * groups in [FORM_GROUPS]. Every other group (classrooms, halls) shows its availability only and is booked on
+ * my.itmo.ru. Widening the form to more groups is a change of this data.
  */
 object BookingScope {
-    /** The quiet coworking (category 1262): its group needs approval, its seats are booked like a coworking's. */
-    val FORM_CATEGORIES: Set<Long> = setOf(1262L)
+    /**
+     * MyITMO's group 4 `Коворкинги и переговорные`: the coworkings, the meeting rooms, the quiet coworking's seats
+     * (category 1262), ITMO PLACE and the university museum (live on 2026-12-15).
+     */
+    const val COWORKINGS_AND_MEETING_ROOMS: Long = 4L
 
-    fun offersForm(room: BookableRoom): Boolean = !room.needsApproval || room.categoryId in FORM_CATEGORIES
+    /** The groups the form is offered for. */
+    val FORM_GROUPS: Set<Long> = setOf(COWORKINGS_AND_MEETING_ROOMS)
+
+    fun offersForm(room: BookableRoom): Boolean = room.groupId in FORM_GROUPS
 }

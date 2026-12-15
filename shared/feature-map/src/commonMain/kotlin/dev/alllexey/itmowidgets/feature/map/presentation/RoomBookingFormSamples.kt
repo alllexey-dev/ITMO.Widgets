@@ -7,6 +7,7 @@ import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingDraft
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingProblem
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingScope
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BusyInterval
 import dev.alllexey.itmowidgets.feature.map.domain.booking.DaySlots
 import dev.alllexey.itmowidgets.feature.map.domain.booking.SlotState
@@ -26,7 +27,7 @@ object RoomBookingFormSamples {
     private val today = LocalDate(2026, 12, 15)
     private val date = LocalDate(2026, 12, 16)
     private val now = LocalDateTime(today, LocalTime(12, 10)).toInstant(moscow)
-    private val room = BookableRoom(262, 1, minDays = 0, maxDays = 7, groupId = 1, minCapacity = 1, maxCapacity = 6)
+    private val room = BookableRoom(262, 1, minDays = 0, maxDays = 7, groupId = BookingScope.COWORKINGS_AND_MEETING_ROOMS, minCapacity = 1, maxCapacity = 6)
     private val args = RoomBookingFormArgs(262, "1419", "Кронверкский пр., 49", 3, date.toString())
     private val header get() = RoomBookingFormUiState(RoomBookingFormTexts.title(args.title), RoomBookingFormTexts.place(args))
     private val draft = BookingDraft(date, LocalTime(14, 0), LocalTime(16, 0), "Встреча проектной команды", 4, "+7 (900) 000-00-00")
@@ -54,7 +55,7 @@ object RoomBookingFormSamples {
             participants = participants,
             phone = phone,
             participantsHint = RoomBookingFormTexts.participants(bookable),
-            approval = RoomBookingFormTexts.approval(bookable),
+            approval = RoomBookingFormTexts.approval(),
             timeError = RoomBookingFormTexts.timeError(problems),
             nameError = RoomBookingFormTexts.nameError(problems),
             participantsError = RoomBookingFormTexts.participantsError(problems),
@@ -83,17 +84,13 @@ object RoomBookingFormSamples {
             ),
         )
 
-    /** A group that needs approval: the form says the booking stays `Отправлена` until confirmed. */
-    val Approval: RoomBookingFormUiState
-        get() = header.copy(content = edit(bookable = room.copy(needsApproval = true, categoryId = 1262)))
-
     /** What will be sent, before anything is. */
     val Confirm: RoomBookingFormUiState
-        get() = header.copy(content = RoomBookingFormContent.Confirm(RoomBookingFormTexts.confirmRows(args, draft, draft.phone), approval = null))
+        get() = header.copy(content = RoomBookingFormContent.Confirm(RoomBookingFormTexts.confirmRows(args, draft, draft.phone), RoomBookingFormTexts.approval()))
 
     /** The booking on its way. */
     val Sending: RoomBookingFormUiState
-        get() = header.copy(content = RoomBookingFormContent.Confirm(RoomBookingFormTexts.confirmRows(args, draft, draft.phone), approval = null, sending = true))
+        get() = header.copy(content = RoomBookingFormContent.Confirm(RoomBookingFormTexts.confirmRows(args, draft, draft.phone), RoomBookingFormTexts.approval(), sending = true))
 
     private val period get() = RoomBookingFormTexts.period(date, draft.start, draft.end)
 

@@ -64,7 +64,8 @@ class RoomBookingFormViewModelTest {
         assertEquals("+7 (900) 000-00-00", form.phone)
         assertEquals("2", form.participants)
         assertEquals(UiText.Res(MapStrings.map_book_participants_range, listOf(2, 6)), form.participantsHint)
-        assertNull(form.approval)
+        // Staff decide every booking: the form says so for every room it is offered for.
+        assertEquals(UiText.Res(MapStrings.map_book_approval), form.approval)
         assertNull(form.timeError)
         assertFalse(form.starts.first { it.time == LocalTime(8, 30) }.enabled)
         assertTrue(form.starts.first { it.time == LocalTime(9, 30) }.enabled)
@@ -171,10 +172,10 @@ class RoomBookingFormViewModelTest {
     @Test
     fun aBookingWaitingForApprovalSaysItIsSent() = runTest(main.dispatcher) {
         gateway.bookAnswer = RoomBookingWrite.Booked(7, OwnRoomBooking.SENT)
-        availability.rooms[262L] = COWORKING.copy(needsApproval = true, categoryId = 1262)
+        // A seat of the quiet coworking, a category of group 4.
+        availability.rooms[262L] = COWORKING.copy(categoryId = 1262)
         val vm = viewModel()
 
-        assertEquals(UiText.Res(MapStrings.map_book_approval), edit(vm).approval)
         val result = book(vm)
         assertEquals(FormOutcome.BOOKED, result.outcome)
         assertEquals(UiText.Res(MapStrings.map_book_sent), result.title)
@@ -244,7 +245,8 @@ class RoomBookingFormViewModelTest {
 
     @Test
     fun aRoomBookedOnTheSiteOrNoLongerListedHasNoForm() = runTest(main.dispatcher) {
-        availability.rooms[262L] = COWORKING.copy(needsApproval = true, categoryId = 5)
+        // A general classroom: group 6 takes competing requests and is booked on the site.
+        availability.rooms[262L] = COWORKING.copy(groupId = 6, competingRequests = true)
         assertEquals(RoomBookingFormContent.Unavailable(UiText.Res(MapStrings.map_booking_on_site)), content(viewModel()))
 
         availability.rooms.clear()
@@ -343,7 +345,7 @@ class RoomBookingFormViewModelTest {
         val MOSCOW = TimeZone.of("Europe/Moscow")
         val TODAY = LocalDate(2026, 12, 15)
         val TOMORROW = LocalDate(2026, 12, 16)
-        val COWORKING = BookableRoom(262, 1, minDays = 0, maxDays = 7, groupId = 1, minCapacity = 2, maxCapacity = 6)
+        val COWORKING = BookableRoom(262, 1, minDays = 0, maxDays = 7, groupId = 4, minCapacity = 2, maxCapacity = 6)
 
         val TIME = object : AcademicTimeProvider {
             override val timeZone: TimeZone = MOSCOW

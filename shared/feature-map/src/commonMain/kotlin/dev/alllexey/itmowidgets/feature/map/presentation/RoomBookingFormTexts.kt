@@ -34,8 +34,8 @@ internal object RoomBookingFormTexts {
     /** A room of a group the app does not book: it is booked on my.itmo.ru. */
     fun onSite(): UiText = UiText.Res(MapStrings.map_booking_on_site)
 
-    /** `Бронь пройдёт согласование: до решения она «Отправлена»` for a group whose bookings need approval. */
-    fun approval(room: BookableRoom): UiText? = if (room.needsApproval) UiText.Res(MapStrings.map_book_approval) else null
+    /** `Бронь пройдёт согласование: до решения она «Отправлена»`: every booking the form sends is decided by staff. */
+    fun approval(): UiText = UiText.Res(MapStrings.map_book_approval)
 
     /** `От 1 до 6 человек` or `Не меньше 2 человек`. */
     fun participants(room: BookableRoom): UiText {

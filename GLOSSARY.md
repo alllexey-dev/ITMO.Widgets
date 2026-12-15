@@ -47,8 +47,9 @@ A student another student added to their Бронь; only the owner, the орг�
 _Avoid_: участник, co-owner
 
 **Согласование**:
-The review by ITMO staff that a Бронь in a group without `can_book_unconfirmed` goes through: until it is decided the
-Бронь stays `Отправлена` (status 2). The app's form says so before sending.
+The review by ITMO staff that every new Бронь goes through: until it is decided the Бронь stays `Отправлена`
+(status 2). The app's form says so before sending. A group's `can_book_unconfirmed` is not about it: it only lets others
+ask for time that someone else's Бронь holds until that one is `Согласована`.
 _Avoid_: подтверждение, модерация, approval process (in UI text)
 
 **Ваши брони**:

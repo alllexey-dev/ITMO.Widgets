@@ -179,7 +179,7 @@ struct RoomBookingFormContentView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: ItmoSpacing.related) {
                     if let error = edit.phoneError { Text(verbatim: error.resolved).foregroundStyle(ItmoColor.error) }
-                    if let approval = edit.approval { Text(verbatim: approval.resolved) }
+                    Text(verbatim: edit.approval.resolved)
                 }
             }
         }
@@ -240,7 +240,7 @@ struct RoomBookingFormContentView: View {
             } header: {
                 Text(verbatim: AppStrings.string("map_book_confirm_title"))
             } footer: {
-                if let approval = confirm.approval { Text(verbatim: approval.resolved) }
+                Text(verbatim: confirm.approval.resolved)
             }
         }
         .itmoTint()

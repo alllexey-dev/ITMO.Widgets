@@ -34,12 +34,6 @@ internal class RoomBookingFormErrorsPreview {
     fun RoomBookingForm() = FormPreview(RoomBookingFormSamples.Errors)
 }
 
-internal class RoomBookingFormApprovalPreview {
-    @Preview(name = "approval", heightDp = SHEET_HEIGHT)
-    @Composable
-    fun RoomBookingForm() = FormPreview(RoomBookingFormSamples.Approval)
-}
-
 internal class RoomBookingFormConfirmPreview {
     @Preview(name = "confirm")
     @Composable

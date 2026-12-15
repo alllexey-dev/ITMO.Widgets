@@ -263,7 +263,7 @@ class RoomBookingFormViewModel(
             room == null || room.window(time.today()) == null -> RoomBookingFormContent.Unavailable(texts.unavailable())
             !room.formOffered -> RoomBookingFormContent.Unavailable(texts.onSite())
             state.step == Step.EDIT -> edit(state, room)
-            state.step == Step.CONFIRM -> RoomBookingFormContent.Confirm(confirmRows(state), texts.approval(room), state.sending)
+            state.step == Step.CONFIRM -> RoomBookingFormContent.Confirm(confirmRows(state), texts.approval(), state.sending)
             else -> result(state)
         }
         return header.copy(content = content)
@@ -295,7 +295,7 @@ class RoomBookingFormViewModel(
             participants = state.participants,
             phone = state.phone,
             participantsHint = RoomBookingFormTexts.participants(room),
-            approval = RoomBookingFormTexts.approval(room),
+            approval = RoomBookingFormTexts.approval(),
             timeError = RoomBookingFormTexts.timeError(shown),
             nameError = RoomBookingFormTexts.nameError(shown),
             participantsError = RoomBookingFormTexts.participantsError(shown),

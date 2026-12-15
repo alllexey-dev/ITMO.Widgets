@@ -69,7 +69,7 @@ data class OwnRoomBooking(
         /** Rejected, cancelled, done. */
         val INACTIVE_STATUSES: Set<Int> = setOf(3, 7, 8)
 
-        /** Sent: a new booking, until MyITMO's staff confirm it in a group that needs approval. */
+        /** Sent: a new booking, until MyITMO's staff decide it. */
         const val SENT: Int = 2
 
         /** Agreed. */

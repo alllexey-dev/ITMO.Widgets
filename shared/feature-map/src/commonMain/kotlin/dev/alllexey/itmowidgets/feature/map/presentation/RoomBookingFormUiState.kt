@@ -34,7 +34,7 @@ sealed interface RoomBookingFormContent {
     /**
      * The form: the bookable [days] with the picked one selected and its [day] (the half hours and the free time),
      * the [starts] and [ends] in half hours (a busy or past one disabled), the [name], [participants] and [phone] as
-     * typed, [participantsHint] `От 1 до 6`, [approval] when the group needs approval, and each field's error.
+     * typed, [participantsHint] `От 1 до 6`, [approval] that staff decide the booking, and each field's error.
      * [canContinue] once the day's busy time is known: `Далее` checks the rules, then shows [Confirm].
      */
     data class Edit(
@@ -48,7 +48,7 @@ sealed interface RoomBookingFormContent {
         val participants: String,
         val phone: String,
         val participantsHint: UiText,
-        val approval: UiText?,
+        val approval: UiText,
         val timeError: UiText? = null,
         val nameError: UiText? = null,
         val participantsError: UiText? = null,
@@ -58,10 +58,10 @@ sealed interface RoomBookingFormContent {
 
     /**
      * What will be sent, before anything is: the room, the day and hours, the name, the participants and the phone
-     * ([rows]), [approval] when the group needs approval; [sending] while the busy time is checked once more and the
+     * ([rows]), [approval] that staff decide the booking; [sending] while the busy time is checked once more and the
      * booking goes out.
      */
-    data class Confirm(val rows: List<ConfirmRow>, val approval: UiText?, val sending: Boolean = false) : RoomBookingFormContent
+    data class Confirm(val rows: List<ConfirmRow>, val approval: UiText, val sending: Boolean = false) : RoomBookingFormContent
 
     /** How it ended: [outcome] picks the buttons, [checking] while `bookings/my` is read again after a lost answer. */
     data class Result(
