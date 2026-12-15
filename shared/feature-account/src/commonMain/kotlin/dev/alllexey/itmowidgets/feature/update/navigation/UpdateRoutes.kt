@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.feature.update.navigation
 
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.AppRouteRegistration
+import dev.alllexey.itmowidgets.core.navigation.PaneRole
 import dev.alllexey.itmowidgets.core.navigation.RouteKind
 import dev.alllexey.itmowidgets.feature.update.domain.AppUpdate as CheckedUpdate
 import dev.alllexey.itmowidgets.feature.update.presentation.AppUpdateArgs
@@ -18,6 +19,9 @@ object UpdateRoutes {
     @Serializable
     data class AppUpdate(val args: AppUpdateArgs) : AppRoute {
         override val kind get() = RouteKind.SCREEN
+
+        /** A gate of its own: the offer stands alone over whatever was open, never beside it. */
+        override val paneRole get() = PaneRole.FULL_WINDOW
     }
 
     /** The key of the offer the shell's update check found. */

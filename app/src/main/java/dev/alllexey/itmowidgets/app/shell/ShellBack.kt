@@ -67,8 +67,11 @@ internal class ShellBack {
     /** The gesture while the finger is down over a previewing scene: the first and the latest event. */
     class Drag(val first: NavigationEvent, val latest: NavigationEvent)
 
-    /** A committed gesture, until the scene it popped to ([settleKey]) changes again. */
-    class Release(val drag: Drag, val settleKey: Any?)
+    /**
+     * A committed gesture, until the scene it popped to ([settleKey]) changes again; [inPlace] when it closed the
+     * second pane of a pair and kept the scene, until that pane has dissolved ([settleInPlace]).
+     */
+    class Release(val drag: Drag, val settleKey: Any?, val inPlace: Boolean = false)
 
     var drag by mutableStateOf<Drag?>(null)
         private set
@@ -89,9 +92,14 @@ internal class ShellBack {
         drag = null
     }
 
-    internal fun commit(settleKey: Any?) {
-        release = drag?.let { Release(it, settleKey) }
+    internal fun commit(settleKey: Any?, inPlace: Boolean = false) {
+        release = drag?.let { Release(it, settleKey, inPlace) }
         drag = null
+    }
+
+    /** The second pane a committed gesture closed in place has dissolved. */
+    internal fun settleInPlace() {
+        if (release?.inPlace == true) release = null
     }
 
     internal fun onScene(key: Any) {
@@ -128,7 +136,7 @@ internal fun rememberShellBack(sceneState: SceneState<AppRoute>, onBack: () -> U
     val scene = sceneState.currentScene
     SideEffect {
         handler.isBackEnabled = scene.previousEntries.isNotEmpty()
-        handler.previews = scene.previewsBack
+        handler.preview = scene.backPreviewMode
         handler.settleKey = sceneState.previousScenes.lastOrNull()?.key
     }
     DisposableEffect(system, handler) {
@@ -139,12 +147,29 @@ internal fun rememberShellBack(sceneState: SceneState<AppRoute>, onBack: () -> U
     return remember(back, displayState) { ShellBackState(back, displayState) }
 }
 
-private val Scene<AppRoute>.previewsBack: Boolean
-    get() = this !is OverlayScene && entries.lastOrNull()?.metadata?.get(BackPreviewKey) == true
+/** How the shell previews a Back from a scene. */
+private enum class BackPreviewMode {
+    /** It does not: the gesture is ignored until it commits (a tab root, a sheet). */
+    NONE,
+
+    /** The top screen previews it and `NavDisplay` holds the scene under it (a pushed screen). */
+    SCENE,
+
+    /** The second pane of a pair previews it and the scene stays, since Back keeps the first pane ([PaneScene]). */
+    PANE,
+}
+
+private val Scene<AppRoute>.backPreviewMode: BackPreviewMode
+    get() = when {
+        this is OverlayScene || entries.lastOrNull()?.metadata?.get(BackPreviewKey) != true -> BackPreviewMode.NONE
+        this is PaneScene && entries.size == 2 && backKeepsFirstPane -> BackPreviewMode.PANE
+        else -> BackPreviewMode.SCENE
+    }
 
 /**
  * The system's Back on the activity, where `NavDisplay`'s own handler used to be, so the entries' handlers composed
- * inside it still come first. A previewing gesture reaches `NavDisplay` held at 0; every commit pops through it.
+ * inside it still come first. A gesture previewed on the scene reaches `NavDisplay` held at 0, one previewed on a pane
+ * does not reach it at all; every commit pops through it.
  */
 private class SystemBackHandler(
     private val back: ShellBack,
@@ -154,31 +179,31 @@ private class SystemBackHandler(
     isBackEnabled = false,
     isForwardEnabled = false,
 ) {
-    var previews = false
+    var preview = BackPreviewMode.NONE
     var settleKey: Any? = null
-    private var previewing = false
+    private var previewing = BackPreviewMode.NONE
 
     override fun onBackStarted(event: NavigationEvent) {
-        previewing = previews
-        if (!previewing) return
+        previewing = preview
+        if (previewing == BackPreviewMode.NONE) return
         back.start(event)
-        display.backStarted(NavigationEvent(swipeEdge = event.swipeEdge))
+        if (previewing == BackPreviewMode.SCENE) display.backStarted(NavigationEvent(swipeEdge = event.swipeEdge))
     }
 
     override fun onBackProgressed(event: NavigationEvent) {
-        if (previewing) back.progress(event)
+        if (previewing != BackPreviewMode.NONE) back.progress(event)
     }
 
     override fun onBackCancelled() {
-        if (!previewing) return
-        previewing = false
+        if (previewing == BackPreviewMode.NONE) return
         back.cancel()
-        display.backCancelled()
+        if (previewing == BackPreviewMode.SCENE) display.backCancelled()
+        previewing = BackPreviewMode.NONE
     }
 
     override fun onBackCompleted() {
-        if (previewing) back.commit(settleKey)
-        previewing = false
+        if (previewing != BackPreviewMode.NONE) back.commit(settleKey, inPlace = previewing == BackPreviewMode.PANE)
+        previewing = BackPreviewMode.NONE
         display.backCompleted()
     }
 }
@@ -191,18 +216,23 @@ private val Standard = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 /**
  * The top screen's Back preview, on a pushed screen's layer: drawn from the gesture and, after a commit, from the pop's
- * timeline, which runs linearly over [ShellBack.DISSOLVE_MILLIS] because `NavDisplay` was held at 0.
+ * timeline, which runs linearly over [ShellBack.DISSOLVE_MILLIS] because `NavDisplay` was held at 0. In a pair it is
+ * the second pane's, within the pane ([PaneScene]).
  */
 @Composable
 internal fun Modifier.backPreview(): Modifier {
     val back = LocalShellBack.current ?: return this
-    val transition = LocalNavAnimatedContentScope.current.transition
+    // The first pane of a pair stays where it is: Back closes the pane beside it.
+    if (LocalPaneSlot.current == PaneSlot.FIRST) return this
+    // A second pane that Back closes in place follows its own transition; anything else the scene's.
+    val paneExit = LocalPaneExit.current
+    val transition = paneExit ?: LocalNavAnimatedContentScope.current.transition
     val leaving by transition.animateFloat(
         transitionSpec = { tween(ShellBack.DISSOLVE_MILLIS, easing = LinearEasing) },
         label = "backDissolve",
     ) { state -> if (state == EnterExitState.PostExit) 1f else 0f }
     return graphicsLayer {
-        val top = transition.targetState == EnterExitState.PostExit
+        val top = transition.targetState == EnterExitState.PostExit || (paneExit != null && back.drag != null)
         val drag = back.drag
         val release = back.release
         val frame = when {

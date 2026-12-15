@@ -128,6 +128,10 @@ screen). They run in every `shots` run, without `-Pshots.appearance=full`.
   opt in, so the set stays small. The shell's `unfolded` captures show the tabs on the rail and Сегодня's capped
   column (ADR 0045); the tab roots' captures are the screens alone, without the shell's chrome (`TodayScreen_now`
   without its frame, so it is not capped there).
+- The two panes have `unfolded` captures only (`ShellPanesScreenshotTest`, real screens over their samples):
+  `ShellPaneList` (Зачётка beside its placeholder), `ShellPaneRecordbook` (Зачётка and a subject),
+  `ShellPaneSchedule` (Расписание and a person's card), `ShellPaneSettings` (`Настройки` and `О приложении`),
+  `ShellPaneProfile` (Профиль and `Друзья`).
 - A screen whose only wide concern is the capped content column opts in to `unfolded` alone: `wide` of
   `@PreviewScreenshots` (`SettingsScreen_root`, `AppearanceScreen_default`, `RecordbookSubjectScreen_scores-bars`,
   `CampusMap_search`). The 360 dp windows would only repeat the phone there.
