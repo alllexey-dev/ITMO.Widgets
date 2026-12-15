@@ -184,9 +184,8 @@ internal fun ShellNavigationBar(selected: AppTab, onSelect: (AppTab) -> Unit, mo
 }
 
 /**
- * The rail: the same tabs, labels and icons as [ShellNavigationBar], from the top, so a keyboard covers the empty
- * end of the rail first. The shell already padded the status bar and the start side; the rail pads the navigation
- * bar below it.
+ * The rail: the same tabs, labels and icons as [ShellNavigationBar], centred along the window's height. The shell
+ * already padded the status bar and the start side; the rail pads the navigation bar below it.
  */
 @Composable
 internal fun ShellNavigationRail(selected: AppTab, onSelect: (AppTab) -> Unit, modifier: Modifier = Modifier) {

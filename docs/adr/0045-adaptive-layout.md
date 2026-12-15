@@ -20,7 +20,7 @@ What changes at each:
 
 - **Expanded width, height not compact** (an unfolded book-style foldable, about 840 x 700 dp; a tablet): the five
   tabs move from the bottom bar to a rail at the start side (`ItmoNavigationRail`, M3E's collapsed
-  `WideNavigationRail` on `surface`, the same labels and icons, the items from the top). The tab roots end after the
+  `WideNavigationRail` on `surface`, the same labels and icons, the items centred along it). The tab roots end after the
   rail (`LocalTabChromeWidth`); the demo banner, the only thing the bar area shows besides the tabs, moves to the
   bottom of the roots' column and pads the navigation bar, so `LocalTabChromeHeight` is the banner's height (or the
   navigation bar's without it). The snackbar sits beside the rail.

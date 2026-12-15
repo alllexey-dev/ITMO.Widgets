@@ -376,7 +376,7 @@ drawing its own variant.
 |---|---|
 | `AppTopBar`, `AppTopBarAction` | The WebView screens with a close button (the ITMO websites browser, the web sign-in): close, a title of up to two lines (one over an optional one-line subtitle, the page's host), trailing actions; every other pushed screen is `ItmoDetailScreen` |
 | `ItmoNavigationBar`, `ItmoNavigationBarItem` | Root tabs: M3E's `ShortNavigationBar`, a label on every tab, the FILL 1 icon on the selected one |
-| `ItmoNavigationRail`, `ItmoNavigationRailItem` | Root tabs on an expanded window (ADR 0045): M3E's collapsed `WideNavigationRail` on `surface`, the items from the top, labelled as on the bar |
+| `ItmoNavigationRail`, `ItmoNavigationRailItem` | Root tabs on an expanded window (ADR 0045): M3E's collapsed `WideNavigationRail` on `surface`, the items centred along it, labelled as on the bar |
 | `ContentState`, `ContentStateLoading` | Full and compact loading, empty and error states with an optional action |
 | `Skeleton` | First load without a cache, list or cards |
 | `LoadingPulse` | A shown value that a slower source is about to replace |
@@ -435,7 +435,7 @@ The Android shell (`app/shell/`, [architecture](architecture.md#navigation)) is 
   labels.
 - On an expanded window that is not of a compact height (an unfolded book-style foldable, a tablet; never a phone
   in landscape) the tabs are on a rail at the start side instead: `ItmoNavigationRail` (M3E's collapsed
-  `WideNavigationRail` on `surface`), the same labels and icons from the top. The roots sit beside it at the full
+  `WideNavigationRail` on `surface`), the same labels and icons, centred along it. The roots sit beside it at the full
   height; the demo banner is at the bottom of their column. The shell provides the window's size classes as
   `LocalWindowLayout` ([ADR 0045](adr/0045-adaptive-layout.md)); the content is capped ([Wide windows](#wide-windows)).
 - Every tab root has the root header (`ItmoRootScreen`, `app/shell/entries/TabRootFrames.kt`), one line: the title (`titleLarge`) and its subtitle (`bodyMedium`) on one baseline on the
