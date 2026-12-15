@@ -136,9 +136,9 @@ template (`requests.getRequestTemplate`) and goes one step at a time.
 - `user_can_apply_now = false`: `Сейчас эту заявку не подать` with the template's name and my.itmo's own reason, no
   form.
 - A visible or required field of a kind the app does not fill (a file, anything but the kinds below), now or after a
-  visibility update: `Эта заявка подаётся в My ITMO` with `Открыть My ITMO`, which opens my.itmo.ru in the app's
-  browser (`AppRoutes.ItmoWeb()`, the service root: the address of the requests section is not established). The demo
-  refuses the browser, as everywhere.
+  visibility update: `Эта заявка подаётся в My ITMO` with `Открыть My ITMO`, which opens the template's own form on
+  my.itmo.ru in the app's browser (`AppRoutes.ItmoWeb.myItmo("/requests/new/<id>")`, the address the site's catalog
+  links to). The demo refuses the browser, as everywhere.
 
 **1. Fields.** The name, my.itmo's description as plain text and `Обрабатывает: ...`, then the visible fields in
 my.itmo's order, a required one marked `*`, my.itmo's hint under it.

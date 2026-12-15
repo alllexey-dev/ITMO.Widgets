@@ -88,7 +88,7 @@ class RequestFormScreenTest {
 
         onNodeWithText("Открыть My ITMO").performClick()
 
-        assertEquals(listOf<AppRoute>(AppRoutes.ItmoWeb()), opened)
+        assertEquals(listOf<AppRoute>(AppRoutes.ItmoWeb.myItmo("/requests/new/2966")), opened)
     }
 
     @Test

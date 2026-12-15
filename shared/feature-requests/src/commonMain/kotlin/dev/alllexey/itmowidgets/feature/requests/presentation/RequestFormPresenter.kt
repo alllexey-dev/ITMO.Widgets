@@ -33,8 +33,12 @@ internal object RequestFormPresenter {
         return if (sections.isEmpty()) RequestCatalogContent.Empty else RequestCatalogContent.Shown(sections)
     }
 
-    /** The service root: my.itmo.ru has no known address of its requests section (issue #713). */
-    val website = AppRoutes.ItmoWeb()
+    /**
+     * The form of [templateId] on my.itmo.ru, `/requests/new/<id>` (the address the site's own catalog links to);
+     * the service's home page when the template is not known.
+     */
+    fun website(templateId: Long?): AppRoutes.ItmoWeb =
+        templateId?.let { AppRoutes.ItmoWeb.myItmo("/requests/new/$it") } ?: AppRoutes.ItmoWeb()
 
     fun header(form: RequestForm) = RequestFormHeader(
         name = form.name,

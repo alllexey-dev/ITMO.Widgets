@@ -152,7 +152,7 @@ object RequestFormSamples {
     )
 
     val onWebsite: RequestFormUiState =
-        RequestFormUiState(RequestFormContent.OnWebsite("Справка-вызов", RequestFormPresenter.website))
+        RequestFormUiState(RequestFormContent.OnWebsite("Справка-вызов", RequestFormPresenter.website(2966)))
 
     val loading: RequestFormUiState = RequestFormUiState()
 }

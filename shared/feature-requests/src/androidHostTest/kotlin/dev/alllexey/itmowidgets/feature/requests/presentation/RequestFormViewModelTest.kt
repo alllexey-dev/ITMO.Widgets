@@ -196,7 +196,7 @@ class RequestFormViewModelTest {
         form.select(11, "2")
         advanceUntilIdle()
 
-        assertEquals(RequestFormContent.OnWebsite("Справка с места учебы", AppRoutes.ItmoWeb()), form.uiState.value.content)
+        assertEquals(RequestFormContent.OnWebsite("Справка с места учебы", AppRoutes.ItmoWeb.myItmo("/requests/new/2706")), form.uiState.value.content)
     }
 
     @Test
@@ -205,7 +205,7 @@ class RequestFormViewModelTest {
 
         val form = harness.form().also { advanceUntilIdle() }
 
-        assertEquals(RequestFormContent.OnWebsite("Справка с места учебы", AppRoutes.ItmoWeb()), form.uiState.value.content)
+        assertEquals(RequestFormContent.OnWebsite("Справка с места учебы", AppRoutes.ItmoWeb.myItmo("/requests/new/2706")), form.uiState.value.content)
         assertEquals(listOf("/api/requests/2706"), harness.paths())
     }
 

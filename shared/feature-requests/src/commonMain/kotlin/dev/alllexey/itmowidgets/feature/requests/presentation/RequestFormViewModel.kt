@@ -414,7 +414,7 @@ class RequestFormViewModel(
             availability is RequestFormAvailability.Closed ->
                 RequestFormContent.Closed(form.name, RequestFormPresenter.closedReason(availability.reason))
             availability == RequestFormAvailability.OnWebsite || state.website ->
-                RequestFormContent.OnWebsite(form.name, RequestFormPresenter.website)
+                RequestFormContent.OnWebsite(form.name, RequestFormPresenter.website(state.templateId))
             state.step == Step.DONE && state.result != null -> RequestFormContent.Done(form.name, state.result, state.checking)
             state.step == Step.CONFIRM -> RequestFormContent.Confirming(
                 header = RequestFormPresenter.header(form),
