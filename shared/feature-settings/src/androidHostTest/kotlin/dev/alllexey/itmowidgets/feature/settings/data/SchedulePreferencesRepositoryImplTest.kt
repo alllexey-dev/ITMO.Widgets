@@ -40,6 +40,10 @@ class SchedulePreferencesRepositoryImplTest {
         }
         storage.setScheduleSportAutoSignEnabled(false)
         assertFalse(disabled.await())
+
+        assertTrue(repository.observeRoomBookingsEnabled().first())
+        storage.setScheduleRoomBookingsEnabled(false)
+        assertFalse(repository.observeRoomBookingsEnabled().first())
         assertFalse(ServicesOptInPreferences(dataStore).getCustomServicesEnabled())
     }
 }

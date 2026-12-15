@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import dev.alllexey.itmowidgets.core.friend.FriendRepository
 import dev.alllexey.itmowidgets.core.lesson.DayLesson
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
-import dev.alllexey.itmowidgets.core.lesson.SportMark
 import dev.alllexey.itmowidgets.core.model.UserSummary
 import dev.alllexey.itmowidgets.core.model.primaryGroup
 import dev.alllexey.itmowidgets.core.navigation.FriendSelectionContract
@@ -157,7 +156,7 @@ class FriendPickerViewModel(
 
         /** Where someone with today's [lessons] is at [now]: on a lesson, in a gap, before the first or done. */
         fun whereNow(lessons: List<DayLesson>, now: LocalTime): UiText {
-            val live = lessons.filter { it.change?.cancelled != true && it.sport != SportMark.QUEUED }.sortedBy { it.start }
+            val live = lessons.filter { it.countsAsLesson }.sortedBy { it.start }
             val current = live.firstOrNull { it.start <= now && now < it.end }
             val next = live.firstOrNull { it.start > now }
             return when {

@@ -19,6 +19,7 @@ import dev.alllexey.itmowidgets.core.services.BackendGate
 import dev.alllexey.itmowidgets.core.services.CustomServicesRepository
 import dev.alllexey.itmowidgets.core.session.SessionTokenStore
 import dev.alllexey.itmowidgets.core.sport.PendingSportBookingsRepository
+import dev.alllexey.itmowidgets.core.booking.RoomBookingGateway
 import dev.alllexey.itmowidgets.core.storage.AppDirectories
 import dev.alllexey.itmowidgets.core.storage.ScheduleCheckPreferences
 import dev.alllexey.itmowidgets.core.storage.WidgetSettingsPreferences
@@ -65,6 +66,7 @@ class ScheduleModuleTest {
                 WidgetSettingsPreferences::class,
                 SchedulePreferencesRepository::class,
                 PendingSportBookingsRepository::class,
+                RoomBookingGateway::class,
                 CustomServicesRepository::class,
                 TeacherLevelsRepository::class,
                 PersonPhotosRepository::class,

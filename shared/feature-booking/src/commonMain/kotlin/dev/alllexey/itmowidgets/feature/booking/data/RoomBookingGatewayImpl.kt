@@ -18,6 +18,7 @@ import dev.alllexey.itmowidgets.core.network.toMyItmoAppError
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.result.appResultOf
+import dev.alllexey.itmowidgets.core.schedule.ScheduleWidgetRefreshRequester
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.booking.data.demo.DemoRoomBookings
 import dev.alllexey.itmowidgets.feature.booking.domain.BookingStatus
@@ -41,7 +42,8 @@ import kotlin.time.Duration.Companion.seconds
  * (`booking.createBooking`, `cancelBooking`, `getUserStatus`), over the bookings of [repository]. Nothing is retried:
  * a booking whose answer is lost is looked for in `bookings/my` instead. After a write the bookings are read again at
  * once and after [followUp] in [scope], which outlives the screen, since MyITMO often answers the first read with the
- * state from before the write; [changes] ticks after each read.
+ * state from before the write; after each read [changes] ticks and the schedule widgets, which show the own bookings
+ * as rows, are asked for a new snapshot through [widgets].
  *
  * The demo refuses every write with [AppError.DemoUnavailable] and sends nothing. The phone is never logged or stored
  * here: it goes from the form to MyITMO.
@@ -54,6 +56,7 @@ class RoomBookingGatewayImpl internal constructor(
     private val dispatchers: AppDispatchers,
     private val scope: CoroutineScope,
     private val followUp: Duration,
+    private val widgets: ScheduleWidgetRefreshRequester = ScheduleWidgetRefreshRequester {},
 ) : RoomBookingGateway {
 
     constructor(
@@ -63,7 +66,8 @@ class RoomBookingGatewayImpl internal constructor(
         time: AcademicTimeProvider,
         dispatchers: AppDispatchers,
         scope: CoroutineScope,
-    ) : this(client, demo, repository, time, dispatchers, scope, FOLLOW_UP_DELAY)
+        widgets: ScheduleWidgetRefreshRequester,
+    ) : this(client, demo, repository, time, dispatchers, scope, FOLLOW_UP_DELAY, widgets)
 
     private val ticks = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
 
@@ -149,10 +153,12 @@ class RoomBookingGatewayImpl internal constructor(
     private suspend fun afterWrite(readNow: Boolean = true) {
         if (readNow) repository.refresh()
         ticks.tryEmit(Unit)
+        widgets.refreshScheduleWidgets()
         scope.launch {
             delay(followUp)
             repository.refresh()
             ticks.tryEmit(Unit)
+            widgets.refreshScheduleWidgets()
         }
     }
 
@@ -221,4 +227,8 @@ internal fun RoomBooking.toOwn() = OwnRoomBooking(
     end = end,
     statusId = status.id ?: 0,
     title = eventName,
+    roomName = room.name,
+    roomNumber = room.number,
+    building = room.building,
+    address = room.address,
 )

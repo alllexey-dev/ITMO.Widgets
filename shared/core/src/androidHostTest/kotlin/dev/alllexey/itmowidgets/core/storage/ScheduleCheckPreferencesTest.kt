@@ -20,8 +20,11 @@ class ScheduleCheckPreferencesTest {
     val temporaryFolder = TemporaryFolder()
 
     @Test
-    fun `sport auto sign and schedule changes start on`() = runTest {
+    fun `sport auto sign, room bookings and schedule changes start on`() = runTest {
         val preferences = ScheduleCheckPreferences(InMemoryPreferencesDataStore())
+
+        assertTrue(preferences.getScheduleRoomBookingsEnabled())
+        assertTrue(preferences.observeScheduleRoomBookingsEnabled().first())
 
         assertTrue(preferences.getScheduleSportAutoSignEnabled())
         assertTrue(preferences.observeScheduleSportAutoSignEnabled().first())
@@ -30,11 +33,15 @@ class ScheduleCheckPreferencesTest {
     }
 
     @Test
-    fun `persists both switches`() = runTest {
+    fun `persists the switches`() = runTest {
         val preferences = ScheduleCheckPreferences(InMemoryPreferencesDataStore())
 
         preferences.setScheduleSportAutoSignEnabled(false)
         preferences.setScheduleChangesEnabled(false)
+        preferences.setScheduleRoomBookingsEnabled(false)
+
+        assertFalse(preferences.getScheduleRoomBookingsEnabled())
+        assertFalse(preferences.observeScheduleRoomBookingsEnabled().first())
 
         assertFalse(preferences.getScheduleSportAutoSignEnabled())
         assertFalse(preferences.observeScheduleSportAutoSignEnabled().first())

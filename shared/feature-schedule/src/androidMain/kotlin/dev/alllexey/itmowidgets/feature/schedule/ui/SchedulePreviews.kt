@@ -72,6 +72,12 @@ internal class ScheduleFeedOverlapPreview {
     fun ScheduleFeed() = ItmoPreview { ScheduleFeedScreen(ScheduleSamples.Overlap, actions()) }
 }
 
+internal class ScheduleFeedBookingsPreview {
+    @Preview(name = "bookings", heightDp = SCREEN_HEIGHT)
+    @Composable
+    fun ScheduleFeed() = ItmoPreview { ScheduleFeedScreen(ScheduleSamples.Bookings, actions()) }
+}
+
 internal class ScheduleFeedEmptyPreview {
     @Preview(name = "empty", heightDp = SCREEN_HEIGHT)
     @Composable

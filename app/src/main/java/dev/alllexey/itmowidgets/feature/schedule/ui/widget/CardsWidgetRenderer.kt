@@ -100,7 +100,7 @@ object CardsWidgetRenderer {
             return views
         }
         val highlighted = lessons.indexOfFirst { it.state == WidgetLessonState.NOW }
-            .takeIf { it >= 0 } ?: lessons.indexOfFirst { !it.cancelled && !it.queued }
+            .takeIf { it >= 0 } ?: lessons.indexOfFirst { !it.cancelled && !it.queued && !it.roomBooking }
         val now = day.now.takeIf { offset == 0 }
         val heights = lessons.map { (if (it.state == WidgetLessonState.NOW && now != null) CURRENT_CARD else CARD).dp(scale) }
         val available = size.height - CHROME.dp(scale)
@@ -212,11 +212,12 @@ object CardsWidgetRenderer {
         return card
     }
 
-    /** The lesson type on a pill of its colour, or `отменена` and the queue on the warning tone. */
+    /** The lesson type on a pill of its colour, or `отменена`, the queue and an unconfirmed booking on the warning tone. */
     private fun chip(context: Context, colors: WidgetColors, texts: ScheduleWidgetTexts, card: RemoteViews, lesson: WidgetLesson) {
         val status = when {
             lesson.cancelled -> context.getString(R.string.lesson_pill_cancelled)
             lesson.queued -> texts.queue(lesson)
+            lesson.unconfirmed -> texts.unconfirmed()
             else -> null
         }
         if (status != null) {

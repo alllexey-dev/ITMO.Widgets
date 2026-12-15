@@ -137,12 +137,13 @@ private fun UserScheduleEntry(onBack: () -> Unit, navigator: Nav3AppNavigator) {
 
 /**
  * A lesson of the feed opens its sheet: a sport lesson or an own queue the sport tab's sheet when the redirect finds
- * the booking, the lesson sheet otherwise.
+ * the booking, the lesson sheet otherwise; a room booking opens its room on the map.
  */
 private fun SportDetailsRedirect.open(navigator: Nav3AppNavigator, target: LessonTarget) {
     when (target) {
         is LessonTarget.Lesson -> openLesson(navigator, target.args)
         is LessonTarget.PendingSport -> openPendingSport(navigator, target.args)
+        is LessonTarget.RoomBooking -> navigator.open(target.route)
     }
 }
 

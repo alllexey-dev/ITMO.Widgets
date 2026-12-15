@@ -99,11 +99,13 @@ enum ScheduleFeedModels {
 }
 
 extension AppRouter {
-    /// A lesson of any list opens its sheet: a timetable lesson or an own sport queue.
+    /// A lesson of any list opens its sheet: a timetable lesson or an own sport queue; an own room booking opens its
+    /// room on the map.
     func openLesson(_ target: LessonTarget) -> RouteOpening {
         switch onEnum(of: target) {
         case let .lesson(lesson): open(AppRoutes.LessonDetails(args: lesson.args))
         case let .pendingSport(sport): open(AppRoutes.PendingSportDetails(args: sport.args))
+        case let .roomBooking(booking): open(booking.route)
         }
     }
 }

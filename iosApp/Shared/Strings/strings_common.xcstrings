@@ -1645,6 +1645,30 @@
         }
       }
     },
+    "lesson_pill_unconfirmed" : {
+      "comment" : "Generated from strings_common.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "awaiting approval"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ждёт согласования"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ждетъ дозволенія"
+          }
+        }
+      }
+    },
     "lesson_remaining" : {
       "comment" : "Generated from strings_common.xml",
       "extractionState" : "manual",

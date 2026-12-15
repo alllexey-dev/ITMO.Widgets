@@ -207,7 +207,7 @@ private struct ClassicListLessonRow: View {
     @ViewBuilder
     private var marker: some View {
         let size = 7 * unit * scale
-        if lesson.queued {
+        if lesson.queued || lesson.isUnconfirmed {
             Circle().strokeBorder(colors.type(lesson.typeId), lineWidth: 1.5).frame(width: size, height: size)
                 .accessibilityHidden(true)
         } else {
@@ -216,11 +216,13 @@ private struct ClassicListLessonRow: View {
         }
     }
 
-    /// The type (or the queue, or `lesson_pill_cancelled`), then the place and the teacher.
+    /// The type (or the queue, an unconfirmed booking's pill, or `lesson_pill_cancelled`), then the place and the teacher.
     private var subtitle: String {
         let status = lesson.cancelled
             ? String(localized: .StringsCommon.lessonPillCancelled)
-            : lesson.queued ? ScheduleWidgetText.queue(of: lesson) : String(localized: ScheduleWidgetText.type(of: lesson))
+            : lesson.queued ? ScheduleWidgetText.queue(of: lesson)
+            : lesson.isUnconfirmed ? ScheduleWidgetText.unconfirmed()
+            : String(localized: ScheduleWidgetText.type(of: lesson))
         let place = lesson.online
             ? String(localized: .StringsCommon.lessonPillOnline)
             : [lesson.room, lesson.building].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")

@@ -60,6 +60,7 @@ struct TodayScreen: View {
         switch onEnum(of: target) {
         case let .lesson(lesson): opened(router.open(AppRoutes.LessonDetails(args: lesson.args)))
         case let .pendingSport(sport): opened(router.open(AppRoutes.PendingSportDetails(args: sport.args)))
+        case let .roomBooking(booking): opened(router.open(booking.route))
         }
     }
 

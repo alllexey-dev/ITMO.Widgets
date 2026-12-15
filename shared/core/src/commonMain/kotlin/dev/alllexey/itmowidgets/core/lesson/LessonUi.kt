@@ -8,9 +8,9 @@ enum class LessonState { UPCOMING, NEXT, NOW, DONE }
 
 /**
  * The pills a lesson can carry; each platform picks the tone, the text says the meaning. [SOON] is Сегодня's
- * `через 15 мин` on the next lesson, in `primary`.
+ * `через 15 мин` on the next lesson, in `primary`. [UNCONFIRMED] is a room booking not agreed yet, toned as a queue.
  */
-enum class LessonPillKind { NOW, NEXT, SOON, CHANGED, CANCELLED, QUEUE, BOOKED, ONLINE }
+enum class LessonPillKind { NOW, NEXT, SOON, CHANGED, CANCELLED, QUEUE, BOOKED, ONLINE, UNCONFIRMED }
 
 data class LessonPill(val kind: LessonPillKind, val text: UiText)
 

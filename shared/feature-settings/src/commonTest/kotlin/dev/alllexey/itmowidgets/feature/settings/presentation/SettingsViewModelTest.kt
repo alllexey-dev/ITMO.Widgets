@@ -139,6 +139,7 @@ class SettingsViewModelTest {
                     SettingRowId.SPORT_TEACHER_FILTER,
                     SettingRowId.SPORT_TIME_FILTER,
                     SettingRowId.SCHEDULE_SPORT_AUTO_SIGN,
+                    SettingRowId.SCHEDULE_ROOM_BOOKINGS,
                     SettingRowId.CALENDAR_SYNC,
                     SettingRowId.ICS_EXPORT,
                     SettingRowId.REFRESH_WIDGETS,

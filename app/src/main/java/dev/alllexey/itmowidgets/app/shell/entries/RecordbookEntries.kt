@@ -130,6 +130,7 @@ private fun RecordbookSubjectEntry(key: AppRoutes.RecordbookSubject, navigator: 
                 when (target) {
                     is LessonTarget.Lesson -> navigator.open(AppRoutes.LessonDetails(target.args))
                     is LessonTarget.PendingSport -> navigator.open(AppRoutes.PendingSportDetails(target.args))
+                    is LessonTarget.RoomBooking -> navigator.open(target.route)
                 }
             },
         )

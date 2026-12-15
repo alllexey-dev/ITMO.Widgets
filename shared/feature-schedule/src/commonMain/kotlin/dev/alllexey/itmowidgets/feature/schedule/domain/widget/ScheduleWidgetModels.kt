@@ -28,7 +28,10 @@ enum class WidgetLessonState {
  * and [building] (MyITMO's raw texts; the drawing side shortens them), [teacher] only where the format shows it.
  * [changed] is a change found on the lesson, [cancelled] a cancelled one, [queued] a sport queue (`очередь`, `очередь
  * 2 из 5` with its [queuePosition] of [queueTotal] when Backend knows them, 0 otherwise).
- * [lesson] or [sport] is what a tap opens: the lesson sheet or the queued sport lesson.
+ * [roomBooking] is an own room booking ([unconfirmed] while MyITMO's staff have not agreed it, `ждёт согласования`).
+ * [lesson], [sport] or [map] is what a tap opens: the lesson sheet, the queued sport lesson, or the booked room on the
+ * campus map (its place as a lesson's arguments). The last three fields came after format 3 and timeline 2 shipped:
+ * additive, a file without them reads as before.
  */
 @Serializable
 data class WidgetLesson(
@@ -50,6 +53,9 @@ data class WidgetLesson(
     @SerialName("queueTotal") val queueTotal: Int = 0,
     @SerialName("lesson") val lesson: LessonDetailsArgs? = null,
     @SerialName("sport") val sport: PendingSportDetailsArgs? = null,
+    @SerialName("roomBooking") val roomBooking: Boolean = false,
+    @SerialName("unconfirmed") val unconfirmed: Boolean = false,
+    @SerialName("map") val map: LessonDetailsArgs? = null,
 )
 
 /** What a widget shows besides its content. */
@@ -115,7 +121,10 @@ enum class DaySummaryKind {
     @SerialName("NONE_TODAY") NONE_TODAY,
 }
 
-/** [lessons] counts the academic lessons the subtitle names, [sport] whether sport is among them. */
+/**
+ * [lessons] counts the academic lessons the subtitle names, [sport] whether sport is among them. A day of room bookings
+ * alone has neither (`бронь`).
+ */
 @Serializable
 data class DaySummary(
     @SerialName("kind") val kind: DaySummaryKind,

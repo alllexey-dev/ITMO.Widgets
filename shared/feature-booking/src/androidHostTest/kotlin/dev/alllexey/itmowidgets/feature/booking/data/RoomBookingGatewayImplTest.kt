@@ -74,11 +74,14 @@ class RoomBookingGatewayImplTest {
         runCurrent()
         assertEquals(1, reads())
         assertEquals(1, ticks)
+        // The schedule widgets show the own bookings as rows: each read asks them for a new snapshot.
+        assertEquals(1, harness.widgetRefreshes)
 
         advanceTimeBy(1_001)
         runCurrent()
         assertEquals(2, reads())
         assertEquals(2, ticks)
+        assertEquals(2, harness.widgetRefreshes)
         assertEquals(1, posts())
     }
 
@@ -181,9 +184,17 @@ class RoomBookingGatewayImplTest {
         val own = gateway.observeOwn().first()
 
         assertFalse(own.any { it.id == 9704L })
-        assertEquals(OwnRoomBooking(9702, 9301, own.first { it.id == 9702L }.start, own.first { it.id == 9702L }.end, 1, "Синтетическая бронь"), own.first { it.id == 9702L })
+        val booking = own.first { it.id == 9702L }
+        assertEquals(
+            OwnRoomBooking(
+                9702, 9301, booking.start, booking.end, 1, "Синтетическая бронь",
+                roomName = "Синтетическая переговорная", roomNumber = "0001", building = "Синтетический корпус",
+                address = "Тестовая ул., 1",
+            ),
+            booking,
+        )
         // Nobody's name or phone is in them.
-        assertFalse("Тестов" in own.toString() || "900" in own.toString())
+        assertFalse("Тестов Тест" in own.toString() || "Тестова Тестина" in own.toString() || "900" in own.toString())
     }
 
     @Test

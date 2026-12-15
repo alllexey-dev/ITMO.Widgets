@@ -91,9 +91,13 @@ internal class ScheduleWidgetTexts(private val context: Context) {
             context.getString(R.string.lesson_pill_queue_position, lesson.queuePosition, lesson.queueTotal)
         } else context.getString(R.string.lesson_pill_queue)
 
-    /** `1506, Кронва`, `онлайн` or the queue. */
+    /** `ждёт согласования`: a room booking MyITMO's staff have not agreed yet. */
+    fun unconfirmed(): String = context.getString(R.string.lesson_pill_unconfirmed)
+
+    /** `1506, Кронва`, `онлайн`, the queue or an unconfirmed booking. */
     fun shortPlace(lesson: WidgetLesson): String = when {
         lesson.queued -> queue(lesson)
+        lesson.unconfirmed -> unconfirmed()
         lesson.online -> online()
         else -> listOfNotNull(room(lesson), building(lesson)).joinToString(", ")
     }
@@ -124,10 +128,11 @@ internal class ScheduleWidgetTexts(private val context: Context) {
 
     fun gap(minutes: Int): String = context.getString(R.string.widget_day_window, durationText(minutes).resolve(context))
 
-    /** `2 пары и спорт`, `2 пары`, `спорт`. */
+    /** `2 пары и спорт`, `2 пары`, `спорт`, `бронь` (room bookings alone). */
     fun lessons(summary: DaySummary): String {
         val count = context.resources.getQuantityString(R.plurals.widget_day_lessons, summary.lessons, summary.lessons)
         return when {
+            summary.lessons == 0 && !summary.sport -> context.getString(R.string.widget_day_booking_only)
             summary.lessons == 0 -> context.getString(R.string.widget_day_sport_only)
             summary.sport -> context.getString(R.string.widget_day_with_sport, count)
             else -> count

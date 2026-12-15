@@ -6,4 +6,7 @@ import kotlinx.coroutines.flow.Flow
 interface SchedulePreferencesRepository {
 
     fun observeSportAutoSignEnabled(): Flow<Boolean>
+
+    /** The own room bookings as rows of the own schedule, Сегодня and the schedule widgets; on by default. */
+    fun observeRoomBookingsEnabled(): Flow<Boolean>
 }

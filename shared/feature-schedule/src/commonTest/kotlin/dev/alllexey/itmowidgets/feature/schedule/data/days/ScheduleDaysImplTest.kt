@@ -1,12 +1,16 @@
 package dev.alllexey.itmowidgets.feature.schedule.data.days
 
+import dev.alllexey.itmowidgets.core.booking.OwnRoomBooking
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.lesson.LessonTarget
 import dev.alllexey.itmowidgets.core.lesson.QueuePlace
+import dev.alllexey.itmowidgets.core.lesson.RoomBookingMark
 import dev.alllexey.itmowidgets.core.lesson.SportMark
+import dev.alllexey.itmowidgets.core.schedule.ROOM_BOOKING_TYPE_ID
 import dev.alllexey.itmowidgets.core.schedule.ScheduleChangeField
 import dev.alllexey.itmowidgets.core.schedule.ScheduleChangeKind
 import dev.alllexey.itmowidgets.core.testing.FakePendingSportBookingsRepository
+import dev.alllexey.itmowidgets.core.testing.FakeRoomBookingGateway
 import dev.alllexey.itmowidgets.core.testing.FakeSchedulePreferencesRepository
 import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
 import dev.alllexey.itmowidgets.core.testing.scheduleChange
@@ -91,6 +95,79 @@ class ScheduleDaysImplTest {
     }
 
     @Test
+    fun ownRoomBookingsJoinTheirDayWhileTheirRowsAreOnButNotCancelledOrRejectedOnes() = runTest {
+        val own = FakeRoomBookingGateway()
+        own.own.value = listOf(
+            ScheduleWidgetTimelineSamples.roomBooking(1, tuesday, "12:00", "14:00", OwnRoomBooking.AGREED),
+            ScheduleWidgetTimelineSamples.roomBooking(2, tuesday, "15:00", "16:30", OwnRoomBooking.SENT),
+            ScheduleWidgetTimelineSamples.roomBooking(3, tuesday, "17:00", "18:00", OwnRoomBooking.CANCELLED),
+            ScheduleWidgetTimelineSamples.roomBooking(4, tuesday, "18:00", "19:00", OwnRoomBooking.REJECTED),
+            ScheduleWidgetTimelineSamples.roomBooking(5, wednesday, "09:00", "10:00", OwnRoomBooking.DONE),
+        )
+
+        val on = gateway(rooms = true, roomBookings = own).observe(tuesday, wednesday).first()
+
+        assertEquals(listOf(tuesday, wednesday), on.map { it.date })
+        val rows = on.flatMap { it.lessons }
+        assertEquals(listOf(RoomBookingMark.AGREED, RoomBookingMark.UNCONFIRMED, RoomBookingMark.AGREED), rows.map { it.roomBooking })
+        val first = rows.first()
+        assertEquals(LocalTime(12, 0), first.start)
+        assertEquals(LocalTime(14, 0), first.end)
+        assertEquals("Переговорная", first.subject)
+        assertEquals("Встреча 1", first.note)
+        assertEquals("1410", first.room)
+        assertEquals("Кронверкский пр., 49", first.building)
+        assertEquals(ROOM_BOOKING_TYPE_ID, first.typeId)
+        assertTrue(rows.none { it.countsAsLesson })
+        val place = (first.target as LessonTarget.RoomBooking).place
+        assertEquals("1410", place.room)
+        assertEquals(tuesday.toString(), place.date)
+        assertEquals(-1L, place.pairId)
+
+        assertTrue(gateway(rooms = false, roomBookings = own).observe(tuesday, wednesday).first().isEmpty())
+        assertTrue(gateway(rooms = true, roomBookings = own).observe(FRIEND, tuesday, wednesday).first().isEmpty())
+    }
+
+    @Test
+    fun aRoomBookingMyItmoAlreadyListsAsALessonIsNotRepeated() = runTest {
+        val listed = ScheduleWidgetTimelineSamples.lesson(9, "12:00", "14:00", "Переговорная", room = "1410").copy(flowTypeId = 5)
+        val own = FakeRoomBookingGateway()
+        own.own.value = listOf(ScheduleWidgetTimelineSamples.roomBooking(1, tuesday, "12:00", "14:00", OwnRoomBooking.AGREED))
+
+        val day = gateway(days = listOf(ScheduleWidgetTimelineSamples.day(tuesday, listed)), rooms = true, roomBookings = own)
+            .observe(tuesday, wednesday).first().single()
+
+        assertTrue(day.lessons.single().target is LessonTarget.Lesson)
+    }
+
+    @Test
+    fun aRoomBookingPastMidnightEndsWithItsDay() = runTest {
+        val own = FakeRoomBookingGateway()
+        own.own.value = listOf(
+            ScheduleWidgetTimelineSamples.roomBooking(1, tuesday, "22:00", "23:00", OwnRoomBooking.SENT)
+                .copy(end = ScheduleWidgetTimelineSamples.at(wednesday, "01:00")),
+            ScheduleWidgetTimelineSamples.roomBooking(2, tuesday, "10:00", "09:00", OwnRoomBooking.SENT),
+        )
+
+        val lessons = gateway(rooms = true, roomBookings = own).observe(tuesday, wednesday).first().single().lessons
+
+        assertEquals(listOf(LocalTime(10, 0) to LocalTime(10, 0), LocalTime(22, 0) to LocalTime(23, 59)), lessons.map { it.start to it.end })
+    }
+
+    @Test
+    fun ownRefreshReadsTheRoomBookingsOnlyWhileTheirRowsAreOn() = runTest {
+        val own = FakeRoomBookingGateway()
+        gateway(rooms = false, queues = false, roomBookings = own).refresh(null, tuesday, wednesday)
+        assertEquals(0, own.ownRefreshes)
+
+        gateway(rooms = true, queues = false, roomBookings = own).refresh(null, tuesday, wednesday)
+        assertEquals(1, own.ownRefreshes)
+
+        gateway(rooms = true, roomBookings = own).refresh(FRIEND, tuesday, wednesday)
+        assertEquals(1, own.ownRefreshes)
+    }
+
+    @Test
     fun aBookedSportLessonIsMarkedBooked() = runTest {
         val sport = ScheduleWidgetTimelineSamples.lesson(7, "17:00", "18:30", "Волейбол").copy(flowTypeId = 3)
         val day = gateway(days = listOf(ScheduleWidgetTimelineSamples.day(tuesday, sport))).observe(tuesday, wednesday).first().single()
@@ -143,12 +220,15 @@ class ScheduleDaysImplTest {
         queues: Boolean = true,
         bookings: Array<dev.alllexey.itmowidgets.core.sport.PendingSportBooking> = emptyArray(),
         pending: FakePendingSportBookingsRepository = FakePendingSportBookingsRepository(*bookings),
+        rooms: Boolean = false,
+        roomBookings: FakeRoomBookingGateway = FakeRoomBookingGateway(),
     ) = ScheduleDaysImpl(
         repository = repository,
         local = CachedAt,
         changes = FakeScheduleChangesRepository(*changes),
         pending = pending,
-        preferences = FakeSchedulePreferencesRepository(enabled = queues),
+        bookings = roomBookings,
+        preferences = FakeSchedulePreferencesRepository(enabled = queues, roomBookings = rooms),
         time = FixedAcademicTime(tuesday),
         dispatchers = AppDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined),
     )

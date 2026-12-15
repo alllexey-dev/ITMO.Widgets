@@ -148,7 +148,7 @@ object LessonTimelines {
         }
     }
 
-    /** A cancelled or queued lesson is never `идёт` or `далее`; [DayMoment.Future] marks only the first that can be. */
+    /** A cancelled or queued lesson and a room booking are never `идёт` or `далее`; [DayMoment.Future] marks only the first that can be. */
     private fun states(lessons: List<DayLesson>, moment: DayMoment): List<LessonState> = when (moment) {
         DayMoment.Past -> lessons.map { LessonState.DONE }
         is DayMoment.Future -> {
@@ -170,7 +170,7 @@ object LessonTimelines {
         }
     }
 
-    private fun canBeCurrent(lesson: DayLesson) = lesson.change?.cancelled != true && lesson.sport != SportMark.QUEUED
+    private fun canBeCurrent(lesson: DayLesson) = lesson.countsAsLesson
 
     private fun pills(lesson: DayLesson, state: LessonState, cancelled: Boolean): List<LessonPill> = buildList {
         if (state == LessonState.NOW) add(pill(LessonPillKind.NOW, CoreStrings.lesson_pill_now))
@@ -184,6 +184,7 @@ object LessonTimelines {
             SportMark.BOOKED -> add(pill(LessonPillKind.BOOKED, CoreStrings.lesson_pill_booked))
             null -> Unit
         }
+        if (lesson.roomBooking == RoomBookingMark.UNCONFIRMED) add(pill(LessonPillKind.UNCONFIRMED, CoreStrings.lesson_pill_unconfirmed))
         if (lesson.isOnline) add(pill(LessonPillKind.ONLINE, CoreStrings.lesson_pill_online))
     }
 

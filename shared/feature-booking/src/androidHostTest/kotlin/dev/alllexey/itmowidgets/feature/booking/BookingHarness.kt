@@ -128,8 +128,11 @@ class BookingHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean 
     }
 
     /** A new gateway over [repository] (one per test: it is the process's single); the follow-up read in [scope]. */
+    /** How many times a gateway asked the schedule widgets for a new snapshot. */
+    var widgetRefreshes = 0
+
     fun gateway(repository: RoomBookingRepositoryImpl, scope: CoroutineScope) =
-        RoomBookingGatewayImpl(client, demoMode, repository, time, dispatchers, scope, 1.seconds)
+        RoomBookingGatewayImpl(client, demoMode, repository, time, dispatchers, scope, 1.seconds) { widgetRefreshes++ }
 
     fun paths(): List<String> = requests.filter { it.url.host == "my.itmo.ru" }.map { it.url.encodedPath }
 

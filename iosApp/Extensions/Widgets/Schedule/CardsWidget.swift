@@ -215,7 +215,7 @@ private struct CardsTile: View {
         let heights = lessons.map { ($0.state == .now && now != nil ? CardsLayout.currentCard : CardsLayout.card) * unit }
         let available = height - CardsLayout.chrome * unit
         let count = CardsLayout.fit(heights, more: CardsLayout.more * unit, available: available)
-        let highlighted = lessons.firstIndex { $0.state == .now } ?? lessons.firstIndex { !$0.cancelled && !$0.queued }
+        let highlighted = lessons.firstIndex { $0.state == .now } ?? lessons.firstIndex { !$0.cancelled && !$0.queued && !$0.isRoomBooking }
         let rest = Array(lessons.dropFirst(count))
         VStack(spacing: 4) {
             ForEach(Array(lessons.prefix(count).enumerated()), id: \.offset) { position, lesson in
@@ -359,14 +359,16 @@ private struct CardsLessonCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The type on a pill of its colour (dark ink on light, light on dark), or `lesson_pill_cancelled` and the queue on the warning
-    /// tone.
+    /// The type on a pill of its colour (dark ink on light, light on dark), or `lesson_pill_cancelled`, the queue and an unconfirmed
+    /// booking on the warning tone.
     @ViewBuilder
     private var chip: some View {
         if lesson.cancelled {
             WidgetPill(text: String(localized: .StringsCommon.lessonPillCancelled), color: colors.warning, size: 12)
         } else if lesson.queued {
             WidgetPill(text: ScheduleWidgetText.queue(of: lesson), color: colors.warning, size: 12)
+        } else if lesson.isUnconfirmed {
+            WidgetPill(text: ScheduleWidgetText.unconfirmed(), color: colors.warning, size: 12)
         } else {
             let chip = colors.typeChip(lesson.typeId, dark: scheme == .dark)
             Text(ScheduleWidgetText.type(of: lesson))

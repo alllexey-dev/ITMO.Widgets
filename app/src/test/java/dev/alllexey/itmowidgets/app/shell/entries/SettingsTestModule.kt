@@ -123,6 +123,7 @@ private class MemorySettings : SettingsRepository {
     override suspend fun setBirthdayVisibility(visibility: SharingVisibility): AppResult<Unit> =
         AppResult.Success(Unit)
     override suspend fun setScheduleSportAutoSignEnabled(enabled: Boolean) = Unit
+    override suspend fun setScheduleRoomBookingsEnabled(enabled: Boolean) = Unit
     override suspend fun setBackgroundWorkHintShown() = Unit
     override suspend fun setQrTileAdded(added: Boolean) = Unit
     override suspend fun setDormitoryPaymentsEnabled(enabled: Boolean) {

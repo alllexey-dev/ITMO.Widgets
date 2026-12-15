@@ -4345,6 +4345,54 @@
         }
       }
     },
+    "settings_schedule_room_bookings_description" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show your room bookings in your schedule and widgets."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать свои брони в расписании и виджетах."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать свои заказы въ своемъ росписаніи и окошечкахъ."
+          }
+        }
+      }
+    },
+    "settings_schedule_room_bookings_title" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Room bookings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Брони аудиторий"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заказы аудиторій"
+          }
+        }
+      }
+    },
     "settings_schedule_sport_auto_sign_description" : {
       "comment" : "Generated from strings_settings.xml",
       "extractionState" : "manual",
