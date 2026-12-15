@@ -33,6 +33,10 @@ publication or deployment.
 - iOS: the QR widget comes in medium and large sizes as well, as Android's resizes: the code and its spoiler are a
   square centred in the tile, and the large tile draws the signed-out and no-pass messages bigger.
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.
+- Campus map: the card of a room MyITMO lets students book shows the bookable days and the picked day from 08:00 to
+  23:00 in half hours, free and busy, with the free time in words; a new place chip `Можно забронировать` lists such
+  rooms. Other people's bookings reach the app only as busy times, never cached; reads retry MyITMO's occasional
+  HTTP 500. The demo offers its coworkings and meeting rooms with made-up busy hours.
 - Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
   the app language the shared formatters read now follows the capture's locale, so birthdays on Today read
   "Tomorrow, 8 September" instead of Russian month names.

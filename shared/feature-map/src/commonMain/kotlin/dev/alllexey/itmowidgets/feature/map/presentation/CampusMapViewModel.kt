@@ -13,7 +13,13 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.schedule.DayLessonsGateway
 import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.map.domain.CampusMapRepository
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingWindow
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BusyInterval
+import dev.alllexey.itmowidgets.feature.map.domain.booking.DaySlots
+import dev.alllexey.itmowidgets.feature.map.domain.booking.RoomAvailabilityRepository
 import dev.alllexey.itmowidgets.feature.map.domain.catalog.LoadedPlan
 import dev.alllexey.itmowidgets.feature.map.domain.catalog.MapCatalog
 import dev.alllexey.itmowidgets.feature.map.domain.catalog.MapPoint
@@ -58,12 +64,19 @@ import kotlin.time.Duration.Companion.seconds
  * The building, the floor and the selected room shown are kept in the saved state ([KEY_BUILDING], [KEY_LEVEL],
  * [KEY_ROOM]): a map recreated after process death opens them again instead of the lesson's room or route. The
  * camera is the map view's own (`IndoorMapView`).
+ *
+ * Booking (docs/features/map.md "Booking"): once a building is shown, [availability] says which of its rooms MyITMO
+ * lets the student book (joined by the plan's ISU id); they get the place chip [Place.BOOKABLE], and the card of
+ * such a room shows the bookable days and the picked day's busy time, read anew for every room and day. The picked
+ * day ([pickBookingDate]) is the input a booking from the card will start from.
  */
 class CampusMapViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repository: CampusMapRepository,
     private val directory: BuildingDirectory,
     private val days: DayLessonsGateway,
+    private val availability: RoomAvailabilityRepository,
+    private val time: AcademicTimeProvider,
     private val dispatchers: AppDispatchers,
 ) : ViewModel() {
 
@@ -71,6 +84,8 @@ class CampusMapViewModel(
     private val resolver = PlanBuildingResolver(directory)
     private val model = MutableStateFlow(Model())
     private var work: Job? = null
+    private var busyWork: Job? = null
+    private val askingBookable = HashSet<Int>()
 
     val uiState: StateFlow<CampusMapUiState> = model.map(::present)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), CampusMapUiState.Loading)
@@ -85,6 +100,17 @@ class CampusMapViewModel(
                 savedStateHandle[KEY_LEVEL] = view.level
                 savedStateHandle[KEY_ROOM] = view.roomId
             }
+            .launchIn(viewModelScope)
+        // A shown building asks which of its rooms can be booked; after a failure, the next room tapped asks again.
+        model.map { state -> state.plan?.building?.id?.let { it to state.selected } }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .onEach { (building, _) -> askBookable(building) }
+            .launchIn(viewModelScope)
+        // The card of a bookable room reads the picked day's busy time, anew for every room and day.
+        model.map(::bookingTarget)
+            .distinctUntilChanged()
+            .onEach { target -> if (target != null) loadBusy(target) else busyWork?.cancel() }
             .launchIn(viewModelScope)
     }
 
@@ -128,7 +154,7 @@ class CampusMapViewModel(
      */
     fun selectPlace(place: Place?) = model.update { state ->
         val chosen = place.takeIf { it != state.place }
-        val nearest = chosen?.let { p -> state.plan?.rooms?.filter(p::matches) }.orEmpty()
+        val nearest = chosen?.let { p -> state.plan?.rooms?.filter { matches(p, it, state) } }.orEmpty()
             .minWithOrNull(compareBy<MapRoom>({ abs(it.level - state.level) }, { it.level }))
         state.copy(
             place = chosen,
@@ -241,6 +267,74 @@ class CampusMapViewModel(
     fun closeTrip() = model.update { it.copy(trip = null, picking = null) }
 
     fun closeRoom() = model.update { it.copy(selected = null, approximate = null) }
+
+    /** A day of the booking picker in the room card; it stays picked for the next bookable room that has it. */
+    fun pickBookingDate(date: LocalDate) = model.update { it.copy(bookingDate = date) }
+
+    /** `Повторить` after the busy time of the picked day failed to load. */
+    fun retryBooking() {
+        bookingTarget(model.value)?.let(::loadBusy)
+    }
+
+    /** Asks once which rooms of [buildingId] can be booked; a failure leaves them unknown, so the card shows nothing. */
+    private fun askBookable(buildingId: Int) {
+        val rooms = model.value.plan?.takeIf { it.building.id == buildingId }?.rooms ?: return
+        if (buildingId in model.value.bookableBuildings || !askingBookable.add(buildingId)) return
+        viewModelScope.launch {
+            try {
+                val result = availability.bookable(rooms)
+                if (result is AppResult.Success) {
+                    model.update { it.copy(bookable = it.bookable + result.value, bookableBuildings = it.bookableBuildings + buildingId) }
+                }
+            } finally {
+                askingBookable.remove(buildingId)
+            }
+        }
+    }
+
+    /** The busy time of [target]'s room and day; an answer for another room or day than the one shown is dropped. */
+    private fun loadBusy(target: BookingTarget) {
+        busyWork?.cancel()
+        val key = BusyKey(target.room.isuRoomId, target.date)
+        model.update { it.copy(busy = Busy(key)) }
+        busyWork = viewModelScope.launch {
+            val result = availability.busy(target.room, target.date)
+            model.update { state ->
+                if (state.busy?.key != key) return@update state
+                when (result) {
+                    is AppResult.Success -> state.copy(busy = Busy(key, intervals = result.value))
+                    is AppResult.Failure -> state.copy(busy = Busy(key, failed = true))
+                }
+            }
+        }
+    }
+
+    /** The bookable room whose card is shown, its days from today and the day picked (the first when none fits). */
+    private fun bookingTarget(state: Model): BookingTarget? {
+        if (state.trip != null) return null
+        val room = state.selected?.let { id -> state.plan?.plan?.room(id) } ?: return null
+        val bookable = room.isuRoomId?.let(state.bookable::get) ?: return null
+        val window = bookable.window(time.today()) ?: return null
+        return BookingTarget(bookable, window, state.bookingDate?.takeIf { it in window } ?: window.first)
+    }
+
+    private fun bookingView(state: Model): RoomBookingView? {
+        val target = bookingTarget(state) ?: return null
+        val busy = state.busy?.takeIf { it.key == BusyKey(target.room.isuRoomId, target.date) }
+        val day = when {
+            busy?.failed == true -> RoomAvailability.Failed
+            busy?.intervals == null -> RoomAvailability.Loading
+            else -> BookingTexts.ready(DaySlots.of(target.date, busy.intervals, time.now(), time.timeZone))
+        }
+        return BookingTexts.view(target.room, target.window, target.date, time.today(), day)
+    }
+
+    /** Whether [room] is in [place]; `Можно забронировать` holds the rooms with a bookable day ahead. */
+    private fun matches(place: Place, room: MapRoom, state: Model): Boolean = if (place == Place.BOOKABLE) {
+        room.isuRoomId?.let(state.bookable::get)?.window(time.today()) != null
+    } else {
+        place.matches(room)
+    }
 
     /** The system Back over the plan ([CampusMapUiState.Plan.canGoBack]): closes the top layer ([popped]). */
     fun back() = model.update { popped(it) ?: it }
@@ -460,13 +554,14 @@ class CampusMapViewModel(
             UiText.Res(MapStrings.map_room_approximate, listOf(state.target?.text.orEmpty(), RoomTexts.title(room)))
         },
         icon = RoomTexts.icon(room),
+        booking = bookingView(state),
     )
 
     private fun search(state: Model, plan: LoadedPlan): SearchView {
-        val present = Place.entries.filter { place -> plan.rooms.any(place::matches) }
+        val present = Place.entries.filter { place -> plan.rooms.any { matches(place, it, state) } }
         val chips = present.map { PlaceChip(it, it.text, it == state.place) }
         val results = when {
-            state.place != null -> RoomSearch.ofPlace(state.place, plan.rooms)
+            state.place != null -> RoomSearch.of(plan.rooms) { matches(state.place, it, state) }
             // Picking a route end before typing: the building's entrances, as itmo-map-web offers them.
             state.picking != null && state.query.isBlank() -> RoomSearch.ofPlace(Place.ENTRANCES, plan.rooms)
             else -> RoomSearch.search(state.query, plan.rooms)
@@ -484,6 +579,15 @@ class CampusMapViewModel(
 
     /** What the saved state keeps of the shown plan: the building, the floor and the selected room. */
     private data class ShownView(val buildingId: Int, val level: Int, val roomId: Long?)
+
+    /** A bookable room with its bookable days from today and the [date] its card shows. */
+    private data class BookingTarget(val room: BookableRoom, val window: BookingWindow, val date: LocalDate)
+
+    /** Which room (by ISU id) and day a busy time is for. */
+    private data class BusyKey(val isuRoomId: Long, val date: LocalDate)
+
+    /** The busy time of [key]: on its way while neither [intervals] nor [failed]. */
+    private data class Busy(val key: BusyKey, val intervals: List<BusyInterval>? = null, val failed: Boolean = false)
 
     /** The lesson room as typed in the timetable and the plan room it matched, if any. */
     private data class Target(val text: String, val room: MapRoom?)
@@ -514,6 +618,10 @@ class CampusMapViewModel(
         val fit: Int = 0,
         val failure: AppError? = null,
         val noPlan: CampusMapUiState.NoPlan? = null,
+        val bookable: Map<Long, BookableRoom> = emptyMap(),
+        val bookableBuildings: Set<Int> = emptySet(),
+        val bookingDate: LocalDate? = null,
+        val busy: Busy? = null,
     )
 
     companion object {
