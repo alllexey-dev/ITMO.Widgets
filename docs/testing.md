@@ -114,7 +114,7 @@ A preview is captured in the phone appearances of `PreviewAppearance.All`, at th
   every tone and accent, the token sets. A kit component in its ordinary state is checked through the screens that
   use it, so a kit preview that only repeats a screen's state does not belong in `shared/designsystem`.
 - As of December 2026: 1215 phone baselines (458 previews in light and dark, 299 of them also in `green-narrow`)
-  and 24 foldable ones, 118 MB in all. `shared/designsystem` has 93 previews and 279 baselines.
+  and 28 foldable ones, 118 MB in all. `shared/designsystem` has 93 previews and 279 baselines.
 
 ### Foldable windows
 
@@ -125,12 +125,16 @@ screen). They run in every `shots` run, without `-Pshots.appearance=full`.
 
 - Only the shell chrome (`ShellBar`, `ShellDemoBanner`, `ShellPassSheet`) and one state of each tab root
   (`TodayScreen_now`, `ScheduleFeed_today`, `RecordbookScreen_semester`, `SportScreen_my-active`, `MeScreen_full`)
-  opt in, so the set stays small. The shell's `unfolded` captures show the tabs on the rail (ADR 0045); the tab
-  roots' captures are the screens alone, without the shell's chrome.
+  opt in, so the set stays small. The shell's `unfolded` captures show the tabs on the rail and Сегодня's capped
+  column (ADR 0045); the tab roots' captures are the screens alone, without the shell's chrome (`TodayScreen_now`
+  without its frame, so it is not capped there).
+- A screen whose only wide concern is the capped content column opts in to `unfolded` alone: `wide` of
+  `@PreviewScreenshots` (`SettingsScreen_root`, `AppearanceScreen_default`, `RecordbookSubjectScreen_scores-bars`,
+  `CampusMap_search`). The 360 dp windows would only repeat the phone there.
 - Opt a screen in when a change touches how it uses the width or the height: the tab roots, a screen that gets a
   two-pane or width-capped layout, a sheet or a pager that must fit the cover screen. One state per screen is
   enough; the phone appearances keep covering the rest.
-- To opt in a preview, add its base name to `foldables` of the module's `@PreviewScreenshots`; a `:app` shell case
+- To opt in a preview, add its base name to `foldables` (or `wide`) of the module's `@PreviewScreenshots`; a `:app` shell case
   sets `foldable = true` (`ShellChromeScreenshotTest`). Then record the module and keep only the new
   `*_unfolded`, `*_cover` and `*_tall-flip` files (a record rewrites every file of the module; restore the
   untouched ones with `git checkout`). A foldable baseline of a preview that is no longer opted in fails the run
@@ -248,10 +252,11 @@ folder, such as a module README, runs nothing. The macOS jobs share one setup,
 
 Every CI job resolves Maven Central through Google's mirror first: both setup
 actions copy `.github/gradle/maven-central-mirror.init.gradle.kts` into the
-Gradle home, and it puts the mirror right before `mavenCentral()` in every
-build. Maven Central answers the runners' shared addresses with 429 whenever a
-job misses the Gradle home cache; an artifact the mirror lacks still comes from
-Maven Central. Local builds are not affected.
+Gradle home, and it puts the mirror before `mavenCentral()` and before the
+Gradle Plugin Portal (which redirects to Maven Central for what it does not
+host) in every build. Maven Central answers the runners' shared addresses with
+429 whenever a job misses the Gradle home cache; an artifact the mirror lacks
+still comes from where it lives. Local builds are not affected.
 
 | Workflow | When | What |
 |---|---|---|

@@ -74,6 +74,23 @@ class BaselineInventoryTest {
     }
 
     @Test
+    fun `a wide base adds the unfolded window alone`() {
+        assertEquals(
+            PreviewAppearance.Default + PreviewAppearance.Unfolded,
+            directory.appearances("Root", full = false, wide = true),
+        )
+    }
+
+    @Test
+    fun `a wide base keeps its unfolded baseline and no other foldable one`() {
+        touch("Root_light.png", "Root_unfolded.png", "Root_cover.png")
+
+        val inventory = BaselineInventory(previewBases = setOf("Root"), directory, wideBases = setOf("Root"))
+
+        assertEquals(listOf("Root_cover.png"), inventory.stale)
+    }
+
+    @Test
     fun `a listed reference without its preview is a reference, not stale`() {
         touch("Card_light.png", "SportScreen_content_light.png", "SportScreen_content_dark.png")
         directory.addReference("SportScreen_content")

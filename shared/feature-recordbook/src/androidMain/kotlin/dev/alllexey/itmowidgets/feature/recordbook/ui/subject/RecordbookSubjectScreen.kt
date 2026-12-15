@@ -40,6 +40,8 @@ import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
 import dev.alllexey.itmowidgets.designsystem.kit.SegmentedChoice
+import dev.alllexey.itmowidgets.designsystem.kit.contentColumn
+import dev.alllexey.itmowidgets.designsystem.kit.fullBleed
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookSubjectUiState
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.SubjectMaterials
@@ -134,10 +136,11 @@ fun RecordbookSubjectScreen(
             }
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        // The pager swipes from either edge; the tabs over it, each page and the other states are capped.
+        Box(Modifier.fillMaxSize().padding(padding.fullBleed())) {
             when (state) {
                 RecordbookSubjectUiState.Loading -> ContentStateLoading(Modifier.testTag(SubjectTestTags.LOADING))
-                is RecordbookSubjectUiState.Failed -> AppRefreshBox(state.retrying, actions.onRetry, Modifier.fillMaxSize()) {
+                is RecordbookSubjectUiState.Failed -> AppRefreshBox(state.retrying, actions.onRetry, Modifier.fillMaxSize().contentColumn()) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         ContentState(
                             title = stringResource(Res.string.common_load_error_title),
@@ -186,13 +189,14 @@ private fun Tabs(state: RecordbookSubjectUiState.Content, actions: RecordbookSub
             selectedIndex = pager.targetPage,
             onSelect = { actions.onSelectTab(tabs[it]) },
             modifier = Modifier
+                .contentColumn()
                 .padding(horizontal = ItmoTheme.spacing.screenMargin)
                 .padding(top = ItmoTheme.spacing.related, bottom = ItmoTheme.spacing.compact)
                 .testTag(SubjectTestTags.TABS),
         )
         HorizontalPager(pager, Modifier.weight(1f), key = { tabs[it] }, verticalAlignment = Alignment.Top) { page ->
             LazyColumn(
-                Modifier.fillMaxSize().testTag(SubjectTestTags.list(tabs[page])),
+                Modifier.fillMaxSize().contentColumn().testTag(SubjectTestTags.list(tabs[page])),
                 state = lists[page],
                 contentPadding = PaddingValues(
                     start = ItmoTheme.spacing.screenMargin,

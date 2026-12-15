@@ -63,6 +63,11 @@ publication or deployment.
   foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, with the demo banner
   under the content beside it; phones, in landscape too, and flip phones keep the bar. The shell provides the
   window's size classes to every screen as a plain model (ADR 0045). The content still stretches on a wide window.
+- Foldables and tablets: on a window wider than 640 dp the content of every tab and pushed screen is a centred column
+  of 640 dp beside the rail instead of stretching to the edges; the headers and the background still span the window,
+  the pagers (Расписание's weeks, Спорт, a Зачётка subject) still swipe from either edge, the campus map stays full
+  width with its search and bottom card capped, and `Оформление` fits five colours to a row there. On iOS the same cap applies to
+  the screens on the shared scrolling column and to `Оформление`'s colours (#724).
 - For developers: CI resolves Maven Central through Google's mirror first (an init script the setup actions put
   into the Gradle home), so a job that misses the Gradle home cache no longer fails on Maven Central's 429.
 - Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`

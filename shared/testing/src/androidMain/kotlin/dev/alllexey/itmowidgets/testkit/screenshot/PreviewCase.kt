@@ -40,6 +40,9 @@ class PreviewSuite private constructor(testClass: Class<*>) {
     /** The base names [PreviewScreenshots.foldables] opts in to the foldable windows. */
     val foldables: Set<String> = settings?.foldables?.toSet().orEmpty()
 
+    /** The base names [PreviewScreenshots.wide] opts in to the `unfolded` window alone. */
+    val wide: Set<String> = settings?.wide?.toSet().orEmpty()
+
     val directory = BaselineDirectory(File(System.getProperty(OUTPUT_DIR_PROPERTY) ?: DEFAULT_OUTPUT_DIR))
 
     private val size = settings?.let { CaptureSize(it.widthDp, it.heightDp, it.density) } ?: CaptureSize()
@@ -60,7 +63,8 @@ class PreviewSuite private constructor(testClass: Class<*>) {
     val cases: List<PreviewCase> = previews.flatMap { (base, preview) ->
         val window = size.forPreview(preview.previewInfo)
         val full = settings?.allAppearances == true || ShotsRun.fullMatrix
-        directory.appearances(base, full, foldable = base in foldables).map { PreviewCase(base, it, preview, window) }
+        directory.appearances(base, full, foldable = base in foldables, wide = base in wide)
+            .map { PreviewCase(base, it, preview, window) }
     }
 
     init {
@@ -76,6 +80,10 @@ class PreviewSuite private constructor(testClass: Class<*>) {
         }
         foldables.forEach { base ->
             check(base in previews) { "foldables of $packageTree: no preview $base" }
+        }
+        wide.forEach { base ->
+            check(base in previews) { "wide of $packageTree: no preview $base" }
+            check(base !in foldables) { "wide of $packageTree: $base is in foldables, which capture unfolded already" }
         }
     }
 

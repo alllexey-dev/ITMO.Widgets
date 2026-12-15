@@ -185,15 +185,16 @@ fun AppearanceScreen(
 }
 
 /**
- * Every colour as a circle of the primary it gives in the picked palette, named under it, three to a row; a tap applies
- * it. Under `Монохром` they stay in their hues, dimmed and inert, since the palette ignores them.
+ * Every colour as a circle of the primary it gives in the picked palette, named under it, three to a row on a phone and
+ * as many as cells of [MinSwatchCell] fit in a wider column (five in the capped one); a tap applies it. Under `Монохром` they stay in their hues, dimmed and inert, since the palette ignores them.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Swatches(state: AppearanceUiState, actions: AppearanceActions) {
     BoxWithConstraints(Modifier.fillMaxWidth().padding(ItmoTheme.spacing.cardPadding)) {
         val gap = ItmoTheme.spacing.related
-        val cell = (maxWidth - gap * (SWATCH_COLUMNS - 1)) / SWATCH_COLUMNS
+        val columns = ((maxWidth + gap) / (MinSwatchCell + gap)).toInt().coerceAtLeast(MIN_SWATCH_COLUMNS)
+        val cell = (maxWidth - gap * (columns - 1)) / columns
         FlowRow(
             Modifier
                 .fillMaxWidth()
@@ -201,7 +202,7 @@ private fun Swatches(state: AppearanceUiState, actions: AppearanceActions) {
                 .alpha(if (state.accentApplies) 1f else DISABLED_ALPHA),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
-            maxItemsInEachRow = SWATCH_COLUMNS,
+            maxItemsInEachRow = columns,
         ) {
             state.accents.forEach { option ->
                 val label = option.label.asString()
@@ -320,7 +321,11 @@ private fun colorPickerLabels() = ColorPickerLabels(
 @Composable
 private fun text(key: String): String = UiText.Res(key).asString()
 
-private const val SWATCH_COLUMNS = 3
+/** A phone's column holds three swatches, also at 320 dp. */
+private const val MIN_SWATCH_COLUMNS = 3
+
+/** The narrowest a swatch's cell gets before a wider column takes another one: a 411 dp phone keeps three. */
+private val MinSwatchCell = 96.dp
 private val SwatchSize = 48.dp
 private val RingWidth = 2.dp
 private val RingGap = 4.dp

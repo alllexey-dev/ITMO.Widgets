@@ -62,6 +62,8 @@ import dev.alllexey.itmowidgets.designsystem.kit.WeekStrip
 import dev.alllexey.itmowidgets.designsystem.kit.WeekStripDay
 import dev.alllexey.itmowidgets.designsystem.kit.WeekStripDot
 import dev.alllexey.itmowidgets.designsystem.kit.toTimelineRows
+import dev.alllexey.itmowidgets.designsystem.kit.contentColumn
+import dev.alllexey.itmowidgets.designsystem.kit.fullBleed
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.schedule.presentation.feed.FeedRow
 import dev.alllexey.itmowidgets.feature.schedule.presentation.feed.ScheduleFeedBody
@@ -223,10 +225,11 @@ private fun Body(
     snackbars: SnackbarHostState,
     padding: PaddingValues,
 ) {
-    Column(Modifier.fillMaxSize().padding(padding)) {
+    // The week strip swipes from either edge and the divider spans the width; the strip's weeks and the feed are capped.
+    Column(Modifier.fillMaxSize().padding(padding.fullBleed())) {
         ScheduleWeekPager(state, actions)
         HorizontalDivider(color = ItmoTheme.colorScheme.outlineVariant)
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.weight(1f).contentColumn()) {
             when (val body = state.body) {
                 ScheduleFeedBody.Loading -> ContentStateLoading(Modifier.testTag(ScheduleFeedTestTags.LOADING))
                 is ScheduleFeedBody.Failed -> AppRefreshBox(state.refreshing, actions.onRetry, Modifier.fillMaxSize()) {
@@ -332,7 +335,10 @@ internal fun ScheduleWeekPager(state: ScheduleFeedUiState, actions: ScheduleFeed
             },
             selected = week.days.indexOfFirst { it.date == state.selected }.takeIf { it >= 0 },
             onDayClick = { index -> actions.onDay(week.days[index].date) },
-            modifier = Modifier.padding(vertical = ItmoTheme.spacing.compact).testTag(ScheduleFeedTestTags.week(week.monday)),
+            modifier = Modifier
+                .contentColumn()
+                .padding(vertical = ItmoTheme.spacing.compact)
+                .testTag(ScheduleFeedTestTags.week(week.monday)),
         )
     }
 }

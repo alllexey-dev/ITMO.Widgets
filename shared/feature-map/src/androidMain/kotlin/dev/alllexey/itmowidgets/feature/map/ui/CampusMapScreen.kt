@@ -80,6 +80,7 @@ import dev.alllexey.itmowidgets.designsystem.kit.FilterChips
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
 import dev.alllexey.itmowidgets.designsystem.kit.SearchField
+import dev.alllexey.itmowidgets.designsystem.kit.contentColumn
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.map.domain.booking.SlotState
 import dev.alllexey.itmowidgets.feature.map.presentation.BuildingChip
@@ -253,8 +254,10 @@ private fun PlanContent(state: CampusMapUiState.Plan, actions: CampusMapActions,
                 Modifier.fillMaxWidth().statusBarsPadding().padding(top = spacing.related),
                 verticalArrangement = Arrangement.spacedBy(spacing.compact),
             ) {
+                // Back and the search line up with the card of results under them; the chips and the floors keep the
+                // width.
                 Row(
-                    Modifier.padding(horizontal = spacing.compact),
+                    Modifier.contentColumn().padding(horizontal = spacing.compact),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(spacing.compact),
                 ) {
@@ -293,7 +296,8 @@ private fun PlanContent(state: CampusMapUiState.Plan, actions: CampusMapActions,
                 }
             }
             Column(
-                Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(spacing.compact),
+                // The plan stays full width; the card over it is capped and centred on a wide window, as the search is.
+                Modifier.navigationBarsPadding().imePadding().contentColumn().padding(spacing.compact),
                 verticalArrangement = Arrangement.spacedBy(spacing.compact),
             ) {
                 when {
