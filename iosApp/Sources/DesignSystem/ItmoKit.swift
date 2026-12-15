@@ -8,6 +8,9 @@ import SwiftUI
 enum ItmoKit {
     /// Side margin of a screen and its sheets; inset grouped lists use the same.
     static let margin = ItmoSpacing.screenMargin
+    /// The widest a screen's column gets, its margins included: on a wider window (an iPad, a foldable) it is centred
+    /// and the rest is the background. Android's `MaxContentWidth` (ADR 0045).
+    static let maxContentWidth: CGFloat = 640
     /// Between cards of a column.
     static let gap = ItmoSpacing.content
     /// Above a section header in a column (the column's `gap` included).
@@ -49,7 +52,8 @@ enum ItmoTone: Hashable, Sendable {
     }
 }
 
-/// The standard scrolling body of a screen: side margins and `ItmoKit.gap` between children.
+/// The standard scrolling body of a screen: side margins and `ItmoKit.gap` between children, in a column of at most
+/// `ItmoKit.maxContentWidth` centred in a wider window; the scroll view and the background span the width.
 struct ItmoScreenStack<Content: View>: View {
     @ViewBuilder var content: Content
 
@@ -60,8 +64,38 @@ struct ItmoScreenStack<Content: View>: View {
             }
             .padding(.horizontal, ItmoKit.margin)
             .padding(.bottom, ItmoSpacing.section)
+            .itmoContentColumn()
         }
         .background(Color(.systemGroupedBackground))
+    }
+}
+
+extension View {
+    /// At most `ItmoKit.maxContentWidth` wide and centred in a wider proposal. Up to that width the view is laid out
+    /// exactly as without it (no flexible frame, whose rounding moves an iPhone layout by a fraction of a point).
+    func itmoContentColumn() -> some View {
+        ItmoContentColumn { self }
+    }
+}
+
+/// The layout behind `itmoContentColumn()`: one child, proposed the width capped at `ItmoKit.maxContentWidth`, placed
+/// at the top in the middle of the bounds; at or below the cap it gets the proposal and the bounds unchanged.
+private struct ItmoContentColumn: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        guard let width = proposal.width, width > ItmoKit.maxContentWidth else { return child.sizeThatFits(proposal) }
+        let size = child.sizeThatFits(ProposedViewSize(width: ItmoKit.maxContentWidth, height: proposal.height))
+        return CGSize(width: width, height: size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let child = subviews.first else { return }
+        guard bounds.width > ItmoKit.maxContentWidth else {
+            child.place(at: bounds.origin, proposal: proposal)
+            return
+        }
+        let capped = ProposedViewSize(width: ItmoKit.maxContentWidth, height: proposal.height)
+        child.place(at: CGPoint(x: bounds.midX, y: bounds.minY), anchor: .top, proposal: capped)
     }
 }
 

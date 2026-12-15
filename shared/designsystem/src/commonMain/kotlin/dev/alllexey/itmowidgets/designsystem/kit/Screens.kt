@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.designsystem.kit
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -38,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.shared.designsystem.Res
@@ -56,6 +58,10 @@ object ItmoScreenTags {
  * The navigation bar belongs to the shell; window insets too: the frame pads none. [content] gets the padding to apply.
  * With [onTitleClick] the title block is a menu (`Сентябрь ▾`, the schedule's month sheet) that TalkBack reads as
  * [titleClickLabel].
+ *
+ * On a window wider than [MaxContentWidth] the content is a centred column of that width: the padding has a gutter on
+ * each side, the header's row and the floating button line up with the column, the header's surface and the
+ * background span the width. A body that spans it (a pager) takes [fullBleed] and caps itself ([contentColumn]).
  */
 @Composable
 fun ItmoRootScreen(
@@ -68,24 +74,26 @@ fun ItmoRootScreen(
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = { RootHeader(title, subtitle, onTitleClick, titleClickLabel, actions) },
-        floatingActionButton = floatingActionButton,
-        containerColor = ItmoTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(0),
-    ) { padding ->
-        // The body starts at the header's edge and is clipped there: nothing scrolled, stretched or shadowed shows
-        // above it. The content gets the rest of the padding (the FAB's and the bar's room).
-        val layout = LocalLayoutDirection.current
-        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).clipToBounds()) {
-            content(
-                PaddingValues(
-                    start = padding.calculateStartPadding(layout),
-                    end = padding.calculateEndPadding(layout),
-                    bottom = padding.calculateBottomPadding(),
-                ),
-            )
+    BoxWithConstraints(modifier) {
+        val gutter = contentGutter(maxWidth)
+        Scaffold(
+            topBar = { RootHeader(title, subtitle, onTitleClick, titleClickLabel, actions, gutter) },
+            floatingActionButton = { Box(Modifier.padding(end = gutter)) { floatingActionButton() } },
+            containerColor = ItmoTheme.colorScheme.background,
+            contentWindowInsets = WindowInsets(0),
+        ) { padding ->
+            // The body starts at the header's edge and is clipped there: nothing scrolled, stretched or shadowed shows
+            // above it. The content gets the rest of the padding (the FAB's and the bar's room) and the gutters.
+            val layout = LocalLayoutDirection.current
+            Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).clipToBounds()) {
+                content(
+                    PaddingValues(
+                        start = padding.calculateStartPadding(layout) + gutter,
+                        end = padding.calculateEndPadding(layout) + gutter,
+                        bottom = padding.calculateBottomPadding(),
+                    ),
+                )
+            }
         }
     }
 }
@@ -102,6 +110,7 @@ private fun RootHeader(
     onTitleClick: (() -> Unit)?,
     titleClickLabel: String?,
     actions: @Composable RowScope.() -> Unit,
+    gutter: Dp,
 ) {
     val type = ItmoTheme.typography
     val colors = ItmoTheme.colorScheme
@@ -111,6 +120,7 @@ private fun RootHeader(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = RootHeaderHeight)
+                .padding(horizontal = gutter)
                 .padding(start = spacing.screenMargin, end = spacing.related),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -157,7 +167,7 @@ fun HeaderAction(icon: Painter, label: String, onClick: () -> Unit, modifier: Mo
 /**
  * A pushed screen (subject, person, a settings page): the back button, the title and its optional [subtitle] as one
  * paragraph that wraps in full, [actions], no navigation bar; the header is static and grows with the title.
- * [backLabel] is what TalkBack reads for the back button.
+ * [backLabel] is what TalkBack reads for the back button. A wide window caps the content as [ItmoRootScreen] does.
  */
 @Composable
 fun ItmoDetailScreen(
@@ -170,18 +180,29 @@ fun ItmoDetailScreen(
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            DetailHeader(title, subtitle, actions) {
-                HeaderAction(painterResource(Res.drawable.ic_arrow_back), backLabel, onBack)
-            }
-        },
-        floatingActionButton = floatingActionButton,
-        containerColor = ItmoTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(0),
-        content = content,
-    )
+    BoxWithConstraints(modifier) {
+        val gutter = contentGutter(maxWidth)
+        Scaffold(
+            topBar = {
+                DetailHeader(title, subtitle, actions, gutter) {
+                    HeaderAction(painterResource(Res.drawable.ic_arrow_back), backLabel, onBack)
+                }
+            },
+            floatingActionButton = { Box(Modifier.padding(end = gutter)) { floatingActionButton() } },
+            containerColor = ItmoTheme.colorScheme.background,
+            contentWindowInsets = WindowInsets(0),
+        ) { padding ->
+            val layout = LocalLayoutDirection.current
+            content(
+                PaddingValues(
+                    start = padding.calculateStartPadding(layout) + gutter,
+                    top = padding.calculateTopPadding(),
+                    end = padding.calculateEndPadding(layout) + gutter,
+                    bottom = padding.calculateBottomPadding(),
+                ),
+            )
+        }
+    }
 }
 
 /** Header lab variant 7 on a pushed screen: back, the title with the subtitle flowing after it, the actions. */
@@ -190,6 +211,7 @@ private fun DetailHeader(
     title: String,
     subtitle: String?,
     actions: @Composable RowScope.() -> Unit,
+    gutter: Dp,
     navigation: @Composable () -> Unit,
 ) {
     val type = ItmoTheme.typography
@@ -212,6 +234,7 @@ private fun DetailHeader(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = DetailHeaderHeight)
+                .padding(horizontal = gutter)
                 .padding(horizontal = spacing.related, vertical = spacing.compact),
             verticalAlignment = Alignment.CenterVertically,
         ) {

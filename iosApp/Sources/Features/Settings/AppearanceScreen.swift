@@ -66,6 +66,9 @@ struct AppearanceContent: View {
 
     private var dark: Bool { colorScheme == .dark }
 
+    /// The narrowest a swatch's cell gets before a wider column takes another one: every iPhone (375-440 pt) keeps three.
+    private static let minSwatchCell: CGFloat = 96
+
     var body: some View {
         ItmoScreenStack {
             if state.loaded {
@@ -139,10 +142,11 @@ struct AppearanceContent: View {
         .accessibilityIdentifier("appearance.sample")
     }
 
-    /// Every colour as a circle of the primary it gives, named under it, three to a row. Under the monochrome palette they stay in
+    /// Every colour as a circle of the primary it gives, named under it, three to a row on an iPhone and as many as
+    /// cells of `minSwatchCell` fit in a wider column (five in the capped one). Under the monochrome palette they stay in
     /// their hues, dimmed and inert, since the palette ignores them.
     private var swatches: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: ItmoSpacing.related), count: 3),
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: Self.minSwatchCell), spacing: ItmoSpacing.related)],
                   spacing: ItmoSpacing.compact) {
             ForEach(state.accents, id: \.accent) { option in
                 let selected = option.accent == state.accent
