@@ -10,15 +10,22 @@ import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.booking.data.RoomBookingFileStore
+import dev.alllexey.itmowidgets.feature.booking.data.RoomBookingGatewayImpl
 import dev.alllexey.itmowidgets.feature.booking.data.RoomBookingRepositoryImpl
 import dev.alllexey.itmowidgets.testkit.FakeClock
 import dev.alllexey.itmowidgets.testkit.respondJson
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockEngineConfig
+import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.request.HttpRequestData
+import io.ktor.client.request.HttpResponseData
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -53,6 +60,14 @@ class BookingHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean 
     var isu: Int? = OWNER
     val demoMode = FakeDemoMode(active = demo)
 
+    /**
+     * What the writes and `users/status` answer: a fixture under `myitmo/booking/` with its HTTP status, or a lost
+     * answer ([Answer.LOST]: the request leaves, the connection drops).
+     */
+    var createAnswer = Answer("create.json")
+    var cancelAnswer = Answer("cancel.json")
+    var statusAnswer = Answer("user-status.json")
+
     /** Runs once before the next my.itmo answer is sent, then clears itself: sign-out while a request is on its way. */
     var beforeAnswer: (suspend () -> Unit)? = null
 
@@ -67,6 +82,9 @@ class BookingHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean 
                 when {
                     request.url.host != "my.itmo.ru" -> throw AssertionError("Unexpected host ${request.url.host}")
                     request.url.encodedPath == MY_BOOKINGS -> respondJson(fixture(answer))
+                    request.url.encodedPath == BOOKINGS && request.method == HttpMethod.Post -> respond(createAnswer)
+                    request.url.encodedPath.startsWith(BOOKINGS) && request.method == HttpMethod.Delete -> respond(cancelAnswer)
+                    request.url.encodedPath == USER_STATUS -> respond(statusAnswer)
                     else -> throw AssertionError("Unexpected MyITMO request ${request.url.encodedPath}")
                 }
             }
@@ -97,6 +115,22 @@ class BookingHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean 
         dispatchers,
     )
 
+    private fun MockRequestHandleScope.respond(answer: Answer): HttpResponseData {
+        val name = answer.fixture ?: throw IOException("connection lost")
+        return respondJson(fixture(name), HttpStatusCode.fromValue(answer.status))
+    }
+
+    /** A fixture and the HTTP status it comes with; a null fixture is a lost answer. */
+    data class Answer(val fixture: String?, val status: Int = 200) {
+        companion object {
+            val LOST = Answer(null)
+        }
+    }
+
+    /** A new gateway over [repository] (one per test: it is the process's single); the follow-up read in [scope]. */
+    fun gateway(repository: RoomBookingRepositoryImpl, scope: CoroutineScope) =
+        RoomBookingGatewayImpl(client, demoMode, repository, time, dispatchers, scope, 1.seconds)
+
     fun paths(): List<String> = requests.filter { it.url.host == "my.itmo.ru" }.map { it.url.encodedPath }
 
     private fun fixture(name: String): String =
@@ -115,6 +149,8 @@ class BookingHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean 
     companion object {
         const val OWNER = 100001
         const val MY_BOOKINGS = "/api/booking/bookings/my"
+        const val BOOKINGS = "/api/booking/bookings/"
+        const val USER_STATUS = "/api/booking/users/status"
         const val DIRECTORY = "/no-backup/booking"
     }
 }

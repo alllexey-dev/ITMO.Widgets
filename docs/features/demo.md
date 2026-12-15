@@ -66,6 +66,9 @@ Non-obvious per-area rules:
 - `Заявки и справки` lists four fictional requests (`DemoRequests`), one in work and three processed, one with a
   long office comment; Профиль says `1 в работе`. Each opens a sheet with fictional fields of every kind; the
   application is a generated one-page PDF, and one processed request also has a ready document. No request is sent.
+- Room booking: the campus map's form opens on the demo's bookable rooms with the fictional phone
+  `DemoRoomBookings.PHONE`; `Забронировать` in the form and `Отменить бронь` on the map and in `Брони аудиторий` end in
+  the `DemoUnavailable` text (`RoomBookingGatewayImpl`), no request is sent.
 - Widgets do not show demo data on Android: without an ITMO.ID token they stay
   signed out. Store widget images come from `WidgetPreviewImagesTest` (`ITMO_WRITE_WIDGET_PREVIEWS=1`).
 

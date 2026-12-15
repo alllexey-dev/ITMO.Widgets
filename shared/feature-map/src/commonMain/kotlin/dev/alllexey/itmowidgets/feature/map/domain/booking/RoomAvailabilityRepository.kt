@@ -12,6 +12,9 @@ interface RoomAvailabilityRepository {
      */
     suspend fun bookable(rooms: List<MapRoom>): AppResult<Map<Long, BookableRoom>>
 
+    /** The bookable room [isuRoomId] (the booking form's), null when the service does not list it. */
+    suspend fun room(isuRoomId: Long): AppResult<BookableRoom?>
+
     /** When [room] is taken on [date] (Moscow), in any status that occupies it. Read anew on every call. */
     suspend fun busy(room: BookableRoom, date: LocalDate): AppResult<List<BusyInterval>>
 }

@@ -1,0 +1,15 @@
+{
+  "error_code": "already_cancelled_booking",
+  "error_message": "бронирование уже отменено",
+  "error_details": {
+    "booking_id": 9700,
+    "end_datetime": "2026-09-02T13:00:00+03:00",
+    "name": "Синтетическая бронь",
+    "room": {
+      "room_id": 9301,
+      "room_name": "Синтетический коворкинг",
+      "room_number": "0001"
+    }
+  },
+  "result": null
+}

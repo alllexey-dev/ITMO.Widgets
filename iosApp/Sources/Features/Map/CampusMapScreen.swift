@@ -4,8 +4,12 @@ import SwiftUI
 /// The campus map (`AppRoutes.CampusMap`, docs/features/map.md) over the shared `CampusMapViewModel`: the native plan
 /// under everything, the search, the building pill and the place chips on top, the floors on the edge, a compact room
 /// card, route or results at the bottom. "Open in Maps" (no plan, the city step) opens Apple Maps through `PlatformActions`.
+/// `map_booking_book` on a bookable room opens the booking form (`AppRoutes.RoomBookingForm`); an own booking of the
+/// room is cancelled after `room_booking_cancel_question`, and how that ended shows at the bottom.
 struct CampusMapScreen: View {
     @State private var model: ObservableViewModel<CampusMapViewModel, CampusMapUiState>
+    @State private var messages = ScheduleMessages()
+    @Environment(AppRouter.self) private var router
 
     init(route: AppRoutes.CampusMap) {
         _model = State(initialValue: ObservableViewModel(state: \.uiState) { store in
@@ -38,6 +42,8 @@ struct CampusMapScreen: View {
                 closeRoom: { viewModel.closeRoom() },
                 bookingDate: { viewModel.pickBookingDate(date: $0) },
                 retryBooking: { viewModel.retryBooking() },
+                book: { router.open(AppRoutes.RoomBookingForm(args: $0)) },
+                cancelBooking: { viewModel.askCancel(bookingId: $0) },
                 openMaps: { destination in
                     guard let actions = IosKoin.shared.get(protocol: PlatformActions.self) as? PlatformActions else { return }
                     _ = actions.openMap(destination: destination)
@@ -47,9 +53,34 @@ struct CampusMapScreen: View {
             IndoorMapView(scene: scene) { viewModel.selectRoom(roomId: $0) }
         }
         .campusMapChrome()
+        .alert(
+            Text(verbatim: AppStrings.string("room_booking_cancel_question")),
+            isPresented: Binding(
+                get: { cancelQuestion != nil },
+                set: { if !$0 { viewModel.dismissCancel() } }
+            ),
+            presenting: cancelQuestion
+        ) { _ in
+            Button(role: .destructive) { viewModel.confirmCancel() } label: {
+                Text(verbatim: AppStrings.string("room_booking_cancel_action"))
+            }
+            Button(role: .cancel) { viewModel.dismissCancel() } label: {
+                Text(verbatim: AppStrings.string("common_back"))
+            }
+        } message: { question in
+            Text(verbatim: question.text.resolved)
+        }
         .observing(model)
+        .onEvents(of: model, \.events) { event in
+            switch onEnum(of: event) {
+            case let .message(message): messages.show(message.text.resolved)
+            }
+        }
+        .scheduleMessages(messages)
         .accessibilityIdentifier("map")
     }
+
+    private var cancelQuestion: BookingCancelQuestion? { (model.state as? CampusMapUiStatePlan)?.cancelQuestion }
 }
 
 extension View {
@@ -79,6 +110,8 @@ struct CampusMapContentActions {
     var closeRoom: () -> Void = {}
     var bookingDate: (Kotlinx_datetimeLocalDate) -> Void = { _ in }
     var retryBooking: () -> Void = {}
+    var book: (RoomBookingFormArgs) -> Void = { _ in }
+    var cancelBooking: (Int64) -> Void = { _ in }
     var openMaps: (MapDestination) -> Void = { _ in }
 }
 
@@ -363,7 +396,13 @@ private struct PlanView<Map: View>: View {
             .padding(.horizontal, ItmoSpacing.group)
             .padding(.top, ItmoSpacing.compact)
             if let booking = room.booking {
-                bookingView(booking)
+                // A card taller than the room the plan leaves scrolls its booking part instead of squeezing its lines.
+                ViewThatFits(in: .vertical) {
+                    bookingView(booking)
+                    ScrollView { bookingView(booking) }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .frame(maxHeight: 220)
+                }
             }
         }
         .accessibilityIdentifier("map.room")
@@ -371,7 +410,8 @@ private struct PlanView<Map: View>: View {
 
     /// The booking part of a room MyITMO lets the student book: the last bookable day, the days, and the picked day
     /// from 08:00 to 23:00 as a strip of half hours (free green, taken grey, gone by faint); the free time in words
-    /// under it is what VoiceOver reads.
+    /// under it is what VoiceOver reads. Then `map_booking_book` (or that the room is booked on my.itmo.ru) and the
+    /// student's own bookings of the room with `room_booking_cancel_action`.
     private func bookingView(_ booking: RoomBookingView) -> some View {
         VStack(alignment: .leading, spacing: ItmoSpacing.compact) {
             Divider()
@@ -381,41 +421,25 @@ private struct PlanView<Map: View>: View {
             ItmoChips(chips: booking.days.map { ItmoChip(label: $0.label.resolved, selected: $0.selected) }) { index in
                 actions.bookingDate(booking.days[index].date)
             }
-            switch onEnum(of: booking.availability) {
-            case .loading:
-                HStack(spacing: ItmoSpacing.content) {
-                    ProgressView()
-                    Text(verbatim: AppStrings.string("map_booking_loading")).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+            BookingDayView(availability: booking.availability, retry: actions.retryBooking)
+            if let form = booking.form {
+                Button { actions.book(form) } label: {
+                    Text(verbatim: AppStrings.string("map_booking_book")).frame(maxWidth: .infinity)
                 }
-                .frame(minHeight: 44)
-            case .failed:
-                HStack {
-                    Text(verbatim: AppStrings.string("map_booking_error")).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
-                    Spacer(minLength: ItmoSpacing.compact)
-                    Button(AppStrings.string("common_retry"), action: actions.retryBooking)
-                        .buttonStyle(.borderless)
-                        .foregroundStyle(ItmoColor.primary)
-                        .frame(minHeight: 44)
-                        .accessibilityIdentifier("map.booking.retry")
-                }
-            case let .ready(day):
-                VStack(spacing: ItmoSpacing.related) {
-                    HStack(spacing: 1) {
-                        ForEach(day.slots.indices, id: \.self) { index in
-                            Rectangle().fill(slotColor(day.slots[index].state))
-                        }
-                    }
-                    .frame(height: 20)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    HStack {
-                        ForEach(day.ticks.indices, id: \.self) { index in
-                            if index > 0 { Spacer(minLength: 0) }
-                            Text(verbatim: day.ticks[index]).font(.itmo(.labelSmall)).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .accessibilityHidden(true)
-                Text(verbatim: day.summary.resolved).font(.itmo(.bodyMedium))
+                .buttonStyle(.glass)
+                .itmoTint()
+                .padding(.top, ItmoSpacing.compact)
+                .accessibilityIdentifier("map.booking.book")
+            }
+            if let onSite = booking.onSite {
+                Text(verbatim: onSite.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+            }
+            if !booking.own.isEmpty {
+                Text(verbatim: AppStrings.string("map_booking_own"))
+                    .font(.itmo(.labelLarge, emphasized: true))
+                    .foregroundStyle(ItmoColor.primary)
+                    .padding(.top, ItmoSpacing.compact)
+                ForEach(booking.own, id: \.id) { row in ownBooking(row) }
             }
         }
         .padding(.horizontal, ItmoSpacing.group)
@@ -424,11 +448,26 @@ private struct PlanView<Map: View>: View {
         .accessibilityIdentifier("map.booking")
     }
 
-    private func slotColor(_ state: SlotState) -> Color {
-        switch state {
-        case .free: ItmoColor.success
-        case .busy: ItmoColor.outline
-        case .past: ItmoColor.surfaceContainerHighest
+    /// An own booking of the room: when and its status, then `room_booking_cancel_action` while MyITMO lets it be
+    /// cancelled (a spinner while that is on its way).
+    private func ownBooking(_ row: OwnBookingRow) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: row.text.resolved).font(.itmo(.bodyMedium))
+            if row.cancellable {
+                HStack {
+                    Spacer(minLength: 0)
+                    Button { actions.cancelBooking(row.id) } label: {
+                        Text(verbatim: AppStrings.string("room_booking_cancel_action"))
+                            .opacity(row.cancelling ? 0 : 1)
+                            .overlay { if row.cancelling { ProgressView() } }
+                            .frame(minHeight: ItmoMetrics.touchTarget)
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(ItmoColor.primary)
+                    .allowsHitTesting(!row.cancelling)
+                    .accessibilityIdentifier("map.booking.cancel")
+                }
+            }
         }
     }
 
@@ -649,6 +688,63 @@ struct MapPlaceholder: View {
         ZStack {
             Color(.secondarySystemBackground)
             AppSymbol.map.image.font(.largeTitle).foregroundStyle(.tertiary)
+        }
+    }
+}
+
+/// The picked day of a bookable room, on the map's card and in the booking form: on its way, failed with
+/// `common_retry`, or from 08:00 to 23:00 as a strip of half hours (free green, taken grey, gone by faint) with the free
+/// time in words under it, which is what VoiceOver reads.
+struct BookingDayView: View {
+    let availability: RoomAvailability
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: ItmoSpacing.compact) {
+            switch onEnum(of: availability) {
+            case .loading:
+                HStack(spacing: ItmoSpacing.content) {
+                    ProgressView()
+                    Text(verbatim: AppStrings.string("map_booking_loading")).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+                }
+                .frame(minHeight: 44)
+            case .failed:
+                HStack {
+                    Text(verbatim: AppStrings.string("map_booking_error")).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+                    Spacer(minLength: ItmoSpacing.compact)
+                    Button(AppStrings.string("common_retry"), action: retry)
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(ItmoColor.primary)
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("map.booking.retry")
+                }
+            case let .ready(day):
+                VStack(spacing: ItmoSpacing.related) {
+                    HStack(spacing: 1) {
+                        ForEach(day.slots.indices, id: \.self) { index in
+                            Rectangle().fill(slotColor(day.slots[index].state))
+                        }
+                    }
+                    .frame(height: 20)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    HStack {
+                        ForEach(day.ticks.indices, id: \.self) { index in
+                            if index > 0 { Spacer(minLength: 0) }
+                            Text(verbatim: day.ticks[index]).font(.itmo(.labelSmall)).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .accessibilityHidden(true)
+                Text(verbatim: day.summary.resolved).font(.itmo(.bodyMedium))
+            }
+        }
+    }
+
+    private func slotColor(_ state: SlotState) -> Color {
+        switch state {
+        case .free: ItmoColor.success
+        case .busy: ItmoColor.outline
+        case .past: ItmoColor.surfaceContainerHighest
         }
     }
 }

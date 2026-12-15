@@ -17,8 +17,12 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import dev.alllexey.itmowidgets.core.booking.RoomBookingTexts
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
@@ -52,18 +56,22 @@ data class RoomBookingsActions(
     val onRefresh: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onTogglePast: () -> Unit = {},
+    val onCancel: (Long) -> Unit = {},
+    val onConfirmCancel: () -> Unit = {},
+    val onDismissCancel: () -> Unit = {},
 )
 
 /** Tags for host tests. */
 object RoomBookingsTestTags {
     const val PAST = "booking_past"
+    const val CANCEL = "booking_cancel"
 }
 
 /**
  * `Брони аудиторий` (docs/features/booking.md): the upcoming bookings, the nearest first, then `Прошедшие и
  * отменённые` folded; each booking with its room, day and hours, event, organizer or co-bookers and status. The stored
- * answer is dimmed under `Обновлено 2 ч назад` when my.itmo did not answer. Read-only. Stateless; [RoomBookingsRoute]
- * feeds it.
+ * answer is dimmed under `Обновлено 2 ч назад` when my.itmo did not answer. An own booking my.itmo still lets the
+ * student cancel has `Отменить бронь`, which asks first. Stateless; [RoomBookingsRoute] feeds it.
  */
 @Composable
 fun RoomBookingsScreen(
@@ -111,6 +119,16 @@ fun RoomBookingsScreen(
             ItmoSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
         }
     }
+    state.cancelQuestion?.let { question ->
+        ConfirmDialog(
+            title = RoomBookingTexts.cancelQuestion.asString(),
+            confirmLabel = RoomBookingTexts.cancelAction.asString(),
+            dismissLabel = text(CoreStrings.common_back),
+            onConfirm = actions.onConfirmCancel,
+            onDismiss = actions.onDismissCancel,
+            text = question.text.asString(),
+        )
+    }
 }
 
 @Composable
@@ -120,7 +138,7 @@ private fun Shown(content: RoomBookingsContent.Shown, actions: RoomBookingsActio
         if (content.upcoming.isEmpty()) {
             ListGroupNote(text(BookingStrings.booking_upcoming_none), Modifier.padding(top = ItmoTheme.spacing.related))
         } else {
-            Bookings(content.upcoming, Modifier.padding(top = ItmoTheme.spacing.related))
+            Bookings(content.upcoming, actions, Modifier.padding(top = ItmoTheme.spacing.related))
         }
         if (content.past.isNotEmpty()) Past(content, actions)
     }
@@ -150,19 +168,22 @@ private fun Past(content: RoomBookingsContent.Shown, actions: RoomBookingsAction
             )
         }
     }
-    if (content.pastExpanded) Bookings(content.past, Modifier.padding(top = ItmoTheme.spacing.content))
+    if (content.pastExpanded) Bookings(content.past, actions, Modifier.padding(top = ItmoTheme.spacing.content))
 }
 
 @Composable
-private fun Bookings(bookings: List<RoomBookingCard>, modifier: Modifier = Modifier) {
+private fun Bookings(bookings: List<RoomBookingCard>, actions: RoomBookingsActions, modifier: Modifier = Modifier) {
     ListGroup(modifier) {
-        bookings.forEach { booking -> item { Booking(booking) } }
+        bookings.forEach { booking -> item { Booking(booking, actions) } }
     }
 }
 
-/** The room, then the day and hours, where it is, the event, the people, and the status pill. */
+/**
+ * The room, then the day and hours, where it is, the event, the people, and the status pill; `Отменить бронь` under
+ * an own booking my.itmo still lets the student cancel, a spinner in its place while that is on its way.
+ */
 @Composable
-private fun Booking(booking: RoomBookingCard) {
+private fun Booking(booking: RoomBookingCard, actions: RoomBookingsActions) {
     ListRow(
         booking.room.asString(),
         subtitle = booking.time.asString(),
@@ -176,6 +197,15 @@ private fun Booking(booking: RoomBookingCard) {
                 }
             }
             StatusPill(booking.status.asString(), tone = booking.tone.pillTone())
+            if (booking.cancellable) {
+                ProgressButton(
+                    label = RoomBookingTexts.cancelAction.asString(),
+                    onClick = { actions.onCancel(booking.id) },
+                    modifier = Modifier.padding(top = ItmoTheme.spacing.related).testTag(RoomBookingsTestTags.CANCEL),
+                    inProgress = booking.cancelling,
+                    style = ProgressButtonStyle.Outlined,
+                )
+            }
         },
     )
 }

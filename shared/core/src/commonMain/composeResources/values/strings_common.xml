@@ -222,6 +222,12 @@
     </plurals>
     <string name="payment_reminder_today">Сегодня последний день платежа</string>
     <string name="payment_bell_paid">Платёж зачислен</string>
+    <string name="room_booking_refused_too_late">MyITMO не принял бронь: время начала уже прошло</string>
+    <string name="room_booking_refused_too_early">MyITMO не принял бронь: на этот день бронировать ещё нельзя</string>
+    <string name="room_booking_said">Ответ MyITMO: «%1$s»</string>
+    <string name="room_booking_cancel_question">Отменить бронь?</string>
+    <string name="room_booking_cancel_action">Отменить бронь</string>
+    <string name="room_booking_cancelled">Бронь отменена</string>
     <string name="pane_placeholder_generic">Выберите, что открыть, и оно появится здесь</string>
     <string name="pane_placeholder_recordbook">Выберите предмет, чтобы увидеть баллы, пары и материалы</string>
     <string name="pane_placeholder_schedule">Преподаватель или друг из пары откроется здесь</string>

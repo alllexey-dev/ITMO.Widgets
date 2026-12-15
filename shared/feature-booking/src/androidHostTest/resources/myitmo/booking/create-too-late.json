@@ -1,0 +1,6 @@
+{
+  "error_code": "internal_server_error",
+  "error_message": "ошибка сервера",
+  "error_details": "start_datetime is too late",
+  "result": null
+}

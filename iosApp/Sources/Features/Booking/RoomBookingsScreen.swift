@@ -2,17 +2,43 @@ import Shared
 import SwiftUI
 
 /// `booking_title` (`AppRoutes.RoomBookings`, docs/features/booking.md) over the shared `RoomBookingsViewModel`: the
-/// upcoming room bookings, the nearest first, then `booking_past_section` folded. Read-only.
+/// upcoming room bookings, the nearest first, then `booking_past_section` folded. An own booking my.itmo still lets the
+/// student cancel has `room_booking_cancel_action`, which asks first; how it ended shows at the bottom.
 struct RoomBookingsScreen: View {
     @State private var model = ObservableViewModel(RoomBookingsViewModel.self, state: \.uiState)
+    @State private var messages = ScheduleMessages()
 
     var body: some View {
+        let viewModel = model.viewModel
         RoomBookingsContentView(state: model.state, actions: actions)
             .refreshable {
                 await model.pullRefresh({ $0.refresh(mode: .pull) }, while: { $0.uiState.value.refreshing })
             }
             .itmoDetailHeader(title: AppStrings.string("booking_title"), subtitle: nil)
+            .alert(
+                Text(verbatim: AppStrings.string("room_booking_cancel_question")),
+                isPresented: Binding(
+                    get: { model.state.cancelQuestion != nil },
+                    set: { if !$0 { viewModel.dismissCancel() } }
+                ),
+                presenting: model.state.cancelQuestion
+            ) { _ in
+                Button(role: .destructive) { viewModel.confirmCancel() } label: {
+                    Text(verbatim: AppStrings.string("room_booking_cancel_action"))
+                }
+                Button(role: .cancel) { viewModel.dismissCancel() } label: {
+                    Text(verbatim: AppStrings.string("common_back"))
+                }
+            } message: { question in
+                Text(verbatim: question.text.resolved)
+            }
             .observing(model)
+            .onEvents(of: model, \.events) { event in
+                switch onEnum(of: event) {
+                case let .message(message): messages.show(message.text.resolved)
+                }
+            }
+            .scheduleMessages(messages)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("booking.screen")
     }
@@ -20,7 +46,8 @@ struct RoomBookingsScreen: View {
     private var actions: RoomBookingsActions {
         RoomBookingsActions(
             retry: { model.viewModel.refresh(mode: .force) },
-            togglePast: { model.viewModel.togglePast() }
+            togglePast: { model.viewModel.togglePast() },
+            cancel: { model.viewModel.askCancel(bookingId: $0) }
         )
     }
 }
@@ -29,6 +56,7 @@ struct RoomBookingsScreen: View {
 struct RoomBookingsActions {
     var retry: () -> Void = {}
     var togglePast: () -> Void = {}
+    var cancel: (Int64) -> Void = { _ in }
 }
 
 /// The screen for one `RoomBookingsUiState`, without the ViewModel.
@@ -56,9 +84,9 @@ struct RoomBookingsContentView: View {
                 )
             case let .shown(shown):
                 if let stale = state.stale {
-                    ItmoStale(since: stale.resolved) { RoomBookingsShownView(shown: shown, togglePast: actions.togglePast) }
+                    ItmoStale(since: stale.resolved) { RoomBookingsShownView(shown: shown, actions: actions) }
                 } else {
-                    RoomBookingsShownView(shown: shown, togglePast: actions.togglePast)
+                    RoomBookingsShownView(shown: shown, actions: actions)
                 }
             }
         }
@@ -68,7 +96,7 @@ struct RoomBookingsContentView: View {
 /// The upcoming bookings, then the past ones under their folding row.
 private struct RoomBookingsShownView: View {
     let shown: RoomBookingsContentShown
-    let togglePast: () -> Void
+    let actions: RoomBookingsActions
 
     var body: some View {
         VStack(alignment: .leading, spacing: ItmoSpacing.content) {
@@ -76,7 +104,7 @@ private struct RoomBookingsShownView: View {
             if shown.upcoming.isEmpty {
                 ItmoGroupNote(text: AppStrings.string("booking_upcoming_none"))
             } else {
-                RoomBookingList(bookings: shown.upcoming)
+                RoomBookingList(bookings: shown.upcoming, cancel: actions.cancel)
             }
             if !shown.past.isEmpty {
                 ItmoListGroup {
@@ -85,7 +113,7 @@ private struct RoomBookingsShownView: View {
                         symbol: .history,
                         tone: .neutral,
                         trailing: "\(shown.past.count)",
-                        action: togglePast
+                        action: actions.togglePast
                     )
                     .accessory {
                         AppSymbol.expandMore.image
@@ -101,7 +129,7 @@ private struct RoomBookingsShownView: View {
                 }
                 .padding(.top, ItmoSpacing.related)
                 if shown.pastExpanded {
-                    RoomBookingList(bookings: shown.past)
+                    RoomBookingList(bookings: shown.past, cancel: actions.cancel)
                 }
             }
         }
@@ -111,19 +139,42 @@ private struct RoomBookingsShownView: View {
 /// Bookings on one grouped surface.
 private struct RoomBookingList: View {
     let bookings: [RoomBookingCard]
+    let cancel: (Int64) -> Void
 
     var body: some View {
         ItmoListGroup(inset: ItmoKit.padding) {
-            ForEach(bookings, id: \.id) { RoomBookingRow(booking: $0) }
+            ForEach(bookings, id: \.id) { RoomBookingRow(booking: $0, cancel: cancel) }
         }
     }
 }
 
-/// The room, then the day and hours, where it is, the event, the people, and the status pill.
+/// The room, then the day and hours, where it is, the event, the people, and the status pill; under an own booking
+/// my.itmo still lets the student cancel, `room_booking_cancel_action` (a spinner while that is on its way).
 private struct RoomBookingRow: View {
     let booking: RoomBookingCard
+    let cancel: (Int64) -> Void
 
     var body: some View {
+        VStack(alignment: .leading, spacing: ItmoSpacing.related) {
+            details
+            if booking.cancellable {
+                Button { cancel(booking.id) } label: {
+                    Text(verbatim: AppStrings.string("room_booking_cancel_action"))
+                        .opacity(booking.cancelling ? 0 : 1)
+                        .overlay { if booking.cancelling { ProgressView() } }
+                        .frame(minHeight: ItmoMetrics.touchTarget)
+                }
+                .buttonStyle(.bordered)
+                .itmoTint()
+                .allowsHitTesting(!booking.cancelling)
+                .accessibilityIdentifier("booking.cancel")
+            }
+        }
+        .padding(.horizontal, ItmoKit.padding)
+        .padding(.vertical, 11)
+    }
+
+    private var details: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(verbatim: booking.room.resolved)
                 .font(.itmo(.bodyLarge))
@@ -141,8 +192,6 @@ private struct RoomBookingRow: View {
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, ItmoKit.padding)
-        .padding(.vertical, 11)
         .accessibilityElement(children: .combine)
     }
 

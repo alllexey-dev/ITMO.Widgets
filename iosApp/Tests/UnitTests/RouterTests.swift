@@ -688,6 +688,12 @@ final class RouterTests: XCTestCase {
             (AppRoutes.LessonDetails(args: lesson), .swiftUISheet),
             (AppRoutes.PendingSportDetails(args: pendingSport), .swiftUISheet),
             (AppRoutes.CampusMap(args: CampusMapArgs(lesson: lesson, route: true)), .fullScreen),
+            (
+                AppRoutes.RoomBookingForm(
+                    args: RoomBookingFormArgs(isuRoomId: 262, title: "1419", building: "Building", level: 3, date: "2026-12-16")
+                ),
+                .swiftUISheet
+            ),
             (AppRoutes.Dormitory.shared, .swiftUI),
             (AppRoutes.Tuition.shared, .swiftUI),
             (AppRoutes.RoomBookings.shared, .swiftUI),

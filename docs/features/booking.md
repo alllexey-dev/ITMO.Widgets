@@ -1,8 +1,9 @@
 # Room booking
 
 `Брони аудиторий` shows the student's own room bookings from my.itmo: the rooms, coworkings and seats they booked,
-and the bookings another student added them to as a co-booker. Read-only for now: booking and cancelling come with the
-campus map (issue #597, sub-issues after #701). The code is the `:shared:feature-booking` module. Vocabulary:
+and the bookings another student added them to as a co-booker; an own booking that has not started can be cancelled
+here. Booking itself starts from a room on the campus map ([Campus map](map.md#booking), #703). The code is the
+`:shared:feature-booking` module, which also holds the booking writes for the map ([Writes](#writes)). Vocabulary:
 [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Профиль row
@@ -28,6 +29,10 @@ made on the site shows up on its own; a failure keeps the stored answer.
   the name already holds the number, and the category (usually the building) or the address; the event with the
   number of participants; `Организатор: Фамилия И. О.` on a booking the student co-books (`Вы соорганизатор` when
   my.itmo sends no name) and `Соорганизаторы: ...` with the others, the student left out; the status pill.
+- `Отменить бронь` under a booking the student owns (not co-books) whose status is 1, 2, 4, 5 or 6 and which has
+  not started (`OwnRoomBooking.canCancel`). It asks `Отменить бронь?` with the room and the time, then cancels once;
+  a spinner replaces the button meanwhile, and the snackbar says `Бронь отменена`, MyITMO's refusal as MyITMO wrote
+  it, or the error (the demo's `DemoUnavailable` text in the demo).
 - States: loading (no stored answer yet); `Броней нет`; `Не удалось загрузить` with the error and `Повторить` when
   nothing is stored and the request failed; the stored answer dimmed under `Обновлено N ч назад` after a failed
   refresh. Pull to refresh on both platforms.
@@ -85,6 +90,35 @@ ones included. A null list counts as none.
   an agreed meeting room tomorrow with two demo friends as co-bookers, a quiet-coworking seat under review, a booking
   a demo friend made with the student as a co-booker, a finished one and a cancelled one.
 
+## Writes
+
+`RoomBookingGatewayImpl` (one instance, `bookingModule`) implements core's `core/booking/RoomBookingGateway`, the
+contract through which the campus map books and both screens cancel; the map does not import this module.
+
+- **Calls.** `booking.createBooking` (`POST /api/booking/bookings/`), `cancelBooking`
+  (`DELETE /api/booking/bookings/{id}`) and `getUserStatus` (`GET /api/booking/users/status`, the contact phone,
+  reformatted to `+7 (XXX) XXX-XX-XX`). The demo answers the phone with `DemoRoomBookings.PHONE` and refuses every
+  write with `AppError.DemoUnavailable` before any request.
+- **Outcomes** (`RoomBookingWrite`): `Booked(id, status)`, `Cancelled` (also MyITMO's `already_cancelled_booking`),
+  `Refused` (MyItmoApi's `TooLate` and `TooEarly`, or MyITMO's own `error_message` on a numeric error code, shown as
+  MyITMO wrote it), `Failed` (401, 403 and other 4xx, offline before sending), `Unconfirmed`.
+- **Checked live on 2026-12-15** (a meeting room of group 4): `POST` answered HTTP 200 `{"status": 2,
+  "booking_id": N}` in about 0.6 s; `bookings/my` listed the new booking 0.3 s later with the same room id, the start
+  and end as ISO with `+03:00` (`2026-12-18T08:00:00+03:00`), status 2 `Отправлена` and the phone stored as
+  `+7 (XXX) XXX-XX-XX`; `roomBookings` showed it too. `DELETE` answered HTTP 200 with `result: null`, after which the
+  booking is status 7 `Отменена` in `bookings/my` and gone from `roomBookings` filtered by the busy statuses; a second
+  `DELETE` answered HTTP 400 `already_cancelled_booking` with an object in `error_details`. A booking may in theory be
+  answered with status 1, so the outcome follows the status of the answer.
+- **No retry.** A network failure or a 5xx after sending is uncertain: the booking is looked for in `bookings/my`
+  (an own active booking of the same room, day and hours, `check`) and the cancel is confirmed only by status 7;
+  nothing is sent again. A booking still not found is `Unconfirmed`; the form offers `Проверить ещё раз`.
+- **Refresh.** After a write `bookings/my` is read at once and once more after 1 s in the app's scope (it outlives
+  the screen; MyITMO often answers the first read with the state from before the write). Each read ticks `changes`:
+  the map reads the room's busy time again, and this screen and the Профиль row follow the stored answer.
+- **Personal data.** `RoomBookingRequest` and the form's state hide the phone and the event name in `toString`;
+  nothing here logs. The phone is not stored: the form keeps it in memory and sends it; `users/status` is read for
+  every form and not cached.
+
 ## iOS
 
 `RoomBookingsScreen` is a SwiftUI screen over the same view model (`Routes+Booking.swift`, `RouteFeature.BOOKING`);
@@ -99,5 +133,10 @@ the Профиль row comes from the same `ProfileEntrySource` through `MeViewM
   a fixed clock and a fake file system: the order regardless of my.itmo's, a co-booked booking, an end before the
   start, an unknown status, none and a null list, offline with the age, an ITMO error, an undecodable answer, what
   the stored file keeps, sign-out (also while a request is on its way), another account's and a corrupt file.
+- `RoomBookingGatewayImplTest` (`androidHostTest`, the same `MockEngine` with MyItmoApi's synthetic write answers):
+  a booking and its follow-up read, the refusals, MyITMO's own text, a 4xx, a lost answer found in `bookings/my` or
+  not (never resent), a 5xx, a booking of another room or someone else not matched, a cancel, an already cancelled
+  one, a lost cancel, the phone, the demo without requests. `RoomBookingsViewModelTest` covers which bookings can be
+  cancelled, the question, one send at a time and the messages.
 - `RoomBookingsScreenTest` (texts, the fold and touch targets), `BookingScreenshotTest` (baselines in
   `shared/feature-booking/screenshots/`), `BookingModuleTest`.
