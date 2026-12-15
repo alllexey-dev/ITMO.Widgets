@@ -44,6 +44,7 @@
     <string name="map_place_restrooms">Туалеты</string>
     <string name="map_place_food">Еда</string>
     <string name="map_place_coworking">Коворкинги</string>
+    <string name="map_place_bookable">Можно забронировать</string>
     <string name="map_place_cloakroom">Гардероб</string>
     <string name="map_place_students">Студофис</string>
     <string name="map_place_library">Библиотека</string>
@@ -82,4 +83,18 @@
     <string name="map_step_same_room">Вы уже здесь: %1$s</string>
     <string name="map_step_floor_near_target">По %1$d этажу к %2$s: вход на плане не отмечен</string>
     <string name="map_step_no_path">Путь по плану не найден: %1$s, %2$s</string>
+
+    <!-- Booking in the room card -->
+    <string name="map_booking_bookable">Можно забронировать</string>
+    <string name="map_booking_until">Бронь до %1$s</string>
+    <string name="map_booking_today">Сегодня</string>
+    <string name="map_booking_tomorrow">Завтра</string>
+    <string name="map_booking_day">%1$s, %2$d</string>
+    <string name="map_booking_loading">Загружаем занятость…</string>
+    <string name="map_booking_error">Не удалось загрузить занятость</string>
+    <string name="map_booking_free">Свободна %1$s</string>
+    <string name="map_booking_free_all_day">Свободна весь день</string>
+    <string name="map_booking_no_free">Свободного времени нет</string>
+    <string name="map_booking_day_over">На сегодня время вышло</string>
+    <string name="map_booking_range">%1$s–%2$s</string>
 </resources>

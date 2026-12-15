@@ -36,6 +36,8 @@ fun CampusMapRoute(viewModel: CampusMapViewModel, onBack: () -> Unit, modifier: 
             onCloseTrip = viewModel::closeTrip,
             onCloseRoom = viewModel::closeRoom,
             onOpenMaps = { platform.openMap(it) },
+            onBookingDate = viewModel::pickBookingDate,
+            onBookingRetry = viewModel::retryBooking,
         ),
         modifier = modifier,
         map = { scene, mapModifier -> IndoorMapView(scene, viewModel::selectRoom, mapModifier) },

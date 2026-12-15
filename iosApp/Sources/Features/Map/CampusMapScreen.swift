@@ -36,6 +36,8 @@ struct CampusMapScreen: View {
                 step: { viewModel.step(index: $0) },
                 closeTrip: { viewModel.closeTrip() },
                 closeRoom: { viewModel.closeRoom() },
+                bookingDate: { viewModel.pickBookingDate(date: $0) },
+                retryBooking: { viewModel.retryBooking() },
                 openMaps: { destination in
                     guard let actions = IosKoin.shared.get(protocol: PlatformActions.self) as? PlatformActions else { return }
                     _ = actions.openMap(destination: destination)
@@ -75,6 +77,8 @@ struct CampusMapContentActions {
     var step: (Int32) -> Void = { _ in }
     var closeTrip: () -> Void = {}
     var closeRoom: () -> Void = {}
+    var bookingDate: (Kotlinx_datetimeLocalDate) -> Void = { _ in }
+    var retryBooking: () -> Void = {}
     var openMaps: (MapDestination) -> Void = { _ in }
 }
 
@@ -358,8 +362,74 @@ private struct PlanView<Map: View>: View {
             }
             .padding(.horizontal, ItmoSpacing.group)
             .padding(.top, ItmoSpacing.compact)
+            if let booking = room.booking {
+                bookingView(booking)
+            }
         }
         .accessibilityIdentifier("map.room")
+    }
+
+    /// The booking part of a room MyITMO lets the student book: the last bookable day, the days, and the picked day
+    /// from 08:00 to 23:00 as a strip of half hours (free green, taken grey, gone by faint); the free time in words
+    /// under it is what VoiceOver reads.
+    private func bookingView(_ booking: RoomBookingView) -> some View {
+        VStack(alignment: .leading, spacing: ItmoSpacing.compact) {
+            Divider()
+            Text(verbatim: booking.title.resolved)
+                .font(.itmo(.labelLarge, emphasized: true))
+                .foregroundStyle(ItmoColor.primary)
+            ItmoChips(chips: booking.days.map { ItmoChip(label: $0.label.resolved, selected: $0.selected) }) { index in
+                actions.bookingDate(booking.days[index].date)
+            }
+            switch onEnum(of: booking.availability) {
+            case .loading:
+                HStack(spacing: ItmoSpacing.content) {
+                    ProgressView()
+                    Text(verbatim: AppStrings.string("map_booking_loading")).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+                }
+                .frame(minHeight: 44)
+            case .failed:
+                HStack {
+                    Text(verbatim: AppStrings.string("map_booking_error")).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+                    Spacer(minLength: ItmoSpacing.compact)
+                    Button(AppStrings.string("common_retry"), action: actions.retryBooking)
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(ItmoColor.primary)
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("map.booking.retry")
+                }
+            case let .ready(day):
+                VStack(spacing: ItmoSpacing.related) {
+                    HStack(spacing: 1) {
+                        ForEach(day.slots.indices, id: \.self) { index in
+                            Rectangle().fill(slotColor(day.slots[index].state))
+                        }
+                    }
+                    .frame(height: 20)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    HStack {
+                        ForEach(day.ticks.indices, id: \.self) { index in
+                            if index > 0 { Spacer(minLength: 0) }
+                            Text(verbatim: day.ticks[index]).font(.itmo(.labelSmall)).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .accessibilityHidden(true)
+                Text(verbatim: day.summary.resolved).font(.itmo(.bodyMedium))
+            }
+        }
+        .padding(.horizontal, ItmoSpacing.group)
+        .padding(.top, ItmoSpacing.related)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("map.booking")
+    }
+
+    private func slotColor(_ state: SlotState) -> Color {
+        switch state {
+        case .free: ItmoColor.success
+        case .busy: ItmoColor.outline
+        case .past: ItmoColor.surfaceContainerHighest
+        }
     }
 
     /// The route: its start and end in one line with the swap (either end opens the search to pick it again), then the shown

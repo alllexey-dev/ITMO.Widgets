@@ -18,7 +18,10 @@ internal object RoomSearch {
         return sorted(starts) + sorted(contains)
     }
 
-    fun ofPlace(place: Place, rooms: List<MapRoom>): List<MapRoom> = sorted(rooms.filter(place::matches))
+    fun ofPlace(place: Place, rooms: List<MapRoom>): List<MapRoom> = of(rooms, place::matches)
+
+    /** The rooms that [matches] keeps, by floor, then by number. */
+    fun of(rooms: List<MapRoom>, matches: (MapRoom) -> Boolean): List<MapRoom> = sorted(rooms.filter(matches))
 
     private fun sorted(rooms: List<MapRoom>) = rooms.sortedWith(compareBy({ it.level }, { it.label().orEmpty() }))
 

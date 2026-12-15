@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -65,14 +68,19 @@ import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenuItem
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.kit.ChipSpec
+import dev.alllexey.itmowidgets.designsystem.kit.FilterChips
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
 import dev.alllexey.itmowidgets.designsystem.kit.SearchField
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
+import dev.alllexey.itmowidgets.feature.map.domain.booking.SlotState
 import dev.alllexey.itmowidgets.feature.map.presentation.BuildingChip
 import dev.alllexey.itmowidgets.feature.map.presentation.CampusMapUiState
 import dev.alllexey.itmowidgets.feature.map.presentation.LevelChip
 import dev.alllexey.itmowidgets.feature.map.presentation.MapScene
 import dev.alllexey.itmowidgets.feature.map.presentation.Place
+import dev.alllexey.itmowidgets.feature.map.presentation.RoomAvailability
+import dev.alllexey.itmowidgets.feature.map.presentation.RoomBookingView
 import dev.alllexey.itmowidgets.feature.map.presentation.RoomCard
 import dev.alllexey.itmowidgets.feature.map.presentation.RouteEnd
 import dev.alllexey.itmowidgets.feature.map.presentation.SearchResult
@@ -83,6 +91,8 @@ import dev.alllexey.itmowidgets.shared.compose.strings.Res
 import dev.alllexey.itmowidgets.shared.compose.strings.common_back
 import dev.alllexey.itmowidgets.shared.compose.strings.common_load_error_title
 import dev.alllexey.itmowidgets.shared.compose.strings.common_retry
+import dev.alllexey.itmowidgets.shared.compose.strings.map_booking_error
+import dev.alllexey.itmowidgets.shared.compose.strings.map_booking_loading
 import dev.alllexey.itmowidgets.shared.compose.strings.map_buildings
 import dev.alllexey.itmowidgets.shared.compose.strings.map_close
 import dev.alllexey.itmowidgets.shared.compose.strings.map_fit_building
@@ -117,6 +127,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_map
 import dev.alllexey.itmowidgets.shared.designsystem.ic_open_in_new
 import dev.alllexey.itmowidgets.shared.designsystem.ic_swap_vert
 import org.jetbrains.compose.resources.painterResource
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
 
@@ -139,6 +150,8 @@ data class CampusMapActions(
     val onCloseTrip: () -> Unit = {},
     val onCloseRoom: () -> Unit = {},
     val onOpenMaps: (MapDestination) -> Unit = {},
+    val onBookingDate: (LocalDate) -> Unit = {},
+    val onBookingRetry: () -> Unit = {},
 )
 
 object CampusMapTestTags {
@@ -146,6 +159,7 @@ object CampusMapTestTags {
     const val ROOM = "map.room"
     const val TRIP = "map.trip"
     const val SEARCH = "map.search"
+    const val BOOKING = "map.booking"
 }
 
 /**
@@ -422,7 +436,10 @@ private fun Sheet(modifier: Modifier = Modifier, content: @Composable ColumnScop
     }
 }
 
-/** The room: its icon, number and floor, «Сюда» and «Отсюда» (itmo-map-web's unit card). */
+/**
+ * The room: its icon, number and floor, `Сюда` and `Отсюда` (itmo-map-web's unit card); under them, for a room
+ * MyITMO lets the student book, its days and the picked day's busy time.
+ */
 @Composable
 private fun Room(room: RoomCard, actions: CampusMapActions) {
     val spacing = ItmoTheme.spacing
@@ -448,7 +465,86 @@ private fun Room(room: RoomCard, actions: CampusMapActions) {
                 Text(stringResource(Res.string.map_route_from_here))
             }
         }
+        room.booking?.let { Booking(it, actions) }
     }
+}
+
+/**
+ * `Бронь до 21 декабря`, the bookable days, and the picked day from 08:00 to 23:00 as a strip of half hours:
+ * free in green, taken in grey, gone by in the faint surface; the free time in words under it is what TalkBack reads.
+ */
+@Composable
+private fun Booking(booking: RoomBookingView, actions: CampusMapActions) {
+    val spacing = ItmoTheme.spacing
+    val colors = ItmoTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth().testTag(CampusMapTestTags.BOOKING).padding(bottom = spacing.related),
+        verticalArrangement = Arrangement.spacedBy(spacing.compact),
+    ) {
+        HorizontalDivider(Modifier.padding(horizontal = spacing.group), color = colors.outlineVariant)
+        Text(
+            booking.title.asString(),
+            Modifier.padding(horizontal = spacing.group),
+            color = colors.primary,
+            style = ItmoTheme.typography.labelLarge,
+        )
+        FilterChips(
+            chips = booking.days.map { ChipSpec(it.label.asString(), it.selected) },
+            onClick = { index -> actions.onBookingDate(booking.days[index].date) },
+            modifier = Modifier.padding(horizontal = spacing.group),
+        )
+        when (val day = booking.availability) {
+            RoomAvailability.Loading -> Row(
+                Modifier.padding(horizontal = spacing.group).heightIn(min = spacing.touchTarget),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.content),
+            ) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                Text(stringResource(Res.string.map_booking_loading), color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+            }
+            RoomAvailability.Failed -> Row(
+                Modifier.padding(start = spacing.group, end = spacing.related),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(Res.string.map_booking_error),
+                    Modifier.weight(1f),
+                    color = colors.onSurfaceVariant,
+                    style = ItmoTheme.typography.bodyMedium,
+                )
+                TextButton(onClick = actions.onBookingRetry) { Text(stringResource(Res.string.common_retry)) }
+            }
+            is RoomAvailability.Ready -> {
+                Column(Modifier.padding(horizontal = spacing.group).clearAndSetSemantics {}) {
+                    Row(
+                        Modifier.fillMaxWidth().height(SlotStripHeight).clip(ItmoTheme.shapes.small),
+                        horizontalArrangement = Arrangement.spacedBy(SlotGap),
+                    ) {
+                        day.slots.forEach { slot ->
+                            Box(Modifier.weight(1f).fillMaxHeight().background(slotColor(slot.state)))
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = spacing.related), horizontalArrangement = Arrangement.SpaceBetween) {
+                        day.ticks.forEach { Text(it, color = colors.onSurfaceVariant, style = ItmoTheme.typography.labelSmall) }
+                    }
+                }
+                Text(
+                    day.summary.asString(),
+                    Modifier.padding(horizontal = spacing.group),
+                    style = ItmoTheme.typography.bodyMedium,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun slotColor(state: SlotState): Color = when (state) {
+    SlotState.FREE -> ItmoTheme.extendedColors.success
+    SlotState.BUSY -> ItmoTheme.colorScheme.outline
+    SlotState.PAST -> ItmoTheme.colorScheme.surfaceContainerHighest
 }
 
 /**
@@ -630,3 +726,5 @@ private val FloorSize = 48.dp
 private val EndpointHeight = 40.dp
 private val ResultsHeight = 280.dp
 private val ResultsInTripHeight = 220.dp
+private val SlotStripHeight = 20.dp
+private val SlotGap = 1.dp

@@ -3,7 +3,15 @@ package dev.alllexey.itmowidgets.feature.map.presentation
 import dev.alllexey.itmowidgets.core.location.MapDestination
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
+import dev.alllexey.itmowidgets.feature.map.domain.booking.BusyInterval
+import dev.alllexey.itmowidgets.feature.map.domain.booking.DaySlots
 import dev.alllexey.itmowidgets.shared.feature.map.MapStrings
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 
 /** Fictional map states for the previews, the screenshot baselines and the iOS snapshot tests. */
 object CampusMapSamples {
@@ -110,6 +118,60 @@ object CampusMapSamples {
     val NoPlan = CampusMapUiState.NoPlan("Вяземский пер., 5-7", MapDestination("Вяземский пер., 5-7", "Вяземский переулок, 5-7", 59.97, 30.30))
 
     val Failed = CampusMapUiState.Failed(AppError.Network)
+
+    // Booking: Tuesday 15 December 2026 at 12:10 in Moscow; the coworking 1419 can be booked a week ahead. The states
+    // are built on each read, so their dates are formatted in the language of the capture that reads them.
+    private val moscow = TimeZone.of("Europe/Moscow")
+    private val today = LocalDate(2026, 12, 15)
+    private val now = LocalDateTime(today, LocalTime(12, 10)).toInstant(moscow)
+    private val coworking = BookableRoom(isuRoomId = 262, categoryId = 1, minDays = 0, maxDays = 7)
+    private val bookablePlaces = listOf(PlaceChip(Place.BOOKABLE, Place.BOOKABLE.text, selected = false)) + places
+
+    private val coworkingCard = RoomCard(
+        roomId = 262,
+        title = UiText.Dynamic("1419"),
+        subtitle = subtitle(UiText.Dynamic("Lemon Classroom"), UiText.Res(MapStrings.map_floor, listOf(4))),
+        note = null,
+        icon = "coworking",
+    )
+
+    private fun bookable(day: Int, availability: RoomAvailability) = Room.copy(
+        room = coworkingCard.copy(
+            booking = BookingTexts.view(coworking, coworking.window(today)!!, LocalDate(2026, 12, day), today, availability),
+        ),
+        search = idle.copy(places = bookablePlaces),
+    )
+
+    private fun day(day: Int, vararg busy: Pair<LocalTime, LocalTime>): RoomAvailability {
+        val date = LocalDate(2026, 12, day)
+        val intervals = busy.map { (from, to) -> BusyInterval(LocalDateTime(date, from).toInstant(moscow), LocalDateTime(date, to).toInstant(moscow)) }
+        return BookingTexts.ready(DaySlots.of(date, intervals, now, moscow))
+    }
+
+    /** Today after noon: the morning gone by, two bookings, the rest free. */
+    val BookingToday: CampusMapUiState.Plan get() = bookable(15, day(15, LocalTime(13, 0) to LocalTime(14, 30), LocalTime(17, 0) to LocalTime(19, 0)))
+
+    /** Tomorrow with nothing booked. */
+    val BookingFree: CampusMapUiState.Plan get() = bookable(16, day(16))
+
+    /** A day booked from opening to closing. */
+    val BookingFull: CampusMapUiState.Plan get() = bookable(17, day(17, LocalTime(8, 0) to LocalTime(12, 0), LocalTime(12, 0) to LocalTime(18, 30), LocalTime(18, 30) to LocalTime(23, 0)))
+
+    val BookingLoading: CampusMapUiState.Plan get() = bookable(15, RoomAvailability.Loading)
+
+    val BookingFailed: CampusMapUiState.Plan get() = bookable(15, RoomAvailability.Failed)
+
+    /** `Можно забронировать` chosen: the building's bookable rooms. */
+    val BookablePlace = Room.copy(
+        room = null,
+        search = idle.copy(
+            places = bookablePlaces.map { it.copy(selected = it.place == Place.BOOKABLE) },
+            results = listOf(
+                SearchResult(13, 262, UiText.Dynamic("1419"), subtitle(UiText.Dynamic("Lemon Classroom"), UiText.Res(MapStrings.map_floor, listOf(4))), "coworking"),
+                SearchResult(13, 301, UiText.Dynamic("2202"), subtitle(UiText.Res(MapStrings.map_kind_meetingroom), UiText.Res(MapStrings.map_floor, listOf(2))), "meetingroom"),
+            ),
+        ),
+    )
 
     private fun subtitle(vararg parts: UiText) = UiText.Joined(parts.toList(), " · ")
 

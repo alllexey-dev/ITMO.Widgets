@@ -55,4 +55,7 @@
     <string name="map_step_same_room">Вы уже здѣсь: %1$s</string>
     <string name="map_step_floor_near_target">По %1$d этажу къ %2$s: входъ на планѣ не отмѣченъ</string>
     <string name="map_step_no_path">Путь по плану не сысканъ: %1$s, %2$s</string>
+    <string name="map_booking_loading">Загружаемъ занятость…</string>
+    <string name="map_booking_no_free">Свободнаго времени нѣтъ</string>
+    <string name="map_booking_day_over">На сегодня время истекло</string>
 </resources>
