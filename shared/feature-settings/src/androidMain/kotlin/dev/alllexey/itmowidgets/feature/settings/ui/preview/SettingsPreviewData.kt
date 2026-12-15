@@ -58,9 +58,10 @@ import org.jetbrains.compose.resources.StringResource
  * The settings pages of the previews, as the page providers build them over the presentation tests'
  * fixture: custom services on, notifications allowed, no quick-settings tile, no custom
  * spoiler image, no diagnostics records, a fork's build of version `2.1-test`. `SettingsPreviewDataTest` checks every page against
- * the real providers, so a provider change that these previews miss fails a test instead of drifting.
+ * the real providers, so a provider change that these previews miss fails a test instead of drifting. Public for the
+ * shell's two-pane captures in `:app` (`ShellPanesScreenshotTest`), as the other features' samples are.
  */
-internal object SettingsPreviewData {
+object SettingsPreviewData {
 
     /** The build the presentation tests' fixture reports. */
     private val BUILD = AppBuild("2.1-test", "20100", AppBuild.CUSTOM, "AlexPer777/ITMO.Widgets", "a1b2c3d4e5f6")

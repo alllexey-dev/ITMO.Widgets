@@ -22,13 +22,17 @@ class EntryRegistry private constructor(private val registrations: Map<KClass<ou
 
     fun isRegistered(route: AppRoute): Boolean = route::class in registrations
 
-    /** The undecorated entry of [route] under [contentKey], with its layer's scene metadata and its arguments. */
+    /**
+     * The undecorated entry of [route] under [contentKey], with its layer's and its pane's scene metadata and its
+     * arguments. Its content gets the [navigator] as seen [from][Nav3AppNavigator.from] [route].
+     */
     fun entry(route: AppRoute, contentKey: Any, navigator: Nav3AppNavigator): NavEntry<AppRoute> {
         @Suppress("UNCHECKED_CAST")
         val registration = registrations[route::class] as Registration<AppRoute>?
         val args = registration?.args?.invoke(route)
+        val opener = navigator.from(route)
         return NavEntry(route, contentKey, metadataOf(route, args)) { key ->
-            if (registration == null) UnregisteredEntry(key) else registration.content(key, navigator)
+            if (registration == null) UnregisteredEntry(key) else registration.content(key, opener)
         }
     }
 
@@ -40,7 +44,8 @@ class EntryRegistry private constructor(private val registrations: Map<KClass<ou
             RouteKind.SCREEN -> backPreview()
             RouteKind.GATE -> emptyMap()
         }
-        return if (args == null) layer else layer + routeArgs(args)
+        val pane = paneMetadata(route)
+        return if (args == null) layer + pane else layer + pane + routeArgs(args)
     }
 
     private class Registration<K : AppRoute>(

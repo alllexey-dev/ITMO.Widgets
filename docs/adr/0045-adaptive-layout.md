@@ -20,7 +20,7 @@ What changes at each:
 
 - **Expanded width, height not compact** (an unfolded book-style foldable, about 840 x 700 dp; a tablet): the five
   tabs move from the bottom bar to a rail at the start side (`ItmoNavigationRail`, M3E's collapsed
-  `WideNavigationRail` on `surface`, the same labels and icons, the items from the top). The tab roots end after the
+  `WideNavigationRail` on `surface`, the same labels and icons, the items centred along it). The tab roots end after the
   rail (`LocalTabChromeWidth`); the demo banner, the only thing the bar area shows besides the tabs, moves to the
   bottom of the roots' column and pads the navigation bar, so `LocalTabChromeHeight` is the banner's height (or the
   navigation bar's without it). The snackbar sits beside the rail.
@@ -56,12 +56,45 @@ itself would give it the rail. Its height is compact (under 480 dp); requiring a
 phones in landscape on the bar, as the decision intends, while an unfolded book (about 700 dp tall) and tablets get
 the rail.
 
-**Left for later.** The tabletop posture (#726), two panes for list and detail (#727, where a detail may stop covering the rail) and the
-cover screen (#728) build on this model and record their own breakpoints here or in a new ADR.
+**Two panes (#727).** Where the rail is, a list and the screen it opened sit side by side after the rail
+([design](../design.md#two-panes)); everywhere else nothing changes, phones in landscape included. Android only: the
+iOS app is iPhone-only and was not changed.
+
+- Each key declares a role (`AppRoute.paneRole`, `PaneRole`): `LIST` (with a `PanePlaceholder`: a string resource
+  and an icon), `DETAIL` (the default of a pushed screen) or `FULL_WINDOW` (the default of a tab root; the campus map,
+  the ITMO browser, the app update gate, Сегодня and Спорт). Sheets, dialogs and gates have none. A new key gets
+  `DETAIL` without code; a list overrides `paneRole` and `panePlaceholder`.
+- The pair is derived from the one back stack (`ShellBackStack.panes`): the first pane is the nearest `LIST` under
+  the top screen of the tab, walking past `DETAIL` screens and stopping at a `FULL_WINDOW` one; the second pane is the
+  top screen, or the list's placeholder when the list is on top. The stack keeps the same shape at every width, so a
+  fold, an unfold, a recreation and process death restore the same screens, and the placeholder never enters it.
+- A screen opened from the first pane replaces the screens above it (`ShellBackStack.open(route, from)` with a
+  navigator scoped to each entry); a screen opened from a sheet of the first pane goes beside that pane
+  (`floatingOpener`). On a phone only the top screen opens anything, so the stacks there are unchanged.
+- `PaneSceneStrategy` (`app/shell/ShellPanes.kt`) is a Navigation 3 `SceneStrategy` after the dialog and sheet
+  ones, so overlays lie over the whole window. The scene's key is the first pane's entry: opening, replacing and
+  closing the second pane keeps the scene and crossfades inside it, a new list pushes as before. The predictive Back
+  of a scene whose Back keeps the list shrinks the second pane only and settles in place.
+- The first pane is up to 412 dp (half the width after the rail when that is less), the second takes the rest; each
+  caps its content at 640 dp. A pair leaves the rail uncovered; a full-window screen covers it as before.
+
+**Why an own strategy and not Material's `ListDetailSceneStrategy`.** `androidx.compose.material3.adaptive:
+adaptive-navigation3` does list, detail and extra panes with placeholders, but each entry has one fixed role (a
+`listPane` or a `detailPane` in its metadata), while `Настройки` is a detail of Профиль and a list of its pages, and a
+person's card is opened beside a lesson and lists its own screens; the deep-stack rule above needs the role of the
+whole stack, not of the top two entries. It would also bring two artifacts not in the catalog (`adaptive-layout`,
+`adaptive-navigation3`) on an experimental API, and the shell would still need its own predictive Back. The own
+strategy is about 220 lines on the stable Navigation 3 API already in use and adds no dependency.
+
+**Left for later.** The tabletop posture (#726) and the cover screen (#728) build on this model and record their own
+breakpoints here or in a new ADR.
 
 **Checks.** `WindowLayoutTest` (the classes at each breakpoint, which windows get the rail), `ItmoNavigationRailTest`,
 `AppShellTest` (bar and rail across a recreation at another width with the tab, the stack and the state kept; the
-banner beside the rail), the foldable shell captures `ShellBar_unfolded`, `ShellDemoBanner_unfolded` and
-`ShellPassSheet_unfolded`, the tab roots' `unfolded` captures and the wide ones of a settings page, `Оформление`, a
-Зачётка subject and the campus map ([testing](../testing.md#foldable-windows)); on iOS the wide `Оформление`
-snapshot.
+banner beside the rail), `ShellPanesTest` (a list beside its placeholder, opening and closing the second pane, the
+deep stack, a sheet over a pair, a full-window screen from a pair, folding and unfolding, the predictive Back, the
+phone), `ShellBackStackTest` (the nearest-list rule, the opener), `RegistryCompletenessTest` and
+`AppRouteSerializationTest` (every key has a decided role), the foldable shell captures `ShellBar_unfolded`,
+`ShellDemoBanner_unfolded`, `ShellPassSheet_unfolded` and `ShellPane*_unfolded`, the tab roots' `unfolded` captures
+and the wide ones of a settings page, `Оформление`, a Зачётка subject and the campus map
+([testing](../testing.md#foldable-windows)); on iOS the wide `Оформление` snapshot.

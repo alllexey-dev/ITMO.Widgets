@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.designsystem.components.navigation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
@@ -21,9 +22,9 @@ import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 
 /**
  * The navigation rail of the root screens on a wide window (ADR 0045): Material 3 Expressive's collapsed
- * `WideNavigationRail` at the start side on `surface`, the items from the top, [ItmoNavigationRailItem]s with the same
- * labels and icons as [ItmoNavigationBar]'s. It pads [windowInsets] inside its background; a host that already padded
- * some of them (the shell pads the status bar and the start side) leaves only the rest. Android only.
+ * `WideNavigationRail` at the start side on `surface`, the items centred along it, [ItmoNavigationRailItem]s with
+ * the same labels and icons as [ItmoNavigationBar]'s. It pads [windowInsets] inside its background; a host that
+ * already padded some of them (the shell pads the status bar and the start side) leaves only the rest. Android only.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -36,6 +37,7 @@ fun ItmoNavigationRail(
         modifier = modifier,
         colors = WideNavigationRailDefaults.colors(containerColor = ItmoTheme.colorScheme.surface),
         windowInsets = windowInsets,
+        arrangement = Arrangement.Center,
         content = content,
     )
 }
