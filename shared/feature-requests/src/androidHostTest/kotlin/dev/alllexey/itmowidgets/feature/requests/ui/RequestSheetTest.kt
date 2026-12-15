@@ -5,6 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -31,6 +35,9 @@ class RequestSheetTest {
             RequestSheetSamples.inWorkFailedFile,
             RequestSheetSamples.loading,
             RequestSheetSamples.failed,
+            RequestSheetSamples.cancelRefused,
+            RequestSheetSamples.cancelled,
+            RequestSheetSamples.cancelUnknown,
         )
         for (value in states) {
             state = value
@@ -79,5 +86,44 @@ class RequestSheetTest {
         onNodeWithText("Повторить").performScrollTo().performClick()
 
         assertEquals(1, retries)
+    }
+
+    @Test
+    fun theCancelAsksFirstAndARefusalShowsAsWritten() = runComposeUiTest {
+        var asked = 0
+        var confirmed = 0
+        var state by mutableStateOf(RequestSheetSamples.cancelRefused)
+        setContent {
+            ItmoTheme {
+                RequestSheetContent(state, RequestSheetActions(onCancel = { asked++ }, onConfirmCancel = { confirmed++ }))
+            }
+        }
+
+        onNodeWithText("Заявка уже передана в работу, отменить её нельзя", useUnmergedTree = true).assertExists()
+        onNodeWithTag(RequestSheetTestTags.CANCEL).performClick()
+        state = RequestSheetSamples.cancelQuestion
+        waitForIdle()
+        onNodeWithText(
+            "Заявка «Справка об обучении для предоставления в военный комиссариат» будет отозвана",
+            substring = true,
+        ).assertExists()
+        onNode(hasText("Отменить заявку?") and hasAnyAncestor(isDialog())).assertExists()
+        onNode(hasText("Отменить заявку") and hasAnyAncestor(isDialog())).performClick()
+
+        assertEquals(1, asked)
+        assertEquals(1, confirmed)
+    }
+
+    @Test
+    fun aLostAnswerTheListCouldNotTellOffersACheck() = runComposeUiTest {
+        var checks = 0
+        setContent {
+            ItmoTheme { RequestSheetContent(RequestSheetSamples.cancelUnknown, RequestSheetActions(onCheckCancel = { checks++ })) }
+        }
+
+        onNodeWithText("Неизвестно, отменена ли заявка", substring = true, useUnmergedTree = true).assertExists()
+        onNodeWithText("Проверить ещё раз").performClick()
+
+        assertEquals(1, checks)
     }
 }

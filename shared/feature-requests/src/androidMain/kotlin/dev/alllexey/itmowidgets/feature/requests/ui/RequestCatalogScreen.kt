@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_assignment
 import dev.alllexey.itmowidgets.shared.designsystem.ic_error
+import dev.alllexey.itmowidgets.shared.designsystem.ic_open_in_new
 import dev.alllexey.itmowidgets.shared.feature.requests.RequestsStrings
 import org.jetbrains.compose.resources.painterResource
 
@@ -37,13 +39,14 @@ import org.jetbrains.compose.resources.painterResource
 data class RequestCatalogActions(
     val onBack: () -> Unit = {},
     val onRetry: () -> Unit = {},
-    /** A row's route: the native form, later also the website. */
+    /** A row's route: the native form, or the template's page on my.itmo.ru. */
     val onOpen: (AppRoute) -> Unit = {},
 )
 
 /** Tags for host tests. */
 object RequestCatalogTestTags {
     const val ROW = "request_catalog_row"
+    const val WEBSITE_ROW = "request_catalog_website_row"
 }
 
 /** The catalog over its view model. */
@@ -59,8 +62,9 @@ fun RequestCatalogRoute(
 }
 
 /**
- * `Новая заявка` (docs/features/requests.md#new-request): the templates the app files natively, in My ITMO's names
- * and order under its category names; a row opens the form. Stateless; [RequestCatalogRoute] feeds it.
+ * `Новая заявка` (docs/features/requests.md#new-request): My ITMO's templates in its names and order under its
+ * category names; a native one opens the form with a chevron, any other its page on my.itmo.ru, marked with the
+ * open-in-new icon as other rows that leave for the browser. Stateless; [RequestCatalogRoute] feeds it.
  */
 @Composable
 fun RequestCatalogScreen(state: RequestCatalogUiState, actions: RequestCatalogActions, modifier: Modifier = Modifier) {
@@ -98,12 +102,28 @@ fun RequestCatalogScreen(state: RequestCatalogUiState, actions: RequestCatalogAc
                         ListGroup {
                             section.rows.forEach { row ->
                                 item {
-                                    ListRow(
-                                        row.name,
-                                        Modifier.testTag(RequestCatalogTestTags.ROW),
-                                        chevron = true,
-                                        onClick = { actions.onOpen(row.route) },
-                                    )
+                                    if (row.website) {
+                                        val website = text(RequestsStrings.requests_catalog_on_website)
+                                        ListRow(
+                                            row.name,
+                                            Modifier.testTag(RequestCatalogTestTags.WEBSITE_ROW),
+                                            accessory = {
+                                                Icon(
+                                                    painterResource(Res.drawable.ic_open_in_new),
+                                                    website,
+                                                    tint = ItmoTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            },
+                                            onClick = { actions.onOpen(row.route) },
+                                        )
+                                    } else {
+                                        ListRow(
+                                            row.name,
+                                            Modifier.testTag(RequestCatalogTestTags.ROW),
+                                            chevron = true,
+                                            onClick = { actions.onOpen(row.route) },
+                                        )
+                                    }
                                 }
                             }
                         }

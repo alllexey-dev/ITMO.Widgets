@@ -26,6 +26,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
@@ -82,6 +83,9 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
     /** The answer to `send`; null fails the test, so no test files a request it did not mean to. */
     var send: (suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData)? = null
 
+    /** The answer to the cancel (`DELETE my/{id}`); null fails the test, so no test withdraws a request by accident. */
+    var cancel: (suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData)? = null
+
     /** The JSON bodies sent, by path. */
     val bodies = mutableListOf<Pair<String, String>>()
 
@@ -108,6 +112,8 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
                     path == CATALOG -> respondJson(catalog ?: throw AssertionError("No catalog"))
                     path == FORM_UPDATE -> respondJson(formUpdate((request.body as TextContent).text))
                     path == SEND -> (send ?: throw AssertionError("Unexpected send"))(request)
+                    request.method == HttpMethod.Delete && details != null ->
+                        (cancel ?: throw AssertionError("Unexpected cancel of $details"))(request)
                     template != null -> respondJson(templates[template] ?: throw AssertionError("No template $template"))
                     dictionary != null -> respondJson(
                         dictionaries[dictionary to request.url.parameters["dep"]]
@@ -170,6 +176,9 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
     }
 
     fun paths(): List<String> = requests.filter { it.url.host == "my.itmo.ru" }.map { it.url.encodedPath }
+
+    /** The cancels sent: `DELETE my/{id}`. */
+    fun cancels(): Int = requests.count { it.method == HttpMethod.Delete }
 
     fun fixture(name: String): String =
         checkNotNull(javaClass.getResourceAsStream("/myitmo/requests/$name")) { "No fixture $name" }

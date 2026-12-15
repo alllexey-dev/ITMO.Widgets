@@ -78,7 +78,7 @@ class RequestFormViewModelTest {
     }
 
     @Test
-    fun theCatalogListsOnlyTheNativeTemplatesInMyItmosNamesAndOrder() = runTest(main.dispatcher) {
+    fun theCatalogListsEveryTemplateInMyItmosNamesAndOrderTheOthersOpeningTheWebsite() = runTest(main.dispatcher) {
         val harness = harness()
 
         val state = RequestCatalogViewModel(harness.formRepository(harness.repository())).also { advanceUntilIdle() }.uiState.value
@@ -86,10 +86,20 @@ class RequestFormViewModelTest {
         val sections = (state.content as RequestCatalogContent.Shown).sections
         assertEquals(listOf("Заказ документов", "Синтетические заявления"), sections.map { it.title })
         assertEquals(
-            listOf(listOf("Справка об обучении", "Справка с места учебы", "Выписка из зачетной книжки"), listOf("Справка-вызов")),
+            listOf(
+                listOf("Синтетическая копия приказа", "Справка об обучении", "Справка с места учебы", "Выписка из зачетной книжки"),
+                listOf("Синтетическое заявление", "Справка-вызов"),
+            ),
             sections.map { section -> section.rows.map { it.name } },
         )
-        assertEquals(AppRoutes.RequestForm(2706), sections[0].rows[1].route)
+        assertEquals(AppRoutes.RequestForm(2706), sections[0].rows[2].route)
+        assertEquals(false, sections[0].rows[2].website)
+        // A template outside the whitelist opens its page on my.itmo.ru, the address the site's catalog links to.
+        assertEquals(AppRoutes.ItmoWeb.myItmo("/requests/new/9001"), sections[0].rows[0].route)
+        assertEquals(true, sections[0].rows[0].website)
+        assertEquals(listOf(9001L, 9002L), sections.flatMap { it.rows }.filter { it.website }.map { it.templateId })
+        // Listing asks nothing but the catalog.
+        assertEquals(listOf(RequestsHarness.CATALOG), harness.paths())
     }
 
     @Test

@@ -45,7 +45,15 @@ fun RequestSheetRoute(
     }
     RequestSheetContent(
         state = state,
-        actions = RequestSheetActions(onClose = onClose, onRetry = viewModel::retry, onFile = viewModel::openFile),
+        actions = RequestSheetActions(
+            onClose = onClose,
+            onRetry = viewModel::retry,
+            onFile = viewModel::openFile,
+            onCancel = viewModel::askCancel,
+            onConfirmCancel = viewModel::confirmCancel,
+            onDismissCancel = viewModel::dismissCancel,
+            onCheckCancel = viewModel::checkCancelAgain,
+        ),
         modifier = modifier,
     )
 }
