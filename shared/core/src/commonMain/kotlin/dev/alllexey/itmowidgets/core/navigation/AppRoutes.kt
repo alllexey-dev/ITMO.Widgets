@@ -1,5 +1,7 @@
 package dev.alllexey.itmowidgets.core.navigation
 
+import dev.alllexey.itmowidgets.core.text.AppIcon
+import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
 import kotlinx.serialization.modules.SerializersModule
@@ -30,12 +32,33 @@ object AppRoutes {
     @Serializable
     data class TabRoot(val tab: AppTab) : AppRoute {
         override val kind get() = RouteKind.TAB_ROOT
+
+        /** Зачётка, Расписание and Профиль open screens; Сегодня and Спорт open sheets and stay alone. */
+        override val paneRole
+            get() = when (tab) {
+                AppTab.RECORDBOOK, AppTab.SCHEDULE, AppTab.ME -> PaneRole.LIST
+                AppTab.HOME, AppTab.SPORT -> PaneRole.FULL_WINDOW
+            }
+
+        override val panePlaceholder
+            get() = when (tab) {
+                AppTab.RECORDBOOK -> PanePlaceholder(CoreStrings.pane_placeholder_recordbook, AppIcon.BOOK_2)
+                AppTab.SCHEDULE -> PanePlaceholder(CoreStrings.pane_placeholder_schedule, AppIcon.CALENDAR_MONTH)
+                AppTab.ME -> PanePlaceholder(CoreStrings.pane_placeholder_profile, AppIcon.PERSON)
+                AppTab.HOME, AppTab.SPORT -> null
+            }
     }
 
     /** [page] is a `SettingsPage` name; a sub-page pushes another [Settings]. */
     @Serializable
     data class Settings(val page: String = ROOT_PAGE) : AppRoute {
         override val kind get() = RouteKind.SCREEN
+
+        /** The root lists the pages; a page and its sub-pages open beside the root. */
+        override val paneRole get() = if (page == ROOT_PAGE) PaneRole.LIST else PaneRole.DETAIL
+
+        override val panePlaceholder
+            get() = PanePlaceholder(CoreStrings.pane_placeholder_settings, AppIcon.TUNE).takeIf { page == ROOT_PAGE }
 
         companion object {
             const val ROOT_PAGE = "ROOT"
@@ -62,18 +85,32 @@ object AppRoutes {
     @Serializable
     data object Friends : AppRoute {
         override val kind get() = RouteKind.SCREEN
+        override val paneRole get() = PaneRole.LIST
+        override val panePlaceholder get() = PersonPlaceholder
     }
 
     @Serializable
     data class UserFriends(val isu: Int, val name: String = "") : AppRoute {
         override val kind get() = RouteKind.SCREEN
+        override val paneRole get() = PaneRole.LIST
+        override val panePlaceholder get() = PersonPlaceholder
     }
 
-    /** Built only from [UserScreenArgs.profileIsu] or another positive ISU. */
+    /**
+     * Built only from [UserScreenArgs.profileIsu] or another positive ISU. A list: the person's schedule, friends and
+     * sport open beside the card.
+     */
     @Serializable
     data class UserProfile(val isu: Int) : AppRoute {
         override val kind get() = RouteKind.SCREEN
+        override val paneRole get() = PaneRole.LIST
+
+        override val panePlaceholder
+            get() = PanePlaceholder(CoreStrings.pane_placeholder_user_profile, AppIcon.CALENDAR_MONTH)
     }
+
+    /** The placeholder beside a list of people. */
+    private val PersonPlaceholder = PanePlaceholder(CoreStrings.pane_placeholder_people, AppIcon.GROUP)
 
     /** Another user's schedule: it never consumes [TabRequest.ScheduleToday] and never opens the friend picker. */
     @Serializable
@@ -121,6 +158,9 @@ object AppRoutes {
     @Serializable
     data class ItmoWeb(val url: String = MY_ITMO_HOME) : AppRoute {
         override val kind get() = RouteKind.SCREEN
+
+        /** A website is laid out for the whole window; at half of it a page would be a phone's with the rail beside. */
+        override val paneRole get() = PaneRole.FULL_WINDOW
 
         companion object {
             /** my.itmo.ru's origin, which the browser's start page and the `Оплатить` links of the system browser share. */
@@ -179,6 +219,8 @@ object AppRoutes {
     @Serializable
     data object Devices : AppRoute {
         override val kind get() = RouteKind.SCREEN
+        override val paneRole get() = PaneRole.LIST
+        override val panePlaceholder get() = PanePlaceholder(CoreStrings.pane_placeholder_devices, AppIcon.DEVICES)
     }
 
     /**
@@ -289,6 +331,9 @@ object AppRoutes {
     @Serializable
     data class CampusMap(val args: CampusMapArgs = CampusMapArgs()) : AppRoute {
         override val kind get() = RouteKind.SCREEN
+
+        /** The plan uses every dp of the window; its search and card are capped on their own (`contentColumn()`). */
+        override val paneRole get() = PaneRole.FULL_WINDOW
     }
 
     /**
@@ -339,6 +384,8 @@ object AppRoutes {
     @Serializable
     data object Isu : AppRoute {
         override val kind get() = RouteKind.SCREEN
+        override val paneRole get() = PaneRole.LIST
+        override val panePlaceholder get() = PanePlaceholder(CoreStrings.pane_placeholder_isu, AppIcon.MAIL)
     }
 
     /** ISU messages (`Сообщения ИСУ`, docs/features/isu-messages.md): the inbox and the archive, read-only. */

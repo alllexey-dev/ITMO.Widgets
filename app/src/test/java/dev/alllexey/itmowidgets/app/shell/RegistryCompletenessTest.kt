@@ -3,6 +3,8 @@ package dev.alllexey.itmowidgets.app.shell
 import dev.alllexey.itmowidgets.app.shell.entries.shellEntries
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
+import dev.alllexey.itmowidgets.core.navigation.PaneRole
+import dev.alllexey.itmowidgets.core.navigation.RouteKind
 import dev.alllexey.itmowidgets.core.navigation.appRouteSerializersModule
 import dev.alllexey.itmowidgets.feature.sport.navigation.SportRoutes
 import dev.alllexey.itmowidgets.feature.update.navigation.UpdateRoutes
@@ -53,6 +55,24 @@ class RegistryCompletenessTest {
         val registry = shellEntries(debugTools = false)
 
         assertEquals(listOf(nameOf(AppRoutes.DebugTools)), keys.filterNot(registry::isRegistered).map(::nameOf))
+    }
+
+    /**
+     * The pane role of every key `MainActivity` can show, feature keys included (ADR 0045, docs/design.md "Two
+     * panes"): every tab root and screen has one, sheets, dialogs and gates have none, only a list has a placeholder,
+     * and the screens that keep the whole window are exactly these. A new screen is a detail by default.
+     */
+    @Test
+    fun everyKeyHasADecidedPaneRole() {
+        keys.forEach { key ->
+            val shown = key.kind == RouteKind.SCREEN || key.kind == RouteKind.TAB_ROOT
+            assertEquals(nameOf(key), shown, key.paneRole != null)
+            if (key.paneRole != PaneRole.LIST) assertEquals(nameOf(key), null, key.panePlaceholder)
+        }
+        assertEquals(
+            listOf("AppUpdate", "CampusMap", "ItmoWeb"),
+            keys.filter { it.kind == RouteKind.SCREEN && it.paneRole == PaneRole.FULL_WINDOW }.map(::nameOf).sorted(),
+        )
     }
 
     private fun nameOf(route: AppRoute): String = route::class.simpleName.orEmpty()

@@ -228,4 +228,13 @@
     <string name="room_booking_cancel_question">Отменить бронь?</string>
     <string name="room_booking_cancel_action">Отменить бронь</string>
     <string name="room_booking_cancelled">Бронь отменена</string>
+    <string name="pane_placeholder_generic">Выберите, что открыть, и оно появится здесь</string>
+    <string name="pane_placeholder_recordbook">Выберите предмет, чтобы увидеть баллы, пары и материалы</string>
+    <string name="pane_placeholder_schedule">Преподаватель или друг из пары откроется здесь</string>
+    <string name="pane_placeholder_profile">Выберите раздел профиля</string>
+    <string name="pane_placeholder_settings">Выберите раздел настроек</string>
+    <string name="pane_placeholder_people">Выберите человека, чтобы открыть его карточку</string>
+    <string name="pane_placeholder_user_profile">Расписание, друзья и спорт человека откроются здесь</string>
+    <string name="pane_placeholder_devices">Выберите устройство или подключение</string>
+    <string name="pane_placeholder_isu">Выберите раздел ИСУ</string>
 </resources>

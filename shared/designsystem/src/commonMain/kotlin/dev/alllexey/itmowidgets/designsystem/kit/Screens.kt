@@ -41,6 +41,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.alllexey.itmowidgets.designsystem.host.LocalFirstPane
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_arrow_back
@@ -184,9 +185,13 @@ fun ItmoDetailScreen(
         val gutter = contentGutter(maxWidth)
         Scaffold(
             topBar = {
-                DetailHeader(title, subtitle, actions, gutter) {
-                    HeaderAction(painterResource(Res.drawable.ic_arrow_back), backLabel, onBack)
+                // The first pane of a pair has no arrow: Back closes the pane beside it first (ADR 0045).
+                val back: (@Composable () -> Unit)? = if (LocalFirstPane.current) {
+                    null
+                } else {
+                    { HeaderAction(painterResource(Res.drawable.ic_arrow_back), backLabel, onBack) }
                 }
+                DetailHeader(title, subtitle, actions, gutter, back)
             },
             floatingActionButton = { Box(Modifier.padding(end = gutter)) { floatingActionButton() } },
             containerColor = ItmoTheme.colorScheme.background,
@@ -205,14 +210,17 @@ fun ItmoDetailScreen(
     }
 }
 
-/** Header lab variant 7 on a pushed screen: back, the title with the subtitle flowing after it, the actions. */
+/**
+ * Header lab variant 7 on a pushed screen: back, the title with the subtitle flowing after it, the actions. Without
+ * [navigation] the title starts at the screen margin, as on a root.
+ */
 @Composable
 private fun DetailHeader(
     title: String,
     subtitle: String?,
     actions: @Composable RowScope.() -> Unit,
     gutter: Dp,
-    navigation: @Composable () -> Unit,
+    navigation: (@Composable () -> Unit)?,
 ) {
     val type = ItmoTheme.typography
     val colors = ItmoTheme.colorScheme
@@ -238,14 +246,15 @@ private fun DetailHeader(
                 .padding(horizontal = spacing.related, vertical = spacing.compact),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            navigation()
+            navigation?.invoke()
+            val titleStart = if (navigation == null) spacing.screenMargin - spacing.related else spacing.related
             if (title.isEmpty()) {
                 // Nothing while the title is not known yet (loading, error): an empty text is an unlabelled node.
                 Spacer(Modifier.weight(1f))
             } else {
                 Text(
                     text,
-                    Modifier.weight(1f).padding(start = spacing.related).semantics { heading() },
+                    Modifier.weight(1f).padding(start = titleStart).semantics { heading() },
                     color = colors.onSurface,
                     style = type.titleMedium,
                 )

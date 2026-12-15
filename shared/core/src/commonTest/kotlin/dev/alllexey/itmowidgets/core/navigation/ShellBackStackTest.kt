@@ -224,6 +224,89 @@ class ShellBackStackTest {
         assertEquals(ShellBackStack(tab = AppTab.RECORDBOOK), run(AppEntryIntents.ACTION_OPEN_BARS_LOGIN))
     }
 
+    @Test
+    fun theFirstPaneIsTheNearestListUnderTheTopScreen() {
+        val recordbook = ShellBackStack().select(AppTab.RECORDBOOK)
+        val root = AppRoutes.TabRoot(AppTab.RECORDBOOK)
+        val subject = AppRoutes.RecordbookSubject(RouteSamples.subject)
+        val teacher = AppRoutes.UserProfile(100002)
+
+        assertEquals(Panes(root, null), recordbook.panes, "a list beside its placeholder")
+        assertEquals(Panes(root, subject), recordbook.open(subject).panes)
+        assertEquals(Panes(root, teacher), recordbook.open(subject).open(teacher).panes, "the list stays")
+        assertEquals(
+            Panes(teacher, AppRoutes.UserSchedule(100002)),
+            recordbook.open(subject).open(teacher).open(AppRoutes.UserSchedule(100002)).panes,
+            "a card is a list of its own"
+        )
+        assertNull(recordbook.open(subject).open(AppRoutes.CampusMap()).panes, "a full-window screen stands alone")
+        assertNull(recordbook.open(AppRoutes.CampusMap()).open(AppRoutes.SportPoints).panes, "and ends the search")
+        val sheet = recordbook.open(subject).open(AppRoutes.SubjectLinks(RouteSamples.links))
+        assertEquals(Panes(root, subject), sheet.panes, "a sheet lies over the pair")
+
+        assertNull(ShellBackStack().panes, "Сегодня stays alone")
+        assertNull(ShellBackStack().open(AppRoutes.Settings("PRIVACY")).panes, "a page without its list too")
+        assertEquals(Panes(AppRoutes.Friends, null), ShellBackStack().open(AppRoutes.Friends).panes)
+        val settings = ShellBackStack().select(AppTab.ME).open(AppRoutes.Settings())
+        assertEquals(Panes(AppRoutes.TabRoot(AppTab.ME), AppRoutes.Settings()), settings.panes)
+        assertEquals(
+            Panes(AppRoutes.Settings(), AppRoutes.Settings("ABOUT")),
+            settings.open(AppRoutes.Settings("PRIVACY")).open(AppRoutes.Settings("ABOUT")).panes,
+        )
+    }
+
+    @Test
+    fun aScreenOpenedFromTheFirstPaneReplacesTheSecond() {
+        val first = AppRoutes.RecordbookSubject(RouteSamples.subject)
+        val second = AppRoutes.RecordbookSubject(RouteSamples.subject.copy(entryId = 12))
+        val root = AppRoutes.TabRoot(AppTab.RECORDBOOK)
+        val shown = ShellBackStack().select(AppTab.RECORDBOOK).open(first, from = root)
+
+        val replaced = shown.open(second, from = root)
+
+        assertEquals(listOf<AppRoute>(second), replaced.overlays)
+        assertEquals(Panes(root, second), replaced.panes)
+        assertEquals(listOf<AppRoute>(first, second), shown.open(second, from = first).overlays, "the top pushes")
+        assertEquals(listOf<AppRoute>(first, second), shown.open(second).overlays, "an unknown opener pushes")
+
+        val settings = ShellBackStack().select(AppTab.ME).open(AppRoutes.Settings()).open(AppRoutes.Settings("PRIVACY"))
+        val page = settings.open(AppRoutes.Settings("ABOUT"), from = AppRoutes.Settings())
+        assertEquals(listOf<AppRoute>(AppRoutes.Settings(), AppRoutes.Settings("ABOUT")), page.overlays)
+        assertEquals(settings.back(), page.back(), "Back from the replaced pair uncovers the same list")
+    }
+
+    @Test
+    fun aScreenFromASheetOfTheFirstPaneGoesBesideThatPane() {
+        val schedule = AppRoutes.TabRoot(AppTab.SCHEDULE)
+        val lesson = AppRoutes.LessonDetails(RouteSamples.lesson)
+        val shown = ShellBackStack().select(AppTab.SCHEDULE).open(AppRoutes.UserProfile(1), from = schedule)
+
+        val sheet = shown.open(lesson, from = schedule)
+        assertEquals(schedule, sheet.floatingOpener)
+        // The lesson sheet closes itself before it opens the person.
+        val person = sheet.close(lesson).open(AppRoutes.UserProfile(2), from = lesson)
+
+        assertEquals(listOf<AppRoute>(AppRoutes.UserProfile(2)), person.overlays)
+        assertNull(person.floatingOpener)
+        val fromTop = shown.open(lesson, from = AppRoutes.UserProfile(1))
+        assertNull(fromTop.floatingOpener, "a sheet of the top screen has no other opener")
+        assertEquals(
+            listOf<AppRoute>(AppRoutes.UserProfile(1), AppRoutes.UserProfile(2)),
+            fromTop.open(AppRoutes.UserProfile(2), from = lesson).overlays
+        )
+        assertEquals(sheet, json.roundTrip(sheet), "the opener survives the saved state")
+        assertNull(sheet.select(AppTab.SCHEDULE).floatingOpener)
+    }
+
+    @Test
+    fun aStackSavedWithoutTheOpenerStillRestores() {
+        val saved = """{"tab":"ME","overlays":[{"type":"dev.alllexey.itmowidgets.core.navigation.AppRoutes.Friends"}]}"""
+
+        val restored = json.decodeFromString(ShellBackStack.serializer(), saved)
+
+        assertEquals(ShellBackStack(AppTab.ME, overlays = listOf(AppRoutes.Friends)), restored)
+    }
+
     private fun Json.roundTrip(stack: ShellBackStack): ShellBackStack =
         decodeFromString(ShellBackStack.serializer(), encodeToString(ShellBackStack.serializer(), stack))
 

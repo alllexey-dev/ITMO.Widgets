@@ -63,6 +63,11 @@ object ShellTags {
     const val DEMO_BANNER = "shell:demo_banner"
     const val PROGRESS = "shell:progress"
 
+    /** The two panes of a wide window (ADR 0045) and the placeholder of a list's empty second pane. */
+    const val FIRST_PANE = "shell:pane:first"
+    const val SECOND_PANE = "shell:pane:second"
+    const val PLACEHOLDER = "shell:pane:placeholder"
+
     fun tab(tab: AppTab): String = "shell:tab:${tab.name}"
 
     /** A pushed screen's surface. */

@@ -29,16 +29,42 @@ import kotlinx.serialization.json.Json
  * [guard] is asked before anything opens ([dev.alllexey.itmowidgets.core.navigation.ShellGate.check] with the
  * current session); a refusal in the demo session reaches [onRefusedInDemo]. Neither is saved: the host sets them on
  * every composition.
+ *
+ * Each entry gets the navigator [from] its own key, which opens screens as that entry: on a wide window the first
+ * pane of a pair opens into the second one instead of on top of it ([ShellBackStack.open], ADR 0045).
  */
 @Stable
-class Nav3AppNavigator(initial: ShellBackStack = ShellBackStack()) {
+class Nav3AppNavigator private constructor(private val shared: Shared, private val opener: AppRoute?) {
 
-    var state: ShellBackStack by mutableStateOf(initial)
-        private set
+    constructor(initial: ShellBackStack = ShellBackStack()) : this(Shared(initial), null)
 
-    var guard: (AppRoute) -> OpenDecision = { OpenDecision.OPEN }
+    /** What every view of one navigator shares: the state and the host's callbacks. */
+    private class Shared(initial: ShellBackStack) {
+        var state: ShellBackStack by mutableStateOf(initial)
+        var guard: (AppRoute) -> OpenDecision = { OpenDecision.OPEN }
+        var onRefusedInDemo: () -> Unit = {}
+    }
 
-    var onRefusedInDemo: () -> Unit = {}
+    var state: ShellBackStack
+        get() = shared.state
+        private set(value) {
+            shared.state = value
+        }
+
+    var guard: (AppRoute) -> OpenDecision
+        get() = shared.guard
+        set(value) {
+            shared.guard = value
+        }
+
+    var onRefusedInDemo: () -> Unit
+        get() = shared.onRefusedInDemo
+        set(value) {
+            shared.onRefusedInDemo = value
+        }
+
+    /** This navigator as the entry of [route] sees it: what it opens, [route] opened. */
+    fun from(route: AppRoute): Nav3AppNavigator = Nav3AppNavigator(shared, route)
 
     val tab: AppTab get() = state.tab
 
@@ -48,13 +74,13 @@ class Nav3AppNavigator(initial: ShellBackStack = ShellBackStack()) {
     }
 
     /**
-     * Opens [route] in its layer. A second tap on what is already the top overlay opens nothing; a sheet or dialog
-     * of a class or group already shown is refused by the back stack.
+     * Opens [route] in its layer, as the entry this navigator is [from]. A second tap on what is already the top
+     * overlay opens nothing; a sheet or dialog of a class or group already shown is refused by the back stack.
      */
     fun open(route: AppRoute): OpenDecision {
         val decision = guard(route)
         when (decision) {
-            OpenDecision.OPEN -> if (!isTopOverlay(route)) state = state.open(route)
+            OpenDecision.OPEN -> if (!isTopOverlay(route)) state = state.open(route, from = opener)
             OpenDecision.REFUSE_IN_DEMO -> onRefusedInDemo()
             OpenDecision.IGNORE -> Unit
         }

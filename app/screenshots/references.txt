@@ -6,6 +6,11 @@ ShellBar
 ShellDemoBanner
 ShellFullSheet
 ShellOverlay
+ShellPaneList
+ShellPaneProfile
+ShellPaneRecordbook
+ShellPaneSchedule
+ShellPaneSettings
 ShellPassSheet
 ShellPredictiveBack
 ShellSheet
