@@ -121,6 +121,10 @@ Templates about the student's status are never native, and neither is the electr
 certificate (`p100`). A template id outside the whitelist (a deep link) opens the website state without asking
 my.itmo anything.
 
+Read live on 2026-12-15 (reads only, nothing was filed): the six templates are in the catalog's `Заказ документов`, in
+the order 3146, 7826, 3706, 2846, 2706, 2966; each accepts requests and has three to nine fields of the kinds
+`text`, `date` and `dictionary` only.
+
 ## Form
 
 `AppRoutes.RequestForm(templateId)`, a screen pushed over the catalog, over `RequestFormViewModel` (Android
