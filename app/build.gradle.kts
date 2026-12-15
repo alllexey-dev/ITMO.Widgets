@@ -201,6 +201,8 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    // The window size class: the tabs move to a rail on a wide window (ADR 0045).
+    implementation(libs.androidx.material3.adaptive)
     testImplementation(project(":shared:testing"))
     implementation(platform(libs.kotlinx.coroutines.bom))
     implementation(libs.coil)

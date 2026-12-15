@@ -35,6 +35,9 @@ import dev.alllexey.itmowidgets.core.navigation.ShellSurface
 import dev.alllexey.itmowidgets.core.platform.AndroidPlatformActions
 import dev.alllexey.itmowidgets.designsystem.host.ItmoComposeHost
 import dev.alllexey.itmowidgets.designsystem.host.LocalPlatformActions
+import dev.alllexey.itmowidgets.designsystem.host.LocalWindowLayout
+import dev.alllexey.itmowidgets.designsystem.host.TabNavigation
+import dev.alllexey.itmowidgets.designsystem.host.WindowLayout
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 
 /**
@@ -61,7 +64,9 @@ fun AppShell(
 
 /**
  * [AppShell] without the theme and the host locals, for tests and captures that bring their own. It provides
- * [LocalPlatformActions] itself, so no host can leave the entries' links and system pages on a no-op.
+ * [LocalPlatformActions] itself, so no host can leave the entries' links and system pages on a no-op, and the
+ * [window]'s size classes as [LocalWindowLayout]; on a wide window the tabs are on a rail instead of the bar
+ * (ADR 0045).
  *
  * Per-tab stacks as in the Navigation 3 `multiplestacks` recipe and Now in Android: each tab's stack (its root) is
  * decorated on its own, every composition, so a hidden tab's decorators never see a pop and its saveable state and
@@ -76,6 +81,7 @@ internal fun ShellContent(
     surface: ShellSurface,
     onDemoSignIn: () -> Unit,
     modifier: Modifier = Modifier,
+    window: WindowLayout = currentWindowLayout(),
 ) {
     val state = navigator.state
     val tabRoots = AppTab.entries.associateWith { tab ->
@@ -94,6 +100,7 @@ internal fun ShellContent(
     CompositionLocalProvider(
         LocalResultEventBus provides rememberResultEventBus(),
         LocalPlatformActions provides platform,
+        LocalWindowLayout provides window,
     ) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(shellInsets)) {
             when (surface) {
@@ -101,9 +108,16 @@ internal fun ShellContent(
                 ShellSurface.Auth, ShellSurface.Onboarding -> gate.single().Content()
                 is ShellSurface.Tabs -> ShellDisplay(
                     entries = state.shownTabs.map(tabRoots::getValue) + contextual,
+                    rail = when (window.tabNavigation) {
+                        TabNavigation.BAR -> null
+                        TabNavigation.RAIL -> {
+                            { TabRail(state.tab, covered = state.coversBar, onSelect = navigator::select) }
+                        }
+                    },
                     chrome = {
                         TabChrome(
                             selected = state.tab,
+                            navigation = window.tabNavigation,
                             covered = state.coversBar,
                             demoBanner = surface.demoBanner,
                             onSelect = navigator::select,
@@ -129,36 +143,52 @@ internal val shellInsets: WindowInsets
         .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
 
 /**
- * The [chrome] (the demo banner and the bar) at the bottom and the `NavDisplay` above it, laid out as M3's `Scaffold`
- * does: the chrome is measured first and its height reaches the tab roots ([LocalTabChromeHeight]), which end above
- * it. The chrome is drawn under the display, so a pushed screen covers it, slides over it and uncovers it in the
- * predictive Back like any screen; the tab roots draw nothing over it.
+ * The [chrome] (the demo banner and the bar) at the bottom, the [rail] at the start side on a wide window and the
+ * `NavDisplay` above them, laid out as M3's `Scaffold` does: the rail and the chrome beside it are measured first and
+ * their sizes reach the tab roots ([LocalTabChromeWidth], [LocalTabChromeHeight]), which end after the rail and above
+ * the chrome. Both are drawn under the display, so a pushed screen covers them, slides over them and uncovers them in
+ * the predictive Back like any screen; the tab roots draw nothing over them.
  */
 @Composable
 private fun ShellDisplay(
     entries: List<NavEntry<AppRoute>>,
+    rail: (@Composable () -> Unit)?,
     chrome: @Composable () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier,
 ) {
     val sceneStrategies = remember { listOf(DialogSceneStrategy<AppRoute>(), BottomSheetSceneStrategy()) }
     SubcomposeLayout(modifier.fillMaxSize()) { constraints ->
-        val chromePlaceables = subcompose(ShellSlot.CHROME, chrome)
-            .map { it.measure(constraints.copy(minHeight = 0)) }
+        val railPlaceables = if (rail == null) {
+            emptyList()
+        } else {
+            subcompose(ShellSlot.RAIL, rail).map { it.measure(constraints.copy(minWidth = 0)) }
+        }
+        val railWidth = railPlaceables.maxOfOrNull { it.width } ?: 0
+        val chromeConstraints = constraints.copy(
+            minWidth = 0,
+            maxWidth = (constraints.maxWidth - railWidth).coerceAtLeast(0),
+            minHeight = 0,
+        )
+        val chromePlaceables = subcompose(ShellSlot.CHROME, chrome).map { it.measure(chromeConstraints) }
         val chromeHeight = chromePlaceables.maxOfOrNull { it.height } ?: 0
         val displayPlaceables = subcompose(ShellSlot.DISPLAY) {
-            CompositionLocalProvider(LocalTabChromeHeight provides chromeHeight.toDp()) {
+            CompositionLocalProvider(
+                LocalTabChromeHeight provides chromeHeight.toDp(),
+                LocalTabChromeWidth provides railWidth.toDp(),
+            ) {
                 ShellNavDisplay(entries, sceneStrategies, onBack)
             }
         }.map { it.measure(constraints) }
         layout(constraints.maxWidth, constraints.maxHeight) {
-            chromePlaceables.forEach { it.place(0, constraints.maxHeight - it.height) }
+            railPlaceables.forEach { it.placeRelative(0, 0) }
+            chromePlaceables.forEach { it.placeRelative(railWidth, constraints.maxHeight - it.height) }
             displayPlaceables.forEach { it.place(0, 0) }
         }
     }
 }
 
-private enum class ShellSlot { CHROME, DISPLAY }
+private enum class ShellSlot { RAIL, CHROME, DISPLAY }
 
 /** `NavDisplay` with the shell's transitions and the shell's own Back ([rememberShellBack]). */
 @Composable

@@ -158,7 +158,9 @@ allow it.
   composition or lifecycle effects: the first load runs in the view model and
   revalidation waits for `AppForeground` (`core/platform`). The bar and the demo
   banner lie under `NavDisplay`: tab roots end above them, pushed screens cover
-  them. Transitions and the predictive Back are the shell's (`ShellMotion.kt`,
+  them. On an expanded window the tabs are on a rail at the start instead and the roots end after it
+  (`LocalTabChromeWidth`); the shell reads `currentWindowAdaptiveInfo` once and provides the plain
+  `LocalWindowLayout` to every screen ([ADR 0045](adr/0045-adaptive-layout.md)). Transitions and the predictive Back are the shell's (`ShellMotion.kt`,
   `ShellBack.kt`). Only `LoginActivity`, `BarsLoginActivity` and
   `SpoilerCropActivity` are separate activities (`app/shell/ActivityRoutes.kt`).
 - **iOS.** `iosApp/Sources/App/Router/AppRouter.swift` keeps a SwiftUI

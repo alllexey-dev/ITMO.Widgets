@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -196,7 +197,8 @@ class AppShellTest {
 
     /**
      * A fold or an unfold recreates the activity in a window of another size (`MainActivity` handles no configuration
-     * change): compact -> expanded -> compact keeps the selected tab, the pushed screens and the tab's own state.
+     * change): compact -> expanded -> compact keeps the selected tab, the pushed screens and the tab's own state, and
+     * the chrome under the pushed screens switches from the bar to the rail and back.
      */
     @Test
     fun theBackStackAndTheTabSurviveARecreationAtAnotherWindowSize() {
@@ -232,12 +234,89 @@ class AppShellTest {
                 assertEquals(stack, restored.state.overlays)
             }
             compose.onNodeWithTag("screen:friends").assertIsDisplayed()
+            val (shown, gone) = if (width == EXPANDED_WIDTH_DP) ShellTags.RAIL to ShellTags.BAR else ShellTags.BAR to ShellTags.RAIL
+            compose.onNodeWithTag(shown, useUnmergedTree = true).assertExists()
+            compose.onNodeWithTag(gone, useUnmergedTree = true).assertDoesNotExist()
         }
 
         pressBack()
         pressBack()
         compose.onNodeWithTag(ShellTags.BAR).assertIsDisplayed()
         compose.onNodeWithTag("sub:SPORT").assertTextEquals("sub:1")
+    }
+
+    /**
+     * On an unfolded book the tabs are on the rail at the start side: the root sits beside it at the full height, the
+     * selected tab and its state carry over from the bar and back, and a tab picked on the rail stays picked on the bar.
+     */
+    @Test
+    fun theTabsMoveBetweenTheBarAndTheRailWithTheWindowWidth() {
+        lateinit var restored: Nav3AppNavigator
+        val showShell = {
+            compose.runOnUiThread {
+                compose.activity.setContent {
+                    restored = rememberNav3AppNavigator()
+                    ItmoTheme {
+                        ShellContent(restored, registry, ShellSurface.Tabs(demoBanner = false), onDemoSignIn = {})
+                    }
+                }
+            }
+            compose.waitForIdle()
+        }
+        RuntimeEnvironment.setQualifiers(COMPACT)
+        compose.activityRule.scenario.recreate()
+        showShell()
+        compose.onNodeWithTag(ShellTags.RAIL).assertDoesNotExist()
+        compose.onNodeWithTag(ShellTags.tab(AppTab.SPORT)).performClick()
+        compose.onNodeWithTag("nextSub:SPORT").performClick()
+
+        RuntimeEnvironment.setQualifiers(EXPANDED)
+        compose.activityRule.scenario.recreate()
+        showShell()
+
+        compose.onNodeWithTag(ShellTags.BAR).assertDoesNotExist()
+        val rail = compose.onNodeWithTag(ShellTags.RAIL).assertIsDisplayed().getBoundsInRoot()
+        val root = compose.onNodeWithTag(ShellTags.TAB_CONTENT).getBoundsInRoot()
+        val window = compose.onRoot().getBoundsInRoot()
+        assertEquals("the rail is at the start", window.left, rail.left)
+        assertEquals("the root starts where the rail ends", rail.right, root.left)
+        assertEquals("the root reaches the window's end", window.right, root.right)
+        assertEquals("the root reaches the bottom without a bar", window.bottom, root.bottom)
+        compose.onNodeWithTag(ShellTags.tab(AppTab.SPORT)).assertIsSelected()
+        compose.onNodeWithTag("sub:SPORT").assertTextEquals("sub:1")
+        compose.onNodeWithTag(ShellTags.tab(AppTab.RECORDBOOK)).performClick()
+        compose.runOnIdle { assertEquals(AppTab.RECORDBOOK, restored.tab) }
+
+        RuntimeEnvironment.setQualifiers(COMPACT)
+        compose.activityRule.scenario.recreate()
+        showShell()
+
+        compose.onNodeWithTag(ShellTags.RAIL).assertDoesNotExist()
+        compose.onNodeWithTag(ShellTags.BAR).assertIsDisplayed()
+        compose.onNodeWithTag(ShellTags.tab(AppTab.RECORDBOOK)).assertIsSelected()
+        pressBack()
+        compose.runOnIdle { assertEquals(AppTab.START, restored.tab) }
+    }
+
+    /** Beside the rail the demo banner sits at the bottom of the root's column, the root ends above it. */
+    @Test
+    fun besideTheRailTheDemoBannerIsUnderTheRootAfterTheRail() {
+        RuntimeEnvironment.setQualifiers(EXPANDED)
+        compose.activityRule.scenario.recreate()
+        compose.runOnUiThread {
+            compose.activity.setContent {
+                ItmoTheme { ShellContent(navigator, registry, ShellSurface.Tabs(demoBanner = true), onDemoSignIn = {}) }
+            }
+        }
+        compose.waitForIdle()
+
+        val rail = compose.onNodeWithTag(ShellTags.RAIL).getBoundsInRoot()
+        val banner = compose.onNodeWithTag(ShellTags.DEMO_BANNER).assertIsDisplayed().getBoundsInRoot()
+        val root = compose.onNodeWithTag(ShellTags.TAB_CONTENT).getBoundsInRoot()
+        assertEquals(rail.right, banner.left)
+        assertEquals(compose.onRoot().getBoundsInRoot().bottom, banner.bottom)
+        assertEquals("the root ends above the banner", banner.top, root.bottom)
+        assertEquals(rail.bottom, banner.bottom)
     }
 
     @Test
