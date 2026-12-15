@@ -248,10 +248,11 @@ folder, such as a module README, runs nothing. The macOS jobs share one setup,
 
 Every CI job resolves Maven Central through Google's mirror first: both setup
 actions copy `.github/gradle/maven-central-mirror.init.gradle.kts` into the
-Gradle home, and it puts the mirror right before `mavenCentral()` in every
-build. Maven Central answers the runners' shared addresses with 429 whenever a
-job misses the Gradle home cache; an artifact the mirror lacks still comes from
-Maven Central. Local builds are not affected.
+Gradle home, and it puts the mirror before `mavenCentral()` and before the
+Gradle Plugin Portal (which redirects to Maven Central for what it does not
+host) in every build. Maven Central answers the runners' shared addresses with
+429 whenever a job misses the Gradle home cache; an artifact the mirror lacks
+still comes from where it lives. Local builds are not affected.
 
 | Workflow | When | What |
 |---|---|---|
