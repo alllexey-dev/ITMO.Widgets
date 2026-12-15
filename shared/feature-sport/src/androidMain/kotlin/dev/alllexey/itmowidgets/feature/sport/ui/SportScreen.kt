@@ -70,6 +70,8 @@ import dev.alllexey.itmowidgets.designsystem.kit.WeekStripDay
 import dev.alllexey.itmowidgets.designsystem.kit.ink
 import dev.alllexey.itmowidgets.designsystem.kit.tabular
 import dev.alllexey.itmowidgets.designsystem.kit.toLessonView
+import dev.alllexey.itmowidgets.designsystem.kit.contentColumn
+import dev.alllexey.itmowidgets.designsystem.kit.fullBleed
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportMyBody
 import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportMyUiState
@@ -166,13 +168,15 @@ fun SportScreen(
     snackbars: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     ItmoRootScreen(title = title, modifier = modifier) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        // The pager swipes from either edge; the choice over it and each part are capped.
+        Box(Modifier.fillMaxSize().padding(padding.fullBleed())) {
             Column(Modifier.fillMaxSize()) {
                 SegmentedChoice(
                     options = listOf(text(SportStrings.sport_tab_my), text(SportStrings.sport_tab_sign)),
                     selectedIndex = tab.ordinal,
                     onSelect = { onTab(SportTab.entries[it]) },
                     modifier = Modifier
+                        .contentColumn()
                         .padding(horizontal = ItmoTheme.spacing.screenMargin)
                         .padding(top = ItmoTheme.spacing.related)
                         .testTag(SportTestTags.TABS),
@@ -208,7 +212,7 @@ private fun TabPager(tab: SportTab, onTab: (SportTab) -> Unit, page: @Composable
         snapshotFlow { pager.settledPage }.collect { if (it != selected.ordinal) select(SportTab.entries[it]) }
     }
     HorizontalPager(pager, Modifier.fillMaxSize(), key = { SportTab.entries[it].name }) {
-        page(SportTab.entries[it])
+        Box(Modifier.fillMaxSize().contentColumn()) { page(SportTab.entries[it]) }
     }
 }
 

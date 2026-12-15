@@ -437,7 +437,7 @@ The Android shell (`app/shell/`, [architecture](architecture.md#navigation)) is 
   in landscape) the tabs are on a rail at the start side instead: `ItmoNavigationRail` (M3E's collapsed
   `WideNavigationRail` on `surface`), the same labels and icons from the top. The roots sit beside it at the full
   height; the demo banner is at the bottom of their column. The shell provides the window's size classes as
-  `LocalWindowLayout` ([ADR 0045](adr/0045-adaptive-layout.md)); the content is not capped yet.
+  `LocalWindowLayout` ([ADR 0045](adr/0045-adaptive-layout.md)); the content is capped ([Wide windows](#wide-windows)).
 - Every tab root has the root header (`ItmoRootScreen`, `app/shell/entries/TabRootFrames.kt`), one line: the title (`titleLarge`) and its subtitle (`bodyMedium`) on one baseline on the
   left, the actions in the same row, centred on the title block; 56 dp. When the subtitle does not fit next to the
   title (a narrow window, a large font) it goes under it; the title never truncates, the header grows instead. It is
@@ -455,6 +455,29 @@ The Android shell (`app/shell/`, [architecture](architecture.md#navigation)) is 
   below the status bar (`FULL`, the lesson sheet, so the friends arriving later never resize it); none goes under the
   status bar.
 
+### Wide windows
+
+A line of text or a card stretched across an unfolded foldable or a tablet is hard to read, so the content of a
+screen is a column of at most 640 dp (`MaxContentWidth`, [ADR 0045](adr/0045-adaptive-layout.md)), centred in the
+width the screen has (after the rail on a wide window). The screen margin is inside it; a narrower window (every
+phone in portrait) is the column, so nothing changes there.
+
+- `ItmoRootScreen` and `ItmoDetailScreen` cap every screen on them, with no code in the screen: their content's
+  padding has a gutter on each side, so a body that applies the padding is the column. The header's surface and the
+  background span the width; the header's row (title, back, actions) and the floating button line up with the column.
+  The scroll gestures and pull-to-refresh work within the column.
+- A pager swipes from either edge: its screen takes the frame's padding without the gutters (`fullBleed()`) and caps
+  what it shows with `Modifier.contentColumn()`: the tabs over it and each page (Спорт, a Зачётка subject), the week
+  strip's weeks and the feed under it (Расписание). The divider under the week strip spans the width.
+- The campus map is full width: the plan, the chips over it, the floors at the edge. The back button with the search
+  and the card at the bottom (the results, a room, the route) are capped and centred (`contentColumn()`), so the
+  results sit under their search.
+- Sheets and dialogs keep their own widths: M3's bottom sheet stops at 640 dp and is centred, a dialog at 560 dp.
+- On iOS `ItmoScreenStack`, the scrolling column most screens are built on, caps the same way at 640 pt; the screens
+  with a list or a pager of their own are not capped yet.
+- The swatches of `Оформление` are three to a row on a phone and as many 96 dp cells as fit in a wider column (five
+  in the capped one), on both platforms.
+
 ## The M3 Expressive kit
 
 `designsystem.kit` (`shared/designsystem/.../kit/`) is the kit of the redesigned Android screens, ported from the
@@ -471,8 +494,9 @@ one, otherwise from [Shared components](#shared-components).
 |---|---|
 | `Tone`, `container()`, `onContainer()` | The semantic colour of a pill, tile or card: `Neutral`, `Primary`, `Tertiary`, `Success`, `Warning`, `Error`. The word carries the meaning |
 | `LocalOnSheet`, `cardSurface()` | True inside a `SheetScaffold`: cards and groups step one surface up |
-| `ItmoRootScreen`, `HeaderAction` | A tab root with the static root header (optionally a title menu, `Сентябрь ▾`) and an optional FAB; the body is clipped at the header's edge, so nothing scrolled shows above it; an icon action with an optional badge |
-| `ItmoDetailScreen` | A pushed screen: back, the title (`titleMedium`) and its quiet subtitle as one paragraph that wraps in full, actions; static |
+| `ItmoRootScreen`, `HeaderAction` | A tab root with the static root header (optionally a title menu, `Сентябрь ▾`) and an optional FAB; the body is clipped at the header's edge, so nothing scrolled shows above it; the content capped on a wide window ([Wide windows](#wide-windows)); an icon action with an optional badge |
+| `ItmoDetailScreen` | A pushed screen: back, the title (`titleMedium`) and its quiet subtitle as one paragraph that wraps in full, actions; static; the content capped as on a root |
+| `MaxContentWidth`, `Modifier.contentColumn()`, `PaddingValues.fullBleed()` | The 640 dp content column of a wide window: the cap, a modifier that caps and centres what a frame does not (a pager's pages, the map's card), the frames' padding without the gutters for a body that spans the width |
 | `TonalButton`, `tonalButtonColors()` | The kit's tonal button in the primary family (`primaryContainer`): an active secondary action in light and dark (`Записаться` in a sport row, `Повторить`, an action card's fix); `ProgressButton`'s tonal style uses the same colours. Material's `secondaryContainer` default reads as a disabled grey pill under the app's schemes |
 | `SmallButton` | An extra-small M3E button with a short label and an optional icon: one line (a longer label ends in an ellipsis); filled for the one action of an area (`Подключиться` on the online lesson that runs on Сегодня), `tonal` (`tonalButtonColors()`) for a quiet quick action beside other content (`Подключить` in a row, the way to the room on Сегодня) |
 | `CompactButton`, `CompactButtonRow`, `IconTileButton` (`kit/CompactActions.kt`; iOS `ItmoCompactButtonStyle`, `ItmoCompactButtonRow`, `ItmoIconTileButton`) | The dense actions of the person card only. A button that is 36 dp to the eye inside a 48 dp target, filled for the one strong action, else tonal, one line of `labelLarge` with an optional 18 dp icon; the row gives one or two of them equal halves and stacks them at full width when a label does not fit its half, so no label is cut at 320 dp with a large font. An icon-only link: a 40 dp neutral `IconTile` inside a 48 dp target, named for a screen reader, with an optional long press action. This bends two rules on purpose: the button is lower than Material's 40 dp and a link has no caption. The owner accepted the denser card (design lab `profile-2026-12`, take 3); it stays an exception, so other screens keep `ButtonRow`, `TonalButton` and captioned rows. A third rule bends on the same card only: a contact line of its facts copies on a tap and is as dense as a plain fact, so its target is the line and half of the 8 dp gap on each side (28 dp for one line) instead of 48 dp, since a 48 dp row made the contacts twice as tall as the facts beside them; each line still is one button named with its value for a screen reader. The row `Ещё 2 контакта` that opens the contacts beyond the first is such a line too. The card's screenshot previews that show such lines run ATF without `TouchTargetSizeCheck` (`denseTouchTargetExemptions` in `SocialScreenshotTest`), its screen tests skip the lines by their tag (`assertTouchTargets(except = ...)`); every other target of the card stays 48 dp |

@@ -19,6 +19,9 @@ import dev.alllexey.itmowidgets.designsystem.preview.PreviewAppearance
  * - [foldables]: base names of previews also captured in the foldable windows ([PreviewAppearance.Foldables]) in
  *   every run: a tab root or another screen a foldable change is checked on (docs/testing.md "Foldable windows").
  *   One name per screen; a name that is no preview fails the run.
+ * - [wide]: base names of previews also captured in the `unfolded` window alone ([PreviewAppearance.Unfolded]) in
+ *   every run: a screen whose content column is capped on a wide window, where the flip phone's 360 dp windows would
+ *   only repeat the phone (docs/testing.md "Foldable windows"). A name in both lists or no preview fails the run.
  */
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.RUNTIME)
@@ -32,4 +35,5 @@ annotation class PreviewScreenshots(
     val narrowTouchTargetExemptions: Array<String> = [],
     val denseTouchTargetExemptions: Array<String> = [],
     val foldables: Array<String> = [],
+    val wide: Array<String> = [],
 )

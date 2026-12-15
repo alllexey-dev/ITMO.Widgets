@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- Foldables and tablets: on a window wider than 640 dp the content of every tab and pushed screen is a centred column
+  of 640 dp beside the rail instead of stretching to the edges; the headers and the background still span the window,
+  the pagers (Расписание's weeks, Спорт, a Зачётка subject) still swipe from either edge, the campus map stays full
+  width with its search and bottom card capped, and `Оформление` fits five colours to a row there. On iOS the same cap applies to
+  the screens on the shared scrolling column and to `Оформление`'s colours (#724).
 - `Брони аудиторий` in Профиль on Android and iOS: the own room bookings from my.itmo, upcoming first with the
   nearest on top, then the past and cancelled ones folded, each with its room, day and hours, event, organizer or
   co-bookers and status; read-only, kept on the device for offline, a fixture in the demo

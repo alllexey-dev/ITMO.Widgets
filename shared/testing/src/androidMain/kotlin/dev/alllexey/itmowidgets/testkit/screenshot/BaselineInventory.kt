@@ -5,13 +5,15 @@ import dev.alllexey.itmowidgets.designsystem.preview.PreviewAppearance
 /**
  * A module's baselines against its previews. A baseline whose base is a preview is captured and compared by its
  * case; one listed in [BaselineDirectory.REFERENCES] is a reference that `:app` records; anything else is stale, and
- * so is a preview's baseline in a foldable window when the preview is not among [foldableBases].
+ * so is a preview's baseline in a foldable window when the preview is not among [foldableBases] (or, for the
+ * `unfolded` window, [wideBases]).
  * A reference whose preview exists means its reference test or line is still there.
  */
 class BaselineInventory(
     previewBases: Set<String>,
     directory: BaselineDirectory,
-    foldableBases: Set<String> = emptySet(),
+    private val foldableBases: Set<String> = emptySet(),
+    private val wideBases: Set<String> = emptySet(),
 ) {
 
     private val references = directory.references()
@@ -26,9 +28,13 @@ class BaselineInventory(
     val stale: List<String> = baselines
         .filter {
             it.base == null || (it.base !in previewBases && it.base !in references) ||
-                (it.base in previewBases && it.appearance in PreviewAppearance.Foldables && it.base !in foldableBases)
+                (it.base in previewBases && it.appearance in PreviewAppearance.Foldables && !optedIn(it.base, it.appearance))
         }
         .map { it.fileName }
+
+    /** Whether [base] opted in to the foldable window [appearance]: every window, or the unfolded one when wide. */
+    private fun optedIn(base: String, appearance: PreviewAppearance?): Boolean =
+        base in foldableBases || (appearance == PreviewAppearance.Unfolded && base in wideBases)
 
     /** Listed references whose preview exists: the reference test and the line must go. */
     val previewedReferences: List<String> = references.filter { it in previewBases }.sorted()
