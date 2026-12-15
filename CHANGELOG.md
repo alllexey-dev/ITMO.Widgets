@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- Android: two panes on an unfolded foldable or a tablet (where the rail is): a list (Зачётка, Расписание,
+  Профиль, `Настройки`, `Друзья`, a person's card, `Устройства`, `ИСУ`) sits beside a placeholder until something
+  is opened, then beside the screen it opened; Back closes the second pane first, folding turns the pair into a push
+  and unfolding pairs it again. Сегодня, Спорт, the campus map, the ITMO browser and the app update keep the whole
+  window ([design](docs/design.md#two-panes), [ADR 0045](docs/adr/0045-adaptive-layout.md)).
 - `Брони аудиторий` in Профиль on Android and iOS: the own room bookings from my.itmo, upcoming first with the
   nearest on top, then the past and cancelled ones folded, each with its room, day and hours, event, organizer or
   co-bookers and status; read-only, kept on the device for offline, a fixture in the demo

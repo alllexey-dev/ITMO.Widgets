@@ -205,4 +205,13 @@
     </plurals>
     <string name="payment_reminder_today">Today is the last day to pay</string>
     <string name="payment_bell_paid">Payment credited</string>
+    <string name="pane_placeholder_generic">Pick something to open it here</string>
+    <string name="pane_placeholder_recordbook">Pick a subject to see its scores, lessons and materials</string>
+    <string name="pane_placeholder_schedule">A teacher or a friend from a lesson opens here</string>
+    <string name="pane_placeholder_profile">Pick a section of your profile</string>
+    <string name="pane_placeholder_settings">Pick a section of the settings</string>
+    <string name="pane_placeholder_people">Pick a person to open their card</string>
+    <string name="pane_placeholder_user_profile">Their schedule, friends and sport open here</string>
+    <string name="pane_placeholder_devices">Pick a device or a connection</string>
+    <string name="pane_placeholder_isu">Pick a section of ISU</string>
 </resources>

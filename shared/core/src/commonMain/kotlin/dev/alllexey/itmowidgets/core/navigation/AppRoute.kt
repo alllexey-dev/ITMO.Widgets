@@ -1,18 +1,39 @@
 package dev.alllexey.itmowidgets.core.navigation
 
+import dev.alllexey.itmowidgets.core.text.AppIcon
+import dev.alllexey.itmowidgets.shared.core.CoreStrings
+
 /**
  * A destination of the shell. Every key is `@Serializable` and joins one polymorphic module
  * ([appRouteSerializersModule]), so feature modules can add their own keys and the back stacks survive process death;
  * non-JVM targets have no reflection, which is why the registration is explicit.
  *
- * The key alone tells the shell how to show it: [kind] picks the layer, [sheetPolicy] the sheet's behaviour, and
- * [exclusiveGroup] names keys that are never shown at the same time.
+ * The key alone tells the shell how to show it: [kind] picks the layer, [sheetPolicy] the sheet's behaviour,
+ * [paneRole] and [panePlaceholder] where it goes on a wide window, and [exclusiveGroup] names keys that are
+ * never shown at the same time.
  */
 interface AppRoute {
     val kind: RouteKind
 
     /** How a [RouteKind.SHEET] opens and closes; null for every other kind. */
     val sheetPolicy: SheetPolicy? get() = null
+
+    /**
+     * How a tab root or a screen uses a wide window (ADR 0045): a screen is a [PaneRole.DETAIL] unless the key says
+     * otherwise, a tab root says it itself; null for sheets, dialogs and gates, which keep their own layers.
+     */
+    val paneRole: PaneRole?
+        get() = when (kind) {
+            RouteKind.SCREEN -> PaneRole.DETAIL
+            RouteKind.TAB_ROOT -> PaneRole.FULL_WINDOW
+            RouteKind.GATE, RouteKind.SHEET, RouteKind.DIALOG -> null
+        }
+
+    /**
+     * What the empty second pane says beside a [PaneRole.LIST] until something opens from it; null for the generic
+     * [PanePlaceholder.Generic]. Only a list declares one.
+     */
+    val panePlaceholder: PanePlaceholder? get() = null
 
     /** Sheets and dialogs of one group replace nothing and open only while none of the group is shown. */
     val exclusiveGroup: String? get() = null
@@ -34,6 +55,39 @@ enum class RouteKind {
 
     /** An alert dialog above everything. */
     DIALOG,
+}
+
+/**
+ * Where a tab root or a screen goes on a window wide enough for two panes (the rail's window, ADR 0045,
+ * [ShellBackStack.panes]): the first pane is the nearest list under the top screen, the second pane the top screen,
+ * or a [PanePlaceholder] while the list itself is on top. iOS ignores it.
+ */
+enum class PaneRole {
+    /**
+     * A list of things that open as screens (Зачётка, Профиль, Настройки, Друзья): the first pane, with a placeholder
+     * beside it until something opens; opened from another list, it is that list's second pane first.
+     */
+    LIST,
+
+    /** A screen opened from a list: the second pane beside the nearest list under it, the whole window without one. */
+    DETAIL,
+
+    /**
+     * Never in a pair: a screen that keeps the whole window (the campus map, the browser, the update offer), or a tab
+     * root that stays alone beside the rail because it opens sheets rather than screens (Сегодня, Спорт).
+     */
+    FULL_WINDOW,
+}
+
+/**
+ * The empty second pane beside a [PaneRole.LIST]: [text] is the catalog key of one or two short lines (`Выберите
+ * предмет...`), [icon] the quiet icon over it. It is not a route: it never enters the back stack.
+ */
+data class PanePlaceholder(val text: String, val icon: AppIcon) {
+    companion object {
+        /** The placeholder of a list that declares none. */
+        val Generic = PanePlaceholder(CoreStrings.pane_placeholder_generic, AppIcon.WIDGETS)
+    }
 }
 
 /**

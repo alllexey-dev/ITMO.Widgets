@@ -65,8 +65,8 @@ fun AppShell(
 /**
  * [AppShell] without the theme and the host locals, for tests and captures that bring their own. It provides
  * [LocalPlatformActions] itself, so no host can leave the entries' links and system pages on a no-op, and the
- * [window]'s size classes as [LocalWindowLayout]; on a wide window the tabs are on a rail instead of the bar
- * (ADR 0045).
+ * [window]'s size classes as [LocalWindowLayout]; on a wide window the tabs are on a rail instead of the bar and a
+ * list and what it opens sit side by side ([PaneSceneStrategy], ADR 0045).
  *
  * Per-tab stacks as in the Navigation 3 `multiplestacks` recipe and Now in Android: each tab's stack (its root) is
  * decorated on its own, every composition, so a hidden tab's decorators never see a pop and its saveable state and
@@ -96,6 +96,9 @@ internal fun ShellContent(
 
     val context = LocalContext.current
     val platform = remember(context) { AndroidPlatformActions(context) }
+    // Two panes where the rail is (ADR 0045); a pair lies after the rail and above the chrome, uncovering them.
+    val wide = window.tabNavigation == TabNavigation.RAIL
+    val covered = state.coversBar && !(wide && state.panes != null)
 
     CompositionLocalProvider(
         LocalResultEventBus provides rememberResultEventBus(),
@@ -108,17 +111,18 @@ internal fun ShellContent(
                 ShellSurface.Auth, ShellSurface.Onboarding -> gate.single().Content()
                 is ShellSurface.Tabs -> ShellDisplay(
                     entries = state.shownTabs.map(tabRoots::getValue) + contextual,
+                    panes = wide,
                     rail = when (window.tabNavigation) {
                         TabNavigation.BAR -> null
                         TabNavigation.RAIL -> {
-                            { TabRail(state.tab, covered = state.coversBar, onSelect = navigator::select) }
+                            { TabRail(state.tab, covered = covered, onSelect = navigator::select) }
                         }
                     },
                     chrome = {
                         TabChrome(
                             selected = state.tab,
                             navigation = window.tabNavigation,
-                            covered = state.coversBar,
+                            covered = covered,
                             demoBanner = surface.demoBanner,
                             onSelect = navigator::select,
                             onDemoSignIn = onDemoSignIn,
@@ -147,17 +151,21 @@ internal val shellInsets: WindowInsets
  * `NavDisplay` above them, laid out as M3's `Scaffold` does: the rail and the chrome beside it are measured first and
  * their sizes reach the tab roots ([LocalTabChromeWidth], [LocalTabChromeHeight]), which end after the rail and above
  * the chrome. Both are drawn under the display, so a pushed screen covers them, slides over them and uncovers them in
- * the predictive Back like any screen; the tab roots draw nothing over them.
+ * the predictive Back like any screen; the tab roots draw nothing over them. A pair of panes ([panes]) ends after the
+ * rail and above the chrome as a tab root does, so the rail stays usable beside it.
  */
 @Composable
 private fun ShellDisplay(
     entries: List<NavEntry<AppRoute>>,
+    panes: Boolean,
     rail: (@Composable () -> Unit)?,
     chrome: @Composable () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier,
 ) {
-    val sceneStrategies = remember { listOf(DialogSceneStrategy<AppRoute>(), BottomSheetSceneStrategy()) }
+    val sceneStrategies = remember(panes) {
+        listOf(DialogSceneStrategy<AppRoute>(), BottomSheetSceneStrategy(), PaneSceneStrategy(panes))
+    }
     SubcomposeLayout(modifier.fillMaxSize()) { constraints ->
         val railPlaceables = if (rail == null) {
             emptyList()
