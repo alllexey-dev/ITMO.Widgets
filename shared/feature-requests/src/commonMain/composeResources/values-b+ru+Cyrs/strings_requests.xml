@@ -7,4 +7,18 @@
     <string name="requests_status_unknown">Безъ отмѣтки</string>
     <string name="requests_empty_title">Прошеній нѣтъ</string>
     <string name="requests_empty_text">Здѣсь явятся прошенія и справки, поданныя вами въ My ITMO</string>
+    <string name="requests_sheet_title">Прошеніе</string>
+    <string name="requests_sheet_comment">Комментарій</string>
+    <string name="requests_sheet_files">Файлы</string>
+    <string name="requests_sheet_fields">Свѣдѣнія прошенія</string>
+    <string name="requests_sheet_no_fields">My ITMO не показываетъ полей сего прошенія</string>
+    <string name="requests_file_application">Заявленіе</string>
+    <string name="requests_file_ready">Готовый документъ</string>
+    <string name="requests_file_unnamed">Файлъ прошенія</string>
+    <string name="requests_file_unavailable">Открывается лишь въ My ITMO</string>
+    <string name="requests_file_offline">Нѣтъ сѣти</string>
+    <string name="requests_file_failed">Не скачалось</string>
+    <string name="requests_file_no_viewer">Нѣтъ приложенія для сего файла</string>
+    <string name="requests_field_empty">Не заполнено</string>
+    <string name="requests_field_file">Файлъ\u00A0— въ My ITMO</string>
 </resources>

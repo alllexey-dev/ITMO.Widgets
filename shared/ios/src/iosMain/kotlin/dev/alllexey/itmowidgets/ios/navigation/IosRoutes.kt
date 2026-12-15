@@ -127,6 +127,7 @@ object IosRoutes {
         AppRoutes.Tuition::class to RouteFeature.FINANCES,
         AppRoutes.RoomBookings::class to RouteFeature.BOOKING,
         AppRoutes.Requests::class to RouteFeature.REQUESTS,
+        AppRoutes.RequestDetails::class to RouteFeature.REQUESTS,
         AppRoutes.UserSport::class to RouteFeature.SPORT,
         AppRoutes.SportPoints::class to RouteFeature.SPORT,
         AppRoutes.CancelBookingConfirm::class to RouteFeature.SPORT,

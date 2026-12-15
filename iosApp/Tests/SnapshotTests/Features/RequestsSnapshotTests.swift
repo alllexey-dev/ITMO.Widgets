@@ -6,7 +6,9 @@ import XCTest
 
 /// The requests screen under the native bar on the shared states of `RequestsSamples`: the list with two requests in
 /// work and a long office comment (also at an accessibility text size), the stored answer offline, no request and a
-/// failure. Drawn without the ViewModel, 375 pt wide.
+/// failure. Drawn without the ViewModel, 375 pt wide. A request's sheet at its tall height on the states of
+/// `RequestSheetSamples`: every field type with a long comment and two files, a download in progress next to a failed
+/// one, a request in work whose file opens only on my.itmo, the fields loading and failed.
 @MainActor
 final class RequestsSnapshotTests: XCTestCase {
     private let samples = RequestsSamples.shared
@@ -25,6 +27,58 @@ final class RequestsSnapshotTests: XCTestCase {
 
     func testFailed() {
         assertScreen(samples.failed, named: "failed")
+    }
+
+    private let sheets = RequestSheetSamples.shared
+
+    func testSheet() {
+        assertSheet(sheets.shown, named: "sheet")
+        assertSheetContent(sheets.shown, named: "sheet-content", appearances: [.light, .dark, .lightAX1])
+    }
+
+    func testSheetDownloading() {
+        assertSheetContent(sheets.downloading, named: "sheet-downloading")
+    }
+
+    func testSheetInWork() {
+        assertSheetContent(sheets.inWorkFailedFile, named: "sheet-in-work")
+    }
+
+    func testSheetLoading() {
+        assertSheetContent(sheets.loading, named: "sheet-loading", appearances: [.light])
+    }
+
+    func testSheetFailed() {
+        assertSheetContent(sheets.failed, named: "sheet-failed")
+    }
+
+    /// The sheet as presented: the title, the close button and the top of the content at the tall height.
+    private func assertSheet(_ state: RequestSheetUiState, named name: String, testName: String = #function) {
+        let screen = Color(.systemGroupedBackground).sheet(isPresented: .constant(true)) {
+            ItmoSheet(title: AppStrings.string("requests_sheet_title"), height: .tall) {
+                RequestSheetContentView(state: state)
+            }
+        }
+        assertScreenAppearances(of: screen, named: name, appearances: [.light, .dark], settle: 2.5, testName: testName)
+    }
+
+    /// The whole content at the sheet's margins, as tall as it is, so the files and the fields are in the picture.
+    private func assertSheetContent(
+        _ state: RequestSheetUiState,
+        named name: String,
+        appearances: [SnapshotAppearance] = [.light, .dark],
+        testName: String = #function
+    ) {
+        let content = VStack(alignment: .leading, spacing: ItmoSpacing.content) {
+            RequestSheetContentView(state: state)
+        }
+        .padding(.horizontal, ItmoKit.margin)
+        .padding(.vertical, ItmoSpacing.group)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.systemGroupedBackground))
+        .environment(\.itmoOnSheet, true)
+        // In a window, as tall as the content: a layer render draws no system unavailable view (the error state).
+        assertScreenAppearances(of: content, named: name, appearances: appearances, height: nil, testName: testName)
     }
 
     private func assertScreen(

@@ -451,7 +451,7 @@ The Android shell (`app/shell/`, [architecture](architecture.md#navigation)) is 
   so the predictive Back uncovers the root with its bar. The title and its subtitle flow as one paragraph
   (`ItmoDetailScreen`, 64 dp in one line) and a long title wraps in full, never truncated.
 - Sheets come in three sizes (`SheetPolicy.Height`): content height (`FIT_CONTENT`, the pass, the links, the month
-  sheet, the friend picker), 82 % of the window (`TALL`, the bell's sheet, the sport lesson sheet) or the whole height
+  sheet, the friend picker), 82 % of the window (`TALL`, the bell's sheet, the sport lesson sheet, a request's sheet) or the whole height
   below the status bar (`FULL`, the lesson sheet, so the friends arriving later never resize it); none goes under the
   status bar.
 
