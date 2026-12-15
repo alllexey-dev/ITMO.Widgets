@@ -23,12 +23,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,11 +59,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.alllexey.itmowidgets.core.booking.RoomBookingTexts
 import dev.alllexey.itmowidgets.core.location.MapDestination
+import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.toUiText
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
 import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenu
 import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenuGroup
 import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenuItem
@@ -71,6 +78,7 @@ import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoadin
 import dev.alllexey.itmowidgets.designsystem.kit.ChipSpec
 import dev.alllexey.itmowidgets.designsystem.kit.FilterChips
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
+import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
 import dev.alllexey.itmowidgets.designsystem.kit.SearchField
 import dev.alllexey.itmowidgets.designsystem.kit.contentColumn
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
@@ -79,6 +87,7 @@ import dev.alllexey.itmowidgets.feature.map.presentation.BuildingChip
 import dev.alllexey.itmowidgets.feature.map.presentation.CampusMapUiState
 import dev.alllexey.itmowidgets.feature.map.presentation.LevelChip
 import dev.alllexey.itmowidgets.feature.map.presentation.MapScene
+import dev.alllexey.itmowidgets.feature.map.presentation.OwnBookingRow
 import dev.alllexey.itmowidgets.feature.map.presentation.Place
 import dev.alllexey.itmowidgets.feature.map.presentation.RoomAvailability
 import dev.alllexey.itmowidgets.feature.map.presentation.RoomBookingView
@@ -92,8 +101,10 @@ import dev.alllexey.itmowidgets.shared.compose.strings.Res
 import dev.alllexey.itmowidgets.shared.compose.strings.common_back
 import dev.alllexey.itmowidgets.shared.compose.strings.common_load_error_title
 import dev.alllexey.itmowidgets.shared.compose.strings.common_retry
+import dev.alllexey.itmowidgets.shared.compose.strings.map_booking_book
 import dev.alllexey.itmowidgets.shared.compose.strings.map_booking_error
 import dev.alllexey.itmowidgets.shared.compose.strings.map_booking_loading
+import dev.alllexey.itmowidgets.shared.compose.strings.map_booking_own
 import dev.alllexey.itmowidgets.shared.compose.strings.map_buildings
 import dev.alllexey.itmowidgets.shared.compose.strings.map_close
 import dev.alllexey.itmowidgets.shared.compose.strings.map_fit_building
@@ -153,6 +164,10 @@ data class CampusMapActions(
     val onOpenMaps: (MapDestination) -> Unit = {},
     val onBookingDate: (LocalDate) -> Unit = {},
     val onBookingRetry: () -> Unit = {},
+    val onBook: (RoomBookingFormArgs) -> Unit = {},
+    val onCancelBooking: (Long) -> Unit = {},
+    val onConfirmCancel: () -> Unit = {},
+    val onDismissCancel: () -> Unit = {},
 )
 
 object CampusMapTestTags {
@@ -161,19 +176,23 @@ object CampusMapTestTags {
     const val TRIP = "map.trip"
     const val SEARCH = "map.search"
     const val BOOKING = "map.booking"
+    const val BOOK = "map.booking.book"
+    const val CANCEL = "map.booking.cancel"
 }
 
 /**
  * The campus map (docs/features/map.md "Screen"), full screen: the plan under everything, the back button, the search,
  * the building pill and the place chips on top, the floors on the edge, and below a compact card: the room, the route
  * or the results. Everything over the plan is opaque with a shadow, so it reads on any floor in either theme.
- * [map] draws the native plan; previews and screenshot tests pass a placeholder.
+ * [map] draws the native plan; previews and screenshot tests pass a placeholder. [snackbarHostState] shows how a
+ * cancellation from the card ended.
  */
 @Composable
 fun CampusMapScreen(
     state: CampusMapUiState,
     actions: CampusMapActions,
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     map: @Composable (MapScene, Modifier) -> Unit,
 ) {
     Box(modifier.fillMaxSize().background(ItmoTheme.colorScheme.background)) {
@@ -198,6 +217,17 @@ fun CampusMapScreen(
         if (state !is CampusMapUiState.Plan) {
             BackButton(actions.onBack, Modifier.statusBarsPadding().padding(ItmoTheme.spacing.related))
         }
+        ItmoSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+    }
+    (state as? CampusMapUiState.Plan)?.cancelQuestion?.let { question ->
+        ConfirmDialog(
+            title = RoomBookingTexts.cancelQuestion.asString(),
+            confirmLabel = RoomBookingTexts.cancelAction.asString(),
+            dismissLabel = stringResource(Res.string.common_back),
+            onConfirm = actions.onConfirmCancel,
+            onDismiss = actions.onDismissCancel,
+            text = question.text.asString(),
+        )
     }
 }
 
@@ -217,54 +247,68 @@ private fun PlanContent(state: CampusMapUiState.Plan, actions: CampusMapActions,
     }
     Box(Modifier.fillMaxSize()) {
         map(state.map, Modifier.fillMaxSize().testTag(CampusMapTestTags.MAP))
-        Column(
-            Modifier.fillMaxWidth().statusBarsPadding().padding(top = spacing.related),
-            verticalArrangement = Arrangement.spacedBy(spacing.compact),
-        ) {
-            // Back and the search line up with the card of results under them; the chips and the floors keep the width.
-            Row(
-                Modifier.contentColumn().padding(horizontal = spacing.compact),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(spacing.compact),
+        // The top controls, the floors in the room left between them and the card, and the card: the floors never
+        // go under the card, however tall it grows (a bookable room with its own bookings, a large font).
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(top = spacing.related),
+                verticalArrangement = Arrangement.spacedBy(spacing.compact),
             ) {
-                BackButton(actions.onBack)
-                SearchField(
-                    query = state.search.query,
-                    onQueryChange = actions.onSearch,
-                    placeholder = stringResource(
-                        when (picking) {
-                            RouteEnd.FROM -> Res.string.map_route_pick_from
-                            RouteEnd.TO -> Res.string.map_route_pick_to
-                            null -> Res.string.map_search_hint
-                        },
-                    ),
-                    clearLabel = stringResource(Res.string.map_close),
-                    modifier = Modifier.weight(1f).shadow(ChromeElevation, ItmoTheme.shapes.full).focusRequester(searchFocus)
-                        .testTag(CampusMapTestTags.SEARCH),
-                )
+                // Back and the search line up with the card of results under them; the chips and the floors keep the
+                // width.
+                Row(
+                    Modifier.contentColumn().padding(horizontal = spacing.compact),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.compact),
+                ) {
+                    BackButton(actions.onBack)
+                    SearchField(
+                        query = state.search.query,
+                        onQueryChange = actions.onSearch,
+                        placeholder = stringResource(
+                            when (picking) {
+                                RouteEnd.FROM -> Res.string.map_route_pick_from
+                                RouteEnd.TO -> Res.string.map_route_pick_to
+                                null -> Res.string.map_search_hint
+                            },
+                        ),
+                        clearLabel = stringResource(Res.string.map_close),
+                        modifier = Modifier.weight(1f).shadow(ChromeElevation, ItmoTheme.shapes.full).focusRequester(searchFocus)
+                            .testTag(CampusMapTestTags.SEARCH),
+                    )
+                }
+                if (state.search.query.isBlank()) {
+                    Chips(state, showPlaces = trip == null || picking != null, actions)
+                }
             }
-            if (state.search.query.isBlank()) {
-                Chips(state, showPlaces = trip == null || picking != null, actions)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                // The results cover the edge, so the floors return with the plan; a route end can be tapped on any floor.
+                if (!state.search.active || trip != null) {
+                    Column(
+                        Modifier.align(Alignment.TopEnd).verticalScroll(rememberScrollState())
+                            .padding(top = spacing.compact, end = spacing.compact, bottom = spacing.compact),
+                        verticalArrangement = Arrangement.spacedBy(spacing.compact),
+                        horizontalAlignment = Alignment.End,
+                    ) {
+                        Floors(state.levels, actions.onLevel, Modifier)
+                        FitButton(actions.onFitBuilding, Modifier)
+                    }
+                }
             }
-            // The results cover the edge, so the floors return with the plan; a route end can be tapped on any floor.
-            if (!state.search.active || trip != null) {
-                Floors(state.levels, actions.onLevel, Modifier.align(Alignment.End).padding(end = spacing.compact))
-                FitButton(actions.onFitBuilding, Modifier.align(Alignment.End).padding(end = spacing.compact))
+            Column(
+                // The plan stays full width; the card over it is capped and centred on a wide window, as the search is.
+                Modifier.navigationBarsPadding().imePadding().contentColumn().padding(spacing.compact),
+                verticalArrangement = Arrangement.spacedBy(spacing.compact),
+            ) {
+                when {
+                    trip != null -> Trip(trip, state.search, actions.copy(onResult = onResult))
+                    state.search.active -> Sheet { Results(state.search, onResult) }
+                    state.room != null -> Room(state.room, actions)
+                    state.notice != null -> ItmoCard { Text(state.notice.asString(), style = ItmoTheme.typography.bodyLarge) }
+                }
             }
         }
         if (state.loading) Loading(Modifier.align(Alignment.Center))
-        Column(
-            // The plan stays full width; the card over it is capped and centred on a wide window, as the search is.
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().contentColumn().padding(spacing.compact),
-            verticalArrangement = Arrangement.spacedBy(spacing.compact),
-        ) {
-            when {
-                trip != null -> Trip(trip, state.search, actions.copy(onResult = onResult))
-                state.search.active -> Sheet { Results(state.search, onResult) }
-                state.room != null -> Room(state.room, actions)
-                state.notice != null -> ItmoCard { Text(state.notice.asString(), style = ItmoTheme.typography.bodyLarge) }
-            }
-        }
     }
 }
 
@@ -428,14 +472,16 @@ private fun Floors(levels: List<LevelChip>, onLevel: (Int) -> Unit, modifier: Mo
 
 /** The bottom sheet of the map: an opaque card with a shadow, compact so the plan keeps the screen. */
 @Composable
-private fun Sheet(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+private fun Sheet(modifier: Modifier = Modifier, scroll: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier.fillMaxWidth(),
         shape = ItmoTheme.shapes.extraLarge,
         color = ItmoTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = ChromeElevation,
     ) {
-        Column(Modifier.padding(vertical = ItmoTheme.spacing.compact), content = content)
+        // A card taller than the room left over the plan scrolls (a bookable room with its own bookings, a large font).
+        val scrolling = if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier
+        Column(scrolling.padding(vertical = ItmoTheme.spacing.compact), content = content)
     }
 }
 
@@ -446,7 +492,7 @@ private fun Sheet(modifier: Modifier = Modifier, content: @Composable ColumnScop
 @Composable
 private fun Room(room: RoomCard, actions: CampusMapActions) {
     val spacing = ItmoTheme.spacing
-    Sheet(Modifier.testTag(CampusMapTestTags.ROOM)) {
+    Sheet(Modifier.testTag(CampusMapTestTags.ROOM), scroll = true) {
         Row(Modifier.padding(start = spacing.group, end = spacing.related), verticalAlignment = Alignment.CenterVertically) {
             MapSprite(room.icon, 40.dp)
             Column(Modifier.weight(1f).padding(start = spacing.content)) {
@@ -475,6 +521,8 @@ private fun Room(room: RoomCard, actions: CampusMapActions) {
 /**
  * `Бронь до 21 декабря`, the bookable days, and the picked day from 08:00 to 23:00 as a strip of half hours:
  * free in green, taken in grey, gone by in the faint surface; the free time in words under it is what TalkBack reads.
+ * Then `Забронировать` for the picked day (or that the room is booked on my.itmo.ru) and the student's own bookings
+ * of the room with `Отменить бронь`.
  */
 @Composable
 private fun Booking(booking: RoomBookingView, actions: CampusMapActions) {
@@ -496,49 +544,98 @@ private fun Booking(booking: RoomBookingView, actions: CampusMapActions) {
             onClick = { index -> actions.onBookingDate(booking.days[index].date) },
             modifier = Modifier.padding(horizontal = spacing.group),
         )
-        when (val day = booking.availability) {
-            RoomAvailability.Loading -> Row(
-                Modifier.padding(horizontal = spacing.group).heightIn(min = spacing.touchTarget),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(spacing.content),
-            ) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                Text(stringResource(Res.string.map_booking_loading), color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
-            }
-            RoomAvailability.Failed -> Row(
-                Modifier.padding(start = spacing.group, end = spacing.related),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(Res.string.map_booking_error),
-                    Modifier.weight(1f),
-                    color = colors.onSurfaceVariant,
-                    style = ItmoTheme.typography.bodyMedium,
-                )
-                TextButton(onClick = actions.onBookingRetry) { Text(stringResource(Res.string.common_retry)) }
-            }
-            is RoomAvailability.Ready -> {
-                Column(Modifier.padding(horizontal = spacing.group).clearAndSetSemantics {}) {
-                    Row(
-                        Modifier.fillMaxWidth().height(SlotStripHeight).clip(ItmoTheme.shapes.small),
-                        horizontalArrangement = Arrangement.spacedBy(SlotGap),
-                    ) {
-                        day.slots.forEach { slot ->
-                            Box(Modifier.weight(1f).fillMaxHeight().background(slotColor(slot.state)))
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth().padding(top = spacing.related), horizontalArrangement = Arrangement.SpaceBetween) {
-                        day.ticks.forEach { Text(it, color = colors.onSurfaceVariant, style = ItmoTheme.typography.labelSmall) }
+        BookingDay(booking.availability, actions.onBookingRetry)
+        booking.form?.let { form ->
+            TonalButton(
+                onClick = { actions.onBook(form) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.group).testTag(CampusMapTestTags.BOOK),
+            ) { Text(stringResource(Res.string.map_booking_book)) }
+        }
+        booking.onSite?.let {
+            Text(it.asString(), Modifier.padding(horizontal = spacing.group), color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+        }
+        if (booking.own.isNotEmpty()) {
+            Text(
+                stringResource(Res.string.map_booking_own),
+                Modifier.padding(horizontal = spacing.group).padding(top = spacing.compact),
+                color = colors.primary,
+                style = ItmoTheme.typography.labelLarge,
+            )
+            booking.own.forEach { OwnBooking(it, actions.onCancelBooking) }
+        }
+    }
+}
+
+/** An own booking of the room: when and its status, `Отменить бронь` while MyITMO lets it be cancelled. */
+@Composable
+private fun OwnBooking(row: OwnBookingRow, onCancel: (Long) -> Unit) {
+    val spacing = ItmoTheme.spacing
+    // The text over its button, so a narrow window or a large font never squeezes either.
+    Column(Modifier.fillMaxWidth().padding(start = spacing.group, end = spacing.related)) {
+        Text(row.text.asString(), Modifier.padding(end = spacing.compact), style = ItmoTheme.typography.bodyMedium)
+        if (row.cancellable) {
+            ProgressButton(
+                label = RoomBookingTexts.cancelAction.asString(),
+                onClick = { onCancel(row.id) },
+                modifier = Modifier.align(Alignment.End).testTag(CampusMapTestTags.CANCEL),
+                inProgress = row.cancelling,
+                style = ProgressButtonStyle.Text,
+            )
+        }
+    }
+}
+
+/**
+ * The picked day of a bookable room from 08:00 to 23:00 as a strip of half hours (free in green, taken in grey, gone
+ * by in the faint surface) with the free time in words under it, which is what TalkBack reads; on its way, or failed
+ * with `Повторить` ([onRetry]). The room card and the booking form share it.
+ */
+@Composable
+internal fun BookingDay(availability: RoomAvailability, onRetry: () -> Unit) {
+    val spacing = ItmoTheme.spacing
+    val colors = ItmoTheme.colorScheme
+    when (val day = availability) {
+        RoomAvailability.Loading -> Row(
+            Modifier.padding(horizontal = spacing.group).heightIn(min = spacing.touchTarget),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacing.content),
+        ) {
+            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            Text(stringResource(Res.string.map_booking_loading), color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+        }
+        RoomAvailability.Failed -> Row(
+            Modifier.padding(start = spacing.group, end = spacing.related),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(Res.string.map_booking_error),
+                Modifier.weight(1f),
+                color = colors.onSurfaceVariant,
+                style = ItmoTheme.typography.bodyMedium,
+            )
+            TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
+        }
+        is RoomAvailability.Ready -> {
+            Column(Modifier.padding(horizontal = spacing.group).clearAndSetSemantics {}) {
+                Row(
+                    Modifier.fillMaxWidth().height(SlotStripHeight).clip(ItmoTheme.shapes.small),
+                    horizontalArrangement = Arrangement.spacedBy(SlotGap),
+                ) {
+                    day.slots.forEach { slot ->
+                        Box(Modifier.weight(1f).fillMaxHeight().background(slotColor(slot.state)))
                     }
                 }
-                Text(
-                    day.summary.asString(),
-                    Modifier.padding(horizontal = spacing.group),
-                    style = ItmoTheme.typography.bodyMedium,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(Modifier.fillMaxWidth().padding(top = spacing.related), horizontalArrangement = Arrangement.SpaceBetween) {
+                    day.ticks.forEach { Text(it, color = colors.onSurfaceVariant, style = ItmoTheme.typography.labelSmall) }
+                }
             }
+            Text(
+                day.summary.asString(),
+                Modifier.padding(horizontal = spacing.group),
+                style = ItmoTheme.typography.bodyMedium,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

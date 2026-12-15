@@ -7,6 +7,7 @@ import dev.alllexey.itmowidgets.feature.map.data.mirror.CampusMapEndpoint
 import dev.alllexey.itmowidgets.feature.map.domain.CampusMapRepository
 import dev.alllexey.itmowidgets.feature.map.domain.booking.RoomAvailabilityRepository
 import dev.alllexey.itmowidgets.feature.map.presentation.CampusMapViewModel
+import dev.alllexey.itmowidgets.feature.map.presentation.RoomBookingFormViewModel
 import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
@@ -17,7 +18,8 @@ import org.koin.dsl.module
 /**
  * The campus map. The platform modules provide the mirror's [CampusMapEndpoint] and the core types (`AppDirectories`,
  * `DemoMode`, `AppDispatchers`, `BuildingDirectory`, the schedule's `DayLessonsGateway`, `MyItmoClient` and
- * `AcademicTimeProvider` for the booking service); the `SavedStateHandle` carries the route's `CampusMapArgs`.
+ * `AcademicTimeProvider` for the booking service), and `:shared:feature-booking` the `RoomBookingGateway` that writes
+ * bookings; the `SavedStateHandle` carries the route's `CampusMapArgs` or `RoomBookingFormArgs`.
  */
 val campusMapModule = module {
     // Two constructors each (the internal ones are the tests' seams), so the public ones' types are named.
@@ -29,4 +31,5 @@ val campusMapModule = module {
     singleOf(::RoomAvailabilityRepositoryImpl) { bind<RoomAvailabilityRepository>() }
     single<SessionDataCleaner>(named("room-availability")) { get<RoomAvailabilityRepositoryImpl>() }
     viewModelOf(::CampusMapViewModel)
+    viewModelOf(::RoomBookingFormViewModel)
 }

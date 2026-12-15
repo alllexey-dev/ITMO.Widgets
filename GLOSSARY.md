@@ -46,6 +46,16 @@ _Avoid_: бронирование (for one booking), reservation
 A student another student added to their Бронь; only the owner, the организатор, may change or cancel it.
 _Avoid_: участник, co-owner
 
+**Согласование**:
+The review by ITMO staff that every new Бронь goes through: until it is decided the Бронь stays `Отправлена`
+(status 2). The app's form says so before sending. A group's `can_book_unconfirmed` is not about it: it only lets others
+ask for time that someone else's Бронь holds until that one is `Согласована`.
+_Avoid_: подтверждение, модерация, approval process (in UI text)
+
+**Ваши брони**:
+The student's own upcoming Брони of one room, listed on the campus map's room card; co-booked ones are not among them.
+_Avoid_: мои брони, мои бронирования
+
 ### Requests
 
 **Заявка**:

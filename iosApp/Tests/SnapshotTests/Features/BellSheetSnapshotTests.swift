@@ -5,7 +5,7 @@ import XCTest
 @testable import ITMOWidgets
 
 /// The bell's sheet over Сегодня at its tall height, on the shared `BellUiState` of `TodaySamples`: new events with
-/// their dots, nothing new, empty, and the events of the check `Общежитие и оплата`.
+/// their dots, nothing new, empty, the events of the check `Общежитие и оплата` and a request's status change.
 @MainActor
 final class BellSheetSnapshotTests: XCTestCase {
     private let samples = TodaySamples.shared
@@ -24,6 +24,10 @@ final class BellSheetSnapshotTests: XCTestCase {
 
     func testDormitoryPayments() {
         assertBell(samples.BellDormitoryPayments, named: "dormitory-payments", appearances: [.light, .dark])
+    }
+
+    func testRequests() {
+        assertBell(samples.BellRequests, named: "requests", appearances: [.light, .dark])
     }
 
     func testBirthdayQuestion() {

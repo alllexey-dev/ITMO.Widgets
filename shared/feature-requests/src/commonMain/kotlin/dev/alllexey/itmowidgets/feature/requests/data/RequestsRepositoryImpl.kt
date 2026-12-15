@@ -13,6 +13,7 @@ import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.result.appResultOf
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
+import dev.alllexey.itmowidgets.feature.requests.data.bell.RequestsBellEvents
 import dev.alllexey.itmowidgets.feature.requests.data.demo.DemoRequests
 import dev.alllexey.itmowidgets.feature.requests.domain.OpenedRequestFile
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
@@ -35,15 +36,16 @@ import kotlinx.coroutines.withContext
  * One instance per process (the `requestsModule` single): the student's own Заявки through MyItmoApi
  * (`getMyRequests`), the last successful answer in [store] with its time, so the screen and Профиль read it offline.
  * A request's sheet asks `getMyRequest` and keeps the answer in memory only; its print files come through
- * `downloadMyRequest` into [files], which keeps the one opened last. The demo answers from [DemoRequests] and sends
- * nothing. Sign-out removes the file, the answers in memory and the saved print file; an answer that lands after it
- * is dropped. Nothing here is logged: request names, fields and office comments are personal.
+ * `downloadMyRequest` into [files], which keeps the one opened last. A status that changed since the previous stored
+ * answer goes to the [bell]. The demo answers from [DemoRequests], sends nothing and records no bell event. Sign-out
+ * removes the file, the answers in memory and the saved print file; an answer that lands after it is dropped. Nothing here is logged: request names, fields and office comments are personal.
  */
 @OptIn(ExperimentalAtomicApi::class)
 class RequestsRepositoryImpl internal constructor(
     private val client: MyItmoClient,
     private val demo: DemoMode,
     private val store: RequestsFileStore,
+    private val bell: RequestsBellEvents,
     private val currentUser: CurrentUserProvider,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
@@ -84,10 +86,12 @@ class RequestsRepositoryImpl internal constructor(
             is AppResult.Success -> lock.withLock {
                 // Signed out while the answer was on its way: nothing of it stays.
                 if (generation.load() != started) return@withLock AppResult.Success(result.value.toAnswer())
+                val previous = state.value?.answer
                 val written = appResultOf({ AppError.Unknown(it) }) { withContext(dispatchers.io) { store.write(result.value) } }
                 if (written is AppResult.Failure) return@withLock written
                 val answer = result.value.toAnswer()
                 state.value = Loaded(answer)
+                bell.record(previous, answer)
                 AppResult.Success(answer)
             }
         }

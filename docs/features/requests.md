@@ -1,17 +1,16 @@
 # Requests
 
 `Заявки и справки` lists the student's own Заявки from my.itmo (certificates, applications) with their status and the
-handling office's comment; a request opens its sheet with the fields as entered and the application PDF. A few
-certificates are filed from a native form (`Новая заявка`). The code is the `:shared:feature-requests` module; the
-spec is issue #592 (the list #708, the sheet #709, the form #712). Vocabulary:
-[GLOSSARY.md](../../GLOSSARY.md#requests).
+handling office's comment; a request opens its sheet with the fields as entered and the application PDF. A status
+change goes to the bell and, from the background check, to a notification. A few certificates are filed from a native
+form (`Новая заявка`). The code is the `:shared:feature-requests` module; the spec is issue #592 (the list #708, the
+sheet #709, the bell #710, the form #712). Vocabulary: [GLOSSARY.md](../../GLOSSARY.md#requests).
 
-Not here yet, each with its own issue: the bell event when a status changes (#710), cancelling a request and the
-other templates opening my.itmo.ru (#713). The seams they build on: `RequestRow.id` and `Request.templateId` name the
-request and its template; `RequestsRepositoryImpl.refresh` is where the previous and the new answer meet, as
-`TuitionRepositoryImpl` hands them to its bell events; `RequestDetails.isOpen` (the sheet's tag is neither
-`processed` nor `rejected`) is where a cancel action would appear on the sheet, under the header;
-`RequestCatalogRow.route` is where a template filed on the website would open `AppRoutes.ItmoWeb` instead of the form.
+Not here yet, with its own issue: cancelling a request and the other templates opening my.itmo.ru (#713). The seams
+it builds on: `RequestRow.id` and `Request.templateId` name the request and its template; `RequestDetails.isOpen` (the
+sheet's tag is neither `processed` nor `rejected`) is where a cancel action would appear on the sheet, under the
+header; `RequestCatalogRow.route` is where a template filed on the website would open `AppRoutes.ItmoWeb` instead of
+the form.
 
 ## Open requests
 
@@ -108,6 +107,30 @@ Two entries with the same id are the same bytes and show once. A tap downloads t
 A downloaded file keeps my.itmo's name made safe (core's `AttachmentNames`), with `.pdf` added to a PDF (detected by
 its `%PDF-` header) that lacks it; anything else opens as `application/octet-stream`.
 
+## Bell and notification
+
+A status change of an own request (`Справка готова`) is told in the bell and by a notification, without opening the
+app.
+
+- **Diff** (`RequestsBellEvents`, requests_bell.json in the no-backup directory, 60 days, at most 50 events, cleared
+  on sign-out): every successful refresh, whoever asks (the screen, Профиль or the background check), compares the
+  previous stored answer with the new one. my.itmo has no dictionary of the status numbers, so a change is a new
+  `status_name` (trimmed) of the same request id; a new number under the same label is none. The first answer is a
+  baseline. A request that is new (just filed) or gone, a new status without a label and a change of anything else
+  (the comment, the dates) record nothing. An event holds the request's id, its name and both labels, never a field
+  or a comment. The demo records nothing.
+- **Bell** ([the bell](home.md#the-bell), qualifier `requests`, kind `REQUEST`, `RequestsBellSource`): the request's
+  name with my.itmo's label `было` and `стало` (`Статус не указан` for an empty one before). A row opens the
+  request's sheet over Сегодня (`AppRoutes.RequestDetails`).
+- **Background check**: `RequestsCheckPart` is a part of the check `Общежитие и оплата`
+  ([notifications](notifications.md#requests)), so it runs in the same Android work and the same iOS step
+  (`RefreshStepKeys.PAYMENTS`). It asks my.itmo every run (three hours) while a request is not known to be final
+  ([Open requests](#open-requests)), otherwise once a day. The demo and a signed-out device ask nothing.
+- **Notification** (channel `requests`, switch `Заявки и справки`, [settings](../settings.md#notifications)): one per
+  bell event, the request's name over `Новый статус: Готова к выдаче`; the lock screen shows `Статус заявки изменился`
+  only. A newer status of the same request replaces its notification. A tap opens the request's sheet over Сегодня
+  (`ACTION_OPEN_REQUEST` with the id; without a usable id `Заявки и справки` over Профиль). An event found by the
+  screen is posted by the next run of the check too. With the switch off the bell still fills and nothing comes later.
 ## New request
 
 `AppRoutes.RequestCatalog`, a screen titled `Новая заявка` pushed from the list's `+` in the header and from the
@@ -245,6 +268,10 @@ result, the catalog and the form also at AX1.
   dates, the open rule with an unknown number and an empty label, none, offline from the stored answer with its age,
   an ITMO error and an undecodable answer, a write failure, sign-out (also while a request is on its way) and another
   account's file; the row with and without a count, before any answer, and its 3-hour refresh.
+- `RequestsBellEventsTest` and `RequestsCheckTest` (`androidHostTest`): the diff (baseline, a new label, a new number
+  under the same label, a new, gone or otherwise changed request, a lost label), the bell row and its route, and the
+  check with the requests' part: one notification per change on the channel `requests`, its own switch (and the
+  dormitory's switch not silencing it), the cadence over open requests, the demo and a signed-out device.
 - `RequestSheetViewModelTest`: every field type and an empty request, the header from my.itmo for a request the list
   lacks, offline and `Повторить`, the memory-only answer, the application and a ready file downloaded and opened, a
   failed download and its retry, no viewer, bytes that are no PDF, sign-out and another account removing the files.

@@ -350,6 +350,10 @@ internal class FakeSettingsRepository(
         local.update { it.copy(dormitoryPaymentsEnabled = enabled) }
     }
 
+    override suspend fun setRequestsEnabled(enabled: Boolean) {
+        local.update { it.copy(requestsEnabled = enabled) }
+    }
+
     override suspend fun setPushEnabled(channel: String, enabled: Boolean) {
         local.update { it.copy(disabledPushes = if (enabled) it.disabledPushes - channel else it.disabledPushes + channel) }
     }

@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.alllexey.itmowidgets.designsystem.host.LocalFirstPane
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_arrow_back
@@ -38,7 +39,8 @@ fun AppTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     subtitle: String? = null,
 ) {
-    MaterialTopBar(title, subtitle, modifier, navigation, actions)
+    // The first pane of a pair has no back or close button: Back closes the pane beside it first (ADR 0045).
+    MaterialTopBar(title, subtitle, modifier, navigation.takeUnless { LocalFirstPane.current }, actions)
 }
 
 /** A navigation button or an action of [AppTopBar]: a 24 dp icon in a 48 dp target, labelled for TalkBack. */

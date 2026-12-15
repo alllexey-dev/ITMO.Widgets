@@ -327,13 +327,14 @@ class StableIdentifiersTest {
             "dev.alllexey.itmowidgets.action.OPEN_TODAY",
             "dev.alllexey.itmowidgets.action.OPEN_DORMITORY",
             "dev.alllexey.itmowidgets.action.OPEN_TUITION",
+            "dev.alllexey.itmowidgets.action.OPEN_REQUEST",
             "dev.alllexey.itmowidgets.action.QR_WIDGET_CLICK",
             "dev.alllexey.itmowidgets.action.QR_WIDGET_AUTO_HIDE",
             "dev.alllexey.itmowidgets.action.SCHEDULE_WIDGET_REFRESH",
             "dev.alllexey.itmowidgets.action.WIDGET_PINNED"
         )
 
-        val NOTIFICATION_CHANNELS = listOf("sport", "friends", "schedule_changes", "marks", "dormitory_payments")
+        val NOTIFICATION_CHANNELS = listOf("sport", "friends", "schedule_changes", "marks", "dormitory_payments", "requests")
 
         val NO_BACKUP_FILES = listOf(
             "myitmo_tokens.enc",

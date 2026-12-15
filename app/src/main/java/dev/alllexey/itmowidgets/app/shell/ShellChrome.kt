@@ -63,6 +63,11 @@ object ShellTags {
     const val DEMO_BANNER = "shell:demo_banner"
     const val PROGRESS = "shell:progress"
 
+    /** The two panes of a wide window (ADR 0045) and the placeholder of a list's empty second pane. */
+    const val FIRST_PANE = "shell:pane:first"
+    const val SECOND_PANE = "shell:pane:second"
+    const val PLACEHOLDER = "shell:pane:placeholder"
+
     fun tab(tab: AppTab): String = "shell:tab:${tab.name}"
 
     /** A pushed screen's surface. */
@@ -179,9 +184,8 @@ internal fun ShellNavigationBar(selected: AppTab, onSelect: (AppTab) -> Unit, mo
 }
 
 /**
- * The rail: the same tabs, labels and icons as [ShellNavigationBar], from the top, so a keyboard covers the empty
- * end of the rail first. The shell already padded the status bar and the start side; the rail pads the navigation
- * bar below it.
+ * The rail: the same tabs, labels and icons as [ShellNavigationBar], centred along the window's height. The shell
+ * already padded the status bar and the start side; the rail pads the navigation bar below it.
  */
 @Composable
 internal fun ShellNavigationRail(selected: AppTab, onSelect: (AppTab) -> Unit, modifier: Modifier = Modifier) {

@@ -151,7 +151,8 @@ enum SettingsFixtures {
             widgetsFollowTheme: true,
             homePassVisible: true,
             disabledPushes: [],
-            dormitoryPaymentsEnabled: true
+            dormitoryPaymentsEnabled: true,
+            requestsEnabled: true
         )
     }
 

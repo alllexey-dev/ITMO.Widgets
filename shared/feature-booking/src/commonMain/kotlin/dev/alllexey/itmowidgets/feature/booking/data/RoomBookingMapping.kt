@@ -18,6 +18,7 @@ internal fun ApiRoomBooking.toStored(ownIsu: Int?): StoredRoomBooking {
     val coBooked = ownIsu != null && ownerIsu != ownIsu.toLong()
     return StoredRoomBooking(
         id = bookingId,
+        roomId = room.roomId,
         roomName = room.roomName.trim(),
         roomNumber = room.roomNumber.trim(),
         building = category.categoryName.trim(),
@@ -44,7 +45,7 @@ internal fun StoredRoomBookings.toAnswer() = RoomBookingsAnswer(
 
 internal fun StoredRoomBooking.toDomain() = RoomBooking(
     id = id,
-    room = BookedRoom(name = roomName, number = roomNumber, building = building, address = address),
+    room = BookedRoom(name = roomName, number = roomNumber, building = building, address = address, id = roomId),
     start = Instant.fromEpochMilliseconds(start),
     end = Instant.fromEpochMilliseconds(end),
     status = BookingStatus.of(statusId),

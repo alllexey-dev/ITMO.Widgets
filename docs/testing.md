@@ -128,6 +128,10 @@ screen). They run in every `shots` run, without `-Pshots.appearance=full`.
   opt in, so the set stays small. The shell's `unfolded` captures show the tabs on the rail and Сегодня's capped
   column (ADR 0045); the tab roots' captures are the screens alone, without the shell's chrome (`TodayScreen_now`
   without its frame, so it is not capped there).
+- The two panes have `unfolded` captures only (`ShellPanesScreenshotTest`, real screens over their samples):
+  `ShellPaneList` (Зачётка beside its placeholder), `ShellPaneRecordbook` (Зачётка and a subject),
+  `ShellPaneSchedule` (Расписание and a person's card), `ShellPaneSettings` (`Настройки` and `О приложении`),
+  `ShellPaneProfile` (Профиль and `Друзья`).
 - A screen whose only wide concern is the capped content column opts in to `unfolded` alone: `wide` of
   `@PreviewScreenshots` (`SettingsScreen_root`, `AppearanceScreen_default`, `RecordbookSubjectScreen_scores-bars`,
   `CampusMap_search`). The 360 dp windows would only repeat the phone there.
@@ -252,10 +256,11 @@ folder, such as a module README, runs nothing. The macOS jobs share one setup,
 
 Every CI job resolves Maven Central through Google's mirror first: both setup
 actions copy `.github/gradle/maven-central-mirror.init.gradle.kts` into the
-Gradle home, and it puts the mirror right before `mavenCentral()` in every
-build. Maven Central answers the runners' shared addresses with 429 whenever a
-job misses the Gradle home cache; an artifact the mirror lacks still comes from
-Maven Central. Local builds are not affected.
+Gradle home, and it puts the mirror before `mavenCentral()` and before the
+Gradle Plugin Portal (which redirects to Maven Central for what it does not
+host) in every build. Maven Central answers the runners' shared addresses with
+429 whenever a job misses the Gradle home cache; an artifact the mirror lacks
+still comes from where it lives. Local builds are not affected.
 
 | Workflow | When | What |
 |---|---|---|

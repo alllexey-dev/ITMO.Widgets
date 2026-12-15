@@ -70,6 +70,10 @@ class AppRouteSerializationTest {
         }
         assertEquals(SheetPolicy.Dismissal.FORM, AppRoutes.ReviewEditor(RouteSamples.teacher).sheetPolicy.dismissal)
         assertEquals(
+            SheetPolicy.Dismissal.FORM,
+            RouteSamples.ofKind(RouteKind.SHEET).filterIsInstance<AppRoutes.RoomBookingForm>().single().sheetPolicy.dismissal,
+        )
+        assertEquals(
             listOf(AppRoutes.LessonDetails::class, AppRoutes.PendingSportDetails::class),
             RouteSamples.ofKind(RouteKind.SHEET)
                 .filter { it.sheetPolicy?.height == SheetPolicy.Height.FULL }
@@ -80,10 +84,39 @@ class AppRouteSerializationTest {
             RouteSamples.ofKind(RouteKind.SHEET).filter { it.sheetPolicy?.height == SheetPolicy.Height.TALL }.map { it::class }
         )
         assertEquals(
-            listOf(26, 18, 4, 2),
+            listOf(26, 19, 4, 2),
             listOf(RouteKind.SCREEN, RouteKind.SHEET, RouteKind.DIALOG, RouteKind.GATE)
                 .map { RouteSamples.ofKind(it).size }
         )
+    }
+
+    /**
+     * Every tab root and screen has a pane role and nothing else has one (ADR 0045); the lists and the screens that
+     * keep the whole window are exactly these, so either is a decision made here. Only a list has a placeholder.
+     */
+    @Test
+    fun screensDeclareTheirPaneRoleAndOnlyListsHaveAPlaceholder() {
+        RouteSamples.all.forEach { route ->
+            val paired = route.kind == RouteKind.SCREEN || route.kind == RouteKind.TAB_ROOT
+            if (paired) assertNotNull(route.paneRole, "$route") else assertNull(route.paneRole, "$route")
+            if (route.paneRole != PaneRole.LIST) assertNull(route.panePlaceholder, "$route")
+        }
+        val roles = (RouteSamples.all + AppTab.entries.map(AppRoutes::TabRoot) + AppRoutes.Settings())
+            .distinct()
+            .filter { it.paneRole != PaneRole.DETAIL }
+            .groupBy({ it.paneRole }) { if (it is AppRoutes.TabRoot) "TabRoot.${it.tab}" else it::class.simpleName }
+        assertEquals(
+            listOf(
+                "Friends", "UserFriends", "UserProfile", "Devices", "Isu",
+                "TabRoot.RECORDBOOK", "TabRoot.SCHEDULE", "TabRoot.ME", "Settings",
+            ),
+            roles[PaneRole.LIST]
+        )
+        assertEquals(
+            listOf("TabRoot.SPORT", "ItmoWeb", "CampusMap", "TabRoot.HOME"),
+            roles[PaneRole.FULL_WINDOW]
+        )
+        assertEquals(PaneRole.DETAIL, AppRoutes.Settings("PRIVACY").paneRole, "a settings page is not a list")
     }
 
     @Serializable

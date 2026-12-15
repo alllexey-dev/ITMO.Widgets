@@ -197,6 +197,8 @@
     <string name="notifications_changes">Изменения расписания</string>
     <string name="notifications_dormitory_payments">Общежитие и оплата</string>
     <string name="notifications_dormitory_payments_text">Место в общежитии и сроки платежей</string>
+    <string name="notifications_requests">Заявки и справки</string>
+    <string name="notifications_requests_text">Изменения статусов ваших заявок</string>
     <string name="notifications_sport">Спорт</string>
     <string name="notifications_friends">Друзья</string>
     <string name="notifications_devices">Новые устройства</string>

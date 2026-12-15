@@ -19,6 +19,7 @@ fun AppNotificationChannels.create(context: Context) {
             NotificationManager.IMPORTANCE_DEFAULT),
         NotificationChannel(DORMITORY_PAYMENTS, localized.getString(R.string.notification_channel_dormitory_payments),
             NotificationManager.IMPORTANCE_DEFAULT),
+        NotificationChannel(REQUESTS, localized.getString(R.string.notification_channel_requests), NotificationManager.IMPORTANCE_DEFAULT),
         NotificationChannel(MODERATION, localized.getString(R.string.notification_channel_moderation),
             NotificationManager.IMPORTANCE_DEFAULT)
     ))

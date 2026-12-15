@@ -128,6 +128,10 @@ private class MemorySettings : SettingsRepository {
     override suspend fun setDormitoryPaymentsEnabled(enabled: Boolean) {
         local.value = local.value.copy(dormitoryPaymentsEnabled = enabled)
     }
+
+    override suspend fun setRequestsEnabled(enabled: Boolean) {
+        local.value = local.value.copy(requestsEnabled = enabled)
+    }
     override suspend fun setPushEnabled(channel: String, enabled: Boolean) {
         local.value = local.value.run { copy(disabledPushes = if (enabled) disabledPushes - channel else disabledPushes + channel) }
     }

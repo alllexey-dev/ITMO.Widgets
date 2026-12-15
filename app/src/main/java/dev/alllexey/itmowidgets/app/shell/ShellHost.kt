@@ -221,6 +221,7 @@ class ShellHost(
             sportPredicted = intent.getBooleanExtra(AppEntryIntents.EXTRA_SPORT_PREDICTED, false),
             connection = intent.getStringExtra(AppEntryIntents.EXTRA_CONNECTION),
             links = subjectLinksArgs(intent),
+            request = intent.getLongExtra(AppEntryIntents.EXTRA_REQUEST, 0L),
         ) ?: return
         routes.offer(route)
         routeOffers++

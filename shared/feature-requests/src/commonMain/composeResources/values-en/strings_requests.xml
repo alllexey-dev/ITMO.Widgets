@@ -54,4 +54,6 @@
     <string name="requests_unknown_title">Not known whether the request was sent</string>
     <string name="requests_unknown_text">My ITMO didn’t answer, and your requests didn’t load. Don’t send it again until you’ve checked the list</string>
     <string name="requests_check_again">Check again</string>
+    <string name="requests_notification_status">New status: %1$s</string>
+    <string name="requests_notification_public">Request status changed</string>
 </resources>

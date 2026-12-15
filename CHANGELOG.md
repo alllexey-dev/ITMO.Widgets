@@ -23,6 +23,11 @@ publication or deployment.
   opens it in the system viewer, with a spinner while it loads and the reason when it fails. Opened files are kept
   only in the cache, the last one at a time, and are removed on sign-out. The demo sheets have fictional fields and a
   generated PDF. Android and iOS.
+- A status change of an own request reaches the bell and a notification without opening the app: the request's name
+  with My ITMO's status before and after (`Справка для военкомата`: `На рассмотрении` -> `Готова к выдаче`), and a
+  tap opens the request's sheet. The background check asks My ITMO every three hours while a request is in work,
+  otherwise once a day; the first load only remembers the statuses. New channel and switch `Заявки и справки` in
+  `Уведомления`. Nothing in the demo. Android and iOS ([docs](docs/features/requests.md#bell-and-notification)).
 - For developers: `AttachmentFiles` moved from `:shared:feature-messages` to core (`core.files`), one cache folder per
   feature (`AttachmentFolder`); the FileProvider keeps `isu-files` and gains `request-files`. New route
   `AppRoutes.RequestDetails`.
@@ -47,8 +52,16 @@ publication or deployment.
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.
 - Campus map: the card of a room MyITMO lets students book shows the bookable days and the picked day from 08:00 to
   23:00 in half hours, free and busy, with the free time in words; a new place chip `Можно забронировать` lists such
-  rooms. Other people's bookings reach the app only as busy times, never cached; reads retry MyITMO's occasional
+  rooms. Other people's bookings reach the app only as busy times, never cached; in the general classrooms someone
+  else's booking that is not agreed yet leaves the time open, as on my.itmo.ru. Reads retry MyITMO's occasional
   HTTP 500. The demo offers its coworkings and meeting rooms with made-up busy hours.
+- Campus map on Android and iOS: `Забронировать` on a coworking or meeting room, the quiet coworking included (MyITMO's
+  group of coworkings and meeting rooms), opens a form with the day, start and end, name, participants and phone
+  (prefilled from my.itmo); the app checks my.itmo.ru's rules before sending, says that staff will decide the booking,
+  names the room and time for a last check, sends once, and after a lost answer looks for the booking
+  in `bookings/my` instead of sending again. The card lists the student's own bookings of the room with
+  `Отменить бронь`, which `Брони аудиторий` now has too; every other room says it is booked on my.itmo.ru. The
+  demo refuses writes ([docs](docs/features/map.md#booking)).
 - Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
   the app language the shared formatters read now follows the capture's locale, so birthdays on Today read
   "Tomorrow, 8 September" instead of Russian month names.
@@ -60,14 +73,20 @@ publication or deployment.
   keeps its zoom and pan across recreation, and after process death also reopens the building, the floor and the
   selected room instead of the lesson's room.
 - Android, foldables and tablets: on a window at least 840 dp wide and not phone-short (an unfolded book-style
-  foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, with the demo banner
-  under the content beside it; phones, in landscape too, and flip phones keep the bar. The shell provides the
-  window's size classes to every screen as a plain model (ADR 0045). The content still stretches on a wide window.
+  foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, centred along its
+  height, with the demo banner under the content beside it; phones, in landscape too, and flip phones keep the
+  bar. The shell provides the window's size classes to every screen as a plain model (ADR 0045). The content
+  still stretches on a wide window.
 - Foldables and tablets: on a window wider than 640 dp the content of every tab and pushed screen is a centred column
   of 640 dp beside the rail instead of stretching to the edges; the headers and the background still span the window,
   the pagers (Расписание's weeks, Спорт, a Зачётка subject) still swipe from either edge, the campus map stays full
   width with its search and bottom card capped, and `Оформление` fits five colours to a row there. On iOS the same cap applies to
   the screens on the shared scrolling column and to `Оформление`'s colours (#724).
+- Android: two panes on an unfolded foldable or a tablet (where the rail is): a list (Зачётка, Расписание,
+  Профиль, `Настройки`, `Друзья`, a person's card, `Устройства`, `ИСУ`) sits beside a placeholder until something
+  is opened, then beside the screen it opened; Back closes the second pane first, folding turns the pair into a push
+  and unfolding pairs it again. Сегодня, Спорт, the campus map, the ITMO browser and the app update keep the whole
+  window ([design](docs/design.md#two-panes), [ADR 0045](docs/adr/0045-adaptive-layout.md)).
 - For developers: CI resolves Maven Central through Google's mirror first (an init script the setup actions put
   into the Gradle home), so a job that misses the Gradle home cache no longer fails on Maven Central's 429.
 - Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`

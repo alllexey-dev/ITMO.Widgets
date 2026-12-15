@@ -128,9 +128,10 @@ before clearing credentials.
 | `schedule_changes` | `Изменения расписания` | the local schedule check |
 | `marks` | `Оценки` | the local mark check |
 | `dormitory_payments` | `Общежитие и оплата` | the local dormitory and payments check |
+| `requests` | `Заявки и справки` | the requests' part of the same check |
 | `moderation` | `Модерация ссылок и отзывов` | FCM |
 
-- All seven are at default importance, created on start (`AppNotificationChannels`). Android owns the permission,
+- All eight are at default importance, created on start (`AppNotificationChannels`). Android owns the permission,
   sound and per-channel visibility. The switches of «Уведомления» ([settings](../settings.md#notifications)) switch
   the checks themselves and, for the pushes, whether the device shows them; they never change a channel.
 - A denied notification permission suppresses only the visual alert, not sport automation already enabled or the
@@ -199,6 +200,21 @@ Local: `PaymentsCheck` (`shared/core`, `core/payments/check`) runs the parts of 
   switch back on brings no backlog (no old `Место предоставлено`, no reminder of an earlier day).
 - Nothing is shown 00:00-06:00 Moscow time; the first run after 06:00 posts what waited.
 - Taps: `ACTION_OPEN_DORMITORY` and `ACTION_OPEN_TUITION` open `Общежитие` or `Оплата обучения` over Сегодня.
+- Without the permission the notices count as posted.
+
+## Requests
+
+Local: the requests' part (`RequestsCheckPart`, `feature-requests`) of the same `PaymentsCheck`; rules in
+[requests](requests.md#bell-and-notification). Channel and tag `requests`, with its own switch `Заявки и справки`
+(`PaymentsNotice.channel` picks the switch), so `Общежитие и оплата` off does not silence it, nor the other way round.
+
+- A status change of an own request: title the request's name, text `Новый статус: <my.itmo's label>`; the lock
+  screen shows `Статус заявки изменился` only (`publicTitle`). One id per request, so a newer status replaces the
+  older notification.
+- Handled once per bell event, in the same payments_notices.json; with the switch off it is handled unposted, so no
+  backlog follows. The quiet hours are those of the check.
+- Tap: `ACTION_OPEN_REQUEST` with `EXTRA_REQUEST` (iOS: `request` in `userInfo`) opens the request's sheet over
+  Сегодня; without a usable id `Заявки и справки` over Профиль.
 - Without the permission the notices count as posted.
 
 ## Moderation

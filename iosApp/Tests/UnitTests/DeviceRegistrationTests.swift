@@ -100,6 +100,13 @@ final class DeviceRegistrationTests: XCTestCase {
         XCTAssertEqual(router.sheet, .route(ShellDestination(AppRoutes.Bell.shared)))
     }
 
+    func testARequestStatusTapOpensTheRequestSheetOverToday() throws {
+        let router = try open(NotificationDestinationRequest(id: 5004))
+
+        XCTAssertEqual(router.selectedTab, .today)
+        XCTAssertEqual(router.sheet, .route(ShellDestination(AppRoutes.RequestDetails(requestId: 5004))))
+    }
+
     func testAMarksDigestTapOpensTheRecordbook() throws {
         let router = try open(NotificationDestinationRecordbook.shared)
 

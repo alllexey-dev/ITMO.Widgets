@@ -6,12 +6,14 @@ import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.core.text.updatedAgo
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
+import dev.alllexey.itmowidgets.core.booking.OwnRoomBooking
 import dev.alllexey.itmowidgets.feature.booking.domain.BookingStatus
 import dev.alllexey.itmowidgets.feature.booking.domain.RoomBooking
 import dev.alllexey.itmowidgets.feature.booking.domain.RoomBookingAgenda
 import dev.alllexey.itmowidgets.feature.booking.domain.RoomBookingsAnswer
 import dev.alllexey.itmowidgets.shared.feature.booking.BookingPlurals
 import dev.alllexey.itmowidgets.shared.feature.booking.BookingStrings
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
@@ -31,6 +33,7 @@ internal object RoomBookingsPresenter {
         refreshing: Boolean,
         time: AcademicTimeProvider,
         pastExpanded: Boolean = false,
+        cancelling: Set<Long> = emptySet(),
     ): RoomBookingsUiState {
         if (answer == null) {
             val content = failure?.let { RoomBookingsContent.Failed(it.toUiText()) } ?: RoomBookingsContent.Loading
@@ -39,9 +42,14 @@ internal object RoomBookingsPresenter {
         val content = if (answer.hasAnything) {
             val agenda = RoomBookingAgenda.of(answer.bookings, time.now())
             val today = time.today()
+            val now = time.now()
+            fun card(booking: RoomBooking) = card(booking, time.timeZone, today).copy(
+                cancellable = canCancel(booking, now),
+                cancelling = booking.id in cancelling,
+            )
             RoomBookingsContent.Shown(
-                upcoming = agenda.upcoming.map { card(it, time.timeZone, today) },
-                past = agenda.past.map { card(it, time.timeZone, today) },
+                upcoming = agenda.upcoming.map(::card),
+                past = agenda.past.map(::card),
                 pastExpanded = pastExpanded,
             )
         } else {
@@ -83,6 +91,14 @@ internal object RoomBookingsPresenter {
             UiText.Dynamic("$day, $from – ${day(end.date, today)}, $until")
         }
     }
+
+    /** my.itmo lets the student cancel [booking]: their own, in statuses 1, 2, 4, 5, 6, before its start. */
+    fun canCancel(booking: RoomBooking, now: Instant): Boolean =
+        booking.isOwn && booking.status.id in OwnRoomBooking.CANCELLABLE_STATUSES && booking.start > now
+
+    /** `Переговорная, вт, 17 дек., 12:00–14:00`: what the question `Отменить бронь?` names. */
+    fun cancelText(booking: RoomBooking, zone: TimeZone, today: LocalDate): UiText =
+        UiText.Joined(listOf(roomTitle(booking), time(booking, zone, today)), ", ")
 
     /** The status pill: the app's own words for the statuses it knows, my.itmo's name for another. */
     fun statusText(booking: RoomBooking): UiText = when (booking.status) {

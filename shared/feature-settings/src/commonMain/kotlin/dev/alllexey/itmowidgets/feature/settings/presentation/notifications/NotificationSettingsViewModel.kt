@@ -67,6 +67,7 @@ class NotificationSettingsViewModel(
             AppNotificationChannels.MARKS.takeIf { marks?.enabled == true },
             AppNotificationChannels.SCHEDULE_CHANGES.takeIf { stored.scheduleChangesEnabled },
             AppNotificationChannels.DORMITORY_PAYMENTS.takeIf { stored.dormitoryPaymentsEnabled },
+            AppNotificationChannels.REQUESTS.takeIf { stored.requestsEnabled },
         ) + pushes.filter { it.enabled && stored.customServicesEnabled }.map { it.kind.channel }
         NotificationSettingsUiState(
             loaded = true,
@@ -74,11 +75,12 @@ class NotificationSettingsViewModel(
             marks = marks,
             scheduleChanges = stored.scheduleChangesEnabled,
             dormitoryPayments = stored.dormitoryPaymentsEnabled,
+            requests = stored.requestsEnabled,
             pushes = pushes,
             connected = stored.customServicesEnabled,
             systemChannelsOff = granted != NotificationPermission.DENIED && wanted.any { channelStates?.get(it) == false },
             backgroundWorkRestricted = unrestricted == false &&
-                (stored.scheduleChangesEnabled || marks?.enabled == true || stored.dormitoryPaymentsEnabled),
+                (stored.scheduleChangesEnabled || marks?.enabled == true || stored.dormitoryPaymentsEnabled || stored.requestsEnabled),
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, NotificationSettingsUiState())
 
@@ -126,6 +128,9 @@ class NotificationSettingsViewModel(
 
     /** `Общежитие и оплата` gates only the notifications: the check itself runs with any session. */
     fun setDormitoryPayments(enabled: Boolean) = updateCheck(enabled) { settings.setDormitoryPaymentsEnabled(enabled) }
+
+    /** `Заявки и справки` gates only the notifications, as `Общежитие и оплата`, whose check it is a part of. */
+    fun setRequests(enabled: Boolean) = updateCheck(enabled) { settings.setRequestsEnabled(enabled) }
 
     /** A push needs no background work of the app, so no hint; the permission is still asked for. */
     fun setPush(kind: PushKind, enabled: Boolean) =

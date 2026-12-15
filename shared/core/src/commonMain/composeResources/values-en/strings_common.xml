@@ -205,4 +205,19 @@
     </plurals>
     <string name="payment_reminder_today">Today is the last day to pay</string>
     <string name="payment_bell_paid">Payment credited</string>
+    <string name="room_booking_refused_too_late">MyITMO didn’t accept the booking: the start time has passed</string>
+    <string name="room_booking_refused_too_early">MyITMO didn’t accept the booking: this day can’t be booked yet</string>
+    <string name="room_booking_said">MyITMO said: “%1$s”</string>
+    <string name="room_booking_cancel_question">Cancel the booking?</string>
+    <string name="room_booking_cancel_action">Cancel booking</string>
+    <string name="room_booking_cancelled">Booking cancelled</string>
+    <string name="pane_placeholder_generic">Pick something to open it here</string>
+    <string name="pane_placeholder_recordbook">Pick a subject to see its scores, lessons and materials</string>
+    <string name="pane_placeholder_schedule">A teacher or a friend from a lesson opens here</string>
+    <string name="pane_placeholder_profile">Pick a section of your profile</string>
+    <string name="pane_placeholder_settings">Pick a section of the settings</string>
+    <string name="pane_placeholder_people">Pick a person to open their card</string>
+    <string name="pane_placeholder_user_profile">Their schedule, friends and sport open here</string>
+    <string name="pane_placeholder_devices">Pick a device or a connection</string>
+    <string name="pane_placeholder_isu">Pick a section of ISU</string>
 </resources>

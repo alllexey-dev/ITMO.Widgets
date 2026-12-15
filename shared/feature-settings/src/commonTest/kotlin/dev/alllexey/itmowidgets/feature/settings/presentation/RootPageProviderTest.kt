@@ -116,8 +116,8 @@ class RootPageProviderTest {
             advanceUntilIdle()
             val row = { navigation(fixture, SettingsPage.NOTIFICATIONS) }
 
-            // Not connected: the marks, the schedule changes and `Общежитие и оплата`, all on by default.
-            assertEquals(UiText.Res(SettingsStrings.notifications_subtitle_count, listOf(3, 3)), row().value)
+            // Not connected: the marks, the schedule changes, `Общежитие и оплата` and `Заявки и справки`, all on by default.
+            assertEquals(UiText.Res(SettingsStrings.notifications_subtitle_count, listOf(4, 4)), row().value)
             fixture.viewModel.onNotificationPermissionChanged(granted = false)
             advanceUntilIdle()
             assertEquals(UiText.Res(SettingsStrings.notifications_subtitle_denied), row().value)
@@ -127,7 +127,7 @@ class RootPageProviderTest {
                 disabledPushes = setOf(AppNotificationChannels.FRIENDS),
             )
             advanceUntilIdle()
-            assertEquals(UiText.Res(SettingsStrings.notifications_subtitle_count, listOf(6, 7)), row().value)
+            assertEquals(UiText.Res(SettingsStrings.notifications_subtitle_count, listOf(7, 8)), row().value)
         }
 
     @Test

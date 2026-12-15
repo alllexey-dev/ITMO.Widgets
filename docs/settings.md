@@ -347,6 +347,13 @@ on: the checks, and the pushes while connected) or `запрещены в сис
   notifications: the check runs with any session either way, so the bell,
   `Нужно сделать` and the screens stay fresh with it off. What comes up while
   it is off is not posted later: turning it back on brings no backlog.
+- `Заявки и справки` silences the notifications of a request's status change
+  ([requests](features/requests.md#bell-and-notification)), a part of the same
+  check with its own channel. On by default (`requests_notifications_enabled`
+  in `PaymentsCheckPreferences`, absent means on; a device setting that
+  survives sign-out); like `Общежитие и оплата` it gates only the system
+  notifications, the bell stays fresh with it off, and turning it back on
+  brings no backlog.
 - Turning a check on without the permission asks for it as the gate does; the
   switch stays on whatever the answer is.
 - Every type's tile is `Primary` while its switch is on and it can arrive, `Neutral` otherwise; the icon names the

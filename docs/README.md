@@ -37,12 +37,12 @@ limits. Start there; the documents below are the developer reference.
 - [Schedule](features/schedule.md) - own and friends' schedules, the friend picker, lesson details.
 - [Schedule changes](features/schedule-changes.md) - the on-device check and its notification.
 - [Calendar](features/calendar.md) - calendar sync and `.ics` export.
-- [Campus map](features/map.md) - floor plans, room mapping, the router.
+- [Campus map](features/map.md) - floor plans, room mapping, the router, room availability and booking.
 - [ISU messages](features/isu-messages.md) - the own ISU inbox, read on the device.
 - [Dormitory](features/dormitory.md) - the Этап общежития, the assigned dormitory, the settlement documents.
 - [Finances](features/finances.md) - the Договоры об обучении with their Платежи.
-- [Room booking](features/booking.md) - the own room bookings from my.itmo, read-only.
-- [Requests](features/requests.md) - the own Заявки with their statuses, and filing a few certificates natively.
+- [Room booking](features/booking.md) - the own room bookings from my.itmo, cancelling, and the booking writes behind the campus map.
+- [Requests](features/requests.md) - the own Заявки with their statuses, the bell on a status change, and filing a few certificates natively.
 - [Sport](features/sport.md) - catalog, bookings, queues.
 - [Recordbook](features/recordbook.md) - the MyITMO record book and the BARS overlay.
 - [Subject page](features/subject-page.md) - one subject's result, links, teachers, lessons.

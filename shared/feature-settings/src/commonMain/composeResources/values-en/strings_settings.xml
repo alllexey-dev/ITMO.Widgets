@@ -198,6 +198,8 @@
     <string name="notifications_changes">Schedule changes</string>
     <string name="notifications_dormitory_payments">Dormitory and payments</string>
     <string name="notifications_dormitory_payments_text">Dormitory place and payment deadlines</string>
+    <string name="notifications_requests">Requests and certificates</string>
+    <string name="notifications_requests_text">Status changes of your requests</string>
     <string name="notifications_sport">Sports</string>
     <string name="notifications_friends">Friends</string>
     <string name="notifications_devices">New devices</string>

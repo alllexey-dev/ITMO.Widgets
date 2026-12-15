@@ -73,6 +73,7 @@
     <string name="notification_channel_connections">Device connections</string>
     <string name="notification_channel_moderation">Moderation of links and reviews</string>
     <string name="notification_channel_dormitory_payments">Dormitory and payments</string>
+    <string name="notification_channel_requests">Requests and certificates</string>
     <string name="marks_new_title">New grades</string>
     <string name="marks_subjects_more">%1$s and %2$d\u00A0more</string>
     <string name="marks_bars_login_title">Sign in to BARS</string>

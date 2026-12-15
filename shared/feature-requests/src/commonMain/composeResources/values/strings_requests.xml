@@ -76,4 +76,8 @@
     <string name="requests_unknown_title">Неизвестно, ушла ли заявка</string>
     <string name="requests_unknown_text">My ITMO не ответил, а список заявок не загрузился. Не отправляйте заявку снова, пока не проверите список</string>
     <string name="requests_check_again">Проверить ещё раз</string>
+    <!-- A status change of an own request (docs/features/requests.md#bell-and-notification): the notification's text
+         under the request's name, with my.itmo's new status label, and its lock-screen title, which names neither -->
+    <string name="requests_notification_status">Новый статус: %1$s</string>
+    <string name="requests_notification_public">Статус заявки изменился</string>
 </resources>

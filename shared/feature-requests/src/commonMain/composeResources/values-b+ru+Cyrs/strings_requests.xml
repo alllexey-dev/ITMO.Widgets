@@ -54,4 +54,6 @@
     <string name="requests_unknown_title">Невѣдомо, ушло ли прошеніе</string>
     <string name="requests_unknown_text">My ITMO не отвѣтилъ, а списокъ прошеній не полученъ. Не отправляйте прошенія снова, пока не провѣрите списка</string>
     <string name="requests_check_again">Провѣрить паки</string>
+    <string name="requests_notification_status">Новая отмѣтка: %1$s</string>
+    <string name="requests_notification_public">Отмѣтка прошенія измѣнилась</string>
 </resources>

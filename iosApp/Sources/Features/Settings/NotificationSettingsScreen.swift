@@ -25,6 +25,7 @@ struct NotificationSettingsScreen: View {
                 markSource: { viewModel.setMarkSource(source: $0, enabled: $1) },
                 scheduleChanges: { viewModel.setScheduleChanges(enabled: $0) },
                 dormitoryPayments: { viewModel.setDormitoryPayments(enabled: $0) },
+                requests: { viewModel.setRequests(enabled: $0) },
                 push: { viewModel.setPush(kind: $0, enabled: $1) },
                 connection: { viewModel.openConnection() },
                 requestPermission: { viewModel.requestPermission() },
@@ -117,6 +118,7 @@ struct NotificationSettingsActions {
     var markSource: (MarkCheckSource, Bool) -> Void = { _, _ in }
     var scheduleChanges: (Bool) -> Void = { _ in }
     var dormitoryPayments: (Bool) -> Void = { _ in }
+    var requests: (Bool) -> Void = { _ in }
     var push: (PushKind, Bool) -> Void = { _, _ in }
     var connection: () -> Void = {}
     var requestPermission: () -> Void = {}
@@ -168,6 +170,13 @@ struct NotificationSettingsContent: View {
                             isOn: Binding(get: { state.dormitoryPayments }, set: actions.dormitoryPayments)
                         )
                         .accessibilityIdentifier("notifications.dormitoryPayments")
+                        typeSwitch(
+                            title: "notifications_requests",
+                            text: "notifications_requests_text",
+                            symbol: .assignment,
+                            isOn: Binding(get: { state.requests }, set: actions.requests)
+                        )
+                        .accessibilityIdentifier("notifications.requests")
                         // The connection only gates the push switches, which iOS does not list yet.
                         if !state.connected && !state.pushes.isEmpty {
                             ItmoRow(

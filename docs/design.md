@@ -376,7 +376,7 @@ drawing its own variant.
 |---|---|
 | `AppTopBar`, `AppTopBarAction` | The WebView screens with a close button (the ITMO websites browser, the web sign-in): close, a title of up to two lines (one over an optional one-line subtitle, the page's host), trailing actions; every other pushed screen is `ItmoDetailScreen` |
 | `ItmoNavigationBar`, `ItmoNavigationBarItem` | Root tabs: M3E's `ShortNavigationBar`, a label on every tab, the FILL 1 icon on the selected one |
-| `ItmoNavigationRail`, `ItmoNavigationRailItem` | Root tabs on an expanded window (ADR 0045): M3E's collapsed `WideNavigationRail` on `surface`, the items from the top, labelled as on the bar |
+| `ItmoNavigationRail`, `ItmoNavigationRailItem` | Root tabs on an expanded window (ADR 0045): M3E's collapsed `WideNavigationRail` on `surface`, the items centred along it, labelled as on the bar |
 | `ContentState`, `ContentStateLoading` | Full and compact loading, empty and error states with an optional action |
 | `Skeleton` | First load without a cache, list or cards |
 | `LoadingPulse` | A shown value that a slower source is about to replace |
@@ -435,7 +435,7 @@ The Android shell (`app/shell/`, [architecture](architecture.md#navigation)) is 
   labels.
 - On an expanded window that is not of a compact height (an unfolded book-style foldable, a tablet; never a phone
   in landscape) the tabs are on a rail at the start side instead: `ItmoNavigationRail` (M3E's collapsed
-  `WideNavigationRail` on `surface`), the same labels and icons from the top. The roots sit beside it at the full
+  `WideNavigationRail` on `surface`), the same labels and icons, centred along it. The roots sit beside it at the full
   height; the demo banner is at the bottom of their column. The shell provides the window's size classes as
   `LocalWindowLayout` ([ADR 0045](adr/0045-adaptive-layout.md)); the content is capped ([Wide windows](#wide-windows)).
 - Every tab root has the root header (`ItmoRootScreen`, `app/shell/entries/TabRootFrames.kt`), one line: the title (`titleLarge`) and its subtitle (`bodyMedium`) on one baseline on the
@@ -447,7 +447,7 @@ The Android shell (`app/shell/`, [architecture](architecture.md#navigation)) is 
   header (Расписание the month `Сентябрь ▾` over the week, Зачётка the period, Спорт and Профиль their actions).
 - The `Пропуск` extended FAB is on Сегодня only and opens the pass sheet; the widgets, the tile and the shortcut open
   the same sheet.
-- Pushed screens cover the bar (or the rail): back, a title, no navigation bar. The bar stays in place under them,
+- Pushed screens cover the bar (or the rail, except in a pair of [two panes](#two-panes)): back, a title, no navigation bar. The bar stays in place under them,
   so the predictive Back uncovers the root with its bar. The title and its subtitle flow as one paragraph
   (`ItmoDetailScreen`, 64 dp in one line) and a long title wraps in full, never truncated.
 - Sheets come in three sizes (`SheetPolicy.Height`): content height (`FIT_CONTENT`, the pass, the links, the month
@@ -478,6 +478,34 @@ phone in portrait) is the column, so nothing changes there.
 - The swatches of `Оформление` are three to a row on a phone and as many 96 dp cells as fit in a wider column (five
   in the capped one), on both platforms.
 
+#### Two panes
+
+Where the rail is (an unfolded book, a tablet; never a phone in landscape), a list and the screen it opens sit side
+by side after the rail, like the Play Store (Android only; iOS is unchanged):
+
+- The first pane is the list, up to 412 dp wide (half the width after the rail when that is less); a 1 dp
+  `outlineVariant` divider; the second pane takes the rest. Each pane has its own header and caps its content at
+  640 dp; only the second pane's header has the back arrow (`LocalFirstPane` hides the first pane's).
+- Before anything is opened, a list stands beside a placeholder (`EmptyPane`): its own icon in a tinted circle and
+  one or two lines saying what opens here (`Выберите предмет, чтобы увидеть баллы, пары и материалы`), centred and
+  read once as plain text. The placeholder is not a screen: it never enters the back stack or the saved state.
+- Opening a screen from the list replaces the placeholder, or the screen beside it, with a crossfade and no push;
+  Back (a gesture, the system Back, the arrow) closes the second pane first and brings the placeholder back, and Back
+  again leaves the list as on a phone. The predictive Back shrinks the second pane only.
+- The deep-stack rule: the first pane is the nearest list under the top screen, and the top screen is the second
+  pane, so a screen opened from the second pane takes its place and Back brings the previous one back.
+- Each key declares its role (`AppRoute.paneRole`): a list (`LIST`, with its placeholder), a screen that goes in
+  the second pane (`DETAIL`, the default for pushed screens), or one that keeps the whole window
+  (`FULL_WINDOW`). The lists: Зачётка, Расписание, Профиль, `Настройки` (its root; its pages are details), `Друзья`
+  (own and a person's), a person's card (its schedule, friends and sport open beside it), `Устройства`, `ИСУ`. Whole
+  window: Сегодня and Спорт (they open only sheets), the campus map, the ITMO browser and the app update gate;
+  sign-in and onboarding are activities or gates outside the stack. A full-window screen opened from a pair covers
+  it, rail included, and Back restores the pair.
+- A pair does not cover the rail; the `Пропуск` FAB stays on Сегодня, which is never paired. Sheets and dialogs lie
+  over the whole window with their scrim, and a screen opened from a sheet of the first pane goes beside that pane.
+- Folding to a narrower window turns the pair into a push (the same stack, the second screen on top) and unfolding
+  pairs it again; a list without a second screen just shows alone.
+
 ## The M3 Expressive kit
 
 `designsystem.kit` (`shared/designsystem/.../kit/`) is the kit of the redesigned Android screens, ported from the
@@ -496,6 +524,7 @@ one, otherwise from [Shared components](#shared-components).
 | `LocalOnSheet`, `cardSurface()` | True inside a `SheetScaffold`: cards and groups step one surface up |
 | `ItmoRootScreen`, `HeaderAction` | A tab root with the static root header (optionally a title menu, `Сентябрь ▾`) and an optional FAB; the body is clipped at the header's edge, so nothing scrolled shows above it; the content capped on a wide window ([Wide windows](#wide-windows)); an icon action with an optional badge |
 | `ItmoDetailScreen` | A pushed screen: back, the title (`titleMedium`) and its quiet subtitle as one paragraph that wraps in full, actions; static; the content capped as on a root |
+| `EmptyPane`, `LocalFirstPane` | The placeholder of an empty second pane ([Two panes](#two-panes)): an icon in a 72 dp `surfaceContainerHigh` circle over a centred `bodyLarge` line, read once as plain text; true in the first pane of a pair, where the headers drop their back arrow |
 | `MaxContentWidth`, `Modifier.contentColumn()`, `PaddingValues.fullBleed()` | The 640 dp content column of a wide window: the cap, a modifier that caps and centres what a frame does not (a pager's pages, the map's card), the frames' padding without the gutters for a body that spans the width |
 | `TonalButton`, `tonalButtonColors()` | The kit's tonal button in the primary family (`primaryContainer`): an active secondary action in light and dark (`Записаться` in a sport row, `Повторить`, an action card's fix); `ProgressButton`'s tonal style uses the same colours. Material's `secondaryContainer` default reads as a disabled grey pill under the app's schemes |
 | `SmallButton` | An extra-small M3E button with a short label and an optional icon: one line (a longer label ends in an ellipsis); filled for the one action of an area (`Подключиться` on the online lesson that runs on Сегодня), `tonal` (`tonalButtonColors()`) for a quiet quick action beside other content (`Подключить` in a row, the way to the room on Сегодня) |

@@ -111,6 +111,7 @@ class SettingsRepositoryImpl(
         val notifications = combine(
             pushCategories.observeDisabled(),
             paymentsChecks.observeNotificationsEnabled(),
+            paymentsChecks.observeRequestsNotificationsEnabled(),
             ::NotificationLocalSettings
         )
         val app = combine(
@@ -153,6 +154,7 @@ class SettingsRepositoryImpl(
                 homePassVisible = appSettings.device.homePassVisible,
                 disabledPushes = appSettings.notifications.disabledPushes,
                 dormitoryPaymentsEnabled = appSettings.notifications.dormitoryPayments,
+                requestsEnabled = appSettings.notifications.requests,
             )
         }
     }
@@ -220,6 +222,10 @@ class SettingsRepositoryImpl(
 
     override suspend fun setDormitoryPaymentsEnabled(enabled: Boolean) {
         paymentsChecks.setNotificationsEnabled(enabled)
+    }
+
+    override suspend fun setRequestsEnabled(enabled: Boolean) {
+        paymentsChecks.setRequestsNotificationsEnabled(enabled)
     }
 
     override suspend fun setQrTileAdded(added: Boolean) {
@@ -362,7 +368,8 @@ private data class AppLocalSettings(
 
 private data class NotificationLocalSettings(
     val disabledPushes: Set<String>,
-    val dormitoryPayments: Boolean
+    val dormitoryPayments: Boolean,
+    val requests: Boolean
 )
 
 private data class MarkLocalSettings(
