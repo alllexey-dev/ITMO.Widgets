@@ -10,8 +10,11 @@ import WidgetKit
 /// shorter side, so the wide medium tile keeps the tile's background on both sides, as Android's resized widget
 /// does; nothing is added beside it. The large tile draws the symbols and captions bigger.
 ///
-/// Degradations against Android: the reveal fades instead of the circle (WidgetKit animates only between entries),
-/// and there is no custom spoiler image (iOS has no picker for it).
+/// The spoiler is the user's own image (`QrSpoilerImage`) when one is set, in full colour only: on the tinted and clear
+/// home screens the system keeps only each pixel's alpha, which would turn the opaque photo into a flat plate, so the
+/// noise plate is drawn there instead (docs/ios.md, Widgets).
+///
+/// Degradations against Android: the reveal fades instead of the circle (WidgetKit animates only between entries).
 struct QrWidgetEntryView: View {
     let entry: QrWidgetEntry
     let family: WidgetFamily
@@ -45,8 +48,8 @@ struct QrWidgetEntryView: View {
         }
     }
 
-    /// The pass under its spoiler: noise in the code's colours and in its place (`QrNoise`), as Android draws it; a tap
-    /// reveals the code. A custom spoiler image (#599) would take the place of `spoilerCover`.
+    /// The pass under its spoiler: the user's image or noise in the code's colours and in its place (`QrNoise`), as
+    /// Android draws it; a tap reveals the code.
     private var spoiler: some View {
         spoilerCover
             .padding(Layout.codePadding)
@@ -57,10 +60,19 @@ struct QrWidgetEntryView: View {
             .accessibilityHint(Text(.iosWidgetQrReveal))
     }
 
-    /// Random modules drawn as the code is, seeded with the entry's hour: the same on every render of the entry.
+    /// The user's image in the code's square (the PNG has its own rounded corners), or random modules drawn as the
+    /// code is, seeded with the entry's hour: the same on every render of the entry.
+    @ViewBuilder
     private var spoilerCover: some View {
-        modules(QrNoise.matrix(seed: QrNoise.seed(at: entry.date)))
-            .aspectRatio(1, contentMode: .fit)
+        if style.fullColor, let custom = entry.spoilerImage {
+            Image(uiImage: custom.image)
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(1, contentMode: .fit)
+        } else {
+            modules(QrNoise.matrix(seed: QrNoise.seed(at: entry.date)))
+                .aspectRatio(1, contentMode: .fit)
+        }
     }
 
     private func code(_ matrix: [[Bool]], demo: Bool) -> some View {

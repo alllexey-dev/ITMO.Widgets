@@ -11,9 +11,11 @@ import WidgetKit
 /// permission and Background App Refresh. It answers the page's events with system pages, the router and a short
 /// message at the bottom; the calendar switch asks for calendar access (`CalendarAccess`), the `.ics` row opens
 /// `IcsExportSheet`, the root's BARS row `BarsLoginSheet` and the about page's iOS-only row `BetaNoticeSheet`.
-/// The events of rows iOS does not list (the tile, the custom spoiler) never come. The widgets page is the gallery
-/// (`WidgetGalleryForm`): the screen loads its live previews whenever their settings change and tells the ViewModel
-/// how many widgets of each format WidgetKit has placed.
+/// The tile's event never comes (iOS lists no tile). The widgets page is the gallery (`WidgetGalleryForm`): the screen
+/// loads its live previews whenever their settings or the spoiler image change and tells the ViewModel how many
+/// widgets of each format WidgetKit has placed. It owns the spoiler image's `CustomSpoilerViewModel`, as Android's
+/// gallery entry does: the pass sheet's image row (`settings_qr_custom_image_title`) opens the picker and the crop
+/// (`CustomSpoilerPicker`), its reset row (`settings_qr_reset_image_title`) resets the image.
 struct SettingsScreen: View {
     @State private var model: ObservableViewModel<SettingsViewModel, SettingsUiState>
     @State private var system = SettingsSystemState()
@@ -24,6 +26,9 @@ struct SettingsScreen: View {
     @State private var showsBarsLogin = false
     @State private var showsBetaNotice = false
     @State private var widgetPreviews = WidgetGalleryPreviews()
+    /// Resolved only on the widgets page, the one that lists the image rows.
+    @State private var spoiler = ObservableViewModel(CustomSpoilerViewModel.self, state: \.uiState)
+    @State private var spoilerPicker = CustomSpoilerPicker()
     private let calendarAccess: CalendarAccess
     @Environment(AppRouter.self) private var router
     @Environment(\.openURL) private var openURL
@@ -55,8 +60,11 @@ struct SettingsScreen: View {
         }
         // Kotlin's data classes compare by value (`isEqual:`), so a changed setting or theme loads the previews again.
         .task(id: model.state.gallery?.cards.compactMap { $0.preview as? NSObject }) {
-            guard let cards = model.state.gallery?.cards else { return }
-            widgetPreviews = await WidgetGalleryPreviews.load(cards)
+            await loadWidgetPreviews()
+        }
+        .task(id: model.state.gallery != nil) {
+            guard model.state.gallery != nil else { return }
+            await followSpoilerImage()
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -108,7 +116,9 @@ struct SettingsScreen: View {
                 sections: model.state.sections,
                 previews: widgetPreviews,
                 pendingToggles: pendingToggles,
-                actions: actions
+                actions: actions,
+                spoilerPicker: spoilerPicker,
+                message: message
             )
         } else {
             SettingsForm(state: model.state, system: system, pendingToggles: pendingToggles, actions: actions)
@@ -161,9 +171,51 @@ struct SettingsScreen: View {
             open(UIApplication.openSettingsURLString)
         case let .openRoute(opened):
             if router.open(opened.route) == .refusedInDemo { show(AppStrings.string("error_demo_unavailable")) }
-        case .chooseCustomSpoiler, .resetCustomSpoiler, .requestQrTile:
-            // Rows `PlatformCapabilities` hides on iOS.
+        case .chooseCustomSpoiler:
+            if !spoiler.state.busy { spoilerPicker.start() }
+        case .resetCustomSpoiler:
+            spoiler.viewModel.resetImage()
+        case .requestQrTile:
+            // A row `PlatformCapabilities` hides on iOS.
             break
+        }
+    }
+
+    /// The live previews of the gallery's cards; nothing on another page.
+    private func loadWidgetPreviews() async {
+        guard let cards = model.state.gallery?.cards else { return }
+        widgetPreviews = await WidgetGalleryPreviews.load(cards)
+    }
+
+    /// While the gallery shows: the image's state into the page's rows, its outcomes as messages, and a new or reset
+    /// image into the previews. The cropped file goes to the ViewModel, a photo that cannot be read says so.
+    private func followSpoilerImage() async {
+        let images = spoiler.viewModel
+        let page = model.viewModel
+        spoilerPicker.save = { file in images.saveImage(sourceUri: file.absoluteString) }
+        spoilerPicker.fail = { show(AppStrings.string("settings_qr_custom_image_failed")) }
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { @MainActor in
+                for await image in images.uiState {
+                    page.onCustomSpoilerChanged(
+                        configured: image.configured?.boolValue ?? false, refreshWidgets: false, busy: image.busy
+                    )
+                }
+            }
+            group.addTask { @MainActor in
+                for await event in images.events {
+                    switch event {
+                    case .saved:
+                        show(AppStrings.string("settings_qr_custom_image_saved"))
+                        await loadWidgetPreviews()
+                    case .reset:
+                        show(AppStrings.string("settings_qr_custom_image_reset"))
+                        await loadWidgetPreviews()
+                    case .failed:
+                        show(AppStrings.string("settings_qr_custom_image_failed"))
+                    }
+                }
+            }
         }
     }
 

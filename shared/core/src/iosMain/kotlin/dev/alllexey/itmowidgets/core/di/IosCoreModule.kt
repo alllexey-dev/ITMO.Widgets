@@ -18,6 +18,8 @@ import dev.alllexey.itmowidgets.core.diagnostics.AppDiagnostics
 import dev.alllexey.itmowidgets.core.diagnostics.AppLog
 import dev.alllexey.itmowidgets.core.diagnostics.IosAppDiagnostics
 import dev.alllexey.itmowidgets.core.diagnostics.OsLogAppLog
+import dev.alllexey.itmowidgets.core.files.AttachmentFolders
+import dev.alllexey.itmowidgets.core.files.IosAttachmentFiles
 import dev.alllexey.itmowidgets.core.navigation.ShareLinkFactory
 import dev.alllexey.itmowidgets.core.network.BackendOrigin
 import dev.alllexey.itmowidgets.core.network.asBackendTokenSource
@@ -136,6 +138,11 @@ fun iosCoreModule(
 
     single { BundleIdentifiers.fromMainBundle() }
     single<AppDirectories> { IosAppDirectories.create(get()) }
+    // Downloaded files for Quick Look, one folder of the temporary directory per feature.
+    single<AttachmentFolders> {
+        val dispatchers = get<AppDispatchers>()
+        AttachmentFolders { folder -> IosAttachmentFiles(dispatchers, folder) }
+    }
     single { AppGroupDirectory.resolve(get(), get(), get()) }
     single { AppGroupSnapshotWriter(get(), get()) }
     singleOf(::SessionSnapshotWriter)

@@ -19,6 +19,8 @@ struct QrWidgetEntry: TimelineEntry, Equatable {
     /// The options the pass was written with: the colours, and how the code appears after the spoiler.
     var appearance: QrWidgetAppearance = .standard
     var themeMode: WidgetThemeMode = .system
+    /// The user's own spoiler image (`QrSpoilerImage`), drawn instead of the noise in full colour; nil draws the noise.
+    var spoilerImage: QrSpoilerImage?
 }
 
 /// The QR widget's timeline from its App Group files. The last pass shows at any age, as on Android: the app keeps the
@@ -32,13 +34,16 @@ enum QrWidgetTimeline {
     /// The entries from `now`: the current state, then the moment the reveal ends.
     static func entries(
         now: Date, session: SessionFile?, pass: QrPassSnapshot?, reveal: QrWidgetReveal?,
-        themeMode: WidgetThemeMode = .system
+        themeMode: WidgetThemeMode = .system, spoilerImage: QrSpoilerImage? = nil
     ) -> [QrWidgetEntry] {
         guard session != nil else { return [QrWidgetEntry(date: now, content: .signedOut, themeMode: themeMode)] }
         guard let pass else { return [QrWidgetEntry(date: now, content: .noPass, themeMode: themeMode)] }
 
         func entry(_ date: Date, _ content: QrWidgetContent) -> QrWidgetEntry {
-            QrWidgetEntry(date: date, content: content, appearance: pass.appearance, themeMode: themeMode)
+            QrWidgetEntry(
+                date: date, content: content, appearance: pass.appearance, themeMode: themeMode,
+                spoilerImage: pass.appearance.spoiler ? spoilerImage : nil
+            )
         }
         let code = QrWidgetContent.revealed(matrix: pass.matrix, demo: pass.demo)
         if !pass.appearance.spoiler {
@@ -52,10 +57,12 @@ enum QrWidgetTimeline {
 
     static func timeline(
         now: Date, session: SessionFile?, pass: QrPassSnapshot?, reveal: QrWidgetReveal?,
-        themeMode: WidgetThemeMode = .system
+        themeMode: WidgetThemeMode = .system, spoilerImage: QrSpoilerImage? = nil
     ) -> Timeline<QrWidgetEntry> {
         Timeline(
-            entries: entries(now: now, session: session, pass: pass, reveal: reveal, themeMode: themeMode),
+            entries: entries(
+                now: now, session: session, pass: pass, reveal: reveal, themeMode: themeMode, spoilerImage: spoilerImage
+            ),
             policy: .after(now.addingTimeInterval(refreshInterval))
         )
     }

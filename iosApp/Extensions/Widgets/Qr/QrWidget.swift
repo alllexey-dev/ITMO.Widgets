@@ -43,10 +43,12 @@ struct QrWidgetProvider: TimelineProvider {
         )
     }
 
-    /// The gallery shows the spoiler, never a real code.
+    /// The gallery shows the spoiler (the user's own image, if one is set), never a real code.
     func getSnapshot(in context: Context, completion: @escaping (QrWidgetEntry) -> Void) {
         if context.isPreview {
-            completion(placeholder(in: context))
+            var entry = placeholder(in: context)
+            entry.spoilerImage = QrSpoilerImage.read(fromContainer: AppGroupSnapshot.container())
+            completion(entry)
         } else {
             completion(timeline(now: Date()).entries.first ?? placeholder(in: context))
         }
@@ -58,12 +60,15 @@ struct QrWidgetProvider: TimelineProvider {
 
     private func timeline(now: Date) -> Timeline<QrWidgetEntry> {
         let container = AppGroupSnapshot.container()
+        let pass = QrPassSnapshot.read(fromContainer: container)
         return QrWidgetTimeline.timeline(
             now: now,
             session: SessionFile.read(fromContainer: container),
-            pass: QrPassSnapshot.read(fromContainer: container),
+            pass: pass,
             reveal: QrWidgetReveal.read(fromContainer: container),
-            themeMode: WidgetThemeMode.read(fromContainer: container)
+            themeMode: WidgetThemeMode.read(fromContainer: container),
+            // The image is decoded only while the spoiler is on.
+            spoilerImage: pass?.appearance.spoiler == true ? QrSpoilerImage.read(fromContainer: container) : nil
         )
     }
 }

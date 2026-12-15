@@ -87,6 +87,14 @@ runs:
         cache-provider: basic
         cache-read-only: ${{ inputs.cache-write != 'true' }}
 
+    # Maven Central through Google's mirror first: see the init script for why. It applies to every Gradle
+    # invocation of the job, the included builds too.
+    - name: Maven Central mirror
+      shell: bash
+      run: |
+        mkdir -p "$GRADLE_USER_HOME/init.d"
+        cp .github/gradle/maven-central-mirror.init.gradle.kts "$GRADLE_USER_HOME/init.d/"
+
     # Gradle uses only the JDK above and one worker: no parallel Kotlin/Native on the 7 GB runner.
     - name: Gradle settings
       shell: bash

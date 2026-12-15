@@ -7,4 +7,18 @@
     <string name="requests_status_unknown">No status</string>
     <string name="requests_empty_title">No requests</string>
     <string name="requests_empty_text">Requests and certificates you file in My ITMO will appear here</string>
+    <string name="requests_sheet_title">Request</string>
+    <string name="requests_sheet_comment">Comment</string>
+    <string name="requests_sheet_files">Files</string>
+    <string name="requests_sheet_fields">Request details</string>
+    <string name="requests_sheet_no_fields">My ITMO shows no fields for this request</string>
+    <string name="requests_file_application">Application form</string>
+    <string name="requests_file_ready">Ready document</string>
+    <string name="requests_file_unnamed">Request file</string>
+    <string name="requests_file_unavailable">Opens only in My ITMO</string>
+    <string name="requests_file_offline">No connection</string>
+    <string name="requests_file_failed">Didn’t download</string>
+    <string name="requests_file_no_viewer">No app can open this file</string>
+    <string name="requests_field_empty">Not filled in</string>
+    <string name="requests_field_file">File\u00A0— in My ITMO</string>
 </resources>

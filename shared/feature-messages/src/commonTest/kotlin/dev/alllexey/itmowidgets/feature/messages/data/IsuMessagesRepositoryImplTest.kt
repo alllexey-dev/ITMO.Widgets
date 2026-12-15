@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.feature.messages.data
 
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
+import dev.alllexey.itmowidgets.core.files.AttachmentFiles
 import dev.alllexey.itmowidgets.core.network.IsuWebClient
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
@@ -8,7 +9,6 @@ import dev.alllexey.itmowidgets.core.session.CurrentUser
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.session.ItmoIdCookies
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
-import dev.alllexey.itmowidgets.feature.messages.domain.AttachmentFiles
 import dev.alllexey.itmowidgets.feature.messages.domain.IsuAttachment
 import dev.alllexey.itmowidgets.feature.messages.domain.IsuFolder
 import dev.alllexey.itmowidgets.testkit.bodyText

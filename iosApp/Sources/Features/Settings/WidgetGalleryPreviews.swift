@@ -13,9 +13,13 @@ struct WidgetGalleryPreviews: Equatable {
     var sport: SportWidgetEntry?
     var pass: QrWidgetEntry?
 
-    /// The previews of `cards`, one Kotlin sample per card.
+    /// The previews of `cards`, one Kotlin sample per card; the pass under `spoilerImage`, the user's own image from
+    /// the App Group by default (a sample never replaces it: it is what a placed widget draws).
     @MainActor
-    static func load(_ cards: [WidgetCard]) async -> WidgetGalleryPreviews {
+    static func load(
+        _ cards: [WidgetCard],
+        spoilerImage: @autoclosure () -> QrSpoilerImage? = QrSpoilerImage.read(fromContainer: AppGroupSnapshot.container())
+    ) async -> WidgetGalleryPreviews {
         var previews = WidgetGalleryPreviews()
         let moment = Date(timeIntervalSince1970: IosWidgetPreviews.shared.seconds(moment: .lesson))
         for card in cards {
@@ -34,7 +38,7 @@ struct WidgetGalleryPreviews: Equatable {
                 previews.sport = json.flatMap { sportEntry(Data($0.utf8), at: moment) }
             case let .qr(qr):
                 let json = IosWidgetPreviews.shared.pass(settings: qr.appearance, theme: qr.theme)
-                previews.pass = passEntry(Data(json.utf8), at: moment)
+                previews.pass = passEntry(Data(json.utf8), at: moment, spoilerImage: spoilerImage())
             }
         }
         return previews
@@ -52,10 +56,13 @@ struct WidgetGalleryPreviews: Equatable {
         return SportWidgetEntry(date: moment, content: SportWidgetTimeline.content(of: entry.snapshot), palette: timeline.palette)
     }
 
-    /// The pass widget's entry of `file`: under the spoiler while it is on, the sample code otherwise.
-    static func passEntry(_ file: Data, at moment: Date) -> QrWidgetEntry? {
+    /// The pass widget's entry of `file`: under the spoiler (`spoilerImage` or the noise) while it is on, the sample
+    /// code otherwise.
+    static func passEntry(_ file: Data, at moment: Date, spoilerImage: QrSpoilerImage? = nil) -> QrWidgetEntry? {
         guard let pass = QrPassSnapshot.decode(file) else { return nil }
-        let content: QrWidgetContent = pass.appearance.spoiler ? .spoiler : .revealed(matrix: pass.matrix, demo: false)
-        return QrWidgetEntry(date: moment, content: content, appearance: pass.appearance)
+        guard pass.appearance.spoiler else {
+            return QrWidgetEntry(date: moment, content: .revealed(matrix: pass.matrix, demo: false), appearance: pass.appearance)
+        }
+        return QrWidgetEntry(date: moment, content: .spoiler, appearance: pass.appearance, spoilerImage: spoilerImage)
     }
 }

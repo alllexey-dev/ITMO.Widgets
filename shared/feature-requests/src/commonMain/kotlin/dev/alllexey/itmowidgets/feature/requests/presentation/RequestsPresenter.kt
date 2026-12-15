@@ -43,25 +43,33 @@ internal object RequestsPresenter {
     fun ordered(requests: List<Request>): List<Request> =
         requests.sortedWith(compareByDescending<Request> { it.createdAt }.thenByDescending { it.id })
 
-    private fun row(request: Request, time: AcademicTimeProvider): RequestRow {
+    private fun row(request: Request, time: AcademicTimeProvider) = RequestRow(
+        id = request.id,
+        name = request.name.trim(),
+        dates = dates(request, time),
+        status = status(request.statusName),
+        open = request.isOpen,
+        notice = notice(request),
+    )
+
+    /** `Подана 12 ноября`, or `Подана 1 декабря · обновлена 3 декабря` when my.itmo changed it on a later day. */
+    fun dates(request: Request, time: AcademicTimeProvider): UiText {
         val today = time.today()
         val filed = request.createdAt.day(time)
         val updated = request.updatedAt.day(time)
-        val dates = if (updated > filed) {
+        return if (updated > filed) {
             UiText.Res(RequestsStrings.requests_filed_updated, listOf(filed.text(today), updated.text(today)))
         } else {
             UiText.Res(RequestsStrings.requests_filed, listOf(filed.text(today)))
         }
-        return RequestRow(
-            id = request.id,
-            name = request.name.trim(),
-            dates = dates,
-            status = request.statusName.trim().takeIf { it.isNotEmpty() }?.let(UiText::Dynamic)
-                ?: UiText.Res(RequestsStrings.requests_status_unknown),
-            open = request.isOpen,
-            notice = htmlText(request.notice).takeIf { it.isNotEmpty() },
-        )
     }
+
+    /** my.itmo's own status label, `Статус не указан` without one. */
+    fun status(label: String): UiText =
+        label.trim().takeIf { it.isNotEmpty() }?.let(UiText::Dynamic) ?: UiText.Res(RequestsStrings.requests_status_unknown)
+
+    /** The office's comment with character references decoded, null without one. */
+    fun notice(request: Request): String? = htmlText(request.notice).takeIf { it.isNotEmpty() }
 
     private fun Instant.day(time: AcademicTimeProvider): LocalDate = toLocalDateTime(time.timeZone).date
 

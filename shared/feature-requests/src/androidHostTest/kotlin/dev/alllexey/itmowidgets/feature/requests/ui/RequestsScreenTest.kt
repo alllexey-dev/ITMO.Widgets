@@ -56,6 +56,16 @@ class RequestsScreenTest {
     }
 
     @Test
+    fun aTapOnARequestOpensItsSheet() = runComposeUiTest {
+        val opened = mutableListOf<Long>()
+        setContent { ItmoTheme { RequestsScreen(RequestsSamples.list, RequestsActions(onOpen = { opened += it })) } }
+
+        onNodeWithText("Академическая справка", useUnmergedTree = true).performScrollTo().performClick()
+
+        assertEquals(listOf(1001L), opened)
+    }
+
+    @Test
     fun aStudentWithoutRequestsSeesThatThereAreNone() = runComposeUiTest {
         setContent { ItmoTheme { RequestsScreen(RequestsSamples.empty, RequestsActions()) } }
 

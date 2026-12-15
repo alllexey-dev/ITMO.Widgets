@@ -1,7 +1,13 @@
 package dev.alllexey.itmowidgets.feature.requests.data
 
 import dev.alllexey.itmoapi.myitmo.requests.RequestSummary
+import dev.alllexey.itmoapi.myitmo.requests.RequestDetails as ApiRequestDetails
+import dev.alllexey.itmoapi.myitmo.requests.RequestFieldKind as ApiFieldKind
 import dev.alllexey.itmowidgets.feature.requests.domain.Request
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestField
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFieldKind
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFile
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsAnswer
 import kotlin.time.Instant
 
@@ -32,3 +38,28 @@ internal fun StoredRequests.toAnswer() = RequestsAnswer(
     requests = requests.map { it.toRequest() },
     fetchedAt = Instant.fromEpochMilliseconds(fetchedAt),
 )
+
+/**
+ * The sheet's request: texts trimmed, fields in my.itmo's order, print files without blanks and without a second
+ * file of the same download id (the same bytes).
+ */
+internal fun ApiRequestDetails.toDetails(id: Long) = RequestDetails(
+    id = id,
+    name = requestName.trim(),
+    status = requestStatus.trim(),
+    statusTag = requestStatusTag.trim(),
+    fields = enteredFields.map { RequestField(it.name.trim(), it.kind.toKind(), it.data.trim()) },
+    files = printFiles
+        .filter { it.printFileName.isNotBlank() || it.downloadId != null }
+        .map { RequestFile(it.printFileName.trim(), it.downloadId) }
+        .distinctBy { it.downloadId ?: it },
+)
+
+private fun ApiFieldKind.toKind(): RequestFieldKind = when (this) {
+    ApiFieldKind.TEXT, ApiFieldKind.NUMBER -> RequestFieldKind.TEXT
+    ApiFieldKind.DATE -> RequestFieldKind.DATE
+    ApiFieldKind.DATE_TIME -> RequestFieldKind.DATE_TIME
+    ApiFieldKind.DICTIONARY -> RequestFieldKind.OPTION
+    ApiFieldKind.FILE -> RequestFieldKind.FILE
+    ApiFieldKind.MULTIPLE_FIELD, ApiFieldKind.UNKNOWN -> RequestFieldKind.OTHER
+}

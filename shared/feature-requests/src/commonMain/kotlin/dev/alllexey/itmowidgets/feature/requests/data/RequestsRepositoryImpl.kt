@@ -3,6 +3,10 @@ package dev.alllexey.itmowidgets.feature.requests.data
 import dev.alllexey.itmoapi.myitmo.MyItmoClient
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
+import dev.alllexey.itmowidgets.core.files.AttachmentFiles
+import dev.alllexey.itmowidgets.core.files.AttachmentFolder
+import dev.alllexey.itmowidgets.core.files.AttachmentFolders
+import dev.alllexey.itmowidgets.core.files.AttachmentNames
 import dev.alllexey.itmowidgets.core.network.toMyItmoAppError
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
@@ -10,6 +14,9 @@ import dev.alllexey.itmowidgets.core.result.appResultOf
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
 import dev.alllexey.itmowidgets.feature.requests.data.demo.DemoRequests
+import dev.alllexey.itmowidgets.feature.requests.domain.OpenedRequestFile
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFile
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsAnswer
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsRepository
 import kotlin.concurrent.atomics.AtomicLong
@@ -27,8 +34,10 @@ import kotlinx.coroutines.withContext
 /**
  * One instance per process (the `requestsModule` single): the student's own Заявки through MyItmoApi
  * (`getMyRequests`), the last successful answer in [store] with its time, so the screen and Профиль read it offline.
- * The demo answers from [DemoRequests] and sends nothing. Sign-out removes the file; an answer that lands after it is
- * dropped. Nothing here is logged: request names and office comments are personal.
+ * A request's sheet asks `getMyRequest` and keeps the answer in memory only; its print files come through
+ * `downloadMyRequest` into [files], which keeps the one opened last. The demo answers from [DemoRequests] and sends
+ * nothing. Sign-out removes the file, the answers in memory and the saved print file; an answer that lands after it
+ * is dropped. Nothing here is logged: request names, fields and office comments are personal.
  */
 @OptIn(ExperimentalAtomicApi::class)
 class RequestsRepositoryImpl internal constructor(
@@ -38,9 +47,16 @@ class RequestsRepositoryImpl internal constructor(
     private val currentUser: CurrentUserProvider,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
+    folders: AttachmentFolders,
 ) : RequestsRepository, SessionDataCleaner {
 
+    /** The opened print file, in its own folder of the cache. */
+    private val files: AttachmentFiles = folders.files(AttachmentFolder.REQUESTS)
+
     private val state = MutableStateFlow<Loaded?>(null)
+
+    /** The sheets' answers of this process by request id. */
+    private val details = MutableStateFlow<Map<Long, RequestDetails>>(emptyMap())
     private val lock = Mutex()
     private val generation = AtomicLong(0L)
 
@@ -77,9 +93,53 @@ class RequestsRepositoryImpl internal constructor(
         }
     }
 
+    override fun storedDetails(id: Long): RequestDetails? = details.value[id]
+
+    override suspend fun details(id: Long): AppResult<RequestDetails> {
+        if (demo.isActive()) {
+            return DemoRequests.details(id)?.let { AppResult.Success(it) } ?: AppResult.Failure(AppError.NotFound)
+        }
+        loaded()
+        val started = generation.load()
+        val result = appResultOf({ it.toMyItmoAppError() }) {
+            withContext(dispatchers.io) { client.requests.getMyRequest(id).toDetails(id) }
+        }
+        if (result is AppResult.Success) {
+            lock.withLock { if (generation.load() == started) details.value += id to result.value }
+        }
+        return result
+    }
+
+    override suspend fun download(requestId: Long, file: RequestFile): AppResult<OpenedRequestFile> {
+        val downloadId = file.downloadId ?: return AppResult.Failure(AppError.NotFound)
+        val started = generation.load()
+        val bytes = if (demo.isActive()) {
+            DemoRequests.pdf(downloadId) ?: return AppResult.Failure(AppError.NotFound)
+        } else {
+            loaded()
+            val fetched = appResultOf({ it.toMyItmoAppError() }) {
+                withContext(dispatchers.io) { client.requests.downloadMyRequest(downloadId) }
+            }
+            when (fetched) {
+                is AppResult.Failure -> return fetched
+                is AppResult.Success -> fetched.value
+            }
+        }
+        val mimeType = if (bytes.isPdf()) PDF else OCTET_STREAM
+        return lock.withLock {
+            // Signed out while the file was on its way: it is not saved.
+            if (generation.load() != started) return@withLock AppResult.Failure(AppError.Unauthorized)
+            appResultOf({ AppError.Unknown(it) }) {
+                OpenedRequestFile(files.save(fileName(file, mimeType), mimeType, bytes), mimeType)
+            }
+        }
+    }
+
     override suspend fun clearSessionData() = lock.withLock {
         generation.addAndFetch(1L)
         withContext(dispatchers.io) { store.clear() }
+        files.clear()
+        details.value = emptyMap()
         state.value = Loaded(null)
     }
 
@@ -98,6 +158,7 @@ class RequestsRepositoryImpl internal constructor(
                 }
                 if (read?.owner != null && read.owner != owner) {
                     store.clear()
+                    files.clear()
                     null
                 } else {
                     read
@@ -109,4 +170,19 @@ class RequestsRepositoryImpl internal constructor(
 
     /** The answer in memory: [answer] null before the first successful one. */
     private class Loaded(val answer: RequestsAnswer?)
+
+    private companion object {
+        const val PDF = "application/pdf"
+        const val OCTET_STREAM = "application/octet-stream"
+        val PDF_MAGIC = "%PDF-".encodeToByteArray()
+
+        /** my.itmo answers the application as `application/pdf`; the bytes tell, not the name. */
+        fun ByteArray.isPdf(): Boolean = size >= PDF_MAGIC.size && PDF_MAGIC.indices.all { this[it] == PDF_MAGIC[it] }
+
+        /** my.itmo's file name, safe on the disk, with `.pdf` for a PDF that has another or no extension. */
+        fun fileName(file: RequestFile, mimeType: String): String {
+            val name = AttachmentNames.safe(file.name.ifBlank { "${file.downloadId}" })
+            return if (mimeType == PDF && !name.endsWith(".pdf", ignoreCase = true)) AttachmentNames.safe("$name.pdf") else name
+        }
+    }
 }
