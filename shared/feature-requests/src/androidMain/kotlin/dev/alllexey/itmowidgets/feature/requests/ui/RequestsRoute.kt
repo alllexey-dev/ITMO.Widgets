@@ -7,9 +7,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.alllexey.itmowidgets.core.presentation.RefreshMode
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsViewModel
 
-/** The requests screen over its view model. */
+/** The requests screen over its view model; [onOpen] opens a request's sheet by its id. */
 @Composable
-fun RequestsRoute(viewModel: RequestsViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun RequestsRoute(viewModel: RequestsViewModel, onBack: () -> Unit, onOpen: (Long) -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     RequestsScreen(
         state = state,
@@ -17,6 +17,7 @@ fun RequestsRoute(viewModel: RequestsViewModel, onBack: () -> Unit, modifier: Mo
             onBack = onBack,
             onRefresh = { viewModel.refresh() },
             onRetry = { viewModel.refresh(RefreshMode.Force) },
+            onOpen = onOpen,
         ),
         modifier = modifier,
     )

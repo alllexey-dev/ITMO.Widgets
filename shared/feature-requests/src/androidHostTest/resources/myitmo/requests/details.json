@@ -1,0 +1,29 @@
+{
+  "error_code": 0,
+  "error_message": null,
+  "result": {
+    "request_id": 5003,
+    "request_name": "Справка об обучении",
+    "request_state": "Завершена",
+    "request_status": "Обработана",
+    "request_status_tag": "processed",
+    "request_create_date": "01.12.2026 11:00",
+    "entered_fields": [
+      {"field_id": 11, "name": "Язык справки", "type": "dictionary", "data": "Русский"},
+      {"field_id": 12, "name": "Куда предоставляется", "type": "dictionary", "data": "В банк, По месту работы"},
+      {"field_id": 13, "name": "Количество экземпляров", "type": "number", "data": "2"},
+      {"field_id": 14, "name": "Период обучения с", "type": "date", "data": "01.09.2025"},
+      {"field_id": 15, "name": "Когда удобно забрать", "type": "date_time", "data": "18.12.2026 14:30"},
+      {"field_id": 16, "name": "Скан согласия", "type": "file"},
+      {"field_id": 17, "name": "Комментарий &quot;для офиса&quot;", "type": "text", "data": null},
+      {"field_id": 18, "name": "Дата окончания", "type": "date", "data": "до конца года"},
+      {"field_id": 19, "name": "Блок сведений", "type": "multiple_field", "data": "Сведения 1"}
+    ],
+    "print_files": [
+      {"print_file_name": "Заявление", "print_file_path": 5003},
+      {"print_file_name": "Заявление (копия)", "print_file_path": "5003"},
+      {"print_file_name": "Справка об обучении.pdf", "print_file_path": "5103"},
+      {"print_file_name": "Опись", "print_file_path": "files/print/opis.pdf"}
+    ]
+  }
+}

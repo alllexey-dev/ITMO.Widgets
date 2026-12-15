@@ -1,6 +1,6 @@
 # The Gradle environment of every Android CI job (ci.yml, nightly.yml, dist.yml apk), after actions/checkout:
-# JetBrains 21, Gradle with the basic cache, no toolchain downloads, the build-logic plugins resolved with retries
-# and, with `build-cache`, that job's build cache from `master`.
+# JetBrains 21, Gradle with the basic cache, Maven Central through a mirror, no toolchain downloads, the build-logic
+# plugins resolved with retries and, with `build-cache`, that job's build cache from `master`.
 name: android-setup
 description: JDK, Gradle and the per-job build cache for the Android CI jobs.
 
@@ -41,6 +41,14 @@ runs:
       with:
         cache-provider: basic
         cache-read-only: ${{ github.ref != 'refs/heads/master' || inputs.gradle-home-writer != 'true' }}
+
+    # Maven Central through Google's mirror first: see the init script for why. It applies to every Gradle
+    # invocation of the job, the included builds too.
+    - name: Maven Central mirror
+      shell: bash
+      run: |
+        mkdir -p "$GRADLE_USER_HOME/init.d"
+        cp .github/gradle/maven-central-mirror.init.gradle.kts "$GRADLE_USER_HOME/init.d/"
 
     # Gradle uses only the JDK above: a criteria mismatch fails loudly instead of downloading a toolchain.
     - name: Gradle toolchain without auto-download

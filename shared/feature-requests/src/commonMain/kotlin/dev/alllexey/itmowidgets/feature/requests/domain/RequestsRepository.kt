@@ -11,4 +11,16 @@ interface RequestsRepository {
     fun observe(): Flow<RequestsAnswer?>
 
     suspend fun refresh(): AppResult<RequestsAnswer>
+
+    /** The last [details] answer of request [id] in this process, null before one; never stored on the disk. */
+    fun storedDetails(id: Long): RequestDetails?
+
+    /** The request [id] with its fields and print files, asked from my.itmo on every call. */
+    suspend fun details(id: Long): AppResult<RequestDetails>
+
+    /**
+     * Downloads [file] of the request [requestId] and saves it for the system viewer, replacing the request file
+     * opened before. A file without a download id is `AppError.NotFound`.
+     */
+    suspend fun download(requestId: Long, file: RequestFile): AppResult<OpenedRequestFile>
 }

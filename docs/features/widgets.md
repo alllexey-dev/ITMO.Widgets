@@ -143,9 +143,11 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
   плитку`. The flag survives sign-out; removing the tile from the shade clears it. The tile keeps the system's style.
 - The spoiler is noise in the code's colours, never derived from the pass: on Android small rounded squares in the
   shades between them (`QrBitmapRenderer.renderNoise`), unless a custom image replaces it.
-- iOS: `Динамические цвета` and the spoiler only, no animation or custom image; the noise is random modules drawn
-  like the code, and the code fades in instead of the circle ([degradations](../ios.md#degradations)). Both
-  switches reach placed widgets at once.
+- iOS: `Динамические цвета`, the spoiler and the custom image, no animation; the noise is random modules drawn
+  like the code, and the code fades in instead of the circle ([degradations](../ios.md#degradations)). The image
+  comes from `PhotosPicker` and a square crop with cancel, rotate and confirm, saved as the same 420 x 420 rounded PNG
+  into the App Group, and shows in full colour only: tinted and clear home screens draw the noise
+  ([iOS app](../ios.md#widgets)). The switches and the image reach placed widgets at once.
 
 ## Theme colours
 

@@ -250,6 +250,13 @@ folder, such as a module README, runs nothing. The macOS jobs share one setup,
 `.github/actions/ios-setup` (the pinned Xcode and XcodeGen, JDK, Gradle,
 `~/.konan`).
 
+Every CI job resolves Maven Central through Google's mirror first: both setup
+actions copy `.github/gradle/maven-central-mirror.init.gradle.kts` into the
+Gradle home, and it puts the mirror right before `mavenCentral()` in every
+build. Maven Central answers the runners' shared addresses with 429 whenever a
+job misses the Gradle home cache; an artifact the mirror lacks still comes from
+Maven Central. Local builds are not affected.
+
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` | every PR into `master` | When an Android input changed: `app` (`:app:testGithubDebugUnitTest`, Konsist, the build-logic tests, the androidTest compile, `:app:assembleGithubDebug`) and `unit-shared` (the shared host tests); the screenshot tests of the changed modules (all of them in 3 shards when `designsystem`, `core`, `testing` or the build changed); `verifyIosKlibs` (the iOS main and test klibs). When an iOS input changed (`iosApp/`, `scripts/ios/`, an iOS source set, the build): `ios build` (`scripts/ios/test.sh --ci build`: checks, xcodegen, build-for-testing, no tests). `verify.sh checks` runs on every PR, docs-only included |

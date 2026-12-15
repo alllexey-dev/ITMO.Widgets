@@ -5,6 +5,9 @@ import dev.alllexey.itmoapi.itmoid.TokenStorage
 import dev.alllexey.itmoapi.myitmo.MyItmoClient
 import dev.alllexey.itmoapi.myitmo.MyItmoConfiguration
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
+import dev.alllexey.itmowidgets.core.files.AttachmentFiles
+import dev.alllexey.itmowidgets.core.files.AttachmentFolder
+import dev.alllexey.itmowidgets.core.files.AttachmentFolders
 import dev.alllexey.itmowidgets.core.session.CurrentUser
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
@@ -15,7 +18,11 @@ import dev.alllexey.itmowidgets.testkit.FakeClock
 import dev.alllexey.itmowidgets.testkit.respondJson
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockEngineConfig
+import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,8 +35,9 @@ import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 
 /**
- * Requests over the real MyItmoApi client on a `MockEngine`: my.itmo.ru answers [MY] with [answer], the stored token
- * outlives every test. A fixed [clock] (15 December 2026, 12:00 in Moscow), and a fake file system that outlives a
+ * Requests over the real MyItmoApi client on a `MockEngine`: my.itmo.ru answers [MY] with [answer], a request's
+ * details with [details] and its print file with [downloads]; the stored token outlives every test. A fixed [clock]
+ * (15 December 2026, 12:00 in Moscow), and a fake file system and print-file folder ([saved]) that outlive a
  * [repository] as the device's files outlive the process. [offline] makes every request fail before an answer.
  */
 class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean = false) {
@@ -46,6 +54,15 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
     val files: FileSystem = FakeFileSystem()
     val requests = mutableListOf<HttpRequestData>()
     var answer: String? = null
+
+    /** The JSON of `my/{id}` by request id. */
+    val details = mutableMapOf<Long, String>()
+
+    /** The bytes of `my/{id}/download` by print file id. */
+    val downloads = mutableMapOf<Long, ByteArray>()
+
+    /** The print-file folder of the requests: the one file saved last, as the platform keeps it. */
+    val saved = SavedFiles()
     var offline = false
     var isu: Int? = OWNER
     val demoMode = FakeDemoMode(active = demo)
@@ -61,10 +78,19 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
                 requests += request
                 if (offline) throw IOException("offline")
                 beforeAnswer?.let { beforeAnswer = null; it() }
+                val path = request.url.encodedPath
+                val download = DOWNLOAD.matchEntire(path)?.groupValues?.get(1)?.toLong()
+                val details = DETAILS.matchEntire(path)?.groupValues?.get(1)?.toLong()
                 when {
                     request.url.host != "my.itmo.ru" -> throw AssertionError("Unexpected host ${request.url.host}")
-                    request.url.encodedPath != MY -> throw AssertionError("Unexpected MyITMO request ${request.url.encodedPath}")
-                    else -> respondJson(answer ?: throw AssertionError("No answer for $MY"))
+                    path == MY -> respondJson(answer ?: throw AssertionError("No answer for $MY"))
+                    download != null -> respond(
+                        downloads[download] ?: throw AssertionError("No file $download"),
+                        HttpStatusCode.OK,
+                        headersOf(HttpHeaders.ContentType, "application/pdf"),
+                    )
+                    details != null -> respondJson(this@RequestsHarness.details[details] ?: throw AssertionError("No request $details"))
+                    else -> throw AssertionError("Unexpected MyITMO request $path")
                 }
             }
         },
@@ -91,15 +117,44 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
         user,
         clock,
         dispatchers,
+        AttachmentFolders { folder ->
+            check(folder == AttachmentFolder.REQUESTS) { "Requests saved into $folder" }
+            saved
+        },
     )
 
     /** my.itmo answers [MY] with the fixture [name]. */
     fun answers(name: String) {
-        answer = checkNotNull(javaClass.getResourceAsStream("/myitmo/requests/$name")) { "No fixture $name" }
-            .use { it.readBytes().decodeToString() }
+        answer = fixture(name)
+    }
+
+    /** my.itmo answers `my/{id}` with the fixture [name]. */
+    fun details(id: Long, name: String) {
+        details[id] = fixture(name)
     }
 
     fun paths(): List<String> = requests.filter { it.url.host == "my.itmo.ru" }.map { it.url.encodedPath }
+
+    private fun fixture(name: String): String =
+        checkNotNull(javaClass.getResourceAsStream("/myitmo/requests/$name")) { "No fixture $name" }
+            .use { it.readBytes().decodeToString() }
+
+    /** Keeps only the last saved file, as `AndroidAttachmentFiles` and `IosAttachmentFiles` do. */
+    class SavedFiles : AttachmentFiles {
+        /** The saved file's name, MIME type and bytes; null when nothing is saved. */
+        var file: Triple<String, String, ByteArray>? = null
+        var cleared = 0
+
+        override suspend fun save(name: String, mimeType: String, bytes: ByteArray): String {
+            file = Triple(name, mimeType, bytes)
+            return "content://test.files/requests/$name"
+        }
+
+        override suspend fun clear() {
+            file = null
+            cleared++
+        }
+    }
 
     private class InMemoryTokenStorage(private var tokens: TokenSet?) : TokenStorage {
 
@@ -113,5 +168,7 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
     companion object {
         const val OWNER = 100001
         const val MY = "/api/requests/my"
+        private val DETAILS = Regex("/api/requests/my/(\\d+)")
+        private val DOWNLOAD = Regex("/api/requests/my/(\\d+)/download")
     }
 }

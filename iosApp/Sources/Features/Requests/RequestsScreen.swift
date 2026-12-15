@@ -3,12 +3,17 @@ import SwiftUI
 
 /// `requests_title` (`AppRoutes.Requests`, docs/features/requests.md) over the shared `RequestsViewModel`: the
 /// student's own requests, newest filed first, each with its dates, my.itmo's status in a pill and the office's
-/// comment in full; `requests_open_count` under the title. Rows open nothing yet.
+/// comment in full; `requests_open_count` under the title. A row opens the request's sheet (`RequestSheet`).
 struct RequestsScreen: View {
+    @Environment(AppRouter.self) private var router
     @State private var model = ObservableViewModel(RequestsViewModel.self, state: \.uiState)
 
     var body: some View {
-        RequestsContentView(state: model.state, retry: { model.viewModel.refresh(mode: .force) })
+        RequestsContentView(
+            state: model.state,
+            retry: { model.viewModel.refresh(mode: .force) },
+            open: { router.open(AppRoutes.RequestDetails(requestId: $0)) }
+        )
             .refreshable {
                 await model.pullRefresh({ $0.refresh(mode: .pull) }, while: { $0.uiState.value.refreshing })
             }
@@ -23,6 +28,7 @@ struct RequestsScreen: View {
 struct RequestsContentView: View {
     let state: RequestsUiState
     var retry: () -> Void = {}
+    var open: (Int64) -> Void = { _ in }
 
     var body: some View {
         ItmoScreenStack {
@@ -54,12 +60,15 @@ struct RequestsContentView: View {
 
     private func rows(_ rows: [RequestRow]) -> some View {
         ItmoListGroup(inset: ItmoKit.padding) {
-            ForEach(rows, id: \.id) { RequestRowView(row: $0) }
+            ForEach(rows, id: \.id) { row in
+                Button { open(row.id) } label: { RequestRowView(row: row).contentShape(.rect) }
+                    .buttonStyle(.plain)
+            }
         }
     }
 }
 
-/// One request: the name, the dates, the status pill and the comment, read as one element.
+/// One request: the name, the dates, the status pill and the comment, read as one element; a tap opens its sheet.
 private struct RequestRowView: View {
     let row: RequestRow
 

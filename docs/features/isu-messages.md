@@ -28,7 +28,8 @@ attachment download were not run on a device yet.
   it sends nothing to ISU and ISU keeps it unread; an unread message says so under the body.
 - Links in the body open outside the app (`PlatformActions.openLink` on Android, Safari on iOS). An attachment is
   downloaded and opened in the system viewer: Android `ACTION_VIEW` on a `content://` address of the app's
-  `FileProvider` (`cache/isu-files`), iOS Quick Look on `tmp/isu-files`. Only the last opened file is kept.
+  `FileProvider` (`cache/isu-files`), iOS Quick Look on `tmp/isu-files`, through core's `AttachmentFiles`
+  (`AttachmentFolder.ISU_MESSAGES`; requests use another folder). Only the last opened file is kept.
 - States: loading (Android the list skeleton, iOS the kit's spinner); empty (`Сообщений нет`, `В архиве пусто`);
   `ИСУ не узнаёт вход` with the sign-in icon when ITMO.ID does not sign in (no SSO cookies on the phone, or they
   expired); `Сообщения не загрузились` with the error icon and the error's text. A failed refresh keeps the list and

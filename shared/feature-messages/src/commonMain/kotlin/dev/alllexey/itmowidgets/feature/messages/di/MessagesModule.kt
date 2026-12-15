@@ -12,7 +12,7 @@ import org.koin.dsl.module
 
 /**
  * ISU messages. The platform provides the core types (`IsuWebClient`, `CurrentUserProvider`, `DemoMode`,
- * `AppDispatchers`, `AcademicTimeProvider`) and the feature's `AttachmentFiles` port.
+ * `AppDispatchers`, `AcademicTimeProvider`) and core's `AttachmentFiles` of `AttachmentFolder.ISU_MESSAGES`.
  */
 val messagesModule = module {
     // One instance holds the ISU session; sign-out drops it with the saved attachment.

@@ -166,6 +166,20 @@ and offers no black background ([settings](settings.md#ios-1)). Its `Тема` r
 follows `AppearancePreferences.observeTheme()` and sets `preferredColorScheme` on the root, so sheets and alerts take
 it too. The widget previews in settings inherit that appearance.
 
+The gallery's pass sheet lists the custom spoiler image rows (`settings_qr_custom_image_title`,
+`settings_qr_reset_image_title`). `SettingsScreen` owns the shared `CustomSpoilerViewModel` on the widgets page, as
+Android's gallery entry does. The image row opens the system `PhotosPicker` (no photo library permission), presented
+from the sheet by `CustomSpoilerPicker` (`Features/Settings/Spoiler/`): the picked file is decoded through ImageIO at
+a reduced size with its EXIF orientation (`SpoilerDownsampling`: the shorter side about 1260 pixels, at most 4096
+across, so a 48 MP photo is never decoded whole; JPEG, HEIC, PNG, GIF, TIFF, WebP, AVIF and RAW), and nothing of it is
+copied. `SpoilerCropScreen` is a full-screen square crop with the saved image's rounded corners: drag and pinch (or
+VoiceOver's zoom action), the photo always covering the square, at most 5x; cancel, rotate by 90 degrees, done.
+Cancelling the picker or the crop keeps the old image; a photo ImageIO cannot read says
+`settings_qr_custom_image_failed`. `SpoilerImageRenderer` draws the crop into a 420 x 420 8-bit sRGB PNG with 6 %
+corners, Android's `CustomSpoilerManager` output, written to a temporary file that `IosCustomSpoilerRepository` checks
+(a 420 x 420 PNG of at most 2 MB), moves into the App Group and deletes in every case. The picked photo is never
+logged or uploaded.
+
 ## Connected clients
 
 The profile's `Устройства` row (`AppRoutes.Devices`) pushes `DevicesScreen` (`Features/Connections/`) over the shared
@@ -321,13 +335,16 @@ placeholder state (`AppGroupSnapshot`, `SnapshotReaderTests`).
 | schedule-timeline-v2.json | `ScheduleTimelineWriter` (`:shared:feature-schedule`) on the session, widget options, foreground, cached schedule and after a booking | next-lesson, day, classic list and cards widgets |
 | sport-widget-v1.json | `SportWidgetWriter` (`:shared:feature-sport`) on the session and widget theme, after a booking and as the `sport-widget` refresh step | sport widget |
 | `locks/<name>.lock` | `FileCrossProcessLock` (`flock`), held only around the guarded call and, in the app, only under a background task | app, notification service |
+| .qr-spoiler-v1.png | `IosCustomSpoilerRepository` (`:shared:feature-settings`) from the crop sheet's PNG, replaced whole, then a QR widget reload; the only copy of the picked image | QR widget, the gallery's pass preview |
 | `sport-results/<lesson>-<millis>.json` | `SportResultInbox` in the notification service, one per booked or refused queue lesson, moved in place whole | `AppGroupSportResultInbox` (`:shared:feature-sport`), which moves each into the bell's `SportResultLog` and deletes it |
 
 Keychain (`KeychainSecureStore`, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, never synchronised or restored
 from a backup on another device): `myitmo_tokens` (app and
 notification service; refreshed inside the `myitmo-refresh` lock), `bars_tokens.enc` and `itmo_id_cookies` (app);
 `wifi_credentials.enc`, which earlier builds kept, is deleted on the Wi-Fi sheet's first read and on sign-out.
-Sign-out clears the Keychain items, the App Group files (keeping `locks` and system metadata) and WebKit's data.
+Sign-out clears the Keychain items, the App Group files (keeping `locks`, system metadata and the hidden device
+settings .widget-theme-v1.json and .qr-spoiler-v1.png) and WebKit's data. The spoiler image stays as on Android,
+where no sign-out cleaner deletes `filesDir/qr_custom_spoiler/`: it is a choice for the phone, not the account.
 
 iOS kills a process that is suspended while it holds a `flock` on an App Group file (termination `0xdead10cc`), and
 a token refresh waits for the network with `locks/myitmo-refresh.lock` taken. So in the app `FileCrossProcessLock`
@@ -352,6 +369,12 @@ The widget extension reads App Group files on each timeline request and makes no
   and place, holes in a light plate like the code on a tinted or clear home screen. Options come from
   qr-pass-v1.json, which holds the last pass at any age, as Android's widget draws it: a code older than an hour
   shows like a fresh one, with no caption. Sign-out removes the file with the rest of the App Group container.
+  A custom spoiler image (.qr-spoiler-v1.png, `QrSpoilerImage`) replaces the noise in the code's square in full
+  colour. On the tinted and clear home screens (accented) and the faded Mac desktop (vibrant) the system keeps only
+  alpha, so the opaque photo would be a flat white plate: the widget draws the noise plate there instead, which
+  `WidgetSnapshotTests` checks; `widgetAccentedRenderingMode(.accentedDesaturated)` would show a tinted photo, but
+  the snapshot tests cannot draw it, so it is not used. The in-app pass sheet (`QrPassSheet`) shows the code with no
+  spoiler, as Android's pass sheet does; the image shows in the widget and in the gallery's pass preview.
   Small, medium and large (Android's widget resizes freely from 100 x 100 dp): every size draws the same states,
   the code and the spoiler a square centred in the tile at its height, with the tile's background on both sides of
   the wide medium one and nothing beside it, as on Android; the large tile draws the symbols and captions bigger.
@@ -474,7 +497,8 @@ older than an hour.
 | Pass entry | the `QR-пропуск` tab bar accessory instead of the `Пропуск` FAB | the accessory is the iOS 26 place for it |
 | Colours | static brand scheme | iOS has no wallpaper colours |
 | Placing a widget | the app shows how to add one | iOS lets no app place a widget |
-| QR widget | fade instead of the circle reveal; no custom spoiler image | WidgetKit animates only between entries |
+| QR widget | fade instead of the circle reveal | WidgetKit animates only between entries |
+| QR custom spoiler image | full colour only; the noise on tinted and clear home screens | there the system keeps only alpha, which turns a photo into a flat plate |
 | Widget countdowns | the minutes in the system's full words (`48 минут`), not `48 мин` | the live offset text has no abbreviated style |
 | Widget gallery of the system | the user's own data or a placeholder, no sample | the sample comes from Kotlin, which the extension does not link |
 | QR tile | the Control opens the pass, cannot draw the code | a Control shows only a symbol and a title |
