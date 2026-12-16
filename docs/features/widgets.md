@@ -5,7 +5,7 @@ gallery](../settings.md#widgets-gallery).
 
 Six home-screen widgets: the next lesson (`Пара`, small and medium), the day (`Расписание на день`, large), the
 cards (`Карточки`, Android 4 x 2 to 4 x 4, iOS medium and large) and sport (`Спорт`, small and medium), labelled beta (`(бета)` in the
-picker names, a `Бета` pill in the gallery); the classic list `Список пар` of 2.2; and the QR pass (Android resizable from 100 x 100 dp, iOS small, medium and large). Android draws them as RemoteViews (ADR 0027) from
+picker names, a `Бета` pill in the gallery); the classic list `Список пар` of 2.2; and the QR pass (Android resizable from 100 x 100 dp, iOS small, medium and large). From Android 12 each declares its default cells (`targetCellWidth`/`Height`: the cards and the day 4 x 4, the next lesson, the list and sport 4 x 2, the QR pass 2 x 2) and, so a wide launcher grid does not stretch it, a largest width (`maxResizeWidth`, 640 dp, the content column's). Android draws them as RemoteViews (ADR 0027) from
 WorkManager workers and alarms; the app never registers a widget host. iOS draws them in WidgetKit from App Group
 timelines ([iOS widgets](../ios.md#widgets)).
 
@@ -133,6 +133,15 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
   pass; no network request or widget registration. It reflects every change at once; a tap reveals or hides the
   sample, a changed animation plays once, motion stops when the screen is hidden.
 - Animation and custom-image rows are disabled while the spoiler is off.
+- Size: placed at 2 x 2 from Android 12 (`targetCellWidth`/`Height`), resizable from 100 x 100 dp to 400 x 400 dp.
+  The code is a square of the shorter side (the image scales to fit); `QrWidgetLayout` keeps an 8 dp margin, 4 dp
+  when the shorter side is under 140 dp, set on every render from the launcher's sizes (`widgetShortSide`,
+  `WidgetSizes.kt`). A resize (`onAppWidgetOptionsChanged`) redraws from the cache in the same state, with no
+  request; during a reveal the frames keep the margin and the settled render applies the new one.
+- Samsung's Flex Window (the Flip5's and later cover screen) lists a widget only with Samsung's
+  `com.samsung.android.appwidget.provider` meta-data and a `keyguard` provider of at least 352 x 339 dp, which would
+  change the widget everywhere else; it is not declared, so the widget needs Good Lock there
+  ([ADR 0045](../adr/0045-adaptive-layout.md)).
 - Custom spoiler image (`core/qr/CustomSpoilerManager`): the photo picker (document picker on older devices), then a
   square crop with cancel, rotate and confirm; cancelling either step keeps the old image. Saved atomically as a
   bounded 420 x 420 PNG; widgets refresh only after success, a failed replacement keeps the previous image.

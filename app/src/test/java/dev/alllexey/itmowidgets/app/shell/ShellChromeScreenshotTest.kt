@@ -23,6 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
@@ -63,7 +66,8 @@ import org.robolectric.annotation.Config
  * and, where recorded, the narrow one), with every action at least 48 dp. The tab roots are the real frames over
  * synthetic content. The whole screen is captured, so a sheet's own window is in the picture. No preview renders
  * these, so `references.txt` lists them for `DebugToolsScreenshotTest`'s baseline check. A case with `foldable` is
- * also captured in the foldable windows ([PreviewAppearance.Foldables]) in every run.
+ * also captured in the foldable windows ([PreviewAppearance.Foldables]) in every run; a `coverOnly` case only on the
+ * cover screen ([PreviewAppearance.Cover]), for what only a window of a compact height does.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(application = PreviewHostApplication::class)
@@ -75,6 +79,7 @@ class ShellChromeScreenshotTest(private val case: Case, private val appearance: 
         val stack: ShellBackStack,
         val gesture: Gesture = Gesture.None,
         val foldable: Boolean = false,
+        val coverOnly: Boolean = false,
     ) {
         Bar("ShellBar", ShellSurface.Tabs(demoBanner = false), ShellBackStack(), foldable = true),
         Overlay("ShellOverlay", ShellSurface.Tabs(demoBanner = false), ShellBackStack().open(AppRoutes.Friends)),
@@ -93,10 +98,19 @@ class ShellChromeScreenshotTest(private val case: Case, private val appearance: 
             ShellBackStack().open(AppRoutes.Friends).open(AppRoutes.Settings()),
             Gesture.HalfwayBack,
         ),
+
+        /** Сегодня on the cover screen scrolled up: the compact root header has scrolled away (ADR 0045). */
+        Scrolled(
+            "ShellScrolled",
+            ShellSurface.Tabs(demoBanner = true),
+            ShellBackStack(),
+            Gesture.ScrollUp,
+            coverOnly = true,
+        ),
     }
 
     /** What the finger does before the capture. */
-    enum class Gesture { None, HalfwayBack }
+    enum class Gesture { None, HalfwayBack, ScrollUp }
 
     private val window = object : ExternalResource() {
         override fun before() {
@@ -122,6 +136,10 @@ class ShellChromeScreenshotTest(private val case: Case, private val appearance: 
         when (case.gesture) {
             Gesture.None -> Unit
             Gesture.HalfwayBack -> holdBackHalfway()
+            Gesture.ScrollUp -> {
+                compose.onNodeWithTag(ShellTags.TAB_CONTENT).performTouchInput { swipeUp() }
+                compose.waitForIdle()
+            }
         }
 
         captureScreenRoboImage(AppScreenshotRule.appBaselines.file(case.base, appearance), ShotsCompare.options)
@@ -144,8 +162,12 @@ class ShellChromeScreenshotTest(private val case: Case, private val appearance: 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}_{1}")
         fun cases(): List<Array<Any>> = Case.entries.flatMap { case ->
-            AppScreenshotRule.appBaselines.appearances(case.base, ShotsRun.fullMatrix, case.foldable)
-                .map { arrayOf(case, it) }
+            val appearances = if (case.coverOnly) {
+                listOf(PreviewAppearance.Cover)
+            } else {
+                AppScreenshotRule.appBaselines.appearances(case.base, ShotsRun.fullMatrix, case.foldable)
+            }
+            appearances.map { arrayOf(case, it) }
         }
 
         /**

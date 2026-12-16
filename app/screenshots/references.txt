@@ -13,6 +13,7 @@ ShellPaneSchedule
 ShellPaneSettings
 ShellPassSheet
 ShellPredictiveBack
+ShellScrolled
 ShellSheet
 Widget_next-small-off
 Widget_next-medium-off

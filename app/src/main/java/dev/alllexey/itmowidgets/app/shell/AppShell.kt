@@ -33,6 +33,7 @@ import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.navigation.AppTab
 import dev.alllexey.itmowidgets.core.navigation.ShellSurface
 import dev.alllexey.itmowidgets.core.platform.AndroidPlatformActions
+import dev.alllexey.itmowidgets.designsystem.host.ChromeHeight
 import dev.alllexey.itmowidgets.designsystem.host.ItmoComposeHost
 import dev.alllexey.itmowidgets.designsystem.host.LocalPlatformActions
 import dev.alllexey.itmowidgets.designsystem.host.LocalWindowLayout
@@ -123,6 +124,7 @@ internal fun ShellContent(
                             selected = state.tab,
                             navigation = window.tabNavigation,
                             covered = covered,
+                            compact = window.chromeHeight == ChromeHeight.COMPACT,
                             demoBanner = surface.demoBanner,
                             onSelect = navigator::select,
                             onDemoSignIn = onDemoSignIn,

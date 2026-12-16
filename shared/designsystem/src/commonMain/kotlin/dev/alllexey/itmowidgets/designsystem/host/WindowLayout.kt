@@ -13,6 +13,13 @@ enum class WindowHeightClass { COMPACT, MEDIUM, EXPANDED }
 enum class TabNavigation { BAR, RAIL }
 
 /**
+ * How much height the frame around the content takes (ADR 0045): [REGULAR], or [COMPACT] on a short window (a flip
+ * phone's cover screen, a phone in landscape), where the root header is lower and scrolls away with the content, the
+ * bar shows its icons without labels and the demo banner keeps to one line.
+ */
+enum class ChromeHeight { REGULAR, COMPACT }
+
+/**
  * The window the screens are laid out in, as plain size classes: the Android shell derives it from the window size
  * class of `currentWindowAdaptiveInfo` and provides it as [LocalWindowLayout], so shared code never sees an
  * `androidx.window` type. The breakpoints and what changes at each are ADR 0045.
@@ -31,11 +38,21 @@ data class WindowLayout(val width: WindowWidthClass, val height: WindowHeightCla
             TabNavigation.BAR
         }
 
+    /**
+     * The chrome is compact below [COMPACT_CHROME_HEIGHT_DP] of window height, whatever the width: the cover screen
+     * of a flip phone (about 360 x 374 dp) and a phone in landscape (360-430 dp tall) alike.
+     */
+    val chromeHeight: ChromeHeight
+        get() = if (height == WindowHeightClass.COMPACT) ChromeHeight.COMPACT else ChromeHeight.REGULAR
+
     companion object {
         const val MEDIUM_WIDTH_DP = 600
         const val EXPANDED_WIDTH_DP = 840
         const val MEDIUM_HEIGHT_DP = 480
         const val EXPANDED_HEIGHT_DP = 900
+
+        /** Where the chrome stops being compact: Material's compact height, the same breakpoint as [MEDIUM_HEIGHT_DP]. */
+        const val COMPACT_CHROME_HEIGHT_DP = MEDIUM_HEIGHT_DP
 
         /** A phone in portrait: what a composition outside the shell (a preview, a kit test) gets. */
         val Phone = WindowLayout(WindowWidthClass.COMPACT, WindowHeightClass.MEDIUM)

@@ -26,4 +26,7 @@ fun AppWidgetManager.widgetSizes(widgetId: Int): List<SizeF> {
 /** The narrowest width the launcher may draw a widget in, 0 when it does not say. */
 fun AppWidgetManager.widgetWidth(widgetId: Int): Float = widgetSizes(widgetId).minOfOrNull { it.width } ?: 0f
 
+/** The shorter side of the smallest size the launcher may draw a widget in, 0 when it does not say. */
+fun AppWidgetManager.widgetShortSide(widgetId: Int): Float = widgetSizes(widgetId).minOfOrNull { minOf(it.width, it.height) } ?: 0f
+
 private fun Bundle.dp(key: String): Float = getInt(key, 0).toFloat()

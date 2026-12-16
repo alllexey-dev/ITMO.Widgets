@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -33,6 +35,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.toUiText
@@ -90,6 +93,10 @@ object QrPassTestTags {
  * code was loaded, that a new one is loading, or that it is the last one while there is no network, with `Обновить`
  * at its end. No validity or countdown. Stateless; [QrPassRoute] feeds it.
  *
+ * The square is also no taller than the sheet's height left under the holder, down to [AreaMinSize], so on a short
+ * window (a flip phone's cover screen, a phone in landscape) the whole code shows without scrolling; the instruction
+ * and the line follow under it.
+ *
  * While a new code loads the shown one stays as it is, with nothing drawn over it, so a turnstile still reads it; only
  * the line shows the progress. The code is the flow's hero: one that arrives into an empty area while the sheet is
  * open grows and fades in on [ItmoTheme.heroMotionScheme]; a code that replaces another, one already there on the
@@ -108,22 +115,51 @@ fun QrPassSheetContent(
             title = stringResource(Res.string.qr_pass_sheet_title),
             close = SheetClose(stringResource(Res.string.common_close), onClose),
         ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = ItmoTheme.spacing.screenMargin)
-                    .padding(bottom = ItmoTheme.spacing.compact),
-                verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
-            ) {
-                Holder(state)
-                PassArea(state, onRefresh)
-                StatusLine(state.status, onRefresh)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val bottom = ItmoTheme.spacing.compact
+                val viewport = maxHeight
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = ItmoTheme.spacing.screenMargin)
+                        .padding(bottom = bottom),
+                ) {
+                    PassBody(state, onRefresh, room = if (viewport == Dp.Infinity) null else viewport - bottom)
+                }
             }
         }
         ItmoSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
     }
 }
+
+/**
+ * The holder, then the area with the instruction and the line, [ItmoTheme.spacing]'s `content` apart. With a bounded
+ * [room] (the visible height of the scrolling body) the area's square fits what the holder leaves of it.
+ */
+@Composable
+private fun PassBody(state: QrPassUiState, onRefresh: () -> Unit, room: Dp?) {
+    val gap = ItmoTheme.spacing.content
+    SubcomposeLayout(Modifier.fillMaxWidth()) { constraints ->
+        val loose = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+        val holder = subcompose(PassSlot.HOLDER) { Holder(state) }.map { it.measure(loose) }
+        val holderHeight = holder.sumOf { it.height }.let { if (it > 0) it + gap.roundToPx() else 0 }
+        val maxSide = room?.let { (it.roundToPx() - holderHeight).coerceAtLeast(AreaMinSize.roundToPx()) }
+        val rest = subcompose(PassSlot.REST) {
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                PassArea(state, onRefresh, maxSide)
+                StatusLine(state.status, onRefresh)
+            }
+        }.map { it.measure(loose) }
+        val width = constraints.maxWidth
+        layout(width, holderHeight + rest.sumOf { it.height }) {
+            holder.forEach { it.placeRelative(0, 0) }
+            rest.forEach { it.placeRelative(0, holderHeight) }
+        }
+    }
+}
+
+private enum class PassSlot { HOLDER, REST }
 
 @Composable
 private fun Holder(state: QrPassUiState) {
@@ -137,7 +173,7 @@ private fun Holder(state: QrPassUiState) {
 }
 
 @Composable
-private fun PassArea(state: QrPassUiState, onRefresh: () -> Unit) {
+private fun PassArea(state: QrPassUiState, onRefresh: () -> Unit, maxSide: Int?) {
     val code = state.code
     val matrix = rememberQrMatrix(code?.hex)
     val shown = remember { ShownCodes() }
@@ -147,7 +183,7 @@ private fun PassArea(state: QrPassUiState, onRefresh: () -> Unit) {
         if (drawsCode) shown.any = true
     }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.passArea().testTag(QrPassTestTags.AREA), contentAlignment = Alignment.Center) {
+        Box(Modifier.passArea(maxSide).testTag(QrPassTestTags.AREA), contentAlignment = Alignment.Center) {
             val status = state.status
             when {
                 code != null && matrix != null -> key(code.hex) {
@@ -298,17 +334,22 @@ private fun rememberQrMatrix(hex: String?): List<List<Boolean>>? = remember(hex)
 }
 
 /**
- * A square of [AREA_WIDTH_FRACTION] of the width, at most [AreaMaxSize]. A layout of its own, since
- * `fillMaxWidth(0.8f)` and `widthIn(max)` in either order give a different size on wide windows.
+ * A square of [AREA_WIDTH_FRACTION] of the width, at most [AreaMaxSize] and at most [maxSide] px when the height is
+ * short. A layout of its own, since `fillMaxWidth(0.8f)` and `widthIn(max)` in either order give a different size on
+ * wide windows.
  */
-private fun Modifier.passArea(): Modifier = layout { measurable, constraints ->
-    val side = min((constraints.maxWidth * AREA_WIDTH_FRACTION).roundToInt(), AreaMaxSize.roundToPx())
+private fun Modifier.passArea(maxSide: Int?): Modifier = layout { measurable, constraints ->
+    val byWidth = min((constraints.maxWidth * AREA_WIDTH_FRACTION).roundToInt(), AreaMaxSize.roundToPx())
+    val side = if (maxSide == null) byWidth else min(byWidth, maxSide)
     val placeable = measurable.measure(Constraints.fixed(side, side))
     layout(side, side) { placeable.place(0, 0) }
 }
 
 private const val AREA_WIDTH_FRACTION = 0.8f
 private val AreaMaxSize = 240.dp
+
+/** The smallest square a short sheet shrinks the code to; below it the sheet scrolls instead. */
+private val AreaMinSize = 160.dp
 private val ButtonIconSize = 18.dp
 
 /** Where a revealed code starts growing from, as a fraction of its size. */

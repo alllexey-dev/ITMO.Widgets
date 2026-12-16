@@ -114,7 +114,7 @@ A preview is captured in the phone appearances of `PreviewAppearance.All`, at th
   every tone and accent, the token sets. A kit component in its ordinary state is checked through the screens that
   use it, so a kit preview that only repeats a screen's state does not belong in `shared/designsystem`.
 - As of December 2026: 1215 phone baselines (458 previews in light and dark, 299 of them also in `green-narrow`)
-  and 28 foldable ones, 118 MB in all. `shared/designsystem` has 93 previews and 279 baselines.
+  and 34 foldable ones, 118 MB in all. `shared/designsystem` has 93 previews and 279 baselines.
 
 ### Foldable windows
 
@@ -128,6 +128,11 @@ screen). They run in every `shots` run, without `-Pshots.appearance=full`.
   opt in, so the set stays small. The shell's `unfolded` captures show the tabs on the rail and Сегодня's capped
   column (ADR 0045); the tab roots' captures are the screens alone, without the shell's chrome (`TodayScreen_now`
   without its frame, so it is not capped there).
+- The compact chrome of a short window ([design](design.md#short-windows)) shows in the `cover` captures: the
+  48 dp root header and bar, the one-line demo banner, the pass sheet's code fitted to its height. `ShellScrolled`
+  (a `coverOnly` case of `ShellChromeScreenshotTest`) is the one capture in `cover` alone: Сегодня scrolled up, the
+  header gone. `ItmoPreview` provides a foldable appearance's size classes as `LocalWindowLayout`, so the tab roots'
+  `cover` captures have the compact header too; the phone appearances get a phone.
 - The two panes have `unfolded` captures only (`ShellPanesScreenshotTest`, real screens over their samples):
   `ShellPaneList` (Зачётка beside its placeholder), `ShellPaneRecordbook` (Зачётка and a subject),
   `ShellPaneSchedule` (Расписание and a person's card), `ShellPaneSettings` (`Настройки` and `О приложении`),
