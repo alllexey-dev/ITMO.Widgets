@@ -309,7 +309,9 @@ A snapshot test records a view in the appearances it passes to `assertAppearance
   are the widgets'. Before this rule, 1080 (426, 401, 133, 120), 177 MB.
 - Time on one Mac (one run each): the `SnapshotTests` target took 21.4 min before and 11.7 min after, the whole
   test step of a local `scripts/ios/test.sh` 23.8 min before and 13.3 min after.
-- The `ios tests` CI job on `master` took about 51 minutes before this rule.
+- The `ios tests` CI job on `master` took about 50 minutes before this rule (49 min 47 s and 51 min 27 s in two
+  runs) and 36 min 33 s in the first run after it; of that, the `test.sh --ci` step took 47 min before and 34 min
+  after.
 
 ## Baseline profiles
 
