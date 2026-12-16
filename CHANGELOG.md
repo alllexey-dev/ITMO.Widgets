@@ -123,6 +123,9 @@ publication or deployment.
   opts in: dark stays on the anchors (Сегодня, the schedule feed and lesson sheet, the pass sheet, Профиль, the
   widgets) and the screens about colour, AX1 on rows, forms and long texts, and dark AX1 only on the widgets
   ([docs](docs/testing.md#ios-snapshot-appearances)).
+- For developers: an iOS test that hangs no longer stalls `scripts/ios/test.sh`: each test has an execution time
+  allowance (2 minutes, 10 in `ui`), after which it fails with a spindump in the result bundle and the run goes on
+  ([docs](docs/testing.md#ios-test-timeouts)).
 
 ## 2.3.9 — 2026-12-13
 
