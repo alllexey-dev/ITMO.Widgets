@@ -7,7 +7,9 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelOutcome
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetPresenter.CancelState
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsRepository
 import dev.alllexey.itmowidgets.shared.feature.requests.RequestsStrings
 import kotlinx.coroutines.Job
@@ -26,6 +28,8 @@ import kotlinx.coroutines.launch
  * list at once, then the fields and print files my.itmo answers. An answer of this process is shown at once and asked
  * again; a failure with nothing kept is the sheet's error with `Повторить`, with an answer kept it changes nothing. A
  * tap on a print file downloads it and asks the platform to open it ([events]); a failed download says why on the file.
+ * `Отменить заявку` asks first ([askCancel]), then withdraws the request once ([confirmCancel]); the repository reads
+ * the list again and, after a lost answer, tells from it whether the request is gone.
  */
 class RequestSheetViewModel(
     private val repository: RequestsRepository,
@@ -50,6 +54,8 @@ class RequestSheetViewModel(
             downloading = model.downloading,
             failed = model.failed,
             time = time,
+            cancel = model.cancel,
+            asking = model.asking,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, RequestSheetUiState())
 
@@ -89,6 +95,46 @@ class RequestSheetViewModel(
         model.update { it.copy(failed = it.failed + (key to UiText.Res(RequestsStrings.requests_file_no_viewer))) }
     }
 
+    /** `Отменить заявку` under the header: asks first, while the sheet offers it. */
+    fun askCancel() {
+        if (offered()) model.update { it.copy(asking = true) }
+    }
+
+    /** `Назад` in the question. */
+    fun dismissCancel() {
+        model.update { it.copy(asking = false) }
+    }
+
+    /** `Отменить заявку` in the question: withdraws the request once, only while the sheet still offers it. */
+    fun confirmCancel() {
+        val id = model.value.id ?: return
+        val asked = model.value.asking
+        model.update { it.copy(asking = false) }
+        if (!asked || !offered()) return
+        model.update { it.copy(cancel = CancelState.Sending) }
+        viewModelScope.launch {
+            val outcome = repository.cancel(id)
+            model.update { it.copy(cancel = CancelState.Done(outcome)) }
+        }
+    }
+
+    /** `Проверить ещё раз` after a cancel whose answer was lost and the list could not tell. */
+    fun checkCancelAgain() {
+        val id = model.value.id ?: return
+        val state = model.value.cancel as? CancelState.Done ?: return
+        val outcome = state.outcome as? RequestCancelOutcome.Unconfirmed ?: return
+        model.update { it.copy(cancel = CancelState.Checking(outcome.check)) }
+        viewModelScope.launch {
+            val check = repository.checkCancelled(id)
+            model.update { it.copy(cancel = CancelState.Done(RequestCancelOutcome.Unconfirmed(check))) }
+        }
+    }
+
+    /** The button is there and idle: my.itmo's answer says the request is open and no cancel is on its way. */
+    private fun offered(): Boolean = model.value.let {
+        (RequestSheetPresenter.cancel(it.details, it.cancel) as? RequestCancelUi.Offered)?.inProgress == false
+    }
+
     private fun load() {
         val id = model.value.id ?: return
         if (loading?.isActive == true) return
@@ -108,5 +154,7 @@ class RequestSheetViewModel(
         val failure: AppError? = null,
         val downloading: String? = null,
         val failed: Map<String, UiText> = emptyMap(),
+        val cancel: CancelState = CancelState.Idle,
+        val asking: Boolean = false,
     )
 }

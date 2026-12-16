@@ -10,12 +10,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
 import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoActivityIndicator
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialogSurface
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetClose
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
@@ -29,6 +34,8 @@ import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCancelQuestion
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCancelUi
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFieldRow
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFileRow
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFileStatus
@@ -50,6 +57,14 @@ data class RequestSheetActions(
     val onRetry: () -> Unit = {},
     /** A print file by its [RequestFileRow.key]. */
     val onFile: (String) -> Unit = {},
+    /** `Отменить заявку` under the header: asks first. */
+    val onCancel: () -> Unit = {},
+    /** `Отменить заявку` in the question. */
+    val onConfirmCancel: () -> Unit = {},
+    /** `Назад` in the question, back or a tap outside. */
+    val onDismissCancel: () -> Unit = {},
+    /** `Проверить ещё раз` after a lost answer the list could not tell about. */
+    val onCheckCancel: () -> Unit = {},
 )
 
 /** Tags for host tests. */
@@ -57,11 +72,14 @@ object RequestSheetTestTags {
     const val FILE = "request_sheet_file"
     const val FIELD = "request_sheet_field"
     const val STATE = "request_sheet_state"
+    const val CANCEL = "request_sheet_cancel"
+    const val CANCEL_NOTE = "request_sheet_cancel_note"
 }
 
 /**
- * A request's sheet (docs/features/requests.md#sheet): the name, the dates and my.itmo's status; the office's comment
- * in full; the print files (the application, a ready document) that a tap downloads and opens, with a spinner while
+ * A request's sheet (docs/features/requests.md#sheet): the name, the dates and my.itmo's status; `Отменить заявку`
+ * while my.itmo says the request is open, which asks first, and what the cancel ended with; the office's comment in
+ * full; the print files (the application, a ready document) that a tap downloads and opens, with a spinner while
  * one loads and the reason when it failed; the fields as entered. Stateless; [RequestSheetRoute] feeds it.
  */
 @Composable
@@ -80,6 +98,7 @@ fun RequestSheetContent(state: RequestSheetUiState, actions: RequestSheetActions
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
         ) {
             state.header?.let { Header(it) }
+            state.cancel?.let { Cancel(it, actions) }
             state.notice?.let { notice ->
                 SectionHeader(text(RequestsStrings.requests_sheet_comment))
                 ListGroup {
@@ -111,6 +130,73 @@ fun RequestSheetContent(state: RequestSheetUiState, actions: RequestSheetActions
             }
         }
     }
+    state.cancelQuestion?.let { question ->
+        ConfirmDialog(
+            title = text(RequestsStrings.requests_cancel_question),
+            confirmLabel = text(RequestsStrings.requests_cancel),
+            dismissLabel = text(CoreStrings.common_back),
+            onConfirm = actions.onConfirmCancel,
+            onDismiss = actions.onDismissCancel,
+            text = question.text.asString(),
+        )
+    }
+}
+
+/** The question before the cancel without its window, as [RequestSheetContent] asks it: for the previews. */
+@Composable
+internal fun RequestCancelQuestionSurface(question: RequestCancelQuestion, actions: RequestSheetActions = RequestSheetActions()) {
+    ConfirmDialogSurface(
+        title = text(RequestsStrings.requests_cancel_question),
+        confirmLabel = text(RequestsStrings.requests_cancel),
+        dismissLabel = text(CoreStrings.common_back),
+        onConfirm = actions.onConfirmCancel,
+        onDismiss = actions.onDismissCancel,
+        text = question.text.asString(),
+    )
+}
+
+/**
+ * The cancel under the header: `Отменить заявку` (a spinner while it is on its way) with why the last one withdrew
+ * nothing; `Заявка отменена`; or a lost answer the list could not tell about, with `Проверить ещё раз`.
+ */
+@Composable
+private fun Cancel(cancel: RequestCancelUi, actions: RequestSheetActions) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = ItmoTheme.spacing.related),
+        verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
+    ) {
+        when (cancel) {
+            is RequestCancelUi.Offered -> {
+                ProgressButton(
+                    label = text(RequestsStrings.requests_cancel),
+                    onClick = actions.onCancel,
+                    modifier = Modifier.testTag(RequestSheetTestTags.CANCEL),
+                    style = ProgressButtonStyle.Outlined,
+                    inProgress = cancel.inProgress,
+                )
+                cancel.problem?.let { CancelNote(it.asString(), ItmoTheme.colorScheme.error) }
+            }
+            is RequestCancelUi.Cancelled -> {
+                if (cancel.pill) StatusPill(text(RequestsStrings.requests_cancelled), tone = Tone.Neutral)
+                cancel.text?.let { CancelNote(it.asString(), ItmoTheme.colorScheme.onSurfaceVariant) }
+            }
+            is RequestCancelUi.Unknown -> {
+                CancelNote(cancel.text.asString(), ItmoTheme.colorScheme.onSurface)
+                ProgressButton(
+                    label = text(RequestsStrings.requests_check_again),
+                    onClick = actions.onCheckCancel,
+                    modifier = Modifier.testTag(RequestSheetTestTags.CANCEL),
+                    style = ProgressButtonStyle.Outlined,
+                    inProgress = cancel.checking,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CancelNote(note: String, color: Color) {
+    Text(note, Modifier.testTag(RequestSheetTestTags.CANCEL_NOTE), color = color, style = ItmoTheme.typography.bodyMedium)
 }
 
 /** The name, the dates and the status pill, read as one heading. */

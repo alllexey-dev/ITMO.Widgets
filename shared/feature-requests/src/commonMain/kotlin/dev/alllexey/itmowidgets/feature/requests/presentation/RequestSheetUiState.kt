@@ -4,14 +4,42 @@ import dev.alllexey.itmowidgets.core.text.UiText
 
 /**
  * The sheet of one request (docs/features/requests.md#sheet). [header] is the request's name, dates and status, from
- * the stored list at once (from my.itmo's answer for a request the list lacks), null until either is there; [notice]
- * the office's comment in full; [content] the files and fields my.itmo answers for the request.
+ * the stored list at once (from my.itmo's answer for a request the list lacks), null until either is there; [cancel]
+ * the cancel under the header, null when there is none; [notice] the office's comment in full; [content] the files
+ * and fields my.itmo answers for the request. [cancelQuestion] is the question before the cancel, while it is asked.
  */
 data class RequestSheetUiState(
     val header: RequestHeader? = null,
+    val cancel: RequestCancelUi? = null,
     val notice: String? = null,
     val content: RequestSheetContent = RequestSheetContent.Loading,
+    val cancelQuestion: RequestCancelQuestion? = null,
 )
+
+/** The cancel of a request (docs/features/requests.md#cancel) as the sheet shows it under the header. */
+sealed interface RequestCancelUi {
+    /**
+     * `Отменить заявку`: my.itmo's answer says the request is neither processed nor rejected. [inProgress] while the
+     * cancel is on its way (a spinner, taps do nothing); [problem] why the last one withdrew nothing: My ITMO's
+     * refusal as it wrote it, an error, or a lost answer with the request unchanged in the list.
+     */
+    data class Offered(val inProgress: Boolean = false, val problem: UiText? = null) : RequestCancelUi
+
+    /**
+     * Withdrawn: `Заявка отменена` in a pill ([pill]; false when the header already says it, for a request gone from
+     * the list), [text] the lost answer's note when the list told it.
+     */
+    data class Cancelled(val text: UiText? = null, val pill: Boolean = true) : RequestCancelUi
+
+    /**
+     * The answer was lost and the list cannot tell whether the request is withdrawn: [text] says why, with
+     * `Проверить ещё раз` ([checking] while that reads the list); the app does not offer the cancel again.
+     */
+    data class Unknown(val text: UiText, val checking: Boolean = false) : RequestCancelUi
+}
+
+/** `Отменить заявку?` over [text], which names the request and says that a cancel cannot be undone. */
+data class RequestCancelQuestion(val text: UiText)
 
 /** [dates] is `Подана 12 ноября · обновлена 3 декабря`, null for a request the stored list lacks. */
 data class RequestHeader(val name: String, val dates: UiText?, val status: UiText, val open: Boolean)

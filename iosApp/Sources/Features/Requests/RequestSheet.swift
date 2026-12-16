@@ -3,8 +3,9 @@ import Shared
 import SwiftUI
 
 /// A request's sheet (`AppRoutes.RequestDetails`, docs/features/requests.md#sheet) over the shared
-/// `RequestSheetViewModel`: the name, the dates and my.itmo's status; the office's comment in full; the print files
-/// (the application, a ready document), which a tap downloads and shows in Quick Look; the fields as entered.
+/// `RequestSheetViewModel`: the name, the dates and my.itmo's status; `requests_cancel` while my.itmo says the request
+/// is open, which asks first, and what the cancel ended with; the office's comment in full; the print files (the
+/// application, a ready document), which a tap downloads and shows in Quick Look; the fields as entered.
 struct RequestSheet: View {
     let id: Int64
     @State private var model = ObservableViewModel(RequestSheetViewModel.self, state: \.uiState)
@@ -15,8 +16,27 @@ struct RequestSheet: View {
             RequestSheetContentView(
                 state: model.state,
                 retry: { model.viewModel.retry() },
-                open: { model.viewModel.openFile(key: $0) }
+                open: { model.viewModel.openFile(key: $0) },
+                cancel: { model.viewModel.askCancel() },
+                checkCancel: { model.viewModel.checkCancelAgain() }
             )
+        }
+        .alert(
+            Text(verbatim: AppStrings.string("requests_cancel_question")),
+            isPresented: Binding(
+                get: { model.state.cancelQuestion != nil },
+                set: { if !$0 { model.viewModel.dismissCancel() } }
+            ),
+            presenting: model.state.cancelQuestion
+        ) { _ in
+            Button(role: .destructive) { model.viewModel.confirmCancel() } label: {
+                Text(verbatim: AppStrings.string("requests_cancel"))
+            }
+            Button(role: .cancel) { model.viewModel.dismissCancel() } label: {
+                Text(verbatim: AppStrings.string("common_back"))
+            }
+        } message: { question in
+            Text(verbatim: question.text.resolved)
         }
         .quickLookPreview($file)
         .observing(model)
@@ -41,10 +61,15 @@ struct RequestSheetContentView: View {
     let state: RequestSheetUiState
     var retry: () -> Void = {}
     var open: (String) -> Void = { _ in }
+    var cancel: () -> Void = {}
+    var checkCancel: () -> Void = {}
 
     var body: some View {
         if let header = state.header {
             RequestSheetHeader(header: header)
+        }
+        if let state = state.cancel {
+            RequestCancelView(cancel: state, ask: cancel, check: checkCancel)
         }
         if let notice = state.notice {
             ItmoSectionHeader(title: AppStrings.string("requests_sheet_comment"))
@@ -110,6 +135,60 @@ private struct RequestSheetHeader: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("requests.sheet.header")
+    }
+}
+
+/// The cancel under the header: `requests_cancel` (a spinner while it is on its way) with why the last one withdrew
+/// nothing; `requests_cancelled`; or a lost answer the list could not tell about, with `requests_check_again`.
+private struct RequestCancelView: View {
+    let cancel: RequestCancelUi
+    let ask: () -> Void
+    let check: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: ItmoSpacing.related) {
+            switch onEnum(of: cancel) {
+            case let .offered(offered):
+                button("requests_cancel", inProgress: offered.inProgress, action: ask)
+                    .accessibilityIdentifier("requests.sheet.cancel")
+                if let problem = offered.problem {
+                    note(problem.resolved, style: AnyShapeStyle(ItmoColor.error))
+                }
+            case let .cancelled(cancelled):
+                if cancelled.pill {
+                    ItmoStatusPill(pill: ItmoPill(text: AppStrings.string("requests_cancelled"), tone: .neutral))
+                }
+                if let text = cancelled.text {
+                    note(text.resolved, style: AnyShapeStyle(.secondary))
+                }
+            case let .unknown(unknown):
+                note(unknown.text.resolved, style: AnyShapeStyle(.primary))
+                button("requests_check_again", inProgress: unknown.checking, action: check)
+                    .accessibilityIdentifier("requests.sheet.cancelCheck")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, ItmoSpacing.related)
+    }
+
+    private func button(_ key: String, inProgress: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(verbatim: AppStrings.string(key))
+                .opacity(inProgress ? 0 : 1)
+                .overlay { if inProgress { ProgressView() } }
+                .frame(minHeight: ItmoMetrics.touchTarget)
+        }
+        .buttonStyle(.bordered)
+        .itmoTint()
+        .allowsHitTesting(!inProgress)
+    }
+
+    private func note(_ text: String, style: AnyShapeStyle) -> some View {
+        Text(verbatim: text)
+            .font(.itmo(.bodyMedium))
+            .foregroundStyle(style)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("requests.sheet.cancelNote")
     }
 }
 

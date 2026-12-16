@@ -1,13 +1,10 @@
 package dev.alllexey.itmowidgets.feature.requests.data
 
-import dev.alllexey.itmoapi.core.MyItmoException
 import dev.alllexey.itmoapi.myitmo.MyItmoClient
 import dev.alllexey.itmoapi.myitmo.requests.RequestSubmitResult
 import dev.alllexey.itmoapi.myitmo.requests.RequestTemplate
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
-import dev.alllexey.itmowidgets.core.network.asAppError
-import dev.alllexey.itmowidgets.core.network.isCausedByNetworkFailure
 import dev.alllexey.itmowidgets.core.network.toMyItmoAppError
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
@@ -36,8 +33,8 @@ import kotlinx.coroutines.withContext
  * The native form over MyItmoApi's `RequestsApi`: the catalog, a template's form, its dictionaries, `form_update`
  * and the one write, `submitRequest` in [submit]. The templates of this process are kept in memory to encode values
  * through the library's builders; nothing is written to the disk, logged or sent anywhere but My ITMO. [DemoMode] is
- * checked before the client: the demo answers from [DemoRequestForms] and its submit fails with
- * [AppError.DemoUnavailable] without sending anything.
+ * checked before the client: the demo answers from [DemoRequestForms] (its native templates only: the others open
+ * my.itmo.ru) and its submit fails with [AppError.DemoUnavailable] without sending anything.
  *
  * A submit is one write, then a read: the own requests are read right before it (nothing is sent when that fails),
  * the request is sent once and never again by itself, and the own requests are read after it. When the answer was
@@ -57,7 +54,10 @@ class RequestFormRepositoryImpl internal constructor(
     private val baselines = MutableStateFlow<Map<Long, Baseline>>(emptyMap())
 
     override suspend fun catalog(): AppResult<List<RequestCatalogEntry>> {
-        if (demo.isActive()) return AppResult.Success(DemoRequestForms.catalog.toEntries())
+        // The demo lists only the native templates: the others open my.itmo.ru, which the demo refuses.
+        if (demo.isActive()) {
+            return AppResult.Success(DemoRequestForms.catalog.toEntries().filter { NativeRequestTemplates.isNative(it.id) })
+        }
         return read { client.requests.getRequestCatalog().toEntries() }
     }
 
@@ -146,9 +146,10 @@ class RequestFormRepositoryImpl internal constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            return when (val failure = classify(e)) {
+            return when (val failure = classifyWriteFailure(e)) {
                 null -> RequestSubmitOutcome.Unconfirmed(check(templateId))
-                else -> failure
+                is WriteFailure.Refused -> RequestSubmitOutcome.Refused(failure.text)
+                is WriteFailure.Failed -> RequestSubmitOutcome.Failed(failure.error)
             }
         }
         return when (answer) {
@@ -170,37 +171,5 @@ class RequestFormRepositoryImpl internal constructor(
         /** A request of this template; my.itmo may omit `template_id`, then its name tells. */
         fun matches(request: Request): Boolean =
             request.templateId == templateId || request.templateId == null && request.name.trim() == templateName
-    }
-
-    internal companion object {
-        /**
-         * What a failed send means: null when the answer was lost and the request may be filed (no connection or a
-         * timeout, a 5xx without My ITMO's text, an answer that cannot be read); otherwise the refusal or the error,
-         * with nothing filed.
-         */
-        fun classify(e: Exception): RequestSubmitOutcome? {
-            if (e.isCausedByNetworkFailure()) return null
-            val failure = generateSequence<Throwable>(e) { it.cause }.take(MAX_CAUSES).filterIsInstance<MyItmoException>().firstOrNull()
-                ?: return null
-            return when (failure) {
-                is MyItmoException.Network, is MyItmoException.Decode, is MyItmoException.Empty -> null
-                is MyItmoException.Auth -> RequestSubmitOutcome.Failed(AppError.Unauthorized)
-                is MyItmoException.Http ->
-                    if (failure.status >= SERVER_ERROR) null else RequestSubmitOutcome.Failed(failure.asAppError())
-                is MyItmoException.Api -> {
-                    val text = failure.serverMessage?.trim().orEmpty()
-                    when {
-                        failure.errorCode == UNAUTHORIZED -> RequestSubmitOutcome.Failed(AppError.Unauthorized)
-                        text.isNotEmpty() -> RequestSubmitOutcome.Refused(text)
-                        failure.status >= SERVER_ERROR -> null
-                        else -> RequestSubmitOutcome.Failed(failure.asAppError())
-                    }
-                }
-            }
-        }
-
-        private const val SERVER_ERROR = 500
-        private const val UNAUTHORIZED = 401
-        private const val MAX_CAUSES = 16
     }
 }

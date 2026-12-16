@@ -32,10 +32,23 @@
     <string name="requests_field_empty">Не заполнено</string>
     <string name="requests_field_file">Файл\u00A0— в My ITMO</string>
 
+    <!-- Cancelling a request from its sheet (docs/features/requests.md#cancel): the button and the question's confirm,
+         the question naming the request, and what the one cancel ended with -->
+    <string name="requests_cancel">Отменить заявку</string>
+    <string name="requests_cancel_question">Отменить заявку?</string>
+    <string name="requests_cancel_question_text">Заявка «%1$s» будет отозвана. Вернуть её нельзя: понадобится подать новую</string>
+    <string name="requests_cancelled">Заявка отменена</string>
+    <string name="requests_cancel_lost_gone">My ITMO не ответил вовремя, но заявки больше нет в списке</string>
+    <string name="requests_cancel_not_done">My ITMO не ответил, а заявка осталась в списке с прежним статусом: она не отменена. Можно попробовать ещё раз</string>
+    <string name="requests_cancel_changed">My ITMO не ответил, а статус заявки теперь «%1$s». Отменена ли она, неизвестно: проверьте ещё раз позже</string>
+    <string name="requests_cancel_unknown">My ITMO не ответил, а список заявок не загрузился. Неизвестно, отменена ли заявка: проверьте ещё раз</string>
+
     <!-- A new request: the action on the list and the catalog's title (docs/features/requests.md#new-request) -->
     <string name="requests_new">Новая заявка</string>
     <string name="requests_catalog_empty_title">Справок пока нет</string>
     <string name="requests_catalog_empty_text">My ITMO сейчас не предлагает справок, которые можно заказать в приложении</string>
+    <!-- A template the app does not file itself: its row opens the template on my.itmo.ru (for screen readers) -->
+    <string name="requests_catalog_on_website">Откроется сайт My ITMO</string>
 
     <!-- The native form (docs/features/requests.md#form) -->
     <string name="requests_form_units">Обрабатывает: %1$s</string>

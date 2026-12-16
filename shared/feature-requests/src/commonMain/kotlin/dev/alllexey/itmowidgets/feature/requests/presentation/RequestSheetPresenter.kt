@@ -7,6 +7,8 @@ import dev.alllexey.itmowidgets.core.text.htmlText
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.requests.domain.Request
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelCheck
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelOutcome
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestField
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFieldKind
@@ -22,7 +24,8 @@ internal object RequestSheetPresenter {
 
     /**
      * [request] is the stored list's request (null when the list lacks it), [details] my.itmo's answer for the sheet
-     * (null before one), [failure] the last failed one; [downloading] and [failed] the files by key.
+     * (null before one), [failure] the last failed one; [downloading] and [failed] the files by key; [cancel] where
+     * the cancel is, [asking] whether its question is shown.
      */
     fun present(
         request: Request?,
@@ -31,18 +34,79 @@ internal object RequestSheetPresenter {
         downloading: String?,
         failed: Map<String, UiText>,
         time: AcademicTimeProvider,
-    ) = RequestSheetUiState(
-        header = header(request, details, time),
-        notice = request?.let(RequestsPresenter::notice),
-        content = when {
-            details != null -> RequestSheetContent.Shown(
-                files = details.files.mapIndexed { index, file -> file(details.id, file, index, downloading, failed) },
-                fields = details.fields.map(::field),
-            )
-            failure != null -> RequestSheetContent.Failed(failure.toUiText())
-            else -> RequestSheetContent.Loading
-        },
-    )
+        cancel: CancelState = CancelState.Idle,
+        asking: Boolean = false,
+    ): RequestSheetUiState {
+        val cancelUi = cancel(details, cancel)
+        // A withdrawn request gone from the list has only my.itmo's answer from before the cancel: its header says
+        // what is known now instead of the stale status.
+        val gone = cancelUi is RequestCancelUi.Cancelled && request == null
+        return RequestSheetUiState(
+            header = header(request, details, time)
+                ?.let { if (gone) it.copy(status = UiText.Res(RequestsStrings.requests_cancelled), open = false) else it },
+            cancel = if (gone) (cancelUi as RequestCancelUi.Cancelled).copy(pill = false) else cancelUi,
+            notice = request?.let(RequestsPresenter::notice),
+            cancelQuestion = if (asking) question(request, details) else null,
+            content = when {
+                details != null -> RequestSheetContent.Shown(
+                    files = details.files.mapIndexed { index, file -> file(details.id, file, index, downloading, failed) },
+                    fields = details.fields.map(::field),
+                )
+                failure != null -> RequestSheetContent.Failed(failure.toUiText())
+                else -> RequestSheetContent.Loading
+            },
+        )
+    }
+
+    /**
+     * The cancel under the header. It is offered only from my.itmo's answer for the sheet, while its tag is neither
+     * `processed` nor `rejected` ([RequestDetails.isOpen]): the rule MyItmoApi documents for `cancelMyRequest`. A
+     * request withdrawn, or one the list cannot tell about, shows what is known instead of the button.
+     */
+    fun cancel(details: RequestDetails?, state: CancelState): RequestCancelUi? = when (state) {
+        CancelState.Idle -> offered(details, null)
+        CancelState.Sending -> RequestCancelUi.Offered(inProgress = true)
+        is CancelState.Checking -> RequestCancelUi.Unknown(unknownText(state.check), checking = true)
+        is CancelState.Done -> when (val outcome = state.outcome) {
+            RequestCancelOutcome.Cancelled -> RequestCancelUi.Cancelled()
+            is RequestCancelOutcome.Refused -> offered(details, UiText.Dynamic(outcome.text))
+            is RequestCancelOutcome.Failed -> offered(details, outcome.error.toUiText())
+            is RequestCancelOutcome.Unconfirmed -> when (val check = outcome.check) {
+                RequestCancelCheck.Gone -> RequestCancelUi.Cancelled(UiText.Res(RequestsStrings.requests_cancel_lost_gone))
+                RequestCancelCheck.Unchanged -> offered(details, UiText.Res(RequestsStrings.requests_cancel_not_done))
+                is RequestCancelCheck.Changed, is RequestCancelCheck.Unknown -> RequestCancelUi.Unknown(unknownText(check))
+            }
+        }
+    }
+
+    private fun offered(details: RequestDetails?, problem: UiText?): RequestCancelUi? =
+        if (details?.isOpen == true) RequestCancelUi.Offered(problem = problem) else null
+
+    private fun unknownText(check: RequestCancelCheck): UiText = when (check) {
+        is RequestCancelCheck.Changed -> UiText.Res(RequestsStrings.requests_cancel_changed, listOf(check.status))
+        else -> UiText.Res(RequestsStrings.requests_cancel_unknown)
+    }
+
+    /** `Отменить заявку?` naming the request by the list's name, else my.itmo's. */
+    private fun question(request: Request?, details: RequestDetails?): RequestCancelQuestion? {
+        val name = request?.name?.trim()?.takeIf { it.isNotEmpty() } ?: details?.name?.trim() ?: return null
+        return RequestCancelQuestion(UiText.Res(RequestsStrings.requests_cancel_question_text, listOf(name)))
+    }
+
+    /** Where the one cancel of the sheet's request is. */
+    sealed interface CancelState {
+        /** Not asked in this sheet. */
+        data object Idle : CancelState
+
+        /** On its way. */
+        data object Sending : CancelState
+
+        /** Ended with [outcome]. */
+        data class Done(val outcome: RequestCancelOutcome) : CancelState
+
+        /** `Проверить ещё раз` after a lost answer the list could not tell about ([check]). */
+        data class Checking(val check: RequestCancelCheck) : CancelState
+    }
 
     /** The key of [file], the [index]-th print file: its download id, or its place for a file without one. */
     fun key(file: RequestFile, index: Int): String = file.downloadId?.toString() ?: "file-$index"
