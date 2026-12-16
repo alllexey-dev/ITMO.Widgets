@@ -108,6 +108,6 @@ versions may be moved for a test:
 - The only channel is `https://apps.apple.com/app/id<APP_STORE_ID>` (`AppStoreListing`); no
   downloaded-update snackbar. The App Store is not asked whether it has the release
   (`AppUpdateAvailability.Always`): the offer follows Backend's iOS `latestVersion`.
-- `APP_STORE_ID` (`iosApp/Config/Base.xcconfig`) is empty until the App Store record exists; while
-  empty the app never checks or offers (`AppUpdateOffer`).
+- `APP_STORE_ID` (`iosApp/Config/Base.xcconfig`) is the App Store record of the app; a build where
+  it is empty never checks or offers (`AppUpdateOffer`).
 - Backend: `BACKEND_BASE_URL` in `Base.xcconfig`, dev for Debug and production for Release.

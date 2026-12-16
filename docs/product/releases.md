@@ -105,47 +105,64 @@ image stays image-only.
   (`https://dev.widgets.alllexey.dev`); the origin is chosen per build type in
   `app/build.gradle.kts` (`WIDGETS_BASE_URL`), never in a DI module.
 
+## Planned for 2.4
+
+The work of the release is the
+[2.4 milestone](https://github.com/alllexey-dev/ITMO.Widgets/milestone/1) of the
+tracker; what is already merged is in `CHANGELOG.md` under `Unreleased`.
+
+- Room and seat booking on the campus map (#597): booking a room from its
+  sheet, the list of own bookings, their rows in the schedule, the seats of the
+  quiet coworking, friends as co-bookers.
+- Requests and certificates (#592): the list, the request sheet, a bell event,
+  a native form for the simple certificates, cancelling, every other type on
+  my.itmo.ru.
+- iOS: the QR widget works like the Android one (#715).
+- Foldables: adaptive layout on Android and a check on iOS (#721).
+- Subject links: matching a sheet against the flow's members, the audience and
+  the fit when choosing the scope (#695).
+- Coach reviews: a tls-attest pilot that verifies a past booking (#696).
+- Sport: attempts, debt and the medical group in `Моё` (#589).
+- Session: the next exam and consultation in the record book and on the
+  subject page (#590).
+- Scholarship: payments in Профиль and a bell event (#591).
+- Birthdays: a new account shares its birthday with friends by default (#736).
+- iOS: the notification filtering entitlement and the push switches (#739).
+- Backend: the port to Go (#757 to #760) and several hosts with automatic
+  failover (#761).
+- For developers: fewer screenshot baselines (#744), the nightly and iOS test
+  flakes (#737, #588), fresh baseline and startup profiles (#738).
+
 ## Backlog
 
 Ideas that need a decision before they become work:
 
-- Glance widgets on Android ([0027](../adr/0027-remoteviews-widgets.md)).
-- iOS: a custom QR spoiler image (Android has it).
-- English localisation.
-- Blocking users (Backend has no block model yet) and their management.
-- Strict verification of flow audiences for subject links (ISU or zkTLS,
-  [0008](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0008-community-moderation.md)).
+- Glance widgets on Android ([0027](../adr/0027-remoteviews-widgets.md), #598).
+- Blocking users (Backend has no block model yet) and their management (#601).
 - Student sections of the web version, signed in with an ITMO.ID token kept in
-  the browser; Backend does not proxy MyITMO.
-- Release signing in CI.
+  the browser; Backend does not proxy MyITMO (#603).
+- Release signing in CI (#611).
 - Social: live privacy audiences on the profile tab; an FCM-driven refresh of
   the friends badge while the app is closed; a requests badge on the Профиль
-  tab; the connection's last sync time.
+  tab; the connection's last sync time (#604).
 - Person card: a friend's current sport status, counts on the study rows and
-  common friends, the lesson type in `Ведёт у вас`, collapsed long review lists.
-- Subject links: a cross-subject list of own links, a Сегодня card for
-  moderation results.
-- Teacher reviews: hand ITMO.Widgets reviews over to the Reviews project.
+  common friends, the lesson type in `Ведёт у вас`, collapsed long review lists
+  (#605).
+- Teacher reviews: hand ITMO.Widgets reviews over to the Reviews project (#607).
 - Accepted, not scheduled (owner, 2026-11-08):
-  - Sport: remaining sign-up attempts in `Моё`.
-  - Session: the next exam and consultation in the record book's session
-    window and on the subject page. No admission requirements: teachers set
-    their own rules.
-  - Scholarship: payments in Профиль and a bell event (MyItmoApi needs the
-    `income` and `account` calls).
-  - Requests and certificates: statuses, ready PDFs and a bell event on a
-    status change; submitting a request comes later.
   - Lesson reminders and a live "идёт пара" notification (Android) or Live
-    Activity (iOS).
-  - Calendar subscription: a secret `.ics` URL served by Backend.
+    Activity (iOS) (#593).
+  - Calendar subscription: a secret `.ics` URL served by Backend (#594).
   - Electives: built during a development election campaign, so it can be
-    tested on real data.
-- Later: background checks of ISU messages and messages per subject; room
-  booking with friends on the campus map (separate tables of a quiet coworking
-  drawn on the map), a large feature.
+    tested on real data (#595).
+- Later: background checks of ISU messages and messages per subject (#596);
+  requests with file fields and the electronic certificate `p100` (#714).
 - Rejected for now: the study plan (ITMO's data is unreliable), room occupancy
   (works poorly), the day's lessons inside sport sign-up, the record book
   change feed, the electronic queue, sport competitions, small schedule options
-  (the flow in the lesson row, snapping back to today).
-- Still without a verdict: sport debt and history, the medical group, the
-  official teacher card.
+  (the flow in the lesson row, snapping back to today), the sport history of
+  past semesters (#608), a cross-subject list of own subject links and a
+  Сегодня card for moderation results (the bell records them, #606), stricter
+  verification of flow audiences through zkTLS (Backend already shows a flow
+  link only to the members ISU lists, #602), the tabletop posture of a
+  foldable (#726).

@@ -511,7 +511,7 @@ older than an hour.
 | Universal Links | only in builds signed by the owner's team (App Store, TestFlight, the owner's signed builds); unsigned and sideloaded builds open `https://widgets.alllexey.dev/u/*`, `/sport/*`, `/pair` in Safari | the site's `apple-app-site-association` names only that team's app ID ([app links](features/app-links.md#ios)) |
 | Wi-Fi quick connect | none: the sheet has no `Подключиться`, the password is copied and pasted in the Wi-Fi settings by hand | `NEHotspotConfiguration` needs the Hotspot Configuration capability, which re-signed builds do not get; iOS has no public Wi-Fi settings URL |
 | Push switches (`Спорт`, `Друзья`, `Новые устройства`) | hidden, every push shows | dropping a push needs `com.apple.developer.usernotifications.filtering`, not granted yet |
-| Update offer | App Store page only, nothing while `APP_STORE_ID` is empty | no other channel on iOS |
+| Update offer | the App Store page of `APP_STORE_ID` only (set in `Base.xcconfig`; a build without it never checks or offers) | no other channel on iOS |
 | Debug tools | launch arguments instead | the debug tools are Android-only (ADR 0016) |
 
 ## Build and test
