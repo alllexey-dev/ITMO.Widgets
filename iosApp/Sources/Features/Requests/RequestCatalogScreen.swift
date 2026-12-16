@@ -2,8 +2,9 @@ import Shared
 import SwiftUI
 
 /// `requests_new` (`AppRoutes.RequestCatalog`, docs/features/requests.md#new-request) over the shared
-/// `RequestCatalogViewModel`: the templates the app fills natively, in my.itmo's names, categories and order. A row
-/// opens its route: the native form today, my.itmo.ru for the other templates later (#713).
+/// `RequestCatalogViewModel`: my.itmo's templates in its names, categories and order. A native one opens the form
+/// with a chevron; any other opens its page on my.itmo.ru, marked with `openInNew` as other rows that leave for the
+/// browser.
 struct RequestCatalogScreen: View {
     @Environment(AppRouter.self) private var router
     @State private var model = ObservableViewModel(RequestCatalogViewModel.self, state: \.uiState)
@@ -51,8 +52,20 @@ struct RequestCatalogContentView: View {
                     ItmoSectionHeader(title: section.title)
                     ItmoListGroup(inset: ItmoKit.padding) {
                         ForEach(section.rows, id: \.templateId) { row in
-                            ItmoRow(title: row.name, chevron: true, action: { open(row.route) })
-                                .accessibilityIdentifier("requests.catalog.row")
+                            if row.website {
+                                ItmoRow(title: row.name, action: { open(row.route) })
+                                    .accessory {
+                                        AppSymbol.openInNew.image
+                                            .font(.itmo(.bodySmall, emphasized: true))
+                                            .foregroundStyle(.tertiary)
+                                            .accessibilityHidden(true)
+                                    }
+                                    .accessibilityValue(Text(verbatim: AppStrings.string("requests_catalog_on_website")))
+                                    .accessibilityIdentifier("requests.catalog.website")
+                            } else {
+                                ItmoRow(title: row.name, chevron: true, action: { open(row.route) })
+                                    .accessibilityIdentifier("requests.catalog.row")
+                            }
                         }
                     }
                 }

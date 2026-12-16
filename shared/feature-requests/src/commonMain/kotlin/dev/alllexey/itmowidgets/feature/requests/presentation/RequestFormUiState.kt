@@ -3,7 +3,10 @@ package dev.alllexey.itmowidgets.feature.requests.presentation
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.text.UiText
 
-/** `Новая заявка` (docs/features/requests.md#new-request): My ITMO's native templates, grouped by its categories. */
+/**
+ * `Новая заявка` (docs/features/requests.md#new-request): My ITMO's templates grouped by its categories, the native
+ * ones opening the form, the others my.itmo.ru.
+ */
 data class RequestCatalogUiState(val content: RequestCatalogContent = RequestCatalogContent.Loading)
 
 sealed interface RequestCatalogContent {
@@ -12,7 +15,7 @@ sealed interface RequestCatalogContent {
     /** The catalog did not load: [text] says why, the screen offers `Повторить`. */
     data class Failed(val text: UiText) : RequestCatalogContent
 
-    /** My ITMO's catalog has none of the native templates now. */
+    /** My ITMO's catalog lists no template now (in the demo: none of the native ones). */
     data object Empty : RequestCatalogContent
 
     data class Shown(val sections: List<RequestCatalogSection>) : RequestCatalogContent
@@ -22,10 +25,10 @@ sealed interface RequestCatalogContent {
 data class RequestCatalogSection(val title: String, val rows: List<RequestCatalogRow>)
 
 /**
- * A template: [name] as My ITMO writes it, [route] what a tap opens, the native form today; the templates filed on
- * my.itmo.ru (#713) will open the website through the same field.
+ * A template: [name] as My ITMO writes it, [route] what a tap opens: the native form, or for a template the app does
+ * not file itself ([website]) its page on my.itmo.ru in the app's browser.
  */
-data class RequestCatalogRow(val templateId: Long, val name: String, val route: AppRoute)
+data class RequestCatalogRow(val templateId: Long, val name: String, val route: AppRoute, val website: Boolean = false)
 
 /** The native form of one template (docs/features/requests.md#form), one step at a time. */
 data class RequestFormUiState(val content: RequestFormContent = RequestFormContent.Loading)

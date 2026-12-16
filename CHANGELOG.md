@@ -43,6 +43,13 @@ publication or deployment.
   itself. A template My ITMO closed shows its reason; one with fields the app does not fill opens my.itmo.ru. The
   demo fills the forms with fictional data and sends nothing. Android and iOS. For developers: routes
   `AppRoutes.RequestCatalog` and `AppRoutes.RequestForm`, the kit's `MultiChoiceDialog`, iOS `AppRouter.close`.
+- A request in work can be cancelled from its sheet: `Отменить заявку` asks first, naming the request and saying it
+  cannot be undone, then withdraws it once and reads the list again. My ITMO's refusal shows as it wrote it; when My
+  ITMO does not answer, the app tells from the list whether the request is gone, or says it cannot tell, and never
+  cancels again by itself. The own cancellation is no bell event or notification. `Новая заявка` now lists every
+  template of My ITMO's catalog: the ones the app does not file itself open their page on my.itmo.ru, marked with
+  the open-in-new icon. The demo refuses the cancel and lists only the native templates. Android and iOS
+  ([docs](docs/features/requests.md#cancel)).
 - iOS: the QR widget's spoiler draws noise in the code's colours, as on Android, instead of the pass symbol with
   its caption: random modules shaped like the code, a new pattern each hour, also on tinted and clear home screens.
 - iOS: the QR widget keeps showing the last loaded pass at any age, as on Android, instead of asking to refresh an

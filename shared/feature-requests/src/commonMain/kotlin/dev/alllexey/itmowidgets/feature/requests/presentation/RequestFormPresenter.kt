@@ -21,21 +21,30 @@ import kotlinx.datetime.format
 /** Builds every text of the catalog and the form, so Compose and SwiftUI only lay them out. */
 internal object RequestFormPresenter {
 
-    /** The native templates of [entries] in My ITMO's order, under their categories; a missing one is simply absent. */
+    /**
+     * Every template of [entries] in My ITMO's order, under its categories: a native one ([NativeRequestTemplates])
+     * opens the form, any other (a template outside the whitelist: a file to attach, repeated fields, a v2 form)
+     * its page on my.itmo.ru ([website]). The demo's repository lists only the native ones.
+     */
     fun catalog(entries: List<RequestCatalogEntry>): RequestCatalogContent {
         val sections = entries
-            .filter { NativeRequestTemplates.isNative(it.id) }
             .distinctBy { it.id }
             .groupBy { it.category }
-            .map { (category, rows) ->
-                RequestCatalogSection(category, rows.map { RequestCatalogRow(it.id, it.name, AppRoutes.RequestForm(it.id)) })
-            }
+            .map { (category, rows) -> RequestCatalogSection(category, rows.map(::catalogRow)) }
         return if (sections.isEmpty()) RequestCatalogContent.Empty else RequestCatalogContent.Shown(sections)
     }
 
+    private fun catalogRow(entry: RequestCatalogEntry): RequestCatalogRow =
+        if (NativeRequestTemplates.isNative(entry.id)) {
+            RequestCatalogRow(entry.id, entry.name, AppRoutes.RequestForm(entry.id))
+        } else {
+            RequestCatalogRow(entry.id, entry.name, website(entry.id), website = true)
+        }
+
     /**
      * The form of [templateId] on my.itmo.ru, `/requests/new/<id>` (the address the site's own catalog links to);
-     * the service's home page when the template is not known.
+     * the service's home page when the template is not known. My ITMO addresses a v2 form by its alias, which its
+     * catalog answer does not carry, so a v2 template opens by its id too.
      */
     fun website(templateId: Long?): AppRoutes.ItmoWeb =
         templateId?.let { AppRoutes.ItmoWeb.myItmo("/requests/new/$it") } ?: AppRoutes.ItmoWeb()

@@ -16,6 +16,8 @@ import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
 import dev.alllexey.itmowidgets.feature.requests.data.bell.RequestsBellEvents
 import dev.alllexey.itmowidgets.feature.requests.data.demo.DemoRequests
 import dev.alllexey.itmowidgets.feature.requests.domain.OpenedRequestFile
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelCheck
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelOutcome
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFile
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsAnswer
@@ -23,11 +25,14 @@ import dev.alllexey.itmowidgets.feature.requests.domain.RequestsRepository
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.time.Clock
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -37,8 +42,10 @@ import kotlinx.coroutines.withContext
  * (`getMyRequests`), the last successful answer in [store] with its time, so the screen and Профиль read it offline.
  * A request's sheet asks `getMyRequest` and keeps the answer in memory only; its print files come through
  * `downloadMyRequest` into [files], which keeps the one opened last. A status that changed since the previous stored
- * answer goes to the [bell]. The demo answers from [DemoRequests], sends nothing and records no bell event. Sign-out
- * removes the file, the answers in memory and the saved print file; an answer that lands after it is dropped. Nothing here is logged: request names, fields and office comments are personal.
+ * answer goes to the [bell]. [cancel] is the one write: `cancelMyRequest`, sent once, between two reads of the list.
+ * The demo answers from [DemoRequests], sends nothing (its cancel fails with [AppError.DemoUnavailable]) and records no
+ * bell event. Sign-out removes the file, the answers in memory and the saved print file; an answer that lands after it
+ * is dropped. Nothing here is logged: request names, fields and office comments are personal.
  */
 @OptIn(ExperimentalAtomicApi::class)
 class RequestsRepositoryImpl internal constructor(
@@ -61,6 +68,12 @@ class RequestsRepositoryImpl internal constructor(
     private val details = MutableStateFlow<Map<Long, RequestDetails>>(emptyMap())
     private val lock = Mutex()
     private val generation = AtomicLong(0L)
+
+    /** The status label of each request before the last cancel of it in this process: the lost answer's baseline. */
+    private val cancelBaselines = MutableStateFlow<Map<Long, String>>(emptyMap())
+
+    /** Requests the student may have withdrawn in this process: their next status change is not news for the bell. */
+    private val withdrawn = MutableStateFlow<Set<Long>>(emptySet())
 
     override fun observe(): Flow<RequestsAnswer?> = state
         .onStart { loaded() }
@@ -91,7 +104,7 @@ class RequestsRepositoryImpl internal constructor(
                 if (written is AppResult.Failure) return@withLock written
                 val answer = result.value.toAnswer()
                 state.value = Loaded(answer)
-                bell.record(previous, answer)
+                bell.record(previous, answer, quiet = withdrawn.value)
                 AppResult.Success(answer)
             }
         }
@@ -139,8 +152,65 @@ class RequestsRepositoryImpl internal constructor(
         }
     }
 
+    override suspend fun cancel(id: Long): RequestCancelOutcome = withContext(NonCancellable) { sendCancel(id) }
+
+    override suspend fun checkCancelled(id: Long): RequestCancelCheck {
+        val before = cancelBaselines.value[id] ?: return RequestCancelCheck.Unknown(AppError.NotFound)
+        return when (val after = refresh()) {
+            is AppResult.Failure -> RequestCancelCheck.Unknown(after.error)
+            is AppResult.Success -> {
+                val request = after.value.requests.firstOrNull { it.id == id }
+                when {
+                    request == null -> {
+                        forget(id)
+                        RequestCancelCheck.Gone
+                    }
+                    request.statusName.trim() == before -> {
+                        // Not withdrawn: a later change of it is news again.
+                        withdrawn.update { it - id }
+                        RequestCancelCheck.Unchanged
+                    }
+                    else -> RequestCancelCheck.Changed(request.statusName.trim())
+                }
+            }
+        }
+    }
+
+    private suspend fun sendCancel(id: Long): RequestCancelOutcome {
+        if (demo.isActive()) return RequestCancelOutcome.Failed(AppError.DemoUnavailable)
+        val before = refresh()
+        if (before is AppResult.Failure) return RequestCancelOutcome.Failed(before.error)
+        val request = (before as AppResult.Success).value.requests.firstOrNull { it.id == id }
+            ?: return RequestCancelOutcome.Failed(AppError.NotFound)
+        cancelBaselines.update { it + (id to request.statusName.trim()) }
+        // From here the cancel may go through: the status change it brings is the student's own.
+        withdrawn.update { it + id }
+        try {
+            withContext(dispatchers.io) { client.requests.cancelMyRequest(id) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val failure = classifyWriteFailure(e) ?: return RequestCancelOutcome.Unconfirmed(checkCancelled(id))
+            withdrawn.update { it - id }
+            return when (failure) {
+                is WriteFailure.Refused -> RequestCancelOutcome.Refused(failure.text)
+                is WriteFailure.Failed -> RequestCancelOutcome.Failed(failure.error)
+            }
+        }
+        forget(id)
+        refresh()
+        return RequestCancelOutcome.Cancelled
+    }
+
+    /** A withdrawn request's sheet answer is stale: the next opening asks my.itmo instead of showing it. */
+    private fun forget(id: Long) {
+        details.update { it - id }
+    }
+
     override suspend fun clearSessionData() = lock.withLock {
         generation.addAndFetch(1L)
+        cancelBaselines.value = emptyMap()
+        withdrawn.value = emptySet()
         withContext(dispatchers.io) { store.clear() }
         files.clear()
         details.value = emptyMap()

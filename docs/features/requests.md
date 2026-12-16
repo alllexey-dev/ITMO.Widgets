@@ -3,14 +3,10 @@
 `Заявки и справки` lists the student's own Заявки from my.itmo (certificates, applications) with their status and the
 handling office's comment; a request opens its sheet with the fields as entered and the application PDF. A status
 change goes to the bell and, from the background check, to a notification. A few certificates are filed from a native
-form (`Новая заявка`). The code is the `:shared:feature-requests` module; the spec is issue #592 (the list #708, the
-sheet #709, the bell #710, the form #712). Vocabulary: [GLOSSARY.md](../../GLOSSARY.md#requests).
-
-Not here yet, with its own issue: cancelling a request and the other templates opening my.itmo.ru (#713). The seams
-it builds on: `RequestRow.id` and `Request.templateId` name the request and its template; `RequestDetails.isOpen` (the
-sheet's tag is neither `processed` nor `rejected`) is where a cancel action would appear on the sheet, under the
-header; `RequestCatalogRow.route` is where a template filed on the website would open `AppRoutes.ItmoWeb` instead of
-the form.
+form (`Новая заявка`), the other templates open my.itmo.ru, and a request in work can be cancelled from its sheet.
+The code is the `:shared:feature-requests` module; the spec is issue #592 (the list #708, the sheet #709, the bell
+#710, the form #712, the cancel and the website templates #713). Vocabulary:
+[GLOSSARY.md](../../GLOSSARY.md#requests).
 
 ## Open requests
 
@@ -59,6 +55,7 @@ iOS `iosApp/Sources/Features/Requests/RequestSheet.swift`). `RequestSheetPresent
 1. **Header**: the request's name as a heading, the list's dates line and my.itmo's status in a pill (primary while
    open, success when final), read as one heading. It comes from the stored list at once; for a request the list lacks
    (a deep link to an id) the name and status come from my.itmo's answer and there is no dates line.
+   Under it, `Отменить заявку` ([Cancel](#cancel)) while my.itmo's answer says the request is open.
 2. **Комментарий**: the office's comment from the stored list in full, selectable. Hidden without one.
 3. **Файлы**: the request's print files (`print_files` of `GET /api/requests/my/{id}`), with their count. Hidden when
    my.itmo lists none.
@@ -107,6 +104,56 @@ Two entries with the same id are the same bytes and show once. A tap downloads t
 A downloaded file keeps my.itmo's name made safe (core's `AttachmentNames`), with `.pdf` added to a PDF (detected by
 its `%PDF-` header) that lacks it; anything else opens as `application/octet-stream`.
 
+## Cancel
+
+`Отменить заявку`, an outlined button under the sheet's header (`RequestSheetViewModel.askCancel`,
+`RequestSheetPresenter.cancel`), withdraws an own request through MyItmoApi's `requests.cancelMyRequest(id)`
+(`DELETE /api/requests/my/{id}`). A cancel cannot be undone: a withdrawn request is not restored, the student files a
+new one.
+
+**When it shows.** Only from my.itmo's answer for the sheet (`getMyRequest`), while its tag is neither `processed`
+nor `rejected` (`RequestDetails.isOpen`): the rule MyItmoApi documents for `cancelMyRequest` ("the server allows it
+while the tag is neither `processed` nor `rejected`"). The list's numeric status is not used: my.itmo publishes no
+dictionary of it ([Open requests](#open-requests)). Before the answer, and when it failed, there is no button. The
+server still decides: a request the office has taken up may be refused, and the refusal is shown.
+
+**The question.** `Отменить заявку?` with `Заявка «<name>» будет отозвана. Вернуть её нельзя: понадобится подать
+новую` (the list's name, else my.itmo's), `Назад` and `Отменить заявку`: Android `ConfirmDialog`, iOS `.alert` with a
+destructive button.
+
+**One write.** `RequestsRepository.cancel` mirrors the form's submit: it reads the own requests first (nothing is sent
+when that fails, or when the request is not in the list), sends the cancel once and never again by itself, and runs to
+its end when the sheet closes (`NonCancellable`). While it runs the button shows a spinner and taps do nothing. Then:
+
+- **Withdrawn** (my.itmo answered): `Заявка отменена` in a pill instead of the button, and the list is read again,
+  so the screen behind and Профиль update. The sheet's in-memory answer is dropped, so the next opening asks my.itmo.
+- **Refused** (an ITMO error with a message): the message as my.itmo wrote it in red under the button, which stays.
+- **Failed before anything changed** (offline before the send, the session, a 4xx without a text, the demo): the
+  error under the button.
+- **The answer was lost** (no connection mid-request, a timeout, a 5xx without a message, an undecodable answer): the
+  app reads the own requests again and compares the request's status label with the one read just before the send
+  (`RequestsRepository.checkCancelled`):
+  - the request is gone from the list: `Заявка отменена` with `My ITMO не ответил вовремя, но заявки больше нет в
+    списке`; the header, which only has my.itmo's answer from before, says `Заявка отменена` in place of the old status;
+  - the same label: it was not withdrawn, the button stays with `My ITMO не ответил, а заявка осталась в списке с
+    прежним статусом: она не отменена. Можно попробовать ещё раз`;
+  - another label: my.itmo publishes no label of a withdrawn request, so the app cannot tell: `My ITMO не ответил, а
+    статус заявки теперь «<label>». Отменена ли она, неизвестно` with `Проверить ещё раз`;
+  - the list does not load: `Неизвестно, отменена ли заявка` with `Проверить ещё раз`, which reads the list again and
+    sends nothing.
+
+What my.itmo does with a withdrawn request in `GET /api/requests/my` (drops it, or keeps it under another label) was
+not seen live; both are handled as above.
+
+**Bell.** The student's own cancellation is not a status change for the bell or a notification: from the moment the
+cancel may go out, the repository passes the request's id to `RequestsBellEvents.record` as `quiet`, and the list is
+read again at once, so the stored answer already has the new label. An id leaves the set after a refusal, an error or
+a lost answer with the label unchanged; the set lives in memory and is cleared on sign-out. If the read right after
+the cancel fails and the app is killed before another one, a later refresh in a new process records the change.
+
+**Demo.** `DemoMode` is checked before the client: the demo's request in work shows the button, and the cancel fails
+with `AppError.DemoUnavailable` before any request leaves the device.
+
 ## Bell and notification
 
 A status change of an own request (`Справка готова`) is told in the bell and by a notification, without opening the
@@ -135,11 +182,23 @@ app.
 
 `AppRoutes.RequestCatalog`, a screen titled `Новая заявка` pushed from the list's `+` in the header and from the
 button of its empty state, over `RequestCatalogViewModel` (Android `ui/RequestCatalogScreen.kt`, iOS
-`RequestCatalogScreen.swift`). It lists the **native templates** that my.itmo's live catalog
-(`requests.getRequestCatalog()`) has, in my.itmo's names, categories (section headers) and order; a row opens the form.
+`RequestCatalogScreen.swift`). It lists every template of my.itmo's live catalog (`requests.getRequestCatalog()`), in
+my.itmo's names, categories (section headers) and order:
+
+- a **native template** (below) has a chevron and opens the form;
+- any other (`RequestCatalogRow.website`) is filed on my.itmo.ru: a template outside the whitelist, which covers a
+  required `file`, `multiple_field` and the v2 forms. It has the open-in-new icon in place of the chevron, as other
+  rows that leave for the browser (the dormitory's map), with `Откроется сайт My ITMO` for TalkBack and VoiceOver, and
+  opens `AppRoutes.ItmoWeb.myItmo("/requests/new/<id>")` (`RequestFormPresenter.website`, the address the site's
+  catalog links to). The site addresses a v2 form by its alias, which the catalog answer does not carry (MyItmoApi's
+  `RequestCatalogTemplate` has the id, the name, the category and an undocumented `type`, seen null), so a v2
+  template opens by its id too; whether the site resolves every v2 template by id was not checked.
+- In the demo only the native templates are listed (`RequestFormRepositoryImpl.catalog`): `ShellGate` refuses
+  my.itmo.ru pages there.
 
 The native templates are a whitelist, `NativeRequestTemplates.IDS`: 2706, 2846, 3146, 3706, 2966 and 7826. A
-whitelisted id the live catalog lacks is simply absent; when none is there the screen says `Справок пока нет`.
+whitelisted id the live catalog lacks is simply absent; when the catalog lists nothing the screen says `Справок пока
+нет`.
 Templates about the student's status are never native, and neither is the electronic
 certificate (`p100`). A template id outside the whitelist (a deep link) opens the website state without asking
 my.itmo anything.
@@ -215,18 +274,18 @@ confirmation.
 
 ### Form data
 
-`RequestFormRepositoryImpl` (`requestsModule`) is the only place that writes: it maps the catalog and the template
+`RequestFormRepositoryImpl` (`requestsModule`) is the only place that files a request: it maps the catalog and the template
 (`RequestFormMapping.kt`), keeps the loaded templates in memory, encodes the values with MyItmoApi's
 `RequestFormValue` builders (`dd.MM.yyyy`, `dd.MM.yyyy HH:mm`, the options as `{id, text}`) and classifies the
-answer. The values are personal: memory only, never logged, never sent to Backend; the form's models hide them in
+answer (`classifyWriteFailure`, shared with the cancel). The values are personal: memory only, never logged, never sent to Backend; the form's models hide them in
 `toString`. In the demo the catalog and the forms come from `DemoRequestForms` (five native templates, one closed,
-and two that are not native) and `Отправить` fails with `AppError.DemoUnavailable` before any client.
+and two that are not native, which the demo's catalog does not list) and `Отправить` fails with `AppError.DemoUnavailable` before any client.
 
 ## Data
 
 `RequestsRepositoryImpl` (one instance, `requestsModule`) calls MyItmoApi's `requests.getMyRequests()`
 (`GET /api/requests/my`) on every refresh and keeps `id`, `name`, `notice`, `status`, `statusName`, `templateId`,
-`createdAt` and `updatedAt`.
+`createdAt` and `updatedAt`. It is also the only place that cancels ([Cancel](#cancel)).
 
 - **Stored answer.** The last successful answer is kept in requests/requests.json in the no-backup directory
   (`RequestsFileStore`) with its wall-clock time and the account's ISU. The screen and the Профиль row read it
@@ -257,7 +316,7 @@ and two that are not native) and `Отправить` fails with `AppError.DemoU
 `Form` whose pickers open in a sheet (my.itmo's options, a graphical date picker, `Очистить` for a field that is not
 required), and `К заявкам` closes the catalog with `AppRouter.close`. Snapshot tests:
 `iosApp/Tests/SnapshotTests/Features/RequestsSnapshotTests.swift` over `RequestsSamples` and `RequestSheetSamples`,
-the list and the sheet also at AX1; `RequestFormSnapshotTests.swift` over `RequestFormSamples`, every step and
+the list and the sheet also at AX1, the sheet with a refused cancel, a withdrawn request and a lost answer; `RequestFormSnapshotTests.swift` over `RequestFormSamples`, every step and
 result, the catalog and the form also at AX1.
 
 ## Tests
@@ -284,6 +343,12 @@ result, the catalog and the form also at AX1.
   named errors, a refusal as written, offline sending nothing, Back, and `toString` without values.
   `RequestsDemoGateTest` also opens the demo catalog and forms and checks that the demo submit sends nothing.
   `RequestFormScreenTest`: texts, touch targets, a picker, `Далее` and `Отправить`.
+- `RequestCancelTest`: the real client over the `MockEngine` with the fixtures in `myitmo/requests/cancel/`: the
+  button only from my.itmo's open answer, the question naming the request and `Назад` sending nothing, one `DELETE`
+  with the list read before and after, no bell event for the own cancellation, a refusal as written, a list that
+  fails before sending nothing, a lost answer with the request gone, unchanged (502), under another label, and with
+  the list failing then `Проверить ещё раз`, and a status change after a refused cancel still recorded.
+  `RequestsDemoGateTest` checks that the demo cancel and catalog send nothing and list no website row.
 - `RequestsScreenTest` (texts, touch targets, a row opening its sheet), `RequestSheetTest` (texts, touch targets,
-  a file tap, `Повторить`), `RequestsScreenshotTest` (baselines in `shared/feature-requests/screenshots/`),
+  a file tap, `Повторить`, the cancel with its question, a refusal and `Проверить ещё раз`), `RequestsScreenshotTest` (baselines in `shared/feature-requests/screenshots/`),
   `RequestsModuleTest`; app `AttachmentFoldersTest` (every folder is a FileProvider path).

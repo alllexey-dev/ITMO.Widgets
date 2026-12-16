@@ -4,11 +4,14 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.requests.domain.Request
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelCheck
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelOutcome
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestField
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFieldKind
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFile
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestStatus
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetPresenter.CancelState
 import dev.alllexey.itmowidgets.shared.feature.requests.RequestsStrings
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -101,6 +104,29 @@ object RequestSheetSamples {
     val inWorkFailedFile: RequestSheetUiState = RequestSheetPresenter.present(
         inWork, inWorkDetails, null, null,
         failed = mapOf(inWork.id.toString() to UiText.Res(RequestsStrings.requests_file_failed)), time = time,
+    )
+
+    /** In work, the question before the cancel naming it. */
+    val cancelQuestion: RequestSheetUiState = RequestSheetPresenter.present(
+        inWork, inWorkDetails, null, null, emptyMap(), time, asking = true,
+    )
+
+    /** In work, My ITMO refused the cancel with its own text, shown as it wrote it. */
+    val cancelRefused: RequestSheetUiState = RequestSheetPresenter.present(
+        inWork, inWorkDetails, null, null, emptyMap(), time,
+        cancel = CancelState.Done(RequestCancelOutcome.Refused("Заявка уже передана в работу, отменить её нельзя")),
+    )
+
+    /** Withdrawn: My ITMO's answer was lost, but the request is gone from the list. */
+    val cancelled: RequestSheetUiState = RequestSheetPresenter.present(
+        null, inWorkDetails, null, null, emptyMap(), time,
+        cancel = CancelState.Done(RequestCancelOutcome.Unconfirmed(RequestCancelCheck.Gone)),
+    )
+
+    /** The answer was lost and the list did not load: nobody can tell, `Проверить ещё раз`. */
+    val cancelUnknown: RequestSheetUiState = RequestSheetPresenter.present(
+        inWork, inWorkDetails, null, null, emptyMap(), time,
+        cancel = CancelState.Done(RequestCancelOutcome.Unconfirmed(RequestCancelCheck.Unknown(AppError.Network))),
     )
 
     /** The list's request at once, my.itmo's answer on its way. */

@@ -63,6 +63,30 @@ internal class RequestSheetInWorkPreview {
     fun RequestSheet() = SheetSurface { RequestSheetContent(RequestSheetSamples.inWorkFailedFile, RequestSheetActions()) }
 }
 
+internal class RequestSheetCancelQuestionPreview {
+    @Preview(name = "cancel-question", heightDp = 400)
+    @Composable
+    fun RequestSheet() = ItmoPreview { RequestCancelQuestionSurface(RequestSheetSamples.cancelQuestion.cancelQuestion!!) }
+}
+
+internal class RequestSheetCancelRefusedPreview {
+    @Preview(name = "cancel-refused", heightDp = 1000)
+    @Composable
+    fun RequestSheet() = SheetSurface { RequestSheetContent(RequestSheetSamples.cancelRefused, RequestSheetActions()) }
+}
+
+internal class RequestSheetCancelledPreview {
+    @Preview(name = "cancelled", heightDp = 900)
+    @Composable
+    fun RequestSheet() = SheetSurface { RequestSheetContent(RequestSheetSamples.cancelled, RequestSheetActions()) }
+}
+
+internal class RequestSheetCancelUnknownPreview {
+    @Preview(name = "cancel-unknown", heightDp = 1000)
+    @Composable
+    fun RequestSheet() = SheetSurface { RequestSheetContent(RequestSheetSamples.cancelUnknown, RequestSheetActions()) }
+}
+
 internal class RequestSheetLoadingPreview {
     @Preview(name = "loading", heightDp = 900)
     @Composable
