@@ -33,6 +33,8 @@
     <string name="settings_home_card_schedule_changes_title">Schedule changes</string>
     <string name="settings_schedule_sport_auto_sign_title">Sports auto-booking</string>
     <string name="settings_schedule_sport_auto_sign_description">Show pending bookings in your schedule and widgets.</string>
+    <string name="settings_schedule_room_bookings_title">Room bookings</string>
+    <string name="settings_schedule_room_bookings_description">Show your room bookings in your schedule and widgets.</string>
     <string name="settings_schedule_footer">Auto-booking requires a connection to ITMO.Widgets.</string>
     <string name="settings_version_title">Version</string>
     <string name="settings_version_own_build">custom build</string>

@@ -43,6 +43,11 @@ enum ScheduleWidgetText {
             : String(localized: .StringsCommon.lessonPillQueue)
     }
 
+    /// An unconfirmed room booking's pill (`lesson_pill_unconfirmed`).
+    static func unconfirmed() -> String {
+        String(localized: .StringsCommon.lessonPillUnconfirmed)
+    }
+
     /// The next-lesson headline of each moment (`widget_next_now`, `_first`, `_next`, `_tomorrow`).
     static func headline(_ moment: NextLessonMoment, lesson: WidgetLesson) -> String {
         switch moment {
@@ -95,14 +100,14 @@ enum ScheduleWidgetText {
         }
     }
 
-    /// The lessons and the sport the subtitle counts.
+    /// The lessons and the sport the subtitle counts; a day of room bookings alone says `widget_day_booking_only`.
     static func count(_ summary: DaySummary) -> String? {
         let lessons = summary.lessons > 0 ? String(localized: .widgetDayLessons(summary.lessons)) : nil
         switch (lessons, summary.sport) {
         case let (lessons?, true): return String(localized: .widgetDayWithSport(lessons))
         case let (lessons?, false): return lessons
         case (nil, true): return String(localized: .widgetDaySportOnly)
-        case (nil, false): return nil
+        case (nil, false): return String(localized: .widgetDayBookingOnly)
         }
     }
 }

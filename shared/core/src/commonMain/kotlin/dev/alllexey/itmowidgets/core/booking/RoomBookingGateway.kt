@@ -46,7 +46,9 @@ interface RoomBookingGateway {
 
 /**
  * One of the student's own bookings: [roomId] is the booking `room_id` (the plan's `isu:room_id`, 0 when unknown),
- * [statusId] MyITMO's status id, [title] the event name.
+ * [statusId] MyITMO's status id, [title] the event name. [roomName] (a coworking, a meeting room, a seat),
+ * [roomNumber], [building] (MyITMO's category, usually the building) and [address] are MyITMO's texts, empty when it
+ * sends none.
  */
 data class OwnRoomBooking(
     val id: Long,
@@ -55,7 +57,17 @@ data class OwnRoomBooking(
     val end: Instant,
     val statusId: Int,
     val title: String,
+    val roomName: String = "",
+    val roomNumber: String = "",
+    val building: String = "",
+    val address: String = "",
 ) {
+    /** Shown as a row of its day in the schedule: anything but a rejected or a cancelled booking. */
+    val inSchedule: Boolean get() = statusId != REJECTED && statusId != CANCELLED
+
+    /** Agreed by MyITMO's staff ([AGREED], or [DONE] once it took place); any other status still waits for them. */
+    val isAgreed: Boolean get() = statusId == AGREED || statusId == DONE
+
     /** Still takes place: an active status (anything but rejected, cancelled and done) and not over by [now]. */
     fun isUpcoming(now: Instant): Boolean = statusId !in INACTIVE_STATUSES && maxOf(start, end) > now
 
@@ -67,13 +79,22 @@ data class OwnRoomBooking(
         val CANCELLABLE_STATUSES: Set<Int> = setOf(1, 2, 4, 5, 6)
 
         /** Rejected, cancelled, done. */
-        val INACTIVE_STATUSES: Set<Int> = setOf(3, 7, 8)
+        val INACTIVE_STATUSES: Set<Int> = setOf(REJECTED, CANCELLED, DONE)
 
         /** Sent: a new booking, until MyITMO's staff decide it. */
         const val SENT: Int = 2
 
         /** Agreed. */
         const val AGREED: Int = 1
+
+        /** Rejected by MyITMO's staff. */
+        const val REJECTED: Int = 3
+
+        /** Cancelled. */
+        const val CANCELLED: Int = 7
+
+        /** Done: it took place. */
+        const val DONE: Int = 8
     }
 }
 

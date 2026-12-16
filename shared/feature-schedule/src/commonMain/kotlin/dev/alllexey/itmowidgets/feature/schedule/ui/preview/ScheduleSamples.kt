@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.schedule.ui.preview
 
+import dev.alllexey.itmowidgets.core.booking.OwnRoomBooking
 import dev.alllexey.itmowidgets.core.lesson.DayLesson
 import dev.alllexey.itmowidgets.core.lesson.LessonChange
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
@@ -20,6 +21,7 @@ import dev.alllexey.itmowidgets.core.text.ScheduleChangeLine
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.personInitials
 import dev.alllexey.itmowidgets.core.preview.PreviewFixtures
+import dev.alllexey.itmowidgets.feature.schedule.domain.toScheduleRow
 import dev.alllexey.itmowidgets.feature.schedule.presentation.feed.FeedInput
 import dev.alllexey.itmowidgets.feature.schedule.presentation.feed.FeedJump
 import dev.alllexey.itmowidgets.feature.schedule.presentation.feed.FeedOwner
@@ -41,8 +43,10 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlin.time.Instant
 
 /**
@@ -251,6 +255,45 @@ object ScheduleSamples {
             ),
             now = LocalDateTime(Monday, LocalTime(16, 30)),
         )
+
+    /**
+     * Own room bookings on Monday at 12:22, through the schedule's own mapping: an agreed meeting room after the lessons'
+     * lunch and a seat of the quiet coworking that waits for approval (`ждёт согласования`) in the evening. Neither is
+     * `далее` nor counted; the evening one ends the rail after the last lesson.
+     */
+    val Bookings: ScheduleFeedUiState
+        get() = feed(
+            days = listOf(
+                LessonDay(
+                    Monday,
+                    listOf(
+                        lesson("08:20", "09:50", Matan, 1, Lebedev, "1506", Kronva),
+                        lesson("11:40", "13:10", "Физика", 3, Smirnova, "1506", Kronva),
+                        booking(900001, "13:30", "15:00", OwnRoomBooking.AGREED, "Подготовка к хакатону", "Переговорная", "1410"),
+                        lesson("15:20", "16:50", "Английский язык", 3, Petrova, null, null, online = true),
+                        booking(900002, "18:00", "19:30", OwnRoomBooking.SENT, "Курсовая работа", "Рабочее место 05", "1302"),
+                    ),
+                    CachedAt,
+                    2,
+                ),
+            ),
+        )
+
+    private val Zone = TimeZone.of("Europe/Moscow")
+
+    private fun booking(id: Long, start: String, end: String, status: Int, title: String, name: String, number: String) =
+        OwnRoomBooking(
+            id = id,
+            roomId = id,
+            start = LocalDateTime(Monday, LocalTime.parse(start)).toInstant(Zone),
+            end = LocalDateTime(Monday, LocalTime.parse(end)).toInstant(Zone),
+            statusId = status,
+            title = title,
+            roomName = name,
+            roomNumber = number,
+            building = "Коворкинги и переговорные",
+            address = Kronva,
+        ).toScheduleRow(Zone)
 
     /** Weeks without a lesson (a holiday): short `пар нет` rows and collapsed weekends. */
     val Empty: ScheduleFeedUiState get() = feed(days = emptyList())

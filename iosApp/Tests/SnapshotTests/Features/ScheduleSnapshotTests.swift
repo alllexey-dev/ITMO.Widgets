@@ -47,6 +47,11 @@ final class ScheduleSnapshotTests: XCTestCase {
         assertFeed(samples.Overlap, named: "overlap")
     }
 
+    /// Own room bookings as rows: never "next", not counted, the unconfirmed one says it waits for approval.
+    func testBookings() {
+        assertFeed(samples.Bookings, named: "bookings", appearances: [.light, .dark])
+    }
+
     func testMonth() {
         assertSheet(named: "month", title: "Переход к дате") { ScheduleMonthContent(state: self.samples.Month) }
     }

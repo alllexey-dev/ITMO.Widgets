@@ -134,6 +134,7 @@ enum SettingsFixtures {
             qrWidget: QrWidgetSettings(dynamicColors: true, spoilerEnabled: true, animationType: .circle),
             sport: SportDisplaySettings(hideTeacherSelector: true, hideTimeSelector: true),
             showSportAutoSign: false,
+            showRoomBookings: true,
             scheduleChangesEnabled: true,
             myItmoMarksEnabled: true,
             barsMarksEnabled: barsMarksEnabled,

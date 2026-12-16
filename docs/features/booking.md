@@ -114,7 +114,11 @@ contract through which the campus map books and both screens cancel; the map doe
   nothing is sent again. A booking still not found is `Unconfirmed`; the form offers `Проверить ещё раз`.
 - **Refresh.** After a write `bookings/my` is read at once and once more after 1 s in the app's scope (it outlives
   the screen; MyITMO often answers the first read with the state from before the write). Each read ticks `changes`:
-  the map reads the room's busy time again, and this screen and the Профиль row follow the stored answer.
+  the map reads the room's busy time again, and this screen and the Профиль row follow the stored answer. Each read
+  also asks the schedule widgets for a new snapshot (`ScheduleWidgetRefreshRequester`), since they show the own
+  bookings as rows.
+- **Schedule rows.** `observeOwn()` (the own bookings with their room and address) and `refreshOwn()` feed the
+  [room booking rows](schedule.md#room-booking-rows) of the schedule, Сегодня and the schedule widgets.
 - **Personal data.** `RoomBookingRequest` and the form's state hide the phone and the event name in `toString`;
   nothing here logs. The phone is not stored: the form keeps it in memory and sends it; `users/status` is read for
   every form and not cached.

@@ -46,6 +46,8 @@ import dev.alllexey.itmowidgets.shared.compose.strings.settings_refresh_widgets_
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_restart_onboarding_description
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_restart_onboarding_title
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_schedule_footer
+import dev.alllexey.itmowidgets.shared.compose.strings.settings_schedule_room_bookings_description
+import dev.alllexey.itmowidgets.shared.compose.strings.settings_schedule_room_bookings_title
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_schedule_sport_auto_sign_description
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_schedule_sport_auto_sign_title
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_services_enabled
@@ -163,6 +165,13 @@ object SettingsPreviewData {
                     description = res(Res.string.settings_schedule_sport_auto_sign_description),
                     checked = true,
                     icon = AppIcon.SPRINT
+                ),
+                SettingItem.Toggle(
+                    id = SettingRowId.SCHEDULE_ROOM_BOOKINGS,
+                    title = res(Res.string.settings_schedule_room_bookings_title),
+                    description = res(Res.string.settings_schedule_room_bookings_description),
+                    checked = true,
+                    icon = AppIcon.EVENT_AVAILABLE
                 )
             ),
             footer = res(Res.string.settings_schedule_footer)

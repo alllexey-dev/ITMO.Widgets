@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- Own room bookings in the schedule, Сегодня and the schedule widgets on Android and iOS: a row of its day with the
+  room and the event, `ждёт согласования` until agreed, rejected and cancelled ones left out; never the next lesson
+  and not counted; a tap opens the room on the map. `Брони аудиторий` in Настройки -> Разделы turns the rows off
+  ([docs](docs/features/schedule.md#room-booking-rows)).
 - `Брони аудиторий` in Профиль on Android and iOS: the own room bookings from my.itmo, upcoming first with the
   nearest on top, then the past and cancelled ones folded, each with its room, day and hours, event, organizer or
   co-bookers and status; read-only, kept on the device for offline, a fixture in the demo

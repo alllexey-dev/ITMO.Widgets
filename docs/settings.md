@@ -294,6 +294,12 @@ The `Расписание` group of «Разделы». The schedule change chec
   consent, but showing the entries needs them, and they are not confirmed
   bookings (the group's footer says so). A toggle refreshes installed widgets
   only after the value is saved; a failed save keeps the old value.
+- `Брони аудиторий` shows the user's own room bookings from MyITMO as rows of the
+  own schedule, Сегодня and the schedule widgets
+  ([schedule](features/schedule.md#room-booking-rows)). On by default (absent
+  reads as on); stored as `schedule_room_bookings_enabled`. A local display
+  preference that needs no user services; a toggle refreshes installed widgets
+  after the value is saved.
 - `Синхронизация с календарём` keeps today and the next 28 days in the app's own
   phone calendar `ITMO.Widgets`, off by default; Google and Yandex Calendar do
   not show device calendars. `Выгрузить в .ics` opens the export sheet. Rules,

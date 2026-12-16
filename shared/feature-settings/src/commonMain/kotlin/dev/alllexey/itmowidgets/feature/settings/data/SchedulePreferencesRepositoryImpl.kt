@@ -10,4 +10,7 @@ class SchedulePreferencesRepositoryImpl(
 
     override fun observeSportAutoSignEnabled(): Flow<Boolean> =
         scheduleChecks.observeScheduleSportAutoSignEnabled()
+
+    override fun observeRoomBookingsEnabled(): Flow<Boolean> =
+        scheduleChecks.observeScheduleRoomBookingsEnabled()
 }

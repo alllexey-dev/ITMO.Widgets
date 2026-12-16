@@ -19,7 +19,6 @@ import dev.alllexey.itmowidgets.core.navigation.TabRequest
 import dev.alllexey.itmowidgets.core.text.userDisplayName
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import dev.alllexey.itmowidgets.core.lesson.SportMark
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
@@ -281,8 +280,8 @@ object TodayPresenter {
     private fun room(lesson: DayLesson): UiText? =
         lesson.room?.trim()?.takeIf { it.isNotEmpty() && !lesson.isOnline }?.let(::roomShortTitle)
 
-    /** A lesson one goes to: not cancelled and not waiting in a sport queue. */
-    private fun canLead(lesson: DayLesson) = lesson.change?.cancelled != true && lesson.sport != SportMark.QUEUED
+    /** A lesson one goes to: not cancelled, not waiting in a sport queue, not a room booking. */
+    private fun canLead(lesson: DayLesson) = lesson.countsAsLesson
 
     private fun inTime(minutes: Int) = UiText.Res(HomeStrings.today_in, listOf(durationText(minutes)))
 

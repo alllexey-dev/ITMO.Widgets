@@ -6,6 +6,7 @@ package dev.alllexey.itmowidgets.feature.settings.presentation
  */
 enum class SettingRowId(val key: String) {
     SCHEDULE_SPORT_AUTO_SIGN("schedule_sport_auto_sign"),
+    SCHEDULE_ROOM_BOOKINGS("schedule_room_bookings"),
     CALENDAR_SYNC("calendar_sync"),
     ICS_EXPORT("ics_export"),
     COMPACT_WIDGET_NEXT_LESSON_EARLY("compact_widget_next_lesson_early"),

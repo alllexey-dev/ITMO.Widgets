@@ -61,6 +61,7 @@ internal fun HomeTabRoot(navigator: Nav3AppNavigator) {
                 when (target) {
                     is LessonTarget.Lesson -> sport.openLesson(navigator, target.args)
                     is LessonTarget.PendingSport -> sport.openPendingSport(navigator, target.args)
+                    is LessonTarget.RoomBooking -> navigator.open(target.route)
                 }
             },
             onJoin = { url -> context.openUrl(url) },

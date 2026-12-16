@@ -321,6 +321,8 @@ private struct NextLessonRestRow: View {
                 HStack(spacing: 3) {
                     if lesson.queued {
                         Text(verbatim: ScheduleWidgetText.queue(of: lesson))
+                    } else if lesson.isUnconfirmed {
+                        Text(verbatim: ScheduleWidgetText.unconfirmed())
                     } else {
                         if lesson.online {
                             Image(systemName: AppSymbol.videocam.systemName).accessibilityHidden(true)
@@ -329,7 +331,7 @@ private struct NextLessonRestRow: View {
                     }
                 }
                 .widgetFont(11)
-                .foregroundStyle(lesson.queued || lesson.changed ? colors.warning : colors.secondaryText)
+                .foregroundStyle(lesson.queued || lesson.isUnconfirmed || lesson.changed ? colors.warning : colors.secondaryText)
             }
             .lineLimit(1)
         }

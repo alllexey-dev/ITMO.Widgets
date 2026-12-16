@@ -20,6 +20,7 @@ import dev.alllexey.itmowidgets.core.testing.FakePersonPhotosRepository
 import dev.alllexey.itmowidgets.core.testing.FakeAppForeground
 import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
+import dev.alllexey.itmowidgets.core.testing.FakeRoomBookingGateway
 import dev.alllexey.itmowidgets.feature.schedule.FakeScheduleChangesRepository
 import dev.alllexey.itmowidgets.feature.schedule.FakeScheduleRepository
 import dev.alllexey.itmowidgets.feature.schedule.domain.LessonFriendsRepository
@@ -49,7 +50,7 @@ import org.koin.dsl.module
 /**
  * The schedule keys' ViewModels and platform parts over synthetic data, for every shell test whose screens open them:
  * the academic clock stands at [ScheduleSamples.NOW], [schedules] has one lesson on that day for every user, there is
- * no change, no pending sport, no known building, no subject source and nobody on a lesson; the custom services are
+ * no change, no pending sport, no room booking, no known building, no subject source and nobody on a lesson; the custom services are
  * off. The friend picker reads the social test module's `FriendRepository`.
  */
 internal fun scheduleTestModule(schedules: FakeScheduleRepository = ScheduleSamples.repository()): Module = module {
@@ -57,7 +58,8 @@ internal fun scheduleTestModule(schedules: FakeScheduleRepository = ScheduleSamp
     single { BuildingDirectory(emptyList()) }
     single<ScheduleDays> {
         ScheduleDaysImpl(
-            schedules, NoCache, FakeScheduleChangesRepository(), NoPendingSport, NoAutoSign, ScheduleSamples.time,
+            schedules, NoCache, FakeScheduleChangesRepository(), NoPendingSport, FakeRoomBookingGateway(), NoAutoSign,
+            ScheduleSamples.time,
             AppDispatchers(Dispatchers.Main, Dispatchers.Main, Dispatchers.Main),
         )
     }
@@ -112,6 +114,7 @@ private object NoCache : ScheduleLocalDataSource {
 
 private object NoAutoSign : SchedulePreferencesRepository {
     override fun observeSportAutoSignEnabled(): Flow<Boolean> = flowOf(false)
+    override fun observeRoomBookingsEnabled(): Flow<Boolean> = flowOf(false)
 }
 
 private object NoTeacherLessons : TeacherScheduleDays {

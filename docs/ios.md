@@ -103,6 +103,7 @@ The root is the SwiftUI shell in `iosApp/Sources/App/Shell/`.
 | `qr_pass` | `itmowidgets://route/qr_pass` | the pass sheet over today |
 | `today` | `itmowidgets://route/today` | the schedule root on today |
 | `lesson` | `itmowidgets://route/lesson?args=<base64url LessonDetailsArgs JSON>` | the lesson sheet over the schedule (without readable `args`, the schedule) |
+| `room` | `itmowidgets://route/room?args=<base64url LessonDetailsArgs JSON>` | a room booking's room on the campus map over the schedule (without readable `args`, the schedule) |
 | `sport` with `lesson` | `itmowidgets://route/sport?lesson=<id>[&predicted=1]` | Sport on that lesson (`TabRequest.SportLesson`) |
 | any other id | `itmowidgets://route/<id>` | the damaged-link sheet over today |
 

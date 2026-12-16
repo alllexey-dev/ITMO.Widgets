@@ -79,6 +79,12 @@ final class TodaySnapshotTests: XCTestCase {
         assertToday(samples.Empty, named: "empty", appearances: [.light, .dark])
     }
 
+    /// Own room bookings among the lessons: the hero is the lesson after the agreed booking, the evening one waits for
+    /// approval.
+    func testBookings() {
+        assertToday(samples.Bookings, named: "bookings", appearances: [.light, .dark])
+    }
+
     func testFailed() {
         assertToday(samples.Failed, named: "failed", appearances: [.light, .dark])
     }

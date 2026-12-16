@@ -101,6 +101,24 @@ class EntryRouteParserTest {
     }
 
     @Test
+    fun aRoomBookingRowOpensTheMapOnItsRoomAndWithoutAPlaceOnlyTheSchedule() {
+        val place = LessonDetailsArgs(
+            pairId = -9702, date = "2026-12-18", subjectName = "Переговорная", typeId = -2, format = "",
+            start = "12:00", end = "14:00", teacherFio = null, teacherIsu = null, room = "1410",
+            building = "Кронверкский пр., 49", buildingId = null, mainBuildingId = null, note = null, zoomUrl = null,
+            zoomPassword = null, zoomInfo = null,
+        )
+
+        assertEquals(
+            EntryRoute(AppTab.SCHEDULE, overlay = AppRoutes.CampusMap(CampusMapArgs(place))),
+            EntryRouteParser.parse(AppEntryIntents.ACTION_OPEN_ROOM, lesson = EntryRouteParser.lessonJson(place))
+        )
+        listOf(null, "{broken").forEach { json ->
+            assertEquals(EntryRoute(AppTab.SCHEDULE), EntryRouteParser.parse(AppEntryIntents.ACTION_OPEN_ROOM, lesson = json))
+        }
+    }
+
+    @Test
     fun missingOrInvalidProfileArgumentsAndUnknownActionsAreIgnored() {
         listOf(null, 0, -1).forEach { isu -> assertNull(parse(AppEntryIntents.ACTION_OPEN_USER_PROFILE, isu = isu)) }
         assertNull(parse("unknown", isu = 123456))
