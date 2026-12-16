@@ -56,6 +56,6 @@ final class DormitorySnapshotTests: XCTestCase {
             DormitoryContentView(state: state)
                 .itmoDetailHeader(title: AppStrings.string("dormitory_title"), subtitle: nil)
         }
-        assertScreenAppearances(of: screen, named: name, appearances: [.light, .dark], settle: 1, testName: testName)
+        assertScreenAppearances(of: screen, named: name, settle: 1, testName: testName)
     }
 }

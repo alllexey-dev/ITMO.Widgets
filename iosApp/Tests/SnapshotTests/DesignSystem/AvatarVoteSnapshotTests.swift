@@ -22,7 +22,7 @@ final class AvatarVoteSnapshotTests: XCTestCase {
             ItmoAvatarContent(initials: "ИК", phase: .success(Image(uiImage: photo)), size: 22)
         }
         .padding(ItmoSpacing.screenMargin)
-        assertAppearances(of: avatars, named: "avatars", appearances: [.light, .dark])
+        assertAppearances(of: avatars, named: "avatars")
     }
 
     func testVotes() {
@@ -33,7 +33,7 @@ final class AvatarVoteSnapshotTests: XCTestCase {
             pill(vote: 0, enabled: false)
         }
         .padding(ItmoSpacing.screenMargin)
-        assertAppearances(of: votes, named: "votes", appearances: [.light, .dark])
+        assertAppearances(of: votes, named: "votes")
     }
 
     private func pill(vote: Int, enabled: Bool = true) -> some View {

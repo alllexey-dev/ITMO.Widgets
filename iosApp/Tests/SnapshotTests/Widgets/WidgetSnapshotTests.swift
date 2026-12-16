@@ -12,7 +12,8 @@ import XCTest
 /// teal preset). Time is frozen at the moment, so nothing moves.
 /// WidgetKit's container background is ignored outside a widget, so the tests ask each entry view to paint its own tile
 /// (`paintsWidgetTile`), as the widgets gallery does; the home screen clips the corners. Outside full colour each
-/// widget is drawn as the system treats it (`SystemWidgetLook`).
+/// widget is drawn as the system treats it (`SystemWidgetLook`). Widgets keep light and dark everywhere, since the
+/// theme is the point of a widget, and the first state of each kind also at AX1 in both.
 @MainActor
 final class WidgetSnapshotTests: XCTestCase {
     /// The fixture's generation time: 2026-09-01T08:00:30Z.
@@ -22,7 +23,7 @@ final class WidgetSnapshotTests: XCTestCase {
 
     func testNextNow() async throws {
         let entry = try await schedule(at: .lesson)
-        assertNext(entry, family: .systemSmall, named: "now", appearances: SnapshotAppearance.all)
+        assertNext(entry, family: .systemSmall, named: "now", appearances: .all)
         assertNext(entry, family: .systemMedium, named: "now-medium")
     }
 
@@ -72,7 +73,7 @@ final class WidgetSnapshotTests: XCTestCase {
     // MARK: Day
 
     func testDayNow() async throws {
-        assertDay(try await schedule(at: .lesson), named: "now", appearances: SnapshotAppearance.all)
+        assertDay(try await schedule(at: .lesson), named: "now", appearances: .all)
     }
 
     /// A host may measure a widget without a width or a height (the Mac does): no view may lay out an infinite size,
@@ -129,7 +130,7 @@ final class WidgetSnapshotTests: XCTestCase {
 
     func testCardsNow() async throws {
         let entry = try await schedule(at: .lesson)
-        assertCards(entry, family: .systemLarge, named: "now", appearances: SnapshotAppearance.all)
+        assertCards(entry, family: .systemLarge, named: "now", appearances: .all)
         assertCards(entry, family: .systemMedium, named: "now-medium")
     }
 
@@ -158,7 +159,7 @@ final class WidgetSnapshotTests: XCTestCase {
 
     func testListNow() async throws {
         let entry = try await schedule(at: .lesson)
-        assertList(entry, family: .systemMedium, named: "now", appearances: SnapshotAppearance.all)
+        assertList(entry, family: .systemMedium, named: "now", appearances: .all)
         assertList(entry, family: .systemLarge, named: "now-large")
     }
 
@@ -180,7 +181,7 @@ final class WidgetSnapshotTests: XCTestCase {
 
     func testSportQueue() async throws {
         let entry = try await sport(.queue)
-        assertSport(entry, family: .systemMedium, named: "queue", appearances: SnapshotAppearance.all)
+        assertSport(entry, family: .systemMedium, named: "queue", appearances: .all)
         assertSport(entry, family: .systemSmall, named: "queue-small")
     }
 
@@ -208,30 +209,30 @@ final class WidgetSnapshotTests: XCTestCase {
     /// The medium and large tiles centre the same square: the wide medium tile keeps the background on both sides.
     func testQrSpoiler() {
         assertQr(.spoiler, named: "spoiler")
-        assertQr(.spoiler, family: .systemMedium, named: "spoiler-medium", appearances: [.light, .dark])
-        assertQr(.spoiler, family: .systemLarge, named: "spoiler-large", appearances: [.light, .dark])
+        assertQr(.spoiler, family: .systemMedium, named: "spoiler-medium", appearances: .themed)
+        assertQr(.spoiler, family: .systemLarge, named: "spoiler-large", appearances: .themed)
     }
 
     func testQrRevealed() throws {
         let revealed = QrWidgetContent.revealed(matrix: try fixtureMatrix(), demo: false)
         assertQr(revealed, named: "revealed")
-        assertQr(revealed, family: .systemMedium, named: "revealed-medium", appearances: [.light, .dark])
-        assertQr(revealed, family: .systemLarge, named: "revealed-large", appearances: [.light, .dark])
+        assertQr(revealed, family: .systemMedium, named: "revealed-medium", appearances: .themed)
+        assertQr(revealed, family: .systemLarge, named: "revealed-large", appearances: .themed)
     }
 
     func testQrRevealedInDemo() throws {
         let demo = QrWidgetContent.revealed(matrix: try fixtureMatrix(), demo: true)
         assertQr(demo, named: "demo")
-        assertQr(demo, family: .systemLarge, named: "demo-large", appearances: [.light, .dark])
+        assertQr(demo, family: .systemLarge, named: "demo-large", appearances: .themed)
     }
 
     /// Dynamic colours off: the code and the spoiler are black on white in both themes, Android's static colours.
     func testQrWithoutDynamicColours() throws {
         let off = ITMOWidgets.QrWidgetAppearance(spoiler: true, dynamicColors: false, animation: .circle)
-        assertQr(.spoiler, appearance: off, named: "spoiler", appearances: [.light, .dark])
+        assertQr(.spoiler, appearance: off, named: "spoiler", appearances: .themed)
         assertQr(
             .revealed(matrix: try fixtureMatrix(), demo: false), appearance: off, named: "revealed",
-            appearances: [.light, .dark]
+            appearances: .themed
         )
     }
 
@@ -239,10 +240,10 @@ final class WidgetSnapshotTests: XCTestCase {
     func testQrInTheAppTheme() throws {
         var themed = ITMOWidgets.QrWidgetAppearance.standard
         themed.palette = WidgetPaletteFixtures.teal
-        assertQr(.spoiler, appearance: themed, named: "spoiler", appearances: [.light, .dark])
+        assertQr(.spoiler, appearance: themed, named: "spoiler", appearances: .themed)
         assertQr(
             .revealed(matrix: try fixtureMatrix(), demo: false), appearance: themed, named: "revealed",
-            appearances: [.light, .dark]
+            appearances: .themed
         )
     }
 
@@ -250,9 +251,9 @@ final class WidgetSnapshotTests: XCTestCase {
     /// image replaces the noise in the code's square, the tile keeps the code's colours around it.
     func testQrCustomSpoiler() {
         let image = SpoilerFixtures.spoilerImage()
-        assertQr(.spoiler, spoilerImage: image, named: "custom", appearances: [.light, .dark])
-        assertQr(.spoiler, family: .systemMedium, spoilerImage: image, named: "custom-medium", appearances: [.light, .dark])
-        assertQr(.spoiler, family: .systemLarge, spoilerImage: image, named: "custom-large", appearances: [.light, .dark])
+        assertQr(.spoiler, spoilerImage: image, named: "custom", appearances: .themed)
+        assertQr(.spoiler, family: .systemMedium, spoilerImage: image, named: "custom-medium", appearances: .themed)
+        assertQr(.spoiler, family: .systemLarge, spoilerImage: image, named: "custom-large", appearances: .themed)
         var themed = ITMOWidgets.QrWidgetAppearance.standard
         themed.palette = WidgetPaletteFixtures.teal
         assertQr(.spoiler, appearance: themed, spoilerImage: image, named: "custom-themed", appearances: [.dark])
@@ -260,13 +261,13 @@ final class WidgetSnapshotTests: XCTestCase {
 
     func testQrWithoutAPass() {
         assertQr(.noPass, named: "no-pass")
-        assertQr(.noPass, family: .systemMedium, named: "no-pass-medium", appearances: [.light, .dark])
+        assertQr(.noPass, family: .systemMedium, named: "no-pass-medium", appearances: .themed)
         assertQr(.noPass, family: .systemLarge, named: "no-pass-large")
     }
 
     func testQrSignedOut() {
         assertQr(.signedOut, named: "signed-out")
-        assertQr(.signedOut, family: .systemMedium, named: "signed-out-medium", appearances: [.light, .dark])
+        assertQr(.signedOut, family: .systemMedium, named: "signed-out-medium", appearances: .themed)
         assertQr(.signedOut, family: .systemLarge, named: "signed-out-large")
     }
 
@@ -322,10 +323,10 @@ final class WidgetSnapshotTests: XCTestCase {
     func testQrOutsideFullColour() throws {
         let matrix = try fixtureMatrix()
         for look in Self.monochrome {
-            assertQr(.spoiler, renderingMode: look.mode, named: "spoiler-\(look.name)", appearances: [.light, .dark])
+            assertQr(.spoiler, renderingMode: look.mode, named: "spoiler-\(look.name)", appearances: .themed)
             assertQr(
                 .revealed(matrix: matrix, demo: true), renderingMode: look.mode, named: "demo-\(look.name)",
-                appearances: [.light, .dark]
+                appearances: .themed
             )
         }
         assertQr(.spoiler, family: .systemMedium, renderingMode: .accented, named: "spoiler-medium-accented", appearances: [.light])
@@ -397,7 +398,7 @@ final class WidgetSnapshotTests: XCTestCase {
         size: CGSize? = nil,
         renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .themed,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line
@@ -417,7 +418,7 @@ final class WidgetSnapshotTests: XCTestCase {
         size: CGSize = WidgetSizes.large,
         renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .themed,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line
@@ -434,7 +435,7 @@ final class WidgetSnapshotTests: XCTestCase {
         family: WidgetFamily,
         renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .themed,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line
@@ -452,7 +453,7 @@ final class WidgetSnapshotTests: XCTestCase {
         family: WidgetFamily,
         renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .themed,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line
@@ -472,7 +473,7 @@ final class WidgetSnapshotTests: XCTestCase {
         family: WidgetFamily,
         renderingMode: WidgetRenderingMode = .fullColor,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .themed,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line
@@ -505,7 +506,7 @@ final class WidgetSnapshotTests: XCTestCase {
         renderingMode: WidgetRenderingMode = .fullColor,
         spoilerImage: QrSpoilerImage? = nil,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .all,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line

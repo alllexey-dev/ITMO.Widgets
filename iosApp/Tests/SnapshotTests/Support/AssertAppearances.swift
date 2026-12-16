@@ -14,9 +14,6 @@ struct SnapshotAppearance {
     static let lightAX1 = SnapshotAppearance(name: "light-ax1", colorScheme: .light, dynamicTypeSize: .accessibility1)
     static let darkAX1 = SnapshotAppearance(name: "dark-ax1", colorScheme: .dark, dynamicTypeSize: .accessibility1)
 
-    /// The matrix every snapshot test records: Dynamic Type L (the system default) and AX1, each light and dark.
-    static let all: [SnapshotAppearance] = [.light, .dark, .lightAX1, .darkAX1]
-
     var traits: UITraitCollection {
         UITraitCollection(mutations: { traits in
             traits.userInterfaceStyle = colorScheme == .dark ? .dark : .light
@@ -24,6 +21,21 @@ struct SnapshotAppearance {
             traits.displayScale = SnapshotMatrix.displayScale
         })
     }
+}
+
+/// The appearance lists a test passes as `appearances:`. A snapshot records light only unless its test opts in to more
+/// with one of the others (docs/testing.md, iOS snapshot appearances).
+extension [SnapshotAppearance] {
+    /// Light at Dynamic Type L (the system default): the default of `assertAppearances` and `assertScreenAppearances`.
+    static var standard: [SnapshotAppearance] { [.light] }
+    /// Light and dark: an anchor screen that shows the theme's colours, or a screen whose point is colour.
+    static var themed: [SnapshotAppearance] { [.light, .dark] }
+    /// Light at L and AX1: a layout that wraps, stacks or truncates at a large text size (rows, forms, long names).
+    static var largeText: [SnapshotAppearance] { [.light, .lightAX1] }
+    /// Both of the above: an anchor whose layout also reacts to the text size.
+    static var themedLargeText: [SnapshotAppearance] { [.light, .dark, .lightAX1] }
+    /// The whole matrix, AX1 in dark too: only the widgets' anchors and the harness proof (`SampleSnapshotTests`).
+    static var all: [SnapshotAppearance] { [.light, .dark, .lightAX1, .darkAX1] }
 }
 
 /// The settings every snapshot shares, set once here and never per test.
@@ -98,15 +110,15 @@ struct StillSpinnerStyle: ProgressViewStyle {
 }
 
 extension XCTestCase {
-    /// Snapshots `view` once per appearance of the matrix into
-    /// `__Snapshots__/<test file>/<test>.<name>-<appearance>.png` beside the calling test file.
+    /// Snapshots `view` once per appearance in `appearances` (light only by default, `.standard`)
+    /// into `__Snapshots__/<test file>/<test>.<name>-<appearance>.png` beside the calling test file.
     ///
     /// Recording follows `SNAPSHOT_TESTING_RECORD` (scripts/ios/test.sh sets `all` with `--record`, `never` with
     /// `--ci`); a missing reference is recorded and fails the test.
     func assertAppearances<V: View>(
         of view: V,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         width: CGFloat = SnapshotMatrix.width,
         height: CGFloat? = nil,
         fileID: StaticString = #fileID,
@@ -132,8 +144,8 @@ extension XCTestCase {
 }
 
 extension XCTestCase {
-    /// Snapshots `view` in a window of its own, once per appearance, into the same `__Snapshots__` files as
-    /// `assertAppearances`. A layer render misses system chrome and materials (the glass tab bar and buttons, the
+    /// Snapshots `view` in a window of its own, once per appearance (light only by default), into the same
+    /// `__Snapshots__` files as `assertAppearances`. A layer render misses system chrome and materials (the glass tab bar and buttons, the
     /// navigation bar, the system's unavailable view, sheets with their dimming); the window draws them as the screen
     /// shows them. Without a `height` the window is as tall as the content (no scroll view at the root then).
     /// UIKit animations are off while the window is up; `settle` waits for presentations and the bars' first layout.
@@ -141,7 +153,7 @@ extension XCTestCase {
     func assertScreenAppearances<V: View>(
         of view: V,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         width: CGFloat = SnapshotMatrix.width,
         height: CGFloat? = SnapshotMatrix.screenHeight,
         settle: TimeInterval = 1,

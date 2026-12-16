@@ -14,23 +14,23 @@ final class LinksSnapshotTests: XCTestCase {
     private let editor = LinkEditorSamples.shared
 
     func testAllLinks() {
-        assertAllLinks(links.content, named: "all")
+        assertAllLinks(links.content, named: "all", appearances: .largeText)
     }
 
     func testAllLinksWithoutVoting() {
-        assertAllLinks(links.restricted, named: "all-restricted", appearances: [.light, .dark])
+        assertAllLinks(links.restricted, named: "all-restricted")
     }
 
     func testOwnLinks() {
-        assertAllLinks(links.own, named: "all-own", appearances: [.light, .dark])
+        assertAllLinks(links.own, named: "all-own")
     }
 
     func testNoLinks() {
-        assertAllLinks(links.empty, named: "all-empty", appearances: [.light])
+        assertAllLinks(links.empty, named: "all-empty")
     }
 
     func testLinksFailed() {
-        assertAllLinks(links.error, named: "all-error", appearances: [.light])
+        assertAllLinks(links.error, named: "all-error")
     }
 
     func testActionsOfAnOwnRejectedLink() {
@@ -38,23 +38,23 @@ final class LinksSnapshotTests: XCTestCase {
     }
 
     func testActionsOfAnotherStudentsSheet() {
-        assertActions("others-sheet", named: "actions-shared", appearances: [.light, .dark])
+        assertActions("others-sheet", named: "actions-shared")
     }
 
     func testNewLink() {
-        assertSheet(editorForm(editor.new), named: "editor-new")
+        assertSheet(editorForm(editor.new), named: "editor-new", appearances: .largeText)
     }
 
     func testEditOwnLink() {
-        assertSheet(editorForm(editor.edit, title: "links_editor_edit"), named: "editor-edit", appearances: [.light, .dark])
+        assertSheet(editorForm(editor.edit, title: "links_editor_edit"), named: "editor-edit")
     }
 
     func testNewLinkWithoutTheConnection() {
-        assertSheet(editorForm(editor.offline), named: "editor-offline", appearances: [.light, .dark])
+        assertSheet(editorForm(editor.offline), named: "editor-offline")
     }
 
     func testNotAnHttpsAddress() {
-        assertSheet(editorForm(editor.urlError), named: "editor-url-error", appearances: [.light])
+        assertSheet(editorForm(editor.urlError), named: "editor-url-error")
     }
 
     func testReport() {
@@ -63,13 +63,13 @@ final class LinksSnapshotTests: XCTestCase {
                 .navigationTitle(Text(verbatim: AppStrings.string("links_report_title")))
                 .navigationBarTitleDisplayMode(.inline)
         }
-        assertSheet(form, named: "report", appearances: [.light, .dark])
+        assertSheet(form, named: "report")
     }
 
     private func assertAllLinks(
         _ state: SubjectLinksUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let sheet = ItmoSheet(title: AppStrings.string("links_title"), height: .tall) {
@@ -82,7 +82,7 @@ final class LinksSnapshotTests: XCTestCase {
     private func assertActions(
         _ linkId: String,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         guard let model = links.content.linkActions(linkId: linkId) else { return XCTFail("no link \(linkId)") }
@@ -101,7 +101,7 @@ final class LinksSnapshotTests: XCTestCase {
     private func assertSheet<Sheet: View>(
         _ sheet: Sheet,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let screen = Color(.systemGroupedBackground).sheet(isPresented: .constant(true)) { sheet }

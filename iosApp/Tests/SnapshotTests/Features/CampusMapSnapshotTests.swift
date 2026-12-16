@@ -14,46 +14,46 @@ import XCTest
 final class CampusMapSnapshotTests: XCTestCase {
     private let samples = CampusMapSamples.shared
 
-    func testRoom() { assertMap(samples.Room, named: "room") }
+    func testRoom() { assertMap(samples.Room, named: "room", appearances: .largeText) }
 
-    func testApproximate() { assertMap(samples.Approximate, named: "approximate", appearances: [.light, .dark]) }
+    func testApproximate() { assertMap(samples.Approximate, named: "approximate") }
 
     func testRoute() { assertMap(samples.Route, named: "route") }
 
-    func testCity() { assertMap(samples.City, named: "city", appearances: [.light, .dark]) }
+    func testCity() { assertMap(samples.City, named: "city") }
 
-    func testPick() { assertMap(samples.Pick, named: "pick", appearances: [.light, .dark]) }
+    func testPick() { assertMap(samples.Pick, named: "pick") }
 
     func testSwitching() { assertMap(samples.Switching, named: "switching") }
 
-    func testSearch() { assertMap(samples.Search, named: "search", appearances: [.light, .dark]) }
+    func testSearch() { assertMap(samples.Search, named: "search") }
 
-    func testMissing() { assertMap(samples.Missing, named: "missing", appearances: [.light, .dark]) }
+    func testMissing() { assertMap(samples.Missing, named: "missing") }
 
-    func testNoPlan() { assertMap(samples.NoPlan, named: "no-plan", appearances: [.light, .dark]) }
+    func testNoPlan() { assertMap(samples.NoPlan, named: "no-plan") }
 
-    func testBookingToday() { assertMap(samples.BookingToday, named: "booking-today") }
+    func testBookingToday() { assertMap(samples.BookingToday, named: "booking-today", appearances: .largeText) }
 
-    func testBookingFree() { assertMap(samples.BookingFree, named: "booking-free", appearances: [.light, .dark]) }
+    func testBookingFree() { assertMap(samples.BookingFree, named: "booking-free") }
 
-    func testBookingFull() { assertMap(samples.BookingFull, named: "booking-full", appearances: [.light, .dark]) }
+    func testBookingFull() { assertMap(samples.BookingFull, named: "booking-full") }
 
-    func testBookingLoading() { assertMap(samples.BookingLoading, named: "booking-loading", appearances: [.light, .dark]) }
+    func testBookingLoading() { assertMap(samples.BookingLoading, named: "booking-loading") }
 
     func testBookingError() { assertMap(samples.BookingFailed, named: "booking-error") }
 
     func testBookingOwn() { assertMap(samples.BookingOwn, named: "booking-own") }
 
-    func testBookingOnSite() { assertMap(samples.BookingOnSite, named: "booking-on-site", appearances: [.light, .dark]) }
+    func testBookingOnSite() { assertMap(samples.BookingOnSite, named: "booking-on-site") }
 
-    func testBookablePlace() { assertMap(samples.BookablePlace, named: "bookable-place", appearances: [.light, .dark]) }
+    func testBookablePlace() { assertMap(samples.BookablePlace, named: "bookable-place") }
 
-    func testError() { assertMap(samples.Failed, named: "error", appearances: [.light, .dark]) }
+    func testError() { assertMap(samples.Failed, named: "error") }
 
     private func assertMap(
         _ state: CampusMapUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let screen = NavigationStack {

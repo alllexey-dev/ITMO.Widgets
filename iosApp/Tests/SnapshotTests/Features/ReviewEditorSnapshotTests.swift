@@ -13,7 +13,8 @@ final class ReviewEditorSnapshotTests: XCTestCase {
     func testNewReview() {
         assertEditor(
             form(suggestions: ["Математический анализ", "Линейная алгебра", "Дискретная математика"]),
-            named: "new"
+            named: "new",
+            appearances: .largeText
         )
     }
 
@@ -25,14 +26,13 @@ final class ReviewEditorSnapshotTests: XCTestCase {
                 anonymous: false,
                 editing: true
             ),
-            named: "edit",
-            appearances: [.light, .dark]
+            named: "edit"
         )
     }
 
     func testTooShort() {
         let text = String(repeating: "а", count: Int(TeacherReviewLimits.shared.MIN_TEXT) - 1)
-        assertEditor(form(text: text, textError: .textTooShort), named: "too-short", appearances: [.light, .dark])
+        assertEditor(form(text: text, textError: .textTooShort), named: "too-short")
     }
 
     private func form(
@@ -52,7 +52,7 @@ final class ReviewEditorSnapshotTests: XCTestCase {
     private func assertEditor(
         _ form: ReviewEditorUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let sheet = NavigationStack {

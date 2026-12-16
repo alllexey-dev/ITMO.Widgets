@@ -4,9 +4,9 @@ import SwiftUI
 import XCTest
 @testable import ITMOWidgets
 
-/// The `.ics` sheet in all four appearances, one reference per state of `IcsExportViewModel`, rendered
-/// without the ViewModel on the days of Android's references (Friday 2 October 2026). The spinner of the preparing
-/// state animates, so it is recorded at the default text size only.
+/// The `.ics` sheet in light, one reference per state of `IcsExportViewModel`, rendered without the ViewModel on the
+/// days of Android's references (Friday 2 October 2026). The choice and the ready file also at AX1; the empty and error
+/// states are the kit's unavailable view, which `DesignSystemSnapshotTests` covers at AX1.
 @MainActor
 final class CalendarSnapshotTests: XCTestCase {
     private let height: CGFloat = 460
@@ -17,10 +17,7 @@ final class CalendarSnapshotTests: XCTestCase {
     }
 
     func testIcsPreparing() {
-        assertAppearances(
-            of: sheet(IcsExportUiStatePreparing.shared), named: "ics-preparing", appearances: [.light, .dark],
-            height: height
-        )
+        assertAppearances(of: sheet(IcsExportUiStatePreparing.shared), named: "ics-preparing", height: height)
     }
 
     func testIcsReady() {
@@ -46,22 +43,12 @@ final class CalendarSnapshotTests: XCTestCase {
         let view = sheet(state)
         // The empty and error states are the system's unavailable view with a glass button: only a window draws them.
         if inWindow {
-            assertScreenAppearances(
-                of: view, named: name, appearances: [.light, .dark], height: height,
-                file: file, testName: testName, line: line
-            )
-            assertScreenAppearances(
-                of: view, named: name, appearances: [.lightAX1, .darkAX1], height: ax1Height,
-                file: file, testName: testName, line: line
-            )
+            assertScreenAppearances(of: view, named: name, height: height, file: file, testName: testName, line: line)
             return
         }
+        assertAppearances(of: view, named: name, height: height, file: file, testName: testName, line: line)
         assertAppearances(
-            of: view, named: name, appearances: [.light, .dark], height: height,
-            file: file, testName: testName, line: line
-        )
-        assertAppearances(
-            of: view, named: name, appearances: [.lightAX1, .darkAX1], height: ax1Height,
+            of: view, named: name, appearances: [.lightAX1], height: ax1Height,
             file: file, testName: testName, line: line
         )
     }

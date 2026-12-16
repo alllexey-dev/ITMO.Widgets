@@ -12,7 +12,8 @@ final class RecordbookSnapshotTests: XCTestCase {
     private let samples = RecordbookSamples.shared
 
     func testSemester() {
-        assertRecordbook(samples.list(moment: "mid", bars: "on", sources: nil), named: "semester")
+        let state = samples.list(moment: "mid", bars: "on", sources: nil)
+        assertRecordbook(state, named: "semester", appearances: .themedLargeText)
     }
 
     func testWithoutBars() {
@@ -20,19 +21,20 @@ final class RecordbookSnapshotTests: XCTestCase {
     }
 
     func testBarsExpired() {
-        assertRecordbook(samples.list(moment: "mid", bars: "expired", sources: nil), named: "bars-expired", appearances: [.light, .dark])
+        assertRecordbook(samples.list(moment: "mid", bars: "expired", sources: nil), named: "bars-expired")
     }
 
     func testSession() {
-        assertRecordbook(samples.list(moment: "session", bars: "on", sources: nil), named: "session")
+        let state = samples.list(moment: "session", bars: "on", sources: nil)
+        assertRecordbook(state, named: "session", appearances: .largeText)
     }
 
     func testEmpty() {
-        assertRecordbook(samples.Empty, named: "empty", appearances: [.light, .dark])
+        assertRecordbook(samples.Empty, named: "empty")
     }
 
     func testFailed() {
-        assertRecordbook(samples.Failed, named: "failed", appearances: [.light, .dark])
+        assertRecordbook(samples.Failed, named: "failed")
     }
 
     func testSourcesMismatch() {
@@ -40,12 +42,12 @@ final class RecordbookSnapshotTests: XCTestCase {
     }
 
     func testSourcesBars() {
-        assertSources("bars", appearances: [.light, .dark])
+        assertSources("bars")
     }
 
     private func assertSources(
         _ kind: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let sources = samples.sources(case: kind)
@@ -58,7 +60,7 @@ final class RecordbookSnapshotTests: XCTestCase {
         _ state: RecordbookUiState,
         named name: String,
         scrolled: Bool = false,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let screen = ShellTabs(selection: .constant(.recordbook), openPass: {}) { _ in
@@ -81,7 +83,7 @@ final class RecordbookSubjectSnapshotTests: XCTestCase {
     private let samples = RecordbookSamples.shared
 
     func testScoresFromBars() {
-        assertSubject(subject(.scores, scores: "bars"), named: "scores-bars", appearances: SnapshotAppearance.all)
+        assertSubject(subject(.scores, scores: "bars"), named: "scores-bars", appearances: .themedLargeText)
     }
 
     func testScoresWithoutDetails() {
@@ -93,7 +95,7 @@ final class RecordbookSubjectSnapshotTests: XCTestCase {
     }
 
     func testLessonsWithTones() {
-        assertSubject(subject(.lessons, reviews: "summary"), named: "lessons-summary", appearances: SnapshotAppearance.all)
+        assertSubject(subject(.lessons, reviews: "summary"), named: "lessons-summary", appearances: .largeText)
     }
 
     func testLessonsWithFewReviews() {
@@ -105,7 +107,7 @@ final class RecordbookSubjectSnapshotTests: XCTestCase {
     }
 
     func testMaterials() {
-        assertSubject(subject(.materials, materials: "links"), named: "materials-links", appearances: SnapshotAppearance.all)
+        assertSubject(subject(.materials, materials: "links"), named: "materials-links")
     }
 
     func testMaterialsEmpty() {
@@ -128,7 +130,7 @@ final class RecordbookSubjectSnapshotTests: XCTestCase {
     private func assertSubject(
         _ state: RecordbookSubjectUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let content = state as? RecordbookSubjectUiStateContent

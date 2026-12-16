@@ -21,7 +21,6 @@ final class AccountDeletionSnapshotTests: XCTestCase {
         assertPushed(
             AccountDeletionContent(state: state(notice: notice)),
             named: "other-account",
-            appearances: [.light, .dark],
             height: 1700
         )
     }
@@ -29,8 +28,7 @@ final class AccountDeletionSnapshotTests: XCTestCase {
     func testDeleted() {
         assertPushed(
             AccountDeletionContent(state: state(step: AccountDeletionStepDeleted.shared)),
-            named: "deleted",
-            appearances: [.light, .dark]
+            named: "deleted"
         )
     }
 
@@ -44,7 +42,7 @@ final class AccountDeletionSnapshotTests: XCTestCase {
     private func assertPushed<Content: View>(
         _ content: Content,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         height: CGFloat = SnapshotMatrix.screenHeight,
         testName: String = #function
     ) {

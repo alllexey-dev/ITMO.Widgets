@@ -13,21 +13,21 @@ final class NotificationSettingsSnapshotTests: XCTestCase {
     private let samples = NotificationSettingsSamples.shared
 
     func testAllowed() {
-        assertPushed(samples.state(state: "on", pushSwitches: false), named: "on")
+        assertPushed(samples.state(state: "on", pushSwitches: false), named: "on", appearances: .largeText)
     }
 
     func testDeniedInTheSystem() {
-        assertPushed(samples.state(state: "off", pushSwitches: false), named: "off")
+        assertPushed(samples.state(state: "off", pushSwitches: false), named: "off", appearances: .largeText)
     }
 
     func testNotConnectedWithBackgroundRefreshOff() {
-        assertPushed(samples.state(state: "offline", pushSwitches: false), named: "offline", appearances: [.light, .dark])
+        assertPushed(samples.state(state: "offline", pushSwitches: false), named: "offline")
     }
 
     private func assertPushed(
         _ state: NotificationSettingsUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let screen = NavigationStack {

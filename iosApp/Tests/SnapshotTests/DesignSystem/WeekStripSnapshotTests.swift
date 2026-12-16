@@ -12,7 +12,7 @@ final class WeekStripSnapshotTests: XCTestCase {
             strip(selected: 4)
         }
         .padding(ItmoSpacing.screenMargin)
-        assertAppearances(of: view, named: "week", appearances: [.light, .dark])
+        assertAppearances(of: view, named: "week")
     }
 
     private func strip(selected: Int) -> some View {

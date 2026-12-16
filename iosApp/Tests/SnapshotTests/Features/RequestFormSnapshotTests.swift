@@ -14,7 +14,7 @@ final class RequestFormSnapshotTests: XCTestCase {
     private let samples = RequestFormSamples.shared
 
     func testCatalog() {
-        assertCatalog(samples.catalog, named: "catalog", appearances: [.light, .dark, .lightAX1])
+        assertCatalog(samples.catalog, named: "catalog", appearances: .largeText)
     }
 
     func testCatalogEmpty() {
@@ -26,7 +26,7 @@ final class RequestFormSnapshotTests: XCTestCase {
     }
 
     func testEditing() {
-        assertForm(samples.editing, named: "editing", appearances: [.light, .dark, .lightAX1])
+        assertForm(samples.editing, named: "editing", appearances: .largeText)
     }
 
     func testProblems() {
@@ -38,7 +38,7 @@ final class RequestFormSnapshotTests: XCTestCase {
     }
 
     func testSending() {
-        assertForm(samples.sending, named: "sending", appearances: [.light])
+        assertForm(samples.sending, named: "sending")
     }
 
     func testRefused() {
@@ -50,7 +50,7 @@ final class RequestFormSnapshotTests: XCTestCase {
     }
 
     func testFiledAfterLostAnswer() {
-        assertForm(samples.filedAfterLostAnswer, named: "filed-lost", appearances: [.light])
+        assertForm(samples.filedAfterLostAnswer, named: "filed-lost")
     }
 
     func testNotInList() {
@@ -72,7 +72,7 @@ final class RequestFormSnapshotTests: XCTestCase {
     private func assertCatalog(
         _ state: RequestCatalogUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let screen = NavigationStack {
@@ -85,7 +85,7 @@ final class RequestFormSnapshotTests: XCTestCase {
     private func assertForm(
         _ state: RequestFormUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let screen = NavigationStack {

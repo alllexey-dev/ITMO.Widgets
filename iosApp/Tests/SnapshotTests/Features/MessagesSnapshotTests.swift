@@ -23,7 +23,7 @@ final class MessagesSnapshotTests: XCTestCase {
         let screen = NavigationStack {
             IsuMessageDetailView(detail: detail, downloading: samples.Opened.downloading)
         }
-        assertScreenAppearances(of: screen, named: "opened", appearances: [.light, .dark], settle: 1)
+        assertScreenAppearances(of: screen, named: "opened", settle: 1)
     }
 
     private func assertList(_ state: IsuMessagesUiState, named name: String, testName: String = #function) {
@@ -31,6 +31,6 @@ final class MessagesSnapshotTests: XCTestCase {
             IsuMessagesContent(state: state)
                 .itmoDetailHeader(title: AppStrings.string("isu_messages_title"), subtitle: state.unreadText?.resolved)
         }
-        assertScreenAppearances(of: screen, named: name, appearances: [.light, .dark], settle: 1, testName: testName)
+        assertScreenAppearances(of: screen, named: name, settle: 1, testName: testName)
     }
 }

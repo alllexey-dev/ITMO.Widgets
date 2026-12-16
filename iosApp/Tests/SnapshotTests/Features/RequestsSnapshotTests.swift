@@ -15,7 +15,7 @@ final class RequestsSnapshotTests: XCTestCase {
     private let samples = RequestsSamples.shared
 
     func testList() {
-        assertScreen(samples.list, named: "list", appearances: [.light, .dark, .lightAX1])
+        assertScreen(samples.list, named: "list", appearances: .largeText)
     }
 
     func testOffline() {
@@ -34,7 +34,7 @@ final class RequestsSnapshotTests: XCTestCase {
 
     func testSheet() {
         assertSheet(sheets.shown, named: "sheet")
-        assertSheetContent(sheets.shown, named: "sheet-content", appearances: [.light, .dark, .lightAX1])
+        assertSheetContent(sheets.shown, named: "sheet-content", appearances: .largeText)
     }
 
     func testSheetDownloading() {
@@ -58,7 +58,7 @@ final class RequestsSnapshotTests: XCTestCase {
     }
 
     func testSheetLoading() {
-        assertSheetContent(sheets.loading, named: "sheet-loading", appearances: [.light])
+        assertSheetContent(sheets.loading, named: "sheet-loading")
     }
 
     func testSheetFailed() {
@@ -72,14 +72,14 @@ final class RequestsSnapshotTests: XCTestCase {
                 RequestSheetContentView(state: state)
             }
         }
-        assertScreenAppearances(of: screen, named: name, appearances: [.light, .dark], settle: 2.5, testName: testName)
+        assertScreenAppearances(of: screen, named: name, settle: 2.5, testName: testName)
     }
 
     /// The whole content at the sheet's margins, as tall as it is, so the files and the fields are in the picture.
     private func assertSheetContent(
         _ state: RequestSheetUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let content = VStack(alignment: .leading, spacing: ItmoSpacing.content) {
@@ -97,7 +97,7 @@ final class RequestsSnapshotTests: XCTestCase {
     private func assertScreen(
         _ state: RequestsUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let screen = NavigationStack {

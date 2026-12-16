@@ -15,85 +15,89 @@ final class ScheduleSnapshotTests: XCTestCase {
     /// Today with a changed room, the lesson going on, a window, an online lesson and a booked swim; a long subject
     /// with a long room name on Wednesday.
     func testToday() {
-        assertFeed(samples.Feed, named: "today")
+        assertFeed(samples.Feed, named: "today", appearances: .themedLargeText)
     }
 
     /// Monday and Tuesday seen on Wednesday: their day headers are dimmed as past.
     func testPastDays() {
-        assertFeed(samples.PastDays, named: "past-days", appearances: [.light, .dark])
+        assertFeed(samples.PastDays, named: "past-days", appearances: .themed)
     }
 
     /// The next week: `Сегодня` in the header.
     func testNextWeek() {
-        assertFeed(samples.NextWeek, named: "next-week", appearances: [.light, .dark])
+        assertFeed(samples.NextWeek, named: "next-week", appearances: .themed)
     }
 
     /// A friend's week: `Вы` on the shared lessons and `Вернуться к своему`.
     func testFriend() {
-        assertFeed(samples.FriendFeed, named: "friend")
+        assertFeed(samples.FriendFeed, named: "friend", appearances: .themedLargeText)
     }
 
     /// Weeks without a lesson: short `пар нет` rows and collapsed weekends.
     func testEmpty() {
-        assertFeed(samples.Empty, named: "empty", appearances: [.light, .dark])
+        assertFeed(samples.Empty, named: "empty", appearances: .themed)
     }
 
     func testFailed() {
-        assertFeed(samples.Failed, named: "failed", appearances: [.light, .dark])
+        assertFeed(samples.Failed, named: "failed", appearances: .themed)
     }
 
     /// Two lessons at once: one tinted card, a divider, separate countdowns and one now marker.
     func testOverlap() {
-        assertFeed(samples.Overlap, named: "overlap")
+        assertFeed(samples.Overlap, named: "overlap", appearances: .themedLargeText)
     }
 
     /// Own room bookings as rows: never "next", not counted, the unconfirmed one says it waits for approval.
     func testBookings() {
-        assertFeed(samples.Bookings, named: "bookings", appearances: [.light, .dark])
+        assertFeed(samples.Bookings, named: "bookings", appearances: .themed)
     }
 
     func testMonth() {
-        assertSheet(named: "month", title: "Переход к дате") { ScheduleMonthContent(state: self.samples.Month) }
+        assertSheet(named: "month", title: "Переход к дате", appearances: .largeText) {
+            ScheduleMonthContent(state: self.samples.Month)
+        }
     }
 
     func testMonthFreeDay() {
-        assertSheet(named: "month-free", title: "Переход к дате", appearances: [.light, .dark]) {
+        assertSheet(named: "month-free", title: "Переход к дате") {
             ScheduleMonthContent(state: self.samples.MonthFreeDay)
         }
     }
 
     func testFriendPicker() {
-        assertSheet(named: "picker", title: "Чьё расписание") { FriendPickerContent(state: self.samples.Picker) }
+        assertSheet(named: "picker", title: "Чьё расписание", appearances: .largeText) {
+            FriendPickerContent(state: self.samples.Picker)
+        }
     }
 
     func testFriendPickerGate() {
-        assertSheet(named: "picker-gate", title: "Чьё расписание", appearances: [.light, .dark]) {
+        assertSheet(named: "picker-gate", title: "Чьё расписание") {
             FriendPickerContent(state: self.samples.PickerDisabled)
         }
     }
 
     func testLessonNow() {
-        assertSheet(named: "lesson-now", title: "Лабораторная, пн, 7 сентября") {
+        assertSheet(named: "lesson-now", title: "Лабораторная, пн, 7 сентября", appearances: .themedLargeText) {
             LessonSheetContent(state: self.samples.SheetNow)
         }
     }
 
     /// An online lesson: `Онлайн` big, the meeting and its password; at AX1 the time goes under the word.
     func testLessonOnline() {
-        assertSheet(named: "lesson-online", title: "Практика, пн, 7 сентября") {
+        assertSheet(named: "lesson-online", title: "Практика, пн, 7 сентября", appearances: .themedLargeText) {
             LessonSheetContent(state: self.samples.SheetOnline)
         }
     }
 
     /// A changed lesson with a long room name and a long teacher's name.
     func testLessonChanged() {
-        assertSheet(named: "lesson-changed", title: "Практика, ср, 9 сентября") {
+        assertSheet(named: "lesson-changed", title: "Практика, ср, 9 сентября", appearances: .themedLargeText) {
             LessonSheetContent(state: self.samples.SheetChanged)
         }
     }
 
     func testLessonSport() {
-        assertSheet(named: "lesson-sport", title: "Спорт, вт, 8 сентября", appearances: [.light, .dark]) {
+        assertSheet(named: "lesson-sport", title: "Спорт, вт, 8 сентября", appearances: .themed) {
             LessonSheetContent(state: self.samples.SheetSport)
         }
     }
@@ -101,7 +105,7 @@ final class ScheduleSnapshotTests: XCTestCase {
     private func assertFeed(
         _ state: ScheduleFeedUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line
@@ -138,7 +142,7 @@ final class ScheduleSnapshotTests: XCTestCase {
     private func assertSheet<Content: View>(
         named name: String,
         title: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line,

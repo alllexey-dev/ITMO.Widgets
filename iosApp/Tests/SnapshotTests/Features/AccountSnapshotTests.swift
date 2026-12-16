@@ -4,7 +4,7 @@ import SwiftUI
 import XCTest
 @testable import ITMOWidgets
 
-/// The update offer, the browser's chrome and `Сервисы ИТМО` in all four appearances, one reference per state
+/// The update offer, the browser's chrome and `Сервисы ИТМО` in light, one reference per state
 /// Android's references cover, and the VT account sheet. The content views are rendered directly, without ViewModels.
 @MainActor
 final class AccountSnapshotTests: XCTestCase {
@@ -33,7 +33,7 @@ final class AccountSnapshotTests: XCTestCase {
         let page = ItmoWebContent(load: .loading, progress: 0.4, retry: {}) {
             Color(uiColor: .secondarySystemBackground)
         }
-        assertAppearances(of: page, named: "my-itmo-loading", appearances: [.light, .dark], height: pageHeight)
+        assertAppearances(of: page, named: "my-itmo-loading", height: pageHeight)
     }
 
     func testItmoWebFailed() {
@@ -46,12 +46,12 @@ final class AccountSnapshotTests: XCTestCase {
     // MARK: ITMO services
 
     func testItmoServices() {
-        assertScreenAppearances(of: services(), named: "itmo-services", height: 1000)
+        assertScreenAppearances(of: services(), named: "itmo-services", appearances: .largeText, height: 1000)
     }
 
     func testItmoServicesWithSignIn() {
         assertScreenAppearances(
-            of: services(signInNeeded: true), named: "itmo-services-sign-in", appearances: [.light, .dark], height: 1000
+            of: services(signInNeeded: true), named: "itmo-services-sign-in", height: 1000
         )
     }
 
@@ -80,21 +80,22 @@ final class AccountSnapshotTests: XCTestCase {
             MyContactRow(id: "VK", kind: .vk, value: "https://vk.com/anna.example"),
         ]
         assertScreenAppearances(
-            of: myContacts(MyContactsStatusReady(rows: rows, socialEditable: true)), named: "my-contacts", height: 900
+            of: myContacts(MyContactsStatusReady(rows: rows, socialEditable: true)), named: "my-contacts",
+            appearances: .largeText, height: 900
         )
     }
 
     func testMyContactsEmpty() {
         assertScreenAppearances(
             of: myContacts(MyContactsStatusReady(rows: [], socialEditable: true)), named: "my-contacts-empty",
-            appearances: [.light, .dark], height: 700
+            height: 700
         )
     }
 
     func testMyContactsSignIn() {
         assertScreenAppearances(
             of: myContacts(MyContactsStatusSignInRequired.shared), named: "my-contacts-sign-in",
-            appearances: [.light, .dark], height: 700
+            height: 700
         )
     }
 
@@ -158,7 +159,7 @@ final class AccountSnapshotTests: XCTestCase {
             }
         }
         assertScreenAppearances(
-            of: screen, named: name, appearances: [.light, .dark], height: 760, settle: 2.5,
+            of: screen, named: name, height: 760, settle: 2.5,
             file: file, testName: testName, line: line
         )
     }
@@ -194,7 +195,7 @@ final class AccountSnapshotTests: XCTestCase {
             }
         }
         assertScreenAppearances(
-            of: screen, named: name, appearances: [.light, .dark], height: 760, settle: 2.5,
+            of: screen, named: name, height: 760, settle: 2.5,
             file: file, testName: testName, line: line
         )
     }
