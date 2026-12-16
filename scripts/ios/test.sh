@@ -26,6 +26,9 @@
 # - Snapshots (swift-snapshot-testing): the test process gets SNAPSHOT_TESTING_RECORD (all with --record, never
 #   with --ci, else unset: the library records a missing reference and fails the test) and SNAPSHOT_ARTIFACTS =
 #   iosApp/build/snapshot-artifacts (failure images, emptied before each run) through xcodebuild's TEST_RUNNER_ prefix.
+# - Every test has an execution time allowance (xcodebuild -test-timeouts-enabled): 2 minutes in the default run and
+#   --only (the slowest unit or snapshot test takes about 15 s on the CI runner), 10 minutes in `ui` (the slowest UI
+#   test about 2.5 minutes). A test that runs longer fails as timed out, so a hang never stalls the run.
 # - kn: Gradle on the same simulator, with --continue: a failing module does not hide the rest.
 # - sim: the simulator scripts/ios/screenshots.sh drives between runs; prints only the UDID on stdout.
 # - --ci: CI=true; deletes the simulator at the end.
@@ -198,6 +201,8 @@ wait_for_notification_server() {
 
 run_xcode() { # label
   local results="iosApp/build/test-results" artifacts="$root/iosApp/build/snapshot-artifacts" bundle label=$1 class
+  local allowance=120
+  [ "$mode" = ui ] && allowance=600
   local -a test_args=()
   case "$mode" in
     all) test_args=("-skip-testing:UITests") ;;
@@ -242,8 +247,14 @@ run_xcode() { # label
     # iOS keeps a notification answer until the app is deleted: every UI run starts unasked.
     xcrun simctl uninstall "$udid" dev.alllexey.itmowidgets 2> /dev/null
   fi
-  note "xcodebuild test-without-building on $sim_name ${test_args[*]:-}"
-  xcodebuild "${xcode_args[@]}" -resultBundlePath "$bundle" ${test_args[@]+"${test_args[@]}"} test-without-building
+  # A hung test fails after the allowance instead of stalling the run (docs/testing.md, iOS test timeouts).
+  test_args+=(
+    -test-timeouts-enabled YES
+    -default-test-execution-time-allowance "$allowance"
+    -maximum-test-execution-time-allowance "$allowance"
+  )
+  note "xcodebuild test-without-building on $sim_name ${test_args[*]}"
+  xcodebuild "${xcode_args[@]}" -resultBundlePath "$bundle" "${test_args[@]}" test-without-building
 }
 
 run_kn() {

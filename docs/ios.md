@@ -522,6 +522,8 @@ Commands: [testing.md](testing.md#ios); `./gradlew verifyIosKlibs` compiles the 
 - `test.sh` runs `xcodebuild build-for-testing`, then `test-without-building`, so the scheme (and Gradle) builds
   once. The simulator boots only for the test step: on the 3-vCPU CI runner a boot during the build slowed the
   build by as much as it saved.
+- Each test has an execution time allowance (2 minutes, 10 in `ui`): a hung test fails with a spindump in the
+  result bundle and the run goes on ([iOS test timeouts](testing.md#ios-test-timeouts)).
 - To open the project in Xcode run `xcodegen generate --spec iosApp/project.yml` first.
 - MyItmoApi comes from Maven Central; `MYITMOAPI_DIR` builds against a local checkout.
 - CI (see [testing.md](testing.md#ci)): `ci.yml` builds the app without tests (`scripts/ios/test.sh --ci build`) on

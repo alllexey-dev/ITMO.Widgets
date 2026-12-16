@@ -229,6 +229,46 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   the style from its presenter, so a window test of a sheet sets it inside the
   sheet (`SheetScoresSnapshotTests`).
 - The last line is `test.sh: ios[-only|-ui|-kn|-build] PASS|FAIL <secs>s <sha>`.
+- Every test has an execution time allowance, so a hung test fails and the run
+  goes on ([iOS test timeouts](#ios-test-timeouts)).
+
+### iOS test timeouts
+
+`scripts/ios/test.sh` runs `test-without-building` with `-test-timeouts-enabled YES` and one allowance as both the
+default and the maximum, locally and in CI:
+
+| Run | Allowance | Slowest test that passes |
+|---|---|---|
+| the default run and `--only` (`ITMOWidgetsTests`, `SnapshotTests`) | 2 minutes | about 9 s on a Mac, 15 s on the CI runner (window snapshots of sheets) |
+| `ui` (`UITests`) | 10 minutes | about 2.5 minutes on the CI runner (`NotificationTapUITests`, `ScheduleUITests`) |
+
+Xcode counts allowances in whole minutes. A test cannot raise its own `executionTimeAllowance` above the maximum.
+
+A test that runs longer fails like this, and the run ends with `FAIL` and the test among the failures:
+
+```text
+Test Case '-[SnapshotTests.QrPassSheetSnapshotTests testEmpty]' exceeded execution time allowance of 2 minutes. The test may have hung; ...
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+```
+
+Xcode kills the test host and starts a new one for the remaining tests, so one hang costs about three minutes, not
+the run. (On a Mac with a Russian system language the message reads `2 минуты`.)
+
+To investigate a hang:
+
+- Xcode attaches a spindump of the whole simulator, taken when the allowance ran out, to the failed test in the result
+  bundle (`iosApp/build/test-results/<label>.xcresult`; CI uploads it as the `ios-results` artifact on failure). Export
+  it with `xcrun xcresulttool export attachments --path <bundle> --output-path <dir>`; `<dir>/manifest.json` names
+  the test of each `Spindump` file. In the spindump, find `Process: ITMOWidgets` (the host of the hosted tests) and its main
+  thread: the test's frame and what it is blocked in (a lock, a `drawHierarchy`, a run loop that keeps turning).
+- Look at the machine too: `uptime` and `ps -Ao pcpu,comm -r | head` during a run. A freshly booted simulator spends
+  its first minute or two on its own daemons (wallpaper posters, search, data migration) with the load average far
+  above the core count, while the first tests run.
+- Re-run the class alone (`--only SnapshotTests/<Class>`) to tell a test that always hangs from one that hung once.
+
+The test helpers wait only with a bound: `assertScreenAppearances` turns the run loop for a fixed `settle`, and
+swift-snapshot-testing gives up on a snapshot after 5 seconds with `Exceeded timeout of 5 seconds waiting for
+snapshot`. A new wait in a test needs a timeout of its own as well (`wait(for:timeout:)`, `waitForExistence`).
 
 ### iOS snapshot appearances
 
