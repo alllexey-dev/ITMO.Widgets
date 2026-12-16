@@ -33,14 +33,14 @@ extension LessonUi {
 }
 
 extension LessonPill {
-    /// now and soon primary, next neutral, changed and queue warn, cancelled bad, booked ok, online
-    /// neutral with the camera.
+    /// now and soon primary, next neutral, changed, queue and an unconfirmed room booking warn, cancelled bad, booked
+    /// ok, online neutral with the camera.
     var kitPill: ItmoPill {
         switch kind {
         case .now: ItmoPill(text: text.resolved, tone: .primary)
         case .next: ItmoPill(text: text.resolved)
         case .soon: ItmoPill(text: text.resolved, tone: .primary)
-        case .changed, .queue: ItmoPill(text: text.resolved, tone: .warn)
+        case .changed, .queue, .unconfirmed: ItmoPill(text: text.resolved, tone: .warn)
         case .cancelled: ItmoPill(text: text.resolved, tone: .bad)
         case .booked: ItmoPill(text: text.resolved, tone: .ok)
         case .online: ItmoPill(text: text.resolved, symbol: .videocam)

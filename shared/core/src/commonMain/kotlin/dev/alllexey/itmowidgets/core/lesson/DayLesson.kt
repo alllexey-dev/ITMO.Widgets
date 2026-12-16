@@ -1,5 +1,8 @@
 package dev.alllexey.itmowidgets.core.lesson
 
+import dev.alllexey.itmowidgets.core.navigation.AppRoute
+import dev.alllexey.itmowidgets.core.navigation.AppRoutes
+import dev.alllexey.itmowidgets.core.navigation.CampusMapArgs
 import dev.alllexey.itmowidgets.core.navigation.LessonDetailsArgs
 import dev.alllexey.itmowidgets.core.navigation.PendingSportDetailsArgs
 import kotlinx.datetime.LocalDate
@@ -14,6 +17,8 @@ import kotlin.time.Instant
  * and such lessons have no place line. [videoUrl] is the meeting link. [withYou] marks a lesson of someone else's
  * schedule that the viewer attends too (`Вы`). [queue] is the place of a [SportMark.QUEUED] lesson when Backend knows it.
  * [groups] are the study groups a teacher's timetable gives the lesson to, empty in a student's schedule.
+ * [roomBooking] marks a row of an own room booking ([LessonTarget.RoomBooking]), never a lesson: like a queue it is not
+ * `идёт` or `далее`, does not count and is never the lesson to go to.
  */
 data class DayLesson(
     val start: LocalTime,
@@ -32,7 +37,11 @@ data class DayLesson(
     val queue: QueuePlace? = null,
     val withYou: Boolean = false,
     val groups: List<String> = emptyList(),
+    val roomBooking: RoomBookingMark? = null,
 ) {
+    /** A lesson that takes place: not cancelled, not only a sport queue, not a room booking. */
+    val countsAsLesson: Boolean get() = change?.cancelled != true && sport != SportMark.QUEUED && roomBooking == null
+
     /** Remote by format, or with a placeholder instead of a room or a building (`дистант`, `онлайн`). */
     val isOnline: Boolean get() = online || isOnlinePlaceholder(room) || isOnlinePlaceholder(building)
 
@@ -63,6 +72,15 @@ enum class SportMark {
     QUEUED,
 }
 
+/** An own room booking shown as a row of its day. */
+enum class RoomBookingMark {
+    /** Agreed by MyITMO's staff (or already done). */
+    AGREED,
+
+    /** Sent and not agreed yet (`ждёт согласования`). */
+    UNCONFIRMED,
+}
+
 /** A place in a sport queue: [position] of [total], both from 1. */
 data class QueuePlace(val position: Int, val total: Int)
 
@@ -71,6 +89,12 @@ sealed interface LessonTarget {
     data class Lesson(val args: LessonDetailsArgs) : LessonTarget
 
     data class PendingSport(val args: PendingSportDetailsArgs) : LessonTarget
+
+    /** An own room booking: the campus map on its room, [place] carrying the room and the building as a lesson's do. */
+    data class RoomBooking(val place: LessonDetailsArgs) : LessonTarget {
+        /** The map on the room, without a route. */
+        val route: AppRoute get() = AppRoutes.CampusMap(CampusMapArgs(place))
+    }
 }
 
 /**

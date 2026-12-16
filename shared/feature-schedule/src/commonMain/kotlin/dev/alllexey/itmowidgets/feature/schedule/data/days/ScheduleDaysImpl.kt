@@ -1,5 +1,7 @@
 package dev.alllexey.itmowidgets.feature.schedule.data.days
 
+import dev.alllexey.itmowidgets.core.booking.OwnRoomBooking
+import dev.alllexey.itmowidgets.core.booking.RoomBookingGateway
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.lesson.DayLesson
 import dev.alllexey.itmowidgets.core.lesson.LessonChange
@@ -12,6 +14,7 @@ import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.result.valueOrNull
 import dev.alllexey.itmowidgets.core.schedule.DayLessonsGateway
 import dev.alllexey.itmowidgets.core.schedule.LessonOccurrence
+import dev.alllexey.itmowidgets.core.schedule.ROOM_BOOKING_TYPE_ID
 import dev.alllexey.itmowidgets.core.schedule.ScheduleChange
 import dev.alllexey.itmowidgets.core.schedule.ScheduleChangeField
 import dev.alllexey.itmowidgets.core.schedule.ScheduleChangeKind
@@ -22,6 +25,8 @@ import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.schedule.data.local.ScheduleLocalDataSource
 import dev.alllexey.itmowidgets.feature.schedule.domain.ScheduleDays
 import dev.alllexey.itmowidgets.feature.schedule.domain.ScheduleRepository
+import dev.alllexey.itmowidgets.feature.schedule.domain.scheduleDate
+import dev.alllexey.itmowidgets.feature.schedule.domain.toScheduleRow
 import dev.alllexey.itmowidgets.feature.schedule.domain.changes.ScheduleChangesRepository
 import dev.alllexey.itmowidgets.feature.schedule.domain.changes.toLessonDetailsArgs
 import dev.alllexey.itmowidgets.feature.schedule.domain.model.DaySchedule
@@ -44,7 +49,8 @@ import kotlin.time.Instant
 /**
  * Schedule days from the cache, for Сегодня ([DayLessonsGateway]) and the schedule feed ([ScheduleDays]). The own
  * schedule: each cached lesson with the newest change found on it, the cancelled lessons of the change history on
- * their old day, and the own sport queues while the queue rows are on. Another user's: their cached lessons, a change
+ * their old day, the own sport queues while the queue rows are on and the own room bookings while their rows are on
+ * (cancelled and rejected ones left out, one MyITMO already lists as a lesson of the day too). Another user's: their cached lessons, a change
  * mark where the occurrence is one of the viewer's own, and `Вы` on the lessons the viewer's own cache has too. Cache
  * only; [refresh] fetches. The join runs on the default dispatcher: the feed's window can hold a whole semester.
  */
@@ -54,6 +60,7 @@ class ScheduleDaysImpl(
     private val local: ScheduleLocalDataSource,
     private val changes: ScheduleChangesRepository,
     private val pending: PendingSportBookingsRepository,
+    private val bookings: RoomBookingGateway,
     private val preferences: SchedulePreferencesRepository,
     private val time: AcademicTimeProvider,
     private val dispatchers: AppDispatchers,
@@ -66,13 +73,18 @@ class ScheduleDaysImpl(
     override fun observe(userIsu: Int?, from: LocalDate, to: LocalDate): Flow<List<LessonDay>> =
         if (userIsu == null) own(from, to) else other(userIsu, from, to)
 
+    /** The own schedule also reads the sport queues and the room bookings whose rows are on; their failures do not count. */
     override suspend fun refresh(userIsu: Int?, from: LocalDate, to: LocalDate): AppResult<Unit> {
         if (userIsu != null) return repository.refreshSchedule(userIsu, from, to)
-        if (!preferences.observeSportAutoSignEnabled().first()) return repository.refreshSchedule(null, from, to)
+        val queuesOn = preferences.observeSportAutoSignEnabled().first()
+        val bookingsOn = preferences.observeRoomBookingsEnabled().first()
+        if (!queuesOn && !bookingsOn) return repository.refreshSchedule(null, from, to)
         return coroutineScope {
-            val queues = async { pending.refresh() }
+            val queues = if (queuesOn) async { pending.refresh() } else null
+            val booked = if (bookingsOn) async { bookings.refreshOwn() } else null
             val schedule = repository.refreshSchedule(null, from, to)
-            queues.await()
+            queues?.await()
+            booked?.await()
             schedule
         }
     }
@@ -81,23 +93,34 @@ class ScheduleDaysImpl(
         repository.observeScheduleForRange(null, from, to),
         changes.observeChanges(),
         queues(),
-    ) { days, found, queued -> Triple(days, found, queued) }.map { (days, found, queued) ->
+        roomBookings(),
+    ) { days, found, queued, booked -> OwnSources(days, found, queued, booked) }.map { (days, found, queued, booked) ->
         val byDate = days.associateBy { it.date }
         val newest = found.newestByOccurrence()
         val cancelled = found.filter { it.kind == ScheduleChangeKind.CANCELLED }.groupBy { it.before?.date }
         val queuedByDate = queued.groupBy { it.date() }
-        val dates = (days.map { it.date } + cancelled.keys.filterNotNull() + queuedByDate.keys)
+        val bookedByDate = booked.groupBy { it.date() }
+        val dates = (days.map { it.date } + cancelled.keys.filterNotNull() + queuedByDate.keys + bookedByDate.keys)
             .filter { it in from..to }
             .distinct()
             .sorted()
         dates.map { date ->
             val cached = byDate[date]
-            val lessons = cached?.lessons.orEmpty().map { it.toDayLesson(date, newest) } +
+            val listed = cached?.lessons.orEmpty().map { it.toDayLesson(date, newest) }
+            val lessons = listed +
                 cancelled[date].orEmpty().cancelledOn(cached?.lessons.orEmpty()) +
-                queuedByDate[date].orEmpty().map { it.toDayLesson() }
+                queuedByDate[date].orEmpty().map { it.toDayLesson() } +
+                bookedByDate[date].orEmpty().map { it.toScheduleRow(time.timeZone) }.filter { row -> listed.none { it.sameBooking(row) } }
             LessonDay(date, lessons.sortedBy { it.start }, cachedAt(null, date), cached?.week())
         }
     }.flowOn(dispatchers.default)
+
+    private data class OwnSources(
+        val days: List<DaySchedule>,
+        val found: List<ScheduleChange>,
+        val queued: List<PendingSportBooking>,
+        val booked: List<OwnRoomBooking>,
+    )
 
     private fun other(userIsu: Int, from: LocalDate, to: LocalDate): Flow<List<LessonDay>> = combine(
         repository.observeScheduleForRange(userIsu, from, to),
@@ -122,6 +145,10 @@ class ScheduleDaysImpl(
                 result.valueOrNull().orEmpty().distinctBy { it.queueKind to it.queueId }
             }
         }
+    }
+
+    private fun roomBookings(): Flow<List<OwnRoomBooking>> = preferences.observeRoomBookingsEnabled().flatMapLatest { on ->
+        if (!on) flowOf(emptyList()) else bookings.observeOwn().map { own -> own.filter { it.inSchedule }.distinctBy { it.id } }
     }
 
     private fun cachedAt(userIsu: Int?, date: LocalDate): Instant? =
@@ -205,6 +232,15 @@ class ScheduleDaysImpl(
         // A predicted lesson is not published yet: its place is the weekly queue's, not this lesson's.
         queue = if (!isPrediction && position > 0 && total > 0) QueuePlace(position, total) else null,
     )
+
+    private fun OwnRoomBooking.date(): LocalDate = scheduleDate(time.timeZone)
+
+    /** MyITMO's own lesson of a booking (its booking flow) at the same time in the same room as [row]. */
+    private fun DayLesson.sameBooking(row: DayLesson): Boolean {
+        if (typeId != ROOM_BOOKING_TYPE_ID || start != row.start || end != row.end) return false
+        val listedRoom = room?.trim()?.takeIf(String::isNotEmpty)
+        return listedRoom == null || row.room == null || listedRoom == row.room
+    }
 
     private companion object {
         /** MyITMO's `format_id` of a remote lesson. */

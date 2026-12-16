@@ -503,6 +503,8 @@ final class RouterTests: XCTestCase {
             ("https://route/qr_pass", nil),
             ("itmowidgets://route/lesson", EntryRoute(tab: .schedule)),
             ("itmowidgets://route/lesson?args=broken", EntryRoute(tab: .schedule)),
+            ("itmowidgets://route/room", EntryRoute(tab: .schedule)),
+            ("itmowidgets://route/room?args=broken", EntryRoute(tab: .schedule)),
             ("itmowidgets://route/sport?lesson=42", sportEntry(42, predicted: false)),
             ("itmowidgets://route/sport?lesson=42&predicted=1", sportEntry(42, predicted: true)),
             ("itmowidgets://route/sport?lesson=x", EntryRoute(tab: .sport)),
@@ -569,6 +571,22 @@ final class RouterTests: XCTestCase {
 
         XCTAssertEqual(route.tab, AppTab.schedule)
         XCTAssertEqual((route.overlay as? AppRoutes.LessonDetails)?.args, args)
+    }
+
+    /// A widget's room booking carries its place as `LessonDetailsArgs` JSON: the map opens on the room over the schedule.
+    func testAWidgetsRoomBookingUrlOpensTheMapOnItsRoom() throws {
+        let place = LessonDetailsArgs(
+            pairId: -900_001, date: "2026-12-16", subjectName: "Переговорная", typeId: -2, format: "", start: "12:00",
+            end: "14:00", teacherFio: nil, teacherIsu: nil, room: "1410", building: "Кронверкский пр., 49", buildingId: nil,
+            mainBuildingId: nil, note: nil, zoomUrl: nil, zoomPassword: nil, zoomInfo: nil, flowName: nil, subjectId: nil
+        )
+        let json = EntryRouteParser.shared.lessonJson(args: place)
+        let url = try XCTUnwrap(URL(string: "itmowidgets://route/room?args=\(WidgetRoute.base64URL(Data(json.utf8)))"))
+
+        let route = try XCTUnwrap(RouteURL.entryRoute(url: url))
+
+        XCTAssertEqual(route.tab, AppTab.schedule)
+        XCTAssertEqual((route.overlay as? AppRoutes.CampusMap)?.args, CampusMapArgs(lesson: place, route: false))
     }
 
     private func sportEntry(_ lesson: Int64, predicted: Bool) -> EntryRoute? {

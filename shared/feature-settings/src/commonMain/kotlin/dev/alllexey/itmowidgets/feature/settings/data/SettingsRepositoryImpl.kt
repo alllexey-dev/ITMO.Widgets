@@ -114,15 +114,21 @@ class SettingsRepositoryImpl(
             paymentsChecks.observeRequestsNotificationsEnabled(),
             ::NotificationLocalSettings
         )
-        val app = combine(
+        val rows = combine(
             scheduleChecks.observeScheduleSportAutoSignEnabled(),
+            scheduleChecks.observeScheduleRoomBookingsEnabled(),
+            ::ScheduleRowSettings
+        )
+        val app = combine(
+            rows,
             scheduleChecks.observeScheduleChangesEnabled(),
             marks,
             device,
             notifications
-        ) { showSportAutoSign, scheduleChangesEnabled, markSettings, deviceSettings, notificationSettings ->
+        ) { rowSettings, scheduleChangesEnabled, markSettings, deviceSettings, notificationSettings ->
             AppLocalSettings(
-                showSportAutoSign = showSportAutoSign,
+                showSportAutoSign = rowSettings.sportAutoSign,
+                showRoomBookings = rowSettings.roomBookings,
                 scheduleChangesEnabled = scheduleChangesEnabled,
                 marks = markSettings,
                 device = deviceSettings,
@@ -143,6 +149,7 @@ class SettingsRepositoryImpl(
                 qrWidget = qr,
                 sport = sportSettings,
                 showSportAutoSign = appSettings.showSportAutoSign,
+                showRoomBookings = appSettings.showRoomBookings,
                 scheduleChangesEnabled = appSettings.scheduleChangesEnabled,
                 myItmoMarksEnabled = appSettings.marks.myItmo,
                 barsMarksEnabled = appSettings.marks.bars,
@@ -210,6 +217,10 @@ class SettingsRepositoryImpl(
 
     override suspend fun setScheduleSportAutoSignEnabled(enabled: Boolean) {
         scheduleChecks.setScheduleSportAutoSignEnabled(enabled)
+    }
+
+    override suspend fun setScheduleRoomBookingsEnabled(enabled: Boolean) {
+        scheduleChecks.setScheduleRoomBookingsEnabled(enabled)
     }
 
     override suspend fun setBackgroundWorkHintShown() {
@@ -360,11 +371,15 @@ class SettingsRepositoryImpl(
 
 private data class AppLocalSettings(
     val showSportAutoSign: Boolean,
+    val showRoomBookings: Boolean,
     val scheduleChangesEnabled: Boolean,
     val marks: MarkLocalSettings,
     val device: DeviceLocalSettings,
     val notifications: NotificationLocalSettings
 )
+
+/** The rows the own schedule adds besides its lessons: the sport queues and the room bookings. */
+private data class ScheduleRowSettings(val sportAutoSign: Boolean, val roomBookings: Boolean)
 
 private data class NotificationLocalSettings(
     val disabledPushes: Set<String>,

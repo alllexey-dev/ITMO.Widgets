@@ -4,7 +4,6 @@ import dev.alllexey.itmowidgets.core.lesson.DayLesson
 import dev.alllexey.itmowidgets.core.lesson.DayMoment
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
 import dev.alllexey.itmowidgets.core.lesson.LessonTimelines
-import dev.alllexey.itmowidgets.core.lesson.SportMark
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
@@ -191,8 +190,8 @@ object ScheduleFeedPresenter {
         return (0..SUNDAY_OFFSET).firstNotNullOfOrNull { byDate[monday.plus(it, DateTimeUnit.DAY)]?.week }
     }
 
-    /** A lesson that takes place: not cancelled, not only a queue. */
-    private fun DayLesson.counts() = change?.cancelled != true && sport != SportMark.QUEUED
+    /** A lesson that takes place: not cancelled, not only a queue, not a room booking. */
+    private fun DayLesson.counts() = countsAsLesson
 
     private fun count(lessons: List<DayLesson>): UiText {
         val count = lessons.count { it.counts() }

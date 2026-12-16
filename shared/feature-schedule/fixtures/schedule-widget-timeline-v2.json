@@ -35,7 +35,9 @@
               "end": "13:10",
               "room": "1506",
               "building": "Кронверкский проспект, 49"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "until": "2026-09-07T10:10:00Z",
           "since": "2026-09-07T08:40:00Z",
@@ -63,7 +65,9 @@
                 "format": "",
                 "start": "15:20",
                 "end": "16:50"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -91,7 +95,9 @@
                 "end": "18:30",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "lastEnd": "18:30",
@@ -135,7 +141,9 @@
                 "end": "09:50",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Физика",
@@ -164,7 +172,9 @@
                 "end": "11:30",
                 "room": "2202",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Программирование",
@@ -193,7 +203,9 @@
                 "end": "13:10",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Английский язык",
@@ -218,7 +230,9 @@
                 "format": "",
                 "start": "15:20",
                 "end": "16:50"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -247,7 +261,9 @@
                 "end": "18:30",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -300,7 +316,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -329,7 +347,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -358,7 +378,9 @@
                   "end": "16:50",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -446,7 +468,9 @@
                 "end": "13:10",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "until": "2026-09-07T10:10:00Z",
             "since": "2026-09-07T08:40:00Z",
@@ -474,7 +498,9 @@
                   "format": "",
                   "start": "15:20",
                   "end": "16:50"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -502,7 +528,9 @@
                   "end": "18:30",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "lastEnd": "18:30",
@@ -546,7 +574,9 @@
                   "end": "09:50",
                   "room": "1506",
                   "building": "Кронверкский проспект, 49"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Физика",
@@ -575,7 +605,9 @@
                   "end": "11:30",
                   "room": "2202",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Программирование",
@@ -604,7 +636,9 @@
                   "end": "13:10",
                   "room": "1506",
                   "building": "Кронверкский проспект, 49"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Английский язык",
@@ -629,7 +663,9 @@
                   "format": "",
                   "start": "15:20",
                   "end": "16:50"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -658,7 +694,9 @@
                   "end": "18:30",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -711,7 +749,9 @@
                     "end": "11:30",
                     "room": "1404",
                     "building": "Биржевая линия, 14"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 },
                 {
                   "subject": "История",
@@ -740,7 +780,9 @@
                     "end": "13:10",
                     "room": "311",
                     "building": "улица Чайковского, 11"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 }
               ],
               "gaps": [],
@@ -867,7 +909,9 @@
               "format": "",
               "start": "15:20",
               "end": "16:50"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "until": "2026-09-07T12:20:00Z",
           "window": true,
@@ -898,7 +942,9 @@
                 "end": "18:30",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "lastEnd": "18:30",
@@ -942,7 +988,9 @@
                 "end": "09:50",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Физика",
@@ -971,7 +1019,9 @@
                 "end": "11:30",
                 "room": "2202",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Программирование",
@@ -1000,7 +1050,9 @@
                 "end": "13:10",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Английский язык",
@@ -1025,7 +1077,9 @@
                 "format": "",
                 "start": "15:20",
                 "end": "16:50"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -1054,7 +1108,9 @@
                 "end": "18:30",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -1107,7 +1163,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -1136,7 +1194,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -1165,7 +1225,9 @@
                   "end": "16:50",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -1249,7 +1311,9 @@
                 "format": "",
                 "start": "15:20",
                 "end": "16:50"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "until": "2026-09-07T12:20:00Z",
             "window": true,
@@ -1280,7 +1344,9 @@
                   "end": "18:30",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "lastEnd": "18:30",
@@ -1324,7 +1390,9 @@
                   "end": "09:50",
                   "room": "1506",
                   "building": "Кронверкский проспект, 49"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Физика",
@@ -1353,7 +1421,9 @@
                   "end": "11:30",
                   "room": "2202",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Программирование",
@@ -1382,7 +1452,9 @@
                   "end": "13:10",
                   "room": "1506",
                   "building": "Кронверкский проспект, 49"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Английский язык",
@@ -1407,7 +1479,9 @@
                   "format": "",
                   "start": "15:20",
                   "end": "16:50"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -1436,7 +1510,9 @@
                   "end": "18:30",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -1489,7 +1565,9 @@
                     "end": "11:30",
                     "room": "1404",
                     "building": "Биржевая линия, 14"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 },
                 {
                   "subject": "История",
@@ -1518,7 +1596,9 @@
                     "end": "13:10",
                     "room": "311",
                     "building": "улица Чайковского, 11"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 }
               ],
               "gaps": [],
@@ -1709,7 +1789,9 @@
               "format": "",
               "start": "15:20",
               "end": "16:50"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "until": "2026-09-07T13:50:00Z",
           "since": "2026-09-07T12:20:00Z",
@@ -1741,7 +1823,9 @@
                 "end": "18:30",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "lastEnd": "18:30",
@@ -1785,7 +1869,9 @@
                 "end": "09:50",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Физика",
@@ -1814,7 +1900,9 @@
                 "end": "11:30",
                 "room": "2202",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Программирование",
@@ -1843,7 +1931,9 @@
                 "end": "13:10",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Английский язык",
@@ -1868,7 +1958,9 @@
                 "format": "",
                 "start": "15:20",
                 "end": "16:50"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -1897,7 +1989,9 @@
                 "end": "18:30",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -1950,7 +2044,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -1979,7 +2075,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -2008,7 +2106,9 @@
                   "end": "16:50",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -2092,7 +2192,9 @@
                 "format": "",
                 "start": "15:20",
                 "end": "16:50"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "until": "2026-09-07T13:50:00Z",
             "since": "2026-09-07T12:20:00Z",
@@ -2124,7 +2226,9 @@
                   "end": "18:30",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "lastEnd": "18:30",
@@ -2168,7 +2272,9 @@
                   "end": "09:50",
                   "room": "1506",
                   "building": "Кронверкский проспект, 49"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Физика",
@@ -2197,7 +2303,9 @@
                   "end": "11:30",
                   "room": "2202",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Программирование",
@@ -2226,7 +2334,9 @@
                   "end": "13:10",
                   "room": "1506",
                   "building": "Кронверкский проспект, 49"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Английский язык",
@@ -2251,7 +2361,9 @@
                   "format": "",
                   "start": "15:20",
                   "end": "16:50"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -2280,7 +2392,9 @@
                   "end": "18:30",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -2333,7 +2447,9 @@
                     "end": "11:30",
                     "room": "1404",
                     "building": "Биржевая линия, 14"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 },
                 {
                   "subject": "История",
@@ -2362,7 +2478,9 @@
                     "end": "13:10",
                     "room": "311",
                     "building": "улица Чайковского, 11"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 }
               ],
               "gaps": [],
@@ -2525,7 +2643,9 @@
               "end": "18:30",
               "room": "бассейн",
               "building": "улица Ломоносова, 9"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "until": "2026-09-07T14:00:00Z",
           "window": false,
@@ -2571,7 +2691,9 @@
                 "end": "09:50",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Физика",
@@ -2600,7 +2722,9 @@
                 "end": "11:30",
                 "room": "2202",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Программирование",
@@ -2629,7 +2753,9 @@
                 "end": "13:10",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Английский язык",
@@ -2654,7 +2780,9 @@
                 "format": "",
                 "start": "15:20",
                 "end": "16:50"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -2683,7 +2811,9 @@
                 "end": "18:30",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -2736,7 +2866,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -2765,7 +2897,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -2794,7 +2928,9 @@
                   "end": "16:50",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -2882,7 +3018,9 @@
                 "end": "18:30",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "until": "2026-09-07T14:00:00Z",
             "window": false,
@@ -2928,7 +3066,9 @@
                   "end": "09:50",
                   "room": "1506",
                   "building": "Кронверкский проспект, 49"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Физика",
@@ -2957,7 +3097,9 @@
                   "end": "11:30",
                   "room": "2202",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Программирование",
@@ -2986,7 +3128,9 @@
                   "end": "13:10",
                   "room": "1506",
                   "building": "Кронверкский проспект, 49"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Английский язык",
@@ -3011,7 +3155,9 @@
                   "format": "",
                   "start": "15:20",
                   "end": "16:50"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -3040,7 +3186,9 @@
                   "end": "18:30",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -3093,7 +3241,9 @@
                     "end": "11:30",
                     "room": "1404",
                     "building": "Биржевая линия, 14"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 },
                 {
                   "subject": "История",
@@ -3122,7 +3272,9 @@
                     "end": "13:10",
                     "room": "311",
                     "building": "улица Чайковского, 11"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 }
               ],
               "gaps": [],
@@ -3221,7 +3373,9 @@
               "end": "18:30",
               "room": "бассейн",
               "building": "улица Ломоносова, 9"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "until": "2026-09-07T15:30:00Z",
           "since": "2026-09-07T14:00:00Z",
@@ -3268,7 +3422,9 @@
                 "end": "09:50",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Физика",
@@ -3297,7 +3453,9 @@
                 "end": "11:30",
                 "room": "2202",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Программирование",
@@ -3326,7 +3484,9 @@
                 "end": "13:10",
                 "room": "1506",
                 "building": "Кронверкский проспект, 49"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Английский язык",
@@ -3351,7 +3511,9 @@
                 "format": "",
                 "start": "15:20",
                 "end": "16:50"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -3380,7 +3542,9 @@
                 "end": "18:30",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -3433,7 +3597,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -3462,7 +3628,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -3491,7 +3659,9 @@
                   "end": "16:50",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -3579,7 +3749,9 @@
                 "end": "18:30",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "until": "2026-09-07T15:30:00Z",
             "since": "2026-09-07T14:00:00Z",
@@ -3626,7 +3798,9 @@
                   "end": "09:50",
                   "room": "1506",
                   "building": "Кронверкский проспект, 49"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Физика",
@@ -3655,7 +3829,9 @@
                   "end": "11:30",
                   "room": "2202",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Программирование",
@@ -3684,7 +3860,9 @@
                   "end": "13:10",
                   "room": "1506",
                   "building": "Кронверкский проспект, 49"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Английский язык",
@@ -3709,7 +3887,9 @@
                   "format": "",
                   "start": "15:20",
                   "end": "16:50"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -3738,7 +3918,9 @@
                   "end": "18:30",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -3791,7 +3973,9 @@
                     "end": "11:30",
                     "room": "1404",
                     "building": "Биржевая линия, 14"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 },
                 {
                   "subject": "История",
@@ -3820,7 +4004,9 @@
                     "end": "13:10",
                     "room": "311",
                     "building": "улица Чайковского, 11"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 }
               ],
               "gaps": [],
@@ -3983,7 +4169,9 @@
               "end": "11:30",
               "room": "1404",
               "building": "Биржевая линия, 14"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "window": false,
           "rest": [
@@ -4013,7 +4201,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -4041,7 +4231,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "lastEnd": "16:50",
@@ -4084,7 +4276,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "История",
@@ -4113,7 +4307,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -4142,7 +4338,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -4194,7 +4392,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -4223,7 +4423,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "Плавание",
@@ -4252,7 +4454,9 @@
                   "end": "16:50",
                   "room": "бассейн",
                   "building": "улица Ломоносова, 9"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [
@@ -4340,7 +4544,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "window": false,
             "rest": [
@@ -4370,7 +4576,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "lastEnd": "13:10",
@@ -4413,7 +4621,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -4442,7 +4652,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [],
@@ -4489,7 +4701,9 @@
                     "end": "11:30",
                     "room": "1404",
                     "building": "Биржевая линия, 14"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 },
                 {
                   "subject": "История",
@@ -4518,7 +4732,9 @@
                     "end": "13:10",
                     "room": "311",
                     "building": "улица Чайковского, 11"
-                  }
+                  },
+                  "roomBooking": false,
+                  "unconfirmed": false
                 }
               ],
               "gaps": [],
@@ -4612,7 +4828,9 @@
               "end": "11:30",
               "room": "1404",
               "building": "Биржевая линия, 14"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "until": "2026-09-08T07:00:00Z",
           "window": false,
@@ -4643,7 +4861,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -4671,7 +4891,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "lastEnd": "16:50",
@@ -4716,7 +4938,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "История",
@@ -4745,7 +4969,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -4774,7 +5000,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -4872,7 +5100,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "until": "2026-09-08T07:00:00Z",
             "window": false,
@@ -4903,7 +5133,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "lastEnd": "13:10",
@@ -4948,7 +5180,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -4977,7 +5211,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [],
@@ -5081,7 +5317,9 @@
               "end": "11:30",
               "room": "1404",
               "building": "Биржевая линия, 14"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "until": "2026-09-08T07:00:00Z",
           "window": false,
@@ -5112,7 +5350,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -5140,7 +5380,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "lastEnd": "16:50",
@@ -5185,7 +5427,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "История",
@@ -5214,7 +5458,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -5243,7 +5489,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -5342,7 +5590,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "until": "2026-09-08T07:00:00Z",
             "window": false,
@@ -5373,7 +5623,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "lastEnd": "13:10",
@@ -5418,7 +5670,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -5447,7 +5701,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [],
@@ -5597,7 +5853,9 @@
               "end": "11:30",
               "room": "1404",
               "building": "Биржевая линия, 14"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "until": "2026-09-08T08:30:00Z",
           "since": "2026-09-08T07:00:00Z",
@@ -5629,7 +5887,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -5657,7 +5917,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "lastEnd": "16:50",
@@ -5701,7 +5963,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "История",
@@ -5730,7 +5994,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -5759,7 +6025,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -5858,7 +6126,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "until": "2026-09-08T08:30:00Z",
             "since": "2026-09-08T07:00:00Z",
@@ -5890,7 +6160,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "lastEnd": "13:10",
@@ -5934,7 +6206,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -5963,7 +6237,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [],
@@ -6137,7 +6413,9 @@
               "end": "13:10",
               "room": "311",
               "building": "улица Чайковского, 11"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "until": "2026-09-08T08:40:00Z",
           "window": false,
@@ -6168,7 +6446,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "lastEnd": "16:50",
@@ -6212,7 +6492,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "История",
@@ -6241,7 +6523,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -6270,7 +6554,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -6369,7 +6655,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "until": "2026-09-08T08:40:00Z",
             "window": false,
@@ -6415,7 +6703,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -6444,7 +6734,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [],
@@ -6554,7 +6846,9 @@
               "end": "13:10",
               "room": "311",
               "building": "улица Чайковского, 11"
-            }
+            },
+            "roomBooking": false,
+            "unconfirmed": false
           },
           "until": "2026-09-08T10:10:00Z",
           "since": "2026-09-08T08:40:00Z",
@@ -6586,7 +6880,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "lastEnd": "16:50",
@@ -6630,7 +6926,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "История",
@@ -6659,7 +6957,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -6688,7 +6988,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [
@@ -6787,7 +7089,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             "until": "2026-09-08T10:10:00Z",
             "since": "2026-09-08T08:40:00Z",
@@ -6834,7 +7138,9 @@
                   "end": "11:30",
                   "room": "1404",
                   "building": "Биржевая линия, 14"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               },
               {
                 "subject": "История",
@@ -6863,7 +7169,9 @@
                   "end": "13:10",
                   "room": "311",
                   "building": "улица Чайковского, 11"
-                }
+                },
+                "roomBooking": false,
+                "unconfirmed": false
               }
             ],
             "gaps": [],
@@ -7052,7 +7360,9 @@
                 "end": "11:30",
                 "room": "1404",
                 "building": "Биржевая линия, 14"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "История",
@@ -7081,7 +7391,9 @@
                 "end": "13:10",
                 "room": "311",
                 "building": "улица Чайковского, 11"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             },
             {
               "subject": "Плавание",
@@ -7110,7 +7422,9 @@
                 "end": "16:50",
                 "room": "бассейн",
                 "building": "улица Ломоносова, 9"
-              }
+              },
+              "roomBooking": false,
+              "unconfirmed": false
             }
           ],
           "gaps": [

@@ -211,8 +211,10 @@ struct DayContent: Equatable, Decodable {
 }
 
 /// A lesson as the widgets show it. `start` and `end` are the academic `HH:mm` texts with their minutes of the day;
-/// `room` and `building` are the short titles of the Android widget. `lesson` (the JSON of `LessonDetailsArgs`) or
-/// `sport` is what a tap opens.
+/// `room` and `building` are the short titles of the Android widget. `lesson` (the JSON of `LessonDetailsArgs`),
+/// `sport` or `map` (an own room booking's place, the JSON of `LessonDetailsArgs`) is what a tap opens. `roomBooking`
+/// marks an own room booking, `unconfirmed` one MyITMO's staff have not agreed yet; the three are absent from files
+/// written before them.
 struct WidgetLesson: Equatable, Decodable {
     let subject: String
     let start: String
@@ -234,6 +236,15 @@ struct WidgetLesson: Equatable, Decodable {
     var queueTotal: Int
     var lesson: JSONValue?
     var sport: PendingSportTarget?
+    var roomBooking: Bool?
+    var unconfirmed: Bool?
+    var map: JSONValue?
+
+    /// An own room booking not agreed yet (`lesson_pill_unconfirmed`).
+    var isUnconfirmed: Bool { unconfirmed == true }
+
+    /// An own room booking.
+    var isRoomBooking: Bool { roomBooking == true }
 }
 
 enum WidgetLessonState: String, Decodable {

@@ -32,6 +32,12 @@ object WidgetIntents {
             putExtra(AppEntryIntents.EXTRA_LESSON, EntryRouteParser.lessonJson(args))
         }
 
+    /** A room booking's row: the campus map on the booked room, [place] its room and building as a lesson's. */
+    fun room(context: Context, widgetId: Int, slot: String, place: LessonDetailsArgs): PendingIntent =
+        pending(context, widgetId, slot, AppEntryIntents.ACTION_OPEN_ROOM) {
+            putExtra(AppEntryIntents.EXTRA_LESSON, EntryRouteParser.lessonJson(place))
+        }
+
     fun qrPass(context: Context, widgetId: Int): PendingIntent =
         pending(context, widgetId, "qr", AppEntryIntents.ACTION_OPEN_QR_PASS)
 

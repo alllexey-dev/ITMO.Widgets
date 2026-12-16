@@ -9,7 +9,7 @@ enum RouteURL {
     static let host = "route"
 
     /// The ids a URL can name: the visible roots in the order of the bar, then the screens.
-    static var ids: [String] { ShellTab.visible.map(\.rawValue) + ["qr_pass", "today", "lesson"] }
+    static var ids: [String] { ShellTab.visible.map(\.rawValue) + ["qr_pass", "today", "lesson", "room"] }
 
     static func url(id: String) -> URL? {
         URL(string: "\(scheme)://\(host)/\(id)")
@@ -22,6 +22,8 @@ enum RouteURL {
         case "today": IosRoutes.shared.entryRoute(action: AppEntryIntents.shared.ACTION_OPEN_TODAY)
         // A widget's lesson without its arguments: the schedule alone.
         case "lesson": IosRoutes.shared.entryRoute(action: AppEntryIntents.shared.ACTION_OPEN_LESSON)
+        // A widget's room booking without its place: the schedule alone.
+        case "room": IosRoutes.shared.entryRoute(action: AppEntryIntents.shared.ACTION_OPEN_ROOM)
         default: ShellTab(rawValue: id).flatMap { $0.isAvailable ? EntryRoute(tab: $0.appTab) : nil }
         }
     }
@@ -29,8 +31,8 @@ enum RouteURL {
     /// The entry route of an app URL: `itmowidgets://route/<id>`, or an `https` app link (`AppLinks`). An unknown id
     /// becomes the damaged-link explanation above home, as Android's malformed link; `nil` for a URL not the app's.
     /// Widget taps carry arguments (`WidgetRoute`): `lesson?args=<base64url LessonDetailsArgs JSON>` opens the lesson
-    /// sheet over the schedule, `sport?lesson=<id>[&predicted=1]` the sport tab on that lesson; arguments that do not read
-    /// open the id alone.
+    /// sheet over the schedule, `room?args=<the same>` an own room booking's room on the campus map,
+    /// `sport?lesson=<id>[&predicted=1]` the sport tab on that lesson; arguments that do not read open the id alone.
     static func entryRoute(url: URL) -> EntryRoute? {
         if url.scheme?.lowercased() == "https" {
             return IosRoutes.shared.linkRoute(link: url.absoluteString)
@@ -53,6 +55,11 @@ enum RouteURL {
                   let json = String(data: data, encoding: .utf8)
             else { return nil }
             return IosRoutes.shared.lessonRoute(json: json)
+        case "room":
+            guard let data = value(WidgetRoute.lessonArguments).flatMap(WidgetRoute.data(base64URL:)),
+                  let json = String(data: data, encoding: .utf8)
+            else { return nil }
+            return IosRoutes.shared.roomRoute(json: json)
         case ShellTab.sport.rawValue:
             guard let lesson = value(WidgetRoute.sportLesson).flatMap(Int64.init), lesson > 0 else { return nil }
             return IosRoutes.shared.sportRoute(lessonId: lesson, predicted: value(WidgetRoute.sportPredicted) == "1")

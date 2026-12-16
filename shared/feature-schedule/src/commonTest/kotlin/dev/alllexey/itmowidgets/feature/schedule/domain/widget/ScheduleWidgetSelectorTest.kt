@@ -1,7 +1,12 @@
 package dev.alllexey.itmowidgets.feature.schedule.domain.widget
 
+import dev.alllexey.itmowidgets.core.lesson.DayLesson
 import dev.alllexey.itmowidgets.core.lesson.LessonChange
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
+import dev.alllexey.itmowidgets.core.lesson.LessonTarget
+import dev.alllexey.itmowidgets.core.lesson.RoomBookingMark
+import dev.alllexey.itmowidgets.core.navigation.LessonDetailsArgs
+import dev.alllexey.itmowidgets.core.schedule.ROOM_BOOKING_TYPE_ID
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetTimelineSamples.LABELS
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetTimelineSamples.ZONE
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetTimelineSamples.preferences
@@ -15,6 +20,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 
@@ -138,6 +144,33 @@ class ScheduleWidgetSelectorTest {
     }
 
     @Test
+    fun aRoomBookingIsARowButNeverTheOneToGoToNorCounted() {
+        val withBooking = days.map { day ->
+            // One between the lessons and one after them: neither counts, nor moves the end the summary names.
+            if (day.date == DATE) day.copy(lessons = (day.lessons + booking("13:20", "15:00") + booking("19:00", "21:00")).sortedBy { it.start }) else day
+        }
+        val snapshot = select("13:30", days = withBooking)
+
+        assertEquals(LABELS.english, snapshot.next.lesson?.subject)
+        assertEquals(NextLessonMoment.NEXT, snapshot.next.moment)
+        val row = snapshot.day.lessons.first { it.roomBooking }
+        assertTrue(row.unconfirmed)
+        assertEquals(WidgetLessonState.UPCOMING, row.state)
+        assertEquals("1410", row.map?.room)
+        assertNull(row.lesson)
+        assertEquals(snapshot.day.summary, select("13:30").day.summary)
+    }
+
+    @Test
+    fun aDayOfRoomBookingsAloneNamesNoLesson() {
+        val snapshot = select("12:22", days = listOf(LessonDay(DATE, listOf(booking("18:00", "19:00")), cachedAt = null)))
+
+        assertEquals(WidgetContentKind.EMPTY, snapshot.next.kind)
+        assertEquals(WidgetContentKind.CONTENT, snapshot.day.kind)
+        assertEquals(DaySummary(DaySummaryKind.PLANNED, lessons = 0, sport = false, from = "18:00", to = "19:00"), snapshot.day.summary)
+    }
+
+    @Test
     fun noLessonsTodayOrTomorrowIsEmpty() {
         val snapshot = select("12:22", days = listOf(LessonDay(DATE, emptyList(), cachedAt = null)))
 
@@ -171,6 +204,27 @@ class ScheduleWidgetSelectorTest {
 
     private fun select(time: String, preferences: ScheduleWidgetPreferences = preferences(), days: List<LessonDay> = this.days) =
         selector.select(days, at(time), ZONE, preferences).snapshot
+
+    /** An own room booking of 1410 on [DATE], not agreed yet. */
+    private fun booking(start: String, end: String): DayLesson {
+        val place = LessonDetailsArgs(
+            pairId = -1, date = DATE.toString(), subjectName = "Переговорная", typeId = ROOM_BOOKING_TYPE_ID, format = "",
+            start = start, end = end, teacherFio = null, teacherIsu = null, room = "1410", building = "Кронверкский пр., 49",
+            buildingId = null, mainBuildingId = null, note = null, zoomUrl = null, zoomPassword = null, zoomInfo = null,
+        )
+        return DayLesson(
+            start = LocalTime.parse(start),
+            end = LocalTime.parse(end),
+            subject = "Переговорная",
+            typeId = ROOM_BOOKING_TYPE_ID,
+            teacher = null,
+            room = "1410",
+            building = "Кронверкский пр., 49",
+            online = false,
+            target = LessonTarget.RoomBooking(place),
+            roomBooking = RoomBookingMark.UNCONFIRMED,
+        )
+    }
 
     private fun at(time: String): Instant {
         val (hour, minute) = time.split(":").map(String::toInt)

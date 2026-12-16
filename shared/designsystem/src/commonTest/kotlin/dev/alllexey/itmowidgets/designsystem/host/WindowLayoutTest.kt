@@ -40,8 +40,38 @@ class WindowLayoutTest {
     }
 
     @Test
+    fun theChromeIsCompactBelowItsBreakpointOnly() {
+        assertEquals(480, WindowLayout.COMPACT_CHROME_HEIGHT_DP)
+        assertEquals(ChromeHeight.COMPACT, WindowLayout.of(360, 479).chromeHeight)
+        assertEquals(ChromeHeight.REGULAR, WindowLayout.of(360, 480).chromeHeight)
+        assertEquals(ChromeHeight.COMPACT, WindowLayout.of(1280, 479).chromeHeight)
+    }
+
+    @Test
+    fun theChromeIsCompactOnTheCoverScreenAndOnAPhoneInLandscape() {
+        val windows = mapOf(
+            "phone" to WindowLayout.of(411, 891),
+            "small phone" to WindowLayout.of(320, 569),
+            "large phone in landscape" to WindowLayout.of(891, 411),
+            "small phone in landscape" to WindowLayout.of(780, 360),
+            "flip cover" to WindowLayout.of(360, 374),
+            "flip inner" to WindowLayout.of(360, 880),
+            "flip inner in landscape" to WindowLayout.of(880, 360),
+            "unfolded book" to WindowLayout.of(840, 700),
+            "tablet in landscape" to WindowLayout.of(1280, 800),
+        )
+        val compact = windows.filterValues { it.chromeHeight == ChromeHeight.COMPACT }.keys
+
+        assertEquals(
+            setOf("large phone in landscape", "small phone in landscape", "flip cover", "flip inner in landscape"),
+            compact,
+        )
+    }
+
+    @Test
     fun theDefaultIsAPhoneWithTheBar() {
         assertEquals(WindowLayout.of(411, 891), WindowLayout.Phone)
         assertEquals(TabNavigation.BAR, WindowLayout.Phone.tabNavigation)
+        assertEquals(ChromeHeight.REGULAR, WindowLayout.Phone.chromeHeight)
     }
 }

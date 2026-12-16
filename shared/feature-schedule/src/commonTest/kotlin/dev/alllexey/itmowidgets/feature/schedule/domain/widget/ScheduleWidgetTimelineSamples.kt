@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.schedule.domain.widget
 
+import dev.alllexey.itmowidgets.core.booking.OwnRoomBooking
 import dev.alllexey.itmowidgets.core.settings.CompactScheduleWidgetSettings
 import dev.alllexey.itmowidgets.core.settings.FullScheduleWidgetSettings
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetSettings
@@ -91,6 +92,20 @@ internal object ScheduleWidgetTimelineSamples {
             isPrediction = prediction
         )
     }
+
+    /** An own room booking of meeting room 1410 on [date] in [statusId] (MyITMO's ids, `OwnRoomBooking`). */
+    fun roomBooking(id: Long, date: LocalDate, start: String, end: String, statusId: Int) = OwnRoomBooking(
+        id = id,
+        roomId = 4100 + id,
+        start = at(date, start),
+        end = at(date, end),
+        statusId = statusId,
+        title = "Встреча $id",
+        roomName = "Переговорная",
+        roomNumber = "1410",
+        building = "Коворкинги и переговорные",
+        address = "Кронверкский пр., 49",
+    )
 
     fun lesson(
         id: Long,

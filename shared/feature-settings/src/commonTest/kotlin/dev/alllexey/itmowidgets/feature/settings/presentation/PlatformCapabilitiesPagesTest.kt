@@ -98,7 +98,7 @@ class PlatformCapabilitiesPagesTest {
         advanceUntilIdle()
 
         val schedule = fixture.viewModel.uiState.value.sections[1]
-        assertEquals(listOf(SettingRowId.SCHEDULE_SPORT_AUTO_SIGN), schedule.items.map { it.id })
+        assertEquals(listOf(SettingRowId.SCHEDULE_SPORT_AUTO_SIGN, SettingRowId.SCHEDULE_ROOM_BOOKINGS), schedule.items.map { it.id })
         assertTrue(fixture.viewModel.uiState.value.loaded)
     }
 }

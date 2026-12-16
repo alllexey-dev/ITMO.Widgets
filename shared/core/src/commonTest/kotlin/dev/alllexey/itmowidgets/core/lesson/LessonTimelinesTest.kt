@@ -94,6 +94,33 @@ class LessonTimelinesTest {
     }
 
     @Test
+    fun aRoomBookingIsNeverNowOrNextAndAnUnconfirmedOneSaysSo() {
+        val lessons = listOf(
+            lesson("10:00", "11:30", roomBooking = RoomBookingMark.UNCONFIRMED),
+            lesson("10:00", "11:30", roomBooking = RoomBookingMark.AGREED),
+            lesson("12:00", "13:30"),
+        )
+        val items = LessonTimelines.build(lessons, DayMoment.Today(LocalTime(10, 30)), today)
+        val rows = items.filterIsInstance<TimelineItem.Lesson>()
+
+        assertEquals(listOf(LessonState.UPCOMING, LessonState.UPCOMING, LessonState.NEXT), rows.map { it.lesson.state })
+        assertEquals(
+            listOf(LessonPill(LessonPillKind.UNCONFIRMED, UiText.Res(CoreStrings.lesson_pill_unconfirmed))),
+            rows[0].lesson.pills,
+        )
+        assertEquals(emptyList(), rows[1].lesson.pills)
+        assertEquals(false, lessons[0].countsAsLesson)
+        assertEquals(true, lessons[2].countsAsLesson)
+    }
+
+    @Test
+    fun theEndOfTheDayFollowsARoomBookingAfterTheLessonsSoTheRailStaysInOrder() {
+        val evening = listOf(lesson("10:00", "11:30"), lesson("18:00", "20:00", roomBooking = RoomBookingMark.AGREED))
+
+        assertEquals("20:00", (LessonTimelines.build(evening, DayMoment.Future(), today).last() as TimelineItem.End).time)
+    }
+
+    @Test
     fun aQueuedLessonSaysItsPlaceWhenItIsKnown() {
         val queued = lesson("10:00", "11:30", sport = SportMark.QUEUED)
 
@@ -241,6 +268,7 @@ class LessonTimelinesTest {
         change: LessonChange? = null,
         sport: SportMark? = null,
         subject: String = "Физика",
+        roomBooking: RoomBookingMark? = null,
     ) = DayLesson(
         start = LocalTime.parse(start),
         end = LocalTime.parse(end),
@@ -255,5 +283,6 @@ class LessonTimelinesTest {
         ),
         change = change,
         sport = sport,
+        roomBooking = roomBooking,
     )
 }

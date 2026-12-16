@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.RemoteViews
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
+import dev.alllexey.itmowidgets.core.booking.OwnRoomBooking
 import dev.alllexey.itmowidgets.core.settings.AccentColor
 import dev.alllexey.itmowidgets.core.settings.QrAnimationType
 import dev.alllexey.itmowidgets.core.settings.ScheduleWidgetFormat
@@ -25,6 +26,7 @@ import dev.alllexey.itmowidgets.feature.qr.domain.QrAppearancePreferences
 import dev.alllexey.itmowidgets.feature.qr.ui.rendering.QrBitmapRenderer
 import dev.alllexey.itmowidgets.feature.qr.ui.rendering.QrCodeGenerator
 import dev.alllexey.itmowidgets.feature.qr.ui.rendering.QrColorResolver
+import dev.alllexey.itmowidgets.feature.schedule.domain.toScheduleRow
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewMoment
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.SchedulePreviewScenario
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetPreferences
@@ -42,8 +44,11 @@ import dev.alllexey.itmowidgets.testkit.screenshot.ShotsRun
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.asTimeZone
+import kotlinx.datetime.toInstant
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -74,6 +79,7 @@ class WidgetsScreenshotTest(
         DayMorning("day-morning", 320, 330),
         DayEvening("day-evening", 320, 330),
         DayShort("day-short", 320, 330),
+        DayBookings("day-bookings", 320, 330),
         List("list", 320, 250),
         Cards("cards", 320, 330),
         CardsTomorrow("cards-tomorrow", 320, 330),
@@ -81,6 +87,7 @@ class WidgetsScreenshotTest(
         CardsEvening("cards-evening", 320, 330),
         CardsMedium("cards-medium", 320, 250),
         CardsSmall("cards-small", 320, 170),
+        CardsBookings("cards-bookings", 320, 330),
         ListEvening("list-evening", 320, 250),
         SportSmall("sport-small", 170, 170),
         SportQueue("sport-queue", 340, 170),
@@ -171,6 +178,11 @@ class WidgetsScreenshotTest(
                 Case.DayMorning -> schedule(ScheduleWidgetFormat.FULL, SchedulePreviewMoment.MORNING)
                 Case.DayEvening -> schedule(ScheduleWidgetFormat.FULL, SchedulePreviewMoment.EVENING)
                 Case.DayShort -> DayWidgetRenderer.layout(context, shortDay(context), WidgetTheme(theme?.widgetPalette(context)), SizeF(320f, 330f), widgetId = null)
+                Case.DayBookings -> DayWidgetRenderer.layout(context, bookingsDay(context), WidgetTheme(theme?.widgetPalette(context)), SizeF(320f, 330f), widgetId = null)
+                Case.CardsBookings -> CardsWidgetRenderer.layout(
+                    context, bookingsDay(context), WidgetTheme(theme?.widgetPalette(context)),
+                    SizeF(case.widthDp.toFloat(), case.heightDp.toFloat()), 0, widgetId = null,
+                )
                 Case.Cards, Case.CardsMedium, Case.CardsSmall -> cards(SchedulePreviewMoment.LESSON, 0)
                 Case.CardsTomorrow -> cards(SchedulePreviewMoment.LESSON, 1)
                 Case.CardsMorning -> cards(SchedulePreviewMoment.MORNING, 0)
@@ -190,6 +202,33 @@ class WidgetsScreenshotTest(
             val days = listOf(today.copy(lessons = today.lessons.subList(1, 3)), tomorrow)
             val instant = scenario.instant(SchedulePreviewMoment.LESSON)
             return ScheduleWidgetSelector().select(days, instant, UtcOffset(hours = 3).asTimeZone(), ScheduleWidgetPreferences(ScheduleWidgetSettings())).snapshot
+        }
+
+        /**
+         * The sample Monday (UTC+3) from its second lesson on with two own room bookings at 12:22: an agreed meeting room
+         * after the lab and a coworking seat that waits for approval in the evening, through the schedule's own mapping.
+         */
+        private fun bookingsDay(context: Context): ScheduleWidgetSnapshot {
+            val (today, tomorrow) = scenario.days(ScheduleSettingsPreview.labels(context))
+            val zone = UtcOffset(hours = 3).asTimeZone()
+            fun booking(id: Long, start: String, end: String, status: Int, title: String, name: String, number: String) =
+                OwnRoomBooking(
+                    id = id,
+                    roomId = id,
+                    start = LocalDateTime(today.date, LocalTime.parse(start)).toInstant(zone),
+                    end = LocalDateTime(today.date, LocalTime.parse(end)).toInstant(zone),
+                    statusId = status,
+                    title = title,
+                    roomName = name,
+                    roomNumber = number,
+                    address = "Кронверкский пр., 49",
+                ).toScheduleRow(zone)
+            val rows = today.lessons.subList(1, 4) +
+                booking(900001, "13:30", "15:00", OwnRoomBooking.AGREED, "Подготовка к хакатону", "Переговорная", "1410") +
+                booking(900002, "17:30", "20:30", OwnRoomBooking.SENT, "Курсовая работа", "Рабочее место 05", "1302")
+            val days = listOf(today.copy(lessons = rows.sortedBy { it.start }), tomorrow)
+            val instant = scenario.instant(SchedulePreviewMoment.LESSON)
+            return ScheduleWidgetSelector().select(days, instant, zone, ScheduleWidgetPreferences(ScheduleWidgetSettings())).snapshot
         }
 
         /** [view] laid out at [widthDp] x [heightDp] and drawn. */

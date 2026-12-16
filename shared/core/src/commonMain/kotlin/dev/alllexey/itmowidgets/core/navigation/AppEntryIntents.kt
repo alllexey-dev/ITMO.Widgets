@@ -34,6 +34,11 @@ object AppEntryIntents {
     const val ACTION_OPEN_REQUEST = "dev.alllexey.itmowidgets.action.OPEN_REQUEST"
     /** A widget's lesson: the lesson sheet over the schedule, its [LessonDetailsArgs] as JSON in [EXTRA_LESSON]. */
     const val ACTION_OPEN_LESSON = "dev.alllexey.itmowidgets.action.OPEN_LESSON"
+    /**
+     * A widget's room booking: the campus map on its room, the place as a [LessonDetailsArgs] JSON in [EXTRA_LESSON]
+     * (the schedule alone without it).
+     */
+    const val ACTION_OPEN_ROOM = "dev.alllexey.itmowidgets.action.OPEN_ROOM"
 
     const val EXTRA_LESSON = "dev.alllexey.itmowidgets.extra.LESSON"
     /** With [ACTION_OPEN_SPORT]: the sport lesson to show, and [EXTRA_SPORT_PREDICTED] for a predicted one. */

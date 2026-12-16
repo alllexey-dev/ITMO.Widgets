@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The pass: placed at 2 x 2, resizable from 100 x 100 dp to 400 dp, past which the square code would only gain margin. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="100dp"
     android:minHeight="100dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="3600000"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:maxResizeWidth="400dp"
+    android:maxResizeHeight="400dp"
     android:previewImage="@drawable/widget_qr_code_preview"
     android:initialLayout="@layout/widget_qr_code"
     android:description="@string/widget_qr_code_description"

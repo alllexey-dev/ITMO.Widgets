@@ -163,6 +163,30 @@ queue; plain `очередь` while the place is unknown or the lesson is only p
 - A queue is never `идёт` or `далее` and does not count as a lesson (the day's count, the strip's and the month's
   dots). An error or empty snapshot from this source only removes the queues.
 
+## Room booking rows
+
+`Брони аудиторий` (`SchedulePreferencesRepository.observeRoomBookingsEnabled`, key `schedule_room_bookings_enabled`,
+default on; a stored off stays off) adds the own room bookings from MyITMO to the own schedule, Сегодня and both
+schedule widgets, as rows of the day they start on.
+
+- The source is core's `RoomBookingGateway.observeOwn()`, implemented by [room booking](booking.md); the schedule
+  does not import that module. The own schedule's refresh also reads the bookings (`refreshOwn`) while the rows are
+  on, in parallel with the sport queues; a failure there does not fail the schedule.
+- Only the student's own bookings, not ones where the student is a co-booker. Rejected (status 3) and cancelled (7)
+  ones are left out; agreed (1) and done (8) show as they are; every other status (sent, under review, draft, needs
+  editing, unknown) carries the warning pill `ждёт согласования` (`LessonPillKind.UNCONFIRMED`).
+- A row (`toScheduleRow` in `domain/RoomBookingRows.kt`): the room's name (else its number, the event, `#id`) as the
+  subject, `Бронь помещения` as the type (`ROOM_BOOKING_TYPE_ID`), the room number and the address, the event as the
+  note. A booking past midnight ends at 23:59 of its day. When MyITMO's schedule already lists the booking as a lesson
+  of its booking flow at the same time in the same room, the row is not repeated.
+- A row is never `идёт` or `далее`, does not count as a lesson (`DayLesson.countsAsLesson`: the day's count, the
+  strip's and the month's dots, Сегодня's countdown and route button, the widgets' lesson to go to and their counts) and
+  never notifies. The rail's end mark follows the last row, so it stays in order after a late booking.
+- A tap opens the room on the [campus map](map.md) (`LessonTarget.RoomBooking`, `AppRoutes.CampusMap` with the
+  row's place).
+- Never for a friend's or a teacher's schedule. The demo has its fixture bookings (`DemoRoomBookings`): an agreed
+  meeting room tomorrow and a coworking seat under review in three days.
+
 ## Lesson sheet
 
 `Лист пары` is one sheet for every lesson list (the feed, Сегодня, the bell, the subject's Пары):

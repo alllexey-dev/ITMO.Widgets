@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
-import dev.alllexey.itmowidgets.core.lesson.SportMark
 import dev.alllexey.itmowidgets.core.navigation.FriendSelectionContract
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
@@ -92,7 +91,7 @@ internal fun scheduleMonthState(
     today: LocalDate,
 ): ScheduleMonthUiState {
     val counts = cached.associate { day ->
-        day.date to day.lessons.count { it.change?.cancelled != true && it.sport != SportMark.QUEUED }
+        day.date to day.lessons.count { it.countsAsLesson }
     }
     val first = shown.firstDay
     return ScheduleMonthUiState(

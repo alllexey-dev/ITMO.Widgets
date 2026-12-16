@@ -13,6 +13,7 @@ ShellPaneSchedule
 ShellPaneSettings
 ShellPassSheet
 ShellPredictiveBack
+ShellScrolled
 ShellSheet
 Widget_next-small-off
 Widget_next-medium-off
@@ -26,6 +27,7 @@ Widget_day-teal
 Widget_day-morning-off
 Widget_day-evening-off
 Widget_day-short-off
+Widget_day-bookings-off
 Widget_list-off
 Widget_list-teal
 Widget_list-evening-off
@@ -36,6 +38,7 @@ Widget_cards-morning-off
 Widget_cards-evening-off
 Widget_cards-medium-off
 Widget_cards-small-off
+Widget_cards-bookings-off
 Widget_sport-small-off
 Widget_sport-queue-off
 Widget_sport-queue-teal

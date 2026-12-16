@@ -3529,6 +3529,30 @@
         }
       }
     },
+    "widget_day_booking_only" : {
+      "comment" : "Generated from strings_platform.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "booking"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "бронь"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "заказъ"
+          }
+        }
+      }
+    },
     "widget_day_description" : {
       "comment" : "Generated from strings_platform.xml",
       "extractionState" : "manual",

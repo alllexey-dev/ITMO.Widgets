@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,10 +29,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
@@ -41,11 +48,14 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.alllexey.itmowidgets.designsystem.host.ChromeHeight
 import dev.alllexey.itmowidgets.designsystem.host.LocalFirstPane
+import dev.alllexey.itmowidgets.designsystem.host.LocalWindowLayout
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_arrow_back
 import dev.alllexey.itmowidgets.shared.designsystem.ic_arrow_drop_down
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 
 /** Test tags of the kit's screen frames. */
@@ -63,7 +73,12 @@ object ItmoScreenTags {
  * On a window wider than [MaxContentWidth] the content is a centred column of that width: the padding has a gutter on
  * each side, the header's row and the floating button line up with the column, the header's surface and the
  * background span the width. A body that spans it (a pager) takes [fullBleed] and caps itself ([contentColumn]).
+ *
+ * On a window of a compact height ([ChromeHeight.COMPACT], a flip phone's cover screen, a phone in landscape) the
+ * header is [CompactRootHeaderHeight] and scrolls away with the content: it slides up as the content scrolls up and
+ * comes back on any scroll down, as M3's `enterAlways` top app bar.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItmoRootScreen(
     title: String,
@@ -75,10 +90,25 @@ fun ItmoRootScreen(
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val compact = LocalWindowLayout.current.chromeHeight == ChromeHeight.COMPACT
+    val compactNow by rememberUpdatedState(compact)
+    val scrollAway = TopAppBarDefaults.enterAlwaysScrollBehavior(canScroll = { compactNow })
     BoxWithConstraints(modifier) {
         val gutter = contentGutter(maxWidth)
         Scaffold(
-            topBar = { RootHeader(title, subtitle, onTitleClick, titleClickLabel, actions, gutter) },
+            modifier = if (compact) Modifier.nestedScroll(scrollAway.nestedScrollConnection) else Modifier,
+            topBar = {
+                RootHeader(
+                    title,
+                    subtitle,
+                    onTitleClick,
+                    titleClickLabel,
+                    actions,
+                    gutter,
+                    minHeight = if (compact) CompactRootHeaderHeight else RootHeaderHeight,
+                    modifier = if (compact) Modifier.scrollAway(scrollAway) else Modifier,
+                )
+            },
             floatingActionButton = { Box(Modifier.padding(end = gutter)) { floatingActionButton() } },
             containerColor = ItmoTheme.colorScheme.background,
             contentWindowInsets = WindowInsets(0),
@@ -112,15 +142,17 @@ private fun RootHeader(
     titleClickLabel: String?,
     actions: @Composable RowScope.() -> Unit,
     gutter: Dp,
+    minHeight: Dp,
+    modifier: Modifier,
 ) {
     val type = ItmoTheme.typography
     val colors = ItmoTheme.colorScheme
     val spacing = ItmoTheme.spacing
-    Surface(color = colors.surface, modifier = Modifier.testTag(ItmoScreenTags.ROOT_HEADER)) {
+    Surface(color = colors.surface, modifier = modifier.testTag(ItmoScreenTags.ROOT_HEADER)) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = RootHeaderHeight)
+                .heightIn(min = minHeight)
                 .padding(horizontal = gutter)
                 .padding(start = spacing.screenMargin, end = spacing.related),
             verticalAlignment = Alignment.CenterVertically,
@@ -151,6 +183,19 @@ private fun RootHeader(
             Row(verticalAlignment = Alignment.CenterVertically, content = actions)
         }
     }
+}
+
+/**
+ * The header shortened by [behavior]'s offset and drawn shifted up by it, clipped at its own edge, so the part that
+ * scrolled away leaves the content's room and never draws over the status bar.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+private fun Modifier.scrollAway(behavior: TopAppBarScrollBehavior): Modifier = clipToBounds().layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = 0))
+    val limit = -placeable.height.toFloat()
+    if (behavior.state.heightOffsetLimit != limit) behavior.state.heightOffsetLimit = limit
+    val height = (placeable.height + behavior.state.heightOffset.roundToInt()).coerceIn(0, placeable.height)
+    layout(placeable.width, height) { placeable.place(0, height - placeable.height) }
 }
 
 /** An icon action of a header: [label] is what TalkBack reads; [badge] counts something new (the bell). */
@@ -266,6 +311,9 @@ private fun DetailHeader(
 
 /** The root header's height in one line. */
 private val RootHeaderHeight = 56.dp
+
+/** The root header on a window of a compact height: the actions' 48 dp touch target, the title in one line. */
+private val CompactRootHeaderHeight = 48.dp
 
 /** The pushed screen's header height in one line, Material's small top app bar. */
 private val DetailHeaderHeight = 64.dp

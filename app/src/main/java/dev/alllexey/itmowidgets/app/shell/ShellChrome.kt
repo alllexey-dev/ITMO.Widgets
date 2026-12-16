@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import dev.alllexey.itmowidgets.BuildConfig
@@ -129,13 +130,15 @@ private fun ScreenLayer(contentKey: Any, content: @Composable () -> Unit) {
  * The chrome under the tab roots: the demo banner above the bar, or on a wide window ([TabNavigation.RAIL]) the demo
  * banner alone, which then pads the navigation bar (an empty strip of its height without the banner), beside the
  * [TabRail]. While a pushed screen [covered] it, it keeps its place for the predictive Back to uncover and is hidden
- * from TalkBack.
+ * from TalkBack. On a window of a compact height ([compact], ADR 0045) the bar shows its icons without labels and the
+ * banner keeps to one line.
  */
 @Composable
 internal fun TabChrome(
     selected: AppTab,
     navigation: TabNavigation,
     covered: Boolean,
+    compact: Boolean,
     demoBanner: Boolean,
     onSelect: (AppTab) -> Unit,
     onDemoSignIn: () -> Unit,
@@ -144,12 +147,16 @@ internal fun TabChrome(
     Column(Modifier.fillMaxWidth().testTag(ShellTags.CHROME).then(hiddenWhen(covered))) {
         when (navigation) {
             TabNavigation.BAR -> {
-                if (banner) DemoBanner(onDemoSignIn)
-                ShellNavigationBar(selected, onSelect)
+                if (banner) DemoBanner(onDemoSignIn, oneLine = compact)
+                ShellNavigationBar(selected, onSelect, compact = compact)
             }
             TabNavigation.RAIL ->
                 if (banner) {
-                    DemoBanner(onDemoSignIn, windowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                    DemoBanner(
+                        onDemoSignIn,
+                        windowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
+                        oneLine = compact,
+                    )
                 } else {
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
@@ -166,10 +173,18 @@ internal fun TabRail(selected: AppTab, covered: Boolean, onSelect: (AppTab) -> U
 private fun hiddenWhen(covered: Boolean): Modifier =
     if (covered) Modifier.clearAndSetSemantics { hideFromAccessibility() } else Modifier
 
-/** The bar: the tabs in [AppTab]'s order with their labels and icons; select and reselect both reach [onSelect]. */
+/**
+ * The bar: the tabs in [AppTab]'s order with their labels and icons; select and reselect both reach [onSelect]. A
+ * [compact] bar shows the icons alone, each still read with its label.
+ */
 @Composable
-internal fun ShellNavigationBar(selected: AppTab, onSelect: (AppTab) -> Unit, modifier: Modifier = Modifier) {
-    ItmoNavigationBar(modifier.testTag(ShellTags.BAR)) {
+internal fun ShellNavigationBar(
+    selected: AppTab,
+    onSelect: (AppTab) -> Unit,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
+    ItmoNavigationBar(modifier.testTag(ShellTags.BAR), compact = compact) {
         AppTab.entries.forEach { tab ->
             ItmoNavigationBarItem(
                 selected = tab == selected,
@@ -178,6 +193,7 @@ internal fun ShellNavigationBar(selected: AppTab, onSelect: (AppTab) -> Unit, mo
                 icon = painterResource(tab.icon.drawable),
                 selectedIcon = painterResource(tab.selectedIcon.drawable),
                 modifier = Modifier.testTag(ShellTags.tab(tab)),
+                showLabel = !compact,
             )
         }
     }
@@ -205,10 +221,16 @@ internal fun ShellNavigationRail(selected: AppTab, onSelect: (AppTab) -> Unit, m
 
 /**
  * The demo banner above the bar, or at the bottom beside the rail: the text and the sign-in action on
- * `secondaryContainer`, which reaches under [windowInsets] (none above the bar).
+ * `secondaryContainer`, which reaches under [windowInsets] (none above the bar). [oneLine] (a window of a compact
+ * height) ellipsizes the text instead of wrapping it, so the banner stays at its 48 dp.
  */
 @Composable
-internal fun DemoBanner(onSignIn: () -> Unit, modifier: Modifier = Modifier, windowInsets: WindowInsets = WindowInsets(0)) {
+internal fun DemoBanner(
+    onSignIn: () -> Unit,
+    modifier: Modifier = Modifier,
+    windowInsets: WindowInsets = WindowInsets(0),
+    oneLine: Boolean = false,
+) {
     val colors = ItmoTheme.colorScheme
     Surface(modifier.fillMaxWidth().testTag(ShellTags.DEMO_BANNER), color = colors.secondaryContainer) {
         Row(
@@ -225,6 +247,8 @@ internal fun DemoBanner(onSignIn: () -> Unit, modifier: Modifier = Modifier, win
                     .padding(vertical = ItmoTheme.spacing.compact),
                 color = colors.onSecondaryContainer,
                 style = ItmoTheme.typography.bodyMedium,
+                maxLines = if (oneLine) 1 else Int.MAX_VALUE,
+                overflow = if (oneLine) TextOverflow.Ellipsis else TextOverflow.Clip,
             )
             TextButton(onClick = onSignIn, Modifier.heightIn(min = TouchTarget)) {
                 Text(stringResource(R.string.demo_banner_sign_in), color = colors.onSecondaryContainer)

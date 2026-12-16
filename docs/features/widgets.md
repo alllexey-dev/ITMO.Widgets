@@ -5,7 +5,7 @@ gallery](../settings.md#widgets-gallery).
 
 Six home-screen widgets: the next lesson (`Пара`, small and medium), the day (`Расписание на день`, large), the
 cards (`Карточки`, Android 4 x 2 to 4 x 4, iOS medium and large) and sport (`Спорт`, small and medium), labelled beta (`(бета)` in the
-picker names, a `Бета` pill in the gallery); the classic list `Список пар` of 2.2; and the QR pass (Android resizable from 100 x 100 dp, iOS small, medium and large). Android draws them as RemoteViews (ADR 0027) from
+picker names, a `Бета` pill in the gallery); the classic list `Список пар` of 2.2; and the QR pass (Android resizable from 100 x 100 dp, iOS small, medium and large). From Android 12 each declares its default cells (`targetCellWidth`/`Height`: the cards and the day 4 x 4, the next lesson, the list and sport 4 x 2, the QR pass 2 x 2) and, so a wide launcher grid does not stretch it, a largest width (`maxResizeWidth`, 640 dp, the content column's). Android draws them as RemoteViews (ADR 0027) from
 WorkManager workers and alarms; the app never registers a widget host. iOS draws them in WidgetKit from App Group
 timelines ([iOS widgets](../ios.md#widgets)).
 
@@ -13,11 +13,12 @@ timelines ([iOS widgets](../ios.md#widgets)).
 
 - `ScheduleWidgetDataProvider` reads the own `ScheduleDays` of today and the six days after it (the days Сегодня and the
   schedule draw: the found changes, cancelled lessons, sport bookings and, while `Автозапись на спорт` and the
-  services are on, the sport queues). `load(refresh = true)` fetches first; `load(refresh = false)` reads the cache
+  services are on, the sport queues; while `Брони аудиторий` is on, the own room bookings). `load(refresh = true)` fetches first; `load(refresh = false)` reads the cache
   only.
 - `ScheduleWidgetSelector.select` builds one `ScheduleWidgetSnapshot` at an instant:
   - `next`: the lesson to go to with its moment (`NOW`, `FIRST`, `NEXT`, `TOMORROW`), the countdown target `until`
-    and the current lesson's `since`. A queue never becomes the lesson to go to and a cancelled lesson is skipped.
+    and the current lesson's `since`. A queue or a room booking never becomes the lesson to go to and a cancelled
+    lesson is skipped.
     After the last lesson it is tomorrow's first lesson; `Следующая пара заранее` switches 15 minutes before the end.
   - `day`: the lessons of today or, once today is over and `Завтрашние пары вечером` is on, tomorrow, with their
     state and marks, the gaps of an hour or more, the time axis and the `сейчас` minute `now` (from an hour before
@@ -25,7 +26,10 @@ timelines ([iOS widgets](../ios.md#widgets)).
   - `week`: the six days after today (`WEEK_AHEAD`), tomorrow first, each a planned `DayWidgetContent` (summary
     `PLANNED`, every lesson upcoming, no `now`), the pages of the cards widget. An additive field: a file or timeline
     without it reads with no days ahead.
-  - Each `WidgetLesson` carries the `LessonDetailsArgs` or `PendingSportDetailsArgs` its tap opens.
+  - Each `WidgetLesson` carries the `LessonDetailsArgs` or `PendingSportDetailsArgs` its tap opens; a room booking
+    row has `roomBooking`, `unconfirmed` and its place in `map` instead. Summaries count lessons only, and their end
+    is the lessons' end (a booking after them does not move it); a day of bookings alone says `бронь`. Additive
+    fields: a file or timeline without them reads as no booking.
   - A snapshot with a queue has an exact official-only `officialFallback` and `pendingValidUntil`; the store shows
     the fallback once the queue rows are off or the deadline passed.
 - Android draws the snapshot at the moment of drawing: the countdown text and the progress of the next-lesson widget come from
@@ -51,7 +55,7 @@ timelines ([iOS widgets](../ios.md#widgets)).
   or tomorrow once today is over), then the days of `week` after it, through the sixth day after today. The title is
   `Сегодня`, `Завтра` or the weekday; the subtitle the date and `ещё 3 пары`, `4 пары и спорт`, `на сегодня всё` or
   `пар нет`. A card per lesson (today's past ones are left out, whatever `скрывать прошедшие пары` says): the start
-  over the end, the subject, the type chip (`отменена` and the queue on the warning tone) and `room · teacher` (the
+  over the end, the subject, the type chip (`отменена`, the queue and `ждёт согласования` on the warning tone) and `room · teacher` (the
   teacher per the day widget's setting). The current lesson, or else the next one, sits on the primary container;
   the current one adds the wavy progress (`widget_progress_wave` over `widget_progress_track`, clip drawables moved
   by `setImageLevel` on the minute tick) and `ещё N мин`. No scrolling: from API 31 one layout per launcher size, the
@@ -71,7 +75,8 @@ timelines ([iOS widgets](../ios.md#widgets)).
   cancels widget work before a session change and renders signed-out placeholders after.
 - Taps go through the route queue of `MainActivity` ([navigation](../architecture.md#navigation)), each target
   with its own data URI (`WidgetIntents`): a lesson opens its sheet (`ACTION_OPEN_LESSON`), a queue its sport lesson
-  (`ACTION_OPEN_SPORT` with the lesson), the day header and the rest of the widget the schedule.
+  (`ACTION_OPEN_SPORT` with the lesson), a room booking its room on the campus map (`ACTION_OPEN_ROOM` with the
+  place as `LessonDetailsArgs` JSON), the day header and the rest of the widget the schedule.
 - Sport actions, preference changes and the services gate force an update through `WidgetRefreshCoordinator`; a
   sport action adds a follow-up 1 s later because MyITMO may first return the old schedule. Failed refreshes log
   a `ScheduleWidget` diagnostics warning.
@@ -133,6 +138,15 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
   pass; no network request or widget registration. It reflects every change at once; a tap reveals or hides the
   sample, a changed animation plays once, motion stops when the screen is hidden.
 - Animation and custom-image rows are disabled while the spoiler is off.
+- Size: placed at 2 x 2 from Android 12 (`targetCellWidth`/`Height`), resizable from 100 x 100 dp to 400 x 400 dp.
+  The code is a square of the shorter side (the image scales to fit); `QrWidgetLayout` keeps an 8 dp margin, 4 dp
+  when the shorter side is under 140 dp, set on every render from the launcher's sizes (`widgetShortSide`,
+  `WidgetSizes.kt`). A resize (`onAppWidgetOptionsChanged`) redraws from the cache in the same state, with no
+  request; during a reveal the frames keep the margin and the settled render applies the new one.
+- Samsung's Flex Window (the Flip5's and later cover screen) lists a widget only with Samsung's
+  `com.samsung.android.appwidget.provider` meta-data and a `keyguard` provider of at least 352 x 339 dp, which would
+  change the widget everywhere else; it is not declared, so the widget needs Good Lock there
+  ([ADR 0045](../adr/0045-adaptive-layout.md)).
 - Custom spoiler image (`core/qr/CustomSpoilerManager`): the photo picker (document picker on older devices), then a
   square crop with cancel, rotate and confirm; cancelling either step keeps the old image. Saved atomically as a
   bounded 420 x 420 PNG; widgets refresh only after success, a failed replacement keeps the previous image.

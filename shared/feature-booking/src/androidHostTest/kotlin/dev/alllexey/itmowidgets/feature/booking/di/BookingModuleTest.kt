@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.feature.booking.di
 import dev.alllexey.itmoapi.myitmo.MyItmoClient
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
+import dev.alllexey.itmowidgets.core.schedule.ScheduleWidgetRefreshRequester
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.storage.AppDirectories
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
@@ -28,6 +29,7 @@ class BookingModuleTest {
                 AppDirectories::class,
                 AppDispatchers::class,
                 CoroutineScope::class,
+                ScheduleWidgetRefreshRequester::class,
             ),
         )
     }

@@ -34,6 +34,13 @@ internal class TodayScreenOverlapPreview {
     fun TodayScreen() = TodayPreview(TodaySamples.Overlap)
 }
 
+/** Own room bookings among the lessons: the hero skips the agreed one, the evening one waits for approval. */
+internal class TodayScreenBookingsPreview {
+    @Preview(name = "bookings")
+    @Composable
+    fun TodayScreen() = TodayPreview(TodaySamples.Bookings)
+}
+
 internal class TodayScreenFeedPreview {
     @Preview(name = "feed")
     @Composable
