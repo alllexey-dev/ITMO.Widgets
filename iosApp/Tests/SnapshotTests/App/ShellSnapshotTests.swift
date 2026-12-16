@@ -4,11 +4,10 @@ import SwiftUI
 import XCTest
 @testable import ITMOWidgets
 
-/// The shell in all four appearances, drawn in a window with its system chrome: the glass tab bar with the pass
-/// accessory on today only, the static root header (title and subtitle with the bell in one row),
-/// a pushed screen that keeps the tab bar, the three sheet heights, the signed-out gate and the damaged-link sheet.
-/// The tab roots are kit fixtures; the app's roots have snapshot tests of their own (`TodaySnapshotTests` and the tab
-/// classes).
+/// The shell drawn in a window with its system chrome: the glass tab bar with the pass accessory on today only, the
+/// static root header (title and subtitle with the bell in one row), a pushed screen that keeps the tab bar, the three
+/// sheet heights, the signed-out gate and the damaged-link sheet. The tab roots are kit fixtures; the app's roots have
+/// snapshot tests of their own (`TodaySnapshotTests` and the tab classes), and those anchors show the chrome in dark.
 @MainActor
 final class ShellSnapshotTests: XCTestCase {
     func testTodayTab() {
@@ -19,7 +18,7 @@ final class ShellSnapshotTests: XCTestCase {
         let shell = ShellTabs(selection: .constant(.today), showPass: false, openPass: {}) { tab in
             NavigationStack { ShellFixtureRoot(tab: tab) }
         }
-        assertScreenAppearances(of: shell, named: "today-no-pass", appearances: [.light, .dark])
+        assertScreenAppearances(of: shell, named: "today-no-pass")
     }
 
     /// The pass accessory and the bell belong to today only.
@@ -46,7 +45,7 @@ final class ShellSnapshotTests: XCTestCase {
                     }
             }
         }
-        assertScreenAppearances(of: shell, named: "pushed")
+        assertScreenAppearances(of: shell, named: "pushed", appearances: .largeText)
     }
 
     func testSheetContentHeight() {
@@ -68,13 +67,13 @@ final class ShellSnapshotTests: XCTestCase {
 
     func testLinkUnavailableSheet() {
         let shell = tabs(.today).sheet(isPresented: .constant(true)) { ShellSheetView(sheet: .linkUnavailable) }
-        assertScreenAppearances(of: shell, named: "sheet", settle: 2.5)
+        assertScreenAppearances(of: shell, named: "sheet", appearances: .largeText, settle: 2.5)
     }
 
     /// «Бета для iPhone» over the tabs, as the shell shows it once after the first sign-in.
     func testBetaNotice() {
         let shell = tabs(.today).sheet(isPresented: .constant(true)) { BetaNoticeSheet() }
-        assertScreenAppearances(of: shell, named: "beta", settle: 2.5)
+        assertScreenAppearances(of: shell, named: "beta", appearances: .largeText, settle: 2.5)
     }
 
     // MARK: Fixtures

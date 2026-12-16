@@ -4,9 +4,9 @@ import SwiftUI
 import XCTest
 @testable import ITMOWidgets
 
-/// Settings pages in all four appearances: the root and the deep pages exactly as the shared page providers
-/// build them on iOS (the app's graph, iOS capabilities, fixed page states), and a page of every row type with long
-/// values. The form scrolls, so each appearance gets a height that holds the whole page.
+/// Settings pages in light at Dynamic Type L and AX1 (rows that wrap): the root and the deep pages exactly as the
+/// shared page providers build them on iOS (the app's graph, iOS capabilities, fixed page states), and a page of every
+/// row type with long values. The form scrolls, so each appearance gets a height that holds the whole page.
 final class SettingsSnapshotTests: XCTestCase {
     func testRoot() {
         let state = SettingsFixtures.page(.root, SettingsFixtures.pageState(notificationsGranted: false))
@@ -63,12 +63,9 @@ final class SettingsSnapshotTests: XCTestCase {
             SettingsForm(state: state, system: SettingsSystemState(backgroundRefresh: .denied))
                 .itmoDetailHeader(title: state.page.title.resolved, subtitle: nil)
         }
+        assertAppearances(of: view, named: name, height: height, file: file, testName: testName, line: line)
         assertAppearances(
-            of: view, named: name, appearances: [.light, .dark], height: height,
-            file: file, testName: testName, line: line
-        )
-        assertAppearances(
-            of: view, named: name, appearances: [.lightAX1, .darkAX1], height: ax1Height,
+            of: view, named: name, appearances: [.lightAX1], height: ax1Height,
             file: file, testName: testName, line: line
         )
     }

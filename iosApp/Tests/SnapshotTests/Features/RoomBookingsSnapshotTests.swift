@@ -50,7 +50,7 @@ final class RoomBookingsSnapshotTests: XCTestCase {
     private func assertScreen(
         _ state: RoomBookingsUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .standard,
         height: CGFloat = SnapshotMatrix.screenHeight,
         testName: String = #function
     ) {

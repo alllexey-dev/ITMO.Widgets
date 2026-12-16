@@ -34,7 +34,7 @@ final class AppearanceSnapshotTests: XCTestCase {
             AppearanceContent(state: samples.state(theme: SettingsFixtures.localSettings().theme, ios: true))
                 .itmoDetailHeader(title: AppStrings.string("settings_appearance_title"), subtitle: nil)
         }
-        assertAppearances(of: view, named: "wide", appearances: [.light], width: 840, height: 1200)
+        assertAppearances(of: view, named: "wide", width: 840, height: 1200)
     }
 
     /// The whole page: it scrolls, so each appearance gets a height that holds it.
@@ -51,11 +51,11 @@ final class AppearanceSnapshotTests: XCTestCase {
                 .itmoDetailHeader(title: AppStrings.string("settings_appearance_title"), subtitle: nil)
         }
         assertAppearances(
-            of: view, named: name, appearances: [.light, .dark], height: 1400, file: file, testName: testName, line: line
+            of: view, named: name, appearances: .themed, height: 1400, file: file, testName: testName, line: line
         )
         if ax1 {
             assertAppearances(
-                of: view, named: name, appearances: [.lightAX1, .darkAX1], height: 2600, file: file, testName: testName,
+                of: view, named: name, appearances: [.lightAX1], height: 2600, file: file, testName: testName,
                 line: line
             )
         }

@@ -13,20 +13,23 @@ final class ConnectionsSnapshotTests: XCTestCase {
     // MARK: Devices
 
     func testDevices() {
-        assertPushed(DevicesContent(state: devices()), title: "devices_title", named: "devices", height: 1250)
+        assertPushed(
+            DevicesContent(state: devices()), title: "devices_title", named: "devices", appearances: .largeText,
+            height: 1250
+        )
     }
 
     func testDevicesWithoutTheServer() {
         let state = devices(backend: false, others: OtherLoginsLoading.shared)
         assertPushed(
-            DevicesContent(state: state), title: "devices_title", named: "devices-off", appearances: [.light, .dark]
+            DevicesContent(state: state), title: "devices_title", named: "devices-off"
         )
     }
 
     func testDevicesWithoutTheCookie() {
         let state = devices(others: OtherLoginsNoCookie.shared)
         assertPushed(
-            DevicesContent(state: state), title: "devices_title", named: "devices-no-cookie", appearances: [.light],
+            DevicesContent(state: state), title: "devices_title", named: "devices-no-cookie",
             height: 1200
         )
     }
@@ -51,7 +54,7 @@ final class ConnectionsSnapshotTests: XCTestCase {
                 .itmoDetailHeader(title: AppStrings.string("devices_title"), subtitle: nil)
         }
         .sheet(isPresented: .constant(true)) { DevicesFactsSheet(sheet: sheet) }
-        assertScreenAppearances(of: screen, named: "install-sheet", appearances: [.light, .dark], settle: 1.5)
+        assertScreenAppearances(of: screen, named: "install-sheet", settle: 1.5)
     }
 
     // MARK: A client
@@ -71,7 +74,6 @@ final class ConnectionsSnapshotTests: XCTestCase {
             ConnectedClientContent(state: mcp(fullItmoAccess: true)),
             title: nil,
             named: "mcp-full-access",
-            appearances: [.light, .dark],
             height: 1000,
             header: (AppStrings.string("devices_client_mcp_product", ["0.5"]), "MacBook Air")
         )
@@ -82,7 +84,6 @@ final class ConnectionsSnapshotTests: XCTestCase {
             ConnectedClientContent(state: mcp(fullItmoAccess: false, signedIn: false)),
             title: nil,
             named: "mcp-without-itmo",
-            appearances: [.light],
             height: 1000,
             header: (AppStrings.string("devices_client_mcp_product", ["0.5"]), "MacBook Air")
         )
@@ -119,7 +120,6 @@ final class ConnectionsSnapshotTests: XCTestCase {
             ConnectedClientContent(state: state),
             title: nil,
             named: "app-identity",
-            appearances: [.light, .dark],
             height: 1000,
             header: (AppStrings.string("pair_verified"), "ITMO Instapick")
         )
@@ -132,7 +132,7 @@ final class ConnectionsSnapshotTests: XCTestCase {
             facts: [], revoke: res("connection_revoke"), confirm: nil, renew: nil, busy: false, message: nil,
             closed: false
         )
-        assertPushed(ConnectedClientContent(state: state), title: nil, named: "gone", appearances: [.light])
+        assertPushed(ConnectedClientContent(state: state), title: nil, named: "gone")
     }
 
     func testRenewSheet() {
@@ -145,14 +145,14 @@ final class ConnectionsSnapshotTests: XCTestCase {
             ConnectedClientContent(state: agent()).itmoDetailHeader(title: "nas", subtitle: nil)
         }
         .sheet(isPresented: .constant(true)) { ClientRenewSheet(renew: renew, name: "nas") }
-        assertScreenAppearances(of: screen, named: "renew", appearances: [.light, .dark], settle: 1.5)
+        assertScreenAppearances(of: screen, named: "renew", settle: 1.5)
     }
 
     // MARK: Pairing
 
     func testPairingInputWithAnError() {
         let state = PairingUiStateInput(text: "https://example.com", error: res("pair_link_unknown"))
-        assertPairing(state, text: "https://example.com", named: "pair-input")
+        assertPairing(state, text: "https://example.com", named: "pair-input", appearances: .largeText)
     }
 
     func testPairingConfirm() {
@@ -212,7 +212,7 @@ final class ConnectionsSnapshotTests: XCTestCase {
             ready: true,
             verified: false
         )
-        assertPairing(state, named: "pair-grants", appearances: [.light, .dark, .lightAX1], height: 1700)
+        assertPairing(state, named: "pair-grants", appearances: .largeText, height: 1700)
     }
 
     /// A confidential hosted client's card: the verified line, Backend's `identity`, the refresh grants of My ITMO and
@@ -252,7 +252,7 @@ final class ConnectionsSnapshotTests: XCTestCase {
             ready: true,
             verified: true
         )
-        assertPairing(state, named: "pair-verified", appearances: [.light, .dark], height: 1500)
+        assertPairing(state, named: "pair-verified", height: 1500)
     }
 
     /// Done after approving the client's own Universal Link: back to it.
@@ -266,7 +266,7 @@ final class ConnectionsSnapshotTests: XCTestCase {
             returnUrl: "https://instapick.example/paired",
             openReturn: false
         )
-        assertPairing(state, named: "pair-done-return", appearances: [.light])
+        assertPairing(state, named: "pair-done-return")
     }
 
     func testPairingDone() {
@@ -279,11 +279,11 @@ final class ConnectionsSnapshotTests: XCTestCase {
             returnUrl: nil,
             openReturn: false
         )
-        assertPairing(state, named: "pair-done", appearances: [.light, .dark])
+        assertPairing(state, named: "pair-done")
     }
 
     func testPairingProgress() {
-        assertPairing(PairingUiStateSending.shared, named: "pair-progress", appearances: [.light])
+        assertPairing(PairingUiStateSending.shared, named: "pair-progress")
     }
 
     // MARK: Helpers
@@ -292,7 +292,7 @@ final class ConnectionsSnapshotTests: XCTestCase {
         _ content: Content,
         title: String?,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         height: CGFloat = SnapshotMatrix.screenHeight,
         header: (subtitle: String, title: String)? = nil,
         testName: String = #function
@@ -312,7 +312,7 @@ final class ConnectionsSnapshotTests: XCTestCase {
         _ state: PairingUiState,
         text: String = "",
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         height: CGFloat = SnapshotMatrix.screenHeight,
         testName: String = #function
     ) {

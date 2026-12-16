@@ -230,6 +230,47 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   sheet (`SheetScoresSnapshotTests`).
 - The last line is `test.sh: ios[-only|-ui|-kn|-build] PASS|FAIL <secs>s <sha>`.
 
+### iOS snapshot appearances
+
+A snapshot test records a view in the appearances it passes to `assertAppearances` or `assertScreenAppearances`
+(`iosApp/Tests/SnapshotTests/Support/AssertAppearances.swift`), 375 pt wide:
+
+| Appearance | What it checks | Which tests |
+|---|---|---|
+| `light` | the layout at Dynamic Type L in the light theme | every test |
+| `dark` | the dark theme: contrast, surfaces, tints, the glass | the anchors and colour screens below |
+| `light-ax1` | Dynamic Type AX1: wrapping, stacking, truncation | the ones that opt in |
+| `dark-ax1` | both at once | the widgets' first state of each kind and `SampleSnapshotTests` |
+
+- Light only is the default, so a new test costs one capture. A test opts in with a named list: `.themed` (light and
+  dark), `.largeText` (light at L and AX1), `.themedLargeText` (both) or `.all` (all four).
+- Dark belongs to the anchors, the screens that show the theme's colours, and to screens whose point is colour:
+  - anchors: `TodaySnapshotTests` (every state), `ScheduleSnapshotTests` (the feed, and the lesson sheet as the
+    bottom sheet; not the month and friend sheets), `QrPassSheetSnapshotTests`, `SocialSnapshotTests` (the Профиль
+    tab only) and `WidgetSnapshotTests` (every widget: the theme is the point of a widget);
+  - colour: `AppearanceSnapshotTests` (the theme picker), `SpoilerCropSnapshotTests` (dark only, as the system's
+    photo editors are), `RecordbookSnapshotTests.testSemester` and `RecordbookSubjectSnapshotTests.testScoresFromBars`
+    (the points meters, the sport ring and the grade scale in their tones);
+  - the kit: `KitSnapshotTests` (the tones, the glass and prominent buttons), `DesignSystemSnapshotTests.testError`
+    and `testProgressButton`, since the one regression only dark showed was a kit button's label (below).
+- Opt in to AX1 when a layout reacts to the text size: settings rows and forms, rows with long names or values,
+  sheets whose text wraps, buttons that stack. A screen stays at L when an anchor already shows its components at
+  AX1: the shell's tab roots and sheet heights (`TodaySnapshotTests`, `ScheduleSnapshotTests`,
+  `QrPassSheetSnapshotTests`), the kit's timeline, the unavailable view of empty and error states
+  (`DesignSystemSnapshotTests`).
+- There is no dark AX1 outside the widgets and the harness proof: the AX1 layout is the same in both themes, and dark
+  is checked at L.
+- Why: from October to December 2026, 99 commits re-recorded iOS baselines. One changed dark baselines for a reason
+  light did not show, the label of the prominent button in the error and empty states of the dark theme (#400); the
+  other dark-only re-records were pixel for pixel the same. AX1 changed without L in the recordbook rows (#467), the
+  pass sheet (#631), the next-lesson widget and the room bookings (#766); those captures keep AX1. A dark AX1 baseline
+  never changed without its light AX1 or dark twin.
+- As of December 2026: 689 baselines (426 `light`, 155 `dark`, 95 `light-ax1`, 13 `dark-ax1`), 107 MB; 222 of them
+  are the widgets'. Before this rule, 1080 (426, 401, 133, 120), 177 MB.
+- Time on one Mac (one run each): the `SnapshotTests` target took 21.4 min before and 11.7 min after, the whole
+  test step of a local `scripts/ios/test.sh` 23.8 min before and 13.3 min after.
+- The `ios tests` CI job on `master` took about 51 minutes before this rule.
+
 ## Baseline profiles
 
 Release and `minifiedSmoke` builds ship the committed baseline and startup profiles from

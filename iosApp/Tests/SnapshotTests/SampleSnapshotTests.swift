@@ -6,7 +6,7 @@ import XCTest
 /// the shared precision must reject.
 final class SampleSnapshotTests: XCTestCase {
     func testSampleCard() {
-        assertAppearances(of: SampleCard.long, named: "card")
+        assertAppearances(of: SampleCard.long, named: "card", appearances: .all)
     }
 
     func testOnePixelChangeFails() throws {

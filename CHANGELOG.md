@@ -119,6 +119,10 @@ publication or deployment.
 - Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`
   appearance is gone, since `green-narrow` already checks the narrow layout, and 27 kit previews that repeated a
   screen's state or another kit preview are gone from `shared/designsystem`.
+- Fewer iOS snapshot baselines: 1080 become 689 (177 MB to 107 MB). A snapshot records light only unless its test
+  opts in: dark stays on the anchors (Сегодня, the schedule feed and lesson sheet, the pass sheet, Профиль, the
+  widgets) and the screens about colour, AX1 on rows, forms and long texts, and dark AX1 only on the widgets
+  ([docs](docs/testing.md#ios-snapshot-appearances)).
 
 ## 2.3.9 — 2026-12-13
 

@@ -16,20 +16,19 @@ final class UserSportSnapshotTests: XCTestCase {
 
     func testNoBookings() {
         assertUserSport(
-            UserSportUiStateContent(bookings: [], refreshing: false), givenName: "Дмитрий", named: "empty",
-            appearances: [.light, .dark]
+            UserSportUiStateContent(bookings: [], refreshing: false), givenName: "Дмитрий", named: "empty"
         )
     }
 
     func testHidden() {
-        assertUserSport(UserSportUiStateError(error: AppErrorForbidden.shared), named: "lock", appearances: [.light, .dark])
+        assertUserSport(UserSportUiStateError(error: AppErrorForbidden.shared), named: "lock")
     }
 
     private func assertUserSport(
         _ state: any UserSportUiState,
         givenName: String = "Иван",
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let screen = NavigationStack {

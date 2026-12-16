@@ -536,8 +536,8 @@ Commands: [testing.md](testing.md#ios); `./gradlew verifyIosKlibs` compiles the 
 ## Visual verification
 
 - SwiftUI screens and widget entry views have swift-snapshot-testing references in `__Snapshots__/` beside each test:
-  `assertAppearances(of:named:)` renders light and dark at Dynamic Type L and AX1, 375 pt wide (iPhone SE, the
-  narrowest iPhone of iOS 26). `test.sh --ci` never records; when CI (on `master`, a PR only builds) disagrees with a
+  `assertAppearances(of:named:)` renders light at Dynamic Type L, 375 pt wide (iPhone SE, the narrowest iPhone of
+  iOS 26), and dark or AX1 where the test opts in ([which and why](testing.md#ios-snapshot-appearances)). `test.sh --ci` never records; when CI (on `master`, a PR only builds) disagrees with a
   local recording, the CI images win. The system spinner starts on a frame picked by the time it appears, so layer
   renders draw an indeterminate `ProgressView` with a still stand-in (`StillSpinnerStyle` in `AssertAppearances.swift`).
 - Whole screens with system chrome (the glass tab bar, navigation bars, presented sheets) use

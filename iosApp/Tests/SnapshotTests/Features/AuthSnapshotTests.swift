@@ -4,21 +4,21 @@ import SwiftUI
 import XCTest
 @testable import ITMOWidgets
 
-/// The sign-in screen in all four appearances, as Android's `AuthScreen` references: first launch, an expired
-/// session with a failed sign-in, the refresh-token sign-in running, the session still loading, and the
-/// `auth_login_refresh_token` sheet. `AuthContent` is rendered directly, without the ViewModel, in a window, so the glass
-/// button draws as on screen.
+/// The sign-in screen in light, the first launch also at AX1, as Android's `AuthScreen` references: first launch, an
+/// expired session with a failed sign-in, the refresh-token sign-in running, the session still loading, and the
+/// `auth_login_refresh_token` sheet. `AuthContent` is rendered directly, without the ViewModel, in a window, so the
+/// glass button draws as on screen.
 @MainActor
 final class AuthSnapshotTests: XCTestCase {
     func testInitial() {
-        assertScreenAppearances(of: content(AuthFixtures.state()), named: "initial")
+        assertScreenAppearances(of: content(AuthFixtures.state()), named: "initial", appearances: .largeText)
     }
 
     func testOtherWays() {
         let screen = content(AuthFixtures.state()).sheet(isPresented: .constant(true)) {
             AuthOtherWaysSheet(signIn: { _ in })
         }
-        assertScreenAppearances(of: screen, named: "other-ways", appearances: [.light, .dark], settle: 2.5)
+        assertScreenAppearances(of: screen, named: "other-ways", settle: 2.5)
     }
 
     func testReauthenticationWithError() {
@@ -31,11 +31,11 @@ final class AuthSnapshotTests: XCTestCase {
 
     func testSigningIn() {
         let state = AuthFixtures.state(manualLoginInProgress: true)
-        assertScreenAppearances(of: content(state), named: "signing-in", appearances: [.light, .dark])
+        assertScreenAppearances(of: content(state), named: "signing-in")
     }
 
     func testInitializing() {
-        assertAppearances(of: content(AuthFixtures.state(initializing: true)), named: "initializing", appearances: [.light, .dark], height: 400)
+        assertAppearances(of: content(AuthFixtures.state(initializing: true)), named: "initializing", height: 400)
     }
 
     private func content(_ state: AuthUiState) -> some View {

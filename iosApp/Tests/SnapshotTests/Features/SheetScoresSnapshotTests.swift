@@ -12,31 +12,31 @@ final class SheetScoresSnapshotTests: XCTestCase {
     private let samples = SheetScoresPreviewSamples.shared
 
     func testTotal() {
-        assertSheet(samples.pickTotal, named: "total")
+        assertSheet(samples.pickTotal, named: "total", appearances: .largeText)
     }
 
     func testTotalToCheck() {
-        assertSheet(samples.pickTotalCheck, named: "total-check", appearances: [.light, .dark])
+        assertSheet(samples.pickTotalCheck, named: "total-check")
     }
 
     func testTotalPickedByHand() {
-        assertSheet(samples.pickTotalManual, named: "total-manual", appearances: [.light, .dark])
+        assertSheet(samples.pickTotalManual, named: "total-manual")
     }
 
     func testNoTotal() {
-        assertSheet(samples.pickTotalNone, named: "total-none", appearances: [.light, .dark])
+        assertSheet(samples.pickTotalNone, named: "total-none")
     }
 
     func testEveryCell() {
-        assertSheet(samples.pickColumns, named: "cells", appearances: [.light, .dark])
+        assertSheet(samples.pickColumns, named: "cells")
     }
 
     func testSum() {
-        assertSheet(samples.pickSum, named: "sum", appearances: [.light, .dark])
+        assertSheet(samples.pickSum, named: "sum")
     }
 
     func testAiOffer() {
-        assertSheet(samples.pickTotalAiOffer, named: "ai-offer", appearances: [.light])
+        assertSheet(samples.pickTotalAiOffer, named: "ai-offer")
     }
 
     func testAiProposal() {
@@ -44,33 +44,33 @@ final class SheetScoresSnapshotTests: XCTestCase {
     }
 
     func testAiRunning() {
-        assertSheet(samples.pickTotalAiRunning, named: "ai-running", appearances: [.light])
+        assertSheet(samples.pickTotalAiRunning, named: "ai-running")
     }
 
     func testAiKnown() {
-        assertSheet(samples.pickTotalAiKnown, named: "ai-known", appearances: [.light])
+        assertSheet(samples.pickTotalAiKnown, named: "ai-known")
     }
 
     func testAiFailed() {
-        assertSheet(samples.pickTotalAiFailed, named: "ai-failed", appearances: [.light])
+        assertSheet(samples.pickTotalAiFailed, named: "ai-failed")
     }
 
     func testRows() {
-        assertSheet(samples.pickTabRow, named: "rows", appearances: [.light, .dark])
+        assertSheet(samples.pickTabRow, named: "rows")
     }
 
     func testLoading() {
-        assertSheet(SheetScoresUiStateLoading.shared, named: "loading", appearances: [.light])
+        assertSheet(SheetScoresUiStateLoading.shared, named: "loading")
     }
 
     func testOffline() {
-        assertSheet(SheetScoresUiStateFailed(status: .network), named: "offline", appearances: [.light, .dark])
+        assertSheet(SheetScoresUiStateFailed(status: .network), named: "offline")
     }
 
     private func assertSheet(
         _ state: SheetScoresUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line

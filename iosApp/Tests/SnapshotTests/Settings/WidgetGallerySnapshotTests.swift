@@ -28,7 +28,7 @@ final class WidgetGallerySnapshotTests: XCTestCase {
                 .navigationTitle(Text(verbatim: state.page.title.resolved))
                 .navigationSubtitle(Text(verbatim: gallery.subtitle?.resolved ?? ""))
         }
-        assertScreenAppearances(of: view, named: "gallery", appearances: [.light, .dark], height: 2350)
+        assertScreenAppearances(of: view, named: "gallery", height: 2350)
         assertScreenAppearances(of: view, named: "gallery", appearances: [.lightAX1], height: 4000)
     }
 
@@ -61,7 +61,7 @@ final class WidgetGallerySnapshotTests: XCTestCase {
                 .padding(.horizontal, ItmoKit.margin)
         }
         .background(Color(.systemGroupedBackground))
-        assertScreenAppearances(of: view, named: "day-sheet", appearances: [.light, .dark], height: 900)
+        assertScreenAppearances(of: view, named: "day-sheet", height: 900)
     }
 
     func testPassSheet() async throws {
@@ -75,7 +75,7 @@ final class WidgetGallerySnapshotTests: XCTestCase {
                 .padding(.horizontal, ItmoKit.margin)
         }
         .background(Color(.systemGroupedBackground))
-        assertScreenAppearances(of: view, named: "pass-sheet", appearances: [.light, .dark], height: 760)
+        assertScreenAppearances(of: view, named: "pass-sheet", height: 760)
     }
 
     /// The pass sheet once the user set an image: the preview draws it in place of the noise, the image row says
@@ -94,6 +94,6 @@ final class WidgetGallerySnapshotTests: XCTestCase {
                 .padding(.horizontal, ItmoKit.margin)
         }
         .background(Color(.systemGroupedBackground))
-        assertScreenAppearances(of: view, named: "pass-sheet-custom", appearances: [.light, .dark], height: 760)
+        assertScreenAppearances(of: view, named: "pass-sheet-custom", height: 760)
     }
 }

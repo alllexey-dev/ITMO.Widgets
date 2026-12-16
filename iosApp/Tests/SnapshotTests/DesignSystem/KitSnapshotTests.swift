@@ -3,9 +3,10 @@ import SwiftUI
 import XCTest
 @testable import ITMOWidgets
 
-/// The screen kit in all four appearances: the lesson timeline and card, pills, the segmented choice, cards and
-/// sections, row groups and the gated, action, lock and stale states. Texts are synthetic, in the words of the
-/// design lab. Drawn in a window: glass buttons and the system's unavailable view need it.
+/// The screen kit in light and dark, the components with long texts also at AX1: the lesson timeline and card, pills,
+/// the segmented choice, cards and sections, row groups and the gated, action, lock and stale states. The kit carries
+/// the tones and the prominent buttons, whose label once went unreadable in the dark theme only. Texts are synthetic,
+/// in the words of the design lab. Drawn in a window: glass buttons and the system's unavailable view need it.
 @MainActor
 final class KitSnapshotTests: XCTestCase {
     func testTimelineNow() {
@@ -13,7 +14,7 @@ final class KitSnapshotTests: XCTestCase {
             ItmoSectionHeader(title: "Пары", count: "5 пар")
             ItmoLessonTimeline(rows: KitFixtures.rows(KitFixtures.day(at: 12 * 60 + 22), now: 12 * 60 + 22), showsNow: true)
         }
-        assertScreenAppearances(of: day, named: "now", height: nil, settle: 0.3)
+        assertScreenAppearances(of: day, named: "now", appearances: .themed, height: nil, settle: 0.3)
     }
 
     /// Another day: no now marker, done lessons count as elapsed.
@@ -22,7 +23,7 @@ final class KitSnapshotTests: XCTestCase {
         let timeline = ItmoLessonTimeline(rows: KitFixtures.rows(day, now: nil))
             .padding(ItmoKit.margin)
             .background(Color(.systemGroupedBackground))
-        assertScreenAppearances(of: timeline, named: "day", appearances: [.light, .dark], height: nil, settle: 0.3)
+        assertScreenAppearances(of: timeline, named: "day", appearances: .themed, height: nil, settle: 0.3)
     }
 
     func testLessonCards() {
@@ -42,7 +43,7 @@ final class KitSnapshotTests: XCTestCase {
             ItmoLessonCard(lesson: lessons[4])
             ItmoLessonCard(lesson: long)
         }
-        assertScreenAppearances(of: cards, named: "cards", height: nil, settle: 0.3)
+        assertScreenAppearances(of: cards, named: "cards", appearances: .themedLargeText, height: nil, settle: 0.3)
     }
 
     func testPillsAndAvatars() {
@@ -59,7 +60,7 @@ final class KitSnapshotTests: XCTestCase {
             ItmoAvatar(initials: "ПЕ", size: 28, tone: .primary)
         }
         .padding(ItmoKit.margin)
-        assertScreenAppearances(of: pills, named: "pills", height: nil, settle: 0.3)
+        assertScreenAppearances(of: pills, named: "pills", appearances: .themedLargeText, height: nil, settle: 0.3)
     }
 
     func testSegmentedChoice() {
@@ -72,7 +73,7 @@ final class KitSnapshotTests: XCTestCase {
             ) { $0 }
         }
         .padding(ItmoKit.margin)
-        assertScreenAppearances(of: choices, named: "choice", height: nil, settle: 0.3)
+        assertScreenAppearances(of: choices, named: "choice", appearances: .themed, height: nil, settle: 0.3)
     }
 
     func testCardsAndRows() {
@@ -95,7 +96,7 @@ final class KitSnapshotTests: XCTestCase {
                 ItmoRow(title: SnapshotFixtures.longPersonName, subtitle: "M3204") { ItmoAvatar(initials: "КА") }
             }
         }
-        assertScreenAppearances(of: screen, named: "rows", height: nil, settle: 0.3)
+        assertScreenAppearances(of: screen, named: "rows", appearances: .themedLargeText, height: nil, settle: 0.3)
     }
 
     func testGatedActionLockAndStale() {
@@ -117,7 +118,7 @@ final class KitSnapshotTests: XCTestCase {
                 ItmoLessonCard(lesson: KitFixtures.day(at: 12 * 60 + 22)[2])
             }
         }
-        assertScreenAppearances(of: states, named: "states", height: nil, settle: 0.3)
+        assertScreenAppearances(of: states, named: "states", appearances: .themedLargeText, height: nil, settle: 0.3)
     }
 
     func testEmptyWithAction() {
@@ -127,7 +128,7 @@ final class KitSnapshotTests: XCTestCase {
             description: "На этот день занятий нет.",
             action: ("Открыть расписание", {})
         )
-        assertScreenAppearances(of: view, named: "empty", height: nil, settle: 0.3)
+        assertScreenAppearances(of: view, named: "empty", appearances: .themed, height: nil, settle: 0.3)
     }
 }
 

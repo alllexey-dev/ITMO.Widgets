@@ -86,7 +86,7 @@ navigation bar. Open other routes with `AppRouter.open(_:)` from the environment
 
 | What | Where | Run |
 |---|---|---|
-| Content in four appearances (light, dark, Dynamic Type L and AX1), every state, long names | `iosApp/Tests/SnapshotTests/<Area>/<Feature>SnapshotTests.swift` with `assertAppearances(of:named:)` | `scripts/ios/test.sh --only SnapshotTests/<Feature>SnapshotTests` |
+| Content in light, every state, long names; dark and AX1 where [the rule](../testing.md#ios-snapshot-appearances) asks | `iosApp/Tests/SnapshotTests/<Area>/<Feature>SnapshotTests.swift` with `assertAppearances(of:named:)` | `scripts/ios/test.sh --only SnapshotTests/<Feature>SnapshotTests` |
 | The graph resolves the view model with its parameters | `shared/feature-<x>/src/iosTest` | `scripts/ios/test.sh kn :shared:feature-<x>` |
 | Swift logic around the view model | `iosApp/Tests/UnitTests/<Feature>Tests.swift` | `scripts/ios/test.sh --only ITMOWidgetsTests/<Feature>Tests` |
 | The route on the simulator: open, back, AX1 | `iosApp/Tests/UITests/<Feature>UITests.swift` (demo session through `XCUIApplication.itmo()`) | `scripts/ios/test.sh ui <Feature>UITests` |

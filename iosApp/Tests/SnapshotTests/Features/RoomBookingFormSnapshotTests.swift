@@ -13,13 +13,13 @@ final class RoomBookingFormSnapshotTests: XCTestCase {
     /// Tall enough for every field of the form and its errors.
     private let longHeight: CGFloat = 1500
 
-    func testEdit() { assertForm(samples.Edit, named: "edit", appearances: SnapshotAppearance.all, height: longHeight) }
+    func testEdit() { assertForm(samples.Edit, named: "edit", appearances: .largeText, height: longHeight) }
 
     func testErrors() { assertForm(samples.Errors, named: "errors", height: longHeight) }
 
-    func testConfirm() { assertForm(samples.Confirm, named: "confirm", appearances: SnapshotAppearance.all) }
+    func testConfirm() { assertForm(samples.Confirm, named: "confirm", appearances: .largeText) }
 
-    func testSending() { assertForm(samples.Sending, named: "sending", appearances: [.light]) }
+    func testSending() { assertForm(samples.Sending, named: "sending") }
 
     func testBooked() { assertForm(samples.Booked, named: "booked") }
 
@@ -27,14 +27,14 @@ final class RoomBookingFormSnapshotTests: XCTestCase {
 
     func testRefused() { assertForm(samples.Refused, named: "refused") }
 
-    func testUnconfirmed() { assertForm(samples.Unconfirmed, named: "unconfirmed", appearances: SnapshotAppearance.all) }
+    func testUnconfirmed() { assertForm(samples.Unconfirmed, named: "unconfirmed") }
 
-    func testOnSite() { assertForm(samples.OnSite, named: "on-site", appearances: [.light]) }
+    func testOnSite() { assertForm(samples.OnSite, named: "on-site") }
 
     private func assertForm(
         _ state: RoomBookingFormUiState,
         named name: String,
-        appearances: [SnapshotAppearance] = [.light, .dark],
+        appearances: [SnapshotAppearance] = .standard,
         height: CGFloat = SnapshotMatrix.screenHeight,
         testName: String = #function
     ) {

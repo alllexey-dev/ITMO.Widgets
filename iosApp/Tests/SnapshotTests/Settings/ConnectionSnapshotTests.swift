@@ -12,18 +12,17 @@ final class ConnectionSnapshotTests: XCTestCase {
     private let samples = ConnectionSamples.shared
 
     func testConnected() {
-        assertPushed(ConnectionDataContent(state: samples.state(state: "on")), named: "on")
+        assertPushed(ConnectionDataContent(state: samples.state(state: "on")), named: "on", appearances: .largeText)
     }
 
     func testNotConnected() {
-        assertPushed(ConnectionDataContent(state: samples.state(state: "off")), named: "off")
+        assertPushed(ConnectionDataContent(state: samples.state(state: "off")), named: "off", appearances: .largeText)
     }
 
     func testAudiencesFailed() {
         assertPushed(
             ConnectionDataContent(state: samples.state(state: "failed")),
-            named: "failed",
-            appearances: [.light, .dark]
+            named: "failed"
         )
     }
 
@@ -33,7 +32,7 @@ final class ConnectionSnapshotTests: XCTestCase {
                 .itmoDetailHeader(title: AppStrings.string("connection_title"), subtitle: nil)
         }
         .sheet(isPresented: .constant(true)) { ServicesConsentSheet(connect: {}) }
-        assertScreenAppearances(of: screen, named: "consent", appearances: [.light, .dark], settle: 1.5)
+        assertScreenAppearances(of: screen, named: "consent", settle: 1.5)
     }
 
     func testStoredData() {
@@ -42,13 +41,13 @@ final class ConnectionSnapshotTests: XCTestCase {
                 .itmoDetailHeader(title: AppStrings.string("connection_title"), subtitle: nil)
         }
         .sheet(isPresented: .constant(true)) { StoredDataSheet(connected: true) {} }
-        assertScreenAppearances(of: screen, named: "stored", appearances: [.light, .dark], settle: 1.5)
+        assertScreenAppearances(of: screen, named: "stored", settle: 1.5)
     }
 
     private func assertPushed<Content: View>(
         _ content: Content,
         named name: String,
-        appearances: [SnapshotAppearance] = SnapshotAppearance.all,
+        appearances: [SnapshotAppearance] = .standard,
         testName: String = #function
     ) {
         let screen = NavigationStack {
