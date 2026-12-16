@@ -5,6 +5,8 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.requests.RequestsHarness
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelOutcome
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCancelUi
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCatalogContent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCatalogViewModel
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormContent
@@ -83,6 +85,26 @@ class RequestsDemoGateTest {
         assertEquals(emptyList<HttpRequestData>(), harness.requests)
     }
     @Test
+    fun theDemoOffersTheCancelOnItsRequestInWorkAndRefusesItBeforeAnyClient() = runTest(main.dispatcher) {
+        val harness = RequestsHarness(main.dispatcher, demo = true)
+        val repository = harness.repository()
+        repository.refresh()
+
+        val sheet = RequestSheetViewModel(repository, harness.time).also { it.start(990_004); advanceUntilIdle() }
+        assertEquals(RequestCancelUi.Offered(), sheet.uiState.value.cancel)
+        sheet.askCancel()
+        sheet.confirmCancel()
+        advanceUntilIdle()
+
+        assertEquals(RequestCancelUi.Offered(problem = AppError.DemoUnavailable.toUiText()), sheet.uiState.value.cancel)
+        assertEquals(RequestCancelOutcome.Failed(AppError.DemoUnavailable), repository.cancel(990_004))
+        // A processed demo request offers none.
+        val processed = RequestSheetViewModel(repository, harness.time).also { it.start(990_003); advanceUntilIdle() }
+        assertEquals(null, processed.uiState.value.cancel)
+        assertEquals(emptyList<HttpRequestData>(), harness.requests)
+    }
+
+    @Test
     fun theDemoCatalogAndFormsWorkOnTheFixtureAndTheSubmitSendsNothing() = runTest(main.dispatcher) {
         val harness = RequestsHarness(main.dispatcher, demo = true)
         val forms = harness.formRepository(harness.repository())
@@ -90,6 +112,8 @@ class RequestsDemoGateTest {
         val catalog = RequestCatalogViewModel(forms).also { advanceUntilIdle() }.uiState.value.content as RequestCatalogContent.Shown
         val rows = catalog.sections.flatMap { it.rows }
         assertEquals(listOf(2706L, 2846L, 3146L, 3706L, 2966L), rows.map { it.templateId })
+        // The demo refuses my.itmo.ru, so it lists no template that opens the website.
+        assertTrue(rows.none { it.website })
 
         for (row in rows) {
             val form = RequestFormViewModel(forms, harness.time).also { it.start(row.templateId); advanceUntilIdle() }

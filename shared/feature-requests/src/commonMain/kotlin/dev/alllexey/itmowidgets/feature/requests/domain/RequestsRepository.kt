@@ -23,4 +23,18 @@ interface RequestsRepository {
      * opened before. A file without a download id is `AppError.NotFound`.
      */
     suspend fun download(requestId: Long, file: RequestFile): AppResult<OpenedRequestFile>
+
+    /**
+     * Withdraws the request [id], irreversibly: reads the own requests first (nothing is sent when that fails or the
+     * request is not there), sends the cancel once, never again on its own, then reads the own requests: to refresh
+     * the list, and after a lost answer to tell from it whether the request is gone. Runs to its end even when the
+     * sheet closes. The student's own cancellation is not reported to the bell as a status change.
+     */
+    suspend fun cancel(id: Long): RequestCancelOutcome
+
+    /**
+     * Reads the own requests again after an [RequestCancelOutcome.Unconfirmed] of [id], against the status it had
+     * before that cancel; sends nothing. Without such a cancel in this process it cannot tell.
+     */
+    suspend fun checkCancelled(id: Long): RequestCancelCheck
 }

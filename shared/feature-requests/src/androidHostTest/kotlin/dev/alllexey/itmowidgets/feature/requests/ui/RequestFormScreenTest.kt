@@ -111,8 +111,10 @@ class RequestFormScreenTest {
         setContent { ItmoTheme { RequestCatalogScreen(RequestFormSamples.catalog, RequestCatalogActions(onOpen = { opened += it })) } }
 
         onNodeWithText("Справка об обучении").performClick()
+        onNodeWithText("Материальная помощь").performScrollTo().performClick()
 
         assertEquals(5, onAllNodesWithTag(RequestCatalogTestTags.ROW).fetchSemanticsNodes().size)
-        assertEquals(listOf<AppRoute>(AppRoutes.RequestForm(2846)), opened)
+        assertEquals(2, onAllNodesWithTag(RequestCatalogTestTags.WEBSITE_ROW).fetchSemanticsNodes().size)
+        assertEquals(listOf<AppRoute>(AppRoutes.RequestForm(2846), AppRoutes.ItmoWeb.myItmo("/requests/new/9002")), opened)
     }
 }

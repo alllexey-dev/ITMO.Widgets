@@ -15,7 +15,8 @@ import kotlin.time.Clock
  * notifications off. my.itmo has no dictionary of its status numbers, so a change is a new `status_name` of the same
  * request id; a new status number under the same label is none. The first answer is a baseline; a request that is new
  * (just filed) or gone, a new status without a label and a change of anything else (the comment, the dates) record
- * nothing. An event holds the request's id, its name and both labels; never a field or a comment.
+ * nothing, and so does a request the student withdrew in the app (`quiet` of [record]): their own cancellation is no
+ * news. An event holds the request's id, its name and both labels; never a field or a comment.
  */
 class RequestsBellEvents internal constructor(file: AtomicTextFile, clock: Clock, dispatchers: AppDispatchers) :
     BellEventStore(file, clock, dispatchers) {
@@ -23,14 +24,16 @@ class RequestsBellEvents internal constructor(file: AtomicTextFile, clock: Clock
     constructor(directories: AppDirectories, clock: Clock, dispatchers: AppDispatchers) :
         this(AtomicTextFile(directories.noBackup / FILE_NAME), clock, dispatchers)
 
-    suspend fun record(previous: RequestsAnswer?, current: RequestsAnswer) {
-        if (previous != null) add(between(previous, current))
+    /** Records the status changes from [previous] to [current], except those of the requests in [quiet]. */
+    suspend fun record(previous: RequestsAnswer?, current: RequestsAnswer, quiet: Set<Long> = emptySet()) {
+        if (previous != null) add(between(previous, current, quiet))
     }
 
-    private fun between(previous: RequestsAnswer, current: RequestsAnswer): List<BellEvent> {
+    private fun between(previous: RequestsAnswer, current: RequestsAnswer, quiet: Set<Long>): List<BellEvent> {
         val at = current.fetchedAt.toEpochMilliseconds()
         val was = previous.requests.associate { it.id to it.statusName.trim() }
         return current.requests.mapNotNull { request ->
+            if (request.id in quiet) return@mapNotNull null
             val old = was[request.id] ?: return@mapNotNull null
             val new = request.statusName.trim()
             if (new.isEmpty() || new == old) return@mapNotNull null

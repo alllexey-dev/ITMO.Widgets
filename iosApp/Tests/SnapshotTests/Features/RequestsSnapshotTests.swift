@@ -8,7 +8,8 @@ import XCTest
 /// work and a long office comment (also at an accessibility text size), the stored answer offline, no request and a
 /// failure. Drawn without the ViewModel, 375 pt wide. A request's sheet at its tall height on the states of
 /// `RequestSheetSamples`: every field type with a long comment and two files, a download in progress next to a failed
-/// one, a request in work whose file opens only on my.itmo, the fields loading and failed.
+/// one, a request in work whose file opens only on my.itmo (with `requests_cancel`), the fields loading and failed; a
+/// cancel My ITMO refused, a request withdrawn after a lost answer, and a lost answer the list could not tell about.
 @MainActor
 final class RequestsSnapshotTests: XCTestCase {
     private let samples = RequestsSamples.shared
@@ -42,6 +43,18 @@ final class RequestsSnapshotTests: XCTestCase {
 
     func testSheetInWork() {
         assertSheetContent(sheets.inWorkFailedFile, named: "sheet-in-work")
+    }
+
+    func testSheetCancelRefused() {
+        assertSheetContent(sheets.cancelRefused, named: "sheet-cancel-refused")
+    }
+
+    func testSheetCancelled() {
+        assertSheetContent(sheets.cancelled, named: "sheet-cancelled")
+    }
+
+    func testSheetCancelUnknown() {
+        assertSheetContent(sheets.cancelUnknown, named: "sheet-cancel-unknown")
     }
 
     func testSheetLoading() {

@@ -1,6 +1,198 @@
 {
   "sourceLanguage" : "ru",
   "strings" : {
+    "requests_cancel" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel request"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить заявку"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмѣнить прошеніе"
+          }
+        }
+      }
+    },
+    "requests_cancel_changed" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO didn’t answer, and the request’s status is now “%1$@”. Whether it was cancelled isn’t known: check again later"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не ответил, а статус заявки теперь «%1$@». Отменена ли она, неизвестно: проверьте ещё раз позже"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не отвѣтилъ, а отмѣтка прошенія нынѣ «%1$@». Отмѣнено ли оно, невѣдомо: провѣрьте паки позднѣе"
+          }
+        }
+      }
+    },
+    "requests_cancel_lost_gone" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO didn’t answer in time, but the request is no longer in the list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не ответил вовремя, но заявки больше нет в списке"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не отвѣтилъ вовремя, но прошенія въ спискѣ болѣе нѣтъ"
+          }
+        }
+      }
+    },
+    "requests_cancel_not_done" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO didn’t answer, and the request is still in the list with the same status: it wasn’t cancelled. You can try again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не ответил, а заявка осталась в списке с прежним статусом: она не отменена. Можно попробовать ещё раз"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не отвѣтилъ, а прошеніе осталось въ спискѣ съ прежней отмѣткой: оно не отмѣнено. Можно попытаться паки"
+          }
+        }
+      }
+    },
+    "requests_cancel_question" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the request?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить заявку?"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмѣнить прошеніе?"
+          }
+        }
+      }
+    },
+    "requests_cancel_question_text" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” will be withdrawn. It can’t be restored: you’d have to file a new request"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявка «%1$@» будет отозвана. Вернуть её нельзя: понадобится подать новую"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошеніе «%1$@» будетъ отозвано. Вернуть его нельзя: придётся подать новое"
+          }
+        }
+      }
+    },
+    "requests_cancel_unknown" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO didn’t answer, and your requests didn’t load. Whether the request was cancelled isn’t known: check again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не ответил, а список заявок не загрузился. Неизвестно, отменена ли заявка: проверьте ещё раз"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My ITMO не отвѣтилъ, а списокъ прошеній не полученъ. Невѣдомо, отмѣнено ли прошеніе: провѣрьте паки"
+          }
+        }
+      }
+    },
+    "requests_cancelled" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request cancelled"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявка отменена"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошеніе отмѣнено"
+          }
+        }
+      }
+    },
     "requests_catalog_empty_text" : {
       "comment" : "Generated from strings_requests.xml",
       "extractionState" : "manual",
@@ -45,6 +237,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Справокъ покамѣстъ нѣтъ"
+          }
+        }
+      }
+    },
+    "requests_catalog_on_website" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the My ITMO website"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откроется сайт My ITMO"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откроется сайтъ My ITMO"
           }
         }
       }
