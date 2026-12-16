@@ -11,9 +11,9 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
+import androidx.test.espresso.action.ViewActions
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.core.app.ActivityScenario
@@ -66,7 +66,7 @@ class MainActivityDeepLinkTest {
         signedIn()
         ActivityScenario.launch<MainActivity>(route(AppEntryIntents.ACTION_OPEN_QR_PASS)).use {
             awaitPass()
-            pressBack()
+            closePass()
             awaitRoute(AppTab.HOME, overlay = null)
         }
     }
@@ -102,7 +102,7 @@ class MainActivityDeepLinkTest {
             scenario.recreate()
             // One pass, not a second one stacked on the restored one.
             awaitPass()
-            pressBack()
+            closePass()
             awaitRoute(AppTab.HOME, overlay = null)
             scenario.recreate()
             awaitRoute(AppTab.HOME, overlay = null)
@@ -123,7 +123,7 @@ class MainActivityDeepLinkTest {
             awaitRoute(AppTab.ME, AppRoutes.UserProfile(100001))
             context.startActivity(route(AppEntryIntents.ACTION_OPEN_QR_PASS).setFlags(RUNNING_TASK))
             awaitPass()
-            pressBack()
+            closePass()
             awaitRoute(AppTab.HOME, overlay = null)
         } finally {
             runCatching { onActivity { it.finish() } }
@@ -249,6 +249,17 @@ class MainActivityDeepLinkTest {
         assertEquals(AppTab.HOME, shown.tab)
         assertEquals(emptyList<AppRoute>(), shown.overlays)
         assertEquals(AppRoutes.QrPass, shown.floating)
+    }
+
+    /**
+     * Back on the pass sheet. [awaitPass] reads the shell's state, which names the sheet as soon as it is composed; the
+     * sheet's dialog window is added and takes focus a moment later, most visibly after a recreation. Espresso's
+     * default root, picked in that moment, is the activity's window, which never gets the focus back, so `pressBack()`
+     * failed with `RootViewWithoutFocusException` on slow emulators. The dialog root makes Espresso wait for the
+     * sheet's window and its focus before it sends the key.
+     */
+    private fun closePass() {
+        onView(isRoot()).inRoot(isDialog()).perform(ViewActions.pressBack())
     }
 
     private fun awaitSurface(surface: ShellSurface) = eventually { assertEquals(surface, ShellProbe.current().surface) }

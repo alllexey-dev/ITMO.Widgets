@@ -96,6 +96,10 @@ publication or deployment.
   window ([design](docs/design.md#two-panes), [ADR 0045](docs/adr/0045-adaptive-layout.md)).
 - For developers: CI resolves Maven Central through Google's mirror first (an init script the setup actions put
   into the Gradle home), so a job that misses the Gradle home cache no longer fails on Maven Central's 429.
+- For developers: the nightly `ui plain 0/6` shard no longer fails now and then in
+  `MainActivityDeepLinkTest.routeRunsOnceAcrossRecreation`: Back on the QR pass sheet waited for the focus of the
+  activity's window while the sheet's dialog, restored a moment later, held it. The test now sends Back to the sheet's
+  window. The `ui` shards also upload Espresso's screenshot of a failed view action.
 - Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`
   appearance is gone, since `green-narrow` already checks the narrow layout, and 27 kit previews that repeated a
   screen's state or another kit preview are gone from `shared/designsystem`.

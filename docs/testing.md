@@ -291,7 +291,11 @@ still comes from where it lives. Local builds are not affected.
   goes untested.
 
 On failure the jobs upload test reports, screenshot diffs or the `.xcresult`
-as artifacts.
+as artifacts. Each nightly `ui` shard uploads `ui-<config>-<shard>-a<attempt>`
+with the full device logcat, the Gradle log and the `ui-report` lines, the
+instrumentation results and reports, and Espresso's screenshot of a failed
+view action (`view-op-error-<n>.png` under
+`app/build/outputs/connected_android_test_additional_output/`).
 
 ## Known flaky areas
 
@@ -304,6 +308,13 @@ as artifacts.
 - **Screenshot tolerance.** A curved edge or text that anti-aliases differently
   between macOS and Linux can exceed the tolerance after a font or Compose
   update; re-record on a Mac and check the diff.
+- **Sheets and dialogs.** A sheet (`ModalBottomSheet`) or a dialog is a window
+  of its own, added and focused a moment after `ShellProbe` names it, and again
+  after a recreation. Espresso's default root picked in that moment is the
+  activity's window, which never gets the focus back: the action fails with
+  `RootViewWithoutFocusException` after 10 s. Act on a sheet through its root,
+  `onView(isRoot()).inRoot(isDialog())`, which waits for its window and focus
+  (`MainActivityDeepLinkTest.closePass`).
 - **Network in tests.** The instrumented runner (`OfflineHostsTestRunner`)
   makes the real ITMO and Backend hosts fail at once; a test that hangs on the
   network is a bug in the test.
