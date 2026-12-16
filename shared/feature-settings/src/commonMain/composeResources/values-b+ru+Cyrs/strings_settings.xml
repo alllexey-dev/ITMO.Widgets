@@ -29,6 +29,8 @@
     <string name="settings_home_card_schedule_changes_title">Измѣненія въ росписаніи</string>
     <string name="settings_schedule_sport_auto_sign_title">Самозапись на гимнастику</string>
     <string name="settings_schedule_sport_auto_sign_description">Показывать ожиданіе записи въ своемъ росписаніи и окошечкахъ.</string>
+    <string name="settings_schedule_room_bookings_title">Заказы аудиторій</string>
+    <string name="settings_schedule_room_bookings_description">Показывать свои заказы въ своемъ росписаніи и окошечкахъ.</string>
     <string name="settings_schedule_footer">Для самозаписи потребно подключеніе къ ITMO.Widgets.</string>
     <string name="settings_version_title">Изданіе</string>
     <string name="settings_version_own_build">самодѣльное изданіе</string>

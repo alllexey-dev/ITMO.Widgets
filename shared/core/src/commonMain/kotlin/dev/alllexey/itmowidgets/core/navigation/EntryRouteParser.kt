@@ -14,7 +14,7 @@ object EntryRouteParser {
     /**
      * An intent replayed from Recents ([launchedFromHistory]) already ran its route and opens the app as it was.
      * A [ACTION_VIEW] intent carries an app [link]; links that are not the app's open nothing. A widget's [lesson] is
-     * the JSON of its [LessonDetailsArgs] (malformed: the schedule alone), [sportLesson] a positive sport lesson id,
+     * the JSON of its [LessonDetailsArgs] (malformed: the schedule alone), also the place of a room booking's map, [sportLesson] a positive sport lesson id,
      * [connection] a connection id (blank: «Устройства» alone), [links] a subject period's links, [request] an own
      * request's id (not positive: `Заявки и справки` alone).
      */
@@ -34,6 +34,8 @@ object EntryRouteParser {
         ACTION_VIEW -> linkRoute(AppLinks.parse(link))
         AppEntryIntents.ACTION_OPEN_SCHEDULE -> EntryRoute(AppTab.SCHEDULE)
         AppEntryIntents.ACTION_OPEN_LESSON -> EntryRoute(AppTab.SCHEDULE, overlay = lessonArgs(lesson)?.let(AppRoutes::LessonDetails))
+        AppEntryIntents.ACTION_OPEN_ROOM ->
+            EntryRoute(AppTab.SCHEDULE, overlay = lessonArgs(lesson)?.let { AppRoutes.CampusMap(CampusMapArgs(it)) })
         AppEntryIntents.ACTION_OPEN_SPORT -> EntryRoute(
             AppTab.SPORT,
             request = sportLesson?.takeIf { it != 0L }?.let { TabRequest.SportLesson(it, predicted = sportPredicted) }

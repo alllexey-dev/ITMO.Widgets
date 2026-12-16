@@ -76,6 +76,13 @@ object IosRoutes {
     fun lessonRoute(json: String): EntryRoute? =
         EntryRouteParser.parse(AppEntryIntents.ACTION_OPEN_LESSON, lesson = json)
 
+    /**
+     * A widget's own room booking: the campus map on its room over the schedule; [json] is the place as a
+     * `LessonDetailsArgs` JSON, a malformed one opens the schedule alone.
+     */
+    fun roomRoute(json: String): EntryRoute? =
+        EntryRouteParser.parse(AppEntryIntents.ACTION_OPEN_ROOM, lesson = json)
+
     /** A widget's sport booking or queue: Спорт on [lessonId], the catalog lesson a [predicted] one repeats. */
     fun sportRoute(lessonId: Long, predicted: Boolean): EntryRoute? =
         EntryRouteParser.parse(AppEntryIntents.ACTION_OPEN_SPORT, sportLesson = lessonId, sportPredicted = predicted)

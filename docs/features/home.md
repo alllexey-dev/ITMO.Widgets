@@ -29,7 +29,7 @@ than its row, so a lesson tomorrow never looks as if it were about to start.
   - once today's lessons are over, the rail ends in `Пары закончились` and tomorrow follows as its own timeline under
     `Завтра, вторник` with `2 пары`, without countdowns or buttons; `Завтра пар нет` when it is free. A free day says
     `Сегодня пар нет` over tomorrow's timeline, or `Пар нет` over `Сегодня и завтра свободны`;
-  - cancelled lessons and sport queues get neither a countdown nor a button and do not count.
+  - cancelled lessons, sport queues and own room bookings get neither a countdown nor a button and do not count.
 - `Дни рождения` lists the friends whose birthday (`UserSummary.birthday`, sent by Backend only for a friend who
   shares it, [social](social.md#birthdays)) is today or in the next six days, the nearest first: the person with
   `7 сентября` and the `сегодня` pill, `Завтра, 8 сентября` or `В пятницу, 11 сентября`; a row opens the person.
@@ -38,7 +38,7 @@ than its row, so a lesson tomorrow never looks as if it were about to start.
 - A placeholder room (`дистант`) means online. The button keeps to one line: a long place ends in an ellipsis, the
   whole of it is in the lesson sheet.
 - The day is the shared lesson timeline (`core/lesson/LessonTimelines`) with the found
-  [schedule changes](schedule-changes.md), own sport queues and gaps of an hour or more. Every lesson row opens the
+  [schedule changes](schedule-changes.md), own sport queues, own room bookings ([schedule](schedule.md#room-booking-rows)) and gaps of an hour or more. Every lesson row opens the
   lesson sheet ([Лист пары](schedule.md#lesson-sheet)); the folded lines are no targets (shorter than one; the sheet
   is in Расписание). Overlapping lessons have rows in start order with no window between them, and each that runs
   gets its own button. The rail fills once with one `сейчас` marker on the earliest lesson going on. Adjacent current

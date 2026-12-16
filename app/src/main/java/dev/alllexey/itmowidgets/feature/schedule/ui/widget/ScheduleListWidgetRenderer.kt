@@ -184,9 +184,11 @@ class ScheduleListRows(context: Context, theme: WidgetTheme = WidgetTheme()) {
             setTextViewText(R.id.type, when {
                 lesson.cancelled -> context.getString(R.string.lesson_pill_cancelled)
                 lesson.queued -> texts.queue(lesson)
+                lesson.unconfirmed -> texts.unconfirmed()
                 else -> texts.type(lesson)
             })
-            setImageViewResource(R.id.type_indicator, if (lesson.queued) R.drawable.widget_pending_indicator else R.drawable.shape_circle_filled)
+            val pending = lesson.queued || lesson.unconfirmed
+            setImageViewResource(R.id.type_indicator, if (pending) R.drawable.widget_pending_indicator else R.drawable.shape_circle_filled)
             setInt(R.id.type_indicator, "setColorFilter", ContextCompat.getColor(context, lessonTypeColorRes(lesson.typeId)))
             val place = if (lesson.online) texts.online() else listOfNotNull(texts.room(lesson), texts.building(lesson)).joinToString(" ")
             val details = listOf(place, lesson.teacher.orEmpty()).filter(String::isNotBlank).joinToString(" · ")

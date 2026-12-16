@@ -38,6 +38,26 @@ class SectionsPageProviderTest {
     fun tearDown() = main.reset()
 
     @Test
+    fun roomBookingRowsAreALocalSwitchThatRefreshesTheWidgets() = runTest(main.dispatcher) {
+        val fixture = createFixture(page = SettingsPage.SECTIONS)
+        advanceUntilIdle()
+
+        val toggle = fixture.viewModel.toggle(SettingRowId.SCHEDULE_ROOM_BOOKINGS)
+        assertEquals(UiText.Res(SettingsStrings.settings_schedule_room_bookings_title), toggle.title)
+        assertEquals(UiText.Res(SettingsStrings.settings_schedule_room_bookings_description), toggle.description)
+        assertTrue(toggle.checked)
+        assertTrue(toggle.enabled)
+
+        fixture.viewModel.onToggleChanged(SettingRowId.SCHEDULE_ROOM_BOOKINGS, false)
+        advanceUntilIdle()
+
+        assertFalse(fixture.viewModel.toggle(SettingRowId.SCHEDULE_ROOM_BOOKINGS).checked)
+        assertEquals(listOf(false), fixture.repository.scheduleRoomBookingsRequests)
+        assertEquals(1, fixture.widgetRefresher.refreshCount)
+        assertTrue(fixture.customServicesRepository.requests.isEmpty())
+    }
+
+    @Test
     fun scheduleAutoSignDisplayRemainsLocalAndRefreshesWidgetsForExplicitTogglesWithServicesDisabled() =
         runTest(main.dispatcher) {
             val fixture = createFixture(page = SettingsPage.SECTIONS, local = LocalSettings(showSportAutoSign = false))
@@ -47,7 +67,7 @@ class SectionsPageProviderTest {
                 section.items.any { it.id == SettingRowId.SCHEDULE_SPORT_AUTO_SIGN }
             }
             val toggle = fixture.viewModel.toggle(SettingRowId.SCHEDULE_SPORT_AUTO_SIGN)
-            assertEquals(toggle, section.items.last())
+            assertEquals(toggle, section.items[section.items.size - 2])
             assertEquals(UiText.Res(SettingsStrings.settings_sections_title), fixture.viewModel.uiState.value.page.title)
             assertEquals(UiText.Res(SettingsStrings.settings_schedule_sport_auto_sign_title), toggle.title)
             assertEquals(UiText.Res(SettingsStrings.settings_schedule_sport_auto_sign_description), toggle.description)
@@ -86,7 +106,12 @@ class SectionsPageProviderTest {
             assertEquals(listOf(SettingRowId.HOME_PASS_VISIBLE), today.items.map { it.id })
             assertEquals(UiText.Res(SettingsStrings.settings_group_schedule), schedule.title)
             assertEquals(
-                listOf(SettingRowId.CALENDAR_SYNC, SettingRowId.ICS_EXPORT, SettingRowId.SCHEDULE_SPORT_AUTO_SIGN),
+                listOf(
+                    SettingRowId.CALENDAR_SYNC,
+                    SettingRowId.ICS_EXPORT,
+                    SettingRowId.SCHEDULE_SPORT_AUTO_SIGN,
+                    SettingRowId.SCHEDULE_ROOM_BOOKINGS,
+                ),
                 schedule.items.map { it.id }
             )
             assertEquals(UiText.Res(SettingsStrings.settings_schedule_footer), schedule.footer)

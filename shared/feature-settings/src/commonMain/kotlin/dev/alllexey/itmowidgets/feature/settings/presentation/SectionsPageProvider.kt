@@ -15,7 +15,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
 /**
- * «Разделы»: the pass button of Сегодня, then Расписание (the calendar, `.ics` and sport auto sign in the schedule),
+ * «Разделы»: the pass button of Сегодня, then Расписание (the calendar, `.ics`, sport auto sign and room bookings in
+ * the schedule),
  * then the filters the sport screen shows (a switch on means the filter is shown). Only this page reads the calendar
  * state, and only where the platform offers calendar export.
  */
@@ -30,6 +31,7 @@ class SectionsPageProvider(
     override val rows = setOf(
         SettingRowId.HOME_PASS_VISIBLE,
         SettingRowId.SCHEDULE_SPORT_AUTO_SIGN,
+        SettingRowId.SCHEDULE_ROOM_BOOKINGS,
         SettingRowId.CALENDAR_SYNC,
         SettingRowId.ICS_EXPORT,
         SettingRowId.SPORT_TEACHER_FILTER,
@@ -64,6 +66,12 @@ class SectionsPageProvider(
                 description = UiText.Res(SettingsStrings.settings_schedule_sport_auto_sign_description),
                 checked = state.local.showSportAutoSign,
                 icon = AppIcon.SPRINT
+            ) + SettingItem.Toggle(
+                id = SettingRowId.SCHEDULE_ROOM_BOOKINGS,
+                title = UiText.Res(SettingsStrings.settings_schedule_room_bookings_title),
+                description = UiText.Res(SettingsStrings.settings_schedule_room_bookings_description),
+                checked = state.local.showRoomBookings,
+                icon = AppIcon.EVENT_AVAILABLE
             ),
             footer = UiText.Res(SettingsStrings.settings_schedule_footer)
         ),
@@ -93,6 +101,9 @@ class SectionsPageProvider(
             SettingRowId.SPORT_TIME_FILTER -> scope.updateLocalSetting { repository.setTimeSelectorHidden(!checked) }
             SettingRowId.SCHEDULE_SPORT_AUTO_SIGN -> scope.updateWidgetSetting {
                 repository.setScheduleSportAutoSignEnabled(checked)
+            }
+            SettingRowId.SCHEDULE_ROOM_BOOKINGS -> scope.updateWidgetSetting {
+                repository.setScheduleRoomBookingsEnabled(checked)
             }
             SettingRowId.CALENDAR_SYNC -> if (checked) {
                 scope.send(SettingsEvent.RequestCalendarAccess)

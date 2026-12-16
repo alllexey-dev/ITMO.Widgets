@@ -14,6 +14,8 @@ data class LocalSettings(
     val qrWidget: QrWidgetSettings = QrWidgetSettings(),
     val sport: SportDisplaySettings = SportDisplaySettings(),
     val showSportAutoSign: Boolean = true,
+    /** `Брони аудиторий`: the own room bookings as rows of the own schedule and its widgets. */
+    val showRoomBookings: Boolean = true,
     val scheduleChangesEnabled: Boolean = true,
     val myItmoMarksEnabled: Boolean = true,
     /** Null until the account's first BARS answer: the switch is hidden then. */
@@ -83,6 +85,8 @@ interface SettingsRepository {
     suspend fun setBirthdayVisibility(visibility: SharingVisibility): AppResult<Unit>
 
     suspend fun setScheduleSportAutoSignEnabled(enabled: Boolean)
+
+    suspend fun setScheduleRoomBookingsEnabled(enabled: Boolean)
 
     suspend fun setBackgroundWorkHintShown()
 

@@ -69,7 +69,7 @@ fun LessonPill.toPillSpec(): PillSpec = when (kind) {
     LessonPillKind.SOON -> PillSpec(text.asString(), Tone.Primary)
     LessonPillKind.CHANGED -> PillSpec(text.asString(), Tone.Warning)
     LessonPillKind.CANCELLED -> PillSpec(text.asString(), Tone.Error)
-    LessonPillKind.QUEUE -> PillSpec(text.asString(), Tone.Warning)
+    LessonPillKind.QUEUE, LessonPillKind.UNCONFIRMED -> PillSpec(text.asString(), Tone.Warning)
     LessonPillKind.BOOKED -> PillSpec(text.asString(), Tone.Success)
     LessonPillKind.ONLINE -> PillSpec(text.asString(), Tone.Neutral, painterResource(Res.drawable.ic_videocam))
 }

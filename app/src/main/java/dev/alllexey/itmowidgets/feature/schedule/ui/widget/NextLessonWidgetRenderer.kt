@@ -178,11 +178,11 @@ object NextLessonWidgetRenderer {
             row.setTextViewText(R.id.rest_time, texts.time(lesson))
             row.setTextViewText(R.id.rest_subject, lesson.subject)
             row.setTextViewText(R.id.rest_place, texts.shortPlace(lesson))
-            row.setViewVisibility(R.id.rest_online_icon, if (lesson.online && !lesson.queued) View.VISIBLE else View.GONE)
+            row.setViewVisibility(R.id.rest_online_icon, if (lesson.online && !lesson.queued && !lesson.unconfirmed) View.VISIBLE else View.GONE)
             row.setInt(R.id.rest_bar, "setColorFilter", ContextCompat.getColor(context, lessonTypeColorRes(lesson.typeId)))
             colors.apply(row, R.id.rest_time, "setTextColor", R.color.widget_on_surface_variant)
             colors.apply(row, R.id.rest_subject, "setTextColor", R.color.widget_on_surface)
-            val warn = lesson.queued || lesson.changed
+            val warn = lesson.queued || lesson.unconfirmed || lesson.changed
             colors.apply(row, R.id.rest_place, "setTextColor", if (warn) R.color.widget_warn else R.color.widget_on_surface_variant)
             colors.tint(row, R.id.rest_online_icon, R.color.widget_on_surface_variant)
             textSize(row, R.id.rest_time, DETAIL_SP, scale)
@@ -199,9 +199,13 @@ object NextLessonWidgetRenderer {
         textSize(views, R.id.next_rest_footer, DETAIL_SP, scale)
     }
 
-    /** The lesson sheet of [lesson], its sport lesson for a queue, the schedule when neither is known. */
+    /**
+     * The lesson sheet of [lesson], its sport lesson for a queue, the booked room on the map for a room booking, the
+     * schedule when none is known.
+     */
     internal fun lessonIntent(context: Context, widgetId: Int, slot: String, lesson: WidgetLesson) = when {
         lesson.lesson != null -> WidgetIntents.lesson(context, widgetId, slot, checkNotNull(lesson.lesson))
+        lesson.map != null -> WidgetIntents.room(context, widgetId, slot, checkNotNull(lesson.map))
         lesson.sport != null -> checkNotNull(lesson.sport).let { sport ->
             WidgetIntents.sport(context, widgetId, slot, kotlin.math.abs(sport.lessonId), sport.isPrediction)
         }

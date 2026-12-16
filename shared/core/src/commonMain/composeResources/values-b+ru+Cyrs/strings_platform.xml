@@ -109,6 +109,7 @@
     <string name="widget_day_remaining">еще %1$s до %2$s</string>
     <string name="widget_day_with_sport">%1$s и гимнастика</string>
     <string name="widget_day_sport_only">гимнастика</string>
+    <string name="widget_day_booking_only">заказъ</string>
     <plurals name="widget_day_lessons">
         <item quantity="one">%1$d пара</item>
         <item quantity="few">%1$d пары</item>

@@ -16,13 +16,22 @@ enum WidgetRoute {
     static let sportLesson = "lesson"
     static let sportPredicted = "predicted"
 
-    /// What a lesson row opens: its lesson sheet, the queued sport lesson in the sport tab, or the schedule on today.
+    /// What a lesson row opens: its lesson sheet, the queued sport lesson in the sport tab, an own room booking's room
+    /// on the campus map (`room?args=`, the same base64url `LessonDetailsArgs` JSON), or the schedule on today.
     static func lesson(_ lesson: WidgetLesson) -> URL {
         if let sport = lesson.sport {
             return sportLesson(id: abs(sport.lessonId), predicted: sport.isPrediction)
         }
+        if let place = lesson.map?.text {
+            return arguments(id: "room", json: place)
+        }
         guard let json = lesson.lesson?.text else { return today }
-        var components = URLComponents(url: url("lesson"), resolvingAgainstBaseURL: false)!
+        return arguments(id: "lesson", json: json)
+    }
+
+    /// `itmowidgets://route/<id>?args=<base64url json>`, today when it cannot be built.
+    private static func arguments(id: String, json: String) -> URL {
+        var components = URLComponents(url: url(id), resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: lessonArguments, value: base64URL(Data(json.utf8)))]
         return components.url ?? today
     }

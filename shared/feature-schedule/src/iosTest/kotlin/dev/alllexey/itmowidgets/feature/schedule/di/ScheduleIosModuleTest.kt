@@ -24,6 +24,8 @@ import dev.alllexey.itmowidgets.core.session.SessionTokenStore
 import dev.alllexey.itmowidgets.core.social.PersonPhotosRepository
 import dev.alllexey.itmowidgets.core.sport.PendingSportBooking
 import dev.alllexey.itmowidgets.core.sport.PendingSportBookingsRepository
+import dev.alllexey.itmowidgets.core.booking.RoomBookingGateway
+import dev.alllexey.itmowidgets.core.testing.FakeRoomBookingGateway
 import dev.alllexey.itmowidgets.core.storage.AppDirectories
 import dev.alllexey.itmowidgets.core.storage.AppGroupDirectory
 import dev.alllexey.itmowidgets.core.testing.FakeCustomServicesRepository
@@ -193,6 +195,8 @@ class ScheduleIosModuleTest {
         single<ScheduleChangesScheduler> { IdleScheduler }
         // `sportModule` and `reviewsModule` in the app, features this module cannot read.
         single<PendingSportBookingsRepository> { NoPendingSport }
+        // `bookingModule`'s in the app.
+        single<RoomBookingGateway> { FakeRoomBookingGateway() }
         single<TeacherLevelsRepository> { FakeTeacherLevelsRepository() }
         // social's in the app.
         single<FriendRepository> { NoFriends }

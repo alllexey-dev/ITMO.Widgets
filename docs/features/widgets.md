@@ -13,11 +13,12 @@ timelines ([iOS widgets](../ios.md#widgets)).
 
 - `ScheduleWidgetDataProvider` reads the own `ScheduleDays` of today and the six days after it (the days Сегодня and the
   schedule draw: the found changes, cancelled lessons, sport bookings and, while `Автозапись на спорт` and the
-  services are on, the sport queues). `load(refresh = true)` fetches first; `load(refresh = false)` reads the cache
+  services are on, the sport queues; while `Брони аудиторий` is on, the own room bookings). `load(refresh = true)` fetches first; `load(refresh = false)` reads the cache
   only.
 - `ScheduleWidgetSelector.select` builds one `ScheduleWidgetSnapshot` at an instant:
   - `next`: the lesson to go to with its moment (`NOW`, `FIRST`, `NEXT`, `TOMORROW`), the countdown target `until`
-    and the current lesson's `since`. A queue never becomes the lesson to go to and a cancelled lesson is skipped.
+    and the current lesson's `since`. A queue or a room booking never becomes the lesson to go to and a cancelled
+    lesson is skipped.
     After the last lesson it is tomorrow's first lesson; `Следующая пара заранее` switches 15 minutes before the end.
   - `day`: the lessons of today or, once today is over and `Завтрашние пары вечером` is on, tomorrow, with their
     state and marks, the gaps of an hour or more, the time axis and the `сейчас` minute `now` (from an hour before
@@ -25,7 +26,10 @@ timelines ([iOS widgets](../ios.md#widgets)).
   - `week`: the six days after today (`WEEK_AHEAD`), tomorrow first, each a planned `DayWidgetContent` (summary
     `PLANNED`, every lesson upcoming, no `now`), the pages of the cards widget. An additive field: a file or timeline
     without it reads with no days ahead.
-  - Each `WidgetLesson` carries the `LessonDetailsArgs` or `PendingSportDetailsArgs` its tap opens.
+  - Each `WidgetLesson` carries the `LessonDetailsArgs` or `PendingSportDetailsArgs` its tap opens; a room booking
+    row has `roomBooking`, `unconfirmed` and its place in `map` instead. Summaries count lessons only, and their end
+    is the lessons' end (a booking after them does not move it); a day of bookings alone says `бронь`. Additive
+    fields: a file or timeline without them reads as no booking.
   - A snapshot with a queue has an exact official-only `officialFallback` and `pendingValidUntil`; the store shows
     the fallback once the queue rows are off or the deadline passed.
 - Android draws the snapshot at the moment of drawing: the countdown text and the progress of the next-lesson widget come from
@@ -51,7 +55,7 @@ timelines ([iOS widgets](../ios.md#widgets)).
   or tomorrow once today is over), then the days of `week` after it, through the sixth day after today. The title is
   `Сегодня`, `Завтра` or the weekday; the subtitle the date and `ещё 3 пары`, `4 пары и спорт`, `на сегодня всё` or
   `пар нет`. A card per lesson (today's past ones are left out, whatever `скрывать прошедшие пары` says): the start
-  over the end, the subject, the type chip (`отменена` and the queue on the warning tone) and `room · teacher` (the
+  over the end, the subject, the type chip (`отменена`, the queue and `ждёт согласования` on the warning tone) and `room · teacher` (the
   teacher per the day widget's setting). The current lesson, or else the next one, sits on the primary container;
   the current one adds the wavy progress (`widget_progress_wave` over `widget_progress_track`, clip drawables moved
   by `setImageLevel` on the minute tick) and `ещё N мин`. No scrolling: from API 31 one layout per launcher size, the
@@ -71,7 +75,8 @@ timelines ([iOS widgets](../ios.md#widgets)).
   cancels widget work before a session change and renders signed-out placeholders after.
 - Taps go through the route queue of `MainActivity` ([navigation](../architecture.md#navigation)), each target
   with its own data URI (`WidgetIntents`): a lesson opens its sheet (`ACTION_OPEN_LESSON`), a queue its sport lesson
-  (`ACTION_OPEN_SPORT` with the lesson), the day header and the rest of the widget the schedule.
+  (`ACTION_OPEN_SPORT` with the lesson), a room booking its room on the campus map (`ACTION_OPEN_ROOM` with the
+  place as `LessonDetailsArgs` JSON), the day header and the rest of the widget the schedule.
 - Sport actions, preference changes and the services gate force an update through `WidgetRefreshCoordinator`; a
   sport action adds a follow-up 1 s later because MyITMO may first return the old schedule. Failed refreshes log
   a `ScheduleWidget` diagnostics warning.

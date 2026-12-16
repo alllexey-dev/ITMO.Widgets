@@ -204,6 +204,7 @@ object DayWidgetRenderer {
         val pill = when {
             lesson.cancelled -> context.getString(R.string.lesson_pill_cancelled)
             lesson.queued -> texts.queue(lesson)
+            lesson.unconfirmed -> texts.unconfirmed()
             else -> null
         }
         row.setViewVisibility(R.id.lesson_pill, if (pill != null) View.VISIBLE else View.GONE)

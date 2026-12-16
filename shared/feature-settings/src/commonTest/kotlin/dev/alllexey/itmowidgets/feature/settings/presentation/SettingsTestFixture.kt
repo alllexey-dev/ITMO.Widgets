@@ -169,6 +169,7 @@ internal class FakeSettingsRepository(
     val teacherSelectorHiddenRequests = mutableListOf<Boolean>()
     val timeSelectorHiddenRequests = mutableListOf<Boolean>()
     val scheduleSportAutoSignRequests = mutableListOf<Boolean>()
+    val scheduleRoomBookingsRequests = mutableListOf<Boolean>()
     var scheduleSportAutoSignWrite: suspend () -> Unit = {}
 
     override fun observeLocalSettings(): Flow<LocalSettings> =
@@ -328,6 +329,11 @@ internal class FakeSettingsRepository(
         local.value = local.value.copy(
             sport = local.value.sport.copy(hideTimeSelector = hidden)
         )
+    }
+
+    override suspend fun setScheduleRoomBookingsEnabled(enabled: Boolean) {
+        scheduleRoomBookingsRequests += enabled
+        local.value = local.value.copy(showRoomBookings = enabled)
     }
 
     override suspend fun setScheduleSportAutoSignEnabled(enabled: Boolean) {

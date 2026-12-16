@@ -4,6 +4,7 @@ import dev.alllexey.itmowidgets.core.lesson.DayLesson
 import dev.alllexey.itmowidgets.core.lesson.LessonDay
 import dev.alllexey.itmowidgets.core.lesson.LessonTarget
 import dev.alllexey.itmowidgets.core.lesson.LessonTimelines
+import dev.alllexey.itmowidgets.core.lesson.RoomBookingMark
 import dev.alllexey.itmowidgets.core.lesson.SportMark
 import dev.alllexey.itmowidgets.core.settings.CompactScheduleWidgetSettings
 import dev.alllexey.itmowidgets.core.settings.FullScheduleWidgetSettings
@@ -26,8 +27,9 @@ import kotlinx.datetime.toLocalDateTime
 
 /**
  * What the next-lesson and the day widget show at an instant, from the own schedule days ([LessonDay], the same days
- * Сегодня and the schedule draw, with their changes and sport queues). Today and tomorrow of the instant decide both
- * widgets; the [WEEK_AHEAD] days after today are the cards widget's pages. A queue never becomes the lesson to go to; a cancelled lesson stays on the day widget only.
+ * Сегодня and the schedule draw, with their changes, sport queues and room bookings). Today and tomorrow of the instant
+ * decide both widgets; the [WEEK_AHEAD] days after today are the cards widget's pages. A queue or a room booking never
+ * becomes the lesson to go to and is not counted in a summary; a cancelled lesson stays on the day widget only.
  */
 class ScheduleWidgetSelector {
 
@@ -224,10 +226,10 @@ class ScheduleWidgetSelector {
                 date = date.toString(),
                 summary = DaySummary(
                     kind = DaySummaryKind.PLANNED,
-                    lessons = held.count { !it.isSport() },
+                    lessons = held.count { it.isAcademic() },
                     sport = held.any { it.isSport() },
                     from = held.firstOrNull()?.start?.format(DateTexts.TIME),
-                    to = held.maxOfOrNull { it.end }?.format(DateTexts.TIME),
+                    to = held.lessonsEnd()?.format(DateTexts.TIME),
                 ),
                 lessons = all.map { it.toWidget(wall, date, showTeacher = !settings.hideTeacher) },
                 gaps = gaps(all),
@@ -249,12 +251,16 @@ class ScheduleWidgetSelector {
         val counted = if (planned) held else held.filter { it.end > t }
         return DaySummary(
             kind = if (planned) DaySummaryKind.PLANNED else DaySummaryKind.REMAINING,
-            lessons = counted.count { !it.isSport() },
+            lessons = counted.count { it.isAcademic() },
             sport = counted.any { it.isSport() },
             from = if (planned) held.first().start.format(DateTexts.TIME) else null,
-            to = held.maxOf { it.end }.format(DateTexts.TIME),
+            to = held.lessonsEnd()?.format(DateTexts.TIME),
         )
     }
+
+    /** The end the summary names: the lessons' (a room booking after them does not move it), else the rows'. */
+    private fun List<DayLesson>.lessonsEnd(): LocalTime? =
+        (filter { it.roomBooking == null }.ifEmpty { this }).maxOfOrNull { it.end }
 
     /** Gaps of an hour or more between held lessons, as the timeline rows of Сегодня find them. */
     private fun gaps(lessons: List<DayLesson>): List<WidgetGap> {
@@ -292,6 +298,9 @@ class ScheduleWidgetSelector {
         queueTotal = queue?.total ?: 0,
         lesson = (target as? LessonTarget.Lesson)?.args,
         sport = (target as? LessonTarget.PendingSport)?.args,
+        roomBooking = roomBooking != null,
+        unconfirmed = roomBooking == RoomBookingMark.UNCONFIRMED,
+        map = (target as? LessonTarget.RoomBooking)?.place,
     )
 
     private fun List<DayLesson>.lastEndText(): String? =
@@ -299,11 +308,14 @@ class ScheduleWidgetSelector {
 
     private fun List<LessonDay>.withoutQueues() = map { day -> day.copy(lessons = day.lessons.filter { it.sport != SportMark.QUEUED }) }
 
-    private fun canBeMain(lesson: DayLesson) = !lesson.cancelled && lesson.sport != SportMark.QUEUED
+    private fun canBeMain(lesson: DayLesson) = lesson.countsAsLesson
 
     private val DayLesson.cancelled: Boolean get() = change?.cancelled == true
 
     private fun DayLesson.isSport() = typeId == SPORT_TYPE_ID || sport != null
+
+    /** A lesson the summary counts as a pair: neither sport nor a room booking. */
+    private fun DayLesson.isAcademic() = !isSport() && roomBooking == null
 
     /** [now] read once on the wall of [timeZone]. */
     private class Wall(private val now: Instant, private val timeZone: TimeZone) {

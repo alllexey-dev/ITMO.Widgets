@@ -300,6 +300,8 @@ private struct DayBlock: View {
             WidgetPill(text: String(localized: .StringsCommon.lessonPillCancelled), color: colors.error, size: 10)
         } else if lesson.queued {
             WidgetPill(text: ScheduleWidgetText.queue(of: lesson), color: colors.warning, size: 10)
+        } else if lesson.isUnconfirmed {
+            WidgetPill(text: ScheduleWidgetText.unconfirmed(), color: colors.warning, size: 10)
         }
     }
 }
