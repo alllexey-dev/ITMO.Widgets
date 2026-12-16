@@ -1,5 +1,7 @@
+<!-- The padding is the default; QrWidgetLayout sets it per the widget's size on every render. -->
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/qr_code_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="center"

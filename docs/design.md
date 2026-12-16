@@ -375,7 +375,7 @@ drawing its own variant.
 | Component | Use |
 |---|---|
 | `AppTopBar`, `AppTopBarAction` | The WebView screens with a close button (the ITMO websites browser, the web sign-in): close, a title of up to two lines (one over an optional one-line subtitle, the page's host), trailing actions; every other pushed screen is `ItmoDetailScreen` |
-| `ItmoNavigationBar`, `ItmoNavigationBarItem` | Root tabs: M3E's `ShortNavigationBar`, a label on every tab, the FILL 1 icon on the selected one |
+| `ItmoNavigationBar`, `ItmoNavigationBarItem` | Root tabs: M3E's `ShortNavigationBar`, a label on every tab, the FILL 1 icon on the selected one; `compact` (a short window) 48 dp with the icons alone, each read with its label |
 | `ItmoNavigationRail`, `ItmoNavigationRailItem` | Root tabs on an expanded window (ADR 0045): M3E's collapsed `WideNavigationRail` on `surface`, the items centred along it, labelled as on the bar |
 | `ContentState`, `ContentStateLoading` | Full and compact loading, empty and error states with an optional action |
 | `Skeleton` | First load without a cache, list or cards |
@@ -441,7 +441,7 @@ The Android shell (`app/shell/`, [architecture](architecture.md#navigation)) is 
 - Every tab root has the root header (`ItmoRootScreen`, `app/shell/entries/TabRootFrames.kt`), one line: the title (`titleLarge`) and its subtitle (`bodyMedium`) on one baseline on the
   left, the actions in the same row, centred on the title block; 56 dp. When the subtitle does not fit next to the
   title (a narrow window, a large font) it goes under it; the title never truncates, the header grows instead. It is
-  static: it never collapses, the content scrolls under it. Сегодня shows the date
+  static: it never collapses, the content scrolls under it (except on a short window, [Short windows](#short-windows)). Сегодня shows the date
   (`понедельник, 7 сентября`, `TodayHeaderViewModel`) and the bell with the count of unseen events, which is in this
   header only and opens the bell's sheet ([the bell](features/home.md#the-bell)). Every other tab draws its own root
   header (Расписание the month `Сентябрь ▾` over the week, Зачётка the period, Спорт and Профиль their actions).
@@ -454,6 +454,19 @@ The Android shell (`app/shell/`, [architecture](architecture.md#navigation)) is 
   sheet, the friend picker), 82 % of the window (`TALL`, the bell's sheet, the sport lesson sheet, a request's sheet) or the whole height
   below the status bar (`FULL`, the lesson sheet, so the friends arriving later never resize it); none goes under the
   status bar.
+
+### Short windows
+
+On a window under 480 dp tall (a flip phone's cover screen, about 360 x 374 dp; a phone in landscape) the chrome is
+compact, so it does not leave only about 200 dp of content ([ADR 0045](adr/0045-adaptive-layout.md),
+`WindowLayout.chromeHeight`). The rule is the window's height, never the device.
+
+- The root header is 48 dp and scrolls away with the content (M3's `enterAlways`): up with the content, back on
+  any scroll down. Pushed screens keep their header.
+- The bar is 48 dp, the icons alone; TalkBack still reads each tab's name. It is never hidden.
+- The demo banner keeps to one line, ellipsized, at 48 dp.
+- The pass sheet fits its code to the height left under the holder (down to 160 dp), so the whole code shows
+  without scrolling; the instruction and `Обновить` follow under it.
 
 ### Wide windows
 
@@ -522,7 +535,7 @@ one, otherwise from [Shared components](#shared-components).
 |---|---|
 | `Tone`, `container()`, `onContainer()` | The semantic colour of a pill, tile or card: `Neutral`, `Primary`, `Tertiary`, `Success`, `Warning`, `Error`. The word carries the meaning |
 | `LocalOnSheet`, `cardSurface()` | True inside a `SheetScaffold`: cards and groups step one surface up |
-| `ItmoRootScreen`, `HeaderAction` | A tab root with the static root header (optionally a title menu, `Сентябрь ▾`) and an optional FAB; the body is clipped at the header's edge, so nothing scrolled shows above it; the content capped on a wide window ([Wide windows](#wide-windows)); an icon action with an optional badge |
+| `ItmoRootScreen`, `HeaderAction` | A tab root with the static root header (optionally a title menu, `Сентябрь ▾`) and an optional FAB; the body is clipped at the header's edge, so nothing scrolled shows above it; the content capped on a wide window ([Wide windows](#wide-windows)); on a short window a 48 dp header that scrolls away ([Short windows](#short-windows)); an icon action with an optional badge |
 | `ItmoDetailScreen` | A pushed screen: back, the title (`titleMedium`) and its quiet subtitle as one paragraph that wraps in full, actions; static; the content capped as on a root |
 | `EmptyPane`, `LocalFirstPane` | The placeholder of an empty second pane ([Two panes](#two-panes)): an icon in a 72 dp `surfaceContainerHigh` circle over a centred `bodyLarge` line, read once as plain text; true in the first pane of a pair, where the headers drop their back arrow |
 | `MaxContentWidth`, `Modifier.contentColumn()`, `PaddingValues.fullBleed()` | The 640 dp content column of a wide window: the cap, a modifier that caps and centres what a frame does not (a pager's pages, the map's card), the frames' padding without the gutters for a body that spans the width |

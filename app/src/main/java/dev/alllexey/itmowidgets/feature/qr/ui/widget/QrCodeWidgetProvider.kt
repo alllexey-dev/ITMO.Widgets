@@ -7,8 +7,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Bundle
+import android.util.TypedValue
 import android.widget.RemoteViews
 import dev.alllexey.itmowidgets.R
+import dev.alllexey.itmowidgets.core.ui.widget.widgetShortSide
 import dev.alllexey.itmowidgets.di.KoinStarter
 import dev.alllexey.itmowidgets.feature.qr.domain.QrAppearancePreferences
 import dev.alllexey.itmowidgets.feature.qr.domain.QrCodeRepository
@@ -60,6 +63,27 @@ class QrCodeWidgetProvider : AppWidgetProvider(), KoinComponent {
             try {
                 appWidgetIds.forEach { appWidgetId -> renderCached(context, appWidgetId) }
                 QrWidgetWork.enqueueUpdate(context)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    /**
+     * A resize (or a rotation, or a move to another screen) redraws the widget from the cache in its new size
+     * ([QrWidgetLayout]), keeping its state and asking nothing of the network. A running transition draws the
+     * settled state itself at its end.
+     */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        val pending = goAsync()
+        scope.launch {
+            try {
+                renderCached(context, appWidgetId)
             } finally {
                 pending.finish()
             }
@@ -292,12 +316,22 @@ class QrCodeWidgetProvider : AppWidgetProvider(), KoinComponent {
             )
         }
 
-        /** Draws widget content and always keeps the tap inside the widget flow. */
+        /**
+         * Draws widget content in the widget's size ([QrWidgetLayout]) and always keeps the tap inside the widget
+         * flow. The animation's frames set the bitmap alone and keep this padding.
+         */
         fun render(context: Context, appWidgetId: Int, bitmap: Bitmap) {
+            val manager = AppWidgetManager.getInstance(context)
+            val padding = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                QrWidgetLayout.paddingDp(manager.widgetShortSide(appWidgetId)).toFloat(),
+                context.resources.displayMetrics,
+            ).toInt()
             val views = RemoteViews(context.packageName, R.layout.widget_qr_code)
+            views.setViewPadding(R.id.qr_code_root, padding, padding, padding, padding)
             views.setImageViewBitmap(R.id.qr_code_image, bitmap)
             views.setOnClickPendingIntent(R.id.qr_code_image, clickIntent(context, appWidgetId))
-            AppWidgetManager.getInstance(context).updateAppWidget(appWidgetId, views)
+            manager.updateAppWidget(appWidgetId, views)
         }
 
         private fun clickIntent(context: Context, appWidgetId: Int): PendingIntent {

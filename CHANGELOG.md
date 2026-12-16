@@ -98,6 +98,18 @@ publication or deployment.
   is opened, then beside the screen it opened; Back closes the second pane first, folding turns the pair into a push
   and unfolding pairs it again. Сегодня, Спорт, the campus map, the ITMO browser and the app update keep the whole
   window ([design](docs/design.md#two-panes), [ADR 0045](docs/adr/0045-adaptive-layout.md)).
+- Android, flip phones and phones in landscape: on a window under 480 dp tall (a flip phone's cover screen, about
+  360 x 374 dp) the tab roots' header is 48 dp instead of 56 dp and scrolls away with the content, coming back on a
+  scroll down; the bottom bar shows its icons without labels at 48 dp instead of 64 dp (TalkBack still reads each
+  tab's name); the demo banner keeps to one line. On the cover screen the content of Сегодня under the demo banner
+  grows from 206 dp to 230 dp, 278 dp once the header has scrolled away. The `Пропуск` sheet fits the code to the
+  height left under the holder (down to 160 dp), so the whole code shows without scrolling there and on a phone in
+  landscape (ADR 0045, #728).
+- Android widgets: from Android 12 every widget declares its default cells (`targetCellWidth`/`Height`: the cards
+  and the day 4 x 4, the next lesson, the list and sport 4 x 2, the QR pass 2 x 2) and a largest size
+  (`maxResizeWidth` 640 dp, the QR pass 400 x 400 dp). The QR widget redraws from its cache when it is resized and
+  keeps a 4 dp margin instead of 8 dp below 140 dp, so the code is as large as a small widget allows; its reveal and
+  spoiler are unchanged.
 - For developers: CI resolves Maven Central through Google's mirror first (an init script the setup actions put
   into the Gradle home), so a job that misses the Gradle home cache no longer fails on Maven Central's 429.
 - Fewer Android screenshot baselines: 1622 phone baselines become 1215 (148 MB to 115 MB). The `dark-narrow`
