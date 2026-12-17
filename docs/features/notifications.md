@@ -273,11 +273,12 @@ only raises ([iOS app](../ios.md#notifications)).
 
 | Outcome of the attempt | Delivered |
 |---|---|
-| booked (`BOOKED`) | `Вы записаны на спорт`, `timeSensitive`, default sound |
-| MyITMO's refusal (`REJECTED`, the calendar does not have the lesson) | `Не удалось записать на спорт`, `timeSensitive`, default sound |
+| booked (`BOOKED`) | `Вы записаны на спорт`, `active`, default sound |
+| MyITMO's refusal (`REJECTED`, the calendar does not have the lesson) | `Не удалось записать на спорт`, `active`, default sound |
 | no decision (`FAILED`: `network`, `timeout`, `auth`, `myitmo_error`; no ITMO.ID token) | Backend's alert at Backend's level; a passive one without a sound |
 | full (`FULL`), booked already, ended or malformed (`SKIPPED`) | dropped: Backend's alert as sent until the filtering entitlement |
 | the extension's time ran out | the booking or refusal if MyITMO answered, else Backend's alert at its level |
 
 A Backend that sends the attempt `time-sensitive` keeps every attempt loud; one that sends it `passive` leaves the
 attempts that decided nothing as quiet cards, one per entry by `apns-collapse-id`, and only the outcome alerts.
+The outcome is `active`, not Time Sensitive: a banner with a sound that respects a Focus and Scheduled Summary.
