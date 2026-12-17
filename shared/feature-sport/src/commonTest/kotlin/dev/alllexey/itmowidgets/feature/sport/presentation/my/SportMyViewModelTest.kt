@@ -13,6 +13,10 @@ import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.feature.sport.cards.SportCardFixtures
 import dev.alllexey.itmowidgets.feature.sport.domain.model.MySportSection
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
+import dev.alllexey.itmowidgets.feature.sport.presentation.common.toDetailsArgs
+import dev.alllexey.itmowidgets.shared.feature.sport.SportPlurals
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueueEntryStatus
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportScore
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportSectionDate
@@ -412,5 +416,60 @@ class SportMyViewModelTest {
         advanceUntilIdle()
         assertEquals(7L, viewModel.details(7)?.lessonId)
         assertNull(viewModel.details(99))
+    }
+
+    @Test
+    fun theStatusUnderTheRingShowsWhatIsKnownAndHidesWhatFailed() = runTest(main.dispatcher) {
+        emitSnapshot()
+        data.debt.emit(LoadState.Content(SportDebt(hasDebt = false)))
+        data.healthGroup.emit(LoadState.Error(AppError.Network))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(SportStatusLineUi(SportStatusKind.ATTEMPTS, UiText.Res(SportStrings.sport_status_attempts, listOf(2, 3)))),
+            viewModel.uiState.value.status,
+        )
+        assertTrue(viewModel.content().days.isNotEmpty(), "a failed group never turns the screen into an error")
+
+        data.healthGroup.emit(LoadState.Content(SportHealthGroup("Основная группа здоровья")))
+        data.debt.emit(LoadState.Content(SportDebt(hasDebt = true, neededScore = 20.0, specialAttempts = 2)))
+        advanceUntilIdle()
+        assertEquals(
+            listOf(SportStatusKind.DEBT, SportStatusKind.ATTEMPTS, SportStatusKind.HEALTH_GROUP),
+            viewModel.uiState.value.status.map { it.kind },
+        )
+    }
+
+    @Test
+    fun theDebtLineOpensItsSheetWhileThereIsADebt() = runTest(main.dispatcher) {
+        emitSnapshot()
+        data.debt.emit(LoadState.Content(SportDebt(hasDebt = true, neededScore = 20.0, specialAttempts = 2)))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertNull(viewModel.uiState.value.debtSheet)
+
+        viewModel.openDebt()
+        advanceUntilIdle()
+        assertEquals(UiText.Res(SportStrings.sport_debt_attempts, listOf(2)), viewModel.uiState.value.debtSheet?.attempts)
+
+        data.debt.emit(LoadState.Content(SportDebt(hasDebt = false)))
+        advanceUntilIdle()
+        assertNull(viewModel.uiState.value.debtSheet, "a debt worked off closes its sheet")
+
+        viewModel.closeDebt()
+        data.debt.emit(LoadState.Content(SportDebt(hasDebt = true)))
+        advanceUntilIdle()
+        assertNull(viewModel.uiState.value.debtSheet)
+    }
+
+    @Test
+    fun aBookingSheetGetsTheAttemptsOfItsSignUpLine() = runTest(main.dispatcher) {
+        emitSnapshot()
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        val sheet = viewModel.sheet(SportCardFixtures.lesson().toDetailsArgs(), submitted = false, teacherLevel = null)
+        assertEquals(UiText.Plural(SportPlurals.sport_sheet_attempt_note, 2, listOf(2, 3)), sheet.actionNote)
     }
 }

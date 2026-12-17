@@ -1,6 +1,10 @@
 package dev.alllexey.itmowidgets.feature.sport.data.demo
 
 import dev.alllexey.itmowidgets.core.storage.BackendUploadPreferences
+import dev.alllexey.itmowidgets.core.storage.AtomicTextFile
+import dev.alllexey.itmowidgets.feature.sport.data.repository.SportDebtStore
+import dev.alllexey.itmowidgets.testkit.fakeFileSystemOf
+import okio.Path.Companion.toPath
 import dev.alllexey.itmowidgets.core.testing.InMemoryPreferencesDataStore
 import dev.alllexey.itmoapi.itmoid.TokenSet
 import dev.alllexey.itmoapi.itmoid.TokenStorage
@@ -57,7 +61,9 @@ class SportDemoGateTest {
     private val myItmo = unreachableMyItmoClient()
     private val sportApi = unreachable<SportApi>()
     private val score = SportScoreRepositoryImpl(myItmo, NoOverride, time, demo, dispatchers)
-    private val data = SportDataRepositoryImpl(NoFriends, backend, myItmo, sportApi, score, time, demo, dispatchers)
+    private val debtFiles = fakeFileSystemOf()
+    private val debtStore = SportDebtStore(AtomicTextFile("/sport_debt.json".toPath(), debtFiles))
+    private val data = SportDataRepositoryImpl(NoFriends, backend, myItmo, sportApi, score, time, demo, dispatchers, debtStore)
 
     @Test
     fun `the catalog merges the demo queues and friends without a request`() = runTest {
@@ -110,6 +116,28 @@ class SportDemoGateTest {
         val periods = (score.getScorePeriods() as AppResult.Success).value
         assertEquals(1, periods.count { it.current })
         assertEquals(points.summary, (score.getScoreSummary(periods.first { it.current }.id) as AppResult.Success).value)
+    }
+
+    @Test
+    fun `the debt and the health group come from the demo set and the debt never reaches the file`() = runTest {
+        val left = """{"hasDebt":true,"neededScore":40.0}"""
+        debtFiles.write("/sport_debt.json".toPath()) { writeUtf8(left) }
+
+        data.refreshSportDebt()
+        data.refreshSportHealthGroup()
+
+        assertEquals(DemoSport.debt(), (data.observeSportDebt().first() as LoadState.Content).value)
+        assertEquals(DemoSport.healthGroup(), (data.observeSportHealthGroup().first() as LoadState.Content).value)
+        // A file left by a real session is neither read nor rewritten in the demo.
+        assertEquals(DemoSport.debt(), data.observeStoredSportDebt().first())
+        assertEquals(left, debtFiles.read("/sport_debt.json".toPath()) { readUtf8() })
+    }
+
+    @Test
+    fun `Today does not see a real session's stored debt in the demo`() = runTest {
+        debtFiles.write("/sport_debt.json".toPath()) { writeUtf8("""{"hasDebt":true,"neededScore":40.0}""") }
+
+        assertEquals(null, data.observeStoredSportDebt().first())
     }
 
     @Test

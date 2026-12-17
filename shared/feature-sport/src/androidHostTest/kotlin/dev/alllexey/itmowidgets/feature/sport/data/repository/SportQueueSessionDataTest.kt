@@ -1,6 +1,9 @@
 package dev.alllexey.itmowidgets.feature.sport.data.repository
 
 import dev.alllexey.itmowidgets.core.result.LoadState
+import dev.alllexey.itmowidgets.core.storage.AtomicTextFile
+import dev.alllexey.itmowidgets.testkit.fakeFileSystemOf
+import okio.Path.Companion.toPath
 import dev.alllexey.itmowidgets.core.result.valueOrNull
 import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
 import dev.alllexey.itmowidgets.feature.sport.data.MainDispatcherRule
@@ -190,7 +193,8 @@ class SportQueueSessionDataTest {
             scoreRepository = SportScoreRepositoryImpl(myItmo, { null }, FixedAcademicTime(), noDemo(), dispatchers),
             time = FixedAcademicTime(),
             demo = noDemo(),
-            dispatchers = dispatchers
+            dispatchers = dispatchers,
+            debtStore = SportDebtStore(AtomicTextFile("/sport_debt.json".toPath(), fakeFileSystemOf())),
         )
         return Fixture(gate, api, repository)
     }

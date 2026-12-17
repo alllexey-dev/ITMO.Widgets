@@ -17,6 +17,8 @@ import dev.alllexey.itmowidgets.client.sport.model.SportSectionSlot as SportSect
 import dev.alllexey.itmowidgets.feature.sport.domain.model.MySportSection
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SectionName
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttendance
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignEntry
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignLimits
@@ -72,6 +74,20 @@ fun dev.alllexey.itmoapi.myitmo.sport.SportAttempts.toModel(): SportAttempts {
         canSignIn = canSignIn
     )
 }
+
+/**
+ * The debt as the app shows it: the points and the special attempts only while there is a debt, a needed score only
+ * when it is a positive number and the attempts only when not negative.
+ */
+fun dev.alllexey.itmoapi.myitmo.sport.SportDebt.toModel(): SportDebt = SportDebt(
+    hasDebt = havingDebt,
+    neededScore = neededScore?.takeIf { havingDebt && it.isFinite() && it > 0 },
+    specialAttempts = freeAttempts?.takeIf { havingDebt && it >= 0 },
+)
+
+/** The group's name trimmed; a blank one stays blank and the screen hides it. */
+fun dev.alllexey.itmoapi.myitmo.sport.SportHealthLevelResponse.toModel(): SportHealthGroup =
+    SportHealthGroup(healthLevel.name.trim())
 
 fun dev.alllexey.itmoapi.myitmo.sport.SportLesson.toModel(now: Instant): SportLesson {
     val unavailableReasons = UnavailableReason.getSortedUnavailableReasons(

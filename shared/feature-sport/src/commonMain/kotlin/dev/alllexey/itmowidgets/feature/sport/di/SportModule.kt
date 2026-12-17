@@ -5,6 +5,8 @@ import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
 import dev.alllexey.itmowidgets.core.storage.AppDirectories
 import dev.alllexey.itmowidgets.core.sport.PendingSportBookingsRepository
 import dev.alllexey.itmowidgets.core.sport.SportScoreRepository
+import dev.alllexey.itmowidgets.core.today.TodayTodoSource
+import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportDebtTodoSource
 import dev.alllexey.itmowidgets.feature.sport.data.bell.SportBellSource
 import dev.alllexey.itmowidgets.feature.sport.data.bell.SportResultLog
 import dev.alllexey.itmowidgets.feature.sport.data.push.SportSignPushBooker
@@ -13,6 +15,7 @@ import dev.alllexey.itmowidgets.feature.sport.data.repository.SportAttemptReport
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportActionRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportBookingRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportDataRepositoryImpl
+import dev.alllexey.itmowidgets.feature.sport.data.repository.SportDebtStore
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportScheduleRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportScoreRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportSectionRepositoryImpl
@@ -60,6 +63,7 @@ val sportModule = module {
     // One instance per repository for the screens, Сегодня, the widgets and sign-out; the cleaner and bell
     // contributions forward to it under their own qualifiers (open sets).
     singleOf(::SportScoreRepositoryImpl) { bind<SportScoreRepository>() }
+    single { SportDebtStore(get<AppDirectories>()) }
     singleOf(::SportDataRepositoryImpl) { bind<SportDataRepository>() }
     single<SessionDataCleaner>(named("sport-queues")) { get<SportDataRepositoryImpl>() }
     singleOf(::SportBookingRepositoryImpl) { bind<SportBookingRepository>() }
@@ -75,6 +79,8 @@ val sportModule = module {
     single { SportResultLog(get<AppDirectories>(), get(), get()) }
     single<SessionDataCleaner>(named("sport-results")) { get<SportResultLog>() }
     single<BellSource>(qualifier = sportBellQualifier) { SportBellSource(get(), getOrNull()) }
+    // The debt's item of `Нужно сделать` on Сегодня, from the kept answer only.
+    single<TodayTodoSource>(named("sport-debt")) { SportDebtTodoSource(get()) }
     singleOf(::SportSignPushBooker)
     singleOf(::SportAttemptReportSender)
 

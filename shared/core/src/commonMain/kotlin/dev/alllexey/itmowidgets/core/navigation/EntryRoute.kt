@@ -42,6 +42,12 @@ sealed interface TabRequest {
     data class SportLesson(val lessonId: Long, val predicted: Boolean = false) : TabRequest {
         override val tab get() = AppTab.SPORT
     }
+
+    /** Shows `Моё` of the sport tab, whichever part was shown: the sport debt's item on Сегодня. */
+    @Serializable
+    data object SportMine : TabRequest {
+        override val tab get() = AppTab.SPORT
+    }
 }
 
 /** An Activity the host starts above everything; Activities stay Activities and are never back-stack keys. */
