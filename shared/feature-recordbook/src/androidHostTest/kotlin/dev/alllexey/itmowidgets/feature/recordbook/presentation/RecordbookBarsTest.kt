@@ -4,7 +4,9 @@ import dev.alllexey.itmowidgets.core.presentation.RefreshMode
 import dev.alllexey.itmowidgets.core.resources.ResourceScope
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.testing.FakeScheduleRefreshGateway
 import dev.alllexey.itmowidgets.core.testing.FakeSportScoreRepository
+import dev.alllexey.itmowidgets.core.testing.FakeSubjectLessonsGateway
 import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
 import dev.alllexey.itmowidgets.feature.recordbook.FakeBarsPreference
 import dev.alllexey.itmowidgets.feature.recordbook.FakeBarsRepository
@@ -50,8 +52,10 @@ class RecordbookBarsTest {
     private val preference = FakeBarsPreference()
     private val marks = FakeMarkTrackingRepository()
     private val sheets = FakeSheetScoresRepository()
+    private val time = FixedAcademicTime(LocalDate(2026, 9, 7))
     private fun loaded() = RecordbookViewModel(myItmo, bars, preference, RecordbookSportResolver(FakeSportScoreRepository()),
-        FixedAcademicTime(LocalDate(2026, 9, 7)), marks, sheets).apply { refresh(RefreshMode.Silent) }
+        time, marks, sheets, SessionLessonsLoader(FakeSubjectLessonsGateway(), FakeScheduleRefreshGateway(), time))
+        .apply { refresh(RefreshMode.Silent) }
 
     @Test fun `without BARS the list is complete from My ITMO and offers BARS quietly`() = runTest {
         val vm = loaded(); advanceUntilIdle()

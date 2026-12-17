@@ -105,7 +105,31 @@ object RecordbookSamples {
         subject(4, ENGLISH, "Зачёт", 70.0, rate = "зачтено"),
         subject(6, PE, "Зачёт", null, rate = "зачтено"),
     )
+    /** Матанализ's exam with its consultation the day before, then История's: the hero names the first. */
+    private val sessionLessons = listOf(
+        sessionLesson(31, "2027-01-14", "13:30", CONSULTATION, 1, MATAN),
+        sessionLesson(32, "2027-01-15", "10:00", EXAM, 1, MATAN),
+        sessionLesson(33, "2027-01-19", "10:00", EXAM, 5, HISTORY, room = "2202", building = "Кронверкский пр., 49"),
+    )
     private val sport = RecordbookSportState.Content("Осень 2026/2027", SportScoreSummary(15, 15), at("2026-12-25"), current = true)
+
+    private fun sessionLesson(
+        pairId: Long,
+        date: String,
+        start: String,
+        typeId: Int,
+        subjectId: Long,
+        name: String,
+        room: String = "1229",
+        building: String = "ул. Ломоносова, д.9, лит.М",
+    ): SubjectLesson {
+        val begin = LocalTime.parse(start)
+        return SubjectLesson(
+            pairId, LocalDate.parse(date), begin, LocalTime.fromSecondOfDay(begin.toSecondOfDay() + PAIR_SECONDS), typeId,
+            if (typeId == EXAM) "Экзамен" else "Консультация", subjectId, name, subjectId * 10 + typeId, 100003,
+            "Волков Павел Олегович", room, building, formatId = 1,
+        )
+    }
     private val sheets = mapOf(5L to RecordbookSheetTotal("41,5", at("2026-09-07", "16:30")))
 
     /** The list at [moment] (`mid`, `session`) with BARS `on`, `off`, `loading` (the first answer runs) or `expired`, as the design lab's axes. */
@@ -177,6 +201,8 @@ object RecordbookSamples {
                 sourcesKey = official.firstOrNull { it.entryId == sources }?.key,
                 today = today,
                 timeZone = zone,
+                sessionLessons = if (moment == "session") sessionLessons else emptyList(),
+                now = LocalDateTime(today, LocalTime(12, 0)),
             ),
         )
         return state(content)
@@ -270,9 +296,16 @@ object RecordbookSamples {
         SubjectLesson(3, LocalDate(2026, 9, 16), LocalTime(13, 30), LocalTime(15, 0), 1, "Лекция", 2, PPRIS, 1, 100003, "Волков Павел Олегович", "1404", "Биржевая линия, 14", 1),
     )
 
+    /** The graded credit ahead in the schedule and its consultation, for the `plain` scores. */
+    private val credit = listOf(
+        sessionLesson(41, "2026-12-22", "15:20", CONSULTATION, 2, PPRIS, room = "2337", building = "Кронверкский пр., 49"),
+        sessionLesson(42, "2026-12-24", "11:40", GRADED_CREDIT, 2, PPRIS, room = "1404", building = "Биржевая линия, 14"),
+    )
+
     /**
-     * The subject page on [tab]: [scores] `bars` (checkpoints from BARS), `plain` (no details), `sheet` (the total from a
-     * sheet); [reviews] `summary`, `few`, `off`; [materials] `links`, `empty`, `off`.
+     * The subject page on [tab]: [scores] `bars` (checkpoints from BARS), `plain` (no details, the credit ahead with its
+     * consultation), `sheet` (the total from a sheet); [reviews] `summary`, `few`, `off`; [materials] `links`, `empty`,
+     * `off`.
      */
     fun subject(
         tab: SubjectTab = SubjectTab.SCORES,
@@ -312,6 +345,8 @@ object RecordbookSamples {
                     scope = scope,
                     today = LocalDate(2026, 9, 7),
                     timeZone = zone,
+                    sessionLessons = if (scores == "plain") credit else emptyList(),
+                    now = LocalDateTime(2026, 9, 7, 12, 0),
                 ),
             ),
             lessons = SubjectLessons(
@@ -326,6 +361,11 @@ object RecordbookSamples {
             materials = SubjectPresenter.materials(linkState, connected, canVote = true, scope = scope) { it },
         )
     }
+
+    private const val EXAM = 5
+    private const val GRADED_CREDIT = 9
+    private const val CONSULTATION = 10
+    private const val PAIR_SECONDS = 90 * 60
 
     val SubjectLoading: RecordbookSubjectUiState = RecordbookSubjectUiState.Loading
     val SubjectFailed: RecordbookSubjectUiState = RecordbookSubjectUiState.Failed(AppError.Network, retrying = false)

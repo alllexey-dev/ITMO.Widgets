@@ -2,13 +2,17 @@ package dev.alllexey.itmowidgets.feature.recordbook.presentation
 
 import dev.alllexey.itmowidgets.core.navigation.RecordbookSubjectArgs
 import dev.alllexey.itmowidgets.core.result.AppError
+import dev.alllexey.itmowidgets.core.schedule.SubjectLesson
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookBarsMerge
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSessionWindow
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSportState
+import dev.alllexey.itmowidgets.feature.recordbook.domain.SessionExams
 import dev.alllexey.itmowidgets.feature.recordbook.domain.earnsCreditFor
 import dev.alllexey.itmowidgets.feature.recordbook.domain.formatRecordbookNumber
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.StudyHalf
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.studyHalf
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookAssessmentKind
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookProgram
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookRate
@@ -19,6 +23,7 @@ import dev.alllexey.itmowidgets.shared.feature.recordbook.RecordbookPlurals
 import dev.alllexey.itmowidgets.shared.feature.recordbook.RecordbookStrings
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.toLocalDateTime
@@ -54,6 +59,9 @@ internal data class RecordbookInput(
     val sourcesKey: String?,
     val today: LocalDate,
     val timeZone: TimeZone,
+    /** The session's own lessons ahead (exams, credits, consultations) and the wall time to judge them by. */
+    val sessionLessons: List<SubjectLesson> = emptyList(),
+    val now: LocalDateTime = LocalDateTime(today, LocalTime(0, 0)),
 )
 
 /** The recordbook list in words: pure, so the rules are tested without a ViewModel. */
@@ -105,7 +113,7 @@ internal object RecordbookPresenter {
         )
         val session = RecordbookSessionWindow.isOpen(input.selection.period, input.official, input.today, input.timeZone)
         return RecordbookBody.Content(
-            summary = if (session) summary(entries) else null,
+            summary = if (session) summary(entries, nextExam(entries, input)) else null,
             barsNotice = when (val bars = input.bars) {
                 is RecordbookBarsData.Expired -> RecordbookBarsNotice.Expired
                 is RecordbookBarsData.Failed -> RecordbookBarsNotice.Failed(bars.error)
@@ -238,7 +246,29 @@ internal object RecordbookPresenter {
         if (at.date == today) at.time.format(DateTexts.TIME)
         else "${at.date.format(DateTexts.DAY)} ${at.date.format(DateTexts.MONTH_SHORT)}"
 
-    private fun summary(entries: List<Entry>): RecordbookSummary {
+    /**
+     * The hero's next exam: only in the current half-year, whose subjects the lessons ahead can be; matched to a
+     * subject still to pass ([SessionExams.nextOf]).
+     */
+    private fun nextExam(entries: List<Entry>, input: RecordbookInput): RecordbookNextExam? {
+        if (input.sessionLessons.isEmpty() || input.selection.period.studyHalf() != StudyHalf.of(input.today)) return null
+        val next = SessionExams.nextOf(entries.map { it.shown }, input.sessionLessons, input.now) ?: return null
+        val subject = next.subject ?: return null
+        return RecordbookNextExam(
+            title = SessionExamTexts.nextTitle(next.work),
+            subject = subject.name,
+            line = SessionExamTexts.line(next.lesson, input.today),
+            consultation = next.consultation?.let { consultation ->
+                UiText.Res(
+                    RecordbookStrings.recordbook_next_consultation,
+                    listOf(UiText.LowercaseFirst(SessionExamTexts.line(consultation, input.today))),
+                )
+            },
+            target = RecordbookTarget.Subject(args(input.selection, subject)),
+        )
+    }
+
+    private fun summary(entries: List<Entry>, next: RecordbookNextExam?): RecordbookSummary {
         val passed = entries.filter { it.sportCreditEarned || it.shown.status == RecordbookSubjectStatus.PASSED }
         val graded = passed.filter { !it.official.isPhysicalEducation && it.shown.assessmentKind != RecordbookAssessmentKind.CREDIT }
             .mapNotNull { it.points.points }
@@ -249,6 +279,7 @@ internal object RecordbookPresenter {
             average = graded.takeIf { it.isNotEmpty() }?.let {
                 UiText.Res(RecordbookStrings.recordbook_session_average, listOf(formatRecordbookNumber(it.average())))
             },
+            next = next,
         )
     }
 

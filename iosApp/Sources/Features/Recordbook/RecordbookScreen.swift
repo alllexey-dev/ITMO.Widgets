@@ -125,7 +125,7 @@ struct RecordbookContent: View {
             ItmoGroupNote(text: AppStrings.string("recordbook_refresh_error", [AppErrorTextsKt.toUiText(error).resolved]))
         }
         if let summary = content.summary {
-            RecordbookSessionHero(summary: summary)
+            RecordbookSessionHero(summary: summary, open: actions.open)
         }
         if let notice = content.barsNotice {
             RecordbookBarsNoticeRow(notice: notice, signIn: actions.barsSignIn, retry: actions.retry)
@@ -187,28 +187,72 @@ struct RecordbookPeriodMenu: View {
     }
 }
 
-/// The session: "passed 3 of 6" over the passed share and the average; the one hero of the list.
+/// The session: "passed 3 of 6" over the passed share, the average and the next exam; the one hero of the list.
 struct RecordbookSessionHero: View {
     let summary: RecordbookSummary
+    var open: (RecordbookTarget) -> Void = { _ in }
 
     var body: some View {
         ItmoCard(tone: .primary, hero: true) {
-            Text(verbatim: AppStrings.string("recordbook_session_title"))
-                .font(.itmo(.labelLarge, emphasized: true))
-                .foregroundStyle(ItmoColor.primary)
-            HStack(alignment: .firstTextBaseline, spacing: ItmoSpacing.compact) {
-                Text(verbatim: summary.passed.resolved)
-                    .font(.itmo(.displaySmall, emphasized: true))
-                    .monospacedDigit()
-                Text(verbatim: summary.of.resolved).foregroundStyle(.secondary)
+            // The card's own spacing, so the summary reads as one element apart from the exam's button.
+            VStack(alignment: .leading, spacing: ItmoSpacing.compact) {
+                Text(verbatim: AppStrings.string("recordbook_session_title"))
+                    .font(.itmo(.labelLarge, emphasized: true))
+                    .foregroundStyle(ItmoColor.primary)
+                HStack(alignment: .firstTextBaseline, spacing: ItmoSpacing.compact) {
+                    Text(verbatim: summary.passed.resolved)
+                        .font(.itmo(.displaySmall, emphasized: true))
+                        .monospacedDigit()
+                    Text(verbatim: summary.of.resolved).foregroundStyle(.secondary)
+                }
+                ItmoProgressBar(value: Double(summary.share)).padding(.vertical, 4)
+                if let average = summary.average {
+                    Text(verbatim: average.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+                }
             }
-            ItmoProgressBar(value: Double(summary.share)).padding(.vertical, 4)
-            if let average = summary.average {
-                Text(verbatim: average.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+            .accessibilityElement(children: .combine)
+            if let next = summary.next {
+                Divider().padding(.vertical, ItmoSpacing.related)
+                RecordbookNextExamView(next: next) { open(next.target) }
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recordbook.summary")
+    }
+}
+
+/// The hero's next exam: its kind, the subject in up to two lines, when and where, the consultation; a tap opens the
+/// subject's page.
+private struct RecordbookNextExamView: View {
+    let next: RecordbookNextExam
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: ItmoSpacing.content) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: next.title.resolved)
+                        .font(.itmo(.labelLarge, emphasized: true))
+                        .foregroundStyle(ItmoColor.primary)
+                    Text(verbatim: next.subject)
+                        .font(.itmo(.titleMedium, emphasized: true))
+                        .lineLimit(2)
+                    Text(verbatim: next.line.resolved).font(.itmo(.bodyMedium))
+                    if let consultation = next.consultation {
+                        Text(verbatim: consultation.resolved).font(.itmo(.bodySmall)).foregroundStyle(.secondary)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                AppSymbol.chevronRight.image
+                    .font(.itmo(.bodySmall, emphasized: true))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("recordbook.nextExam")
     }
 }
 

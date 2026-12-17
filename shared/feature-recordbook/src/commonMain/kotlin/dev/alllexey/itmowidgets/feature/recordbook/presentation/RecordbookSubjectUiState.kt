@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.recordbook.presentation
 
+import dev.alllexey.itmowidgets.core.lesson.LessonTarget
 import dev.alllexey.itmowidgets.core.lesson.LessonUi
 import dev.alllexey.itmowidgets.core.navigation.SheetScoresArgs
 import dev.alllexey.itmowidgets.core.navigation.SubjectLinksArgs
@@ -42,9 +43,9 @@ sealed interface RecordbookSubjectEvent {
 
 /**
  * The hero with the grade scale and the connected [sheet] (or right under it the [sheetOffer], `Мои баллы из
- * таблицы`, the sheet links to connect), the [sport] points of physical education, then the checkpoints in [groups].
- * Without checkpoints: the quiet [barsOffer] (BARS not connected), or [noDetails] when BARS is connected and still
- * has none.
+ * таблицы`, the sheet links to connect), the [session] rows of the exam ahead, the [sport] points of physical
+ * education, then the checkpoints in [groups]. Without checkpoints: the quiet [barsOffer] (BARS not connected), or
+ * [noDetails] when BARS is connected and still has none.
  */
 data class SubjectScores(
     val hero: SubjectHero,
@@ -56,6 +57,19 @@ data class SubjectScores(
     val barsOffer: Boolean,
     val sheetOffer: List<SubjectSheetOption>,
     val noDetails: Boolean,
+    val session: List<SubjectSessionRow> = emptyList(),
+)
+
+/**
+ * The subject's exam or credit ahead in the own schedule, then its consultation before it: [title] the lesson's kind
+ * (`Экзамен`, `Диф. зачёт`, `Консультация`), [line] `пт, 15 января, 10:00 · 1229, Ломо`; a tap opens the lesson sheet
+ * ([target]).
+ */
+data class SubjectSessionRow(
+    val title: UiText,
+    val line: UiText,
+    val consultation: Boolean,
+    val target: LessonTarget,
 )
 
 /**

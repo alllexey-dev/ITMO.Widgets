@@ -47,6 +47,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetStatus
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetTotalPick
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookSubjectViewModel
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookViewModel
+import dev.alllexey.itmowidgets.feature.recordbook.presentation.SessionLessonsLoader
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.SubjectLessonsLoader
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.SubjectLinksLoader
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.SubjectSheetLoader
@@ -96,7 +97,10 @@ internal class RecordbookTestGraph(var barsEnabled: Boolean = false) {
 
     fun module(): Module = module {
         viewModel {
-            RecordbookViewModel(repository, barsRepository, barsPreference, sportResolver, time, NoMarks, NoSheets)
+            RecordbookViewModel(
+                repository, barsRepository, barsPreference, sportResolver, time, NoMarks, NoSheets,
+                SessionLessonsLoader(FakeSubjectLessonsGateway(), FakeScheduleRefreshGateway(), time),
+            )
         }
         viewModel { params ->
             RecordbookSubjectViewModel(

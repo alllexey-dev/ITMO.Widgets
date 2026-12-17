@@ -74,21 +74,42 @@ import dev.alllexey.itmowidgets.shared.compose.strings.subject_score_out_of
 import dev.alllexey.itmowidgets.shared.compose.strings.subject_sheet_offer_note
 import dev.alllexey.itmowidgets.shared.compose.strings.subject_sport_title
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
+import dev.alllexey.itmowidgets.shared.designsystem.ic_chat
 import dev.alllexey.itmowidgets.shared.designsystem.ic_more_vert
+import dev.alllexey.itmowidgets.shared.designsystem.ic_school
 import dev.alllexey.itmowidgets.shared.designsystem.ic_sprint
 import dev.alllexey.itmowidgets.shared.designsystem.ic_table
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * `Баллы`: the hero with the offer to connect a sheet right under it (it would become the hero's number), the sport
- * points of physical education, the checkpoints by group, or the BARS offer without them.
+ * `Баллы`: the hero with the offer to connect a sheet right under it (it would become the hero's number), the exam
+ * ahead and its consultation, the sport points of physical education, the checkpoints by group, or the BARS offer
+ * without them.
  */
 internal fun LazyListScope.scoresTab(scores: SubjectScores, actions: RecordbookSubjectActions) {
     scores.barsNotice?.let { notice -> item(key = "bars-notice") { BarsNotice(notice, actions.onBarsSignIn, actions.onRefresh) } }
     item(key = "hero") { Hero(scores.hero, scores.sheet, actions) }
     if (scores.sheetOffer.isNotEmpty()) {
         item(key = "sheet-offer") { ListGroup { item { SheetOfferRow(scores.sheetOffer, actions) } } }
+    }
+    if (scores.session.isNotEmpty()) {
+        item(key = "session") {
+            ListGroup(Modifier.testTag(SubjectTestTags.SESSION)) {
+                scores.session.forEach { row ->
+                    item {
+                        ListRow(
+                            title = row.title.asString(),
+                            subtitle = row.line.asString(),
+                            icon = painterResource(if (row.consultation) KitRes.drawable.ic_chat else KitRes.drawable.ic_school),
+                            iconTone = Tone.Primary,
+                            chevron = true,
+                            onClick = { actions.onOpenLesson(row.target) },
+                        )
+                    }
+                }
+            }
+        }
     }
     scores.sport?.let { sport ->
         item(key = "sport") {

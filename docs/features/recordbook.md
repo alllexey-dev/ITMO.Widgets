@@ -66,6 +66,7 @@ programme, newest first), and the body.
   for a period of an earlier half; for the current one from its last weeks by the calendar (1 December in autumn,
   15 May in spring) or once an exam is at most four weeks ahead; never for a later one. Upcoming exams carry their
   date in the row, final results their pill, in any period.
+- Next exam: in the current half the hero also names the next exam under a hairline ([next exam](#next-exam)).
 - `Требуют внимания` rule: `attentionReason` in `presentation/RecordbookAttention.kt`. It uses only controls an
   earlier answer brought (`RecordbookRepository.cachedControls` or `BarsRecordbookRepository.cachedControls`); the
   list never requests controls itself. A passed subject never needs attention. The reason replaces the kind, in red
@@ -79,6 +80,30 @@ programme, newest first), and the body.
 - New-mark dot: `RecordbookTestTags.NEW_MARK` ([mark tracking](marks-tracking.md#in-the-recordbook)).
 - A subject opens `AppRoutes.RecordbookSubject` only with valid arguments (`program_id`, `semester`, `study_year`,
   `entry_id`).
+
+## Next exam
+
+My ITMO's recordbook gives an exam's date at most; the time, the room and the consultation come from the own
+schedule, where they are lessons of MyITMO's session types (`core/schedule/SessionWork`: 5 `Экзамен`, 6 `Зачёт`,
+9 `Диф. зачёт`, 10 `Консультация`).
+
+- `RecordbookViewModel` asks for them only while the hero shows for the current half: `SessionLessonsLoader`
+  refreshes the own schedule of the next ten weeks (`SessionExams.WINDOW_DAYS`) once through
+  `ScheduleRefreshGateway`, one request for the range, then follows `SubjectLessonsGateway`'s cache; a pull asks
+  again. A failed refresh leaves the cache; nothing about it is shown. Another period's hero has no next exam.
+- `SessionExams.nextOf` (`domain/SessionExams.kt`, pure) picks the first exam or credit not over yet (one running is
+  still the next) of a subject still to pass: physical education and passed subjects are left out, a discipline with
+  an exam and a coursework counts until every row is passed. A lesson belongs to a subject by the shared id
+  (`discipline_id == subject_id`), else by the one subject with its `subjectNameKey`; a name two disciplines share
+  matches neither. The subject page's confirmed bindings are not consulted.
+- Its consultation is the subject's first one not over yet that starts before the exam; one after the exam is not
+  the exam's. A cancelled lesson has left the schedule cache, so it is never shown.
+- The block: `Ближайший экзамен` (`Ближайший зачёт`, `Ближайший дифзачёт` for a credit), the subject as the list
+  names it in up to two lines, `пт, 15 января, 10:00 · 1229, Ломо` (`Сегодня` and `Завтра` for near days, `онлайн`
+  for a remote exam, only the time without a place) and `Консультация: чт, 14 января, 13:30 · 1229, Ломо`. A tap
+  opens the subject's page. Without an exam ahead nothing is added.
+- Demo: the session's exams of `DemoStudy.SESSION_EXAMS` (12, 16 and 20 January, 15, 19 and 23 June) are lessons
+  of the demo schedule at 10:00 with a consultation the day before, on the dates the demo recordbook gives them.
 
 ## Which number is shown
 
@@ -174,5 +199,6 @@ the toolbar.
 - `Подключить`, `Войти` and the BARS reminder's tap open `BarsLoginSheet`; a completed sign-in calls
   `barsSignedIn()`.
 - `Откуда баллы` is `RecordbookSourcesSheet`, a content-height `ItmoSheet`.
+- The hero's next exam is a plain button under a divider; it opens the subject's page.
 - A subject opens [its page](subject-page.md#ios) only with valid arguments; Физкультура selects the sport tab.
 - Demo: `DemoRecordbook` answers with no request; mark tracking: [iOS](marks-tracking.md#ios).
