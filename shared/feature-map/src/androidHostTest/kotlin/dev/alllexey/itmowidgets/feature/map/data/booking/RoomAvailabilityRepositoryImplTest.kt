@@ -49,17 +49,15 @@ class RoomAvailabilityRepositoryImplTest {
 
         val rooms = assertIs<AppResult.Success<Map<Long, BookableRoom>>>(result).value
         // 501: category 7 days, room 14 -> 7. 601: category without a bound, the room's 3 days after 1 day.
-        // 501 is in group 4, which the form books; 601 in group 6, which takes competing requests. A zero capacity is
-        // no bound.
+        // 501 is in group 4; 601 in group 6, which takes competing requests. Both are offered: the form books every
+        // group. A zero capacity is no bound.
         assertEquals(
             mapOf(
-                501L to BookableRoom(501, 9201, minDays = 0, maxDays = 7, groupId = 4, competingRequests = false, maxCapacity = 6),
-                601L to BookableRoom(601, 9203, minDays = 1, maxDays = 3, groupId = 6, competingRequests = true, minCapacity = 10, maxCapacity = 120),
+                501L to BookableRoom(501, 9201, minDays = 0, maxDays = 7, competingRequests = false, maxCapacity = 6),
+                601L to BookableRoom(601, 9203, minDays = 1, maxDays = 3, competingRequests = true, minCapacity = 10, maxCapacity = 120),
             ),
             rooms,
         )
-        assertTrue(rooms.getValue(501).formOffered)
-        assertFalse(rooms.getValue(601).formOffered)
     }
 
     @Test
@@ -141,7 +139,7 @@ class RoomAvailabilityRepositoryImplTest {
         harness.gateway.own.value = listOf(
             OwnRoomBooking(9006, 601, Instant.parse("2026-12-16T15:00:00Z"), Instant.parse("2026-12-16T16:00:00Z"), OwnRoomBooking.SENT, "Своя"),
         )
-        val room = BookableRoom(601, 9203, groupId = 6, competingRequests = true)
+        val room = BookableRoom(601, 9203, competingRequests = true)
 
         val busy = assertIs<AppResult.Success<List<BusyInterval>>>(harness.repository().busy(room, DATE)).value
 
@@ -173,20 +171,30 @@ class RoomAvailabilityRepositoryImplTest {
     }
 
     @Test
-    fun theDemoAsksNothingAndOffersItsCoworkings() = test { harness ->
+    fun theDemoAsksNothingAndOffersItsCoworkingsHallsAndSomeClassrooms() = test { harness ->
         harness.demo.active.value = true
         val repository = harness.repository()
-        val coworking = room(1, isu = 4242, kind = "coworking")
+        val plan = listOf(
+            room(1, isu = 4242, kind = "coworking"),
+            room(2, isu = 4300, kind = "conferenceroom"),
+            room(3, isu = 501),
+            room(4, isu = 502),
+            room(5, isu = 600, kind = "office"),
+        )
 
-        val rooms = assertIs<AppResult.Success<Map<Long, BookableRoom>>>(repository.bookable(listOf(coworking, room(2, isu = 501)))).value
+        val rooms = assertIs<AppResult.Success<Map<Long, BookableRoom>>>(repository.bookable(plan)).value
         val busy = assertIs<AppResult.Success<List<BusyInterval>>>(repository.busy(rooms.getValue(4242), DATE)).value
 
-        assertEquals(setOf(4242L), rooms.keys)
+        // Every third classroom by ISU id: 501, not 502; never an office.
+        assertEquals(setOf(4242L, 4300L, 501L), rooms.keys)
         assertTrue(busy.all { it.end > it.start })
         assertEquals(busy, assertIs<AppResult.Success<List<BusyInterval>>>(repository.busy(rooms.getValue(4242), DATE)).value)
-        assertEquals(BookableRoom(4242, 9001, maxDays = 7, groupId = 4, minCapacity = 1, maxCapacity = 20), rooms.getValue(4242))
-        assertTrue(rooms.getValue(4242).formOffered)
-        assertEquals(rooms.getValue(4242), assertIs<AppResult.Success<BookableRoom?>>(repository.room(4242)).value)
+        assertEquals(BookableRoom(4242, 9001, maxDays = 7, minCapacity = 1, maxCapacity = 20), rooms.getValue(4242))
+        assertEquals(BookableRoom(4300, 9002, maxDays = 7, minCapacity = 10, maxCapacity = 120), rooms.getValue(4300))
+        assertEquals(BookableRoom(501, 9003, maxDays = 3, minCapacity = 5, maxCapacity = 60), rooms.getValue(501))
+        for (id in rooms.keys) {
+            assertEquals(rooms.getValue(id), assertIs<AppResult.Success<BookableRoom?>>(repository.room(id)).value)
+        }
         assertEquals(emptyList<HttpRequestData>(), harness.requests)
     }
 

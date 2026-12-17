@@ -6,7 +6,8 @@ import XCTest
 
 /// The booking form's sheet in the states of the shared `RoomBookingFormSamples`, as the Compose previews: the form,
 /// its errors after `map_book_next`, the confirmation and its sending, a booking agreed,
-/// sent for approval, refused by MyITMO and one whose answer was lost, and a room booked on my.itmo.ru only.
+/// sent for approval, refused by MyITMO and one whose answer was lost, a room that can no longer be booked, and the
+/// form of a classroom and of an assembly hall.
 @MainActor
 final class RoomBookingFormSnapshotTests: XCTestCase {
     private let samples = RoomBookingFormSamples.shared
@@ -29,7 +30,11 @@ final class RoomBookingFormSnapshotTests: XCTestCase {
 
     func testUnconfirmed() { assertForm(samples.Unconfirmed, named: "unconfirmed") }
 
-    func testOnSite() { assertForm(samples.OnSite, named: "on-site") }
+    func testUnavailable() { assertForm(samples.Unavailable, named: "unavailable") }
+
+    func testClassroom() { assertForm(samples.Classroom, named: "classroom", height: longHeight) }
+
+    func testHall() { assertForm(samples.Hall, named: "hall", height: longHeight) }
 
     private func assertForm(
         _ state: RoomBookingFormUiState,

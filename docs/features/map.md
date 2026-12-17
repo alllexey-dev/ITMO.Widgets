@@ -78,20 +78,24 @@ core's `RoomBookingGateway` to `:shared:feature-booking` ([Room booking](booking
   those rooms. It means "the service lists the room", not "free now".
 - The picked day (`CampusMapViewModel.pickBookingDate`, `RoomBookingView.date`) stays picked for the next bookable
   room that has it; the form opens on it.
-- Demo: the plan's coworkings, meeting rooms and conference halls that have an ISU id can be booked a week ahead,
-  with made-up busy hours per room and day (the coworkings and meeting rooms are in group 4, the halls in a made-up
-  group and booked on my.itmo.ru); the form opens
-  with the demo phone, and `Забронировать` and `Отменить бронь` end in the demo's `DemoUnavailable` text: nothing is
-  sent.
+- Demo: the plan's coworkings, meeting rooms and conference halls that have an ISU id can be booked a week ahead, and
+  every third classroom (by ISU id) three days ahead, today included, with made-up busy hours per room and day; the
+  form opens with the demo phone for each of them, and `Забронировать` and `Отменить бронь` end in the demo's
+  `DemoUnavailable` text: nothing is sent.
 
 ### Which rooms the app books
 
-`BookingScope.FORM_GROUPS`: the rooms of MyITMO's group 4 `Коворкинги и переговорные` (the coworkings, the meeting
-rooms, the quiet coworking's seats in category 1262, ITMO PLACE, the university museum). Every other group, whatever its
-`can_book_unconfirmed`, keeps the availability and says `Эту аудиторию бронируют на my.itmo.ru` instead of
-`Забронировать`. Widening the form is a change of this data. Staff decide every booking (MyITMO answers status 2): the
-form says `Бронь пройдёт согласование: до решения она «Отправлена»` for every room it is offered for, and the result
-follows the status of the answer.
+Every room the catalog lists, of every group (#780): on 2026-12-17 MyITMO's groups are `Коворкинги и переговорные`
+(group 4: the coworkings, the meeting rooms, the quiet coworking's seats in category 1262, ITMO PLACE, the university
+museum), `Общий аудиторный фонд` (group 6), `Аудиторный фонд факультетов`, `Конференц-залы` and `Актовые залы`. The
+app keeps no list of groups, so a group MyITMO adds is booked too. The create call and its body are the same for every
+group (MyItmoApi `createBooking`); what differs comes from the data: the horizon from the category and the room (the
+halls about 5-7 days, the classrooms 1-3), competing requests from the group's `can_book_unconfirmed`, the participants
+from the room. The form's fields fit an event in a hall and a class in a classroom alike (`Название` is the event's or
+the class's name), so they are the same for every room. Staff decide every booking (MyITMO answers status 2): the form
+says `Бронь пройдёт согласование: до решения она «Отправлена»` for every room, and the result follows the status of the
+answer. The catalog has no sign that a room cannot be booked by this student, so the app shows no such state; a refusal
+comes back as MyITMO's answer to the booking.
 
 ### Form
 
@@ -237,11 +241,11 @@ walk from the target entrance.
   checked on a device.
 - `RoomAvailabilityRepositoryImplTest` (host) runs the booking reads over MyItmoApi on synthetic answers: the join,
   the horizon, the retries, what is dropped from the occupancy, competing requests, the demo; `BookingRulesTest` and
-  `BookingTextsTest` cover the horizon, the half hours and the texts; `BookingCheckTest` every rule of the form,
-  `BookingScope` and `BookableRoom.takenBy`.
+  `BookingTextsTest` cover the horizon, the half hours and the texts; `BookingCheckTest` every rule of the form
+  and `BookableRoom.takenBy`.
 - `RoomBookingFormViewModelTest` (common) takes the form through its steps over `FakeRoomBookingGateway`: the
   defaults, the errors, the confirmation, one send, the re-check before it, every result, the lost answer and its
-  check, the phone kept out of the saved state; `CampusMapViewModelTest` the form arguments, the own bookings and
+  check, the phone kept out of the saved state, a classroom and a hall booked through the same form; `CampusMapViewModelTest` the form arguments, the own bookings and
   the cancel. The writes themselves are tested in `:shared:feature-booking`.
 - `MapCameraMemoryTest` (host) takes the camera memory through a saved-state restore; `CampusMapViewModelTest`
   covers the view coming back after process death.

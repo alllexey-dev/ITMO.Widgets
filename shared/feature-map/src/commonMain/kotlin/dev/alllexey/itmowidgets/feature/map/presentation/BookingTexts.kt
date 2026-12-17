@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.map.presentation
 
+import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
@@ -17,12 +18,13 @@ import kotlinx.datetime.plus
 /** How the room card says when a room can be booked and when it is free. */
 internal object BookingTexts {
 
-    /** The booking part of the card for [room] over [window] with [date] picked. */
-    fun view(room: BookableRoom, window: BookingWindow, date: LocalDate, today: LocalDate, availability: RoomAvailability) =
+    /** The booking part of the card for [room] over [window] with [date] picked; `Забронировать` opens [form]. */
+    fun view(room: BookableRoom, window: BookingWindow, date: LocalDate, today: LocalDate, availability: RoomAvailability, form: RoomBookingFormArgs) =
         RoomBookingView(
             title = title(room, window, today),
             days = window.days.map { BookingDayChip(it, day(it, today), it == date) },
             availability = availability,
+            form = form,
         )
 
     /** The day's [slots] with the ticks under the strip and the free time in words. */

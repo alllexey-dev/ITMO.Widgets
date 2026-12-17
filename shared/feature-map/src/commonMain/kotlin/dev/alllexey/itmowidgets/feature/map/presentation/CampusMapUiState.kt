@@ -80,15 +80,13 @@ data class RoomCard(
 /**
  * The booking part of the room card: `Бронь до 21 декабря` ([title]), the bookable [days] with the picked one
  * selected, and the picked day's [availability]. [form] opens the booking form for the picked day
- * (`Забронировать`); a room of a group the app does not book shows [onSite] instead. [own] lists the student's own
- * upcoming bookings of the room.
+ * (`Забронировать`). [own] lists the student's own upcoming bookings of the room.
  */
 data class RoomBookingView(
     val title: UiText,
     val days: List<BookingDayChip>,
     val availability: RoomAvailability,
-    val form: RoomBookingFormArgs? = null,
-    val onSite: UiText? = null,
+    val form: RoomBookingFormArgs,
     val own: List<OwnBookingRow> = emptyList(),
 ) {
     /** The picked day: what a booking from the card starts from. */

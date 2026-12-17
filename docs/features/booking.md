@@ -2,9 +2,9 @@
 
 `Брони аудиторий` shows the student's own room bookings from my.itmo: the rooms, coworkings and seats they booked,
 and the bookings another student added them to as a co-booker; an own booking that has not started can be cancelled
-here. Booking itself starts from a room on the campus map ([Campus map](map.md#booking), #703). The code is the
-`:shared:feature-booking` module, which also holds the booking writes for the map ([Writes](#writes)). Vocabulary:
-[GLOSSARY.md](../../GLOSSARY.md).
+here. Booking itself starts from a room of any group on the campus map ([Campus map](map.md#booking), #703, #780).
+The code is the `:shared:feature-booking` module, which also holds the booking writes for the map
+([Writes](#writes)). Vocabulary: [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Профиль row
 
@@ -109,6 +109,9 @@ contract through which the campus map books and both screens cancel; the map doe
   booking is status 7 `Отменена` in `bookings/my` and gone from `roomBookings` filtered by the busy statuses; a second
   `DELETE` answered HTTP 400 `already_cancelled_booking` with an object in `error_details`. A booking may in theory be
   answered with status 1, so the outcome follows the status of the answer.
+- **Every room group.** The map books rooms of every MyITMO group through the same call and body
+  ([Which rooms the app books](map.md#which-rooms-the-app-books)); this module has nothing per group. Only a room of
+  group 4 has been booked live so far.
 - **No retry.** A network failure or a 5xx after sending is uncertain: the booking is looked for in `bookings/my`
   (an own active booking of the same room, day and hours, `check`) and the cancel is confirmed only by status 7;
   nothing is sent again. A booking still not found is `Unconfirmed`; the form offers `Проверить ещё раз`.

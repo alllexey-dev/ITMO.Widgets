@@ -174,7 +174,6 @@ internal fun BookingRoom.toBookable(category: BookingRoomCategory, group: Bookin
         categoryId = category.categoryId,
         minDays = listOfNotNull(category.minDays, minBookingDays).maxOrNull()?.coerceAtLeast(0) ?: 0,
         maxDays = listOfNotNull(category.maxDays, maxBookingDays).minOrNull(),
-        groupId = group?.groupId ?: 0,
         competingRequests = group?.canBookUnconfirmed == true,
         minCapacity = minCapacity?.takeIf { it > 0 },
         maxCapacity = maxCapacity?.takeIf { it > 0 },

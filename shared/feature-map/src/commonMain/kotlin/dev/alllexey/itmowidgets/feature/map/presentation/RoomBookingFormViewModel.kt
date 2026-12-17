@@ -37,7 +37,7 @@ import kotlinx.serialization.json.Json
  * The booking form of a room of the campus map (docs/features/map.md "Booking"), opened from the room card with the
  * picked day ([RoomBookingFormArgs]).
  *
- * The room's rules (horizon, capacity, group) come from [availability]'s catalog, the day's busy time is read anew
+ * The room's rules (horizon, capacity, competing requests) come from [availability]'s catalog, the day's busy time is read anew
  * for every day picked and once more right before sending. The phone starts from MyITMO's (`users/status`, through
  * [gateway]) and may be changed. `Далее` checks [BookingRules] and shows what will be sent; `Забронировать` there sends
  * it once through [gateway], which never retries: a lost answer is looked for in `bookings/my`
@@ -178,7 +178,7 @@ class RoomBookingFormViewModel(
                         val participants = state.participants.ifEmpty { room?.fewestParticipants?.toString().orEmpty() }
                         state.copy(loading = false, room = room, missing = room == null, date = date, participants = participants)
                     }
-                    if (room != null && room.formOffered) loadBusy()
+                    if (room != null) loadBusy()
                 }
             }
         }
@@ -261,7 +261,6 @@ class RoomBookingFormViewModel(
             state.loading && room == null -> RoomBookingFormContent.Loading
             state.loadError != null && room == null -> RoomBookingFormContent.Failed(texts.error(state.loadError))
             room == null || room.window(time.today()) == null -> RoomBookingFormContent.Unavailable(texts.unavailable())
-            !room.formOffered -> RoomBookingFormContent.Unavailable(texts.onSite())
             state.step == Step.EDIT -> edit(state, room)
             state.step == Step.CONFIRM -> RoomBookingFormContent.Confirm(confirmRows(state), texts.approval(), state.sending)
             else -> result(state)

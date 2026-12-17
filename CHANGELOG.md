@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- Campus map on Android and iOS: `Забронировать` and the booking form for every room MyITMO lets the student book,
+  the classrooms of `Общий аудиторный фонд` and `Аудиторный фонд факультетов`, the conference and assembly halls as
+  well as the coworkings, so no room sends the student to my.itmo.ru any more; the days, the competing requests and
+  the participants follow each room's group and category. The demo books its halls and every third classroom in the
+  form too, and still sends nothing ([docs](docs/features/map.md#which-rooms-the-app-books)).
 - Own room bookings in the schedule, Сегодня and the schedule widgets on Android and iOS: a row of its day with the
   room and the event, `ждёт согласования` until agreed, rejected and cancelled ones left out; never the next lesson
   and not counted; a tap opens the room on the map. `Брони аудиторий` in Настройки -> Разделы turns the rows off

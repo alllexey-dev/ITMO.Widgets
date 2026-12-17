@@ -5,28 +5,25 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
 /**
- * A plan room that MyITMO's booking service offers: [isuRoomId] is the booking `room_id` (the plan's `isu:room_id`),
- * [categoryId] the category whose occupancy holds it. [minDays] and [maxDays] are the booking horizon in days from
- * today (Moscow), the narrower of the category's and the room's own; [maxDays] is exclusive (7: today + 6 is the last
- * bookable day, checked live on 2026-12-14) and null when neither sets it. [groupId] is the room group (0 when
- * unknown). [competingRequests] is the group's `can_book_unconfirmed`: in such a room someone else's booking that is not
- * agreed does not take the time, so another person may still ask for it and staff choose ([takenBy]); it says nothing
- * about approval, which every booking goes through. [minCapacity] and [maxCapacity] bound the number of participants,
- * null when the room sets no bound.
+ * A plan room that MyITMO's booking service offers, of any room group: the app's form books every one of them
+ * (docs/features/map.md "Which rooms the app books"). [isuRoomId] is the booking `room_id` (the plan's
+ * `isu:room_id`), [categoryId] the category whose occupancy holds it. [minDays] and [maxDays] are the booking horizon
+ * in days from today (Moscow), the narrower of the category's and the room's own; [maxDays] is exclusive (7: today + 6
+ * is the last bookable day, checked live on 2026-12-14) and null when neither sets it. [competingRequests] is the
+ * room group's `can_book_unconfirmed`: in such a room someone else's booking that is not agreed does not take the
+ * time, so another person may still ask for it and staff choose ([takenBy]); it says nothing about approval, which
+ * every booking goes through. [minCapacity] and [maxCapacity] bound the number of participants, null when the room
+ * sets no bound.
  */
 data class BookableRoom(
     val isuRoomId: Long,
     val categoryId: Long,
     val minDays: Int = 0,
     val maxDays: Int? = null,
-    val groupId: Long = 0,
     val competingRequests: Boolean = false,
     val minCapacity: Int? = null,
     val maxCapacity: Int? = null,
 ) {
-    /** The app offers its own form for it ([BookingScope]); otherwise it is booked on my.itmo.ru. */
-    val formOffered: Boolean get() = BookingScope.offersForm(this)
-
     /**
      * Whether a booking in an occupying status ([statusId], null when MyITMO sent none) takes the room's time, as
      * my.itmo.ru decides it: always the student's [own] and an agreed one (status 1); someone else's in another status

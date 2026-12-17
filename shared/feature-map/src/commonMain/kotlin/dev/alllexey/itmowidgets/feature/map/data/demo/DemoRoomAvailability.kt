@@ -1,7 +1,6 @@
 package dev.alllexey.itmowidgets.feature.map.data.demo
 
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
-import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingScope
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BusyInterval
 import dev.alllexey.itmowidgets.feature.map.domain.rooms.MapRoom
 import kotlinx.datetime.LocalDate
@@ -12,39 +11,35 @@ import kotlinx.datetime.toInstant
 
 /**
  * The demo's booking service, made up on the device: the plan's coworkings, meeting rooms and conference halls that
- * have an ISU id can be booked a week ahead, and each day has a few busy hours that depend only on the room and the
- * date, so a room looks the same every time. Nobody's booking is behind them. Coworkings and meeting rooms are in
- * MyITMO's group of coworkings and meeting rooms ([BookingScope.COWORKINGS_AND_MEETING_ROOMS]), so the form offers
- * them; conference halls are in a made-up group of their own and are booked on my.itmo.ru.
+ * have an ISU id, and every third classroom by ISU id, can be booked in the form, and each day has a few busy hours
+ * that depend only on the room and the date, so a room looks the same every time. Nobody's booking is behind them.
+ * Each kind has a made-up category and horizon: a week for coworkings, meeting rooms and halls, three days (today
+ * included) for classrooms, as MyITMO's classroom categories have.
  */
 internal object DemoRoomAvailability {
-    private const val CATEGORY = 9_001L
-    private const val HALLS = 9_002L
-    private const val HALLS_GROUP = 9_102L
-    private const val HORIZON_DAYS = 7
-
-    /** The group, category and participants of each bookable kind. */
+    /** The category, horizon and participants of each bookable kind; [Kind.every] picks every n-th room by ISU id. */
     private val KINDS = mapOf(
-        "coworking" to Kind(group = BookingScope.COWORKINGS_AND_MEETING_ROOMS, category = CATEGORY, capacity = 1..20),
-        "meetingroom" to Kind(group = BookingScope.COWORKINGS_AND_MEETING_ROOMS, category = CATEGORY, capacity = 2..8),
-        "conferenceroom" to Kind(group = HALLS_GROUP, category = HALLS, capacity = 10..120),
+        "coworking" to Kind(category = 9_001L, maxDays = 7, capacity = 1..20),
+        "meetingroom" to Kind(category = 9_001L, maxDays = 7, capacity = 2..8),
+        "conferenceroom" to Kind(category = 9_002L, maxDays = 7, capacity = 10..120),
+        "education" to Kind(category = 9_003L, maxDays = 3, capacity = 5..60, every = 3),
     )
 
     fun bookable(rooms: List<MapRoom>): Map<Long, BookableRoom> = rooms
         .mapNotNull { room -> KINDS[room.kind]?.let { kind -> room.isuRoomId?.let { it to kind } } }
+        .filter { (id, kind) -> id % kind.every == 0L }
         .associate { (id, kind) ->
             id to BookableRoom(
                 isuRoomId = id,
                 categoryId = kind.category,
                 minDays = 0,
-                maxDays = HORIZON_DAYS,
-                groupId = kind.group,
+                maxDays = kind.maxDays,
                 minCapacity = kind.capacity.first,
                 maxCapacity = kind.capacity.last,
             )
         }
 
-    private class Kind(val group: Long, val category: Long, val capacity: IntRange)
+    private class Kind(val category: Long, val maxDays: Int, val capacity: IntRange, val every: Int = 1)
 
     /** One of four day patterns, picked by the room and the date; the last is a free day. */
     fun busy(room: BookableRoom, date: LocalDate, zone: TimeZone): List<BusyInterval> {

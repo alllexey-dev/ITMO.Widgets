@@ -8,7 +8,7 @@ import XCTest
 /// (MapLibre draws nothing in a snapshot): the room, a near match, the route on a floor and the city step, picking
 /// where a route goes, another building loading, search across buildings, a room missing from the plan, a building
 /// without a plan and the error; a bookable room's card with today, a free and a full day, its busy time loading and
-/// failed, the student's own bookings of the room with the cancel button, a room booked on my.itmo.ru only, and the
+/// failed, the student's own bookings of the room with the cancel button, a classroom and an assembly hall, and the
 /// rooms that can be booked.
 @MainActor
 final class CampusMapSnapshotTests: XCTestCase {
@@ -44,7 +44,9 @@ final class CampusMapSnapshotTests: XCTestCase {
 
     func testBookingOwn() { assertMap(samples.BookingOwn, named: "booking-own") }
 
-    func testBookingOnSite() { assertMap(samples.BookingOnSite, named: "booking-on-site") }
+    func testBookingClassroom() { assertMap(samples.BookingClassroom, named: "booking-classroom") }
+
+    func testBookingHall() { assertMap(samples.BookingHall, named: "booking-hall") }
 
     func testBookablePlace() { assertMap(samples.BookablePlace, named: "bookable-place") }
 
