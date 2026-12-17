@@ -194,4 +194,38 @@
     <string name="sport_bell_lesson">Waitlist for %1$s</string>
     <string name="widget_preview_sport_swimming">Swimming</string>
     <string name="widget_preview_sport_volleyball">Volleyball</string>
+    <!-- Mine: the status area under the ring, the debt sheet, the debt's item on Today -->
+    <string name="sport_status_attempts">Sign-up attempts: %1$d of %2$d</string>
+    <string name="sport_status_attempts_none">No sign-up attempts left</string>
+    <string name="sport_status_attempts_used">%1$d of %2$d used</string>
+    <string name="sport_status_sign_closed">My ITMO doesn’t allow sign-ups right now</string>
+    <plurals name="sport_status_debt">
+        <item quantity="one">Debt: %1$d point needed</item>
+        <item quantity="other">Debt: %1$d points needed</item>
+    </plurals>
+    <string name="sport_status_debt_fraction">Debt: %1$s points needed</string>
+    <string name="sport_status_debt_more">How to clear it</string>
+    <string name="sport_debt_title">PE debt</string>
+    <plurals name="sport_debt_points">
+        <item quantity="one">You need %1$d point to clear the debt</item>
+        <item quantity="other">You need %1$d points to clear the debt</item>
+    </plurals>
+    <string name="sport_debt_points_fraction">You need %1$s points to clear the debt</string>
+    <string name="sport_debt_points_unknown">My ITMO shows a debt but not how many points it takes</string>
+    <string name="sport_debt_attempts">Special sign-up attempts for the debt: %1$d</string>
+    <string name="sport_debt_how">Attending classes clears the debt: sign up and go to classes until you have the points.</string>
+    <string name="sport_todo_debt_title">Clear your PE debt</string>
+    <plurals name="sport_todo_debt_reason">
+        <item quantity="one">%1$d point needed</item>
+        <item quantity="other">%1$d points needed</item>
+    </plurals>
+    <string name="sport_todo_debt_reason_fraction">%1$s points needed</string>
+    <string name="sport_todo_debt_reason_plain">My ITMO shows a debt</string>
+    <string name="sport_todo_debt_action">Open</string>
+    <!-- The class sheet: the line under Sign up -->
+    <plurals name="sport_sheet_attempt_note">
+        <item quantity="one">Signing up uses one attempt: %1$d of %2$d left</item>
+        <item quantity="other">Signing up uses one attempt: %1$d of %2$d left</item>
+    </plurals>
+    <string name="sport_sheet_attempt_note_none">Signing up uses one attempt, and none are left</string>
 </resources>

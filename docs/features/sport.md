@@ -16,6 +16,15 @@ green, as in the recordbook.
 
 - `Моё` (`SportMyViewModel`): the score ring, bookings and queues as lesson cards by day, then `Секции`. Ended
   bookings and finished queues are not listed; queue results live in the bell.
+- The status area of `Моё` (`SportStatusPresenter.lines`), a list group right under the ring, one row per known fact
+  and in this order: the debt, the sign-up attempts, the health group. `Попыток записи: 13 из 25` is My ITMO's free of
+  total (`/api/sport/personal/have_attempts`); with none left the row reads `Попытки записи закончились` and with
+  `can_sign_in` false `My ITMO сейчас не даёт записаться`, both in the error tone with `Использовано N из M` below. The
+  health group is My ITMO's name as sent (`/api/sport/personal/health_level`). The debt row
+  (`/api/sport/personal/debt`) reads `Долг: нужно 20 баллов` in the error tone (a whole number without decimals, a
+  fraction only when My ITMO sends one, `Долг по физкультуре` without a number) and opens the debt sheet
+  (`SportDebtSheetUi`): the points, the special attempts when sent and that visits clear it. A row whose request
+  failed or has no data is hidden; the area never makes the screen an error, and with nothing known it is gone.
 - `Запись` (`SportSignViewModel`): search, quick chips, the week strip, the day's rows with one action. A row's
   second line is the teacher (`Иванов И. И.`, `shortPersonName`) and the building; a free lesson, almost every one,
   names no kind, other kinds lead with the kind and its dot (`• Секция, Иванов И. И., Кронва`), and a standards
@@ -33,7 +42,8 @@ green, as in the recordbook.
   rooms (id -1), each only when it has lessons.
 - The lesson sheet (`SportLessonSheetPresenter`): places, status, the clash, one action, conditions, teacher (with
   the tone of the reviews from `TeacherLevelsRepository`, nothing without the opt-in, demo levels in the demo),
-  friends, share.
+  friends, share. Under a plain `Записаться` a line says that signing up spends an attempt and how many are left
+  (`SportStatusPresenter.signUpNote`); a queue spends one only when its push books, so it gets no such line.
 - `Откуда баллы` (`SportPointsViewModel`) reads My ITMO's award history, `attendances` of `/api/sport/personal/score`.
   The total is visits plus at most 40 bonus points (`SportPointsUiState.BONUS_CAP`), a UI formula, not an official
   rule. The credit day is when that total first reaches 100. There is no forecast.
@@ -89,6 +99,12 @@ free slot. Semantics are in Backend's sport automation contract (Sections).
   to its catalog.
 - Sign-out runs the session cleaners of `SportDataRepositoryImpl` and `SportBookingRepositoryImpl`; an in-flight
   response of the previous session is dropped, so another account or the demo never sees its data.
+- The attempts, debt and health group are refreshed with the rest of the tab (`SportBookingsHolder.refreshAll`). The
+  last debt answer is kept in sport_debt.json in the no-backup directory (`SportDebtStore`) and removed on sign-out; the demo keeps
+  its debt in memory and never reads or writes the file.
+- `SportDebtTodoSource` puts `Закройте долг по физкультуре` into Сегодня's `Нужно сделать` while the kept debt is
+  there ([home](home.md#сегодня)); it reads only the kept answer and sends no request. Its button opens `Моё`
+  (`TabRequest.SportMine`).
 - `SportBookingDelegate` performs an action, then requests a schedule-widget refresh and refreshes the screens.
   MyITMO often answers the first fetch with the old state, so a MyITMO booking or cancellation re-fetches bookings,
   own schedule and catalogue once more after `FOLLOW_UP_DELAY` (1 s) in the application scope. Failed actions enqueue

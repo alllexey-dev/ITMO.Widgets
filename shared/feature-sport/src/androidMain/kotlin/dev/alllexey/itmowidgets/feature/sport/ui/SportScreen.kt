@@ -76,6 +76,8 @@ import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportMyBody
 import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportMyUiState
 import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportScoreUi
+import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportStatusKind
+import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportStatusLineUi
 import dev.alllexey.itmowidgets.feature.sport.presentation.sign.SportCatalogRow
 import dev.alllexey.itmowidgets.feature.sport.presentation.sign.SportDayPart
 import dev.alllexey.itmowidgets.feature.sport.presentation.sign.SportEmptyAction
@@ -86,13 +88,17 @@ import dev.alllexey.itmowidgets.feature.sport.presentation.sign.SportSignUiState
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_chevron_right
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
+import dev.alllexey.itmowidgets.shared.designsystem.ic_event_available
 import dev.alllexey.itmowidgets.shared.designsystem.ic_event_busy
+import dev.alllexey.itmowidgets.shared.designsystem.ic_exercise
 import dev.alllexey.itmowidgets.shared.designsystem.ic_hourglass_top
 import dev.alllexey.itmowidgets.shared.designsystem.ic_lock
 import dev.alllexey.itmowidgets.shared.designsystem.ic_sprint
 import dev.alllexey.itmowidgets.shared.designsystem.ic_tune
 import dev.alllexey.itmowidgets.shared.feature.sport.SportStrings
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
 
@@ -102,6 +108,8 @@ object SportTestTags {
     const val MY_LIST = "sport:my"
     const val SIGN_LIST = "sport:sign"
     const val SCORE = "sport:score"
+    const val STATUS = "sport:status"
+    const val DEBT = "sport:status:debt"
     const val SECTIONS = "sport:sections"
 
     fun section(id: Long) = "sport:section:$id"
@@ -131,6 +139,9 @@ data class SportMyActions(
     val onFindLesson: () -> Unit = {},
     val onConfirmCancel: () -> Unit = {},
     val onDismissCancel: () -> Unit = {},
+    /** The debt line: its sheet opens, and closes again. */
+    val onOpenDebt: () -> Unit = {},
+    val onCloseDebt: () -> Unit = {},
 )
 
 /** What `Запись` asks of its host and ViewModel; the more-filters sheet has its own [filters]. */
@@ -196,7 +207,10 @@ fun SportScreen(
         sign.filters?.let { SportFiltersSheet(it, signActions.filters) }
         sign.prompt?.let { SportPromptSheet(it, signActions.prompt) }
     }
-    if (tab == SportTab.MY) my.cancel?.let { SportCancelDialog(it, myActions.onConfirmCancel, myActions.onDismissCancel) }
+    if (tab == SportTab.MY) {
+        my.cancel?.let { SportCancelDialog(it, myActions.onConfirmCancel, myActions.onDismissCancel) }
+        my.debtSheet?.let { SportDebtSheet(it, myActions.onCloseDebt) }
+    }
 }
 
 /** The parts side by side: a tap on the choice scrolls the pager, a swipe that settles on a part selects it. */
@@ -237,6 +251,7 @@ private fun MyPart(state: SportMyUiState, actions: SportMyActions) {
     AppRefreshBox((body as? SportMyBody.Content)?.refreshing == true, actions.onRefresh, Modifier.fillMaxSize()) {
         SportList(SportTestTags.MY_LIST) {
             state.score?.let { score -> item(key = "score") { ScoreCard(score, actions.onOpenPoints) } }
+            if (state.status.isNotEmpty()) item(key = "status") { SportStatusGroup(state.status, actions.onOpenDebt) }
             when (body) {
                 SportMyBody.Loading -> item(key = "loading") { ContentStateLoading(Modifier.testTag(SportTestTags.LOADING), ContentStateSize.Compact) }
                 is SportMyBody.Failed -> item(key = "error") {
@@ -299,6 +314,36 @@ internal fun ScoreCard(score: SportScoreUi, onClick: (() -> Unit)?, modifier: Mo
             }
         }
     }
+}
+
+/**
+ * The status area under the ring: the debt (a target that opens its sheet), the attempts and the health group as one
+ * connected group; a line that blocks (the debt, no attempts left) is in the error colour.
+ */
+@Composable
+internal fun SportStatusGroup(lines: List<SportStatusLineUi>, onOpenDebt: () -> Unit, modifier: Modifier = Modifier) {
+    ListGroup(modifier.testTag(SportTestTags.STATUS)) {
+        lines.forEach { line ->
+            item {
+                ListRow(
+                    title = line.title.asString(),
+                    modifier = if (line.opensDebt) Modifier.testTag(SportTestTags.DEBT) else Modifier,
+                    subtitle = line.subtitle?.asString(),
+                    icon = painterResource(line.kind.icon()),
+                    chevron = line.opensDebt,
+                    danger = line.alert,
+                    onClick = if (line.opensDebt) onOpenDebt else null,
+                )
+            }
+        }
+    }
+}
+
+private fun SportStatusKind.icon(): DrawableResource = when (this) {
+    SportStatusKind.DEBT -> Res.drawable.ic_error
+    SportStatusKind.ATTEMPTS -> Res.drawable.ic_event_available
+    SportStatusKind.ATTEMPTS_BLOCKED -> Res.drawable.ic_event_busy
+    SportStatusKind.HEALTH_GROUP -> Res.drawable.ic_exercise
 }
 
 /** The ring of visits and bonus with the total inside; at 100 one closed ring in the success colour. */

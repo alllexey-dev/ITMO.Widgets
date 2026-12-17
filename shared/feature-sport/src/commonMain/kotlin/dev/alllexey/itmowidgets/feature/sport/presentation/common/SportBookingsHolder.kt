@@ -140,6 +140,8 @@ class SportBookingsHolder(
         coroutineScope {
             awaitAll(
                 async { sportDataRepository.refreshSportAttempts() },
+                async { sportDataRepository.refreshSportDebt() },
+                async { sportDataRepository.refreshSportHealthGroup() },
                 async { sportDataRepository.refreshSportScore() },
                 async { sportBookingRepository.refreshSportBookings() },
                 async { sportDataRepository.refreshSportAutoSignLimits() },

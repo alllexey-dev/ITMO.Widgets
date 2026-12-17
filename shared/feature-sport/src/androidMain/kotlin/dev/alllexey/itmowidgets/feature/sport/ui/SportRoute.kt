@@ -48,7 +48,7 @@ data class SportHostActions(
 
 /**
  * The Спорт tab on its two ViewModels. `Моё` loads once; a link from [sharedLessons] selects `Запись` and opens the
- * lesson's sheet there. [mySheetActions] and [signSheetActions] carry the lesson sheet's action back to the part that
+ * lesson's sheet there, a request from [mineRequests] selects `Моё`. [mySheetActions] and [signSheetActions] carry the lesson sheet's action back to the part that
  * opened it, which checks it against what the lesson offers now. Messages show only while the tab is resumed.
  */
 @Composable
@@ -59,6 +59,7 @@ fun SportRoute(
     host: SportHostActions,
     modifier: Modifier = Modifier,
     sharedLessons: Flow<SportSharedLesson> = emptyFlow(),
+    mineRequests: Flow<Unit> = emptyFlow(),
     mySheetActions: Flow<SportSheetAction> = emptyFlow(),
     signSheetActions: Flow<SportSheetAction> = emptyFlow(),
 ) {
@@ -76,6 +77,7 @@ fun SportRoute(
             signViewModel.openSharedLesson(link.lessonId, link.predicted)
         }
     }
+    LaunchedEffect(mineRequests) { mineRequests.collect { tab = SportTab.MY } }
     LaunchedEffect(myViewModel, mySheetActions) {
         mySheetActions.collect { request -> request.bookingAction?.let { myViewModel.onSheetAction(request.lessonId, it) } }
     }
@@ -107,6 +109,8 @@ fun SportRoute(
             onFindLesson = { tab = SportTab.SIGN },
             onConfirmCancel = myViewModel::confirmCancel,
             onDismissCancel = myViewModel::dismissCancel,
+            onOpenDebt = myViewModel::openDebt,
+            onCloseDebt = myViewModel::closeDebt,
         )
     }
     val signActions = remember(signViewModel) {

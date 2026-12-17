@@ -16,13 +16,22 @@ import dev.alllexey.itmowidgets.feature.sport.data.mapper.toModel
 import dev.alllexey.itmowidgets.feature.sport.domain.model.FriendSportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignLimits
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueue
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueueEntry
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportScore
 import dev.alllexey.itmowidgets.feature.sport.domain.repository.SportDataRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
@@ -36,7 +45,8 @@ class SportDataRepositoryImpl(
     private val scoreRepository: SportScoreRepositoryImpl,
     private val time: AcademicTimeProvider,
     private val demo: DemoMode,
-    private val dispatchers: AppDispatchers
+    private val dispatchers: AppDispatchers,
+    private val debtStore: SportDebtStore,
 ) : SportDataRepository, SessionDataCleaner {
 
     /** Bumped by [clearSessionData], so a response of the previous session cannot land in the next one. */
@@ -45,6 +55,11 @@ class SportDataRepositoryImpl(
 
     private val attemptsFlow = MutableSharedFlow<LoadState<SportAttempts>>(replay = 1)
     private val scoreFlow = MutableSharedFlow<LoadState<SportScore>>(replay = 1)
+    private val debtFlow = MutableSharedFlow<LoadState<SportDebt>>(replay = 1)
+    private val healthGroupFlow = MutableSharedFlow<LoadState<SportHealthGroup>>(replay = 1)
+
+    /** The kept debt answer: null until read from [debtStore] once per process (never in the demo). */
+    private val storedDebt = MutableStateFlow<StoredDebt?>(null)
 
     private val autoSignLimitsFlow =
         MutableSharedFlow<LoadState<SportAutoSignLimits>>(replay = 1)
@@ -60,6 +75,13 @@ class SportDataRepositoryImpl(
 
     override fun observeSportScore() = scoreFlow
     override fun observeSportAttempts() = attemptsFlow
+    override fun observeSportDebt() = debtFlow
+    override fun observeSportHealthGroup() = healthGroupFlow
+
+    override fun observeStoredSportDebt(): Flow<SportDebt?> = flow {
+        loadStoredDebt()
+        emitAll(storedDebt.filterNotNull().map { it.debt })
+    }.distinctUntilChanged()
 
     override fun observeSportAutoSignLimits() = autoSignLimitsFlow
     override fun observeSportQueueEntries() = queueEntriesFlow
@@ -88,6 +110,64 @@ class SportDataRepositoryImpl(
             throw cancellation
         } catch (error: Exception) {
             emitInSession(generation, attemptsFlow, LoadState.Error(error.toSportAppError()))
+        }
+    }
+
+    override suspend fun refreshSportDebt() {
+        val generation = currentGeneration()
+        if (demo.isActive()) {
+            keepDebt(generation, DemoSport.debt(), persist = false)
+            return
+        }
+        try {
+            val result = withContext(dispatchers.io) { myItmo.sport.getSportDebt().toModel() }
+            keepDebt(generation, result, persist = true)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            emitInSession(generation, debtFlow, LoadState.Error(error.toSportAppError()))
+        }
+    }
+
+    /** [debt] on screen and, unless the session changed meanwhile, kept for Сегодня; [persist] writes it to the file. */
+    private suspend fun keepDebt(generation: Long, debt: SportDebt, persist: Boolean) = sessionMutex.withLock {
+        if (generation != sessionGeneration) return@withLock
+        debtFlow.emit(LoadState.Content(debt))
+        if (persist) {
+            try {
+                withContext(dispatchers.io) { debtStore.write(debt) }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                // The file is a convenience for Сегодня: the answer in memory still counts.
+            }
+        }
+        storedDebt.value = StoredDebt(debt)
+    }
+
+    /** The kept answer once per process, under the session lock so a sign-out cannot interleave; none in the demo. */
+    private suspend fun loadStoredDebt() {
+        if (storedDebt.value != null) return
+        sessionMutex.withLock {
+            if (storedDebt.value != null) return@withLock
+            val read = if (demo.isActive()) null else withContext(dispatchers.io) { debtStore.read() }
+            storedDebt.value = StoredDebt(read)
+        }
+    }
+
+    override suspend fun refreshSportHealthGroup() {
+        val generation = currentGeneration()
+        if (demo.isActive()) {
+            emitInSession(generation, healthGroupFlow, LoadState.Content(DemoSport.healthGroup()))
+            return
+        }
+        try {
+            val result = withContext(dispatchers.io) { myItmo.sport.getSportHealthLevel().toModel() }
+            emitInSession(generation, healthGroupFlow, LoadState.Content(result))
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            emitInSession(generation, healthGroupFlow, LoadState.Error(error.toSportAppError()))
         }
     }
 
@@ -152,10 +232,10 @@ class SportDataRepositoryImpl(
         }
 
     /**
-     * Forgets the previous session's points, attempts, auto-sign limits, queues and friends' bookings, failures
-     * included: `Loading` makes the next entry of the sport tab load the points and attempts again, and the
-     * Backend-derived data is `Disabled` until the next session refreshes it, instead of showing another account's
-     * data or its expired session.
+     * Forgets the previous session's points, attempts, debt, health group, auto-sign limits, queues and friends'
+     * bookings, failures included, and removes the kept debt: `Loading` makes the next entry of the sport tab load the
+     * My ITMO data again, and the Backend-derived data is `Disabled` until the next session refreshes it, instead of
+     * showing another account's data or its expired session.
      */
     override suspend fun clearSessionData() = sessionMutex.withLock {
         sessionGeneration++
@@ -165,7 +245,20 @@ class SportDataRepositoryImpl(
         friendsBookingsFlow.emit(LoadState.Disabled)
         attemptsFlow.emit(LoadState.Loading)
         scoreFlow.emit(LoadState.Loading)
+        debtFlow.emit(LoadState.Loading)
+        healthGroupFlow.emit(LoadState.Loading)
+        try {
+            withContext(dispatchers.io) { debtStore.write(null) }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            // Nothing else to do: the answer in memory is gone below, and the next answer replaces the file.
+        }
+        storedDebt.value = StoredDebt(null)
     }
+
+    /** The kept debt answer; [debt] null when there is none yet. */
+    private class StoredDebt(val debt: SportDebt?)
 
     override suspend fun refreshSportQueues() {
         val generation = currentGeneration()

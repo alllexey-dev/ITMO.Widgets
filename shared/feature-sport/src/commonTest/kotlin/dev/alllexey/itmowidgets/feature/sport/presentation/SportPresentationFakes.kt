@@ -15,6 +15,8 @@ import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueueLesson
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportSectionDateState
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportSectionSlot
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportFilterCatalog
@@ -62,6 +64,9 @@ internal class FakeSportBookingRepository : SportBookingRepository {
 internal class FakeSportDataRepository : SportDataRepository {
     val score = MutableSharedFlow<LoadState<SportScore>>(replay = 1)
     val attempts = MutableSharedFlow<LoadState<SportAttempts>>(replay = 1)
+    val debt = MutableSharedFlow<LoadState<SportDebt>>(replay = 1)
+    val storedDebt = MutableStateFlow<SportDebt?>(null)
+    val healthGroup = MutableSharedFlow<LoadState<SportHealthGroup>>(replay = 1)
     var gate: CompletableDeferred<Unit> = CompletableDeferred(Unit)
     var limitsRefreshCount = 0
     var entriesRefreshCount = 0
@@ -72,6 +77,11 @@ internal class FakeSportDataRepository : SportDataRepository {
     override suspend fun refreshSportScore() = gate.await()
     override fun observeSportAttempts(): Flow<LoadState<SportAttempts>> = attempts
     override suspend fun refreshSportAttempts() = gate.await()
+    override fun observeSportDebt(): Flow<LoadState<SportDebt>> = debt
+    override suspend fun refreshSportDebt() = gate.await()
+    override fun observeStoredSportDebt(): Flow<SportDebt?> = storedDebt
+    override fun observeSportHealthGroup(): Flow<LoadState<SportHealthGroup>> = healthGroup
+    override suspend fun refreshSportHealthGroup() = gate.await()
     override fun observeSportAutoSignLimits(): Flow<LoadState<SportAutoSignLimits>> =
         flow { emit(LoadState.Content(limits)) }
     override suspend fun refreshSportAutoSignLimits() {

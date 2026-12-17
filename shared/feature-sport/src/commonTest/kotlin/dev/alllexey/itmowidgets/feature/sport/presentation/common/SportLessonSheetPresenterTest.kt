@@ -11,6 +11,7 @@ import dev.alllexey.itmowidgets.core.text.shortPersonName
 import dev.alllexey.itmowidgets.feature.sport.cards.SportCardFixtures
 import dev.alllexey.itmowidgets.feature.sport.domain.model.FriendSportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SectionName
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportCommon
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueueEntryStatus
 import dev.alllexey.itmowidgets.feature.sport.domain.model.UnavailableReason
@@ -68,6 +69,22 @@ class SportLessonSheetPresenterTest {
         assertTrue(SportCheck(SportCheckState.WAIT, res(SportStrings.sport_check_clash_allowed)) in sheet.conditions)
         assertEquals(res(SportStrings.sport_sheet_clash_unknown), sheet(lesson.copy(intersection = true)).clash)
         assertNull(sheet(lesson).clash)
+    }
+
+    @Test fun onlyThePlainSignUpSaysItSpendsAnAttemptAndHowManyAreLeft() {
+        val attempts = SportAttempts(total = 25, used = 12, free = 13, canSignIn = true)
+        fun note(item: SportCommon) =
+            SportLessonSheetPresenter.present(item.toDetailsArgs(), now, zone, attempts = attempts).actionNote
+
+        assertEquals(UiText.Plural(SportPlurals.sport_sheet_attempt_note, 13, listOf(13, 25)), note(lesson))
+        assertEquals(
+            res(SportStrings.sport_sheet_attempt_note_none),
+            SportLessonSheetPresenter.present(lesson.toDetailsArgs(), now, zone, attempts = attempts.copy(free = 0)).actionNote,
+        )
+        assertNull(SportLessonSheetPresenter.present(lesson.toDetailsArgs(), now, zone).actionNote, "no counter, no line")
+        val full = lesson.copy(available = 0, canSignIn = false, unavailableReasons = listOf(UnavailableReason.Full))
+        assertTrue(note(full) != null && note(full) != note(lesson), "a queue keeps its own note")
+        assertEquals(res(SportStrings.sport_sheet_booked_note), note(SportCardFixtures.booking()), "a cancellation spends nothing")
     }
 
     @Test fun everyOfferOfTheSheetMapsToItsOneAction() {

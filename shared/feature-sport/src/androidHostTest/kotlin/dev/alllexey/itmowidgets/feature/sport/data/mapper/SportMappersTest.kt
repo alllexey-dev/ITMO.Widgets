@@ -3,6 +3,9 @@ package dev.alllexey.itmowidgets.feature.sport.data.mapper
 import dev.alllexey.itmoapi.myitmo.sport.ChosenSportLesson
 import dev.alllexey.itmoapi.myitmo.sport.ChosenSportSection
 import dev.alllexey.itmoapi.myitmo.sport.SportAttendance
+import dev.alllexey.itmoapi.myitmo.sport.SportDebt as MyItmoSportDebt
+import dev.alllexey.itmoapi.myitmo.sport.SportHealthLevel
+import dev.alllexey.itmoapi.myitmo.sport.SportHealthLevelResponse
 import dev.alllexey.itmoapi.myitmo.sport.SportLessonGroup
 import dev.alllexey.itmoapi.myitmo.sport.SportLesson as MyItmoSportLesson
 import dev.alllexey.itmoapi.myitmo.sport.SportScore
@@ -10,6 +13,8 @@ import dev.alllexey.itmowidgets.client.sport.model.QueueEntryStatus
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignEntry
 import dev.alllexey.itmowidgets.client.sport.model.SportLessonDto
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SectionName
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueueEntryStatus
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -130,6 +135,28 @@ class SportMappersTest {
         )
 
         assertEquals(listOf(3L), section.toBookings().map { it.lessonId })
+    }
+
+    @Test
+    fun `a debt keeps the points and special attempts the server sends`() {
+        val debt = MyItmoSportDebt(havingDebt = true, neededScore = 12.5, freeAttempts = 2).toModel()
+
+        assertEquals(SportDebt(hasDebt = true, neededScore = 12.5, specialAttempts = 2), debt)
+    }
+
+    @Test
+    fun `no debt drops whatever numbers came with it, and nonsense numbers are dropped`() {
+        assertEquals(SportDebt(false), MyItmoSportDebt(havingDebt = false, neededScore = 5.0, freeAttempts = 1).toModel())
+        assertEquals(SportDebt(true), MyItmoSportDebt(havingDebt = true, neededScore = 0.0, freeAttempts = -1).toModel())
+        assertEquals(SportDebt(true), MyItmoSportDebt(havingDebt = true, neededScore = Double.NaN).toModel())
+    }
+
+    @Test
+    fun `the health group is the server name, trimmed`() {
+        val group = SportHealthLevelResponse(SportHealthLevel(name = " Основная группа здоровья ")).toModel()
+
+        assertEquals(SportHealthGroup("Основная группа здоровья"), group)
+        assertEquals("", SportHealthLevelResponse().toModel().name)
     }
 
     private fun lesson(building: Long?) =

@@ -3,7 +3,8 @@
 Synthetic answers, not captured university responses or account exports. They are
 copied unchanged from MyItmoApi (`M/`) commit `3a85bd82a9c9a6101ae0f8aeb85cc3ed12f7bf5e`
 (the MyItmoApi 2.0.0 sources) and read by
-`feature/sport/data/golden/SportGoldenTest.kt`.
+`feature/sport/data/golden/SportGoldenTest.kt` (the debt and health group ones by
+`feature/sport/data/repository/SportDebtSessionDataTest.kt`).
 
 | File | Source |
 |---|---|
@@ -22,6 +23,9 @@ copied unchanged from MyItmoApi (`M/`) commit `3a85bd82a9c9a6101ae0f8aeb85cc3ed1
 | `sign-out.json` | `M/fixtures/sport/sign-out.json` of MyItmoApi 2.5.2: a withdrawal is answered with a null result |
 | `calendar-booked.json` | not vendored: a personal calendar with the lessons 9001 and 9002 of the FCM fixtures |
 | `empty.json` | `M/kmp/fixtures/sport/empty.json` |
+| `debt.json` | `M/fixtures/sport/debt.json` of MyItmoApi 2.6.0: a debt with points and special attempts |
+| `debt-none.json` | `M/fixtures/sport/debt-none.json` of MyItmoApi 2.6.0: no debt, so no numbers |
+| `health-level.json` | `M/fixtures/sport/health-level.json` of MyItmoApi 2.6.0 |
 
 Backend sport and FCM fixtures are not copied: the tests read them by path from
 `shared/backend-client/src/commonTest/resources/contract/`.
