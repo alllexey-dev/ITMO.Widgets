@@ -31,7 +31,8 @@
 #   test about 2.5 minutes). A test that runs longer fails as timed out, so a hang never stalls the run.
 # - kn: Gradle on the same simulator, with --continue: a failing module does not hide the rest.
 # - sim: the simulator scripts/ios/screenshots.sh drives between runs; prints only the UDID on stdout.
-# - --ci: CI=true; deletes the simulator at the end.
+# - --ci: CI=true; deletes the simulator at the end; during build-for-testing prints the load, the swap and the
+#   heaviest processes every 5 minutes.
 # - The last line of a finished run is `test.sh: ios[-only|-ui|-kn|-build] PASS|FAIL <secs>s <sha7>[+dirty]`.
 # - Exit code: 0 pass, 1 fail, 2 refused (usage).
 
@@ -199,6 +200,21 @@ wait_for_notification_server() {
     2>&1 | tail -n 20 >&2
 }
 
+# Xcode prints a script phase's output only when the phase ends, so while Gradle builds the Kotlin framework the log
+# is silent and a stalled CI build looks the same as a slow one. With --ci, every 5 minutes of the build say the load,
+# the swap in use and the heaviest processes (docs/testing.md, iOS test timeouts).
+build_heartbeat() {
+  local napper=""
+  trap '[ -n "$napper" ] && kill "$napper" 2> /dev/null; exit 0' TERM
+  while :; do
+    sleep 300 &
+    napper=$!
+    wait "$napper"
+    note "still building: load $(sysctl -n vm.loadavg | tr -d '{}' | xargs), swap $(sysctl -n vm.swapusage | xargs)"
+    ps -Ao pcpu,pmem,rss,etime,command -r | head -n 6 | cut -c 1-180 >&2
+  done
+}
+
 run_xcode() { # label
   local results="iosApp/build/test-results" artifacts="$root/iosApp/build/snapshot-artifacts" bundle label=$1 class
   local allowance=120
@@ -239,7 +255,15 @@ run_xcode() { # label
     ITMO_BUILD_CHANNEL=custom
   )
   note "xcodebuild build-for-testing for $sim_name"
-  xcodebuild "${xcode_args[@]}" build-for-testing || return 1
+  local heartbeat="" build_rc
+  if [ "$ci" -eq 1 ]; then
+    build_heartbeat &
+    heartbeat=$!
+  fi
+  xcodebuild "${xcode_args[@]}" build-for-testing
+  build_rc=$?
+  [ -z "$heartbeat" ] || kill "$heartbeat" 2> /dev/null
+  [ "$build_rc" -eq 0 ] || return 1
   [ "$mode" != build ] || return 0
   if [ "$mode" = ui ]; then
     xcrun simctl bootstatus "$udid" -b > /dev/null || return 1
