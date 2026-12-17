@@ -474,7 +474,7 @@ final class NotificationServiceTests: XCTestCase {
 
     // MARK: Interruption level
 
-    /// What the user gets of an attempt: a booking or MyITMO's refusal alerts (`timeSensitive`, the default sound)
+    /// What the user gets of an attempt: a booking or MyITMO's refusal alerts (`active`, the default sound)
     /// whatever level Backend sent; an attempt that decided nothing keeps Backend's level, so a passive one stays a
     /// quiet card without a sound and a time-sensitive one from today's Backend stays loud; a full lesson, one booked
     /// already and an ended one are dropped, which iOS shows as Backend sent it until the filtering entitlement.
@@ -524,7 +524,7 @@ final class NotificationServiceTests: XCTestCase {
 
                 switch expected {
                 case .raised:
-                    XCTAssertEqual(shown.interruptionLevel, .timeSensitive, label)
+                    XCTAssertEqual(shown.interruptionLevel, .active, label)
                     XCTAssertEqual(shown.sound, .default, label)
                     XCTAssertEqual(shown.threadIdentifier, content.threadIdentifier, label)
                 case .backends:
@@ -578,7 +578,7 @@ final class NotificationServiceTests: XCTestCase {
 
         XCTAssertEqual(shown.count, 1)
         XCTAssertEqual(shown.first?.title, "Вы записаны на спорт")
-        XCTAssertEqual(shown.first?.interruptionLevel, .timeSensitive)
+        XCTAssertEqual(shown.first?.interruptionLevel, .active)
         XCTAssertEqual(shown.first?.sound, .default)
     }
 

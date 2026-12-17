@@ -480,16 +480,18 @@ older than an hour.
   filtering entitlement (a sport push would still book first); shows friendship pushes as Backend sent them, but a woman's acceptance of a request, whose body it rewrites in the feminine form (`notification_friend_accepted_female`, by the actor's `gender` in the payload; Backend's alert is masculine); books sport pushes through `SportPushBooker` on MyITMO and reports
   the outcome to Backend with the app's `X-App-Version` and `X-Client` (the install id from session-v1.json).
 - Sport alert level. A booking or MyITMO's refusal (`notification_sport_success`, `_failure`) is delivered
-  `timeSensitive` with the default sound, whatever `interruption-level` Backend sent. Every other outcome keeps
+  `active` with the default sound, whatever `interruption-level` Backend sent. Every other outcome keeps
   Backend's level: a failure before MyITMO's answer (`network`, `timeout`, `auth`, `myitmo_error`, a refusal whose
   calendar cannot be read, no ITMO.ID token) shows Backend's alert as sent, a passive one without its sound; a full
   lesson, one booked already and an ended one are dropped, which iOS shows as Backend sent them until the filtering
-  entitlement. The extension never lowers a level, so which attempts are quiet is Backend's choice
+  entitlement. The extension never makes an attempt quieter, so which attempts are quiet is Backend's choice
   ([notifications](features/notifications.md#ios-sport-alert)). When the time limit comes first, Backend's alert is
   delivered at Backend's level, or, once MyITMO has answered, the raised booking or refusal. The request identifier,
   so Backend's `apns-collapse-id`, and the thread are never changed: repeated attempts of an entry replace one card.
-  Neither the app nor the extension declares `com.apple.developer.usernotifications.time-sensitive`, so iOS treats
-  `timeSensitive` as `active`: a banner with a sound, but not through a Focus or past Scheduled Summary.
+  The outcome is `active` on purpose, not Time Sensitive (owner, 2026-12-17): a banner with a sound that does not
+  pass a Focus or Scheduled Summary, since nothing is left to do about a booking that is already made. No target
+  declares `com.apple.developer.usernotifications.time-sensitive`, so a `time-sensitive` push of Backend is shown
+  as an active one too.
 - Attempt reports. A sport push's `attempt` key (read by name, like `recipient_isu`) makes the extension send one
   attempt report per lesson ([notifications](features/notifications.md#attempt-reports)): `receivedAt` is when
   `didReceive` ran, `priority` and `originalPriority` are left out (APNs has no FCM priority), the reason of a failed

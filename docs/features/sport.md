@@ -150,7 +150,7 @@ waits for the viewer's queues and friends that only the sport tab refreshes.
   report for Backend in a `SportAttemptReportQueue`, after the lesson's own calls: `Booked`, `Rejected` and `Full` as
   they are, `RetryLater` (and an unclassified failure) as `FAILED` with the reason its cause tells, an ended or
   malformed lesson and a refused one that is booked already as `SKIPPED`. Mapping and delivery: [notifications](notifications.md#attempt-reports).
-- iOS shows a booking or a refusal `timeSensitive` with a sound and leaves every other attempt at the level Backend
+- iOS shows a booking or a refusal as an `active` alert with a sound and leaves every other attempt at the level Backend
   sent it ([iOS sport alert](notifications.md#ios-sport-alert)).
 - Android adapter: `SportSignPushHandler` (free and auto instances as named `FcmPayloadHandler`s, run by
   `FcmMessageWorker`). See [notifications](notifications.md).

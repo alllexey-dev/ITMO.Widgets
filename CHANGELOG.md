@@ -18,7 +18,7 @@ publication or deployment.
 - For developers: route `AppRoutes.Scholarship`, entry action `ACTION_OPEN_SCHOLARSHIP`, `AppIcon.ACCOUNT_BALANCE`;
   MyItmoApi 2.8.0 (`getScholarshipPayouts`, `getScholarshipAssignments`).
 
-- Sport queue on iOS: a booking or My ITMO's refusal now always alerts (Time Sensitive, with a sound), even when
+- Sport queue on iOS: a booking or My ITMO's refusal now always alerts (a banner with a sound; it respects a Focus), even when
   Backend sends the attempt as a passive notification; an attempt that decided nothing stays at the level Backend
   sent, a passive one without a sound, so a later Backend can make those attempts quiet cards. When the extension's
   time runs out after My ITMO answered, the booking or refusal is shown instead of `Освободилось место на занятии`

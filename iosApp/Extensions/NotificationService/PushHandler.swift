@@ -16,11 +16,12 @@ import UserNotifications
 ///   "a place is free"; a full lesson, or nothing left to book, is dropped, as Android shows nothing. Every booking
 ///   and refusal is also left for the bell in the App Group. With Backend's `attempt` key the booking's attempt report
 ///   goes to Backend too (`SportPushBooker`); a push dropped above is never reported.
-/// - Sport, the level: a booking or MyITMO's refusal is raised to `timeSensitive` with the default sound, whatever
-///   level Backend sent, since that is what the user waits for. Every other outcome keeps Backend's level, a passive
-///   one without a sound: the extension never lowers a level, so Backend alone decides which attempts are quiet
-///   (docs/features/notifications.md, iOS sport alert). The request identifier, so Backend's `apns-collapse-id`,
-///   stays the system's.
+/// - Sport, the level: a booking or MyITMO's refusal is delivered `active` with the default sound, whatever level
+///   Backend sent, since that is what the user waits for; not Time Sensitive, so it respects a Focus and Scheduled
+///   Summary (the owner's choice: nothing is left to do about a booking that is already made). Every other outcome
+///   keeps Backend's level, a passive one without a sound: the extension never makes an attempt quieter, so Backend
+///   alone decides which attempts are quiet (docs/features/notifications.md, iOS sport alert). The request
+///   identifier, so Backend's `apns-collapse-id`, stays the system's.
 /// - A type the user turned off in the app (`disabledPushes` of session-v1.json), with `honorsDisabledPushes` only:
 ///   dropped; a sport push still books and leaves its result for the bell.
 struct PushHandler {
@@ -88,7 +89,7 @@ struct PushHandler {
     /// the sound are raised over a passive attempt.
     static func rewritten(_ content: UNNotificationContent, with notice: SportSignNotice) -> UNNotificationContent {
         guard let mutable = content.mutableCopy() as? UNMutableNotificationContent else { return content }
-        mutable.interruptionLevel = .timeSensitive
+        mutable.interruptionLevel = .active
         mutable.sound = .default
         mutable.title = String(localized: notice.booked ? .notificationSportSuccess : .notificationSportFailure)
         let start = lessonTime.string(from: notice.start)
