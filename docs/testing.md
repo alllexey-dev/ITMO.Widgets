@@ -231,6 +231,12 @@ scripts/ios/test.sh --cleanup                                  # delete this che
 - The last line is `test.sh: ios[-only|-ui|-kn|-build] PASS|FAIL <secs>s <sha>`.
 - Every test has an execution time allowance, so a hung test fails and the run
   goes on ([iOS test timeouts](#ios-test-timeouts)).
+- Xcode prints a script phase's output only when the phase ends, so the log is
+  silent while Gradle builds the Kotlin framework. With `--ci` the script says
+  every 5 minutes of `build-for-testing` what the runner is doing
+  (`test.sh: still building: load ..., swap ...` and the heaviest processes), so
+  a build that stalls until the job's time limit shows where it stood. The
+  time allowance above covers tests only, not the build.
 
 ### iOS test timeouts
 

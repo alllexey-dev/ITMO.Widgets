@@ -18,6 +18,11 @@ publication or deployment.
 - For developers: route `AppRoutes.Scholarship`, entry action `ACTION_OPEN_SCHOLARSHIP`, `AppIcon.ACCOUNT_BALANCE`;
   MyItmoApi 2.8.0 (`getScholarshipPayouts`, `getScholarshipAssignments`).
 
+- Sport queue on iOS: a booking or My ITMO's refusal now always alerts (Time Sensitive, with a sound), even when
+  Backend sends the attempt as a passive notification; an attempt that decided nothing stays at the level Backend
+  sent, a passive one without a sound, so a later Backend can make those attempts quiet cards. When the extension's
+  time runs out after My ITMO answered, the booking or refusal is shown instead of `Освободилось место на занятии`
+  (#792) ([docs](docs/features/notifications.md#ios-sport-alert)).
 - Session on Android and iOS: while `Сдано N из M` shows in Зачётка, the hero also names the next exam or credit
   from the own schedule under it, `Ближайший экзамен` with the subject, `пт, 15 января, 10:00 · 1229, Ломо` and
   the consultation before it; a tap opens the subject. The subject page's `Баллы` lists that subject's exam or credit
@@ -167,6 +172,9 @@ publication or deployment.
 - For developers: an iOS test that hangs no longer stalls `scripts/ios/test.sh`: each test has an execution time
   allowance (2 minutes, 10 in `ui`), after which it fails with a spindump in the result bundle and the run goes on
   ([docs](docs/testing.md#ios-test-timeouts)).
+- For developers: in CI `scripts/ios/test.sh` says every 5 minutes of the build what the runner is doing (load, swap,
+  the heaviest processes), so an iOS build that stalls until the job's time limit shows where it stood
+  ([docs](docs/testing.md#ci)).
 
 ## 2.3.9 — 2026-12-13
 

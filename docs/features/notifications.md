@@ -265,3 +265,19 @@ See [iOS app](../ios.md#notifications) and
   off in the app (`disabledPushes` of session-v1.json, written by
   `SessionSnapshotSync`) are ignored and their switches hidden
   ([settings](../settings.md#notifications)).
+
+### iOS sport alert
+
+Backend sets the sport queue alert's `interruption-level`, `sound` and `apns-collapse-id`; the notification service
+only raises ([iOS app](../ios.md#notifications)).
+
+| Outcome of the attempt | Delivered |
+|---|---|
+| booked (`BOOKED`) | `Вы записаны на спорт`, `timeSensitive`, default sound |
+| MyITMO's refusal (`REJECTED`, the calendar does not have the lesson) | `Не удалось записать на спорт`, `timeSensitive`, default sound |
+| no decision (`FAILED`: `network`, `timeout`, `auth`, `myitmo_error`; no ITMO.ID token) | Backend's alert at Backend's level; a passive one without a sound |
+| full (`FULL`), booked already, ended or malformed (`SKIPPED`) | dropped: Backend's alert as sent until the filtering entitlement |
+| the extension's time ran out | the booking or refusal if MyITMO answered, else Backend's alert at its level |
+
+A Backend that sends the attempt `time-sensitive` keeps every attempt loud; one that sends it `passive` leaves the
+attempts that decided nothing as quiet cards, one per entry by `apns-collapse-id`, and only the outcome alerts.

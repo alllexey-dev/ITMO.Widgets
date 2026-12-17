@@ -472,13 +472,122 @@ final class NotificationServiceTests: XCTestCase {
         XCTAssertEqual(store.read(name: name), "synthetic-rotated")
     }
 
+    // MARK: Interruption level
+
+    /// What the user gets of an attempt: a booking or MyITMO's refusal alerts (`timeSensitive`, the default sound)
+    /// whatever level Backend sent; an attempt that decided nothing keeps Backend's level, so a passive one stays a
+    /// quiet card without a sound and a time-sensitive one from today's Backend stays loud; a full lesson, one booked
+    /// already and an ended one are dropped, which iOS shows as Backend sent it until the filtering entitlement.
+    func testOnlyABookingOrARefusalRaisesTheLevel() async throws {
+        enum Shown { case raised, backends, dropped }
+        let refusal = FakeTransport.Answer.reply(400, try fixture("sign-in-error", "json"))
+        let later = Self.now.addingTimeInterval(7 * 86_400)
+        let cases: [(String, Shown, (NotificationServiceTests) throws -> Void)] = [
+            ("booked", .raised, { $0.transport.answers[Self.signUp] = .reply(200, try $0.fixture("lessons", "json")) }),
+            ("rejected", .raised, { $0.transport.answers[Self.signUp] = refusal }),
+            ("rejected, booked already", .dropped, {
+                $0.transport.answers[Self.signUp] = refusal
+                $0.transport.answers[FakeTransport.calendar] = .reply(200, try $0.fixture("calendar-booked", "json"))
+            }),
+            ("rejected, calendar unread", .backends, {
+                $0.transport.answers[Self.signUp] = refusal
+                $0.transport.answers[FakeTransport.calendar] = .reply(502, Data("<html>Bad Gateway</html>".utf8))
+            }),
+            ("full", .dropped, { $0.transport.answers[Self.signUp] = .reply(400, Self.refusal(Self.noCapacity)) }),
+            ("network", .backends, { $0.transport.answers[Self.signUp] = .network }),
+            ("timeout", .backends, { $0.transport.answers[Self.signUp] = .timeout }),
+            ("auth", .backends, { $0.transport.answers[Self.signUp] = .reply(401, Data()) }),
+            ("myitmo_error", .backends, {
+                $0.transport.answers[Self.signUp] = .reply(502, Data("<html>Bad Gateway</html>".utf8))
+            }),
+            ("no token", .backends, {
+                $0.tokens.value = Self.tokenValue(access: "expired-access", expiresIn: -60)
+                $0.transport.answers[Self.tokenRefresh] = .reply(400, Data(#"{"error":"invalid_grant"}"#.utf8))
+            }),
+            ("lesson ended", .dropped, {
+                $0.tokens.value = MyItmoTokens(
+                    accessToken: "synthetic-access", accessExpiresAt: later.addingTimeInterval(3600),
+                    refreshToken: "synthetic-refresh", refreshExpiresAt: later.addingTimeInterval(86_400),
+                    idToken: "synthetic-id"
+                ).serialized
+            }),
+        ]
+        for (name, expected, setUp) in cases {
+            for level in [UNNotificationInterruptionLevel.passive, .timeSensitive] {
+                let label = "\(name), \(level == .passive ? "passive" : "time-sensitive")"
+                transport = FakeTransport()
+                tokens = FakeTokenItem(Self.tokenValue(access: "synthetic-access", expiresIn: 3600))
+                try setUp(self)
+                let content = try push("SPORT_FREE_SIGN_LESSONS_PAYLOAD", level: level, sound: .default)
+
+                let shown = await handler(now: name == "lesson ended" ? later : Self.now).handle(content)
+
+                switch expected {
+                case .raised:
+                    XCTAssertEqual(shown.interruptionLevel, .timeSensitive, label)
+                    XCTAssertEqual(shown.sound, .default, label)
+                    XCTAssertEqual(shown.threadIdentifier, content.threadIdentifier, label)
+                case .backends:
+                    XCTAssertEqual(shown.title, Self.placeFree, label)
+                    XCTAssertEqual(shown.interruptionLevel, level, label)
+                    XCTAssertEqual(shown.sound, level == .passive ? nil : UNNotificationSound.default, label)
+                case .dropped:
+                    XCTAssertTrue(shown.title.isEmpty && shown.body.isEmpty, label)
+                }
+            }
+        }
+    }
+
+    /// The agent's booking and the other types are not attempts: Backend's level stays as sent.
+    func testOtherPushesKeepBackendsLevel() async throws {
+        for name in ["SPORT_AGENT_BOOKED_PAYLOAD", "FRIENDSHIP_EVENT_PAYLOAD", "DEVICE_CONNECTED_PAYLOAD"] {
+            let shown = await handler().handle(try push(name, level: .passive, sound: nil))
+            XCTAssertEqual(shown.interruptionLevel, .passive, name)
+            XCTAssertNil(shown.sound, name)
+        }
+    }
+
     // MARK: Time limit
 
+    /// Before MyITMO answers, the time limit delivers Backend's alert at Backend's level: the outcome is unknown and
+    /// Backend's next attempt retries.
     func testTheTimeLimitDeliversBackendsAlertOnce() async throws {
-        transport.answers[Self.signUp] = .hang
+        for level in [UNNotificationInterruptionLevel.passive, .timeSensitive] {
+            transport = FakeTransport()
+            transport.answers[Self.signUp] = .hang
+            let content = try push("SPORT_FREE_SIGN_LESSONS_PAYLOAD", level: level, sound: nil)
+
+            let shown = try await deliveredAtTheTimeLimit(content) { !$0.isEmpty }
+
+            XCTAssertEqual(shown.count, 1, "one delivery, whichever comes first")
+            XCTAssertEqual(shown.first?.title, Self.placeFree)
+            XCTAssertEqual(shown.first?.interruptionLevel, level)
+        }
+    }
+
+    /// A booking MyITMO confirmed is what the time limit delivers, raised, though Backend's settle and the report
+    /// still hang: a passive attempt that booked never stays quiet.
+    func testTheTimeLimitAfterABookingDeliversTheBooking() async throws {
+        let settle = "backend POST /api/sport/free-sign/lesson/9001/mark-satisfied"
+        transport.answers[Self.signUp] = .reply(200, try fixture("lessons", "json"))
+        transport.answers[settle] = .hang
+        transport.answers[Self.attemptReport] = .hang
+        let content = try push("SPORT_FREE_SIGN_LESSONS_PAYLOAD", level: .passive, sound: nil)
+
+        let shown = try await deliveredAtTheTimeLimit(content) { $0.contains(settle) }
+
+        XCTAssertEqual(shown.count, 1)
+        XCTAssertEqual(shown.first?.title, "Вы записаны на спорт")
+        XCTAssertEqual(shown.first?.interruptionLevel, .timeSensitive)
+        XCTAssertEqual(shown.first?.sound, .default)
+    }
+
+    /// Runs the extension on `content` and ends its time once `reached` holds for the requests sent.
+    private func deliveredAtTheTimeLimit(
+        _ content: UNNotificationContent, reached: ([String]) -> Bool
+    ) async throws -> [UNNotificationContent] {
         let service = NotificationService()
         service.makeHandler = { [self] in handler() }
-        let content = try push("SPORT_FREE_SIGN_LESSONS_PAYLOAD")
         let delivered = expectation(description: "delivered")
         var shown: [UNNotificationContent] = []
 
@@ -486,15 +595,13 @@ final class NotificationServiceTests: XCTestCase {
             shown.append($0)
             delivered.fulfill()
         }
-        for _ in 0..<200 where transport.requests.isEmpty {
+        for _ in 0..<200 where !reached(transport.requests) {
             try await Task.sleep(nanoseconds: 10_000_000)
         }
         service.serviceExtensionTimeWillExpire()
         await fulfillment(of: [delivered], timeout: 5)
         try await Task.sleep(nanoseconds: 300_000_000)
-
-        XCTAssertEqual(shown.count, 1, "one delivery, whichever comes first")
-        XCTAssertEqual(shown.first?.title, Self.placeFree)
+        return shown
     }
 
     // MARK: Fixtures
@@ -563,8 +670,11 @@ final class NotificationServiceTests: XCTestCase {
         )
     }
 
-    /// Backend's alert for the envelope in `contract/fcm/<name>.json`: `data` as the JSON string FCM passes.
-    private func push(_ name: String) throws -> UNMutableNotificationContent {
+    /// Backend's alert for the envelope in `contract/fcm/<name>.json`: `data` as the JSON string FCM passes, at
+    /// `level` with `sound` (`interruption-level` and `sound` of the `aps` dictionary).
+    private func push(
+        _ name: String, level: UNNotificationInterruptionLevel = .active, sound: UNNotificationSound? = nil
+    ) throws -> UNMutableNotificationContent {
         let url = try XCTUnwrap(bundle.url(forResource: name, withExtension: "json", subdirectory: "fcm"))
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         let data = try JSONSerialization.data(withJSONObject: try XCTUnwrap(fixture["data"]))
@@ -572,6 +682,8 @@ final class NotificationServiceTests: XCTestCase {
         content.title = Self.placeFree
         content.body = "Плавание, 07.10 10:00"
         content.threadIdentifier = "sport"
+        content.interruptionLevel = level
+        content.sound = sound
         content.userInfo = [
             "data": String(decoding: data, as: UTF8.self),
             "recipient_isu": fixture["recipient_isu"] ?? ""
