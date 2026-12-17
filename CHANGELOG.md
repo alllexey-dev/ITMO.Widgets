@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- For developers: `scripts/sync-backend-contract.sh` reads Backend's contract from either layout of the commit it is
+  given: `contract/` at the root since Backend's Go port, with the version taken from the nearest release tag, and
+  `src/test/resources/contract/` with the `build.gradle.kts` version for a commit of the Kotlin Backend. The
+  vendored copy is unchanged.
 - `Стипендия` in Профиль on Android and iOS: like `Оплата обучения`, the row shows no amount, and it opens the
   assigned scholarships with their periods and the payments by month with each month's total; a tap on a payment
   unfolds what it was made of. Earlier academic years fold into `Прошлые годы`. Kept on the phone for offline; the
