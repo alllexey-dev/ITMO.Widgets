@@ -33,6 +33,16 @@
     <string name="requests_catalog_empty_title">No certificates yet</string>
     <string name="requests_catalog_empty_text">My ITMO offers no certificates you can order in the app right now</string>
     <string name="requests_catalog_on_website">Opens the My ITMO website</string>
+    <string name="requests_catalog_search_hint">Search requests</string>
+    <string name="requests_catalog_search_clear">Clear search</string>
+    <string name="requests_catalog_search_empty_title">Nothing found</string>
+    <string name="requests_catalog_search_empty_text">Check the starts of the words or find the request in the list of categories</string>
+    <plurals name="requests_catalog_count">
+        <item quantity="one">%1$d request</item>
+        <item quantity="other">%1$d requests</item>
+    </plurals>
+    <string name="requests_catalog_group_expanded">expanded</string>
+    <string name="requests_catalog_group_collapsed">collapsed</string>
     <string name="requests_form_units">Handled by: %1$s</string>
     <string name="requests_form_next">Next</string>
     <string name="requests_form_pick">Choose</string>

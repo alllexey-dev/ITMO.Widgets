@@ -36,6 +36,10 @@ struct ItmoRow<Leading: View, Accessory: View>: View {
     var danger = false
     var pill: ItmoPill?
     var action: (() -> Void)?
+    /// At most this many lines of the title, then an ellipsis (a request template's name).
+    var titleLineLimit: Int?
+    /// The title in `titleMedium`, for a row that heads the rows under it (a category of `requests_new`).
+    var titleEmphasized = false
     @ViewBuilder var leading: Leading
     @ViewBuilder var accessory: Accessory
 
@@ -56,8 +60,9 @@ struct ItmoRow<Leading: View, Accessory: View>: View {
             leading
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: title)
-                    .font(.itmo(.bodyLarge))
+                    .font(titleEmphasized ? .itmo(.titleMedium, emphasized: true) : .itmo(.bodyLarge))
                     .foregroundStyle(danger ? ItmoColor.error : Color.primary)
+                    .lineLimit(titleLineLimit)
                 if let subtitle {
                     Text(verbatim: subtitle)
                         .font(.itmo(.bodyMedium))
@@ -131,8 +136,19 @@ extension ItmoRow where Leading == ItmoRowIcon?, Accessory == EmptyView {
     func accessory<A: View>(@ViewBuilder _ view: () -> A) -> ItmoRow<ItmoRowIcon?, A> {
         ItmoRow<ItmoRowIcon?, A>(
             title: title, subtitle: subtitle, trailing: trailing, badge: badge, chevron: chevron, danger: danger,
-            pill: pill, action: action, leading: { leading }, accessory: view
+            pill: pill, action: action, titleLineLimit: titleLineLimit, titleEmphasized: titleEmphasized,
+            leading: { leading }, accessory: view
         )
+    }
+}
+
+extension ItmoRow {
+    /// The same row with its title cut after `limit` lines and, when `emphasized`, in `titleMedium`.
+    func title(lineLimit limit: Int?, emphasized: Bool = false) -> ItmoRow {
+        var row = self
+        row.titleLineLimit = limit
+        row.titleEmphasized = emphasized
+        return row
     }
 }
 

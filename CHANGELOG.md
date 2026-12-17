@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- `Новая заявка` on Android and iOS is readable with My ITMO's long catalog: `Поиск заявки` on top finds a request
+  by the starts of the words of its name or category, in any order (`спр мест`), and shows each with its category;
+  without a query the screen opens with every category folded, `Заказ документов` first, each header showing how
+  many requests it has and unfolding its category in place. Long names take at most three lines
+  ([docs](docs/features/requests.md#new-request)).
 - Own room bookings in the schedule, Сегодня and the schedule widgets on Android and iOS: a row of its day with the
   room and the event, `ждёт согласования` until agreed, rejected and cancelled ones left out; never the next lesson
   and not counted; a tap opens the room on the map. `Брони аудиторий` in Настройки -> Разделы turns the rows off

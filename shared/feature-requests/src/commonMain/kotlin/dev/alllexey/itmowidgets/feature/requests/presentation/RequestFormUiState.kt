@@ -5,9 +5,13 @@ import dev.alllexey.itmowidgets.core.text.UiText
 
 /**
  * `Новая заявка` (docs/features/requests.md#new-request): My ITMO's templates grouped by its categories, the native
- * ones opening the form, the others my.itmo.ru.
+ * ones opening the form, the others my.itmo.ru. [query] is the search field's text, kept while the screen lives (a
+ * rotation, a fold, a form opened and closed) and never stored.
  */
-data class RequestCatalogUiState(val content: RequestCatalogContent = RequestCatalogContent.Loading)
+data class RequestCatalogUiState(
+    val content: RequestCatalogContent = RequestCatalogContent.Loading,
+    val query: String = "",
+)
 
 sealed interface RequestCatalogContent {
     data object Loading : RequestCatalogContent
@@ -18,17 +22,38 @@ sealed interface RequestCatalogContent {
     /** My ITMO's catalog lists no template now (in the demo: none of the native ones). */
     data object Empty : RequestCatalogContent
 
-    data class Shown(val sections: List<RequestCatalogSection>) : RequestCatalogContent
+    /**
+     * The catalog: [groups] are its categories, `Заказ документов` first, each folded or unfolded; [results] are the
+     * templates the query finds, in the groups' order, or null while the query has no word (the screen shows the
+     * groups then). An empty [results] is `Ничего не найдено`.
+     */
+    data class Shown(val groups: List<RequestCatalogGroup>, val results: List<RequestCatalogRow>?) : RequestCatalogContent
 }
 
-/** A category of My ITMO's catalog: [title] its name, [rows] its templates in its order. */
-data class RequestCatalogSection(val title: String, val rows: List<RequestCatalogRow>)
+/**
+ * A category of My ITMO's catalog: [key] names it for a toggle, [title] its name, [rows] its templates in My ITMO's
+ * order, [count] (`17 заявок`) what a screen reader says after the title. Its rows show only while [expanded].
+ */
+data class RequestCatalogGroup(
+    val key: String,
+    val title: String,
+    val rows: List<RequestCatalogRow>,
+    val expanded: Boolean,
+    val count: UiText,
+)
 
 /**
- * A template: [name] as My ITMO writes it, [route] what a tap opens: the native form, or for a template the app does
- * not file itself ([website]) its page on my.itmo.ru in the app's browser.
+ * A template: [name] as My ITMO writes it, [category] its group's name (the supporting text of a search result),
+ * [route] what a tap opens: the native form, or for a template the app does not file itself ([website]) its page on
+ * my.itmo.ru in the app's browser.
  */
-data class RequestCatalogRow(val templateId: Long, val name: String, val route: AppRoute, val website: Boolean = false)
+data class RequestCatalogRow(
+    val templateId: Long,
+    val name: String,
+    val category: String,
+    val route: AppRoute,
+    val website: Boolean = false,
+)
 
 /** The native form of one template (docs/features/requests.md#form), one step at a time. */
 data class RequestFormUiState(val content: RequestFormContent = RequestFormContent.Loading)

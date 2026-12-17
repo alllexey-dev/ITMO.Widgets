@@ -183,7 +183,27 @@ app.
 `AppRoutes.RequestCatalog`, a screen titled `Новая заявка` pushed from the list's `+` in the header and from the
 button of its empty state, over `RequestCatalogViewModel` (Android `ui/RequestCatalogScreen.kt`, iOS
 `RequestCatalogScreen.swift`). It lists every template of my.itmo's live catalog (`requests.getRequestCatalog()`), in
-my.itmo's names, categories (section headers) and order:
+my.itmo's names, categories and order. The live catalog is long (86 templates in 16 categories on 2026-12-17), so the
+screen folds it and searches it; `RequestCatalogPresenter` builds the state, the view model keeps the query and the
+unfolded categories while the screen lives (a rotation, a fold, a form opened and closed), never across launches.
+
+- **Search.** `Поиск заявки` stays on top while the list scrolls, shown only over a list (not over loading, an error
+  or an empty catalog). A query matches a template when each of its words starts a word of the template's name or
+  of its category, in any order, letter case and `ё` aside (`спр мест` finds `Справка с места учебы`, `здоров` every
+  template of `Здоровье`); a word is a run of letters and digits (`RequestCatalogMatcher`). The results are one flat
+  list in the groups' order, each row with its category under the name; none is `Ничего не найдено` with a hint. A
+  query without a word shows the groups.
+- **Groups.** Without a query each category is a group headed by its name, its number of templates and an arrow; a
+  tap on the header unfolds or folds it in place (the group grows on the motion scheme's spatial spring on Android,
+  a spring on iOS; at once under reduced motion). TalkBack and VoiceOver read the header as a heading button with
+  `Заказ документов, 17 заявок` and `развёрнуто` or `свёрнуто`.
+- **The first view.** Every category is folded, so the first screen lists them all instead of one long group;
+  `Заказ документов`, where the certificates are, comes first and the others follow in my.itmo's order. The category
+  is the one holding most of the certificates' template ids (`RequestCatalogPresenter.CERTIFICATES`, the native ones
+  as read on 2026-12-15), else the one named `Заказ документов`; without either the order is my.itmo's. My ITMO's
+  catalog has a category id too, but its value for this category was never read. A catalog of at most 12 templates
+  (the demo's) opens with every category unfolded.
+- A template's name takes at most three lines and then ends in an ellipsis.
 
 - a **native template** (below) has a chevron and opens the form;
 - any other (`RequestCatalogRow.website`) is filed on my.itmo.ru: a template outside the whitelist, which covers a
@@ -194,7 +214,7 @@ my.itmo's names, categories (section headers) and order:
   `RequestCatalogTemplate` has the id, the name, the category and an undocumented `type`, seen null), so a v2
   template opens by its id too; whether the site resolves every v2 template by id was not checked.
 - In the demo only the native templates are listed (`RequestFormRepositoryImpl.catalog`): `ShellGate` refuses
-  my.itmo.ru pages there.
+  my.itmo.ru pages there. The search works there too.
 
 The native templates are a whitelist, `NativeRequestTemplates.IDS`: 2706, 2846, 3146, 3706, 2966 and 7826. A
 whitelisted id the live catalog lacks is simply absent; when the catalog lists nothing the screen says `Справок пока
@@ -317,7 +337,8 @@ and two that are not native, which the demo's catalog does not list) and `Отп
 required), and `К заявкам` closes the catalog with `AppRouter.close`. Snapshot tests:
 `iosApp/Tests/SnapshotTests/Features/RequestsSnapshotTests.swift` over `RequestsSamples` and `RequestSheetSamples`,
 the list and the sheet also at AX1, the sheet with a refused cancel, a withdrawn request and a lost answer; `RequestFormSnapshotTests.swift` over `RequestFormSamples`, every step and
-result, the catalog and the form also at AX1.
+result, the catalog and the form also at AX1; the catalog also long (`RequestCatalogFixture`, made up: 16 categories,
+86 templates) as it opens (folded), its first screen at AX1, with a middle category unfolded, searched and with nothing found.
 
 ## Tests
 
@@ -342,7 +363,12 @@ result, the catalog and the form also at AX1.
   fields, a lost answer with the request in the list, not in it (500, 502) and a list that fails then a recheck,
   named errors, a refusal as written, offline sending nothing, Back, and `toString` without values.
   `RequestsDemoGateTest` also opens the demo catalog and forms and checks that the demo submit sends nothing.
-  `RequestFormScreenTest`: texts, touch targets, a picker, `Далее` and `Отправить`.
+  `RequestFormScreenTest`: texts, touch targets, a picker, `Далее` and `Отправить`; the catalog's headers (heading,
+  count and state for TalkBack, the toggle), the search field and its results, no field without a list.
+- `RequestCatalogTest`: the matcher (word starts in any order, `ё`, punctuation, the category, a query without
+  words), the results' order, the documents category found by its templates, by its name or absent, a long catalog
+  folded and a small one unfolded, and the view model (folded at first, toggles, a query and its clearing keeping
+  the folding, a failed catalog and its retry).
 - `RequestCancelTest`: the real client over the `MockEngine` with the fixtures in `myitmo/requests/cancel/`: the
   button only from my.itmo's open answer, the question naming the request and `Назад` sending nothing, one `DELETE`
   with the list read before and after, no bell event for the own cancellation, a refusal as written, a list that

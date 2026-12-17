@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.presentation.GroupPosition
 import dev.alllexey.itmowidgets.designsystem.components.groups.GroupSurface
@@ -76,7 +77,8 @@ fun ListGroup(modifier: Modifier = Modifier, build: ListGroupScope.() -> Unit) {
  * an [accessory] (a check, a lock, a small button) and a chevron when [chevron]. [danger] turns the title and icon to
  * the error colour (`Удалить аккаунт`). With [onClick] the whole row is the target. [onLongClick] is a second action of
  * the row on a long press, named for accessibility services by [onLongClickLabel]; it works without [onClick] too,
- * and then the row is no button.
+ * and then the row is no button. [titleMaxLines] cuts a long title with an ellipsis (a request template's name);
+ * [titleEmphasized] sets it in `titleMedium`, for a row that heads the rows under it (a category of `Новая заявка`).
  */
 @Composable
 fun ListRow(
@@ -95,6 +97,8 @@ fun ListRow(
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
+    titleMaxLines: Int = Int.MAX_VALUE,
+    titleEmphasized: Boolean = false,
 ) {
     val haptic = LocalHapticFeedback.current
     val longClick by rememberUpdatedState(onLongClick)
@@ -124,7 +128,9 @@ fun ListRow(
             Text(
                 title,
                 color = if (danger) ItmoTheme.colorScheme.error else ItmoTheme.colorScheme.onSurface,
-                style = ItmoTheme.typography.bodyLarge,
+                style = if (titleEmphasized) ItmoTheme.typography.titleMedium else ItmoTheme.typography.bodyLarge,
+                maxLines = titleMaxLines,
+                overflow = TextOverflow.Ellipsis,
             )
             if (subtitle != null) {
                 Text(subtitle, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)

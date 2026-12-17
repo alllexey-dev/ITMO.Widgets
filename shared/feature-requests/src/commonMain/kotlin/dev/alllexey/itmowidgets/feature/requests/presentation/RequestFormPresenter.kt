@@ -6,8 +6,6 @@ import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.htmlText
 import dev.alllexey.itmowidgets.core.text.toUiText
-import dev.alllexey.itmowidgets.feature.requests.domain.NativeRequestTemplates
-import dev.alllexey.itmowidgets.feature.requests.domain.RequestCatalogEntry
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestForm
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormField
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormFieldKind
@@ -18,28 +16,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 
-/** Builds every text of the catalog and the form, so Compose and SwiftUI only lay them out. */
+/** Builds every text of the form, so Compose and SwiftUI only lay them out; the catalog is [RequestCatalogPresenter]. */
 internal object RequestFormPresenter {
-
-    /**
-     * Every template of [entries] in My ITMO's order, under its categories: a native one ([NativeRequestTemplates])
-     * opens the form, any other (a template outside the whitelist: a file to attach, repeated fields, a v2 form)
-     * its page on my.itmo.ru ([website]). The demo's repository lists only the native ones.
-     */
-    fun catalog(entries: List<RequestCatalogEntry>): RequestCatalogContent {
-        val sections = entries
-            .distinctBy { it.id }
-            .groupBy { it.category }
-            .map { (category, rows) -> RequestCatalogSection(category, rows.map(::catalogRow)) }
-        return if (sections.isEmpty()) RequestCatalogContent.Empty else RequestCatalogContent.Shown(sections)
-    }
-
-    private fun catalogRow(entry: RequestCatalogEntry): RequestCatalogRow =
-        if (NativeRequestTemplates.isNative(entry.id)) {
-            RequestCatalogRow(entry.id, entry.name, AppRoutes.RequestForm(entry.id))
-        } else {
-            RequestCatalogRow(entry.id, entry.name, website(entry.id), website = true)
-        }
 
     /**
      * The form of [templateId] on my.itmo.ru, `/requests/new/<id>` (the address the site's own catalog links to);

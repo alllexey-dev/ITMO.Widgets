@@ -83,8 +83,10 @@ class RequestFormViewModelTest {
 
         val state = RequestCatalogViewModel(harness.formRepository(harness.repository())).also { advanceUntilIdle() }.uiState.value
 
-        val sections = (state.content as RequestCatalogContent.Shown).sections
+        val sections = (state.content as RequestCatalogContent.Shown).groups
         assertEquals(listOf("Заказ документов", "Синтетические заявления"), sections.map { it.title })
+        // A catalog this small opens with every category unfolded.
+        assertEquals(listOf(true, true), sections.map { it.expanded })
         assertEquals(
             listOf(
                 listOf("Синтетическая копия приказа", "Справка об обучении", "Справка с места учебы", "Выписка из зачетной книжки"),

@@ -3,13 +3,18 @@ package dev.alllexey.itmowidgets.feature.requests.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
@@ -116,5 +121,49 @@ class RequestFormScreenTest {
         assertEquals(5, onAllNodesWithTag(RequestCatalogTestTags.ROW).fetchSemanticsNodes().size)
         assertEquals(2, onAllNodesWithTag(RequestCatalogTestTags.WEBSITE_ROW).fetchSemanticsNodes().size)
         assertEquals(listOf<AppRoute>(AppRoutes.RequestForm(2846), AppRoutes.ItmoWeb.myItmo("/requests/new/9002")), opened)
+    }
+
+    @Test
+    fun aCategoryHeaderIsAHeadingThatSaysItsCountAndStateAndTogglesItsGroup() = runComposeUiTest {
+        val toggled = mutableListOf<String>()
+        setContent { ItmoTheme { RequestCatalogScreen(RequestFormSamples.catalogLongExpanded, RequestCatalogActions(onToggleGroup = { toggled += it })) } }
+
+        val documents = onNodeWithContentDescription("Заказ документов, 17 заявок")
+        documents.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        documents.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "свёрнуто"))
+        documents.performClick()
+        val health = onNodeWithContentDescription("Здоровье, 11 заявок").performScrollTo()
+        health.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "развёрнуто"))
+        health.performClick()
+
+        assertEquals(listOf("Заказ документов", "Здоровье"), toggled)
+        assertEquals(16, onAllNodesWithTag(RequestCatalogTestTags.GROUP).fetchSemanticsNodes().size)
+        assertTouchTargets()
+    }
+
+    @Test
+    fun theSearchFieldReportsTheQueryAndShowsWhatItFinds() = runComposeUiTest {
+        val queries = mutableListOf<String>()
+        var state by mutableStateOf(RequestFormSamples.catalogLong)
+        setContent { ItmoTheme { RequestCatalogScreen(state, RequestCatalogActions(onQueryChange = { queries += it })) } }
+
+        onNode(hasSetTextAction()).performTextInput("справк")
+        assertEquals(listOf("справк"), queries)
+
+        state = RequestFormSamples.catalogSearch
+        waitForIdle()
+        assertEquals(0, onAllNodesWithTag(RequestCatalogTestTags.GROUP).fetchSemanticsNodes().size)
+        onNodeWithText("Справка-вызов").assertExists()
+
+        state = RequestFormSamples.catalogNothingFound
+        waitForIdle()
+        onNodeWithText("Ничего не найдено").assertExists()
+    }
+
+    @Test
+    fun noSearchFieldWithoutAList() = runComposeUiTest {
+        setContent { ItmoTheme { RequestCatalogScreen(RequestFormSamples.catalogFailed, RequestCatalogActions()) } }
+
+        onNodeWithTag(RequestCatalogTestTags.SEARCH).assertDoesNotExist()
     }
 }

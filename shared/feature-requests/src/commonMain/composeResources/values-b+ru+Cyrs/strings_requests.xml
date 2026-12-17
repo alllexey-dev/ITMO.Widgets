@@ -33,6 +33,18 @@
     <string name="requests_catalog_empty_title">Справокъ покамѣстъ нѣтъ</string>
     <string name="requests_catalog_empty_text">My ITMO нынѣ не предлагаетъ справокъ, кои можно заказать въ приложеніи</string>
     <string name="requests_catalog_on_website">Откроется сайтъ My ITMO</string>
+    <string name="requests_catalog_search_hint">Поискъ прошенія</string>
+    <string name="requests_catalog_search_clear">Очистить поискъ</string>
+    <string name="requests_catalog_search_empty_title">Ничего не сыскалось</string>
+    <string name="requests_catalog_search_empty_text">Провѣрьте начала словъ или сыщите прошеніе въ спискѣ категорій</string>
+    <plurals name="requests_catalog_count">
+        <item quantity="one">%1$d прошеніе</item>
+        <item quantity="few">%1$d прошенія</item>
+        <item quantity="many">%1$d прошеній</item>
+        <item quantity="other">%1$d прошенія</item>
+    </plurals>
+    <string name="requests_catalog_group_expanded">развернуто</string>
+    <string name="requests_catalog_group_collapsed">свернуто</string>
     <string name="requests_form_units">Вѣдаетъ: %1$s</string>
     <string name="requests_form_next">Далѣе</string>
     <string name="requests_form_pick">Избрать</string>

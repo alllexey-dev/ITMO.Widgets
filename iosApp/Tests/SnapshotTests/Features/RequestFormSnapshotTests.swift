@@ -5,7 +5,8 @@ import XCTest
 @testable import ITMOWidgets
 
 /// `requests_new` and a native request form under the native bar on the shared states of `RequestFormSamples`: the
-/// catalog (shown, empty, failed); the fields of every kind (also at an accessibility text size) and with problems
+/// catalog (a small one; one as long as my.itmo's live catalog as it opens, also its first screen at an
+/// accessibility text size, with a category in the middle unfolded, searched, and with nothing found; empty, failed); the fields of every kind (also at an accessibility text size) and with problems
 /// (a required field, a refusal without a field, options that failed, an update running); the confirmation, sending
 /// and refused; the results (filed, filed after a lost answer, not in the list, nobody can tell); a template that
 /// does not take requests now and one that is filed only on my.itmo. Drawn without the ViewModel, 375 pt wide.
@@ -15,6 +16,27 @@ final class RequestFormSnapshotTests: XCTestCase {
 
     func testCatalog() {
         assertCatalog(samples.catalog, named: "catalog", appearances: .largeText)
+    }
+
+    func testCatalogLong() {
+        assertCatalog(samples.catalogLong, named: "catalog-long", height: 1250)
+    }
+
+    /// The first screen of the long catalog at AX1: the headers and the long names must not break.
+    func testCatalogLongLargeText() {
+        assertCatalog(samples.catalogLong, named: "catalog-long", appearances: [.lightAX1])
+    }
+
+    func testCatalogLongExpanded() {
+        assertCatalog(samples.catalogLongExpanded, named: "catalog-long-expanded", height: 2000)
+    }
+
+    func testCatalogSearch() {
+        assertCatalog(samples.catalogSearch, named: "catalog-search", height: 1500)
+    }
+
+    func testCatalogNothingFound() {
+        assertCatalog(samples.catalogNothingFound, named: "catalog-nothing-found")
     }
 
     func testCatalogEmpty() {
@@ -73,13 +95,16 @@ final class RequestFormSnapshotTests: XCTestCase {
         _ state: RequestCatalogUiState,
         named name: String,
         appearances: [SnapshotAppearance] = .standard,
+        height: CGFloat = SnapshotMatrix.screenHeight,
         testName: String = #function
     ) {
         let screen = NavigationStack {
-            RequestCatalogContentView(state: state)
+            RequestCatalogContentView(state: state, query: .constant(state.query))
                 .itmoDetailHeader(title: AppStrings.string("requests_new"), subtitle: nil)
         }
-        assertScreenAppearances(of: screen, named: name, appearances: appearances, settle: 1, testName: testName)
+        assertScreenAppearances(
+            of: screen, named: name, appearances: appearances, height: height, settle: 1, testName: testName
+        )
     }
 
     private func assertForm(
