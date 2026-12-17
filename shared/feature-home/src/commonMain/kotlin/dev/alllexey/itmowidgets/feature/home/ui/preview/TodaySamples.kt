@@ -15,6 +15,7 @@ import dev.alllexey.itmowidgets.core.model.UserSummary
 import dev.alllexey.itmowidgets.core.navigation.AppTab
 import dev.alllexey.itmowidgets.core.navigation.EntryRoute
 import dev.alllexey.itmowidgets.core.navigation.LessonDetailsArgs
+import dev.alllexey.itmowidgets.core.navigation.TabRequest
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.schedule.ROOM_BOOKING_TYPE_ID
 import dev.alllexey.itmowidgets.core.text.AppIcon
@@ -99,6 +100,16 @@ object TodaySamples {
         reason = UiText.Dynamic("Сессия закончилась, баллы БАРС не обновляются с 09:40"),
         action = UiText.Dynamic("Войти"),
         target = EntryRoute(AppTab.HOME),
+    )
+
+    /** The sport debt's item as `SportDebtTodoSource` makes it (feature-sport), its texts written out here. */
+    val SportDebtTodo = TodayTodo(
+        id = "sport-debt",
+        icon = AppIcon.SPRINT,
+        title = UiText.Dynamic("Закройте долг по физкультуре"),
+        reason = UiText.Dynamic("Нужно набрать 20 баллов"),
+        action = UiText.Dynamic("Открыть"),
+        target = EntryRoute(AppTab.SPORT, request = TabRequest.SportMine),
     )
 
     private fun friend(isu: Int, name: String, month: Int, day: Int) =

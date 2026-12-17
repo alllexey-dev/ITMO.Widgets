@@ -122,7 +122,6 @@ tracker; what is already merged is in `CHANGELOG.md` under `Unreleased`.
 - Subject links: matching a sheet against the flow's members, the audience and
   the fit when choosing the scope (#695).
 - Coach reviews: a tls-attest pilot that verifies a past booking (#696).
-- Sport: attempts, debt and the medical group in `Моё` (#589).
 - Session: the next exam and consultation in the record book and on the
   subject page (#590).
 - Scholarship: payments in Профиль and a bell event (#591).

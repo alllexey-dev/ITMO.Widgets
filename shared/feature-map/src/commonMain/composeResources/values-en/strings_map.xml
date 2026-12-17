@@ -92,7 +92,6 @@
     <string name="map_booking_day_over">No more time today</string>
     <string name="map_booking_range">%1$s–%2$s</string>
     <string name="map_booking_book">Book</string>
-    <string name="map_booking_on_site">This room is booked on my.itmo.ru</string>
     <string name="map_booking_own">Your bookings</string>
     <string name="map_booking_own_row">%1$s, %2$s–%3$s · %4$s</string>
     <string name="map_booking_status_agreed">approved</string>

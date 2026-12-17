@@ -16,6 +16,8 @@ import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignEntry
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignQueue
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportBooking
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportFilterCatalog
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportFilterOption
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportFreeSignEntry
@@ -44,7 +46,7 @@ import kotlinx.datetime.toInstant
 
 /**
  * The demo sport catalog for the next two weeks, Anna's volleyball, a queue for a full swimming lesson, an auto-sign
- * for the swimming two weeks ahead, friends' visits and the semester's points. Every date comes from [AcademicTimeProvider].
+ * for the swimming two weeks ahead, friends' visits, the semester's points, the attempts and the health group. Every date comes from [AcademicTimeProvider].
  */
 object DemoSport {
 
@@ -143,7 +145,12 @@ object DemoSport {
         return QueuedLesson(DemoSportSlots.ANNA_WEEKLY, next).queueLesson(time)
     }
 
-    fun attempts(): SportAttempts = SportAttempts(total = 3, used = 1, free = 2, canSignIn = true)
+    /** Anna has attempts left and no debt, so the store screenshots of Сегодня and `Моё` show no alarm. */
+    fun attempts(): SportAttempts = SportAttempts(total = 25, used = 12, free = 13, canSignIn = true)
+
+    fun debt(): SportDebt = SportDebt(hasDebt = false)
+
+    fun healthGroup(): SportHealthGroup = SportHealthGroup("Основная группа здоровья")
 
     fun autoSignLimits(time: AcademicTimeProvider): SportAutoSignLimits =
         SportAutoSignLimits(limit = 2, available = 1, nextAvailableAt = time.today().plusDays(3).at(LocalTime(9, 0), time))

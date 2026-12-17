@@ -70,8 +70,20 @@ internal class RoomBookingFormUnconfirmedPreview {
     fun RoomBookingForm() = FormPreview(RoomBookingFormSamples.Unconfirmed)
 }
 
-internal class RoomBookingFormOnSitePreview {
-    @Preview(name = "on-site")
+internal class RoomBookingFormUnavailablePreview {
+    @Preview(name = "unavailable")
     @Composable
-    fun RoomBookingForm() = FormPreview(RoomBookingFormSamples.OnSite)
+    fun RoomBookingForm() = FormPreview(RoomBookingFormSamples.Unavailable)
+}
+
+internal class RoomBookingFormClassroomPreview {
+    @Preview(name = "classroom", heightDp = SHEET_HEIGHT)
+    @Composable
+    fun RoomBookingForm() = FormPreview(RoomBookingFormSamples.Classroom)
+}
+
+internal class RoomBookingFormHallPreview {
+    @Preview(name = "hall", heightDp = SHEET_HEIGHT)
+    @Composable
+    fun RoomBookingForm() = FormPreview(RoomBookingFormSamples.Hall)
 }

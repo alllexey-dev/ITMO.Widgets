@@ -10,7 +10,10 @@ import dev.alllexey.itmowidgets.core.reviews.TeacherLevel
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportBooking
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportScore
 import dev.alllexey.itmowidgets.feature.sport.domain.repository.SportBookingRepository
 import dev.alllexey.itmowidgets.feature.sport.domain.repository.SportDataRepository
@@ -32,6 +35,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
@@ -51,8 +56,14 @@ class SportMyViewModel(
 ) : ViewModel() {
 
     private val cancel = MutableStateFlow<SportCancelPrompt?>(null)
+    private val debtOpen = MutableStateFlow(false)
     private var bookings: List<SportBooking> = emptyList()
     private var lastBody: SportMyBody.Content? = null
+
+    /** The attempts for the sign-up line of a lesson sheet; null while unknown or failed. */
+    private val attempts: StateFlow<SportAttempts?> = sportDataRepository.observeSportAttempts()
+        .map { it.valueOrNull() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val body: Flow<SportMyBody> = combine(
         sportDataRepository.observeSportScore(),
@@ -61,17 +72,30 @@ class SportMyViewModel(
         holder.refreshing,
     ) { score, bookingsState, operations, byUser -> body(score, bookingsState, operations, byUser) }
 
+    /** The attempts, the debt and the health group as they are; a failure or a missing answer is null. */
+    private val standing: Flow<SportStanding> = combine(
+        sportDataRepository.observeSportAttempts().map { it.valueOrNull() }.onStart { emit(null) },
+        sportDataRepository.observeSportDebt().map { it.valueOrNull() }.onStart { emit(null) },
+        sportDataRepository.observeSportHealthGroup().map { it.valueOrNull() }.onStart { emit(null) },
+        ::SportStanding,
+    ).distinctUntilChanged()
+
+    private val sheets = combine(cancel, debtOpen, ::Pair)
+
     val uiState: StateFlow<SportMyUiState> = combine(
         sportDataRepository.observeSportScore(),
         body,
         sections.state,
-        cancel,
-    ) { score, body, sections, cancel ->
+        standing,
+        sheets,
+    ) { score, body, sections, standing, (cancel, debtOpen) ->
         SportMyUiState(
             score = score.valueOrNull()?.let { SportScoreUi.of(it.summary) },
+            status = SportStatusPresenter.lines(standing.attempts, standing.debt, standing.health),
             body = body,
             sections = SportSectionsPresenter.cards(sections, time.today(), time.timeZone),
             cancel = cancel,
+            debtSheet = if (debtOpen) SportStatusPresenter.debtSheet(standing.debt) else null,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SportMyUiState())
 
@@ -121,7 +145,9 @@ class SportMyViewModel(
      * [teacherLevel] from [dev.alllexey.itmowidgets.feature.sport.presentation.common.SportTeacherLevels].
      */
     fun sheet(details: SportCommonDetailsArgs, submitted: Boolean, teacherLevel: TeacherLevel?): SportLessonSheetUi =
-        SportLessonSheetPresenter.present(details, time.now(), time.timeZone, submitted = submitted, teacherLevel = teacherLevel)
+        SportLessonSheetPresenter.present(
+            details, time.now(), time.timeZone, submitted = submitted, teacherLevel = teacherLevel, attempts = attempts.value,
+        )
 
     /**
      * The lesson sheet asked for [action] on [lessonId]: a cancellation is asked first, and only while the booking still
@@ -137,6 +163,15 @@ class SportMyViewModel(
             message = UiText.Res(if (queue) SportStrings.sport_cancel_queue_question else CoreStrings.sport_cancel_booking_question),
             confirm = UiText.Res(if (queue) SportStrings.sport_cancel_queue_action else CoreStrings.sport_cancel_booking_action),
         )
+    }
+
+    /** A tap on the debt line: its sheet shows while there is a debt. */
+    fun openDebt() {
+        debtOpen.value = true
+    }
+
+    fun closeDebt() {
+        debtOpen.value = false
     }
 
     /** `Отменить` in the question: cancels while the booking is still there. */
@@ -184,3 +219,10 @@ class SportMyViewModel(
     }
 
 }
+
+/** What the status area is made of; null for a part that is missing or failed. */
+private data class SportStanding(
+    val attempts: SportAttempts?,
+    val debt: SportDebt?,
+    val health: SportHealthGroup?,
+)

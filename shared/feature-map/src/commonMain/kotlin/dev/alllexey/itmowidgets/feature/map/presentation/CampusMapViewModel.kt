@@ -80,9 +80,8 @@ import kotlin.time.Duration.Companion.seconds
  * Booking (docs/features/map.md "Booking"): once a building is shown, [availability] says which of its rooms MyITMO
  * lets the student book (joined by the plan's ISU id); they get the place chip [Place.BOOKABLE], and the card of
  * such a room shows the bookable days and the picked day's busy time, read anew for every room and day. The picked
- * day ([pickBookingDate]) is what `Забронировать` opens the booking form with (`AppRoutes.RoomBookingForm`, a room
- * of the group [BookableRoom.formOffered] holds; any other says it is booked on my.itmo.ru). The card also lists the
- * student's own upcoming bookings of the room from [gateway] (read once when the first bookable card shows) with
+ * day ([pickBookingDate]) is what `Забронировать` opens the booking form with (`AppRoutes.RoomBookingForm`, for a
+ * room of any group). The card also lists the student's own upcoming bookings of the room from [gateway] (read once when the first bookable card shows) with
  * `Отменить бронь` after a question; every write through [gateway] reads the shown day's busy time again.
  */
 class CampusMapViewModel(
@@ -397,22 +396,14 @@ class CampusMapViewModel(
             .filter { it.roomId == target.room.isuRoomId && it.isUpcoming(now) }
             .sortedBy { it.start }
             .map { OwnBookingRow(it.id, ownRow(it), it.canCancel(now), it.id in state.cancelling) }
-        val form = if (target.room.formOffered) {
-            RoomBookingFormArgs(
-                isuRoomId = target.room.isuRoomId,
-                title = target.mapRoom.label() ?: target.room.isuRoomId.toString(),
-                building = label(target.mapRoom.buildingId),
-                level = target.mapRoom.level,
-                date = target.date.toString(),
-            )
-        } else {
-            null
-        }
-        return BookingTexts.view(target.room, target.window, target.date, time.today(), day).copy(
-            form = form,
-            onSite = if (form == null) UiText.Res(MapStrings.map_booking_on_site) else null,
-            own = own,
+        val form = RoomBookingFormArgs(
+            isuRoomId = target.room.isuRoomId,
+            title = target.mapRoom.label() ?: target.room.isuRoomId.toString(),
+            building = label(target.mapRoom.buildingId),
+            level = target.mapRoom.level,
+            date = target.date.toString(),
         )
+        return BookingTexts.view(target.room, target.window, target.date, time.today(), day, form).copy(own = own)
     }
 
     /** `Сегодня, 12:00–14:00 · согласована` */

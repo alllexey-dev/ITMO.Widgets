@@ -98,7 +98,6 @@
     <string name="map_booking_day_over">На сегодня время вышло</string>
     <string name="map_booking_range">%1$s–%2$s</string>
     <string name="map_booking_book">Забронировать</string>
-    <string name="map_booking_on_site">Эту аудиторию бронируют на my.itmo.ru</string>
     <string name="map_booking_own">Ваши брони</string>
     <string name="map_booking_own_row">%1$s, %2$s–%3$s · %4$s</string>
     <string name="map_booking_status_agreed">согласована</string>

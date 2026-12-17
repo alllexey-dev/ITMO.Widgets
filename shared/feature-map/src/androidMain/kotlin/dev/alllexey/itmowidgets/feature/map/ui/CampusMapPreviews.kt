@@ -109,10 +109,16 @@ internal class CampusMapBookingOwnPreview {
     fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingOwn, CampusMapActions(), map = placeholder) }
 }
 
-internal class CampusMapBookingOnSitePreview {
-    @Preview(name = "booking-on-site", heightDp = SCREEN_HEIGHT)
+internal class CampusMapBookingClassroomPreview {
+    @Preview(name = "booking-classroom", heightDp = SCREEN_HEIGHT)
     @Composable
-    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingOnSite, CampusMapActions(), map = placeholder) }
+    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingClassroom, CampusMapActions(), map = placeholder) }
+}
+
+internal class CampusMapBookingHallPreview {
+    @Preview(name = "booking-hall", heightDp = SCREEN_HEIGHT)
+    @Composable
+    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingHall, CampusMapActions(), map = placeholder) }
 }
 
 internal class CampusMapBookablePlacePreview {

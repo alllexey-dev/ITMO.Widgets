@@ -244,11 +244,34 @@ class RoomBookingFormViewModelTest {
     }
 
     @Test
-    fun aRoomBookedOnTheSiteOrNoLongerListedHasNoForm() = runTest(main.dispatcher) {
-        // A general classroom: group 6 takes competing requests and is booked on the site.
-        availability.rooms[262L] = COWORKING.copy(groupId = 6, competingRequests = true)
-        assertEquals(RoomBookingFormContent.Unavailable(UiText.Res(MapStrings.map_booking_on_site)), content(viewModel()))
+    fun aClassroomAndAHallAreBookedThroughTheSameForm() = runTest(main.dispatcher) {
+        // A classroom of the classroom pool (competing requests, from tomorrow for two days) and an assembly hall
+        // (five days ahead, 10 to 300 people): the form and the request are the same as a coworking's.
+        val rooms = listOf(
+            BookableRoom(262, 2, minDays = 1, maxDays = 3, competingRequests = true, maxCapacity = 40),
+            BookableRoom(262, 3, minDays = 0, maxDays = 5, minCapacity = 10, maxCapacity = 300),
+        )
+        for (room in rooms) {
+            availability.rooms[262L] = room
+            gateway.booked.clear()
+            val vm = viewModel()
+            assertEquals(room.window(TODAY)!!.days, edit(vm).days.map { it.date })
+            fill(vm)
+            vm.setParticipants("${room.fewestParticipants + 2}")
+            vm.next()
+            collect(vm)
+            assertIs<RoomBookingFormContent.Confirm>(vm.uiState.value.content)
+            vm.send()
+            collect(vm)
 
+            val request = gateway.booked.single()
+            assertEquals(RoomBookingRequest(262, LocalDateTime(TOMORROW, LocalTime(9, 0)), LocalDateTime(TOMORROW, LocalTime(10, 0)), "Семинар", room.fewestParticipants + 2, "+7 (912) 345-67-89"), request)
+            assertEquals(FormOutcome.BOOKED, assertIs<RoomBookingFormContent.Result>(vm.uiState.value.content).outcome)
+        }
+    }
+
+    @Test
+    fun aRoomNoLongerListedHasNoForm() = runTest(main.dispatcher) {
         availability.rooms.clear()
         assertEquals(RoomBookingFormContent.Unavailable(UiText.Res(MapStrings.map_book_unavailable)), content(viewModel()))
 
@@ -345,7 +368,7 @@ class RoomBookingFormViewModelTest {
         val MOSCOW = TimeZone.of("Europe/Moscow")
         val TODAY = LocalDate(2026, 12, 15)
         val TOMORROW = LocalDate(2026, 12, 16)
-        val COWORKING = BookableRoom(262, 1, minDays = 0, maxDays = 7, groupId = 4, minCapacity = 2, maxCapacity = 6)
+        val COWORKING = BookableRoom(262, 1, minDays = 0, maxDays = 7, minCapacity = 2, maxCapacity = 6)
 
         val TIME = object : AcademicTimeProvider {
             override val timeZone: TimeZone = MOSCOW

@@ -59,7 +59,6 @@
     <string name="map_booking_no_free">Свободнаго времени нѣтъ</string>
     <string name="map_booking_day_over">На сегодня время истекло</string>
     <string name="map_booking_book">Заказать</string>
-    <string name="map_booking_on_site">Сію аудиторію заказываютъ на my.itmo.ru</string>
     <string name="map_booking_own">Ваши заказы</string>
     <string name="map_booking_status_agreed">дозволенъ</string>
     <string name="map_booking_status_sent">поданъ</string>

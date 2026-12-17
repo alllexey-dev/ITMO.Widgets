@@ -31,9 +31,6 @@ internal object RoomBookingFormTexts {
     /** The service no longer offers the room, or no day of it can be booked. */
     fun unavailable(): UiText = UiText.Res(MapStrings.map_book_unavailable)
 
-    /** A room of a group the app does not book: it is booked on my.itmo.ru. */
-    fun onSite(): UiText = UiText.Res(MapStrings.map_booking_on_site)
-
     /** `Бронь пройдёт согласование: до решения она «Отправлена»`: every booking the form sends is decided by staff. */
     fun approval(): UiText = UiText.Res(MapStrings.map_book_approval)
 

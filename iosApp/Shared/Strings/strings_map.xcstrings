@@ -1153,30 +1153,6 @@
         }
       }
     },
-    "map_booking_on_site" : {
-      "comment" : "Generated from strings_map.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This room is booked on my.itmo.ru"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эту аудиторию бронируют на my.itmo.ru"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сію аудиторію заказываютъ на my.itmo.ru"
-          }
-        }
-      }
-    },
     "map_booking_own" : {
       "comment" : "Generated from strings_map.xml",
       "extractionState" : "manual",

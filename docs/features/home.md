@@ -50,6 +50,9 @@ than its row, so a lesson tomorrow never looks as if it were about to start.
   Договор найма's `Погасить долг, …` and `Оплатить до …, …`; `Открыть` opens `Общежитие` over Сегодня.
   `TuitionTodoSource` ([finances](finances.md#нужно-сделать)) gives the same Платёж and Долг items for the Договор
   об обучении from the stored tuition answer; `Открыть` opens `Оплата обучения`. Both use core's `PaymentTodos`.
+  `SportDebtTodoSource` ([sport](sport.md#data)) from the debt kept by the Спорт tab's last refresh: `Закройте долг
+  по физкультуре` with the points still needed, while My ITMO reports a debt; `Открыть` opens Спорт on `Моё`. It
+  sends no request, so a debt cleared since then stays until the Спорт tab is refreshed.
 - States: `Loading` while nothing is cached and the first refresh runs; `Failed` when it failed; after a failed
   refresh over the cache the rest of the day is dimmed under `Данные на 11:44` (the note alone when nothing of the
   day is left). The first show refreshes once (silent), a pull and

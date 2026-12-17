@@ -11,6 +11,17 @@ publication or deployment.
   without a query the screen opens with every category folded, `Заказ документов` first, each header showing how
   many requests it has and unfolding its category in place. Long names take at most three lines
   ([docs](docs/features/requests.md#new-request)).
+- Campus map on Android and iOS: `Забронировать` and the booking form for every room MyITMO lets the student book,
+  the classrooms of `Общий аудиторный фонд` and `Аудиторный фонд факультетов`, the conference and assembly halls as
+  well as the coworkings, so no room sends the student to my.itmo.ru any more; the days, the competing requests and
+  the participants follow each room's group and category. The demo books its halls and every third classroom in the
+  form too, and still sends nothing ([docs](docs/features/map.md#which-rooms-the-app-books)).
+- Спорт: a status area in `Моё` under the points ring on Android and iOS: `Попыток записи: 13 из 25` (in the error
+  tone when none are left or My ITMO does not allow sign-ups), the health group as My ITMO names it, and while there is
+  a debt `Долг: нужно 20 баллов`, whose sheet tells the points, the special attempts and that visits clear it. A part
+  My ITMO did not answer is hidden. The lesson sheet says under `Записаться` that signing up spends an attempt and how
+  many are left. A debt also puts `Закройте долг по физкультуре` into Сегодня's `Нужно сделать`, from the answer kept
+  by the Спорт tab, with no request of its own (#589) ([docs](docs/features/sport.md#screens)).
 - Own room bookings in the schedule, Сегодня and the schedule widgets on Android and iOS: a row of its day with the
   room and the event, `ждёт согласования` until agreed, rejected and cancelled ones left out; never the next lesson
   and not counted; a tap opens the room on the map. `Брони аудиторий` in Настройки -> Разделы turns the rows off
