@@ -183,9 +183,10 @@ tag `marks`.
 
 ## Dormitory and payments
 
-Local: `PaymentsCheck` (`shared/core`, `core/payments/check`) runs the parts of the dormitory and the tuition
-(`PaymentsCheckPart`) and decides; rules in [dormitory](dormitory.md#background-check) and
-[tuition](finances.md#background-check). Channel and tag `dormitory_payments`.
+Local: `PaymentsCheck` (`shared/core`, `core/payments/check`) runs the parts of the dormitory, the tuition and the
+scholarship (`PaymentsCheckPart`) and decides; rules in [dormitory](dormitory.md#background-check),
+[tuition](finances.md#background-check) and [scholarship](finances.md#scholarship-bell-and-notification). Channel and
+tag `dormitory_payments`.
 
 - `Место предоставлено`: once per time the app first saw the stage (a stage that leaves and comes back is told
   again); text `Выберите дату заселения в My ITMO: время на выбор ограничено`.
@@ -194,12 +195,16 @@ Local: `PaymentsCheck` (`shared/core`, `core/payments/check`) runs the parts of 
   2026 · 1 000 ₽`, what is left to pay; the lock screen shows the title only (`publicTitle`). Both reminders of one
   Платёж share one id, so the due day's replaces the earlier one. Nothing for a Долг: an overdue Платёж has no
   reminder, `Нужно сделать` keeps it.
+- A new Выплата of the scholarship: `Стипендия зачислена`, text `25 ноября · 3 200 ₽`; the lock screen shows the title
+  only (`publicTitle`), so the amount never does. One notification per payment date; the first answer after sign-in or
+  an update is a baseline and posts nothing.
 - Each notice is handled at most once: the keys go to payments_notices.json in the no-backup directory (ids and
   dates, never a number or an amount, beside the time of each part's last request), cleared on sign-out. The switch
   `Общежитие и оплата` gates the posting only; a notice found with it off is handled without a post, so turning the
   switch back on brings no backlog (no old `Место предоставлено`, no reminder of an earlier day).
 - Nothing is shown 00:00-06:00 Moscow time; the first run after 06:00 posts what waited.
-- Taps: `ACTION_OPEN_DORMITORY` and `ACTION_OPEN_TUITION` open `Общежитие` or `Оплата обучения` over Сегодня.
+- Taps: `ACTION_OPEN_DORMITORY`, `ACTION_OPEN_TUITION` and `ACTION_OPEN_SCHOLARSHIP` open `Общежитие`, `Оплата
+  обучения` or `Стипендия` over Сегодня.
 - Without the permission the notices count as posted.
 
 ## Requests

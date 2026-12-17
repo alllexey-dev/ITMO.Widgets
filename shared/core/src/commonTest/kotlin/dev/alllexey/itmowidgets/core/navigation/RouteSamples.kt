@@ -55,6 +55,7 @@ object RouteSamples {
         AppRoutes.RoomBookingForm(RoomBookingFormArgs(262, "1419", "Кронверкский пр., 49", 3, "2026-12-16")),
         AppRoutes.Dormitory,
         AppRoutes.Tuition,
+        AppRoutes.Scholarship,
         AppRoutes.RoomBookings,
         AppRoutes.Requests,
         AppRoutes.RequestDetails(1004),

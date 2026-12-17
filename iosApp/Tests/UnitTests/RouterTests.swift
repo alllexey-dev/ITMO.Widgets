@@ -730,6 +730,7 @@ final class RouterTests: XCTestCase {
             ),
             (AppRoutes.Dormitory.shared, .swiftUI),
             (AppRoutes.Tuition.shared, .swiftUI),
+            (AppRoutes.Scholarship.shared, .swiftUI),
             (AppRoutes.RoomBookings.shared, .swiftUI),
             (AppRoutes.Requests.shared, .swiftUI),
             (AppRoutes.RequestDetails(requestId: 1004), .swiftUISheet),

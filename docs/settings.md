@@ -345,8 +345,9 @@ on: the checks, and the pushes while connected) or `запрещены в сис
   on schedules it again and the first check only takes a new snapshot.
 - `Общежитие и оплата` silences the notifications of the dormitory and
   payments check ([dormitory](features/dormitory.md#background-check),
-  [tuition](features/finances.md#background-check)): `Место предоставлено` and
-  the Платежи reminders. On by default
+  [tuition](features/finances.md#background-check),
+  [scholarship](features/finances.md#scholarship-bell-and-notification)): `Место
+  предоставлено`, the Платежи reminders and `Стипендия зачислена`. On by default
   (`dormitory_payments_notifications_enabled` in `PaymentsCheckPreferences`,
   absent means on; a device setting that survives sign-out); it does not need
   the connection. Unlike the other checks it gates only the system

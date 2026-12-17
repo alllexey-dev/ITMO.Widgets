@@ -327,6 +327,7 @@ class StableIdentifiersTest {
             "dev.alllexey.itmowidgets.action.OPEN_TODAY",
             "dev.alllexey.itmowidgets.action.OPEN_DORMITORY",
             "dev.alllexey.itmowidgets.action.OPEN_TUITION",
+            "dev.alllexey.itmowidgets.action.OPEN_SCHOLARSHIP",
             "dev.alllexey.itmowidgets.action.OPEN_REQUEST",
             "dev.alllexey.itmowidgets.action.QR_WIDGET_CLICK",
             "dev.alllexey.itmowidgets.action.QR_WIDGET_AUTO_HIDE",

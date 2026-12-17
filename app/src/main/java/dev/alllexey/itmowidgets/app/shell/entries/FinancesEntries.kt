@@ -8,15 +8,24 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.alllexey.itmowidgets.app.shell.EntryRegistry
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.di.KoinStarter
+import dev.alllexey.itmowidgets.feature.finances.presentation.ScholarshipViewModel
 import dev.alllexey.itmowidgets.feature.finances.presentation.TuitionViewModel
+import dev.alllexey.itmowidgets.feature.finances.ui.ScholarshipRoute
 import dev.alllexey.itmowidgets.feature.finances.ui.TuitionRoute
 import org.koin.core.parameter.parametersOf
 
-/** `Оплата обучения`, pushed from Профиль; `Оплатить` opens my.itmo in the system browser from the route itself. */
+/**
+ * `Оплата обучения` and `Стипендия`, pushed from Профиль; `Оплатить` opens my.itmo in the system browser from the
+ * route itself.
+ */
 internal fun EntryRegistry.Builder.financesEntries() {
     entry<AppRoutes.Tuition> { key, navigator ->
         val viewModel: TuitionViewModel = entryViewModel()
         TuitionRoute(viewModel, onBack = { navigator.close(key) })
+    }
+    entry<AppRoutes.Scholarship> { key, navigator ->
+        val viewModel: ScholarshipViewModel = entryViewModel()
+        ScholarshipRoute(viewModel, onBack = { navigator.close(key) })
     }
 }
 

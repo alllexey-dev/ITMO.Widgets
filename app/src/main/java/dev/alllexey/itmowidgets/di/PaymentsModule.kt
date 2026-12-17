@@ -18,7 +18,7 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
- * The check `Общежитие и оплата` on Android over every feature's [PaymentsCheckPart] (dormitory, tuition), which the
+ * The check `Общежитие и оплата` on Android over every feature's [PaymentsCheckPart] (dormitory, tuition, scholarship, requests), which the
  * feature modules bind under their own qualifiers: posting through the app's notifier, which holds a notice of the
  * quiet hours for the next run, and the WorkManager scheduler. iOS binds the same in `paymentsCheckIosModule`.
  */

@@ -67,6 +67,9 @@ Non-obvious per-area rules:
   in the previews and snapshots (`SportSamples`): the demo has one signed-in student, and nobody else's attempts are
   shown anywhere. The demo debt is never written to the device, nor is a stored one read.
 - `Оплата обучения` has no row: the demo student is on a budget place (`DemoTuition`), no request is sent.
+- `Стипендия` shows synthetic data relative to the day (`DemoScholarship`): a Выплата on the 25th of each of the last
+  four months, one with a one-time support payment, and the academic scholarship assigned for the current semester.
+  No request is sent, and the demo writes no bell event and posts no notification.
 - `Заявки и справки` lists four fictional requests (`DemoRequests`), one in work and three processed, one with a
   long office comment; Профиль says `1 в работе`. Each opens a sheet with fictional fields of every kind; the
   application is a generated one-page PDF, and one processed request also has a ready document. No request is sent.

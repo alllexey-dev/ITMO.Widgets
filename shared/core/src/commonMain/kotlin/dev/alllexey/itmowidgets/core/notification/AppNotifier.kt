@@ -21,6 +21,8 @@ sealed interface NotificationDestination {
     data object Dormitory : NotificationDestination
     /** `Оплата обучения` over Сегодня. */
     data object Tuition : NotificationDestination
+    /** `Стипендия` over Сегодня. */
+    data object Scholarship : NotificationDestination
     /** The sheet of the own request [id] over Сегодня. */
     data class Request(val id: Long) : NotificationDestination
     /** A subject period's links over the recordbook. */

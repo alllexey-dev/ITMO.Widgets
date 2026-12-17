@@ -358,6 +358,15 @@ object AppRoutes {
         override val kind get() = RouteKind.SCREEN
     }
 
+    /**
+     * `Стипендия` of Профиль (docs/features/finances.md#scholarship): the assigned scholarships and the Выплаты by
+     * month.
+     */
+    @Serializable
+    data object Scholarship : AppRoute {
+        override val kind get() = RouteKind.SCREEN
+    }
+
     /** `Брони аудиторий` of Профиль (docs/features/booking.md): the student's own room bookings. */
     @Serializable
     data object RoomBookings : AppRoute {
@@ -471,6 +480,7 @@ object AppRoutes {
         subclass(RoomBookingForm::class)
         subclass(Dormitory::class)
         subclass(Tuition::class)
+        subclass(Scholarship::class)
         subclass(RoomBookings::class)
         subclass(Requests::class)
         subclass(RequestDetails::class)

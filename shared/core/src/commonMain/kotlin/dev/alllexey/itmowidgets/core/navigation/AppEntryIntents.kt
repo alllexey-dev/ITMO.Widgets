@@ -30,6 +30,8 @@ object AppEntryIntents {
     const val ACTION_OPEN_DORMITORY = "dev.alllexey.itmowidgets.action.OPEN_DORMITORY"
     /** `Оплата обучения` over Сегодня. */
     const val ACTION_OPEN_TUITION = "dev.alllexey.itmowidgets.action.OPEN_TUITION"
+    /** `Стипендия` over Сегодня: a new Выплата. */
+    const val ACTION_OPEN_SCHOLARSHIP = "dev.alllexey.itmowidgets.action.OPEN_SCHOLARSHIP"
     /** The sheet of an own request over Сегодня, its id in [EXTRA_REQUEST]: a status change of the request. */
     const val ACTION_OPEN_REQUEST = "dev.alllexey.itmowidgets.action.OPEN_REQUEST"
     /** A widget's lesson: the lesson sheet over the schedule, its [LessonDetailsArgs] as JSON in [EXTRA_LESSON]. */

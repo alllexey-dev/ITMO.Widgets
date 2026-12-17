@@ -6,6 +6,18 @@ publication or deployment.
 
 ## Unreleased
 
+- `Стипендия` in Профиль on Android and iOS: like `Оплата обучения`, the row shows no amount, and it opens the
+  assigned scholarships with their periods and the payments by month with each month's total; a tap on a payment
+  unfolds what it was made of. Earlier academic years fold into `Прошлые годы`. Kept on the phone for offline; the
+  masked bank account my.itmo sends is never kept or shown. The row is hidden for a student with no payment and no
+  assigned scholarship. The demo shows a few fictional months (#591) ([docs](docs/features/finances.md#scholarship)).
+- A new scholarship payment reaches the bell and a notification of `Общежитие и оплата` (`Стипендия зачислена` with
+  the date and amount; the lock screen shows the title only), found by the background check once a day; the first
+  load only remembers the history. Android and iOS
+  ([docs](docs/features/finances.md#scholarship-bell-and-notification)).
+- For developers: route `AppRoutes.Scholarship`, entry action `ACTION_OPEN_SCHOLARSHIP`, `AppIcon.ACCOUNT_BALANCE`;
+  MyItmoApi 2.8.0 (`getScholarshipPayouts`, `getScholarshipAssignments`).
+
 - Sport queue on iOS: a booking or My ITMO's refusal now always alerts (Time Sensitive, with a sound), even when
   Backend sends the attempt as a passive notification; an attempt that decided nothing stays at the level Backend
   sent, a passive one without a sound, so a later Backend can make those attempts quiet cards. When the extension's
