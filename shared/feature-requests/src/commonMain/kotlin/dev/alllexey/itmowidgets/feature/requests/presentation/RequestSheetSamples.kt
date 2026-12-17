@@ -7,6 +7,7 @@ import dev.alllexey.itmowidgets.feature.requests.domain.Request
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelCheck
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelOutcome
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestEnteredBlocks
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestField
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFieldKind
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFile
@@ -128,6 +129,44 @@ object RequestSheetSamples {
         inWork, inWorkDetails, null, null, emptyMap(), time,
         cancel = CancelState.Done(RequestCancelOutcome.Unconfirmed(RequestCancelCheck.Unknown(AppError.Network))),
     )
+
+    private val recredit = Request(
+        id = 1006,
+        name = "Заявление на перезачёт",
+        notice = "",
+        status = 91,
+        statusName = "На рассмотрении",
+        templateId = null,
+        createdAt = Instant.parse("2026-12-10T12:00:00+03:00"),
+        updatedAt = Instant.parse("2026-12-10T12:00:00+03:00"),
+    )
+
+    private val recreditDetails = RequestDetails(
+        id = recredit.id,
+        name = recredit.name,
+        status = recredit.statusName,
+        statusTag = "in_work",
+        fields = listOf(
+            RequestField("Основания", RequestFieldKind.OPTION, "Обучение в другом университете"),
+            RequestField(
+                "Дисциплина", RequestFieldKind.BLOCKS, "",
+                blocks = RequestEnteredBlocks(
+                    headers = listOf("Название дисциплины", "Зачётные единицы", "Дата сдачи", "Оценка"),
+                    rows = listOf(
+                        listOf("Математический анализ (углублённый курс для инженерных направлений)", "6", "20.06.2025", "Отлично"),
+                        listOf("Иностранный язык", "3", "", null),
+                    ),
+                ),
+            ),
+            RequestField("Справка об обучении", RequestFieldKind.FILE, "stored-file-1006", fileName = "Справка из прежнего университета.pdf"),
+            RequestField("Скан паспорта", RequestFieldKind.FILE, "", fileName = "passport.jpg"),
+        ),
+        files = listOf(RequestFile("Заявление.pdf", recredit.id)),
+    )
+
+    /** An attached file to open and one my.itmo gives only by name, entered blocks with an empty and a missing value. */
+    val withFileAndBlocks: RequestSheetUiState =
+        RequestSheetPresenter.present(recredit, recreditDetails, null, null, emptyMap(), time)
 
     /** The list's request at once, my.itmo's answer on its way. */
     val loading: RequestSheetUiState = RequestSheetPresenter.present(processed, null, null, null, emptyMap(), time)

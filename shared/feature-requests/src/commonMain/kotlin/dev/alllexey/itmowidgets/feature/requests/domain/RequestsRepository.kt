@@ -22,7 +22,15 @@ interface RequestsRepository {
      * Downloads [file] of the request [requestId] and saves it for the system viewer, replacing the request file
      * opened before. A file without a download id is `AppError.NotFound`.
      */
-    suspend fun download(requestId: Long, file: RequestFile): AppResult<OpenedRequestFile>
+    suspend fun download(requestId: Long, file: RequestFile): AppResult<OpenedRequestFile> =
+        open(RequestFileSource.Print(requestId, file))
+
+    /**
+     * Downloads [source] and saves it for the system viewer, replacing the request file opened before: a print file,
+     * a file attached to a field of a filed request, or a template's attachment. A print file without a download id,
+     * or an empty [RequestFileSource.Entered.data], is `AppError.NotFound`.
+     */
+    suspend fun open(source: RequestFileSource): AppResult<OpenedRequestFile>
 
     /**
      * Withdraws the request [id], irreversibly: reads the own requests first (nothing is sent when that fails or the

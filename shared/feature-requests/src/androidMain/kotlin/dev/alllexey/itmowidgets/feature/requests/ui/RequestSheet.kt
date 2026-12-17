@@ -55,7 +55,7 @@ import org.jetbrains.compose.resources.painterResource
 data class RequestSheetActions(
     val onClose: () -> Unit = {},
     val onRetry: () -> Unit = {},
-    /** A print file by its [RequestFileRow.key]. */
+    /** A print file, or the file attached to a field, by its [RequestFileRow.key]. */
     val onFile: (String) -> Unit = {},
     /** `Отменить заявку` under the header: asks first. */
     val onCancel: () -> Unit = {},
@@ -125,7 +125,7 @@ fun RequestSheetContent(state: RequestSheetUiState, actions: RequestSheetActions
                 )
                 is RequestSheetContent.Shown -> {
                     if (content.files.isNotEmpty()) Files(content.files, actions)
-                    Fields(content.fields)
+                    Fields(content.fields, actions)
                 }
             }
         }
@@ -218,17 +218,20 @@ private fun Header(header: RequestHeader) {
 private fun Files(files: List<RequestFileRow>, actions: RequestSheetActions) {
     SectionHeader(text(RequestsStrings.requests_sheet_files), count = "${files.size}")
     ListGroup {
-        files.forEach { file -> item { File(file, actions) } }
+        files.forEach { file -> item { RequestFileListRow(file, actions.onFile) } }
     }
 }
 
-/** A print file: a spinner while it loads, the reason in a pill when it failed or cannot open here. */
+/**
+ * A file to download and open (a print file, a file attached to a field, a template's sample): a spinner while it
+ * loads, the reason in a pill when it failed or cannot open here.
+ */
 @Composable
-private fun File(file: RequestFileRow, actions: RequestSheetActions) {
+internal fun RequestFileListRow(file: RequestFileRow, onFile: (String) -> Unit, modifier: Modifier = Modifier) {
     val failed = file.status == RequestFileStatus.FAILED
     ListRow(
         file.name.asString(),
-        Modifier.testTag(RequestSheetTestTags.FILE),
+        modifier.testTag(RequestSheetTestTags.FILE),
         subtitle = file.kind.asString(),
         icon = painterResource(Res.drawable.ic_attach_file),
         iconTone = Tone.Neutral,
@@ -245,13 +248,16 @@ private fun File(file: RequestFileRow, actions: RequestSheetActions) {
         below = file.note?.let { note ->
             { StatusPill(note.asString(), tone = if (failed) Tone.Error else Tone.Neutral) }
         },
-        onClick = if (file.status == RequestFileStatus.READY || failed) ({ actions.onFile(file.key) }) else null,
+        onClick = if (file.status == RequestFileStatus.READY || failed) ({ onFile(file.key) }) else null,
     )
 }
 
-/** The fields as entered, the label over the value; an empty or file value in the secondary colour. */
+/**
+ * The fields as entered, the label over the value; an empty value, or a file my.itmo gives only by name, in the
+ * secondary colour. An attached file is a row that opens it; a `multiple_field` lists its numbered blocks.
+ */
 @Composable
-private fun Fields(fields: List<RequestFieldRow>) {
+private fun Fields(fields: List<RequestFieldRow>, actions: RequestSheetActions) {
     SectionHeader(text(RequestsStrings.requests_sheet_fields))
     if (fields.isEmpty()) {
         ListGroupNote(text(RequestsStrings.requests_sheet_no_fields))
@@ -260,23 +266,60 @@ private fun Fields(fields: List<RequestFieldRow>) {
     ListGroup {
         fields.forEach { field ->
             item {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .testTag(RequestSheetTestTags.FIELD)
-                        .semantics(mergeDescendants = true) {}
-                        .padding(horizontal = ItmoTheme.spacing.cardPadding, vertical = ItmoTheme.spacing.content),
-                ) {
-                    Text(field.label, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
-                    Text(
-                        field.value.asString(),
-                        color = if (field.quiet) ItmoTheme.colorScheme.onSurfaceVariant else ItmoTheme.colorScheme.onSurface,
-                        style = ItmoTheme.typography.bodyLarge,
-                    )
+                val file = field.file
+                when {
+                    file != null -> Column(Modifier.fillMaxWidth().testTag(RequestSheetTestTags.FIELD)) {
+                        Text(
+                            field.label,
+                            Modifier.padding(horizontal = ItmoTheme.spacing.cardPadding).padding(top = ItmoTheme.spacing.content),
+                            color = ItmoTheme.colorScheme.onSurfaceVariant,
+                            style = ItmoTheme.typography.bodyMedium,
+                        )
+                        RequestFileListRow(file, actions.onFile)
+                    }
+                    field.blocks.isNotEmpty() -> Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .testTag(RequestSheetTestTags.FIELD)
+                            .padding(horizontal = ItmoTheme.spacing.cardPadding, vertical = ItmoTheme.spacing.content),
+                        verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
+                    ) {
+                        field.blocks.forEach { block ->
+                            Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                                Text(
+                                    block.title,
+                                    Modifier.semantics { heading() },
+                                    color = ItmoTheme.colorScheme.onSurface,
+                                    style = ItmoTheme.typography.titleSmall,
+                                )
+                                block.lines.forEach { line -> ValueLine(line) }
+                            }
+                        }
+                    }
+                    else -> Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .testTag(RequestSheetTestTags.FIELD)
+                            .semantics(mergeDescendants = true) {}
+                            .padding(horizontal = ItmoTheme.spacing.cardPadding, vertical = ItmoTheme.spacing.content),
+                    ) {
+                        ValueLine(field)
+                    }
                 }
             }
         }
     }
+}
+
+/** A label over its value. */
+@Composable
+private fun ValueLine(field: RequestFieldRow) {
+    Text(field.label, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+    Text(
+        field.value.asString(),
+        color = if (field.quiet) ItmoTheme.colorScheme.onSurfaceVariant else ItmoTheme.colorScheme.onSurface,
+        style = ItmoTheme.typography.bodyLarge,
+    )
 }
 
 @Composable

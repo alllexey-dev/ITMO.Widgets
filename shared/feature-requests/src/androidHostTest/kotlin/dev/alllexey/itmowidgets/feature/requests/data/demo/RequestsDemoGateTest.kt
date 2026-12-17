@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.requests.data.demo
 
+import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.profile.ProfileEntry
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.toUiText
@@ -9,7 +10,10 @@ import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelOutcome
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCancelUi
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCatalogContent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCatalogViewModel
+import dev.alllexey.itmowidgets.feature.requests.FakePickedFile
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFieldKey
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormContent
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormFileState
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormInput
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormOptions
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormViewModel
@@ -26,6 +30,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -111,14 +117,15 @@ class RequestsDemoGateTest {
 
         val catalog = RequestCatalogViewModel(forms).also { advanceUntilIdle() }.uiState.value.content as RequestCatalogContent.Shown
         val rows = catalog.groups.flatMap { it.rows }
-        assertEquals(listOf(2706L, 2846L, 3146L, 3706L, 2966L), rows.map { it.templateId })
+        val ids = rows.map { (it.route as AppRoutes.RequestForm).templateId }
+        assertEquals(listOf(2706L, 2846L, 3146L, 3706L, 2966L, 9003L, 9004L, 9005L), ids)
         // The demo refuses my.itmo.ru, so it lists no template that opens the website.
         assertTrue(rows.none { it.website })
 
-        for (row in rows) {
-            val form = RequestFormViewModel(forms, harness.time).also { it.start(row.templateId); advanceUntilIdle() }
+        for (id in ids) {
+            val form = RequestFormViewModel(forms, harness.time).also { it.start(id); advanceUntilIdle() }
             val content = form.uiState.value.content
-            if (row.templateId == 3706L) {
+            if (id == 3706L) {
                 assertTrue(content is RequestFormContent.Closed, "$content")
                 continue
             }
@@ -138,6 +145,35 @@ class RequestsDemoGateTest {
         advanceUntilIdle()
 
         assertEquals(AppError.DemoUnavailable.toUiText(), (form.uiState.value.content as RequestFormContent.Confirming).banner)
+        assertEquals(emptyList<HttpRequestData>(), harness.requests)
+    }
+
+    @Test
+    fun aDemoUploadStaysOnTheDeviceAndTheBlocksAndSearchWorkOnTheFixture() = runTest(main.dispatcher) {
+        val harness = RequestsHarness(main.dispatcher, demo = true)
+        val forms = harness.formRepository(harness.repository())
+
+        val medical = RequestFormViewModel(forms, harness.time).also { it.start(9004); advanceUntilIdle() }
+        val scan = RequestFieldKey(116)
+        medical.pickFile(scan, FakePickedFile("scan.pdf", ByteArray(2048)))
+        advanceUntilIdle()
+        val file = (medical.uiState.value.content as RequestFormContent.Editing).fields.first { it.id == 116L }.file
+        assertIs<RequestFormFileState.Uploaded>(file)
+
+        val recredit = RequestFormViewModel(forms, harness.time).also { it.start(9003); advanceUntilIdle() }
+        recredit.addBlock(114)
+        advanceUntilIdle()
+        val blocks = (recredit.uiState.value.content as RequestFormContent.Editing).fields.first { it.id == 114L }.blocks
+        assertEquals(2, blocks?.blocks?.size)
+
+        val consultation = RequestFormViewModel(forms, harness.time).also { it.start(9005); advanceUntilIdle() }
+        val consultant = RequestFieldKey(118)
+        consultation.search(consultant, "А")
+        advanceUntilIdle()
+        val search = assertNotNull((consultation.uiState.value.content as RequestFormContent.Editing).search)
+        assertTrue((search.results as RequestFormOptions.Ready).options.isNotEmpty())
+
+        // Nothing of it reached my.itmo.ru.
         assertEquals(emptyList<HttpRequestData>(), harness.requests)
     }
 }

@@ -91,7 +91,7 @@ fun FilterChips(chips: List<ChipSpec>, onClick: (Int) -> Unit, modifier: Modifie
 /**
  * The search of a list as a pill: the search icon, the [query] or the [placeholder], a clear button while there is a
  * query and an optional [action] at the end (more filters) with a [badge] of what it narrows. [clearLabel] and
- * [actionLabel] are what TalkBack reads.
+ * [actionLabel] are what TalkBack reads. [onDialog] gives the pill the tone that stands out on a dialog's surface.
  */
 @Composable
 fun SearchField(
@@ -104,13 +104,14 @@ fun SearchField(
     actionLabel: String? = null,
     badge: Int = 0,
     onAction: () -> Unit = {},
+    onDialog: Boolean = false,
 ) {
     val colors = ItmoTheme.colorScheme
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = SearchHeight)
-            .background(colors.surfaceContainerHigh, ItmoTheme.shapes.full)
+            .background(if (onDialog) colors.surfaceContainerHighest else colors.surfaceContainerHigh, ItmoTheme.shapes.full)
             .padding(start = ItmoTheme.spacing.group, end = ItmoTheme.spacing.related),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),

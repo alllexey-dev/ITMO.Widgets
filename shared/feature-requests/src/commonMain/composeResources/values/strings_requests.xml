@@ -45,8 +45,8 @@
 
     <!-- A new request: the action on the list and the catalog's title (docs/features/requests.md#new-request) -->
     <string name="requests_new">Новая заявка</string>
-    <string name="requests_catalog_empty_title">Справок пока нет</string>
-    <string name="requests_catalog_empty_text">My ITMO сейчас не предлагает справок, которые можно заказать в приложении</string>
+    <string name="requests_catalog_empty_title">Заявок пока нет</string>
+    <string name="requests_catalog_empty_text">My ITMO сейчас не предлагает заявок, которые можно подать</string>
     <!-- A template the app does not file itself: its row opens the template on my.itmo.ru (for screen readers) -->
     <string name="requests_catalog_on_website">Откроется сайт My ITMO</string>
     <!-- The catalog's search field and what it finds (docs/features/requests.md#new-request) -->
@@ -84,6 +84,30 @@
     <string name="requests_form_website_title">Эта заявка подаётся в My ITMO</string>
     <string name="requests_form_website_text">Её форму можно заполнить только на сайте</string>
     <string name="requests_form_website_open">Открыть My ITMO</string>
+
+    <!-- A file field (docs/features/requests.md#files): the pick action and its two sources, the picked file's
+         actions, its upload, the app's own size limit (MB) and the size of a file -->
+    <string name="requests_form_file_pick">Прикрепить файл</string>
+    <string name="requests_form_file_document">Документ</string>
+    <string name="requests_form_file_photo">Фото из галереи</string>
+    <string name="requests_form_file_replace">Заменить</string>
+    <string name="requests_form_file_remove">Удалить файл</string>
+    <string name="requests_form_file_uploading">Загружаем…</string>
+    <string name="requests_form_file_too_large">Файл больше %1$d МБ: выберите другой</string>
+    <string name="requests_form_file_kb">%1$d\u00A0КБ</string>
+    <string name="requests_form_file_mb">%1$d,%2$d\u00A0МБ</string>
+    <!-- Repeatable blocks (`multiple_field`): add one more named after the field, remove a numbered one -->
+    <string name="requests_form_block_add">Добавить «%1$s»</string>
+    <string name="requests_form_block_remove">Удалить «%1$s»</string>
+    <!-- A searchable dictionary's picker: My ITMO searches as one types -->
+    <string name="requests_form_search_hint">Поиск</string>
+    <string name="requests_form_search_clear">Очистить поиск</string>
+    <string name="requests_form_search_start">Начните вводить, чтобы найти</string>
+    <string name="requests_form_search_empty">Ничего не найдено</string>
+    <!-- Files My ITMO attaches to a template (samples, instructions), and a file attached to a filed request -->
+    <string name="requests_form_attachments">Файлы к заявке</string>
+    <string name="requests_form_attachment">Образец или инструкция</string>
+    <string name="requests_file_attached">Приложенный файл</string>
 
     <!-- The confirmation before the one submit -->
     <string name="requests_confirm_title">Проверьте заявку</string>

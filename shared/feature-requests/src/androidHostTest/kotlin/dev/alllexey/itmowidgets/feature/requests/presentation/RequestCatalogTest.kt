@@ -7,7 +7,10 @@ import dev.alllexey.itmowidgets.feature.requests.domain.RequestCatalogEntry
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFiledCheck
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestForm
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormRepository
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestDictionaryRef
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormValue
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestPickedFile
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestTemplateAttachment
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestSubmitOutcome
 import dev.alllexey.itmowidgets.shared.feature.requests.RequestsPlurals
 import dev.alllexey.itmowidgets.testkit.TestMainDispatcher
@@ -74,8 +77,8 @@ class RequestCatalogTest {
     fun resultsAreFlatInTheGroupsOrderWithTheirCategory() {
         val content = RequestCatalogPresenter.content(RequestCatalogFixture.categories, "справк", emptySet())
         val results = assertIs<RequestCatalogContent.Shown>(content).results!!
-        val order = RequestCatalogFixture.categories.flatMap { category -> category.rows.map { it.templateId } }
-        assertEquals(results.map { it.templateId }, order.filter { id -> id in results.map { it.templateId } })
+        val order = RequestCatalogFixture.categories.flatMap { category -> category.rows.map { it.key } }
+        assertEquals(results.map { it.key }, order.filter { key -> key in results.map { it.key } })
         assertTrue(results.any { it.category == "Здоровье" } && results.any { it.category == "Заказ документов" })
         assertEquals(
             emptyList(),
@@ -162,14 +165,17 @@ class RequestCatalogTest {
         override suspend fun form(templateId: Long): AppResult<RequestForm> = error("not used")
         override suspend fun options(
             templateId: Long,
-            fieldId: Long,
+            ref: RequestDictionaryRef,
             values: Map<Long, RequestFormValue>,
+            query: String?,
         ) = error("not used")
         override suspend fun visibility(
             templateId: Long,
             changed: Long,
             values: Map<Long, RequestFormValue>,
         ) = error("not used")
+        override suspend fun upload(file: RequestPickedFile) = error("not used")
+        override suspend fun attachment(attachment: RequestTemplateAttachment) = error("not used")
         override suspend fun submit(templateId: Long, values: Map<Long, RequestFormValue>, visible: Set<Long>): RequestSubmitOutcome = error("not used")
         override suspend fun check(templateId: Long): RequestFiledCheck = error("not used")
     }

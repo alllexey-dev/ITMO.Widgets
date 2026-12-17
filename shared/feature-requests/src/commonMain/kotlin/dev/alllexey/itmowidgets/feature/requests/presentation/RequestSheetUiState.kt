@@ -84,9 +84,19 @@ enum class RequestFileStatus {
 
 /**
  * A field of the request: [label] over [value]. [quiet] draws the value in the secondary colour: `Не заполнено`, or
- * a file field, whose file is only on my.itmo.
+ * a file field my.itmo gives no file of. A file field with its file has [file], a row to download and open it, in
+ * place of the value; a `multiple_field` has its [blocks].
  */
-data class RequestFieldRow(val label: String, val value: UiText, val quiet: Boolean = false)
+data class RequestFieldRow(
+    val label: String,
+    val value: UiText,
+    val quiet: Boolean = false,
+    val file: RequestFileRow? = null,
+    val blocks: List<RequestBlockRow> = emptyList(),
+)
+
+/** An entered block: [title] `Дисциплина 1` (the field's name and its number) over its sub-fields' [lines]. */
+data class RequestBlockRow(val title: String, val lines: List<RequestFieldRow>)
 
 /** What the sheet asks of its platform. */
 sealed interface RequestSheetEvent {

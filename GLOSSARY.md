@@ -80,8 +80,9 @@ Any other print file of a Заявка, attached by the office as the result (a 
 _Avoid_: результат, вложение
 
 **Шаблон заявки** (template):
-A kind of Заявка in my.itmo's catalog with its own form; a **native** template is one the app files from its own form
-(a fixed whitelist), the rest are filed on my.itmo.ru.
+A kind of Заявка in my.itmo's catalog with its own form; the app files every template from its own form unless it
+has a field of a kind the app does not know. The separate v2 forms (**v2 form**, opened by an alias) are filed on
+my.itmo.ru.
 _Avoid_: тип заявки, форма (for the template itself)
 
 ### English interface

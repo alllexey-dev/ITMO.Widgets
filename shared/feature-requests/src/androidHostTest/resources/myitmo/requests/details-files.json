@@ -1,0 +1,22 @@
+{
+  "error_code": 0,
+  "error_message": null,
+  "result": {
+    "request_id": 5003,
+    "request_name": "Справка об обучении",
+    "request_state": "Завершена",
+    "request_status": "Обработана",
+    "request_status_tag": "processed",
+    "request_create_date": "01.12.2026 11:00",
+    "entered_fields": [
+      {"field_id": 31, "name": "Скан заявления", "type": "file", "data": "synthetic-stored-0001", "file_name": "Синтетический скан.pdf"},
+      {"field_id": 32, "name": "Согласие", "type": "file", "file_name": "Синтетическое согласие.pdf"},
+      {"field_id": 33, "name": "Дисциплина", "type": "multiple_field", "data": null,
+        "multiple_data": {
+          "headers": [{"name": "Название"}, {"name": "Кредиты"}, {"name": "Дата"}],
+          "values": [["Синтетическая дисциплина", 5, "20.06.2026"], ["Вторая дисциплина", null, null]]
+        }}
+    ],
+    "print_files": []
+  }
+}

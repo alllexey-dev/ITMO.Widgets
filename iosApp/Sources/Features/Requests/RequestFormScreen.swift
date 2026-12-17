@@ -1,5 +1,8 @@
+import PhotosUI
+import QuickLook
 import Shared
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// A native request form (`AppRoutes.RequestForm`, docs/features/requests.md#form) over the shared
 /// `RequestFormViewModel`, one step at a time: the fields, the confirmation with `requests_confirm_send`, the
@@ -11,6 +14,8 @@ struct RequestFormScreen: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model = ObservableViewModel(RequestFormViewModel.self, state: \.uiState)
     @State private var messages = SocialMessages()
+    @State private var attachments = RequestFilePicking()
+    @State private var file: URL?
 
     var body: some View {
         let viewModel = model.viewModel
@@ -19,23 +24,30 @@ struct RequestFormScreen: View {
             state: model.state,
             actions: RequestFormContentActions(
                 // The field reads the ViewModel's current value, which an edit changes at once, not the observed one.
-                text: { id in
-                    (viewModel.uiState.value.content as? RequestFormContentEditing)?
-                        .fields.first { $0.id == id }?.text ?? ""
+                text: { key in
+                    (viewModel.uiState.value.content as? RequestFormContentEditing).flatMap { row(of: $0, key: key) }?.text ?? ""
                 },
-                setText: { viewModel.setText(fieldId: $0, text: $1) },
-                setDate: { id, day in
-                    viewModel.setDate(fieldId: id, year: day.year, month: day.month, day: day.day)
+                setText: { viewModel.setText(key: $0, text: $1) },
+                setDate: { key, day in
+                    viewModel.setDate(key: key, year: day.year, month: day.month, day: day.day)
                 },
-                setDateTime: { id, moment in
+                setDateTime: { key, moment in
                     viewModel.setDateTime(
-                        fieldId: id, year: moment.year, month: moment.month, day: moment.day,
+                        key: key, year: moment.year, month: moment.month, day: moment.day,
                         hour: moment.hour, minute: moment.minute
                     )
                 },
-                setChoices: { viewModel.setChoices(fieldId: $0, optionIds: $1) },
-                clear: { viewModel.clear(fieldId: $0) },
-                retryOptions: { viewModel.retryOptions(fieldId: $0) },
+                setChoices: { viewModel.setChoices(key: $0, optionIds: $1) },
+                clear: { viewModel.clear(key: $0) },
+                retryOptions: { viewModel.retryOptions(key: $0) },
+                search: { viewModel.search(key: $0, query: $1) },
+                endSearch: { viewModel.endSearch() },
+                attach: { key, kind in attachments.start(key, kind) },
+                retryUpload: { viewModel.retryUpload(key: $0) },
+                removeFile: { viewModel.removeFile(key: $0) },
+                addBlock: { viewModel.addBlock(fieldId: $0) },
+                removeBlock: { viewModel.removeBlock(fieldId: $0, blockId: $1) },
+                openAttachment: { viewModel.openAttachment(key: $0) },
                 retry: { viewModel.retry() },
                 retrySync: { viewModel.retrySync() },
                 next: { viewModel.next() },
@@ -60,7 +72,19 @@ struct RequestFormScreen: View {
                 }
             }
         }
+        .requestFilePicking(attachments) { key, picked in viewModel.pickFile(key: key, file: picked) }
+        .quickLookPreview($file)
         .observing(model)
+        .onEvents(of: model, \.events) { event in
+            switch onEnum(of: event) {
+            case let .openFile(open):
+                if let url = URL(string: open.uri) {
+                    file = url
+                } else {
+                    viewModel.onOpenFailed(key: open.key)
+                }
+            }
+        }
         .socialMessages(messages)
         .onAppear { viewModel.start(templateId: templateId) }
         .accessibilityElement(children: .contain)
@@ -68,16 +92,41 @@ struct RequestFormScreen: View {
     }
 }
 
+/// The row of [key] among the form's fields and its blocks' sub-fields.
+private func row(of editing: RequestFormContentEditing, key: RequestFieldKey) -> RequestFormFieldRow? {
+    for field in editing.fields {
+        if field.key == key { return field }
+        for block in field.blocks?.blocks ?? [] {
+            if let sub = block.fields.first(where: { $0.key == key }) { return sub }
+        }
+    }
+    return nil
+}
+
+/// Where a file comes from: the document picker or the photo picker.
+enum RequestFileSource {
+    case document, photo
+}
+
 /// What the form asks its host to do; every action defaults to nothing for snapshot tests.
 struct RequestFormContentActions {
     /// The current text of a field; nil reads it from the state.
-    var text: ((Int64) -> String)?
-    var setText: (Int64, String) -> Void = { _, _ in }
-    var setDate: (Int64, RequestFormMoment) -> Void = { _, _ in }
-    var setDateTime: (Int64, RequestFormMoment) -> Void = { _, _ in }
-    var setChoices: (Int64, [String]) -> Void = { _, _ in }
-    var clear: (Int64) -> Void = { _ in }
-    var retryOptions: (Int64) -> Void = { _ in }
+    var text: ((RequestFieldKey) -> String)?
+    var setText: (RequestFieldKey, String) -> Void = { _, _ in }
+    var setDate: (RequestFieldKey, RequestFormMoment) -> Void = { _, _ in }
+    var setDateTime: (RequestFieldKey, RequestFormMoment) -> Void = { _, _ in }
+    var setChoices: (RequestFieldKey, [String]) -> Void = { _, _ in }
+    var clear: (RequestFieldKey) -> Void = { _ in }
+    var retryOptions: (RequestFieldKey) -> Void = { _ in }
+    /// The query of a searchable dictionary's picker; "" when it opens.
+    var search: (RequestFieldKey, String) -> Void = { _, _ in }
+    var endSearch: () -> Void = {}
+    var attach: (RequestFieldKey, RequestFileSource) -> Void = { _, _ in }
+    var retryUpload: (RequestFieldKey) -> Void = { _ in }
+    var removeFile: (RequestFieldKey) -> Void = { _ in }
+    var addBlock: (Int64) -> Void = { _ in }
+    var removeBlock: (Int64, Int64) -> Void = { _, _ in }
+    var openAttachment: (String) -> Void = { _ in }
     var retry: () -> Void = {}
     var retrySync: () -> Void = {}
     var next: () -> Void = {}
@@ -94,7 +143,7 @@ struct RequestFormContentView: View {
     let state: RequestFormUiState
     var actions = RequestFormContentActions()
 
-    @State private var picking: RequestFormFieldRow?
+    @State private var picking: RequestFieldKey?
 
     var body: some View {
         switch onEnum(of: state.content) {
@@ -134,19 +183,34 @@ struct RequestFormContentView: View {
         }
     }
 
+    private func open(_ field: RequestFormFieldRow) {
+        if field.options is RequestFormOptionsFailed {
+            actions.retryOptions(field.key)
+        } else if field.searchable {
+            actions.search(field.key, "")
+        } else {
+            picking = field.key
+        }
+    }
+
     private func editingForm(_ editing: RequestFormContentEditing) -> some View {
         Form {
             RequestFormHeaderSection(header: editing.header)
             if let banner = editing.banner {
                 RequestFormBannerSection(text: banner.text.resolved, retry: banner.retry ? actions.retrySync : nil)
             }
-            ForEach(editing.fields, id: \.id) { field in
-                RequestFormFieldSection(field: field, actions: actions) {
-                    if field.options is RequestFormOptionsFailed {
-                        actions.retryOptions(field.id)
-                    } else {
-                        picking = field
-                    }
+            if !editing.attachments.isEmpty {
+                Section {
+                    ForEach(editing.attachments, id: \.key) { RequestAttachmentRow(file: $0, open: actions.openAttachment) }
+                } header: {
+                    Text(verbatim: AppStrings.string("requests_form_attachments"))
+                }
+            }
+            ForEach(editing.fields, id: \.key) { field in
+                if let blocks = field.blocks {
+                    RequestFormBlocksSections(field: field, blocks: blocks, actions: actions, pick: open)
+                } else {
+                    RequestFormFieldSection(field: field, actions: actions) { open(field) }
                 }
             }
             Section {
@@ -161,9 +225,20 @@ struct RequestFormContentView: View {
             .listRowInsets(EdgeInsets())
         }
         .itmoTint()
-        .sheet(item: Binding(get: { picking.map(PickedField.init) }, set: { picking = $0?.field })) { picked in
-            let field = editing.fields.first { $0.id == picked.field.id } ?? picked.field
-            RequestFieldPicker(field: field, today: editing.today, actions: actions)
+        .sheet(item: Binding(get: { picking.map(PickedField.init) }, set: { picking = $0?.key })) { picked in
+            if let field = row(of: editing, key: picked.key) {
+                RequestFieldPicker(field: field, today: editing.today, actions: actions)
+            }
+        }
+        .sheet(
+            item: Binding(
+                get: { editing.search.map(SearchedField.init) },
+                set: { if $0 == nil { actions.endSearch() } }
+            )
+        ) { searched in
+            if let field = row(of: editing, key: searched.search.key) {
+                RequestSearchPicker(field: field, search: searched.search, actions: actions)
+            }
         }
     }
 
@@ -271,64 +346,76 @@ private struct RequestFormBannerSection: View {
     }
 }
 
-/// A field: its label (with `*` when required) over a text field or the chosen value that opens its picker; under
-/// it the app's check or my.itmo's refusal in red, else the options' state or my.itmo's hint.
+/// A field: its label (with `*` when required) over a text field, a file, or the chosen value that opens its
+/// picker; under it the app's check or my.itmo's refusal in red, else the options' state or my.itmo's hint.
 private struct RequestFormFieldSection: View {
     let field: RequestFormFieldRow
     let actions: RequestFormContentActions
     let pick: () -> Void
 
     var body: some View {
-        let label = field.required ? "\(field.label) *" : field.label
         Section {
-            switch field.input {
-            case .text, .number:
-                TextField(
-                    text: Binding(get: { actions.text?(field.id) ?? field.text }, set: { actions.setText(field.id, $0) }),
-                    prompt: Text(verbatim: field.label),
-                    axis: .vertical
-                ) { Text(verbatim: label) }
-                    .lineLimit(1...6)
-                    .keyboardType(field.input == .number ? .decimalPad : .default)
-                    .disabled(field.readOnly)
-                    .foregroundStyle(field.readOnly ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-                    .accessibilityLabel(Text(verbatim: label))
-                    .accessibilityIdentifier("requests.form.field")
-            default:
-                pickerRow(label: label)
-            }
+            RequestFormFieldControl(field: field, actions: actions, pick: pick)
         } header: {
-            Text(verbatim: label)
+            Text(verbatim: requestFieldLabel(field))
         } footer: {
-            if let support {
+            if let support = requestFieldSupport(field) {
                 Text(verbatim: support.text)
                     .foregroundStyle(support.error ? AnyShapeStyle(ItmoColor.error) : AnyShapeStyle(.secondary))
             }
         }
     }
+}
 
-    private var pickable: Bool {
-        guard !field.readOnly else { return false }
-        if field.options is RequestFormOptionsLoading { return false }
-        if let ready = field.options as? RequestFormOptionsReady, ready.options.isEmpty { return false }
-        return true
+private func requestFieldLabel(_ field: RequestFormFieldRow) -> String {
+    field.required ? "\(field.label) *" : field.label
+}
+
+/// What stands under a field: the error, the options' state, or my.itmo's hint.
+private func requestFieldSupport(_ field: RequestFormFieldRow) -> (text: String, error: Bool)? {
+    if let error = field.error { return (error.resolved, true) }
+    if field.input == .file { return field.note.map { ($0, false) } }
+    if field.options is RequestFormOptionsLoading { return (AppStrings.string("requests_form_options_loading"), false) }
+    if field.options is RequestFormOptionsFailed { return (AppStrings.string("requests_form_options_failed"), false) }
+    if let ready = field.options as? RequestFormOptionsReady, ready.options.isEmpty, !field.searchable {
+        return (AppStrings.string("requests_form_options_empty"), false)
     }
+    return field.note.map { ($0, false) }
+}
 
-    private var support: (text: String, error: Bool)? {
-        if let error = field.error { return (error.resolved, true) }
-        if field.options is RequestFormOptionsLoading { return (AppStrings.string("requests_form_options_loading"), false) }
-        if field.options is RequestFormOptionsFailed { return (AppStrings.string("requests_form_options_failed"), false) }
-        if let ready = field.options as? RequestFormOptionsReady, ready.options.isEmpty {
-            return (AppStrings.string("requests_form_options_empty"), false)
+/// The control of a field or sub-field: a text field, the file with its actions, or the value that opens a picker.
+private struct RequestFormFieldControl: View {
+    let field: RequestFormFieldRow
+    let actions: RequestFormContentActions
+    let pick: () -> Void
+
+    var body: some View {
+        let label = requestFieldLabel(field)
+        switch field.input {
+        case .text, .number:
+            TextField(
+                text: Binding(get: { actions.text?(field.key) ?? field.text }, set: { actions.setText(field.key, $0) }),
+                prompt: Text(verbatim: field.label),
+                axis: .vertical
+            ) { Text(verbatim: label) }
+                .lineLimit(1...6)
+                .keyboardType(field.input == .number ? .decimalPad : .default)
+                .disabled(field.readOnly)
+                .foregroundStyle(field.readOnly ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+                .accessibilityLabel(Text(verbatim: label))
+                .accessibilityIdentifier("requests.form.field")
+        case .file:
+            RequestFileFieldRows(field: field, actions: actions)
+        default:
+            pickerRow(label: label)
         }
-        return field.note.map { ($0, false) }
     }
 
     private func pickerRow(label: String) -> some View {
         let symbol: AppSymbol = switch field.input {
         case .date: .calendarMonth
         case .dateTime: .schedule
-        default: .expandMore
+        default: field.searchable ? .search : .expandMore
         }
         let value = field.shown ?? AppStrings.string("requests_form_pick")
         return Button(action: pick) {
@@ -345,7 +432,7 @@ private struct RequestFormFieldSection: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .disabled(!pickable)
+        .disabled(!field.pickable)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityValue(Text(verbatim: value))
@@ -354,15 +441,293 @@ private struct RequestFormFieldSection: View {
     }
 }
 
+/// A file field's rows: the attach menu, or the file's name and size (the upload's progress, or why it failed) with
+/// remove, then retry and replace.
+private struct RequestFileFieldRows: View {
+    let field: RequestFormFieldRow
+    let actions: RequestFormContentActions
+
+    var body: some View {
+        switch onEnum(of: field.file ?? RequestFormFileStateEmpty.shared) {
+        case .empty:
+            attachMenu("requests_form_file_pick")
+        case let .uploading(uploading):
+            fileLine(uploading.name, details: [uploading.size?.resolved, AppStrings.string("requests_form_file_uploading")]) {
+                ProgressView()
+            }
+        case let .uploaded(uploaded):
+            fileLine(uploaded.name, details: [uploaded.size.resolved]) { removeButton }
+            attachMenu("requests_form_file_replace")
+        case let .failed(failed):
+            fileLine(failed.name, details: [failed.size?.resolved], problem: failed.reason.resolved) { removeButton }
+            if failed.retry {
+                Button { actions.retryUpload(field.key) } label: {
+                    Label {
+                        Text(verbatim: AppStrings.string("common_retry"))
+                    } icon: {
+                        AppSymbol.refresh.image
+                    }
+                }
+            }
+            attachMenu("requests_form_file_replace")
+        }
+    }
+
+    @ViewBuilder private var removeButton: some View {
+        if !field.readOnly {
+            Button { actions.removeFile(field.key) } label: {
+                AppSymbol.close.image.foregroundStyle(.secondary)
+            }
+            .buttonStyle(.borderless)
+            .frame(minWidth: ItmoMetrics.touchTarget, minHeight: ItmoMetrics.touchTarget)
+            .accessibilityLabel(Text(verbatim: AppStrings.string("requests_form_file_remove")))
+        }
+    }
+
+    @ViewBuilder private func attachMenu(_ key: String) -> some View {
+        if !field.readOnly {
+            Menu {
+                Button { actions.attach(field.key, .document) } label: {
+                    Text(verbatim: AppStrings.string("requests_form_file_document"))
+                }
+                Button { actions.attach(field.key, .photo) } label: {
+                    Text(verbatim: AppStrings.string("requests_form_file_photo"))
+                }
+            } label: {
+                Label {
+                    Text(verbatim: AppStrings.string(key))
+                } icon: {
+                    AppSymbol.attachFile.image
+                }
+            }
+            .accessibilityIdentifier("requests.form.attach")
+        }
+    }
+
+    private func fileLine(
+        _ name: String,
+        details: [String?],
+        problem: String? = nil,
+        @ViewBuilder trailing: () -> some View
+    ) -> some View {
+        HStack(spacing: ItmoSpacing.content) {
+            AppSymbol.attachFile.image
+                .foregroundStyle(problem == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(ItmoColor.error))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: name)
+                    .font(.itmo(.bodyLarge))
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+                let shown = details.compactMap { $0 }
+                if !shown.isEmpty {
+                    Text(verbatim: shown.joined(separator: " · "))
+                        .font(.itmo(.bodyMedium))
+                        .foregroundStyle(.secondary)
+                }
+                if let problem {
+                    Text(verbatim: problem)
+                        .font(.itmo(.bodyMedium))
+                        .foregroundStyle(ItmoColor.error)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            trailing()
+        }
+        .accessibilityIdentifier("requests.form.file")
+    }
+}
+
+/// A `multiple_field`: a section per block, titled with its number (`<field> 2`) and its remove action and its error, its
+/// sub-fields each a label over its control; then a section with the add action. The field's own error and hint
+/// stand under its first block's title.
+private struct RequestFormBlocksSections: View {
+    let field: RequestFormFieldRow
+    let blocks: RequestFormBlocks
+    let actions: RequestFormContentActions
+    let pick: (RequestFormFieldRow) -> Void
+
+    var body: some View {
+        ForEach(Array(blocks.blocks.enumerated()), id: \.element.id) { index, block in
+            Section {
+                if index == 0, let support = requestFieldSupport(field) {
+                    Text(verbatim: support.text)
+                        .font(.itmo(.bodyMedium))
+                        .foregroundStyle(support.error ? AnyShapeStyle(ItmoColor.error) : AnyShapeStyle(.secondary))
+                }
+                if let error = block.error {
+                    Text(verbatim: error.resolved)
+                        .font(.itmo(.bodyMedium))
+                        .foregroundStyle(ItmoColor.error)
+                }
+                ForEach(block.fields, id: \.key) { sub in
+                    VStack(alignment: .leading, spacing: ItmoSpacing.compact) {
+                        Text(verbatim: requestFieldLabel(sub))
+                            .font(.itmo(.bodySmall))
+                            .foregroundStyle(.secondary)
+                        RequestFormFieldControl(field: sub, actions: actions) { pick(sub) }
+                        if let support = requestFieldSupport(sub) {
+                            Text(verbatim: support.text)
+                                .font(.itmo(.bodySmall))
+                                .foregroundStyle(support.error ? AnyShapeStyle(ItmoColor.error) : AnyShapeStyle(.secondary))
+                        }
+                    }
+                }
+            } header: {
+                HStack {
+                    Text(verbatim: index == 0 ? "\(requestFieldLabel(field)) · \(block.title)" : block.title)
+                        .accessibilityAddTraits(.isHeader)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let remove = block.remove {
+                        Button { actions.removeBlock(field.id, block.id) } label: {
+                            AppSymbol.delete.image
+                        }
+                        .accessibilityLabel(Text(verbatim: remove.resolved))
+                    }
+                }
+            }
+            .accessibilityIdentifier("requests.form.block")
+        }
+        if let add = blocks.add {
+            Section {
+                Button { actions.addBlock(field.id) } label: {
+                    Label { Text(verbatim: add.resolved) } icon: { AppSymbol.add.image }
+                }
+                .accessibilityIdentifier("requests.form.addBlock")
+            }
+        }
+    }
+}
+
+/// A template's attachment: a tap downloads it and shows it in Quick Look.
+private struct RequestAttachmentRow: View {
+    let file: RequestFileRow
+    let open: (String) -> Void
+
+    var body: some View {
+        let failed = file.status == .failed
+        Button { open(file.key) } label: {
+            HStack(spacing: ItmoSpacing.content) {
+                AppSymbol.attachFile.image.foregroundStyle(.secondary).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: file.name.resolved).foregroundStyle(.primary)
+                    Text(verbatim: (file.note ?? file.kind).resolved)
+                        .font(.itmo(.bodyMedium))
+                        .foregroundStyle(failed ? AnyShapeStyle(ItmoColor.error) : AnyShapeStyle(.secondary))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                switch file.status {
+                case .downloading: ProgressView()
+                case .failed: AppSymbol.refresh.image.foregroundStyle(.secondary).accessibilityHidden(true)
+                default: AppSymbol.download.image.foregroundStyle(.secondary).accessibilityHidden(true)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(file.status == .downloading || file.status == .unavailable)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("requests.form.attachment")
+    }
+}
+
+/// The search of a searchable dictionary in a sheet: my.itmo answers as one types; one option picks at once,
+/// several are checked and confirmed with `requests_form_done`.
+struct RequestSearchPicker: View {
+    let field: RequestFormFieldRow
+    let search: RequestFormSearch
+    let actions: RequestFormContentActions
+    @State private var chosen: Set<String> = []
+
+    var body: some View {
+        NavigationStack {
+            list
+                .searchable(
+                    text: Binding(get: { search.query }, set: { actions.search(search.key, $0) }),
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: Text(verbatim: AppStrings.string("requests_form_search_hint"))
+                )
+                .navigationTitle(Text(verbatim: field.label))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .cancel) { actions.endSearch() } label: {
+                            Text(verbatim: AppStrings.string("common_cancel"))
+                        }
+                    }
+                    if field.multiple {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button {
+                                actions.setChoices(search.key, Array(chosen))
+                                actions.endSearch()
+                            } label: { Text(verbatim: AppStrings.string("requests_form_done")) }
+                        }
+                    }
+                }
+        }
+        .itmoTint()
+        .onAppear { chosen = Set(search.selected) }
+        .accessibilityIdentifier("requests.form.search")
+    }
+
+    @ViewBuilder private var list: some View {
+        switch onEnum(of: search.results) {
+        case .loading:
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .failed:
+            Button { actions.search(search.key, search.query) } label: {
+                Text(verbatim: AppStrings.string("requests_form_options_failed"))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case let .ready(ready):
+            if ready.options.isEmpty {
+                ContentUnavailableView {
+                    Text(verbatim: AppStrings.string(
+                        search.query.isEmpty ? "requests_form_search_start" : "requests_form_search_empty"
+                    ))
+                }
+            } else {
+                List(ready.options, id: \.id) { option in
+                    let on = field.multiple ? chosen.contains(option.id) : option.selected
+                    Button {
+                        if field.multiple {
+                            if chosen.contains(option.id) { chosen.remove(option.id) } else { chosen.insert(option.id) }
+                        } else {
+                            actions.setChoices(search.key, [option.id])
+                            actions.endSearch()
+                        }
+                    } label: {
+                        HStack {
+                            Text(verbatim: option.text).frame(maxWidth: .infinity, alignment: .leading)
+                            if on { AppSymbol.check.image.foregroundStyle(ItmoColor.primary) }
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
+    }
+}
+
+/// The search a sheet is open for.
+private struct SearchedField: Identifiable {
+    let search: RequestFormSearch
+    var id: String { "\(search.key.fieldId):\(search.key.blockId):\(search.key.sub)" }
+}
+
 /// The field a picker sheet is open for.
 private struct PickedField: Identifiable {
-    let field: RequestFormFieldRow
-    var id: Int64 { field.id }
+    let key: RequestFieldKey
+    var id: String { "\(key.fieldId):\(key.blockId):\(key.sub)" }
 }
 
 /// The picker of a field in a sheet: my.itmo's options (one, or several with `requests_form_done`), a date, or a
 /// date and a time. An empty date starts at today; `requests_form_clear` empties a field that is not required.
-private struct RequestFieldPicker: View {
+struct RequestFieldPicker: View {
     let field: RequestFormFieldRow
     let today: RequestFormMoment
     let actions: RequestFormContentActions
@@ -388,7 +753,7 @@ private struct RequestFieldPicker: View {
                     if !field.required && field.shown != nil {
                         ToolbarItem(placement: .bottomBar) {
                             Button(role: .destructive) {
-                                actions.clear(field.id)
+                                actions.clear(field.key)
                                 dismiss()
                             } label: { Text(verbatim: AppStrings.string("requests_form_clear")) }
                         }
@@ -421,7 +786,7 @@ private struct RequestFieldPicker: View {
                     if field.multiple {
                         if chosen.contains(option.id) { chosen.remove(option.id) } else { chosen.insert(option.id) }
                     } else {
-                        actions.setChoices(field.id, [option.id])
+                        actions.setChoices(field.key, [option.id])
                         dismiss()
                     }
                 } label: {
@@ -442,12 +807,12 @@ private struct RequestFieldPicker: View {
     private func confirm() {
         switch field.input {
         case .date:
-            actions.setDate(field.id, Self.moment(date))
+            actions.setDate(field.key, Self.moment(date))
         case .dateTime:
-            actions.setDateTime(field.id, Self.moment(date))
+            actions.setDateTime(field.key, Self.moment(date))
         default:
             let options = (field.options as? RequestFormOptionsReady)?.options ?? []
-            actions.setChoices(field.id, options.map(\.id).filter(chosen.contains))
+            actions.setChoices(field.key, options.map(\.id).filter(chosen.contains))
         }
         dismiss()
     }
@@ -542,5 +907,59 @@ private struct RequestFormDoneView: View {
             }
         }
         .accessibilityIdentifier("requests.form.outcome")
+    }
+}
+
+/// The platform pickers of a file field: the document picker and the photo picker, for the field [key] the attach
+/// menu named. A picked file is handed over unread: `RequestPickedFiles` reads it in Kotlin when it uploads.
+@Observable
+final class RequestFilePicking {
+    var key: RequestFieldKey?
+    var documents = false
+    var photos = false
+    var photo: PhotosPickerItem?
+
+    func start(_ key: RequestFieldKey, _ source: RequestFileSource) {
+        self.key = key
+        switch source {
+        case .document: documents = true
+        case .photo: photos = true
+        }
+    }
+}
+
+private struct RequestFilePickingModifier: ViewModifier {
+    @Bindable var picking: RequestFilePicking
+    let pick: (RequestFieldKey, any RequestPickedFile) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .fileImporter(isPresented: $picking.documents, allowedContentTypes: [.item]) { result in
+                guard let key = picking.key, case let .success(url) = result else { return }
+                let type = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+                pick(key, RequestPickedFiles.shared.document(url: url, mimeType: type))
+            }
+            .photosPicker(isPresented: $picking.photos, selection: $picking.photo, matching: .images, preferredItemEncoding: .compatible)
+            .onChange(of: picking.photo) { _, item in
+                guard let item, let key = picking.key else { return }
+                picking.photo = nil
+                Task {
+                    guard let data = try? await item.loadTransferable(type: Data.self) else { return }
+                    let type = item.supportedContentTypes.first
+                    let ext = type?.preferredFilenameExtension ?? "jpg"
+                    pick(key, RequestPickedFiles.shared.photo(
+                        data: data, name: "photo.\(ext)", mimeType: type?.preferredMIMEType ?? "image/jpeg"
+                    ))
+                }
+            }
+    }
+}
+
+extension View {
+    func requestFilePicking(
+        _ picking: RequestFilePicking,
+        pick: @escaping (RequestFieldKey, any RequestPickedFile) -> Void
+    ) -> some View {
+        modifier(RequestFilePickingModifier(picking: picking, pick: pick))
     }
 }
