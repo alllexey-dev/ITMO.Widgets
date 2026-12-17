@@ -31,8 +31,9 @@
 #   test about 2.5 minutes). A test that runs longer fails as timed out, so a hang never stalls the run.
 # - kn: Gradle on the same simulator, with --continue: a failing module does not hide the rest.
 # - sim: the simulator scripts/ios/screenshots.sh drives between runs; prints only the UDID on stdout.
-# - --ci: CI=true; deletes the simulator at the end; during build-for-testing prints the load, the swap and the
-#   heaviest processes every 5 minutes.
+# - --ci: CI=true; deletes the simulator at the end; links the Kotlin framework with Gradle before xcodebuild and
+#   stops the daemon (the runner has 7 GB); during build-for-testing prints the load, the swap and the heaviest
+#   processes every 5 minutes.
 # - The last line of a finished run is `test.sh: ios[-only|-ui|-kn|-build] PASS|FAIL <secs>s <sha7>[+dirty]`.
 # - Exit code: 0 pass, 1 fail, 2 refused (usage).
 
@@ -254,6 +255,15 @@ run_xcode() { # label
     -derivedDataPath iosApp/build/DerivedData
     ITMO_BUILD_CHANNEL=custom
   )
+  # The CI runner has 7 GB and no swap. Inside xcodebuild the Gradle build of the Kotlin framework runs next to the
+  # compilation of the Swift packages, and the runner has frozen there until the job's time limit (#737). With --ci
+  # the framework is linked first and the Gradle daemon stopped, so the two take turns; the script phase of the
+  # Xcode build then finds it up to date. It also puts Gradle's output into the log as it goes.
+  if [ "$ci" -eq 1 ]; then
+    note "./gradlew :shared:ios:linkDebugFrameworkIosSimulatorArm64"
+    ./gradlew :shared:ios:linkDebugFrameworkIosSimulatorArm64 || return 1
+    ./gradlew --stop > /dev/null
+  fi
   note "xcodebuild build-for-testing for $sim_name"
   local heartbeat="" build_rc
   if [ "$ci" -eq 1 ]; then
