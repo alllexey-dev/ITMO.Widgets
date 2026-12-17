@@ -6,31 +6,49 @@ import dev.alllexey.itmoapi.myitmo.requests.RequestField
 import dev.alllexey.itmoapi.myitmo.requests.RequestFormValue
 import dev.alllexey.itmoapi.myitmo.requests.RequestOption
 import dev.alllexey.itmoapi.myitmo.requests.RequestResponsibleUnit
+import dev.alllexey.itmoapi.myitmo.requests.RequestSubField
 import dev.alllexey.itmoapi.myitmo.requests.RequestTemplate
+import dev.alllexey.itmoapi.myitmo.requests.RequestTemplateFile
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormVisibility
 
 /**
  * The demo session's catalog and forms, in MyItmoApi's own shapes so they go through the app's mapping: fictional
- * names, options and a made-up student. Five native certificates (one closed for now), and two templates of other
- * categories that the catalog does not list natively. The purpose `По месту требования` shows the organization
- * field, as My ITMO's `form_update` would; the pickup office depends on the pickup way.
+ * names, options and a made-up student. Five certificates (one closed for now) and three forms of other categories:
+ * a re-credit with repeatable blocks, a required file and a sample attached to the template; a medical certificate
+ * with a required file; a consultation with a searchable dictionary of people and a multiple choice. The purpose
+ * `По месту требования` shows the organization field, as My ITMO's `form_update` would; the pickup office depends on
+ * the pickup way. Every template listed opens; there are no v2 forms (they open my.itmo.ru, which the demo refuses).
  */
 internal object DemoRequestForms {
     private const val DOCUMENTS = 9_100L
-    private const val MONEY = 9_101L
+    private const val RECREDIT = 9_101L
+    private const val HEALTH = 9_102L
+    private const val ACTIVITIES = 9_103L
+
+    /** Demo templates of other categories than the certificates. */
+    const val RECREDIT_ID = 9_003L
+    const val MEDICAL_ID = 9_004L
+    const val CONSULTATION_ID = 9_005L
 
     val catalog: List<RequestCategory> = listOf(
         RequestCategory(
             DOCUMENTS, "Заказ документов", requests = listOf(
                 RequestCatalogTemplate(2706, "Справка с места учебы", DOCUMENTS),
                 RequestCatalogTemplate(2846, "Справка об обучении", DOCUMENTS),
-                RequestCatalogTemplate(9_001, "Копия приказа", DOCUMENTS),
                 RequestCatalogTemplate(3146, "Выписка из зачетной книжки", DOCUMENTS),
                 RequestCatalogTemplate(3706, "Справка о размере стипендии", DOCUMENTS),
                 RequestCatalogTemplate(2966, "Справка-вызов", DOCUMENTS),
             ),
         ),
-        RequestCategory(MONEY, "Материальная поддержка", requests = listOf(RequestCatalogTemplate(9_002, "Материальная помощь", MONEY))),
+        RequestCategory(
+            RECREDIT, "Перезачёт и переаттестация",
+            requests = listOf(RequestCatalogTemplate(RECREDIT_ID, "Заявление на перезачёт", RECREDIT)),
+        ),
+        RequestCategory(HEALTH, "Здоровье", requests = listOf(RequestCatalogTemplate(MEDICAL_ID, "Медицинская справка", HEALTH))),
+        RequestCategory(
+            ACTIVITIES, "Внеучебная деятельность",
+            requests = listOf(RequestCatalogTemplate(CONSULTATION_ID, "Запись на консультацию", ACTIVITIES)),
+        ),
     )
 
     private const val LANGUAGE = 101L
@@ -46,10 +64,25 @@ internal object DemoRequestForms {
     private const val SESSION_END = 111L
     private const val PICKUP = 112L
 
+    private const val BASIS = 113L
+    private const val DISCIPLINES = 114L
+    private const val TRANSCRIPT = 115L
+    private const val SCAN = 116L
+    private const val ISSUED = 117L
+    private const val CONSULTANT = 118L
+    private const val TOPICS = 119L
+
     private const val LANGUAGES = 801L
     private const val PURPOSES = 802L
     private const val WAYS = 803L
     private const val OFFICES = 804L
+    private const val BASES = 805L
+    private const val GRADES = 806L
+    private const val PEOPLE = 807L
+    private const val TOPIC_LIST = 808L
+
+    /** The sample attached to the re-credit template. */
+    private const val SAMPLE = "demo-sample"
 
     /** The purpose that shows [ORGANIZATION]. */
     private const val ON_DEMAND = "4"
@@ -104,11 +137,88 @@ internal object DemoRequestForms {
                 email,
             ),
         )
+        RECREDIT_ID -> RequestTemplate(
+            templateName = "Заявление на перезачёт",
+            templateDescription = "<p>Перезачёт дисциплин, изученных в другом университете. Образец заявления приложен к заявке.</p>",
+            templateFiles = listOf(RequestTemplateFile(SAMPLE, "Образец заявления.pdf")),
+            responsibleUnits = listOf(RequestResponsibleUnit("Учебный офис")),
+            userCanApplyNow = true,
+            fieldsData = listOf(
+                RequestField(
+                    BASIS, "Основания", "dictionary", required = true, dictionaryId = BASES, multipleChoice = true,
+                    fieldNote = "Выберите все подходящие",
+                ),
+                RequestField(
+                    DISCIPLINES, "Дисциплина", "multiple_field", required = true, multipleFieldMaxBlock = 5,
+                    multipleFieldData = listOf(
+                        RequestSubField("Название дисциплины", "text", required = true, size = "M"),
+                        RequestSubField("Зачётные единицы", "number", required = true, size = "S"),
+                        RequestSubField("Дата сдачи", "date"),
+                        RequestSubField("Оценка", "dictionary", required = true, dictionary = GRADES),
+                    ),
+                ),
+                RequestField(
+                    TRANSCRIPT, "Справка об обучении", "file", required = true,
+                    fieldNote = "Один файл pdf, jpeg или png",
+                ),
+                email,
+            ),
+        )
+        MEDICAL_ID -> RequestTemplate(
+            templateName = "Медицинская справка",
+            responsibleUnits = listOf(RequestResponsibleUnit("Медицинский центр")),
+            userCanApplyNow = true,
+            fieldsData = listOf(
+                RequestField(SCAN, "Скан справки", "file", required = true, fieldNote = "pdf до 10 МБ"),
+                RequestField(ISSUED, "Дата выдачи", "date", required = true),
+            ),
+        )
+        CONSULTATION_ID -> RequestTemplate(
+            templateName = "Запись на консультацию",
+            responsibleUnits = listOf(RequestResponsibleUnit("Центр карьеры")),
+            userCanApplyNow = true,
+            fieldsData = listOf(
+                RequestField(
+                    CONSULTANT, "Консультант", "dictionary", required = true, dictionaryId = PEOPLE,
+                    fieldNote = "Начните вводить фамилию",
+                ),
+                RequestField(TOPICS, "Темы", "dictionary", dictionaryId = TOPIC_LIST, multipleChoice = true),
+                comment,
+            ),
+        )
         else -> null
     }
 
-    /** The options of the demo dictionary [dictionary]; [dependsOn] is the pickup way for the offices. */
-    fun options(dictionary: Long, dependsOn: String?): List<RequestOption> = when (dictionary) {
+    /** The demo "upload": a made-up stored name; nothing leaves the device. */
+    fun uploadedName(size: Int): String = "demo-upload-$size"
+
+    /** The sample attached to the re-credit template; null for any other file id. */
+    fun attachment(fileId: String): ByteArray? = if (fileId == SAMPLE) {
+        DemoPdf.document("Sample application", listOf("ITMO.Widgets demo session.", "A fictional sample: fill it in by hand."))
+    } else {
+        null
+    }
+
+    /** Fictional consultants: more than one answer of a searchable dictionary holds. */
+    private val people: List<RequestOption> = listOf(
+        "Алексеева", "Белов", "Васильева", "Григорьев", "Давыдова", "Егоров", "Жукова", "Зайцев", "Иванова", "Котов",
+        "Лебедева", "Морозов", "Никитина", "Орлов", "Павлова", "Романов", "Соколова", "Тихонов", "Ульянова", "Фёдоров",
+        "Харитонова", "Цветков", "Чернова", "Шестаков", "Щукина", "Юдин", "Яковлева",
+    ).mapIndexed { index, surname -> RequestOption("${7_000 + index}", "$surname А. В., консультант") }
+
+    /** The first answer of a searchable dictionary: a page of [PAGE] options, as My ITMO's people dictionaries. */
+    private const val PAGE = 20
+
+    /**
+     * The options of the demo dictionary [dictionary]; [dependsOn] is the pickup way for the offices; [query] searches
+     * the people by the start of a word, as a server-side dictionary would.
+     */
+    fun options(dictionary: Long, dependsOn: String?, query: String? = null): List<RequestOption> = when (dictionary) {
+        PEOPLE -> if (query == null) {
+            people.take(PAGE)
+        } else {
+            people.filter { option -> option.text.lowercase().split(' ').any { it.startsWith(query.lowercase()) } }
+        }
         LANGUAGES -> listOf(RequestOption("1", "Русский"), RequestOption("2", "Английский"))
         PURPOSES -> listOf(
             RequestOption("1", "В банк"),
@@ -117,6 +227,23 @@ internal object DemoRequestForms {
             RequestOption(ON_DEMAND, "По месту требования"),
         )
         WAYS -> listOf(RequestOption("1", "Лично"), RequestOption("2", "Почтой"))
+        BASES -> listOf(
+            RequestOption("1", "Обучение в другом университете"),
+            RequestOption("2", "Академическая мобильность"),
+            RequestOption("3", "Онлайн-курс"),
+        )
+        GRADES -> listOf(
+            RequestOption("5", "Отлично"),
+            RequestOption("4", "Хорошо"),
+            RequestOption("3", "Удовлетворительно"),
+            RequestOption("0", "Зачтено"),
+        )
+        TOPIC_LIST -> listOf(
+            RequestOption("1", "Резюме"),
+            RequestOption("2", "Собеседование"),
+            RequestOption("3", "Стажировка"),
+            RequestOption("4", "Выбор направления"),
+        )
         OFFICES -> when (dependsOn) {
             "1" -> listOf(RequestOption("11", "Кронверкский пр., 49"), RequestOption("12", "ул. Ломоносова, 9"))
             "2" -> listOf(RequestOption("21", "Почта России"))

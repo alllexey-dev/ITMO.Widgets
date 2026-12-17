@@ -78,7 +78,7 @@ class RequestFormViewModelTest {
     }
 
     @Test
-    fun theCatalogListsEveryTemplateInMyItmosNamesAndOrderTheOthersOpeningTheWebsite() = runTest(main.dispatcher) {
+    fun theCatalogListsEveryTemplateInMyItmosNamesAndOrderEachOpeningTheNativeForm() = runTest(main.dispatcher) {
         val harness = harness()
 
         val state = RequestCatalogViewModel(harness.formRepository(harness.repository())).also { advanceUntilIdle() }.uiState.value
@@ -94,14 +94,49 @@ class RequestFormViewModelTest {
             ),
             sections.map { section -> section.rows.map { it.name } },
         )
-        assertEquals(AppRoutes.RequestForm(2706), sections[0].rows[2].route)
-        assertEquals(false, sections[0].rows[2].website)
-        // A template outside the whitelist opens its page on my.itmo.ru, the address the site's catalog links to.
-        assertEquals(AppRoutes.ItmoWeb.myItmo("/requests/new/9001"), sections[0].rows[0].route)
-        assertEquals(true, sections[0].rows[0].website)
-        assertEquals(listOf(9001L, 9002L), sections.flatMap { it.rows }.filter { it.website }.map { it.templateId })
-        // Listing asks nothing but the catalog.
-        assertEquals(listOf(RequestsHarness.CATALOG), harness.paths())
+        val rows = sections.flatMap { it.rows }
+        assertEquals(listOf(9001L, 2846L, 2706L, 3146L, 9002L, 2966L).map(AppRoutes::RequestForm), rows.map { it.route })
+        assertTrue(rows.none { it.website })
+        // Listing asks the catalog and the v2 forms, nothing else.
+        assertEquals(listOf(RequestsHarness.CATALOG, RequestsHarness.FORMS_V2), harness.paths())
+    }
+
+    @Test
+    fun v2FormsJoinTheirCategoryByNameOrANewOneAtTheEndAndOpenTheWebsite() = runTest(main.dispatcher) {
+        val harness = harness().apply { formsV2 = fixture("form/forms-v2.json") }
+
+        val state = RequestCatalogViewModel(harness.formRepository(harness.repository())).also { advanceUntilIdle() }.uiState.value
+
+        val sections = (state.content as RequestCatalogContent.Shown).groups
+        assertEquals(listOf("Заказ документов", "Синтетические заявления", "Цифровые сервисы"), sections.map { it.title })
+        val v2 = sections.flatMap { it.rows }.filter { it.website }
+        assertEquals(
+            listOf(
+                "Синтетическая справка v2" to AppRoutes.ItmoWeb.myItmo("/requests/new/p901"),
+                // A form without an alias opens by its id.
+                "Синтетическая форма без адреса" to AppRoutes.ItmoWeb.myItmo("/requests/new/83"),
+                "Синтетический доступ к облаку" to AppRoutes.ItmoWeb.myItmo("/requests/new/p902"),
+            ),
+            v2.map { it.name to it.route },
+        )
+        assertEquals("Заказ документов", v2[0].category)
+
+        // The search finds them as it finds the others.
+        val viewModel = RequestCatalogViewModel(harness.formRepository(harness.repository())).also { advanceUntilIdle() }
+        viewModel.onQueryChange("облак")
+        val results = (viewModel.uiState.value.content as RequestCatalogContent.Shown).results
+        assertEquals(listOf("Синтетический доступ к облаку"), results?.map { it.name })
+    }
+
+    @Test
+    fun aFailedV2CatalogLeavesTheV1Catalog() = runTest(main.dispatcher) {
+        val harness = harness().apply { formsV2 = null }
+
+        val state = RequestCatalogViewModel(harness.formRepository(harness.repository())).also { advanceUntilIdle() }.uiState.value
+
+        val rows = (state.content as RequestCatalogContent.Shown).groups.flatMap { it.rows }
+        assertEquals(6, rows.size)
+        assertTrue(rows.none { it.website })
     }
 
     @Test
@@ -219,16 +254,6 @@ class RequestFormViewModelTest {
 
         assertEquals(RequestFormContent.OnWebsite("Справка с места учебы", AppRoutes.ItmoWeb.myItmo("/requests/new/2706")), form.uiState.value.content)
         assertEquals(listOf("/api/requests/2706"), harness.paths())
-    }
-
-    @Test
-    fun aTemplateOutsideTheWhitelistIsNotEvenAskedFor() = runTest(main.dispatcher) {
-        val harness = harness()
-
-        val form = harness.form(9001).also { advanceUntilIdle() }
-
-        assertIs<RequestFormContent.OnWebsite>(form.uiState.value.content)
-        assertEquals(emptyList(), harness.paths())
     }
 
     @Test

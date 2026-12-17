@@ -28,7 +28,7 @@
        "show_condition_flag": true, "dictionary_id": 303, "init_dictionary": {"id": "1", "text": "Лично"}},
       {"field_id": 19, "field_name": "Где забрать", "field_type": "dictionary", "required_field_flag": true,
        "show_condition_flag": true, "dictionary_id": 304, "dependent_field_id": 18},
-      {"field_id": 20, "field_name": "Скан документа", "field_type": "file", "show_condition_flag": false,
+      {"field_id": 20, "field_name": "Подпись", "field_type": "synthetic_signature", "show_condition_flag": false,
        "default_value": {}}
     ]
   }

@@ -115,8 +115,9 @@ tracker; what is already merged is in `CHANGELOG.md` under `Unreleased`.
   sheet, the list of own bookings, their rows in the schedule, the seats of the
   quiet coworking, friends as co-bookers.
 - Requests and certificates (#592): the list, the request sheet, a bell event,
-  a native form for the simple certificates, cancelling, every other type on
-  my.itmo.ru.
+  a native form for every template of My ITMO's catalog (files, repeatable
+  blocks, searched dictionaries, #781), cancelling; only the separate v2 forms
+  open my.itmo.ru.
 - iOS: the QR widget works like the Android one (#715).
 - Foldables: adaptive layout on Android and a check on iOS (#721).
 - Subject links: matching a sheet against the flow's members, the audience and
@@ -155,7 +156,7 @@ Ideas that need a decision before they become work:
   - Electives: built during a development election campaign, so it can be
     tested on real data (#595).
 - Later: background checks of ISU messages and messages per subject (#596);
-  requests with file fields and the electronic certificate `p100` (#714).
+  native v2 request forms such as the electronic certificate `p100` (#714).
 - Rejected for now: the study plan (ITMO's data is unreliable), room occupancy
   (works poorly), the day's lessons inside sport sign-up, the record book
   change feed, the electronic queue, sport competitions, small schedule options

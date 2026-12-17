@@ -5,6 +5,7 @@ import dev.alllexey.itmoapi.myitmo.requests.RequestDetails as ApiRequestDetails
 import dev.alllexey.itmoapi.myitmo.requests.RequestFieldKind as ApiFieldKind
 import dev.alllexey.itmowidgets.feature.requests.domain.Request
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestEnteredBlocks
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestField
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFieldKind
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFile
@@ -48,7 +49,17 @@ internal fun ApiRequestDetails.toDetails(id: Long) = RequestDetails(
     name = requestName.trim(),
     status = requestStatus.trim(),
     statusTag = requestStatusTag.trim(),
-    fields = enteredFields.map { RequestField(it.name.trim(), it.kind.toKind(), it.data.trim()) },
+    fields = enteredFields.map { field ->
+        RequestField(
+            name = field.name.trim(),
+            kind = field.kind.toKind(),
+            value = field.data.trim(),
+            fileName = field.fileName.trim(),
+            blocks = field.multipleData?.let { blocks ->
+                RequestEnteredBlocks(blocks.headers.map { it.name.trim() }, blocks.values.map { row -> row.map { it?.trim() } })
+            },
+        )
+    },
     files = printFiles
         .filter { it.printFileName.isNotBlank() || it.downloadId != null }
         .map { RequestFile(it.printFileName.trim(), it.downloadId) }
@@ -61,5 +72,6 @@ private fun ApiFieldKind.toKind(): RequestFieldKind = when (this) {
     ApiFieldKind.DATE_TIME -> RequestFieldKind.DATE_TIME
     ApiFieldKind.DICTIONARY -> RequestFieldKind.OPTION
     ApiFieldKind.FILE -> RequestFieldKind.FILE
-    ApiFieldKind.MULTIPLE_FIELD, ApiFieldKind.UNKNOWN -> RequestFieldKind.OTHER
+    ApiFieldKind.MULTIPLE_FIELD -> RequestFieldKind.BLOCKS
+    ApiFieldKind.UNKNOWN -> RequestFieldKind.OTHER
 }

@@ -106,7 +106,7 @@ struct RequestSheetContentView: View {
                 ItmoGroupNote(text: AppStrings.string("requests_sheet_no_fields"))
             } else {
                 ItmoListGroup(inset: ItmoKit.padding) {
-                    ForEach(Array(shown.fields.enumerated()), id: \.offset) { RequestFieldView(field: $0.element) }
+                    ForEach(Array(shown.fields.enumerated()), id: \.offset) { RequestFieldView(field: $0.element, open: open) }
                 }
             }
         }
@@ -224,11 +224,50 @@ private struct RequestFileView: View {
     }
 }
 
-/// A field as entered, the label over the value; an empty or file value in the secondary colour.
+/// A field as entered, the label over the value; an empty value, or a file my.itmo names without its data, in the
+/// secondary colour. An attached file is a row that opens it; a `multiple_field` lists its numbered blocks.
 private struct RequestFieldView: View {
     let field: RequestFieldRow
+    let open: (String) -> Void
 
     var body: some View {
+        if let file = field.file {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: field.label)
+                    .font(.itmo(.bodyMedium))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, ItmoKit.padding)
+                    .padding(.top, 10)
+                RequestFileView(file: file, open: open)
+            }
+            .accessibilityIdentifier("requests.sheet.field")
+        } else if !field.blocks.isEmpty {
+            VStack(alignment: .leading, spacing: ItmoSpacing.content) {
+                ForEach(Array(field.blocks.enumerated()), id: \.offset) { _, block in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: block.title)
+                            .font(.itmo(.titleSmall, emphasized: true))
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(Array(block.lines.enumerated()), id: \.offset) { _, line in value(line) }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, ItmoKit.padding)
+            .padding(.vertical, 10)
+            .accessibilityIdentifier("requests.sheet.field")
+        } else {
+            value(field)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, ItmoKit.padding)
+                .padding(.vertical, 10)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("requests.sheet.field")
+        }
+    }
+
+    private func value(_ field: RequestFieldRow) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: field.label)
                 .font(.itmo(.bodyMedium))
@@ -239,10 +278,5 @@ private struct RequestFieldView: View {
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, ItmoKit.padding)
-        .padding(.vertical, 10)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("requests.sheet.field")
     }
 }
