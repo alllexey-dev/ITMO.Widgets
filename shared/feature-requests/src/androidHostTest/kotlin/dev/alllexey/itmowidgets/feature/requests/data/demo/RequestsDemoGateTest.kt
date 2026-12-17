@@ -110,7 +110,7 @@ class RequestsDemoGateTest {
         val forms = harness.formRepository(harness.repository())
 
         val catalog = RequestCatalogViewModel(forms).also { advanceUntilIdle() }.uiState.value.content as RequestCatalogContent.Shown
-        val rows = catalog.sections.flatMap { it.rows }
+        val rows = catalog.groups.flatMap { it.rows }
         assertEquals(listOf(2706L, 2846L, 3146L, 3706L, 2966L), rows.map { it.templateId })
         // The demo refuses my.itmo.ru, so it lists no template that opens the website.
         assertTrue(rows.none { it.website })

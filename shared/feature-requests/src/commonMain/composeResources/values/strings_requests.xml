@@ -49,6 +49,20 @@
     <string name="requests_catalog_empty_text">My ITMO сейчас не предлагает справок, которые можно заказать в приложении</string>
     <!-- A template the app does not file itself: its row opens the template on my.itmo.ru (for screen readers) -->
     <string name="requests_catalog_on_website">Откроется сайт My ITMO</string>
+    <!-- The catalog's search field and what it finds (docs/features/requests.md#new-request) -->
+    <string name="requests_catalog_search_hint">Поиск заявки</string>
+    <string name="requests_catalog_search_clear">Очистить поиск</string>
+    <string name="requests_catalog_search_empty_title">Ничего не найдено</string>
+    <string name="requests_catalog_search_empty_text">Проверьте начало слов или найдите заявку в списке категорий</string>
+    <!-- A category's header: its number of templates and, for screen readers, whether it is unfolded -->
+    <plurals name="requests_catalog_count">
+        <item quantity="one">%1$d заявка</item>
+        <item quantity="few">%1$d заявки</item>
+        <item quantity="many">%1$d заявок</item>
+        <item quantity="other">%1$d заявки</item>
+    </plurals>
+    <string name="requests_catalog_group_expanded">развёрнуто</string>
+    <string name="requests_catalog_group_collapsed">свёрнуто</string>
 
     <!-- The native form (docs/features/requests.md#form) -->
     <string name="requests_form_units">Обрабатывает: %1$s</string>

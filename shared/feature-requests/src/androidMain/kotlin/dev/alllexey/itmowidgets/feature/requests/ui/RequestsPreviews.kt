@@ -107,6 +107,30 @@ internal class RequestCatalogShownPreview {
     fun RequestCatalog() = ItmoPreview { RequestCatalogScreen(RequestFormSamples.catalog, RequestCatalogActions()) }
 }
 
+internal class RequestCatalogLongPreview {
+    @Preview(name = "long", heightDp = 1250)
+    @Composable
+    fun RequestCatalog() = ItmoPreview { RequestCatalogScreen(RequestFormSamples.catalogLong, RequestCatalogActions()) }
+}
+
+internal class RequestCatalogLongExpandedPreview {
+    @Preview(name = "long-expanded", heightDp = 2000)
+    @Composable
+    fun RequestCatalog() = ItmoPreview { RequestCatalogScreen(RequestFormSamples.catalogLongExpanded, RequestCatalogActions()) }
+}
+
+internal class RequestCatalogSearchPreview {
+    @Preview(name = "search", heightDp = 1300)
+    @Composable
+    fun RequestCatalog() = ItmoPreview { RequestCatalogScreen(RequestFormSamples.catalogSearch, RequestCatalogActions()) }
+}
+
+internal class RequestCatalogNothingFoundPreview {
+    @Preview(name = "nothing-found", heightDp = 800)
+    @Composable
+    fun RequestCatalog() = ItmoPreview { RequestCatalogScreen(RequestFormSamples.catalogNothingFound, RequestCatalogActions()) }
+}
+
 internal class RequestCatalogEmptyPreview {
     @Preview(name = "empty", heightDp = 800)
     @Composable

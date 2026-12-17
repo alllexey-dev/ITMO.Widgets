@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- `Новая заявка` on Android and iOS is readable with My ITMO's long catalog: `Поиск заявки` on top finds a request
+  by the starts of the words of its name or category, in any order (`спр мест`), and shows each with its category;
+  without a query the screen opens with every category folded, `Заказ документов` first, each header showing how
+  many requests it has and unfolding its category in place. Long names take at most three lines
+  ([docs](docs/features/requests.md#new-request)).
 - Campus map on Android and iOS: `Забронировать` and the booking form for every room MyITMO lets the student book,
   the classrooms of `Общий аудиторный фонд` and `Аудиторный фонд факультетов`, the conference and assembly halls as
   well as the coworkings, so no room sends the student to my.itmo.ru any more; the days, the competing requests and

@@ -22,8 +22,9 @@ object RequestFormSamples {
 
     private const val DOCUMENTS = "Заказ документов"
 
-    val catalog: RequestCatalogUiState = RequestCatalogUiState(
-        RequestFormPresenter.catalog(
+    /** A small catalog (the demo's size): every category unfolded. */
+    val catalog: RequestCatalogUiState = catalogState(
+        RequestCatalogPresenter.categories(
             listOf(
                 RequestCatalogEntry(2706, "Справка с места учебы", DOCUMENTS),
                 RequestCatalogEntry(2846, "Справка об обучении", DOCUMENTS),
@@ -36,9 +37,30 @@ object RequestFormSamples {
         ),
     )
 
-    val catalogEmpty: RequestCatalogUiState = RequestCatalogUiState(RequestFormPresenter.catalog(emptyList()))
+    /** A catalog as long as My ITMO's live one, as it opens: every category folded, `Заказ документов` first. */
+    val catalogLong: RequestCatalogUiState = catalogState(RequestCatalogFixture.categories)
+
+    /** The long catalog with `Здоровье`, a category in the middle, unfolded. */
+    val catalogLongExpanded: RequestCatalogUiState = catalogState(
+        RequestCatalogFixture.categories,
+        expanded = RequestCatalogPresenter.initiallyExpanded(RequestCatalogFixture.categories) + "Здоровье",
+    )
+
+    /** The long catalog searched for `справк`: certificates of several categories. */
+    val catalogSearch: RequestCatalogUiState = catalogState(RequestCatalogFixture.categories, query = "справк")
+
+    /** The long catalog searched for a word none of its templates has. */
+    val catalogNothingFound: RequestCatalogUiState = catalogState(RequestCatalogFixture.categories, query = "ипотека")
+
+    val catalogEmpty: RequestCatalogUiState = catalogState(emptyList())
 
     val catalogFailed: RequestCatalogUiState = RequestCatalogUiState(RequestCatalogContent.Failed(AppError.Network.toUiText()))
+
+    private fun catalogState(
+        categories: List<RequestCatalogCategory>,
+        query: String = "",
+        expanded: Set<String> = RequestCatalogPresenter.initiallyExpanded(categories),
+    ) = RequestCatalogUiState(RequestCatalogPresenter.content(categories, query, expanded), query)
 
     private val russian = RequestFormOption("1", "Русский")
     private val english = RequestFormOption("2", "Английский")
