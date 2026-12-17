@@ -66,6 +66,7 @@ object SubjectTestTags {
     const val ERROR = "subject:error"
     const val TABS = "subject:tabs"
     const val HERO = "subject:hero"
+    const val SESSION = "subject:session"
     const val ADD_LINK = "subject:add_link"
     const val MATERIALS_GATE = "subject:materials_gate"
     const val REVIEWS_GATE = "subject:reviews_gate"

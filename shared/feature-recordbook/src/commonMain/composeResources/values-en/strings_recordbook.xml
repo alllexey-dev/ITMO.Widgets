@@ -153,6 +153,13 @@
     <string name="recordbook_session_passed">Passed %1$d</string>
     <string name="recordbook_session_of">of %1$d</string>
     <string name="recordbook_session_average">Average grade %1$s</string>
+    <string name="recordbook_next_exam">Next exam</string>
+    <string name="recordbook_next_credit">Next pass/fail assessment</string>
+    <string name="recordbook_next_graded_credit">Next graded assessment</string>
+    <string name="recordbook_next_consultation">Consultation: %1$s</string>
+    <string name="recordbook_exam_place">%1$s · %2$s</string>
+    <string name="recordbook_exam_today">Today</string>
+    <string name="recordbook_exam_tomorrow">Tomorrow</string>
     <string name="recordbook_source_myitmo">My ITMO</string>
     <string name="recordbook_source_sheet">spreadsheet</string>
     <string name="recordbook_source_sport">Sports</string>

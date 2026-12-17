@@ -40,10 +40,37 @@ class SubjectLessonsLoaderTest {
         }
     }
 
-    @Test fun `the own schedule is refreshed once for the 28 days from today`() = runTest {
+    @Test fun `the own schedule is refreshed once for the session's ten weeks from today`() = runTest {
         observe(); advanceUntilIdle()
-        assertEquals(listOf(LocalDate(2026, 9, 7) to LocalDate(2026, 10, 5)), scheduleRefresh.requests)
+        assertEquals(listOf(LocalDate(2026, 9, 7) to LocalDate(2026, 11, 16)), scheduleRefresh.requests)
         assertEquals(scheduleRefresh.requests, lessons.observedWindows)
+    }
+
+    @Test fun `the list keeps to four weeks while the exam and its consultation come from the whole window`() = runTest {
+        val lecture = subjectLesson(1, "2026-09-08", subjectId = 1L)
+        val later = subjectLesson(2, "2026-10-20", subjectId = 1L)
+        val consultation = subjectLesson(3, "2026-11-09", subjectId = 1L, typeId = 10)
+        val exam = subjectLesson(4, "2026-11-10", subjectId = 1L, typeId = 5)
+        val other = subjectLesson(5, "2026-11-11", subjectId = 2L, name = "Другой предмет", typeId = 5)
+        lessons.lessons.value = listOf(lecture, later, consultation, exam, other)
+        val updates = observe(); advanceUntilIdle()
+        assertEquals(SubjectLessonsState.Content(listOf(lecture), SubjectContext.Source.EXACT), updates.last().lessons)
+        assertEquals(listOf(consultation, exam), updates.last().session)
+    }
+
+    @Test fun `an exact subject with only its exam past four weeks has no lessons listed and still its exam`() = runTest {
+        val exam = subjectLesson(4, "2026-11-10", subjectId = 1L, typeId = 6)
+        lessons.lessons.value = listOf(exam)
+        val updates = observe(); advanceUntilIdle()
+        assertEquals(SubjectLessonsState.Unmatched, updates.last().lessons)
+        assertEquals(listOf(exam), updates.last().session)
+    }
+
+    @Test fun `a proposal that is not confirmed brings no exam`() = runTest {
+        lessons.lessons.value = listOf(subjectLesson(1, "2026-09-08", subjectId = 555L, name = "Тестовый предмет", typeId = 5))
+        val updates = observe(); advanceUntilIdle()
+        assertTrue(updates.last().lessons is SubjectLessonsState.Proposed)
+        assertTrue(updates.last().session.isEmpty())
     }
 
     @Test fun `an exact match shows its lessons with the teachers they name`() = runTest {

@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -65,6 +66,7 @@ import dev.alllexey.itmowidgets.designsystem.kit.tabular
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookBarsNotice
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookBody
+import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookNextExam
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookPeriods
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookRow
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookSummary
@@ -119,6 +121,7 @@ object RecordbookTestTags {
     const val EMPTY = "recordbook:empty"
     const val PERIOD = "recordbook:period"
     const val SUMMARY = "recordbook:summary"
+    const val NEXT_EXAM = "recordbook:next_exam"
     const val BARS_OFFER = "recordbook:bars_offer"
     const val BARS_NOTICE = "recordbook:bars_notice"
     const val NEW_MARK = "recordbook:new_mark"
@@ -239,7 +242,7 @@ private fun Content(body: RecordbookBody.Content, actions: RecordbookActions, li
                 ListGroupNote(stringResource(Res.string.recordbook_refresh_error, error.toUiText().asString()))
             }
         }
-        body.summary?.let { summary -> item(key = "summary") { SessionHero(summary) } }
+        body.summary?.let { summary -> item(key = "summary") { SessionHero(summary, actions.onOpen) } }
         body.barsNotice?.let { notice -> item(key = "bars-notice") { BarsNotice(notice, actions.onBarsSignIn, actions.onRefresh) } }
         body.sections.forEach { section ->
             item(key = "title-${section.title}") { SectionHeader(section.title.asString()) }
@@ -251,9 +254,9 @@ private fun Content(body: RecordbookBody.Content, actions: RecordbookActions, li
     }
 }
 
-/** The session: `Сдано 3 из 6` on a wavy progress and the average; the one hero of the list. */
+/** The session: `Сдано 3 из 6` on a wavy progress, the average and the next exam; the one hero of the list. */
 @Composable
-private fun SessionHero(summary: RecordbookSummary) {
+private fun SessionHero(summary: RecordbookSummary, onOpen: (RecordbookTarget) -> Unit) {
     ItmoCard(Modifier.testTag(RecordbookTestTags.SUMMARY), tone = Tone.Primary, hero = true) {
         Text(stringResource(Res.string.recordbook_session_title), style = ItmoTheme.typography.labelLarge)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact)) {
@@ -262,6 +265,33 @@ private fun SessionHero(summary: RecordbookSummary) {
         }
         ItmoWavyProgress({ summary.share }, Modifier.fillMaxWidth().padding(vertical = ItmoTheme.spacing.related))
         summary.average?.let { Text(it.asString(), style = ItmoTheme.typography.bodyMedium) }
+        summary.next?.let { NextExam(it, onOpen) }
+    }
+}
+
+/**
+ * The next exam under a hairline: its kind, the subject in up to two lines, when and where, the consultation; a tap
+ * opens the subject's page.
+ */
+@Composable
+private fun NextExam(next: RecordbookNextExam, onOpen: (RecordbookTarget) -> Unit) {
+    HorizontalDivider(Modifier.padding(vertical = ItmoTheme.spacing.compact), color = ItmoTheme.colorScheme.outlineVariant)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            // No rounded clip: the row is flush with the hero text, so a clip would cut the corner glyphs.
+            .clickable { onOpen(next.target) }
+            .testTag(RecordbookTestTags.NEXT_EXAM),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related)) {
+            Text(next.title.asString(), style = ItmoTheme.typography.labelLarge)
+            Text(next.subject, style = ItmoTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(next.line.asString(), style = ItmoTheme.typography.bodyMedium)
+            next.consultation?.let { Text(it.asString(), style = ItmoTheme.typography.bodySmall) }
+        }
+        Icon(painterResource(KitRes.drawable.ic_chevron_right), contentDescription = null)
     }
 }
 

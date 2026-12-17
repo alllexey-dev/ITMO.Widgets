@@ -65,8 +65,30 @@ sealed interface RecordbookBody {
     ) : RecordbookBody
 }
 
-/** The session's hero: `Сдано 3` `из 6`, the passed share and `Средний балл 70,1` once a grade has points. */
-data class RecordbookSummary(val passed: UiText, val of: UiText, val share: Float, val average: UiText?)
+/**
+ * The session's hero: `Сдано 3` `из 6`, the passed share, `Средний балл 70,1` once a grade has points and the [next]
+ * exam when the own schedule has one ahead.
+ */
+data class RecordbookSummary(
+    val passed: UiText,
+    val of: UiText,
+    val share: Float,
+    val average: UiText?,
+    val next: RecordbookNextExam? = null,
+)
+
+/**
+ * The next exam or credit of the hero: [title] (`Ближайший экзамен`, `Ближайший зачёт`), the [subject] as the list
+ * names it, [line] `пт, 15 января, 10:00 · 1229, Ломо` and the [consultation] before it
+ * (`Консультация: чт, 14 января, 13:30 · 1229, Ломо`). A tap opens the subject's page, [target].
+ */
+data class RecordbookNextExam(
+    val title: UiText,
+    val subject: String,
+    val line: UiText,
+    val consultation: UiText?,
+    val target: RecordbookTarget.Subject,
+)
 
 /** BARS over the list: its session ended (`Войти`), or the answer failed (`Повторить`). */
 sealed interface RecordbookBarsNotice {

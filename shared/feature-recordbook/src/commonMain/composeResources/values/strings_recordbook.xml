@@ -161,6 +161,13 @@
     <string name="recordbook_session_passed">Сдано %1$d</string>
     <string name="recordbook_session_of">из %1$d</string>
     <string name="recordbook_session_average">Средний балл %1$s</string>
+    <string name="recordbook_next_exam">Ближайший экзамен</string>
+    <string name="recordbook_next_credit">Ближайший зачёт</string>
+    <string name="recordbook_next_graded_credit">Ближайший дифзачёт</string>
+    <string name="recordbook_next_consultation">Консультация: %1$s</string>
+    <string name="recordbook_exam_place">%1$s · %2$s</string>
+    <string name="recordbook_exam_today">Сегодня</string>
+    <string name="recordbook_exam_tomorrow">Завтра</string>
     <string name="recordbook_source_myitmo">My ITMO</string>
     <string name="recordbook_source_sheet">таблица</string>
     <string name="recordbook_source_sport">Спорт</string>

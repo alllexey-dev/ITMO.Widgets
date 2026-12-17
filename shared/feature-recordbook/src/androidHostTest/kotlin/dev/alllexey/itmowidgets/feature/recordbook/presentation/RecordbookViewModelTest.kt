@@ -6,8 +6,11 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.sport.SportScorePeriod
 import dev.alllexey.itmowidgets.core.sport.SportScoreSummary
+import dev.alllexey.itmowidgets.core.testing.FakeScheduleRefreshGateway
 import dev.alllexey.itmowidgets.core.testing.FakeSportScoreRepository
+import dev.alllexey.itmowidgets.core.testing.FakeSubjectLessonsGateway
 import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
+import dev.alllexey.itmowidgets.core.testing.subjectLesson
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.recordbook.FakeBarsPreference
 import dev.alllexey.itmowidgets.feature.recordbook.FakeBarsRepository
@@ -48,11 +51,15 @@ class RecordbookViewModelTest {
     private val sport = FakeSportScoreRepository()
     private val marks = FakeMarkTrackingRepository()
 
+    private val scheduleLessons = FakeSubjectLessonsGateway()
+    private val scheduleRefresh = FakeScheduleRefreshGateway()
+
     private fun model(
         date: String = "2026-09-07",
         sheets: FakeSheetScoresRepository = FakeSheetScoresRepository(),
+        time: FixedAcademicTime = FixedAcademicTime(LocalDate.parse(date)),
     ) = RecordbookViewModel(repository, FakeBarsRepository(), FakeBarsPreference(), RecordbookSportResolver(sport),
-        FixedAcademicTime(LocalDate.parse(date)), marks, sheets)
+        time, marks, sheets, SessionLessonsLoader(scheduleLessons, scheduleRefresh, time))
 
     private fun loaded(vm: RecordbookViewModel = model()) = vm.apply { refresh(RefreshMode.Silent) }
 
@@ -432,7 +439,8 @@ class RecordbookViewModelTest {
         val failing = FakeMarkTrackingRepository()
         repository.subjects = AppResult.Failure(AppError.Network)
         val failed = RecordbookViewModel(repository, FakeBarsRepository(), FakeBarsPreference(),
-            RecordbookSportResolver(sport), FixedAcademicTime(LocalDate(2026, 9, 7)), failing, FakeSheetScoresRepository())
+            RecordbookSportResolver(sport), FixedAcademicTime(LocalDate(2026, 9, 7)), failing, FakeSheetScoresRepository(),
+            SessionLessonsLoader(scheduleLessons, scheduleRefresh, FixedAcademicTime(LocalDate(2026, 9, 7))))
         failed.refresh(RefreshMode.Silent); advanceUntilIdle()
         assertTrue(failed.uiState.value.body is RecordbookBody.Failed)
         assertTrue(failing.seenMyItmo.isEmpty())
@@ -454,5 +462,76 @@ class RecordbookViewModelTest {
 
         vm.closeSources()
         assertNull(vm.uiState.value.content.sources)
+    }
+
+    // --- the next exam
+
+    private val pending = recordbookSubject().copy(rate = null, score = 61.0)
+
+    @Test fun `in the session the hero names the next exam with its time, room and consultation`() = runTest {
+        repository.subjects = AppResult.Success(listOf(pending))
+        val consultation = subjectLesson(1, "2026-12-21", subjectId = 1L, typeId = 10, start = "13:30")
+        val exam = subjectLesson(2, "2026-12-22", subjectId = 1L, typeId = 5, start = "10:00")
+        scheduleLessons.lessons.value = listOf(exam, consultation)
+        val vm = loaded(model(date = "2026-12-09")); advanceUntilIdle()
+
+        val next = vm.uiState.value.content.summary?.next!!
+        val today = LocalDate(2026, 12, 9)
+        assertEquals(UiText.Res(RecordbookStrings.recordbook_next_exam), next.title)
+        assertEquals("Тестовый предмет", next.subject)
+        assertEquals(SessionExamTexts.line(exam, today), next.line)
+        assertEquals(
+            UiText.Res(RecordbookStrings.recordbook_next_consultation, listOf(UiText.LowercaseFirst(SessionExamTexts.line(consultation, today)))),
+            next.consultation,
+        )
+        assertEquals(42L, next.target.args.entryId)
+        assertEquals(listOf(today to LocalDate(2027, 2, 17)), scheduleRefresh.requests)
+    }
+
+    @Test fun `before the session the hero is hidden and the schedule is not asked`() = runTest {
+        repository.subjects = AppResult.Success(listOf(pending))
+        scheduleLessons.lessons.value = listOf(subjectLesson(2, "2026-09-22", subjectId = 1L, typeId = 5))
+        val vm = loaded(); advanceUntilIdle()
+        assertNull(vm.uiState.value.content.summary)
+        assertTrue(scheduleRefresh.requests.isEmpty())
+    }
+
+    @Test fun `without an exam ahead the hero shows nothing more`() = runTest {
+        repository.subjects = AppResult.Success(listOf(pending))
+        scheduleLessons.lessons.value = listOf(subjectLesson(1, "2026-12-10", subjectId = 1L, typeId = 10))
+        val vm = loaded(model(date = "2026-12-09")); advanceUntilIdle()
+        assertTrue(vm.uiState.value.content.summary != null)
+        assertNull(vm.uiState.value.content.summary?.next)
+    }
+
+    @Test fun `an exam the schedule drops leaves the hero and a failed refresh keeps the cache`() = runTest {
+        repository.subjects = AppResult.Success(listOf(pending))
+        scheduleRefresh.result = AppResult.Failure(AppError.Network)
+        scheduleLessons.lessons.value = listOf(subjectLesson(2, "2026-12-22", subjectId = 1L, typeId = 6))
+        val vm = loaded(model(date = "2026-12-09")); advanceUntilIdle()
+        assertEquals(UiText.Res(RecordbookStrings.recordbook_next_credit), vm.uiState.value.content.summary?.next?.title)
+
+        scheduleLessons.lessons.value = emptyList(); advanceUntilIdle()
+        assertNull(vm.uiState.value.content.summary?.next)
+    }
+
+    @Test fun `an earlier period's hero has no next exam`() = runTest {
+        repository.subjects = AppResult.Success(listOf(pending))
+        scheduleLessons.lessons.value = listOf(subjectLesson(2, "2026-12-22", subjectId = 1L, typeId = 5))
+        val vm = loaded(model(date = "2026-12-09")); advanceUntilIdle()
+        assertTrue(vm.uiState.value.content.summary?.next != null)
+
+        vm.selectPeriod(1L, 2); advanceUntilIdle()
+        assertTrue(vm.uiState.value.content.summary != null)
+        assertNull(vm.uiState.value.content.summary?.next)
+    }
+
+    @Test fun `a pull asks the schedule again, a return to the list does not`() = runTest {
+        repository.subjects = AppResult.Success(listOf(pending))
+        val vm = loaded(model(date = "2026-12-09")); advanceUntilIdle()
+        vm.refresh(RefreshMode.Silent); advanceUntilIdle()
+        assertEquals(1, scheduleRefresh.requests.size)
+        vm.refresh(RefreshMode.Pull); advanceUntilIdle()
+        assertEquals(2, scheduleRefresh.requests.size)
     }
 }

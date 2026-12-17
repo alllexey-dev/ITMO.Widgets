@@ -32,7 +32,7 @@ sealed interface SubjectLessonsState {
     /** Past period or physical education: no lessons ahead. */
     data object Hidden : SubjectLessonsState
     data object Loading : SubjectLessonsState
-    /** Bound; candidates come from the same window, so a bound subject always has lessons. */
+    /** Bound, with lessons in the list's four weeks; a bound subject without any there is [Unmatched]. */
     data class Content(val lessons: List<SubjectLesson>, val source: SubjectContext.Source) : SubjectLessonsState
     data class Proposed(val candidate: ScheduleSubject) : SubjectLessonsState
     data class Ambiguous(val candidates: List<ScheduleSubject>) : SubjectLessonsState

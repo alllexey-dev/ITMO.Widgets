@@ -34,6 +34,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.ControlGroupKind
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookControlGroups
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookGradeScale
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSportState
+import dev.alllexey.itmowidgets.feature.recordbook.domain.SessionExams
 import dev.alllexey.itmowidgets.feature.recordbook.domain.formatRecordbookNumber
 import dev.alllexey.itmowidgets.feature.recordbook.domain.isBelowMinimum
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookAssessmentKind
@@ -51,6 +52,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.presentation.sheets.text
 import dev.alllexey.itmowidgets.shared.feature.recordbook.RecordbookStrings
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.toLocalDateTime
@@ -69,6 +71,9 @@ internal data class SubjectScoresInput(
     val scope: ResourceScope,
     val today: LocalDate,
     val timeZone: TimeZone,
+    /** The bound schedule subject's session lessons ahead (exams, credits, consultations); [now] judges them. */
+    val sessionLessons: List<SubjectLesson> = emptyList(),
+    val now: LocalDateTime = LocalDateTime(today, LocalTime(0, 0)),
 )
 
 /** The subject page's tabs in words: pure, so the rules are tested without a ViewModel. */
@@ -100,7 +105,22 @@ internal object SubjectPresenter {
             },
             noDetails = input.barsEnabled && groups.isEmpty() && input.controlsError == null &&
                 !input.subject.isPhysicalEducation,
+            session = session(input),
         )
+    }
+
+    /** The exam or credit ahead and its consultation, while the subject is still to pass. */
+    private fun session(input: SubjectScoresInput): List<SubjectSessionRow> {
+        if (input.subject.status == RecordbookSubjectStatus.PASSED || input.subject.isPhysicalEducation) return emptyList()
+        val next = SessionExams.next(input.sessionLessons, input.now) ?: return emptyList()
+        return listOfNotNull(next.lesson, next.consultation).map { lesson ->
+            SubjectSessionRow(
+                title = lessonTypeName(lesson.typeId),
+                line = SessionExamTexts.line(lesson, input.today),
+                consultation = lesson != next.lesson,
+                target = lessonItem(lesson).lesson.target,
+            )
+        }
     }
 
     /** The number [RecordbookPointsRule] picks, as on the list. */

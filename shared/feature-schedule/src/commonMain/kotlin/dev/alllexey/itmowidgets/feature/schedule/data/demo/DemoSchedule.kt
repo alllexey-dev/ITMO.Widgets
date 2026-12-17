@@ -27,17 +27,21 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
 /**
- * Anna's personal schedule in the demo session: one weekly template of the autumn semester, her Thursday volleyball
- * from the sport catalog, two changes found by the background check and her friends' schedules. Dates come from the
- * caller's academic clock.
+ * Anna's personal schedule in the demo session: one weekly template of the autumn semester, the session's exams with
+ * their consultations, her Thursday volleyball from the sport catalog, two changes found by the background check and
+ * her friends' schedules. Dates come from the caller's academic clock.
  */
 object DemoSchedule {
 
     /** The own schedule as My ITMO would answer for [start]..[end]. */
     fun ownDays(start: LocalDate, end: LocalDate, today: LocalDate): List<DaySchedule> =
         dates(start, end).map { date ->
-            val lessons = ANNA_WEEK.filter { it.day == date.dayOfWeek }.map { it.toLesson(date, ME_GROUP_SUFFIX) }
-                .map { it.withChange(date, today) } + sportLessons(date, today)
+            val session = sessionLessons(date)
+            // An exam or a consultation takes the place of the weekly class at its time.
+            val weekly = ANNA_WEEK.filter { it.day == date.dayOfWeek }.map { it.toLesson(date, ME_GROUP_SUFFIX) }
+                .map { it.withChange(date, today) }
+                .filter { lesson -> session.none { it.start == lesson.start } }
+            val lessons = weekly + session + sportLessons(date, today)
             DaySchedule(date.dayOfWeek.isoDayNumber, weekNumber(date), date, null, lessons.sortedBy(Lesson::start))
         }
 
@@ -106,6 +110,22 @@ object DemoSchedule {
                 notified = true
             )
         )
+    }
+
+    /**
+     * The session of [date]'s half-year: each exam of [DemoStudy.SESSION_EXAMS] at 10:00 on the day the recordbook
+     * dates it, and its consultation the day before at 13:30, in the subject's exam room.
+     */
+    private fun sessionLessons(date: LocalDate): List<Lesson> = DemoStudy.SESSION_EXAMS.mapNotNull { (subject, _) ->
+        val examDay = DemoStudy.examDay(subject, date) ?: return@mapNotNull null
+        val (room, place) = EXAM_ROOMS.getValue(subject)
+        val lesson = when (date) {
+            examDay -> WeeklyLesson(date.dayOfWeek, PAIR_2, subject, EXAM, room, place)
+            examDay.minus(1, DateTimeUnit.DAY) -> WeeklyLesson(date.dayOfWeek, PAIR_4, subject, CONSULTATION, room, place)
+            else -> return@mapNotNull null
+        }
+        // Apart from the weekly pairs' ids, so the lesson sheet never takes an exam for the class it replaced.
+        lesson.toLesson(date, ME_GROUP_SUFFIX).let { it.copy(pairId = it.pairId + SESSION_PAIR_OFFSET) }
     }
 
     private fun Lesson.withChange(date: LocalDate, today: LocalDate): Lesson = when {
@@ -228,7 +248,10 @@ object DemoSchedule {
     private const val LECTURE = 1
     private const val LAB = 2
     private const val PRACTICE = 3
+    private const val EXAM = 5
+    private const val CONSULTATION = 10
     private const val SPORT = 11
+    private const val SESSION_PAIR_OFFSET = 500L
     private const val ACADEMIC_FLOW = 2
     private const val SPORT_FLOW = 3
     private const val FORMAT = "Очный"
@@ -237,7 +260,10 @@ object DemoSchedule {
     private const val NEIGHBOUR_GROUP_SUFFIX = "2.2"
     private const val CHANGED_LAB_ROOM = "405"
 
-    private val TYPE_NAMES = mapOf(LECTURE to "Лекции", LAB to "Лабораторные занятия", PRACTICE to "Практические занятия")
+    private val TYPE_NAMES = mapOf(
+        LECTURE to "Лекции", LAB to "Лабораторные занятия", PRACTICE to "Практические занятия",
+        EXAM to "Экзамен", CONSULTATION to "Консультация",
+    )
     private val MOVED_ENGLISH_START: LocalTime = LocalTime(13, 30)
 
     private val KRONVA = Place(13, "Кронверкский пр., д.49, лит.А")
@@ -252,6 +278,13 @@ object DemoSchedule {
 
     /** Lessons here never cross midnight. */
     private fun LocalTime.plusMinutes(minutes: Int): LocalTime = LocalTime.fromSecondOfDay(toSecondOfDay() + minutes * 60)
+
+    /** Where each exam and its consultation take place. */
+    private val EXAM_ROOMS: Map<DemoSubject, Pair<String, Place>> = mapOf(
+        DemoStudy.MATH to ("1229" to LOMO),
+        DemoStudy.DISCRETE to ("2433" to KRONVA),
+        DemoStudy.DATABASES to ("311" to BIRZHA),
+    )
 
     private val DATABASES_LAB = WeeklyLesson(DayOfWeek.WEDNESDAY, PAIR_4, DemoStudy.DATABASES, LAB, "402", BIRZHA)
     private val ENGLISH_FRIDAY = WeeklyLesson(DayOfWeek.FRIDAY, PAIR_3, DemoStudy.ENGLISH, PRACTICE, "1206", LOMO)

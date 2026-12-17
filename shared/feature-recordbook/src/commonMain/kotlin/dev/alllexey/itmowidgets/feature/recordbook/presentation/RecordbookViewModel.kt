@@ -6,11 +6,13 @@ import dev.alllexey.itmowidgets.core.presentation.RefreshMode
 import dev.alllexey.itmowidgets.core.resources.ResourceScope
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.schedule.SubjectLesson
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsRecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookBarsMerge
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookRepository
+import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSessionWindow
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSportResolver
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSportState
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.BarsPlanMarks
@@ -44,6 +46,7 @@ class RecordbookViewModel(
     private val time: AcademicTimeProvider,
     private val marks: MarkTrackingRepository,
     private val sheets: SheetScoresRepository,
+    private val sessionLoader: SessionLessonsLoader,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RecordbookUiState())
     val uiState: StateFlow<RecordbookUiState> = _uiState.asStateFlow()
@@ -63,6 +66,8 @@ class RecordbookViewModel(
     private var loadJob: Job? = null
     private var newsByHalf: Map<StudyHalf, Set<String>> = emptyMap()
     private var sheetScores: List<SheetScore> = emptyList()
+    private var sessionLessons: List<SubjectLesson> = emptyList()
+    private var sessionJob: Job? = null
 
     /** The last BARS answer of a period, kept to show dimmed once the session ends. */
     private var lastBars: Pair<RecordbookSelection, RecordbookBarsData.Applied>? = null
@@ -177,6 +182,7 @@ class RecordbookViewModel(
                     }
                     sport = sportResolver.resolve(selected.period, official)
                     body = if (official.isEmpty()) Body.Empty else Body.Content
+                    followSession(selected, again = !silent)
                     if (journals == null) {
                         barsData = RecordbookBarsData.Off
                         refreshing = false
@@ -204,6 +210,25 @@ class RecordbookViewModel(
                     journals?.cancel()
                     fail(result.error)
                 }
+            }
+        }
+    }
+
+    /**
+     * The session's lessons for the hero's next exam, once the hero shows for the current half-year: one schedule
+     * request, then the cache; a pull asks again. Nothing is requested for another period or before the session.
+     */
+    private fun followSession(selected: RecordbookSelection, again: Boolean) {
+        val today = time.today()
+        if (selected.period.studyHalf() != StudyHalf.of(today)) return
+        if (!RecordbookSessionWindow.isOpen(selected.period, official, today, time.timeZone)) return
+        if (sessionJob?.isActive == true && !again) return
+        sessionJob?.cancel()
+        // Not a child of the load: a new load must not stop the schedule's answer for the hero.
+        sessionJob = viewModelScope.launch {
+            sessionLoader.observe().collect { lessons ->
+                sessionLessons = lessons
+                publish()
             }
         }
     }
@@ -263,6 +288,8 @@ class RecordbookViewModel(
             sourcesKey = sourcesKey,
             today = time.today(),
             timeZone = time.timeZone,
+            sessionLessons = sessionLessons,
+            now = time.localNow(),
         )
         return RecordbookPresenter.content(input).copy(refreshing = refreshing, refreshError = refreshError)
     }

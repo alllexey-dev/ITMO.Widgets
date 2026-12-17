@@ -47,6 +47,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetScoresRepo
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.BarsLoginViewModel
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookSubjectViewModel
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookViewModel
+import dev.alllexey.itmowidgets.feature.recordbook.presentation.SessionLessonsLoader
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.SubjectLessonsLoader
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.SubjectLinksLoader
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.SubjectSheetLoader
@@ -72,9 +73,9 @@ val barsEngineQualifier: Qualifier = named("bars")
 val marksQualifier: Qualifier = named("marks")
 
 /**
- * The recordbook: the screens (four ViewModels, the subject page's loaders, two resolvers) and all of its data:
- * MyITMO and BARS, mark tracking, the public sheets and the subject bindings. Koin is the only graph for the data
- * below.
+ * The recordbook: the screens (four ViewModels, the subject page's and the hero's loaders, two resolvers) and all of
+ * its data: MyITMO and BARS, mark tracking, the public sheets and the subject bindings. Koin is the only graph for the
+ * data below.
  *
  * From the platform (`androidRecordbookModule` on Android, `recordbookIosModule` on iOS): the BARS engine
  * ([barsEngineQualifier]), the ITMO.ID sign-in of the `bars` client over it (`BarsLogin`), the WebView silent login
@@ -90,6 +91,7 @@ val recordbookModule = module {
     factoryOf(::RecordbookSportResolver)
     // A loader keeps per-page state (the binding version, the stable link order), so each subject page owns one.
     factoryOf(::SubjectLessonsLoader)
+    factoryOf(::SessionLessonsLoader)
     factoryOf(::SubjectLinksLoader)
     factoryOf(::SubjectSheetLoader)
     factoryOf(::SubjectTeacherLevelsLoader)

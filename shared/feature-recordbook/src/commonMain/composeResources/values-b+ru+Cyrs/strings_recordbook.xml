@@ -125,6 +125,13 @@
     <string name="recordbook_session_title">Сессія</string>
     <string name="recordbook_session_of">изъ %1$d</string>
     <string name="recordbook_session_average">Средній баллъ %1$s</string>
+    <string name="recordbook_next_exam">Ближайшій экзаменъ</string>
+    <string name="recordbook_next_credit">Ближайшій зачетъ</string>
+    <string name="recordbook_next_graded_credit">Ближайшій дифзачетъ</string>
+    <string name="recordbook_next_consultation">Консультація: %1$s</string>
+    <string name="recordbook_exam_place">%1$s · %2$s</string>
+    <string name="recordbook_exam_today">Нынѣ</string>
+    <string name="recordbook_exam_tomorrow">Завтра</string>
     <string name="recordbook_source_sheet">вѣдомость</string>
     <string name="recordbook_source_sport">Гимнастика</string>
     <string name="recordbook_sport_meta">%1$s, баллы за гимнастику</string>

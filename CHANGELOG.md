@@ -6,6 +6,12 @@ publication or deployment.
 
 ## Unreleased
 
+- Session on Android and iOS: while `Сдано N из M` shows in Зачётка, the hero also names the next exam or credit
+  from the own schedule under it, `Ближайший экзамен` with the subject, `пт, 15 января, 10:00 · 1229, Ломо` and
+  the consultation before it; a tap opens the subject. The subject page's `Баллы` lists that subject's exam or credit
+  ahead and its consultation, each opening the lesson sheet. The schedule is read ten weeks ahead in one request;
+  nothing is added when no exam is ahead. The demo has its three exams with consultations in the session (#590)
+  ([docs](docs/features/recordbook.md#next-exam)).
 - Every request of My ITMO's catalog is filed in the app on Android and iOS, not only the simple certificates:
   file fields (a document or a photo, uploaded at once, with progress, retry, replace and remove, up to 25 MB),
   repeatable blocks with their own errors, dictionaries searched as one types, several options, and the template's
