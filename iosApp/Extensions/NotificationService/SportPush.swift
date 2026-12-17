@@ -352,7 +352,12 @@ struct SportPushBooker {
         let receivedAt: Date
     }
 
-    func book(_ queue: SportQueue, payload: [String: Any], attempt: Attempt? = nil) async -> Booking {
+    /// `decided` hears each notice as soon as MyITMO's answer makes it, before the lesson's Backend calls, so the
+    /// time limit can still show it.
+    func book(
+        _ queue: SportQueue, payload: [String: Any], attempt: Attempt? = nil,
+        decided: (SportSignNotice) -> Void = { _ in }
+    ) async -> Booking {
         var result = Booking()
         guard let lessons = payload["sportLessons"] as? [Any] else { return result }
         let startedAt = now()
@@ -395,6 +400,7 @@ struct SportPushBooker {
             switch answer.outcome {
             case .signedIn:
                 result.notices.append(notice(booked: true))
+                decided(notice(booked: true))
                 async let settled: Void = calls.settle(queue, lesson: lesson.id, action: "mark-satisfied", token: token)
                 await send(report(lesson.id, answer.reported, answer.reason), token: token)
                 await settled
@@ -409,6 +415,7 @@ struct SportPushBooker {
                     await settled
                 case .absent:
                     result.notices.append(notice(booked: false))
+                    decided(notice(booked: false))
                     async let settled: Void = calls.settle(queue, lesson: lesson.id, action: "cancel", token: token)
                     await send(report(lesson.id, answer.reported, answer.reason), token: token)
                     await settled

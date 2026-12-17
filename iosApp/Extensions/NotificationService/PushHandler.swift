@@ -16,6 +16,11 @@ import UserNotifications
 ///   "a place is free"; a full lesson, or nothing left to book, is dropped, as Android shows nothing. Every booking
 ///   and refusal is also left for the bell in the App Group. With Backend's `attempt` key the booking's attempt report
 ///   goes to Backend too (`SportPushBooker`); a push dropped above is never reported.
+/// - Sport, the level: a booking or MyITMO's refusal is raised to `timeSensitive` with the default sound, whatever
+///   level Backend sent, since that is what the user waits for. Every other outcome keeps Backend's level, a passive
+///   one without a sound: the extension never lowers a level, so Backend alone decides which attempts are quiet
+///   (docs/features/notifications.md, iOS sport alert). The request identifier, so Backend's `apns-collapse-id`,
+///   stays the system's.
 /// - A type the user turned off in the app (`disabledPushes` of session-v1.json), with `honorsDisabledPushes` only:
 ///   dropped; a sport push still books and leaves its result for the bell.
 struct PushHandler {
@@ -29,8 +34,12 @@ struct PushHandler {
     var record: (SportSignNotice) -> Void = { _ in }
 
     /// `receivedAt` is when the system handed the push to the extension (`didReceive`), the attempt report's
-    /// `receivedAt`; nil reads the booker's clock.
-    func handle(_ content: UNNotificationContent, receivedAt: Date? = nil) async -> UNNotificationContent {
+    /// `receivedAt`; nil reads the booker's clock. `decided` gets the outcome's alert once MyITMO decided, while the
+    /// Backend calls after it still run: what the time limit shows instead of Backend's alert.
+    func handle(
+        _ content: UNNotificationContent, receivedAt: Date? = nil,
+        decided: @escaping (UNNotificationContent) -> Void = { _ in }
+    ) async -> UNNotificationContent {
         guard let message = PushMessage(userInfo: content.userInfo) else { return content }
         guard let session = session(), !session.demo, let isu = session.isu, isu == message.recipientIsu else {
             return Self.dropped
@@ -47,11 +56,27 @@ struct PushHandler {
         guard session.servicesEnabled else { return Self.dropped }
 
         let attempt = SportPushBooker.Attempt(key: message.attempt, receivedAt: receivedAt ?? booker.now())
-        let booking = await booker.book(queue, payload: message.payload, attempt: attempt)
+        var first = true
+        let booking = await booker.book(queue, payload: message.payload, attempt: attempt) { notice in
+            guard first, !muted else { return }
+            first = false
+            decided(Self.rewritten(content, with: notice))
+        }
         booking.notices.forEach(record)
         if muted { return Self.dropped }
         if let notice = booking.notices.first { return Self.rewritten(content, with: notice) }
-        return booking.retryLater ? content : Self.dropped
+        return booking.retryLater ? Self.unraised(content) : Self.dropped
+    }
+
+    /// Backend's alert for an attempt that decided nothing, at Backend's level. Lowering a time-sensitive alert here
+    /// would hide the failed attempts of a Backend that still sends them loud and retries only every 15 minutes; a
+    /// passive one drops a sound Backend may have left on it, so it stays a quiet card.
+    static func unraised(_ content: UNNotificationContent) -> UNNotificationContent {
+        guard content.interruptionLevel == .passive, content.sound != nil,
+              let mutable = content.mutableCopy() as? UNMutableNotificationContent
+        else { return content }
+        mutable.sound = nil
+        return mutable
     }
 
     /// Empty content: the system shows nothing once the extension holds `usernotifications.filtering`;
@@ -59,9 +84,12 @@ struct PushHandler {
     static let dropped = UNNotificationContent()
 
     /// Android's sport notice (`SportSignNotice.toAppNotification`): the outcome as the title, the section and the
-    /// Moscow start as the body (golden `push.txt`). Thread, collapse id and `userInfo` stay Backend's.
+    /// Moscow start as the body (golden `push.txt`). Thread, collapse id and `userInfo` stay Backend's; the level and
+    /// the sound are raised over a passive attempt.
     static func rewritten(_ content: UNNotificationContent, with notice: SportSignNotice) -> UNNotificationContent {
         guard let mutable = content.mutableCopy() as? UNMutableNotificationContent else { return content }
+        mutable.interruptionLevel = .timeSensitive
+        mutable.sound = .default
         mutable.title = String(localized: notice.booked ? .notificationSportSuccess : .notificationSportFailure)
         let start = lessonTime.string(from: notice.start)
         mutable.body = String(localized: .notificationSportLesson(notice.sectionName, start))
