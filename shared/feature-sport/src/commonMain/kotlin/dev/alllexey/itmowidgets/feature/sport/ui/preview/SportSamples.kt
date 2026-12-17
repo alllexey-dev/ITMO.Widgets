@@ -21,7 +21,13 @@ import dev.alllexey.itmowidgets.feature.sport.presentation.common.SportSectionsS
 import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportSectionToggleUi
 import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportSectionsPresenter
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SectionName
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttendance
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
+import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportDebtSheetUi
+import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportStatusLineUi
+import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportStatusPresenter
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportFilterCatalog
@@ -298,9 +304,39 @@ object SportSamples {
             )
         }
 
-    /** `Моё` at the lab's axes: [state] `active` (bookings, a queue and a section) or `none`. */
-    fun my(state: String): SportMyUiState = SportMyUiState(
+    /** Мария's counter as a real account answers it: 13 of 25 left. */
+    private val attempts = SportAttempts(total = 25, used = 12, free = 13, canSignIn = true)
+
+    private val healthGroup = SportHealthGroup("Основная группа здоровья")
+
+    /** A debt of 20 points with two special attempts. */
+    private val debt = SportDebt(hasDebt = true, neededScore = 20.0, specialAttempts = 2)
+
+    /**
+     * The status area at its axes: `attempts` (13 of 25 and the group), `none` (no attempts left), `closed` (My ITMO
+     * lets nobody sign up now), `debt` (a debt of 20 points over the attempts and the group), `debt-plain` (a debt
+     * without a number) or `empty`.
+     */
+    fun statusLines(status: String): List<SportStatusLineUi> = when (status) {
+        "none" -> SportStatusPresenter.lines(attempts.copy(used = 25, free = 0), null, healthGroup)
+        "closed" -> SportStatusPresenter.lines(attempts.copy(canSignIn = false), null, healthGroup)
+        "debt" -> SportStatusPresenter.lines(attempts, debt, healthGroup)
+        "debt-plain" -> SportStatusPresenter.lines(attempts, SportDebt(hasDebt = true), healthGroup)
+        "empty" -> emptyList()
+        else -> SportStatusPresenter.lines(attempts, null, healthGroup)
+    }
+
+    /** The debt sheet: [kind] `full` (20 points, two special attempts) or `plain` (no number, no attempts). */
+    fun debtSheet(kind: String): SportDebtSheetUi =
+        checkNotNull(SportStatusPresenter.debtSheet(if (kind == "plain") SportDebt(hasDebt = true) else debt))
+
+    /** `Моё` at the lab's axes: [state] `active` (bookings, a queue and a section) or `none`, with 13 of 25 attempts. */
+    fun my(state: String): SportMyUiState = my(state, "attempts")
+
+    /** `Моё` with the status area at [status] (see [statusLines]). */
+    fun my(state: String, status: String): SportMyUiState = SportMyUiState(
         score = score,
+        status = statusLines(status),
         body = SportMyBody.Content(
             if (state == "none") {
                 emptyList()
@@ -340,7 +376,9 @@ object SportSamples {
         }
         var args = item.toDetailsArgs()
         if (offer == "clash") args = args.copy(clashSubject = "Алгоритмы и структуры данных", clashStart = "08:20")
-        return SportLessonSheetPresenter.present(args, now, zone, teacherLevel = TeacherLevel.POSITIVE.takeIf { offer == "booked" })
+        return SportLessonSheetPresenter.present(
+            args, now, zone, teacherLevel = TeacherLevel.POSITIVE.takeIf { offer == "booked" }, attempts = attempts,
+        )
     }
 
     /** `Встать в очередь?` at the lab's axes: [kind] `full` (Фитнес, Tuesday) or `future` (Плавание in two weeks). */

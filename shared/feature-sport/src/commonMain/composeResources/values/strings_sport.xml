@@ -212,4 +212,46 @@
     <!-- The sport widget's sample (widgets gallery and screenshots) -->
     <string name="widget_preview_sport_swimming">Плавание</string>
     <string name="widget_preview_sport_volleyball">Волейбол</string>
+    <!-- Моё: the status area under the ring, the debt sheet, the debt's item on Сегодня -->
+    <string name="sport_status_attempts">Попыток записи: %1$d из %2$d</string>
+    <string name="sport_status_attempts_none">Попытки записи закончились</string>
+    <string name="sport_status_attempts_used">Использовано %1$d из %2$d</string>
+    <string name="sport_status_sign_closed">My ITMO сейчас не даёт записаться</string>
+    <plurals name="sport_status_debt">
+        <item quantity="one">Долг: нужен %1$d балл</item>
+        <item quantity="few">Долг: нужно %1$d балла</item>
+        <item quantity="many">Долг: нужно %1$d баллов</item>
+        <item quantity="other">Долг: нужно %1$d балла</item>
+    </plurals>
+    <string name="sport_status_debt_fraction">Долг: нужно %1$s балла</string>
+    <string name="sport_status_debt_more">Как закрыть долг</string>
+    <string name="sport_debt_title">Долг по физкультуре</string>
+    <plurals name="sport_debt_points">
+        <item quantity="one">Чтобы закрыть долг, нужно набрать %1$d балл</item>
+        <item quantity="few">Чтобы закрыть долг, нужно набрать %1$d балла</item>
+        <item quantity="many">Чтобы закрыть долг, нужно набрать %1$d баллов</item>
+        <item quantity="other">Чтобы закрыть долг, нужно набрать %1$d балла</item>
+    </plurals>
+    <string name="sport_debt_points_fraction">Чтобы закрыть долг, нужно набрать %1$s балла</string>
+    <string name="sport_debt_points_unknown">My ITMO отмечает долг, но не говорит, сколько баллов нужно</string>
+    <string name="sport_debt_attempts">Специальных попыток записи для долга: %1$d</string>
+    <string name="sport_debt_how">Долг закрывают посещения занятий: записывайтесь и ходите на занятия, пока не наберёте нужные баллы.</string>
+    <string name="sport_todo_debt_title">Закройте долг по физкультуре</string>
+    <plurals name="sport_todo_debt_reason">
+        <item quantity="one">Нужно набрать %1$d балл</item>
+        <item quantity="few">Нужно набрать %1$d балла</item>
+        <item quantity="many">Нужно набрать %1$d баллов</item>
+        <item quantity="other">Нужно набрать %1$d балла</item>
+    </plurals>
+    <string name="sport_todo_debt_reason_fraction">Нужно набрать %1$s балла</string>
+    <string name="sport_todo_debt_reason_plain">Долг отмечен в My ITMO</string>
+    <string name="sport_todo_debt_action">Открыть</string>
+    <!-- The lesson sheet: the line under `Записаться` -->
+    <plurals name="sport_sheet_attempt_note">
+        <item quantity="one">Запись тратит одну попытку: осталась %1$d из %2$d</item>
+        <item quantity="few">Запись тратит одну попытку: осталось %1$d из %2$d</item>
+        <item quantity="many">Запись тратит одну попытку: осталось %1$d из %2$d</item>
+        <item quantity="other">Запись тратит одну попытку: осталось %1$d из %2$d</item>
+    </plurals>
+    <string name="sport_sheet_attempt_note_none">Запись тратит одну попытку, а попытки закончились</string>
 </resources>

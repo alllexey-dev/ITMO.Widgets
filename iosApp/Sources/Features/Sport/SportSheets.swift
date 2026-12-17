@@ -415,3 +415,27 @@ struct SportJoinSheet: View {
         .accessibilityIdentifier("sport.join")
     }
 }
+
+/// The debt sheet: the points needed, the special attempts when My ITMO sends them, and that visits work the debt off.
+struct SportDebtSheet: View {
+    let sheet: SportDebtSheetUi
+
+    var body: some View {
+        ItmoSheet(title: AppStrings.string("sport_debt_title")) {
+            Text(verbatim: sheet.points.resolved)
+                .font(.itmo(.titleMedium, emphasized: true))
+                .foregroundStyle(ItmoColor.error)
+                .fixedSize(horizontal: false, vertical: true)
+            if let attempts = sheet.attempts {
+                Text(verbatim: attempts.resolved)
+                    .font(.itmo(.bodyLarge))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(verbatim: sheet.howTo.resolved)
+                .font(.itmo(.bodyLarge))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityIdentifier("sport.debt")
+    }
+}

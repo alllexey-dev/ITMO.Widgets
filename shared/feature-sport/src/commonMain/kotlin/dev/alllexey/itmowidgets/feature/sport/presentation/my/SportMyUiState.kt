@@ -7,15 +7,18 @@ import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.shared.feature.sport.SportStrings
 
 /**
- * `Моё` of the Спорт tab (docs/features/sport.md): the score ring that leads to `Откуда баллы`, the bookings and
- * queues as lesson cards by day, the user's [sections] with their next dates, and the question before a cancellation
- * ([cancel]). `Сделать секцией` lives in a booked lesson's sheet.
+ * `Моё` of the Спорт tab (docs/features/sport.md): the score ring that leads to `Откуда баллы`, the [status] lines under
+ * it (the debt, the attempts, the health group), the bookings and queues as lesson cards by day, the user's [sections]
+ * with their next dates, the question before a cancellation ([cancel]) and the debt sheet while it is open
+ * ([debtSheet]). `Сделать секцией` lives in a booked lesson's sheet.
  */
 data class SportMyUiState(
     val score: SportScoreUi? = null,
+    val status: List<SportStatusLineUi> = emptyList(),
     val body: SportMyBody = SportMyBody.Loading,
     val sections: List<SportSectionCardUi> = emptyList(),
     val cancel: SportCancelPrompt? = null,
+    val debtSheet: SportDebtSheetUi? = null,
 )
 
 sealed interface SportMyBody {

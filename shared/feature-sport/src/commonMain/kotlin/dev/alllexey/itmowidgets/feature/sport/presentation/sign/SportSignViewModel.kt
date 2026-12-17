@@ -18,6 +18,7 @@ import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SectionName
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportFilterCatalog
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportLesson
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportSignDisplayOptions
@@ -75,6 +76,11 @@ class SportSignViewModel(
     private val actions = SportLessonActions(viewModelScope, delegate, autoSignFlow, time)
     private val refreshes = RefreshTracker(viewModelScope)
     private val operations = MutableStateFlow(0)
+
+    /** My ITMO's attempts for the sign-up line of a lesson sheet; null while unknown or failed. */
+    private val attempts: StateFlow<SportAttempts?> = dataRepository.observeSportAttempts()
+        .map { it.valueOrNull() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val filters = MutableStateFlow(SportSignFilters(selectedDate = time.today()))
     private val filtersOpen = MutableStateFlow(false)
     /** The search over every type after `Ещё` in the sheet; null while it shows the top ones. */
@@ -218,6 +224,7 @@ class SportSignViewModel(
             busy = isBusy(details.lessonId),
             submitted = submitted,
             teacherLevel = teacherLevel,
+            attempts = attempts.value,
         )
 
     /** Whether a request for [lessonId] is in flight: its sheet opens with the action disabled. */

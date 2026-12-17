@@ -13,6 +13,8 @@ import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.sport.domain.model.FriendSportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportFilterCatalog
@@ -114,6 +116,7 @@ internal class SportTestGraph(scope: CoroutineScope) {
         single { time }
         single { ShareLinkFactory("https://widgets.alllexey.dev") }
         single { SportTeacherLevels(NoSportTeacherLevels) }
+        single<SportDataRepository> { SportData }
         viewModel { SportMyViewModel(bookingRepository, SportData, holder, sections, time) }
         viewModel {
             SportSignViewModel(
@@ -132,6 +135,12 @@ internal class SportTestGraph(scope: CoroutineScope) {
         override fun observeSportAttempts(): Flow<LoadState<SportAttempts>> =
             flowOf(LoadState.Content(SportAttempts(total = 3, used = 1, free = 2, canSignIn = true)))
         override suspend fun refreshSportAttempts() = Unit
+        override fun observeSportDebt(): Flow<LoadState<SportDebt>> = flowOf(LoadState.Content(SportDebt(hasDebt = false)))
+        override suspend fun refreshSportDebt() = Unit
+        override fun observeStoredSportDebt(): Flow<SportDebt?> = flowOf(SportDebt(hasDebt = false))
+        override fun observeSportHealthGroup(): Flow<LoadState<SportHealthGroup>> =
+            flowOf(LoadState.Content(SportHealthGroup("Основная группа здоровья")))
+        override suspend fun refreshSportHealthGroup() = Unit
         override fun observeSportAutoSignLimits(): Flow<LoadState<SportAutoSignLimits>> =
             flowOf(LoadState.Content(SportAutoSignLimits(3, 2, Instant.parse("2026-08-01T00:00:00+03:00"))))
         override suspend fun refreshSportAutoSignLimits() = Unit

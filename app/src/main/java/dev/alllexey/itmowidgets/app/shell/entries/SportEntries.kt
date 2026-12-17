@@ -66,6 +66,9 @@ import dev.alllexey.itmowidgets.feature.sport.ui.common.shareSportLesson
 import dev.alllexey.itmowidgets.feature.sport.ui.user.UserSportRoute
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import dev.alllexey.itmowidgets.core.result.valueOrNull
+import dev.alllexey.itmowidgets.feature.sport.domain.repository.SportDataRepository
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -98,20 +101,25 @@ internal fun EntryRegistry.Builder.sportEntries() {
 /**
  * The sport tab's root: `SportRoute` with both ViewModels in the root's own store, so `Запись` keeps its week and
  * filters across tab switches. A [TabRequest.SportLesson] (a shared link, a sport notification) opens its lesson on
- * `Запись` once; the lesson sheets reply on the result key of the part that opened them.
+ * `Запись` once, a [TabRequest.SportMine] (the debt on Сегодня) shows `Моё`; the lesson sheets reply on the result
+ * key of the part that opened them.
  */
 @Composable
 internal fun SportTabRoot(navigator: Nav3AppNavigator) {
     val myViewModel: SportMyViewModel = entryViewModel()
     val signViewModel: SportSignViewModel = entryViewModel()
     val sharedLessons = remember { Channel<SportSharedLesson>(Channel.UNLIMITED) }
+    val mineRequests = remember { Channel<Unit>(Channel.UNLIMITED) }
     val mySheetActions = remember { Channel<SportSheetAction>(Channel.UNLIMITED) }
     val signSheetActions = remember { Channel<SportSheetAction>(Channel.UNLIMITED) }
 
     val request = navigator.pendingRequest(AppTab.SPORT)
     LaunchedEffect(request) {
-        val lesson = request as? TabRequest.SportLesson ?: return@LaunchedEffect
-        sharedLessons.trySend(SportSharedLesson(lesson.lessonId, lesson.predicted))
+        when (request) {
+            is TabRequest.SportLesson -> sharedLessons.trySend(SportSharedLesson(request.lessonId, request.predicted))
+            TabRequest.SportMine -> mineRequests.trySend(Unit)
+            else -> return@LaunchedEffect
+        }
         navigator.consume(AppTab.SPORT)
     }
     ResultEffect<SportSheetAction>(SportDetailsOpener.MY.resultKey) { mySheetActions.trySend(it) }
@@ -132,6 +140,7 @@ internal fun SportTabRoot(navigator: Nav3AppNavigator) {
         signViewModel = signViewModel,
         host = host,
         sharedLessons = remember(sharedLessons) { sharedLessons.receiveAsFlow() },
+        mineRequests = remember(mineRequests) { mineRequests.receiveAsFlow() },
         mySheetActions = remember(mySheetActions) { mySheetActions.receiveAsFlow() },
         signSheetActions = remember(signSheetActions) { signSheetActions.receiveAsFlow() },
     )
@@ -221,7 +230,8 @@ private fun UserSportEntry(onBack: () -> Unit) {
  * The lesson sheet, its body on a `surfaceContainerLow` background: whether its action was sent survives recreation,
  * the action goes to the opener and closes the sheet, a profile opens in the sheet's place, sharing and the map stay
  * on this activity. A booked lesson has `Сделать секцией`, which changes through the shared [SportSectionsHolder] and
- * keeps the sheet open; the teacher's review tone comes from [SportTeacherLevels].
+ * keeps the sheet open; the teacher's review tone comes from [SportTeacherLevels], the attempts of a sign-up's line
+ * from [SportDataRepository].
  */
 @Composable
 private fun SportDetailsEntry(key: SportRoutes.SportCommonDetails, navigator: Nav3AppNavigator) {
@@ -231,6 +241,8 @@ private fun SportDetailsEntry(key: SportRoutes.SportCommonDetails, navigator: Na
     val sections = remember(koin) { koin.get<SportSectionsHolder>() }
     val sectionState by sections.state.collectAsStateWithLifecycle()
     val teacherLevel by produceState<TeacherLevel?>(null, key.item) { value = koin.get<SportTeacherLevels>().level(key.item) }
+    val attemptsFlow = remember(koin) { koin.get<SportDataRepository>().observeSportAttempts().map { it.valueOrNull() } }
+    val attempts by attemptsFlow.collectAsStateWithLifecycle(null)
     if (key.item.signed) LaunchedEffect(key.item.lessonId) { sections.loadSlots(listOf(key.item.lessonId)) }
     val results = LocalResultEventBus.current
     val redirect = rememberSportDetailsRedirect()
@@ -267,6 +279,7 @@ private fun SportDetailsEntry(key: SportRoutes.SportCommonDetails, navigator: Na
             busy = key.busy,
             section = if (item.signed) SportSectionsPresenter.toggle(sectionState, item.lessonId) else null,
             teacherLevel = teacherLevel,
+            attempts = attempts,
         )
     }
 }

@@ -62,6 +62,10 @@ Non-obvious per-area rules:
 - `Общежитие` shows a settled resident of the fictional `Общежитие №1` (`DemoDormitory`) with one Договор найма and
   one upcoming Платёж, 12 days ahead; `Выбрать дату заселения` and `Загрузить` would open My ITMO, which the demo
   refuses.
+- Спорт's `Моё` shows `Попыток записи: 13 из 25` and `Основная группа здоровья` under the ring (`DemoSport`); the
+  demo student has no debt, so Сегодня has no sport item. The states with no attempts left and with a debt exist only
+  in the previews and snapshots (`SportSamples`): the demo has one signed-in student, and nobody else's attempts are
+  shown anywhere. The demo debt is never written to the device, nor is a stored one read.
 - `Оплата обучения` has no row: the demo student is on a budget place (`DemoTuition`), no request is sent.
 - `Заявки и справки` lists four fictional requests (`DemoRequests`), one in work and three processed, one with a
   long office comment; Профиль says `1 в работе`. Each opens a sheet with fictional fields of every kind; the

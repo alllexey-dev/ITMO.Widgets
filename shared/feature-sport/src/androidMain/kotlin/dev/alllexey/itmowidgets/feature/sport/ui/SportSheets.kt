@@ -58,6 +58,7 @@ import dev.alllexey.itmowidgets.designsystem.kit.ink
 import dev.alllexey.itmowidgets.designsystem.kit.onContainer
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.presentation.common.SportBookingAction
 import dev.alllexey.itmowidgets.feature.sport.presentation.common.SportCheckState
 import dev.alllexey.itmowidgets.feature.sport.presentation.common.SportCommonDetailsArgs
@@ -67,6 +68,7 @@ import dev.alllexey.itmowidgets.feature.sport.presentation.common.SportPrompt
 import dev.alllexey.itmowidgets.feature.sport.presentation.common.SportSeatsUi
 import dev.alllexey.itmowidgets.feature.sport.presentation.common.SportShareTarget
 import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportCancelPrompt
+import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportDebtSheetUi
 import dev.alllexey.itmowidgets.feature.sport.presentation.sign.SportDayPart
 import dev.alllexey.itmowidgets.feature.sport.presentation.sign.SportFiltersUi
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
@@ -94,6 +96,7 @@ object SportSheetTags {
     const val LESSON_ACTION = "sport:lesson_action"
     const val LESSON_CLASH = "sport:lesson_clash"
     const val SECTION = "sport:lesson_section"
+    const val DEBT = "sport:debt"
 }
 
 /** What the more-filters sheet changes. */
@@ -271,6 +274,37 @@ fun SportJoinSheetContent(prompt: SportPrompt.Join, actions: SportPromptActions,
     }
 }
 
+/** The debt sheet over `Моё`; [onClose] closes it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SportDebtSheet(sheet: SportDebtSheetUi, onClose: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        dragHandle = null,
+        containerColor = ItmoTheme.colorScheme.surfaceContainerLow,
+    ) { SportDebtSheetContent(sheet, onClose) }
+}
+
+/** `Долг по физкультуре`: the points needed, the special attempts when My ITMO sends them, how visits work it off. */
+@Composable
+fun SportDebtSheetContent(sheet: SportDebtSheetUi, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    SheetScaffold(
+        title = text(SportStrings.sport_debt_title),
+        modifier = modifier.testTag(SportSheetTags.DEBT),
+        close = SheetClose(text(CoreStrings.common_close), onClose),
+    ) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.section),
+            verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
+        ) {
+            Text(sheet.points.asString(), color = Tone.Error.ink(), style = ItmoTheme.typography.titleMedium)
+            sheet.attempts?.let { Text(it.asString(), style = ItmoTheme.typography.bodyLarge) }
+            Text(sheet.howTo.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyLarge)
+        }
+    }
+}
+
 @Composable
 internal fun SportCancelDialog(prompt: SportCancelPrompt, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     ConfirmDialog(
@@ -303,7 +337,8 @@ class SportDetailsSubmission(submitted: Boolean = false) {
 
 /**
  * The lesson sheet of [item] as it is when it shows: [actionsEnabled] false where it only shows, [busy] while the
- * screen behind it runs an action for the lesson; the action is sent once ([submission]); [teacherLevel] once known.
+ * screen behind it runs an action for the lesson; the action is sent once ([submission]); [teacherLevel] once known;
+ * [attempts] for the sign-up's line about the attempt it spends.
  */
 @Composable
 fun SportLessonSheet(
@@ -316,10 +351,11 @@ fun SportLessonSheet(
     busy: Boolean = false,
     section: SportSectionToggleUi? = null,
     teacherLevel: TeacherLevel? = null,
+    attempts: SportAttempts? = null,
 ) {
     val submitted = submission.submitted
-    val sheet = remember(item, submitted, busy, actionsEnabled, teacherLevel) {
-        SportLessonSheetPresenter.present(item, time.now(), time.timeZone, actionsEnabled, busy, submitted, teacherLevel)
+    val sheet = remember(item, submitted, busy, actionsEnabled, teacherLevel, attempts) {
+        SportLessonSheetPresenter.present(item, time.now(), time.timeZone, actionsEnabled, busy, submitted, teacherLevel, attempts)
     }
     SportLessonSheetContent(sheet, actions.copy(onAction = { if (submission.submit()) actions.onAction(it) }), modifier, section)
 }

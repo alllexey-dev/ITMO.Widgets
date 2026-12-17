@@ -37,6 +37,20 @@ internal class SportScreenMyActivePreview {
     fun SportScreen() = MyPreview(SportSamples.my("active"))
 }
 
+/** No attempts left: the attempts line in the error colour. */
+internal class SportScreenMyNoAttemptsPreview {
+    @Preview(name = "my-no-attempts")
+    @Composable
+    fun SportScreen() = MyPreview(SportSamples.my("active", "none"))
+}
+
+/** A debt of 20 points first under the ring, over the attempts and the group. */
+internal class SportScreenMyDebtPreview {
+    @Preview(name = "my-debt")
+    @Composable
+    fun SportScreen() = MyPreview(SportSamples.my("active", "debt"))
+}
+
 internal class SportScreenMyNonePreview {
     @Preview(name = "my-none")
     @Composable
@@ -151,4 +165,16 @@ internal class SportLessonSheetContentSectionFullPreview {
     fun SportLessonSheetContent() = ItmoPreview {
         SportLessonSheetContent(SportSamples.lesson("booked"), SportLessonSheetActions(), section = SportSamples.sectionToggle("full"))
     }
+}
+
+internal class SportDebtSheetContentFullPreview {
+    @Preview(name = "full")
+    @Composable
+    fun SportDebtSheetContent() = ItmoPreview { SportDebtSheetContent(SportSamples.debtSheet("full"), {}) }
+}
+
+internal class SportDebtSheetContentPlainPreview {
+    @Preview(name = "plain")
+    @Composable
+    fun SportDebtSheetContent() = ItmoPreview { SportDebtSheetContent(SportSamples.debtSheet("plain"), {}) }
 }

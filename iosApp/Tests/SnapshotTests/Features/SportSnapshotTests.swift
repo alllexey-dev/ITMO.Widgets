@@ -19,6 +19,20 @@ final class SportSnapshotTests: XCTestCase {
         assertSport(.my, my: samples.my(state: "none"), named: "my-none")
     }
 
+    /// No attempts left: the attempts line under the ring in the error colour.
+    func testMineWithoutAttempts() {
+        assertSport(.my, my: samples.my(state: "active", status: "none"), named: "my-no-attempts")
+    }
+
+    /// A debt of 20 points first under the ring, a button to its sheet; its lines wrap at AX1.
+    func testMineWithADebt() {
+        assertSport(.my, my: samples.my(state: "active", status: "debt"), named: "my-debt", appearances: .largeText)
+    }
+
+    func testDebtSheet() {
+        assertSheet(SportDebtSheet(sheet: samples.debtSheet(kind: "full")), named: "debt", appearances: .largeText)
+    }
+
     func testMineSections() {
         let sections = samples.my(state: "active").sections
         let screen = ScrollView {

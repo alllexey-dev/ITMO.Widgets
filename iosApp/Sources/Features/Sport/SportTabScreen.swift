@@ -5,7 +5,8 @@ import SwiftUI
 /// static root header, "mine" and "sign-up" as a segmented choice, then the chosen part. A lesson opens its sheet
 /// (`SportLessonSheet`) whose action goes back to the part that opened it; the more-filters and the queue's sheets
 /// and questions open from the state. A lesson the router hands the tab (`TabRequest.SportLesson`, from a
-/// `/sport/<id>` link or a sport notification) selects sign-up and opens there.
+/// `/sport/<id>` link or a sport notification) selects sign-up and opens there; `TabRequest.SportMine` (the debt on
+/// Today) selects Mine. The debt line of Mine opens the debt sheet.
 struct SportTabScreen: View {
     let router: AppRouter
     @State private var my = ObservableViewModel(SportMyViewModel.self, state: \.uiState)
@@ -41,6 +42,11 @@ struct SportTabScreen: View {
                     SportJoinSheet(join: join) { sign.viewModel.confirmPrompt(lateSign: $0) }
                 }
             }
+            .sheet(isPresented: debtShown) {
+                if let debt = my.state.debtSheet {
+                    SportDebtSheet(sheet: debt)
+                }
+            }
             .sportPromptAlert(sign.state.prompt, confirm: { sign.viewModel.confirmPrompt(lateSign: false) }) {
                 sign.viewModel.dismissPrompt()
             }
@@ -70,10 +76,14 @@ struct SportTabScreen: View {
             .accessibilityIdentifier("shell.root.sport")
             .onAppear { my.viewModel.ensureDataLoaded() }
             .onChange(of: router.hasRequest(of: .sport), initial: true) { _, waiting in
-                guard waiting, let request = router.consumeRequest(of: .sport) as? TabRequestSportLesson else { return }
+                guard waiting, let request = router.consumeRequest(of: .sport) else { return }
                 lesson = nil
-                tab = .sign
-                sign.viewModel.openSharedLesson(lessonId: request.lessonId, predicted: request.predicted)
+                if let shared = request as? TabRequestSportLesson {
+                    tab = .sign
+                    sign.viewModel.openSharedLesson(lessonId: shared.lessonId, predicted: shared.predicted)
+                } else if request is TabRequestSportMine {
+                    tab = .my
+                }
             }
     }
 
@@ -81,6 +91,7 @@ struct SportTabScreen: View {
         SportContentActions(
             openPoints: { router.open(AppRoutes.SportPoints.shared) },
             openBooking: { openLesson($0, from: .my) },
+            openDebt: { my.viewModel.openDebt() },
             stopSection: { my.viewModel.stopSection(sectionId: $0) },
             sectionDate: { my.viewModel.setSectionDate(sectionId: $0, index: Int32($1), on: $2) },
             retryMy: { my.viewModel.refresh(mode: .force) },
@@ -130,6 +141,10 @@ struct SportTabScreen: View {
         Binding(get: { tab == .sign && sign.state.filters != nil }, set: { if !$0 { sign.viewModel.closeFilters() } })
     }
 
+    private var debtShown: Binding<Bool> {
+        Binding(get: { tab == .my && my.state.debtSheet != nil }, set: { if !$0 { my.viewModel.closeDebt() } })
+    }
+
     private var joinShown: Binding<Bool> {
         Binding(get: { sign.state.prompt is SportPromptJoin }, set: { if !$0 { sign.viewModel.dismissPrompt() } })
     }
@@ -167,6 +182,7 @@ struct SportLessonItem: Identifiable {
 struct SportContentActions {
     var openPoints: () -> Void = {}
     var openBooking: (Int64) -> Void = { _ in }
+    var openDebt: () -> Void = {}
     var stopSection: (Int64) -> Void = { _ in }
     var sectionDate: (Int64, Int, Bool) -> Void = { _, _, _ in }
     var retryMy: () -> Void = {}
@@ -238,8 +254,9 @@ struct SportContent: View {
     }
 }
 
-/// Mine: the score ring that opens Where the points come from, the bookings by day as lesson cards, then the sections
-/// with their next dates. "Make it a section" lives in a booked lesson's sheet.
+/// Mine: the score ring that opens Where the points come from, the status lines under it (the debt, the attempts, the
+/// health group), the bookings by day as lesson cards, then the sections with their next dates. "Make it a section"
+/// lives in a booked lesson's sheet.
 struct SportMyPart: View {
     let state: SportMyUiState
     let actions: SportContentActions
@@ -252,6 +269,9 @@ struct SportMyPart: View {
                 .accessibilityLabel(Text(verbatim: AppStrings.string("sport_points_title")))
                 .accessibilityValue(Text(verbatim: "\(score.total), \(score.formula.resolved), \(score.status.resolved)"))
                 .accessibilityIdentifier("sport.score")
+        }
+        if !state.status.isEmpty {
+            SportStatusGroup(lines: state.status, openDebt: actions.openDebt)
         }
         switch onEnum(of: state.body) {
         case .loading:
@@ -367,6 +387,39 @@ private extension SportSectionDateUi {
 }
 
 /// A secondary line with its small symbol: the slot, the teacher, the hall.
+/// The status area under the ring: the debt (a button that opens its sheet), the attempts and the health group as one
+/// group; a line that blocks (the debt, no attempts left) is in the error colour.
+struct SportStatusGroup: View {
+    let lines: [SportStatusLineUi]
+    var openDebt: () -> Void = {}
+
+    var body: some View {
+        ItmoListGroup {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                ItmoRow(
+                    title: line.title.resolved,
+                    subtitle: line.subtitle?.resolved,
+                    symbol: symbol(of: line.kind),
+                    chevron: line.opensDebt,
+                    danger: line.alert,
+                    action: line.opensDebt ? openDebt : nil
+                )
+                .accessibilityIdentifier(line.opensDebt ? "sport.status.debt" : "sport.status.line")
+            }
+        }
+        .accessibilityIdentifier("sport.status")
+    }
+
+    private func symbol(of kind: SportStatusKind) -> AppSymbol {
+        switch kind {
+        case .debt: .error
+        case .attempts: .eventAvailable
+        case .attemptsBlocked: .eventBusy
+        case .healthGroup: .exercise
+        }
+    }
+}
+
 struct SportMetaLine: View {
     let symbol: AppSymbol
     let text: String

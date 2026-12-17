@@ -51,6 +51,12 @@ final class TodaySnapshotTests: XCTestCase {
         assertToday(state, named: "evening", scrolled: true, appearances: .themedLargeText)
     }
 
+    /// The sport debt in "To do" after the day, scrolled to the end.
+    func testSportDebt() {
+        let state = at("19:40", todos: [samples.SportDebtTodo])
+        assertToday(state, named: "sport-debt", scrolled: true, appearances: .themed)
+    }
+
     /// The whole feed under a lesson that runs: the end of it, with the thing to do and the birthdays.
     func testFeed() {
         assertToday(samples.Feed, named: "feed", scrolled: true, appearances: .themed)

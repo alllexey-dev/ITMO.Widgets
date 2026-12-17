@@ -218,6 +218,7 @@ never enforces privacy on its behalf.
 | Room bookings | A no-backup JSON file written with `AtomicTextFile`: booking/bookings.json; cleared on sign-out |
 | Dormitory and tuition answers, their bell events, the requests' bell events, the payments check's notices | No-backup JSON files written with `AtomicTextFile`: dormitory/state.json, finances/tuition.json, dormitory_bell.json, tuition_bell.json, requests_bell.json, payments_notices.json (the handled notice keys and each part's last request); all cleared on sign-out |
 | The own Заявки | A no-backup JSON file written with `AtomicTextFile`: requests/requests.json; cleared on sign-out |
+| The sport debt | A no-backup JSON file written with `AtomicTextFile` (`SportDebtStore`): sport_debt.json, the last debt answer for Сегодня; never written in the demo; cleared on sign-out |
 | Opened files (ISU message attachments, request print files) | core's `AttachmentFiles`, one folder per feature in the cache (Android `cacheDir/isu-files` and `cacheDir/request-files`, shared through the app's `FileProvider`; iOS `tmp/isu-files` and `tmp/request-files`), never backed up; only the last opened file per folder; cleared on sign-out |
 | Widget snapshots | Android: `widgets/schedule_snapshot.json` and the QR state; iOS: JSON files in the App Group container that the widget extension reads |
 

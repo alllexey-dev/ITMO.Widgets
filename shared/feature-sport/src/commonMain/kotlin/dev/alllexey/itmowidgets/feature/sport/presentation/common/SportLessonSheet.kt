@@ -8,7 +8,9 @@ import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.personInitials
 import dev.alllexey.itmowidgets.core.text.shortPersonName
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportLessonKind
+import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportStatusPresenter
 import dev.alllexey.itmowidgets.feature.sport.presentation.sign.SportOccupancyUi
 import dev.alllexey.itmowidgets.feature.sport.presentation.sign.SportSeatsTone
 import dev.alllexey.itmowidgets.shared.feature.sport.SportPlurals
@@ -83,7 +85,8 @@ object SportLessonSheetPresenter {
     /**
      * The sheet of [args] at [now]: [actionsEnabled] is false where the sheet only shows, [busy] while the screen
      * behind it runs an action for the lesson, [submitted] once this sheet has sent its action; [teacherLevel] is the
-     * tone of the teacher's reviews ([SportTeacherLevels]) once it is known.
+     * tone of the teacher's reviews ([SportTeacherLevels]) once it is known; [attempts], My ITMO's counter, gives the
+     * sign-up action its line that a sign-up spends an attempt and how many are left.
      */
     fun present(
         args: SportCommonDetailsArgs,
@@ -93,6 +96,7 @@ object SportLessonSheetPresenter {
         busy: Boolean = false,
         submitted: Boolean = false,
         teacherLevel: TeacherLevel? = null,
+        attempts: SportAttempts? = null,
     ): SportLessonSheetUi {
         val start = DateTexts.parseOffsetInstant(args.start)
         val end = DateTexts.parseOffsetInstant(args.end)
@@ -136,6 +140,8 @@ object SportLessonSheetPresenter {
                     UiText.Res(SportStrings.sport_sheet_future_note)
                 }
                 SportBookingAction.CANCEL -> UiText.Res(SportStrings.sport_sheet_booked_note)
+                // Only a plain sign-up is known to spend an attempt: a queue spends one only when its push books.
+                SportBookingAction.SIGN -> SportStatusPresenter.signUpNote(attempts)
                 else -> null
             },
             conditions = if (args.signed || availability == null) emptyList() else conditions(args, now, zone),

@@ -34,6 +34,7 @@ import dev.alllexey.itmowidgets.feature.sport.data.push.toAppNotification
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportActionRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportBookingRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportDataRepositoryImpl
+import dev.alllexey.itmowidgets.feature.sport.data.repository.SportDebtStore
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportScheduleRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportScoreRepositoryImpl
 import dev.alllexey.itmowidgets.feature.sport.data.repository.UserSportRepositoryImpl
@@ -93,7 +94,10 @@ class SportGoldenHarness(
     private val sportApi = clients.client.sport
 
     val score = SportScoreRepositoryImpl(clients.myItmo, noOverride, time, noDemo(), dispatchers)
-    val data = SportDataRepositoryImpl(friendRepository, gate, clients.myItmo, sportApi, score, time, noDemo(), dispatchers)
+    /** The file system of the kept debt answer. */
+    val files = fakeFileSystemOf()
+    val debtStore = SportDebtStore(AtomicTextFile("/sport_debt.json".toPath(), files))
+    val data = SportDataRepositoryImpl(friendRepository, gate, clients.myItmo, sportApi, score, time, noDemo(), dispatchers, debtStore)
     val schedule = SportScheduleRepositoryImpl(data, clients.myItmo, time, noTemplates, noDemo(), dispatchers)
     val bookings = SportBookingRepositoryImpl(gate, data, clients.myItmo, sportApi, time, noDemo(), dispatchers, BackendUploadPreferences(InMemoryPreferencesDataStore(), Clock.System))
     val users = UserSportRepositoryImpl(gate, sportApi, time, noDemo(), dispatchers)
