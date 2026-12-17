@@ -237,6 +237,12 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   (`test.sh: still building: load ..., swap ...` and the heaviest processes), so
   a build that stalls until the job's time limit shows where it stood. The
   time allowance above covers tests only, not the build.
+- With `--ci` the script links the Kotlin framework with Gradle
+  (`:shared:ios:linkDebugFrameworkIosSimulatorArm64`) before `xcodebuild` and
+  stops the daemon. The runner has 7 GB and no swap: with that build running
+  inside `xcodebuild`, next to the compilation of the Swift packages, the
+  runner froze until the job's time limit. The script phase then finds the
+  framework up to date, and Gradle's output is in the log as it goes.
 
 ### iOS test timeouts
 
