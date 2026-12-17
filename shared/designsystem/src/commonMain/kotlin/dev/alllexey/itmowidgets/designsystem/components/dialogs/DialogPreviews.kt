@@ -123,6 +123,59 @@ private fun MultiChoiceDialogPreview() = ItmoPreview {
     }
 }
 
+/** A searched long list, one choice: the results of a query with the current choice marked. */
+@Preview
+@Composable
+private fun SearchChoiceDialogPreview() = ItmoPreview {
+    DialogPreviewFrame {
+        SearchChoiceDialogSurface(
+            title = "Консультант",
+            query = "ва",
+            onQueryChange = {},
+            searchPlaceholder = "Поиск",
+            clearLabel = "Очистить поиск",
+            content = SearchChoiceContent.Items(
+                listOf(
+                    SearchChoiceItem("1", "Васильева Вера Олеговна", selected = true),
+                    SearchChoiceItem("2", "Давыдова Дарья Сергеевна", selected = false),
+                    SearchChoiceItem("3", PreviewFixtures.LongPersonName, selected = false),
+                ),
+                emptyText = "Ничего не найдено",
+            ),
+            multiple = false,
+            initialSelected = setOf("1"),
+            confirmLabel = "Готово",
+            dismissLabel = "Отмена",
+            onSelect = {},
+            onConfirm = {},
+            onDismiss = {},
+        )
+    }
+}
+
+/** A searched long list, several choices, the search answering nothing. */
+@Preview
+@Composable
+private fun SearchChoiceDialogEmptyPreview() = ItmoPreview {
+    DialogPreviewFrame {
+        SearchChoiceDialogSurface(
+            title = "Участники команды",
+            query = "щщ",
+            onQueryChange = {},
+            searchPlaceholder = "Поиск",
+            clearLabel = "Очистить поиск",
+            content = SearchChoiceContent.Items(emptyList(), emptyText = "Ничего не найдено"),
+            multiple = true,
+            initialSelected = emptySet(),
+            confirmLabel = "Готово",
+            dismissLabel = "Отмена",
+            onSelect = {},
+            onConfirm = {},
+            onDismiss = {},
+        )
+    }
+}
+
 @Preview
 @Composable
 private fun ReportDialogSendingPreview() = ItmoPreview {

@@ -2,14 +2,22 @@ package dev.alllexey.itmowidgets.feature.requests.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.core.text.asString
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.MultiChoiceDialogSurface
 import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormContent
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormOptions
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormSamples
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetSamples
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsSamples
+import dev.alllexey.itmowidgets.shared.core.CoreStrings
+import dev.alllexey.itmowidgets.shared.feature.requests.RequestsStrings
 
 // The requests screen in each state; the names are `<Screen>_<state>`.
 
@@ -61,6 +69,12 @@ internal class RequestSheetInWorkPreview {
     @Preview(name = "in-work", heightDp = 900)
     @Composable
     fun RequestSheet() = SheetSurface { RequestSheetContent(RequestSheetSamples.inWorkFailedFile, RequestSheetActions()) }
+}
+
+internal class RequestSheetFileAndBlocksPreview {
+    @Preview(name = "file-and-blocks", heightDp = 1100)
+    @Composable
+    fun RequestSheet() = SheetSurface { RequestSheetContent(RequestSheetSamples.withFileAndBlocks, RequestSheetActions()) }
 }
 
 internal class RequestSheetCancelQuestionPreview {
@@ -213,6 +227,68 @@ internal class RequestFormLoadingPreview {
     @Preview(name = "loading", heightDp = 800)
     @Composable
     fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.loading, RequestFormActions()) }
+}
+
+internal class RequestFormFilesPreview {
+    @Preview(name = "files", heightDp = 1500)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.editingFiles, RequestFormActions()) }
+}
+
+internal class RequestFormBlocksPreview {
+    @Preview(name = "blocks", heightDp = 2000)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.editingBlocks, RequestFormActions()) }
+}
+
+internal class RequestFormConfirmingStatusPreview {
+    @Preview(name = "confirming-status", heightDp = 900)
+    @Composable
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.confirmingStatus, RequestFormActions()) }
+}
+
+// The pickers of the form as their dialogs draw them; the names are `RequestFormPicker_<state>`.
+
+internal class RequestFormPickerSearchPreview {
+    @Preview(name = "search", heightDp = 700)
+    @Composable
+    fun RequestFormPicker() = PickerFrame {
+        val content = RequestFormSamples.searchPicker.content as RequestFormContent.Editing
+        SearchPicker(content.fields.single(), content.search!!, RequestFormActions(), inWindow = false)
+    }
+}
+
+internal class RequestFormPickerSearchNothingPreview {
+    @Preview(name = "search-nothing", heightDp = 700)
+    @Composable
+    fun RequestFormPicker() = PickerFrame {
+        val content = RequestFormSamples.searchPicker.content as RequestFormContent.Editing
+        SearchPicker(content.fields.single(), RequestFormSamples.searchNothing, RequestFormActions(), inWindow = false)
+    }
+}
+
+internal class RequestFormPickerMultiplePreview {
+    @Preview(name = "multiple", heightDp = 600)
+    @Composable
+    fun RequestFormPicker() = PickerFrame {
+        val field = RequestFormSamples.multipleChoice
+        val options = (field.options as RequestFormOptions.Ready).options
+        MultiChoiceDialogSurface(
+            title = field.label,
+            options = options.map { it.text },
+            selected = options.indices.filter { options[it].selected }.toSet(),
+            confirmLabel = UiText.Res(RequestsStrings.requests_form_done).asString(),
+            dismissLabel = UiText.Res(CoreStrings.common_cancel).asString(),
+            onConfirm = {},
+            onDismiss = {},
+        )
+    }
+}
+
+/** A dialog on the screen margin, as its window centres it. */
+@Composable
+private fun PickerFrame(content: @Composable () -> Unit) = ItmoPreview {
+    Box(Modifier.padding(ItmoTheme.spacing.section)) { content() }
 }
 
 /** The sheet's colour under the body, as the shell's sheet draws it. */

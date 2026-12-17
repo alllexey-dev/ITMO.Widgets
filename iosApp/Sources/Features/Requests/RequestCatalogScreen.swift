@@ -71,7 +71,7 @@ struct RequestCatalogContentView: View {
                         )
                     } else {
                         ItmoListGroup(inset: ItmoKit.padding) {
-                            ForEach(results, id: \.templateId) { template($0, withCategory: true) }
+                            ForEach(results, id: \.key) { template($0, withCategory: true) }
                         }
                     }
                 } else {
@@ -118,7 +118,7 @@ struct RequestCatalogContentView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("requests.catalog.group")
             if group.expanded {
-                ForEach(group.rows, id: \.templateId) { template($0, withCategory: false) }
+                ForEach(group.rows, id: \.key) { template($0, withCategory: false) }
             }
         }
         .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.8), value: group.expanded)

@@ -284,19 +284,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My ITMO offers no certificates you can order in the app right now"
+            "value" : "My ITMO offers no requests to file right now"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My ITMO сейчас не предлагает справок, которые можно заказать в приложении"
+            "value" : "My ITMO сейчас не предлагает заявок, которые можно подать"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My ITMO нынѣ не предлагаетъ справокъ, кои можно заказать въ приложеніи"
+            "value" : "My ITMO нынѣ не предлагаетъ прошеній, кои можно подать"
           }
         }
       }
@@ -308,19 +308,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No certificates yet"
+            "value" : "No requests yet"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Справок пока нет"
+            "value" : "Заявок пока нет"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Справокъ покамѣстъ нѣтъ"
+            "value" : "Прошеній покамѣстъ нѣтъ"
           }
         }
       }
@@ -805,6 +805,30 @@
         }
       }
     },
+    "requests_file_attached" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attached file"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложенный файл"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложенный файлъ"
+          }
+        }
+      }
+    },
     "requests_file_failed" : {
       "comment" : "Generated from strings_requests.xml",
       "extractionState" : "manual",
@@ -997,6 +1021,102 @@
         }
       }
     },
+    "requests_form_attachment" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample or instructions"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Образец или инструкция"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Образецъ или наставленіе"
+          }
+        }
+      }
+    },
+    "requests_form_attachments" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files of the request"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы к заявке"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы къ прошенію"
+          }
+        }
+      }
+    },
+    "requests_form_block_add" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add “%1$@”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить «%1$@»"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить «%1$@»"
+          }
+        }
+      }
+    },
+    "requests_form_block_remove" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove “%1$@”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить «%1$@»"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изъять «%1$@»"
+          }
+        }
+      }
+    },
     "requests_form_clear" : {
       "comment" : "Generated from strings_requests.xml",
       "extractionState" : "manual",
@@ -1089,6 +1209,222 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Исполнено"
+          }
+        }
+      }
+    },
+    "requests_form_file_document" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документ"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документъ"
+          }
+        }
+      }
+    },
+    "requests_form_file_kb" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld KB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld КБ"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld КБ"
+          }
+        }
+      }
+    },
+    "requests_form_file_mb" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld.%2$lld MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld,%2$lld МБ"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld,%2$lld МБ"
+          }
+        }
+      }
+    },
+    "requests_form_file_photo" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo from the gallery"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото из галереи"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фотографическій снимокъ"
+          }
+        }
+      }
+    },
+    "requests_form_file_pick" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach a file"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прикрепить файл"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложить файлъ"
+          }
+        }
+      }
+    },
+    "requests_form_file_remove" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the file"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить файл"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изъять файлъ"
+          }
+        }
+      }
+    },
+    "requests_form_file_replace" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замѣнить"
+          }
+        }
+      }
+    },
+    "requests_form_file_too_large" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is larger than %1$lld MB: choose another one"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл больше %1$lld МБ: выберите другой"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлъ болѣе %1$lld МБ: извольте избрать иной"
+          }
+        }
+      }
+    },
+    "requests_form_file_uploading" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploading…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружаем…"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пересылаемъ…"
           }
         }
       }
@@ -1281,6 +1617,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Извольте заполнить"
+          }
+        }
+      }
+    },
+    "requests_form_search_clear" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear search"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить поиск"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить поискъ"
+          }
+        }
+      }
+    },
+    "requests_form_search_empty" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing found"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не найдено"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не сыскалось"
+          }
+        }
+      }
+    },
+    "requests_form_search_hint" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поискъ"
+          }
+        }
+      }
+    },
+    "requests_form_search_start" : {
+      "comment" : "Generated from strings_requests.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start typing to search"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начните вводить, чтобы найти"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начните писать, дабы сыскать"
           }
         }
       }

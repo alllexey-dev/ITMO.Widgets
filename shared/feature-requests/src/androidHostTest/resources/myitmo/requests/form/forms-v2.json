@@ -1,0 +1,20 @@
+{
+  "error_code": null,
+  "error_message": null,
+  "result": [
+    {
+      "id": 71, "code": "synthetic-digital", "name": "Цифровые сервисы", "icon": "synthetic", "color": "synthetic",
+      "sortOrder": 2,
+      "forms": [{"id": 82, "name": "Синтетический доступ к облаку", "description": "", "version": 1, "alias": "p902"}]
+    },
+    {
+      "id": 72, "code": "synthetic-documents", "name": "заказ документов", "icon": "synthetic", "color": "synthetic",
+      "sortOrder": 1,
+      "forms": [
+        {"id": 81, "name": "Синтетическая справка v2", "description": "", "version": 3, "alias": "p901"},
+        {"id": 83, "name": "Синтетическая форма без адреса", "description": "", "version": 1, "alias": null}
+      ]
+    },
+    {"id": 73, "code": "synthetic-empty", "name": "Пустая категория", "icon": "synthetic", "color": "synthetic", "sortOrder": null, "forms": []}
+  ]
+}

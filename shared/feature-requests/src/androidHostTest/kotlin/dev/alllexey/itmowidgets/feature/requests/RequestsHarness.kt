@@ -80,6 +80,19 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
     val dictionaries = mutableMapOf<Pair<Long, String?>, String>()
     var formUpdate: (String) -> String = { fixture("form/form-update-null.json") }
 
+    /** The v2 forms; null answers with a server error. */
+    var formsV2: String? = EMPTY_LIST
+
+    /** Dictionary answers to a search by `(dictionary, q)`; a search without one gets a server error. */
+    val searches = mutableMapOf<Pair<Long, String>, String>()
+
+    /** The answer to an upload; null fails the test. Uploads are counted in [paths] as [UPLOAD]. */
+    var upload: (suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData)? = null
+
+    /** The bytes of a template attachment by file id, and of a submitted request's file by its `data`. */
+    val templateFiles = mutableMapOf<String, ByteArray>()
+    val enteredFiles = mutableMapOf<String, ByteArray>()
+
     /** The answer to `send`; null fails the test, so no test files a request it did not mean to. */
     var send: (suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData)? = null
 
@@ -111,6 +124,13 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
                     path == MY -> respondJson(answer ?: throw AssertionError("No answer for $MY"))
                     path == CATALOG -> respondJson(catalog ?: throw AssertionError("No catalog"))
                     path == FORM_UPDATE -> respondJson(formUpdate((request.body as TextContent).text))
+                    path == FORMS_V2 -> formsV2?.let { respondJson(it) } ?: respond("", HttpStatusCode.InternalServerError)
+                    path == UPLOAD -> (upload ?: throw AssertionError("Unexpected upload"))(request)
+                    path.startsWith(TEMPLATE_FILE) -> respondFile(templateFiles[path.removePrefix(TEMPLATE_FILE)])
+                    path.startsWith(ENTERED_FILE) -> respondFile(enteredFiles[path.removePrefix(ENTERED_FILE)])
+                    dictionary != null && !request.url.parameters["q"].isNullOrEmpty() -> respondJson(
+                        searches[dictionary to request.url.parameters["q"]!!] ?: return@addHandler respond("", HttpStatusCode.InternalServerError),
+                    )
                     path == SEND -> (send ?: throw AssertionError("Unexpected send"))(request)
                     request.method == HttpMethod.Delete && details != null ->
                         (cancel ?: throw AssertionError("Unexpected cancel of $details"))(request)
@@ -130,6 +150,9 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
             }
         },
     )
+
+    private fun MockRequestHandleScope.respondFile(bytes: ByteArray?) =
+        if (bytes == null) respond("", HttpStatusCode.NotFound) else respond(bytes, HttpStatusCode.OK)
 
     private val client = MyItmoClient(
         MyItmoConfiguration.DEFAULT,
@@ -218,6 +241,11 @@ class RequestsHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
         const val CATALOG = "/api/requests/all"
         const val FORM_UPDATE = "/api/requests/form_update"
         const val SEND = "/api/requests/send"
+        const val FORMS_V2 = "/api/requests/v2/forms"
+        const val UPLOAD = "/api/requests/upload"
+        const val TEMPLATE_FILE = "/api/requests/file/"
+        const val ENTERED_FILE = "/api/requests/files/my/"
+        const val EMPTY_LIST = """{"error_code": 0, "error_message": null, "result": []}"""
         private val TEMPLATE = Regex("/api/requests/(\\d+)")
         private val DICTIONARY = Regex("/api/requests/dict/(\\d+)")
     }
