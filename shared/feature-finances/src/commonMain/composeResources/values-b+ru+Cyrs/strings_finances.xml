@@ -3,4 +3,15 @@
     <string name="tuition_title">Плата за ученіе</string>
     <string name="tuition_none_title">Договоровъ объ обученіи нѣтъ</string>
     <string name="tuition_none_text">Ежели вы учитесь за плату, договоръ явится здѣсь, когда ИТМО его оформитъ</string>
+    <string name="scholarship_title">Стипендія</string>
+    <string name="scholarship_assigned">Назначенныя стипендіи</string>
+    <string name="scholarship_assigned_no_amount">Сумма не указана</string>
+    <string name="scholarship_period">%1$s – %2$s</string>
+    <string name="scholarship_period_from">съ %1$s</string>
+    <string name="scholarship_period_until">по %1$s</string>
+    <string name="scholarship_no_payouts">Выплатъ пока не было</string>
+    <string name="scholarship_accrual_unnamed">Начисленіе</string>
+    <string name="scholarship_none_title">Стипендіи нѣтъ</string>
+    <string name="scholarship_none_text">Когда ИТМО назначитъ или выплатитъ стипендію, она явится здѣсь</string>
+    <string name="scholarship_bell_title">Стипендія зачислена</string>
 </resources>

@@ -1,6 +1,270 @@
 {
   "sourceLanguage" : "ru",
   "strings" : {
+    "scholarship_accrual_unnamed" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accrual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начисление"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начисленіе"
+          }
+        }
+      }
+    },
+    "scholarship_assigned" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assigned scholarships"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назначенные стипендии"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назначенныя стипендіи"
+          }
+        }
+      }
+    },
+    "scholarship_assigned_no_amount" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount not given"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма не указана"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма не указана"
+          }
+        }
+      }
+    },
+    "scholarship_bell_title" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scholarship paid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стипендия зачислена"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стипендія зачислена"
+          }
+        }
+      }
+    },
+    "scholarship_no_payouts" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No payments yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выплат пока не было"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выплатъ пока не было"
+          }
+        }
+      }
+    },
+    "scholarship_none_text" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once ITMO assigns or pays you a scholarship, it will appear here"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда ИТМО назначит или выплатит стипендию, она появится здесь"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда ИТМО назначитъ или выплатитъ стипендію, она явится здѣсь"
+          }
+        }
+      }
+    },
+    "scholarship_none_title" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No scholarship"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стипендии нет"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стипендіи нѣтъ"
+          }
+        }
+      }
+    },
+    "scholarship_period" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        }
+      }
+    },
+    "scholarship_period_from" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %1$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "с %1$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "съ %1$@"
+          }
+        }
+      }
+    },
+    "scholarship_period_until" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "until %1$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по %1$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по %1$@"
+          }
+        }
+      }
+    },
+    "scholarship_title" : {
+      "comment" : "Generated from strings_finances.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scholarship"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стипендия"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стипендія"
+          }
+        }
+      }
+    },
     "tuition_none_text" : {
       "comment" : "Generated from strings_finances.xml",
       "extractionState" : "manual",

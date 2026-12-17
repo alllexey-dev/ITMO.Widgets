@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * The switches of the check `Общежитие и оплата`, each on unless the user turned it off: `Общежитие и оплата` for the
- * dormitory's and the tuition's notifications, `Заявки и справки` for a status change of an own request.
+ * dormitory's, the tuition's and the scholarship's notifications, `Заявки и справки` for a status change of an own request.
  */
 class PaymentsCheckPreferences(dataStore: DataStore<Preferences>) : DataStorePreferences(dataStore) {
 

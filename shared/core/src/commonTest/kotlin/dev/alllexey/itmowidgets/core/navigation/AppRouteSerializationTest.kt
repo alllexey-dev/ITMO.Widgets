@@ -84,7 +84,7 @@ class AppRouteSerializationTest {
             RouteSamples.ofKind(RouteKind.SHEET).filter { it.sheetPolicy?.height == SheetPolicy.Height.TALL }.map { it::class }
         )
         assertEquals(
-            listOf(26, 19, 4, 2),
+            listOf(27, 19, 4, 2),
             listOf(RouteKind.SCREEN, RouteKind.SHEET, RouteKind.DIALOG, RouteKind.GATE)
                 .map { RouteSamples.ofKind(it).size }
         )

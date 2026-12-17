@@ -1,9 +1,9 @@
 # Finances
 
-`Оплата обучения` shows a student on paid study each Договор об обучении with its balance and schedule of Платежи.
-Read-only: paying happens in my.itmo in the system browser. The code is the `:shared:feature-finances` module, which
-will later hold the scholarship too; the spec is issue #566 (this screen #570). Vocabulary:
-[GLOSSARY.md](../../GLOSSARY.md).
+`Оплата обучения` shows a student on paid study each Договор об обучении with its balance and schedule of Платежи;
+`Стипендия` ([below](#scholarship)) shows the assigned scholarships and the Выплаты. Both are read-only: paying
+happens in my.itmo in the system browser. The code is the `:shared:feature-finances` module; the spec is issue #566
+(the tuition screen #570, the scholarship #591). Vocabulary: [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Профиль row
 
@@ -91,13 +91,95 @@ to pay, and a budget place is asked once a day. Each unpaid Платёж is remi
 paid (`TuitionBellEvents`, tuition_bell.json in the no-backup directory, qualifier `tuition`), with the switch off too; the first
 answer is a baseline.
 
-Not here yet: the scholarship.
+The scholarship's part of the same check is [below](#scholarship-bell-and-notification).
+
+## Scholarship
+
+### Профиль row
+
+`ScholarshipProfileEntrySource` contributes `Стипендия` (icon `account_balance`) to Профиль through
+`core/profile/ProfileEntrySource` (qualifier `scholarship`, so it stands between `Заявки и справки` and `Оплата
+обучения`): like `Оплата обучения`, a title with nothing at the row's end, so no amount or date shows on Профиль
+(amounts show only on the screen); `AppRoutes.Scholarship` on tap. The row is shown while the stored answer has a Выплата or an assigned scholarship, and
+hidden for a student with neither and before any answer. A Профиль that finds no stored answer, or one older than 3
+hours, asks my.itmo again once; a failure keeps the stored answer. There is no `Нужно сделать` item: nothing is
+owed.
+
+### Screen
+
+`AppRoutes.Scholarship`, a screen pushed from Профиль and opened over Сегодня by the bell and the notification, over
+`ScholarshipViewModel` (Android `ui/ScholarshipScreen.kt` in `androidMain`, iOS
+`iosApp/Sources/Features/Finances/ScholarshipScreen.swift`). `ScholarshipPresenter` builds every text.
+
+- `Назначенные стипендии`: each assigned scholarship with its amount (`Сумма не указана` without one) and its periods,
+  one line each: `1 сентября 2026 – 31 января 2027`, `с 1 февраля 2027` for an open end, `по 31 января 2027` without a
+  start. No section when my.itmo names none; under a scholarship without any Выплата yet, `Выплат пока не было`.
+- The Выплаты by month, newest first: a header `Ноябрь 2026` with the month's total, then each Выплата with its date
+  and amount. A tap unfolds its Начисления (my.itmo's name and amount of each accrual kind) under it, and folds them
+  again (`ScholarshipViewModel.togglePayout`); the row is read out as `развёрнуто` or `свёрнуто`.
+- The shown academic year is the current one, or the latest with a Выплата while the current has none yet; earlier
+  years fold into `Прошлые годы` (`togglePastYears`), each under `2025/2026 учебный год`, read out as the tuition's are.
+- States: loading (no stored answer yet); `Стипендии нет` with no Выплата and no assigned scholarship; `Не удалось
+  загрузить` with the error and `Повторить` when nothing is stored and the request failed; the stored answer dimmed
+  under `Обновлено N ч назад` after a failed refresh. Pull to refresh on both platforms.
+
+### Data
+
+`ScholarshipRepositoryImpl` (one instance, `financesModule`) reads my.itmo through MyItmoApi's finances area (2.8.0):
+
+| Call | When | Read |
+|---|---|---|
+| `getScholarshipPayouts()` (`GET /api/finances/scholarship/income`) | every refresh | the whole history: `payment_date`, `payment.income` (what reached the bank account) and `payment.income_details` (the Начисления), each item's `item_name` and `sum` |
+| `getScholarshipAssignments()` (`GET /api/finances/scholarship/account`) | every refresh, after the Выплаты | `sum` and `payment_items {date_start, date_end}` |
+
+`getScholarshipTotals()` is not read: the screen adds up the months itself.
+
+- **Mapping.** One Выплата per payment date (two entries of one date add up). Its amount is the sum of `income`, or
+  of the Начисления when `income` is empty; its Начисления are `income_details`, or the `income` items when my.itmo
+  gives no breakdown, so every Выплата unfolds into something. An entry without a date or without any item is
+  dropped. The masked bank account (`account`) and the accounting `comment` are dropped in the mapping
+  (`ScholarshipMapping.kt`): they are never stored, shown, logged or put into a notification. An assigned
+  scholarship without an amount and without a dated period is dropped.
+- **Assigned scholarships are best-effort.** Their shape is known only from the site's code and a live answer was
+  empty, so the feature is whole with the Выплаты alone: a failure of that call keeps the stored answer's
+  assignments (none before the first) and does not fail the refresh. A failure of the Выплаты fails it.
+- **Stored answer.** The last successful answer is kept in finances/scholarship.json in the no-backup directory
+  (`ScholarshipFileStore`, beside the tuition's file, which its clear leaves alone) with its wall-clock time and the
+  account's ISU; amounts in kopecks, dates as Moscow calendar dates. The screen and the Профиль row read it first, so
+  they open offline. A file of another account or a corrupt one is removed. Sign-out removes it
+  (`SessionDataCleaner` `scholarship`); an answer that lands after sign-out is dropped.
+- **Offline and errors.** As the tuition's: core's `toMyItmoAppError`, the stored answer with `Обновлено ...`, a file
+  that cannot be written is `AppError.Unknown` and changes nothing.
+- **Privacy.** Nothing goes to Backend or a widget, nothing is logged. Amounts are personal financial data: they stay
+  in the no-backup files, on the screen, in the bell and in the notification's text (never on the lock screen).
+- **Demo.** `DemoScholarship`: a Выплата on the 25th of each of the last four months (the academic scholarship, one
+  month with a one-time support payment) and the academic scholarship assigned for the current semester, dated from
+  the day, so the row and the screen show; no request, no bell event, no notification (`FinancesDemoGateTest`).
+
+## Scholarship: bell and notification
+
+`ScholarshipCheckPart` is the scholarship's part of the check `Общежитие и оплата` (qualifier `scholarship`, rules in
+[dormitory](dormitory.md#background-check)). Nothing is ever left to pay, so my.itmo is asked once a day.
+
+- **Bell.** Every successful refresh, whoever asked (the screen, Профиль or the check), records `Стипендия
+  зачислена` with `25 ноября · 3 200 ₽` for each payment date that was not in the previous stored answer
+  (`ScholarshipBellEvents`, scholarship_bell.json in the no-backup directory, qualifier `scholarship`; event id
+  `scholarship:payout:<date>`), with the switch off too. The first answer is a baseline: the history my.itmo returns
+  on the first load, after sign-in or after an update records nothing. A known date records nothing again, even when
+  its amount changes. A tap opens `Стипендия` over Сегодня. The bell row uses the payment tile (`BellKind.PAYMENT`).
+- **Notification.** Each such event is one notice of the check on the `dormitory_payments` channel and its switch
+  `Общежитие и оплата`: title `Стипендия зачислена`, text `25 ноября · 3 200 ₽`; the lock screen shows the title only
+  (`publicTitle`). Handled once per event in payments_notices.json, so with the switch off it is handled unposted and
+  no backlog follows; quiet hours as for the check. The tap is `ACTION_OPEN_SCHOLARSHIP`
+  (`NotificationDestination.Scholarship`).
 
 ## iOS
 
-`TuitionScreen` is a SwiftUI screen over the same view model (`Routes+Finances.swift`, `RouteFeature.FINANCES`); the
-Профиль row comes from the same `ProfileEntrySource` through `MeViewModel`. Snapshot tests:
-`iosApp/Tests/SnapshotTests/Features/TuitionSnapshotTests.swift` over `TuitionSamples`.
+`TuitionScreen` and `ScholarshipScreen` are SwiftUI screens over the same view models (`Routes+Finances.swift`,
+`RouteFeature.FINANCES`); the Профиль rows come from the same `ProfileEntrySource`s through `MeViewModel`. Snapshot
+tests: `iosApp/Tests/SnapshotTests/Features/TuitionSnapshotTests.swift` over `TuitionSamples` and
+`ScholarshipSnapshotTests.swift` over `ScholarshipSamples`; the `Стипендия` row is in `MeSamples.university`
+(`SocialSnapshotTests`).
 
 ## Tests
 
@@ -112,5 +194,15 @@ Not here yet: the scholarship.
 - `TuitionPaymentsCheckTest` (`androidHostTest`): the check over the same harness: a Платёж reminded three days
   before and on the due day once each, no reminder for a Долг, the paid Платёж in the bell, the 3-hour cadence while
   something is left to pay, a budget place asked once a day, and the demo.
-- `TuitionScreenTest` (Compose actions and touch targets), `FinancesScreenshotTest` (baselines in
-  `shared/feature-finances/screenshots/`), `FinancesModuleTest`.
+- `ScholarshipViewModelTest`, `ScholarshipPresenterTest`, `ScholarshipProfileEntryTest` (`androidHostTest`, the same
+  harness with synthetic fixtures `scholarship-*.json`): months and their totals, a Выплата unfolded with and without
+  a breakdown, `Прошлые годы` and the latest year shown before the first Выплата of the current one, the Выплаты
+  without assigned scholarships and an assigned scholarship without Выплаты, the empty screen, a failed assignments
+  call that keeps the stored ones, offline with the age, an ITMO error, a file that cannot be written, sign-out (also
+  while a request is on its way, and leaving the tuition's file), another account's file, and no masked account or
+  comment in the stored file or any UI state; the row without a status, for Выплаты and for an assigned scholarship only, hidden, and its refresh.
+- `ScholarshipCheckTest` (`androidHostTest`): the first answer as a baseline, one bell event and one notification per
+  new payment date with the lock screen's title only, a Выплата found by the screen and notified on the next run, the
+  switch off, once a day, no account in the notice log, the bell file or a notification, and the demo.
+- `TuitionScreenTest`, `ScholarshipScreenTest` (Compose actions, accessibility states and touch targets),
+  `FinancesScreenshotTest` (baselines in `shared/feature-finances/screenshots/`), `FinancesModuleTest`.

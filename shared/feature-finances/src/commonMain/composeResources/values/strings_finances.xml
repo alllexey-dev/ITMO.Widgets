@@ -5,4 +5,17 @@
     <!-- States -->
     <string name="tuition_none_title">Договоров об обучении нет</string>
     <string name="tuition_none_text">Если вы учитесь на платной основе, договор появится здесь, когда ИТМО его оформит</string>
+
+    <!-- Стипендия: Профиль, the screen, the bell and the notification -->
+    <string name="scholarship_title">Стипендия</string>
+    <string name="scholarship_assigned">Назначенные стипендии</string>
+    <string name="scholarship_assigned_no_amount">Сумма не указана</string>
+    <string name="scholarship_period">%1$s – %2$s</string>
+    <string name="scholarship_period_from">с %1$s</string>
+    <string name="scholarship_period_until">по %1$s</string>
+    <string name="scholarship_no_payouts">Выплат пока не было</string>
+    <string name="scholarship_accrual_unnamed">Начисление</string>
+    <string name="scholarship_none_title">Стипендии нет</string>
+    <string name="scholarship_none_text">Когда ИТМО назначит или выплатит стипендию, она появится здесь</string>
+    <string name="scholarship_bell_title">Стипендия зачислена</string>
 </resources>

@@ -43,10 +43,14 @@ object MeSamples {
 
     val loading: MeUiState = MeUiState(header = header(NAME), friends = MeFriendsSummary.Loading)
 
-    /** The rows features add after the map: `Общежитие` with its stage at the end, `Оплата обучения` with none. */
+    /**
+     * The rows features add after the map: `Общежитие` with its stage at the end, `Стипендия` and `Оплата обучения`
+     * with none.
+     */
     val university: MeUiState = state(requests = "no").copy(
         entries = listOf(
             ProfileEntry("dormitory", AppIcon.APARTMENT, UiText.Dynamic("Общежитие"), UiText.Dynamic("Заселён"), AppRoutes.Dormitory),
+            ProfileEntry("scholarship", AppIcon.ACCOUNT_BALANCE, UiText.Dynamic("Стипендия"), null, AppRoutes.Scholarship),
             ProfileEntry("tuition", AppIcon.PAYMENTS, UiText.Dynamic("Оплата обучения"), null, AppRoutes.Tuition),
         ),
     )

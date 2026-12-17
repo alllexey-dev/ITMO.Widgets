@@ -71,6 +71,7 @@ object NotificationTapRoutes {
             action(AppEntryIntents.ACTION_OPEN_CONNECTION) + (CONNECTION_KEY to destination.id)
         NotificationDestination.Dormitory -> action(AppEntryIntents.ACTION_OPEN_DORMITORY)
         NotificationDestination.Tuition -> action(AppEntryIntents.ACTION_OPEN_TUITION)
+        NotificationDestination.Scholarship -> action(AppEntryIntents.ACTION_OPEN_SCHOLARSHIP)
         is NotificationDestination.Request -> action(AppEntryIntents.ACTION_OPEN_REQUEST) + (REQUEST_KEY to destination.id.toString())
         is NotificationDestination.SubjectLinks -> action(AppEntryIntents.ACTION_OPEN_SUBJECT_LINKS) + mapOf(
             SubjectLinksArgs.SUBJECT_ID to destination.args.subjectId.toString(),
@@ -177,6 +178,7 @@ object NotificationTapRoutes {
         AppEntryIntents.ACTION_OPEN_CONNECTION,
         AppEntryIntents.ACTION_OPEN_DORMITORY,
         AppEntryIntents.ACTION_OPEN_TUITION,
+        AppEntryIntents.ACTION_OPEN_SCHOLARSHIP,
         AppEntryIntents.ACTION_OPEN_REQUEST,
         AppEntryIntents.ACTION_OPEN_SUBJECT_LINKS,
     )

@@ -9,11 +9,11 @@ import kotlin.time.Instant
 
 /**
  * One feature's part of the check `Общежитие и оплата` (`docs/features/notifications.md`): the dormitory, the
- * tuition and the requests each bind one under their own qualifier, and [PaymentsCheck] runs them all with one
+ * tuition, the scholarship and the requests each bind one under their own qualifier, and [PaymentsCheck] runs them all with one
  * cadence, so the features never import each other. A part writes its own bell events when its stored answer changes.
  */
 interface PaymentsCheckPart {
-    /** `dormitory`, `tuition`, `requests`: the prefix of its Платежи reminders' keys and the name of its last attempt. */
+    /** `dormitory`, `tuition`, `scholarship`, `requests`: the prefix of its Платежи reminders' keys and the name of its last attempt. */
     val feature: String
 
     /** Where a tap on a reminder of its Платежи leads. */

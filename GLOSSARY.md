@@ -36,6 +36,28 @@ _Avoid_: installment, invoice
 A Договор with a negative balance or at least one overdue unpaid Платёж.
 _Avoid_: задолженность, недоплата, arrears
 
+### Scholarship
+
+**Стипендия**:
+What ITMO pays the student, as one Профиль row and screen: the assigned scholarships and every Выплата, including
+the one-time support payments my.itmo lists with them.
+_Avoid_: стипуха, grant, stipend (in UI text)
+
+**Выплата**:
+One payment date of the scholarship: what reached the student's bank account that day, made of one or more
+Начисления.
+_Avoid_: платёж (that is a Платёж of a Договор), поступление, transfer
+
+**Начисление**:
+One accrual kind of a Выплата as my.itmo names it (the academic scholarship, an allowance, a support payment) with
+its amount.
+_Avoid_: статья, item, deduction
+
+**Назначенная стипендия**:
+A scholarship assigned to the student for one or more periods, with its amount; my.itmo may list none even while it
+pays.
+_Avoid_: активная стипендия, appointment
+
 ### Room booking
 
 **Бронь**:

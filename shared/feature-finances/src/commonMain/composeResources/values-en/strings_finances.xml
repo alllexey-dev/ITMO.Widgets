@@ -3,4 +3,15 @@
     <string name="tuition_title">Tuition fees</string>
     <string name="tuition_none_title">No tuition agreements</string>
     <string name="tuition_none_text">If you study on a paid basis, your agreement will appear here once ITMO issues it</string>
+    <string name="scholarship_title">Scholarship</string>
+    <string name="scholarship_assigned">Assigned scholarships</string>
+    <string name="scholarship_assigned_no_amount">Amount not given</string>
+    <string name="scholarship_period">%1$s – %2$s</string>
+    <string name="scholarship_period_from">from %1$s</string>
+    <string name="scholarship_period_until">until %1$s</string>
+    <string name="scholarship_no_payouts">No payments yet</string>
+    <string name="scholarship_accrual_unnamed">Accrual</string>
+    <string name="scholarship_none_title">No scholarship</string>
+    <string name="scholarship_none_text">Once ITMO assigns or pays you a scholarship, it will appear here</string>
+    <string name="scholarship_bell_title">Scholarship paid</string>
 </resources>

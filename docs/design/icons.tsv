@@ -1,5 +1,5 @@
 id	symbol	fill	kind	sf_symbol	note
-account_balance	account_balance	0	shared	building.columns	-
+account_balance	account_balance	0	shared	building.columns	Scholarship: its row in Профиль
 add	add	0	shared	plus	-
 apartment	apartment	0	shared	building.2	The dormitory: its row in Профиль and the assigned dormitory
 arrow_back	arrow_back	0	shared	chevron.backward	-

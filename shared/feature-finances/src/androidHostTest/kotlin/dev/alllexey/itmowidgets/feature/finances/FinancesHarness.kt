@@ -9,8 +9,11 @@ import dev.alllexey.itmowidgets.core.session.CurrentUser
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
+import dev.alllexey.itmowidgets.feature.finances.data.ScholarshipFileStore
+import dev.alllexey.itmowidgets.feature.finances.data.ScholarshipRepositoryImpl
 import dev.alllexey.itmowidgets.feature.finances.data.TuitionFileStore
 import dev.alllexey.itmowidgets.feature.finances.data.TuitionRepositoryImpl
+import dev.alllexey.itmowidgets.feature.finances.data.bell.ScholarshipBellEvents
 import dev.alllexey.itmowidgets.feature.finances.data.bell.TuitionBellEvents
 import dev.alllexey.itmowidgets.core.storage.AtomicTextFile
 import dev.alllexey.itmowidgets.testkit.FakeClock
@@ -30,7 +33,7 @@ import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 
 /**
- * Tuition over the real MyItmoApi client on a `MockEngine`: my.itmo.ru answers by path from [answers], the stored
+ * Tuition and the scholarship over the real MyItmoApi client on a `MockEngine`: my.itmo.ru answers by path from [answers], the stored
  * token outlives every test. A fixed [clock] (8 November 2026, 12:00 in Moscow), and a fake file system that outlives
  * a [repository] as the device's files outlive the process. [offline] makes every request fail before an answer.
  */
@@ -102,6 +105,27 @@ class FinancesHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
         dispatchers,
     )
 
+    /** The scholarship's bell events every [scholarshipRepository] of the test writes. */
+    val scholarshipBell = ScholarshipBellEvents(AtomicTextFile("/no-backup/scholarship_bell.json".toPath(), files), clock, dispatchers)
+
+    /** A new scholarship repository over the same files: a restart of the app. */
+    fun scholarshipRepository() = ScholarshipRepositoryImpl(
+        client,
+        demoMode,
+        ScholarshipFileStore("/no-backup/finances".toPath(), files),
+        scholarshipBell,
+        user,
+        clock,
+        time,
+        dispatchers,
+    )
+
+    /** my.itmo answers the Выплаты with [payouts] and the assigned scholarships with [assignments]. */
+    fun scholarship(payouts: String, assignments: String = "scholarship-empty.json") {
+        answers[PAYOUTS] = fixture(payouts)
+        answers[ASSIGNMENTS] = fixture(assignments)
+    }
+
     /** A student on a budget place: my.itmo says tuition is not available. */
     fun budget() {
         answers[AVAILABILITY] = fixture("availability-false.json")
@@ -132,5 +156,7 @@ class FinancesHarness(private val dispatcher: CoroutineDispatcher, demo: Boolean
         const val OWNER = 100001
         const val AVAILABILITY = "/api/finances/edupayments/availability"
         const val PAYMENTS = "/api/finances/edupayments/payments"
+        const val PAYOUTS = "/api/finances/scholarship/income"
+        const val ASSIGNMENTS = "/api/finances/scholarship/account"
     }
 }

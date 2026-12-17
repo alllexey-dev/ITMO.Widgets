@@ -146,9 +146,10 @@ ITMO's rubles become kopecks and its dates Moscow calendar dates when stored.
 
 ## Background check
 
-One check `Общежитие и оплата` keeps the stored answers of the dormitory and the [tuition](finances.md) fresh and tells
-the student what happened. It is core's `PaymentsCheck` (`core/payments/check`) over every feature's
-`PaymentsCheckPart` (qualifiers `dormitory`, `tuition`), so the two features never import each other;
+One check `Общежитие и оплата` keeps the stored answers of the dormitory, the [tuition and the scholarship](finances.md)
+and the [requests](requests.md) fresh and tells the student what happened. It is core's `PaymentsCheck`
+(`core/payments/check`) over every feature's `PaymentsCheckPart` (qualifiers `dormitory`, `tuition`, `scholarship`,
+`requests`), so the features never import each other;
 `DormitoryCheckPart` is this module's.
 
 - **Cadence.** Android runs it every 3 hours with a network (`PaymentsWorker`, `PAYMENTS_SPEC`, unique work

@@ -18,7 +18,7 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
- * The check `Общежитие и оплата` on iOS over every feature's [PaymentsCheckPart] (dormitory, tuition): posting over
+ * The check `Общежитие и оплата` on iOS over every feature's [PaymentsCheckPart] (dormitory, tuition, scholarship, requests): posting over
  * `IosAppNotifier`, the app's one refresh task as its scheduler and the background runner's step under
  * [RefreshStepKeys.PAYMENTS]. Needs `iosBackgroundModule`, so it stays out of a test binary's graph like it; Android
  * binds the same in `androidPaymentsModule`.

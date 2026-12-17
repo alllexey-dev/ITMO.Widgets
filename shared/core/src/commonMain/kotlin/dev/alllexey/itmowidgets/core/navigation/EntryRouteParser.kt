@@ -57,6 +57,7 @@ object EntryRouteParser {
             EntryRoute(AppTab.RECORDBOOK, overlay = links?.validOrNull()?.let(AppRoutes::SubjectLinks))
         AppEntryIntents.ACTION_OPEN_DORMITORY -> EntryRoute(AppTab.HOME, overlay = AppRoutes.Dormitory)
         AppEntryIntents.ACTION_OPEN_TUITION -> EntryRoute(AppTab.HOME, overlay = AppRoutes.Tuition)
+        AppEntryIntents.ACTION_OPEN_SCHOLARSHIP -> EntryRoute(AppTab.HOME, overlay = AppRoutes.Scholarship)
         AppEntryIntents.ACTION_OPEN_REQUEST -> request?.takeIf { it > 0 }?.let(::requestRoute) ?: REQUESTS
         AppEntryIntents.ACTION_OPEN_QR_PASS ->
             EntryRoute(AppTab.HOME, overlay = AppRoutes.QrPass, shortcutId = EntryShortcuts.QR_PASS)

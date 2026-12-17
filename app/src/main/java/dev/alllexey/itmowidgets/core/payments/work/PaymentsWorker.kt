@@ -14,7 +14,7 @@ import org.koin.core.Koin
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-/** The check `Общежитие и оплата` (dormitory and tuition) as WorkManager runs it. */
+/** The check `Общежитие и оплата` (dormitory, tuition, scholarship and requests) as WorkManager runs it. */
 class PaymentsWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params), KoinComponent {
     private val check: PaymentsCheck by inject()
 

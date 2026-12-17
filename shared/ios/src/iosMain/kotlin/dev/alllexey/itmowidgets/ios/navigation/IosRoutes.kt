@@ -133,6 +133,7 @@ object IosRoutes {
         AppRoutes.IsuMessages::class to RouteFeature.MESSAGES,
         AppRoutes.Dormitory::class to RouteFeature.DORMITORY,
         AppRoutes.Tuition::class to RouteFeature.FINANCES,
+        AppRoutes.Scholarship::class to RouteFeature.FINANCES,
         AppRoutes.RoomBookings::class to RouteFeature.BOOKING,
         AppRoutes.Requests::class to RouteFeature.REQUESTS,
         AppRoutes.RequestDetails::class to RouteFeature.REQUESTS,
