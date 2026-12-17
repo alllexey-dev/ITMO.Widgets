@@ -178,6 +178,9 @@ publication or deployment.
 - For developers: in CI `scripts/ios/test.sh` links the Kotlin framework before `xcodebuild` and stops the Gradle
   daemon, so the two heaviest parts of the iOS build take turns on the 7 GB runner instead of freezing it
   ([docs](docs/testing.md#ci)).
+- For developers: in CI `scripts/ios/test.sh` boots the simulator before the tests and, when the tests print nothing
+  for 5 minutes, says the load, the heaviest processes and where the host app stands; a job stopped by its time limit
+  uploads its results too ([docs](docs/testing.md#ci)).
 
 ## 2.3.9 — 2026-12-13
 

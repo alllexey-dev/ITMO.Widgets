@@ -33,7 +33,8 @@
 # - sim: the simulator scripts/ios/screenshots.sh drives between runs; prints only the UDID on stdout.
 # - --ci: CI=true; deletes the simulator at the end; links the Kotlin framework with Gradle before xcodebuild and
 #   stops the daemon (the runner has 7 GB); during build-for-testing prints the load, the swap and the heaviest
-#   processes every 5 minutes.
+#   processes every 5 minutes; boots the simulator before test-without-building and, when the tests print nothing
+#   for 5 minutes, prints the same plus a call graph of the host app.
 # - The last line of a finished run is `test.sh: ios[-only|-ui|-kn|-build] PASS|FAIL <secs>s <sha7>[+dirty]`.
 # - Exit code: 0 pass, 1 fail, 2 refused (usage).
 
@@ -216,6 +217,29 @@ build_heartbeat() {
   done
 }
 
+# A host app that starts and never runs a test prints nothing until XCTest gives up, more than half an hour later
+# (#737). With --ci the output of test-without-building also goes to a file, and when that file has not grown for
+# 5 minutes the script says the load, the swap, the heaviest processes and where the host app stands (`sample`).
+test_watch() { # output file
+  local napper="" size last="" pid
+  trap '[ -n "$napper" ] && kill "$napper" 2> /dev/null; exit 0' TERM
+  while :; do
+    sleep 300 &
+    napper=$!
+    wait "$napper"
+    size=$(wc -c < "$1" 2> /dev/null | xargs)
+    if [ "$size" = "$last" ]; then
+      note "no test output for 5 minutes: load $(sysctl -n vm.loadavg | tr -d '{}' | xargs), swap $(sysctl -n vm.swapusage | xargs)"
+      ps -Ao pcpu,pmem,rss,etime,command -r | head -n 6 | cut -c 1-180 >&2
+      for pid in $(pgrep -x ITMOWidgets); do
+        note "call graph of ITMOWidgets (pid $pid):"
+        sample "$pid" 1 2> /dev/null | sed -n '/^Call graph:/,/^Total number in stack/p' | head -n 80 | cut -c 1-200 >&2
+      done
+    fi
+    last=$size
+  done
+}
+
 run_xcode() { # label
   local results="iosApp/build/test-results" artifacts="$root/iosApp/build/snapshot-artifacts" bundle label=$1 class
   local allowance=120
@@ -287,8 +311,23 @@ run_xcode() { # label
     -default-test-execution-time-allowance "$allowance"
     -maximum-test-execution-time-allowance "$allowance"
   )
+  if [ "$ci" -ne 1 ]; then
+    note "xcodebuild test-without-building on $sim_name ${test_args[*]}"
+    xcodebuild "${xcode_args[@]}" -resultBundlePath "$bundle" "${test_args[@]}" test-without-building
+    return
+  fi
+  # The first boot of a new simulator takes minutes on the runner: booted here, it has its own lines in the log.
+  note "xcrun simctl bootstatus $sim_name -b"
+  xcrun simctl bootstatus "$udid" -b >&2 || return 1
+  local out="$results/$label.log" watch test_rc
+  : > "$out"
+  test_watch "$out" &
+  watch=$!
   note "xcodebuild test-without-building on $sim_name ${test_args[*]}"
-  xcodebuild "${xcode_args[@]}" -resultBundlePath "$bundle" "${test_args[@]}" test-without-building
+  xcodebuild "${xcode_args[@]}" -resultBundlePath "$bundle" "${test_args[@]}" test-without-building 2>&1 | tee "$out"
+  test_rc=${PIPESTATUS[0]}
+  kill "$watch" 2> /dev/null
+  return "$test_rc"
 }
 
 run_kn() {
