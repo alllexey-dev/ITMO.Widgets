@@ -6,6 +6,11 @@ publication or deployment.
 
 ## Unreleased
 
+- Sport queue on iOS: a booking or My ITMO's refusal now always alerts (Time Sensitive, with a sound), even when
+  Backend sends the attempt as a passive notification; an attempt that decided nothing stays at the level Backend
+  sent, a passive one without a sound, so a later Backend can make those attempts quiet cards. When the extension's
+  time runs out after My ITMO answered, the booking or refusal is shown instead of `Освободилось место на занятии`
+  (#792) ([docs](docs/features/notifications.md#ios-sport-alert)).
 - Session on Android and iOS: while `Сдано N из M` shows in Зачётка, the hero also names the next exam or credit
   from the own schedule under it, `Ближайший экзамен` with the subject, `пт, 15 января, 10:00 · 1229, Ломо` and
   the consultation before it; a tap opens the subject. The subject page's `Баллы` lists that subject's exam or credit
