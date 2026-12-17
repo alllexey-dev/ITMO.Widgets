@@ -140,9 +140,9 @@ final class SettingsUITests: XCTestCase {
 
         XCTAssertTrue(element(app, "settings.row.qr_dynamic_colors").exists)
         XCTAssertTrue(element(app, "settings.row.qr_spoiler").exists)
+        XCTAssertTrue(element(app, "settings.row.qr_custom_image").exists)
         XCTAssertFalse(element(app, "settings.row.qr_tile").exists)
         XCTAssertFalse(element(app, "settings.row.qr_animation").exists)
-        XCTAssertFalse(element(app, "settings.row.qr_custom_image").exists)
     }
 
     func testDiagnosticsOpenFromAboutAndGoBack() {
