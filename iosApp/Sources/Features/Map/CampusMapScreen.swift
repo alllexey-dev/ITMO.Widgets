@@ -410,8 +410,8 @@ private struct PlanView<Map: View>: View {
 
     /// The booking part of a room MyITMO lets the student book: the last bookable day, the days, and the picked day
     /// from 08:00 to 23:00 as a strip of half hours (free green, taken grey, gone by faint); the free time in words
-    /// under it is what VoiceOver reads. Then `map_booking_book` (or that the room is booked on my.itmo.ru) and the
-    /// student's own bookings of the room with `room_booking_cancel_action`.
+    /// under it is what VoiceOver reads. Then `map_booking_book` and the student's own bookings of the room with
+    /// `room_booking_cancel_action`.
     private func bookingView(_ booking: RoomBookingView) -> some View {
         VStack(alignment: .leading, spacing: ItmoSpacing.compact) {
             Divider()
@@ -422,18 +422,13 @@ private struct PlanView<Map: View>: View {
                 actions.bookingDate(booking.days[index].date)
             }
             BookingDayView(availability: booking.availability, retry: actions.retryBooking)
-            if let form = booking.form {
-                Button { actions.book(form) } label: {
-                    Text(verbatim: AppStrings.string("map_booking_book")).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.glass)
-                .itmoTint()
-                .padding(.top, ItmoSpacing.compact)
-                .accessibilityIdentifier("map.booking.book")
+            Button { actions.book(booking.form) } label: {
+                Text(verbatim: AppStrings.string("map_booking_book")).frame(maxWidth: .infinity)
             }
-            if let onSite = booking.onSite {
-                Text(verbatim: onSite.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
-            }
+            .buttonStyle(.glass)
+            .itmoTint()
+            .padding(.top, ItmoSpacing.compact)
+            .accessibilityIdentifier("map.booking.book")
             if !booking.own.isEmpty {
                 Text(verbatim: AppStrings.string("map_booking_own"))
                     .font(.itmo(.labelLarge, emphasized: true))

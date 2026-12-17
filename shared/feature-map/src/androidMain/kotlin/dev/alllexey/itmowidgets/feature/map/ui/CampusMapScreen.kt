@@ -545,15 +545,10 @@ private fun Booking(booking: RoomBookingView, actions: CampusMapActions) {
             modifier = Modifier.padding(horizontal = spacing.group),
         )
         BookingDay(booking.availability, actions.onBookingRetry)
-        booking.form?.let { form ->
-            TonalButton(
-                onClick = { actions.onBook(form) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.group).testTag(CampusMapTestTags.BOOK),
-            ) { Text(stringResource(Res.string.map_booking_book)) }
-        }
-        booking.onSite?.let {
-            Text(it.asString(), Modifier.padding(horizontal = spacing.group), color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
-        }
+        TonalButton(
+            onClick = { actions.onBook(booking.form) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.group).testTag(CampusMapTestTags.BOOK),
+        ) { Text(stringResource(Res.string.map_booking_book)) }
         if (booking.own.isNotEmpty()) {
             Text(
                 stringResource(Res.string.map_booking_own),

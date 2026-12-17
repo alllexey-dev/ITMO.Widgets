@@ -7,7 +7,6 @@ import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingDraft
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingProblem
-import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingScope
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BusyInterval
 import dev.alllexey.itmowidgets.feature.map.domain.booking.DaySlots
 import dev.alllexey.itmowidgets.feature.map.domain.booking.SlotState
@@ -19,17 +18,19 @@ import kotlinx.datetime.toInstant
 
 /**
  * Fictional states of the booking form for the previews, the screenshot baselines and the iOS snapshot tests: the
- * coworking 1419 on Tuesday 15 December 2026 at 12:10 in Moscow, booked for Wednesday 16 December. Built on each read,
- * so their dates are formatted in the language of the capture that reads them.
+ * coworking 1419 on Tuesday 15 December 2026 at 12:10 in Moscow, booked for Wednesday 16 December; a classroom of the
+ * classroom pool for the same day and an assembly hall for Friday 18 December. Built on each read, so their dates are
+ * formatted in the language of the capture that reads them.
  */
 object RoomBookingFormSamples {
     private val moscow = TimeZone.of("Europe/Moscow")
     private val today = LocalDate(2026, 12, 15)
     private val date = LocalDate(2026, 12, 16)
     private val now = LocalDateTime(today, LocalTime(12, 10)).toInstant(moscow)
-    private val room = BookableRoom(262, 1, minDays = 0, maxDays = 7, groupId = BookingScope.COWORKINGS_AND_MEETING_ROOMS, minCapacity = 1, maxCapacity = 6)
+    private val room = BookableRoom(262, 1, minDays = 0, maxDays = 7, minCapacity = 1, maxCapacity = 6)
     private val args = RoomBookingFormArgs(262, "1419", "Кронверкский пр., 49", 3, date.toString())
-    private val header get() = RoomBookingFormUiState(RoomBookingFormTexts.title(args.title), RoomBookingFormTexts.place(args))
+    private val header get() = header(args)
+    private fun header(args: RoomBookingFormArgs) = RoomBookingFormUiState(RoomBookingFormTexts.title(args.title), RoomBookingFormTexts.place(args))
     private val draft = BookingDraft(date, LocalTime(14, 0), LocalTime(16, 0), "Встреча проектной команды", 4, "+7 (900) 000-00-00")
 
     private fun edit(
@@ -40,12 +41,13 @@ object RoomBookingFormSamples {
         phone: String = draft.phone,
         problems: List<BookingProblem> = emptyList(),
         bookable: BookableRoom = room,
+        day: LocalDate = date,
+        taken: List<Pair<LocalTime, LocalTime>> = listOf(LocalTime(10, 0) to LocalTime(12, 30), LocalTime(17, 0) to LocalTime(18, 30)),
     ): RoomBookingFormContent.Edit {
-        val busy = listOf(LocalTime(10, 0) to LocalTime(12, 30), LocalTime(17, 0) to LocalTime(18, 30))
-            .map { (from, to) -> BusyInterval(LocalDateTime(date, from).toInstant(moscow), LocalDateTime(date, to).toInstant(moscow)) }
-        val slots = DaySlots.of(date, busy, now, moscow)
+        val busy = taken.map { (from, to) -> BusyInterval(LocalDateTime(day, from).toInstant(moscow), LocalDateTime(day, to).toInstant(moscow)) }
+        val slots = DaySlots.of(day, busy, now, moscow)
         return RoomBookingFormContent.Edit(
-            days = bookable.window(today)!!.days.map { BookingDayChip(it, BookingTexts.day(it, today), it == date) },
+            days = bookable.window(today)!!.days.map { BookingDayChip(it, BookingTexts.day(it, today), it == day) },
             day = BookingTexts.ready(slots),
             starts = slots.map { TimeChoice(it.start, RoomBookingFormTexts.time(it.start), it.state == SlotState.FREE) },
             ends = slots.map { TimeChoice(it.end, RoomBookingFormTexts.time(it.end), it.end > start && it.state == SlotState.FREE) },
@@ -112,8 +114,38 @@ object RoomBookingFormSamples {
     val Unconfirmed: RoomBookingFormUiState
         get() = header.copy(content = RoomBookingFormTexts.result(RoomBookingWrite.Unconfirmed, period, args.title))
 
-    /** A room of a group the app does not book. */
-    val OnSite: RoomBookingFormUiState get() = header.copy(content = RoomBookingFormContent.Unavailable(RoomBookingFormTexts.onSite()))
+    /**
+     * A classroom of the classroom pool (bookable tomorrow and the day after, up to 40 people) for a study group's
+     * session after the morning classes.
+     */
+    val Classroom: RoomBookingFormUiState
+        get() = header(RoomBookingFormArgs(59, "2403", "Кронверкский пр., 49", 3, date.toString())).copy(
+            content = edit(
+                start = LocalTime(15, 0),
+                end = LocalTime(16, 30),
+                name = "Консультация к экзамену по матанализу",
+                participants = "25",
+                bookable = BookableRoom(59, 2, minDays = 1, maxDays = 3, competingRequests = true, maxCapacity = 40),
+                taken = listOf(LocalTime(8, 20) to LocalTime(13, 30)),
+            ),
+        )
+
+    /** An assembly hall (bookable five days ahead, 10 to 300 people) for an evening event. */
+    val Hall: RoomBookingFormUiState
+        get() = header(RoomBookingFormArgs(77, "1216", "Кронверкский пр., 49", 1, LocalDate(2026, 12, 18).toString())).copy(
+            content = edit(
+                start = LocalTime(18, 0),
+                end = LocalTime(21, 0),
+                name = "Новогодний концерт студсовета",
+                participants = "250",
+                bookable = BookableRoom(77, 3, minDays = 0, maxDays = 5, minCapacity = 10, maxCapacity = 300),
+                day = LocalDate(2026, 12, 18),
+                taken = listOf(LocalTime(12, 0) to LocalTime(15, 0)),
+            ),
+        )
+
+    /** The service no longer offers the room, or no day of it can be booked. */
+    val Unavailable: RoomBookingFormUiState get() = header.copy(content = RoomBookingFormContent.Unavailable(RoomBookingFormTexts.unavailable()))
 
     val Loading: RoomBookingFormUiState get() = header
 }

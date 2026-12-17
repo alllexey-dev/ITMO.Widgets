@@ -10,13 +10,13 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 
-/** [BookingRules.check] and [BookingScope]. Now is Tuesday 15 December 2026, 12:10 in Moscow. */
+/** [BookingRules.check] and [BookableRoom.takenBy]. Now is Tuesday 15 December 2026, 12:10 in Moscow. */
 class BookingCheckTest {
     private val moscow = TimeZone.of("Europe/Moscow")
     private val today = LocalDate(2026, 12, 15)
     private val tomorrow = LocalDate(2026, 12, 16)
     private val now = LocalDateTime(today, LocalTime(12, 10)).toInstant(moscow)
-    private val room = BookableRoom(262, 1, minDays = 0, maxDays = 7, groupId = 1, minCapacity = 2, maxCapacity = 6)
+    private val room = BookableRoom(262, 1, minDays = 0, maxDays = 7, minCapacity = 2, maxCapacity = 6)
 
     private fun draft(
         date: LocalDate = tomorrow,
@@ -141,20 +141,9 @@ class BookingCheckTest {
     }
 
     @Test
-    fun theFormIsOfferedForTheGroupOfCoworkingsAndMeetingRoomsOnly() {
-        assertTrue(BookingScope.offersForm(room.copy(groupId = 4)))
-        // The quiet coworking is a category of group 4.
-        assertTrue(BookingScope.offersForm(room.copy(groupId = 4, categoryId = 1262)))
-        // The general classrooms take competing requests and are still booked on the site.
-        assertFalse(BookingScope.offersForm(room.copy(groupId = 6, competingRequests = true)))
-        assertFalse(BookingScope.offersForm(room.copy(groupId = 2)))
-        assertFalse(BookingScope.offersForm(room.copy(groupId = 0, categoryId = 1262)))
-    }
-
-    @Test
     fun someoneElsesBookingThatIsNotAgreedLeavesTheTimeOpenOnlyInARoomTakingCompetingRequests() {
-        val competing = room.copy(groupId = 6, competingRequests = true)
-        val strict = room.copy(groupId = 4, competingRequests = false)
+        val competing = room.copy(competingRequests = true)
+        val strict = room.copy(competingRequests = false)
 
         assertFalse(competing.takenBy(statusId = 2, own = false))
         assertTrue(strict.takenBy(statusId = 2, own = false))
