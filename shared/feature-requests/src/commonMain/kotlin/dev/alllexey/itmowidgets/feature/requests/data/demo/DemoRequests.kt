@@ -2,9 +2,11 @@ package dev.alllexey.itmowidgets.feature.requests.data.demo
 
 import dev.alllexey.itmowidgets.feature.requests.domain.Request
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestEnteredBlocks
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestField
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFieldKind
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFile
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFileSource
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestStatus
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsAnswer
 import kotlin.time.Duration.Companion.days
@@ -67,7 +69,14 @@ internal object DemoRequests {
                 RequestField("Язык справки", RequestFieldKind.OPTION, "Русский, английский"),
                 RequestField("Количество экземпляров", RequestFieldKind.TEXT, "2"),
                 RequestField("Период обучения с", RequestFieldKind.DATE, "01.09.2025"),
-                RequestField("Согласие на обработку данных", RequestFieldKind.FILE, ""),
+                RequestField("Согласие на обработку данных", RequestFieldKind.FILE, ENTERED_FILE, fileName = "Согласие.pdf"),
+                RequestField(
+                    "Предыдущие места учёбы", RequestFieldKind.BLOCKS, "",
+                    blocks = RequestEnteredBlocks(
+                        headers = listOf("Учебное заведение", "Год окончания"),
+                        rows = listOf(listOf("Лицей № 000", "2022"), listOf("Колледж информатики", null)),
+                    ),
+                ),
                 RequestField("Комментарий", RequestFieldKind.TEXT, ""),
             ),
             files = listOf(RequestFile("Заявление.pdf", id), RequestFile("Справка об обучении.pdf", READY_CERTIFICATE)),
@@ -86,6 +95,20 @@ internal object DemoRequests {
             files = emptyList(),
         )
         else -> null
+    }
+
+    /** The stored name of the demo's attached file. */
+    private const val ENTERED_FILE = "demo-entered-file"
+
+    /** The bytes of a demo file: a print file, the attached file or a template's sample; null for any other. */
+    fun file(source: RequestFileSource): ByteArray? = when (source) {
+        is RequestFileSource.Print -> source.file.downloadId?.let(::pdf)
+        is RequestFileSource.Entered -> if (source.data == ENTERED_FILE) {
+            DemoPdf.document("Attached file", listOf("ITMO.Widgets demo session.", "A fictional attachment."))
+        } else {
+            null
+        }
+        is RequestFileSource.Template -> DemoRequestForms.attachment(source.fileId)
     }
 
     /** The PDF of the print file [downloadId] of a demo request; null for any other id. */

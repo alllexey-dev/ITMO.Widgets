@@ -26,11 +26,26 @@ data class RequestDetails(
 
 /**
  * A value entered in a request: [name] is the field's label, [value] my.itmo's display text of it, empty when the
- * field was left empty. A [RequestFieldKind.FILE] field carries no value at all (`data` is absent, checked live), so
- * the app has nothing to open for it.
+ * field was left empty. A [RequestFieldKind.FILE] field has [value] the stored file to download
+ * (`downloadMyRequestFile`, known only from the site's code), empty when my.itmo sends none (as seen live), and
+ * [fileName] its name; a [RequestFieldKind.BLOCKS] field has its [blocks].
  */
-data class RequestField(val name: String, val kind: RequestFieldKind, val value: String) {
+data class RequestField(
+    val name: String,
+    val kind: RequestFieldKind,
+    val value: String,
+    val fileName: String = "",
+    val blocks: RequestEnteredBlocks? = null,
+) {
     override fun toString(): String = "RequestField($kind)"
+}
+
+/**
+ * The blocks of a `multiple_field` as entered: [headers] the sub-fields' names, [rows] one per block with the display
+ * value of each header (null for one the block does not show). Known only from the site's code.
+ */
+data class RequestEnteredBlocks(val headers: List<String>, val rows: List<List<String?>>) {
+    override fun toString(): String = "RequestEnteredBlocks(${rows.size})"
 }
 
 /** The field types of a request as the sheet tells them apart. */
@@ -47,10 +62,13 @@ enum class RequestFieldKind {
     /** One or several options of a dictionary, as my.itmo's text of them. */
     OPTION,
 
-    /** A file uploaded with the request: no value comes with it. */
+    /** A file uploaded with the request. */
     FILE,
 
-    /** A repeatable block or a type the app does not know: its text as given. */
+    /** Repeatable blocks (`multiple_field`). */
+    BLOCKS,
+
+    /** A type the app does not know: its text as given. */
     OTHER,
 }
 
@@ -61,6 +79,27 @@ enum class RequestFieldKind {
  */
 data class RequestFile(val name: String, val downloadId: Long?) {
     override fun toString(): String = "RequestFile($downloadId)"
+}
+
+/**
+ * A file of a request or a template to download and open: a print file of the request [Print.requestId], a file the
+ * student attached ([Entered.data], `RequestEnteredField.data`) or a template's attachment ([Template.fileId]).
+ * [name] is the name to save it under.
+ */
+sealed interface RequestFileSource {
+    val name: String
+
+    data class Print(val requestId: Long, val file: RequestFile) : RequestFileSource {
+        override val name: String get() = file.name.ifBlank { "${file.downloadId}" }
+    }
+
+    data class Entered(val data: String, override val name: String) : RequestFileSource {
+        override fun toString(): String = "Entered"
+    }
+
+    data class Template(val fileId: String, override val name: String) : RequestFileSource {
+        override fun toString(): String = "Template"
+    }
 }
 
 /** A downloaded print file saved on the device for the system viewer: [uri] is `content://` or `file://`. */

@@ -57,6 +57,11 @@ final class RequestsSnapshotTests: XCTestCase {
         assertSheetContent(sheets.cancelUnknown, named: "sheet-cancel-unknown")
     }
 
+    /// An attached file that opens, one my.itmo names only, and the numbered blocks of a `multiple_field`.
+    func testSheetFileAndBlocks() {
+        assertSheetContent(sheets.withFileAndBlocks, named: "sheet-file-and-blocks", appearances: .largeText)
+    }
+
     func testSheetLoading() {
         assertSheetContent(sheets.loading, named: "sheet-loading")
     }

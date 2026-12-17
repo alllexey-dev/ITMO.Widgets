@@ -19,7 +19,7 @@ import dev.alllexey.itmowidgets.feature.requests.domain.OpenedRequestFile
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelCheck
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestCancelOutcome
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
-import dev.alllexey.itmowidgets.feature.requests.domain.RequestFile
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFileSource
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsAnswer
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsRepository
 import kotlin.concurrent.atomics.AtomicLong
@@ -41,7 +41,8 @@ import kotlinx.coroutines.withContext
  * One instance per process (the `requestsModule` single): the student's own Заявки through MyItmoApi
  * (`getMyRequests`), the last successful answer in [store] with its time, so the screen and Профиль read it offline.
  * A request's sheet asks `getMyRequest` and keeps the answer in memory only; its print files come through
- * `downloadMyRequest` into [files], which keeps the one opened last. A status that changed since the previous stored
+ * `downloadMyRequest` into [files], which keeps the one opened last; so do the files attached to a filed request's
+ * fields (`downloadMyRequestFile`) and the form's template attachments (`downloadRequestTemplateFile`). A status that changed since the previous stored
  * answer goes to the [bell]. [cancel] is the one write: `cancelMyRequest`, sent once, between two reads of the list.
  * The demo answers from [DemoRequests], sends nothing (its cancel fails with [AppError.DemoUnavailable]) and records no
  * bell event. Sign-out removes the file, the answers in memory and the saved print file; an answer that lands after it
@@ -127,27 +128,35 @@ class RequestsRepositoryImpl internal constructor(
         return result
     }
 
-    override suspend fun download(requestId: Long, file: RequestFile): AppResult<OpenedRequestFile> {
-        val downloadId = file.downloadId ?: return AppResult.Failure(AppError.NotFound)
+    override suspend fun open(source: RequestFileSource): AppResult<OpenedRequestFile> {
         val started = generation.load()
         val bytes = if (demo.isActive()) {
-            DemoRequests.pdf(downloadId) ?: return AppResult.Failure(AppError.NotFound)
+            DemoRequests.file(source) ?: return AppResult.Failure(AppError.NotFound)
         } else {
-            loaded()
-            val fetched = appResultOf({ it.toMyItmoAppError() }) {
-                withContext(dispatchers.io) { client.requests.downloadMyRequest(downloadId) }
+            val fetch: suspend () -> ByteArray = when (source) {
+                is RequestFileSource.Print -> {
+                    val downloadId = source.file.downloadId ?: return AppResult.Failure(AppError.NotFound)
+                    suspend { client.requests.downloadMyRequest(downloadId) }
+                }
+                is RequestFileSource.Entered -> {
+                    if (source.data.isBlank()) return AppResult.Failure(AppError.NotFound)
+                    suspend { client.requests.downloadMyRequestFile(source.data) }
+                }
+                is RequestFileSource.Template -> suspend { client.requests.downloadRequestTemplateFile(source.fileId) }
             }
+            loaded()
+            val fetched = appResultOf({ it.toMyItmoAppError() }) { withContext(dispatchers.io) { fetch() } }
             when (fetched) {
                 is AppResult.Failure -> return fetched
                 is AppResult.Success -> fetched.value
             }
         }
-        val mimeType = if (bytes.isPdf()) PDF else OCTET_STREAM
+        val mimeType = mimeType(bytes, source.name)
         return lock.withLock {
             // Signed out while the file was on its way: it is not saved.
             if (generation.load() != started) return@withLock AppResult.Failure(AppError.Unauthorized)
             appResultOf({ AppError.Unknown(it) }) {
-                OpenedRequestFile(files.save(fileName(file, mimeType), mimeType, bytes), mimeType)
+                OpenedRequestFile(files.save(fileName(source.name, mimeType), mimeType, bytes), mimeType)
             }
         }
     }
@@ -250,13 +259,33 @@ class RequestsRepositoryImpl internal constructor(
         const val OCTET_STREAM = "application/octet-stream"
         val PDF_MAGIC = "%PDF-".encodeToByteArray()
 
+        /** The types a viewer is found by, from the name's extension (an attached scan, a sample document). */
+        val BY_EXTENSION = mapOf(
+            "pdf" to PDF,
+            "jpg" to "image/jpeg",
+            "jpeg" to "image/jpeg",
+            "png" to "image/png",
+            "heic" to "image/heic",
+            "doc" to "application/msword",
+            "docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "xls" to "application/vnd.ms-excel",
+            "xlsx" to "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "rtf" to "application/rtf",
+            "txt" to "text/plain",
+            "zip" to "application/zip",
+        )
+
         /** my.itmo answers the application as `application/pdf`; the bytes tell, not the name. */
         fun ByteArray.isPdf(): Boolean = size >= PDF_MAGIC.size && PDF_MAGIC.indices.all { this[it] == PDF_MAGIC[it] }
 
+        /** A PDF by its bytes, else the type of the name's extension, else `application/octet-stream`. */
+        fun mimeType(bytes: ByteArray, name: String): String =
+            if (bytes.isPdf()) PDF else BY_EXTENSION[name.substringAfterLast('.', "").lowercase()] ?: OCTET_STREAM
+
         /** my.itmo's file name, safe on the disk, with `.pdf` for a PDF that has another or no extension. */
-        fun fileName(file: RequestFile, mimeType: String): String {
-            val name = AttachmentNames.safe(file.name.ifBlank { "${file.downloadId}" })
-            return if (mimeType == PDF && !name.endsWith(".pdf", ignoreCase = true)) AttachmentNames.safe("$name.pdf") else name
+        fun fileName(name: String, mimeType: String): String {
+            val safe = AttachmentNames.safe(name)
+            return if (mimeType == PDF && !safe.endsWith(".pdf", ignoreCase = true)) AttachmentNames.safe("$safe.pdf") else safe
         }
     }
 }

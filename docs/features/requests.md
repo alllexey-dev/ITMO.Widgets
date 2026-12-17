@@ -2,8 +2,9 @@
 
 `Заявки и справки` lists the student's own Заявки from my.itmo (certificates, applications) with their status and the
 handling office's comment; a request opens its sheet with the fields as entered and the application PDF. A status
-change goes to the bell and, from the background check, to a notification. A few certificates are filed from a native
-form (`Новая заявка`), the other templates open my.itmo.ru, and a request in work can be cancelled from its sheet.
+change goes to the bell and, from the background check, to a notification. Every template of my.itmo's catalog is
+filed from a native form (`Новая заявка`); only the separate v2 forms open my.itmo.ru. A request in work can be
+cancelled from its sheet.
 The code is the `:shared:feature-requests` module; the spec is issue #592 (the list #708, the sheet #709, the bell
 #710, the form #712, the cancel and the website templates #713). Vocabulary:
 [GLOSSARY.md](../../GLOSSARY.md#requests).
@@ -76,10 +77,14 @@ Each field is my.itmo's `entered_fields` entry, label and value with character r
 | `date_time` (`dd.MM.yyyy HH:mm`) | `18 декабря 2026, 14:30`; otherwise as written |
 | `option` (one choice) | the chosen option's text as my.itmo sends it |
 | several options | my.itmo's text as sent (`В банк, По месту работы`); the app does not split or reorder it |
-| `file` | `Файл - в My ITMO` in the secondary colour: my.itmo gives no way to download an attached file |
+| `file` with `data` | a file row with my.itmo's file name (`Приложенный файл`): a tap downloads and opens it, as a print file |
+| `file` without `data` | the file name my.itmo gives, else `Файл - в My ITMO`, in the secondary colour; nothing to download |
+| `multiple_field` with its blocks | each block numbered (`Дисциплина 1`), its sub-fields as label and value; an empty sub-value is left out |
 | empty value of any kind | `Не заполнено` in the secondary colour |
 
-The format of a field with several options was not seen live; the sheet shows whatever text my.itmo sends.
+The format of a field with several options was not seen live; the sheet shows whatever text my.itmo sends. A file
+field seen live had no `data`. The download of an entered file (`requests.downloadMyRequestFile(data)`) and the blocks
+of an entered `multiple_field` (`multiple_data`) are known only from the site's code and were never read live.
 
 ### Files: the application and ready documents
 
@@ -205,27 +210,26 @@ unfolded categories while the screen lives (a rotation, a fold, a form opened an
   (the demo's) opens with every category unfolded.
 - A template's name takes at most three lines and then ends in an ellipsis.
 
-- a **native template** (below) has a chevron and opens the form;
-- any other (`RequestCatalogRow.website`) is filed on my.itmo.ru: a template outside the whitelist, which covers a
-  required `file`, `multiple_field` and the v2 forms. It has the open-in-new icon in place of the chevron, as other
-  rows that leave for the browser (the dormitory's map), with `Откроется сайт My ITMO` for TalkBack and VoiceOver, and
-  opens `AppRoutes.ItmoWeb.myItmo("/requests/new/<id>")` (`RequestFormPresenter.website`, the address the site's
-  catalog links to). The site addresses a v2 form by its alias, which the catalog answer does not carry (MyItmoApi's
-  `RequestCatalogTemplate` has the id, the name, the category and an undocumented `type`, seen null), so a v2
-  template opens by its id too; whether the site resolves every v2 template by id was not checked.
-- In the demo only the native templates are listed (`RequestFormRepositoryImpl.catalog`): `ShellGate` refuses
-  my.itmo.ru pages there. The search works there too.
+- a **template** of the catalog has a chevron and opens the form (`AppRoutes.RequestForm(id)`); a template whose
+  fields the app cannot fill says so there ([Form](#form)), so a deep link by id follows the same rule;
+- a **v2 form** (`RequestCatalogRow.website`) is filed on my.itmo.ru. My ITMO keeps these in a separate catalog
+  (`requests.getRequestFormsV2()`), which the app reads after the v1 one and merges as the site does: a v2 category
+  joins the v1 category of the same name (letter case and spaces aside) after its templates, one the v1 catalog
+  lacks becomes a group at the end in My ITMO's `sortOrder` (those without one last) (`mergeV2` in
+  `RequestFormMapping.kt`). A v2 row has the open-in-new icon in place of the chevron, as other rows that leave for
+  the browser (the dormitory's map), with `Откроется сайт My ITMO` for TalkBack and VoiceOver, and opens
+  `AppRoutes.ItmoWeb.myItmo("/requests/new/<alias>")` (`RequestFormPresenter.websiteV2`; the form's id when it has no
+  alias). The search finds v2 rows as it finds the others. A failed v2 read leaves the v1 catalog as it is; a failed
+  v1 read fails the screen.
+- In the demo the catalog is `DemoRequestForms`' and there are no v2 rows (`RequestFormRepositoryImpl.catalog`):
+  `ShellGate` refuses my.itmo.ru pages there. The search works there too.
 
-The native templates are a whitelist, `NativeRequestTemplates.IDS`: 2706, 2846, 3146, 3706, 2966 and 7826. A
-whitelisted id the live catalog lacks is simply absent; when the catalog lists nothing the screen says `Справок пока
-нет`.
-Templates about the student's status are never native, and neither is the electronic
-certificate (`p100`). A template id outside the whitelist (a deep link) opens the website state without asking
-my.itmo anything.
+When the catalog lists nothing the screen says `Заявок пока нет`. Templates about the student's status (leave,
+expulsion, transfer) are native as well: their confirmation leads with the template's full name, without the
+description, so that nobody files one form for another.
 
-Read live on 2026-12-15 (reads only, nothing was filed): the six templates are in the catalog's `Заказ документов`, in
-the order 3146, 7826, 3706, 2846, 2706, 2966; each accepts requests and has three to nine fields of the kinds
-`text`, `date` and `dictionary` only.
+Read live on 2026-12-17 (reads only, nothing was filed): the 84 v1 templates use only the kinds `text`, `number`,
+`date`, `date_time`, `dictionary`, `file` and `multiple_field`, all of which the form fills.
 
 ## Form
 
@@ -237,8 +241,8 @@ template (`requests.getRequestTemplate`) and goes one step at a time.
 
 - `user_can_apply_now = false`: `Сейчас эту заявку не подать` with the template's name and my.itmo's own reason, no
   form.
-- A visible or required field of a kind the app does not fill (a file, anything but the kinds below), now or after a
-  visibility update: `Эта заявка подаётся в My ITMO` with `Открыть My ITMO`, which opens the template's own form on
+- A visible or required field of a kind the app does not know (none of the kinds below, or a `multiple_field` with
+  such a sub-field or without sub-fields), now or after a visibility update: `Эта заявка подаётся в My ITMO` with `Открыть My ITMO`, which opens the template's own form on
   my.itmo.ru in the app's browser (`AppRoutes.ItmoWeb.myItmo("/requests/new/<id>")`, the address the site's catalog
   links to). The demo refuses the browser, as everywhere.
 
@@ -254,11 +258,50 @@ my.itmo's order, a required one marked `*`, my.itmo's hint under it.
 | `dictionary`, one choice | a list of my.itmo's options for the field (`requests.getRequestDictionary`) |
 | `dictionary`, `multiple` | a list with checkboxes and `Готово` (Android `MultiChoiceDialog`) |
 | `dictionary` with `dep` | its options are asked with the value of the field it depends on; a change of that field empties it and asks again |
+| `dictionary`, searched | a picker with a search field: My ITMO is asked with `q` 400 ms after the last keystroke, the results replace the list (Android `SearchChoiceDialog`, iOS a sheet with `.searchable`) |
+| `file` | `Прикрепить файл` with a menu of `Документ` (the system document picker) and `Фото из галереи` (the photo picker); see [Files](#files) |
+| `multiple_field` | numbered blocks of its sub-fields; see [Blocks](#blocks) |
 
 Prefilled values (`init`: the e-mail, the name, a language) come filled in; a disabled field is shown and not
 editable. A required dictionary with exactly one option is chosen for the student. Options load when the field
 shows: a loading line, `Не удалось загрузить варианты. Нажмите, чтобы повторить` (a tap asks again) or
 `Нет вариантов`.
+
+A dictionary is searched when its first answer is a full page (20 options, as people dictionaries answer) or empty
+while it depends on no field (an events dictionary answers only to a search). The search starts with the first
+answer; `Начните вводить, чтобы найти` when that is empty, `Ничего не найдено` for a query without results, and a
+failed search asks again on a tap. A multiple choice keeps its checked options across queries and is sent as the ids
+comma-joined (MyItmoApi's `RequestFormValue.options`). The template's own files (`template_files`: a sample, an
+instruction) are listed above the fields under `Файлы к заявке`; a tap downloads one
+(`requests.downloadRequestTemplateFile`) and opens it as a print file is opened.
+
+### Files
+
+A file field takes one file. Picking one replaces the one there and uploads it at once
+(`requests.uploadRequestFile`, multipart with one `file` part, not bound to a template): the name with
+`Загружаем...` while it runs, then the name and the size (`340 КБ`, `1,2 МБ`) with `Заменить` and a remove icon. A
+failed upload shows the reason with `Повторить` (it reads the file again) and `Заменить`. The app's own limit is
+`RequestFileLimits.MAX_BYTES`, 25 MB (My ITMO's is unknown; templates state theirs only in their hint, shown under
+the field): a larger file is never sent and says `Файл больше 25 МБ: выберите другой`. Any type is accepted. The
+stored name My ITMO answers becomes the field's value, goes to `form_update` and to the send; `Далее` waits for a
+running upload, and a required field without a file is `Заполните поле`. The bytes are read only for the upload
+(Android through the `ContentResolver`, `ui/ContentPickedFile.kt`; iOS in Kotlin, `RequestPickedFiles` in `iosMain`)
+and never written to storage; names and sizes are never logged. An upload can be repeated freely: it files nothing.
+
+### Blocks
+
+A `multiple_field` starts with one empty block of its sub-fields (`text`, `number`, `date`, `dictionary`, `file`),
+numbered `<field> 1`, and `Добавить «<field>»` adds one up to `multiple_field_max_block`. MyItmoApi reads an absent
+key and `null` alike, so the app treats both as no limit (the site's code allows one block when the key is absent).
+A block is removed with its icon while more than one is left. A sub-field dictionary is asked with the block field's
+id, and with the value of the top-level field it depends on. The value is sent as MyItmoApi's
+`RequestFormValue.blocks`: a JSON array of blocks, each the sub-values in order (text as typed, numbers with a point,
+dates `dd.MM.yyyy`, an option's id, a file's stored name, `""` when empty). My ITMO's errors of a block
+(`obj_list`: a block number and a sub-field number) go under that sub-field, or under the block's title without a
+sub-field; numbers that resolve to nothing join the field's own error.
+
+**Known only from the site's code, never sent live:** the upload, the encoding of blocks and their errors, and the two
+downloads (a template's file, an entered file). No request was filed to verify them.
 
 **Visibility** follows my.itmo's `form_update`: after every change (a typed text after a 600 ms pause) the app sends
 the changed field with every field of the template in `current_values` and shows and hides what the answer names.
@@ -298,8 +341,10 @@ confirmation.
 (`RequestFormMapping.kt`), keeps the loaded templates in memory, encodes the values with MyItmoApi's
 `RequestFormValue` builders (`dd.MM.yyyy`, `dd.MM.yyyy HH:mm`, the options as `{id, text}`) and classifies the
 answer (`classifyWriteFailure`, shared with the cancel). The values are personal: memory only, never logged, never sent to Backend; the form's models hide them in
-`toString`. In the demo the catalog and the forms come from `DemoRequestForms` (five native templates, one closed,
-and two that are not native, which the demo's catalog does not list) and `Отправить` fails with `AppError.DemoUnavailable` before any client.
+`toString`. In the demo the catalog and the forms come from `DemoRequestForms` (eight templates, one closed; one with
+a multiple choice, blocks, a required file and a sample attachment, one with a file and a date, one with a searched
+people dictionary and a multiple choice; synthetic data), an upload stays on the device (`DemoMode` is checked
+before the client) and `Отправить` fails with `AppError.DemoUnavailable` before any client.
 
 ## Data
 
@@ -334,10 +379,13 @@ and two that are not native, which the demo's catalog does not list) and `Отп
 Профиль row comes from the same `ProfileEntrySource` through `MeViewModel`. A row opens `RequestSheet` through
 `AppRouter` (a SwiftUI sheet). The bar's `+` opens `RequestCatalogScreen`; the form `RequestFormScreen` is a native
 `Form` whose pickers open in a sheet (my.itmo's options, a graphical date picker, `Очистить` for a field that is not
-required), and `К заявкам` closes the catalog with `AppRouter.close`. Snapshot tests:
+required, a searched dictionary with `.searchable`); a file comes from `fileImporter` or `PhotosPicker` and goes to
+`RequestPickedFiles` unread; a block is a `Section` of its own; an attachment opens in Quick Look; `К заявкам`
+closes the catalog with `AppRouter.close`. Snapshot tests:
 `iosApp/Tests/SnapshotTests/Features/RequestsSnapshotTests.swift` over `RequestsSamples` and `RequestSheetSamples`,
 the list and the sheet also at AX1, the sheet with a refused cancel, a withdrawn request and a lost answer; `RequestFormSnapshotTests.swift` over `RequestFormSamples`, every step and
-result, the catalog and the form also at AX1; the catalog also long (`RequestCatalogFixture`, made up: 16 categories,
+result, the catalog and the form also at AX1, file fields in each state, two blocks with errors, the search and
+multiple-choice pickers and a status template's confirmation; the catalog also long (`RequestCatalogFixture`, made up: 16 categories,
 86 templates) as it opens (folded), its first screen at AX1, with a middle category unfolded, searched and with nothing found.
 
 ## Tests
@@ -352,18 +400,27 @@ result, the catalog and the form also at AX1; the catalog also long (`RequestCat
   under the same label, a new, gone or otherwise changed request, a lost label), the bell row and its route, and the
   check with the requests' part: one notification per change on the channel `requests`, its own switch (and the
   dormitory's switch not silencing it), the cadence over open requests, the demo and a signed-out device.
-- `RequestSheetViewModelTest`: every field type and an empty request, the header from my.itmo for a request the list
+- `RequestSheetViewModelTest`: every field type and an empty request, an entered file opened by its `data` and blocks, the header from my.itmo for a request the list
   lacks, offline and `Повторить`, the memory-only answer, the application and a ready file downloaded and opened, a
   failed download and its retry, no viewer, bytes that are no PDF, sign-out and another account removing the files.
   `RequestsDemoGateTest` also opens every demo file.
 - `RequestFormViewModelTest`: the real client over the `MockEngine` with synthetic catalog, template, dictionary,
-  `form_update` and `send` fixtures in `myitmo/requests/form/`: the catalog's order and whitelist, prefilled values,
-  the `form_update` body with every field, the typing pause, a dependent dictionary, a file field that shows or is
-  required, a template outside the whitelist asking nothing, a closed template, the checks, one send of the visible
+  `form_update` and `send` fixtures in `myitmo/requests/form/`: the catalog's order with every template native, the
+  v2 forms merged and searched, a failed v2 read leaving v1, prefilled values,
+  the `form_update` body with every field, the typing pause, a dependent dictionary, a field of an unknown kind that
+  shows or is required, a closed template, the checks, one send of the visible
   fields, a lost answer with the request in the list, not in it (500, 502) and a list that fails then a recheck,
   named errors, a refusal as written, offline sending nothing, Back, and `toString` without values.
-  `RequestsDemoGateTest` also opens the demo catalog and forms and checks that the demo submit sends nothing.
-  `RequestFormScreenTest`: texts, touch targets, a picker, `Далее` and `Отправить`; the catalog's headers (heading,
+  `RequestFormFilesBlocksTest` (template 9003 of `form/template-blocks.json`): the upload on pick, its failure and
+  retry, the limit with a known and an unknown size, an unreadable file, a removed file whose answer comes late,
+  `Далее` waiting for an upload, blocks added to the most and removed, the send's encoding of blocks, files and
+  several options, block errors on their sub-field and the rest on the field, the search's pause and retry, and the
+  template's attachment. `RequestFormMappingTest`: which kinds are native, an unknown one visible, required or hidden,
+  blocks with an unknown sub-field, the encodings and the v2 merge.
+  `RequestsDemoGateTest` also opens the demo catalog and forms, uploads, adds a block and searches in the demo, and
+  checks that the demo submit sends nothing.
+  `RequestFormScreenTest`: texts, touch targets, a picker, `Далее` and `Отправить`, a file field's menu, remove,
+  retry and replace, blocks added and removed, the search picker and an attachment; the catalog's headers (heading,
   count and state for TalkBack, the toggle), the search field and its results, no field without a list.
 - `RequestCatalogTest`: the matcher (word starts in any order, `ё`, punctuation, the category, a query without
   words), the results' order, the documents category found by its templates, by its name or absent, a long catalog

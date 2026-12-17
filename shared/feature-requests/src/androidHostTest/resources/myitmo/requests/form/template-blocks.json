@@ -1,0 +1,38 @@
+{
+  "error_code": 0,
+  "error_message": null,
+  "result": {
+    "template_name": "Синтетическое заявление с блоками",
+    "template_description": "",
+    "template_files": [{"file_id": 601, "file_name": "Синтетический образец.pdf"}],
+    "responsible_units": [],
+    "unique_flag": false,
+    "user_can_apply_now": true,
+    "user_cannot_apply_now_reason": null,
+    "fields_data": [
+      {
+        "field_id": 31, "field_name": "Основания", "field_type": "dictionary", "required_field_flag": true,
+        "show_condition_flag": true, "dictionary_id": 403, "dependent_field_id": null, "multiple_choice": true
+      },
+      {
+        "field_id": 32, "field_name": "Скан заявления", "field_type": "file", "required_field_flag": true,
+        "show_condition_flag": true, "field_note": "pdf до 5 МБ"
+      },
+      {
+        "field_id": 33, "field_name": "Дисциплина", "field_type": "multiple_field", "required_field_flag": true,
+        "show_condition_flag": true, "multiple_field_max_block": 2,
+        "multiple_field_data": [
+          {"name": "Название", "type": "text", "required": true},
+          {"name": "Кредиты", "type": "number", "required": false},
+          {"name": "Дата", "type": "date", "required": false},
+          {"name": "Оценка", "type": "dictionary", "required": true, "dictionary": 402, "dependsId": null},
+          {"name": "Подтверждение", "type": "file", "required": false}
+        ]
+      },
+      {
+        "field_id": 34, "field_name": "Консультант", "field_type": "dictionary", "required_field_flag": false,
+        "show_condition_flag": true, "dictionary_id": 404, "dependent_field_id": null, "multiple_choice": false
+      }
+    ]
+  }
+}

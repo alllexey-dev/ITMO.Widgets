@@ -42,7 +42,7 @@ limits. Start there; the documents below are the developer reference.
 - [Dormitory](features/dormitory.md) - the Этап общежития, the assigned dormitory, the settlement documents.
 - [Finances](features/finances.md) - the Договоры об обучении with their Платежи.
 - [Room booking](features/booking.md) - the own room bookings from my.itmo, cancelling, and the booking writes behind the campus map.
-- [Requests](features/requests.md) - the own Заявки with their statuses, the bell on a status change, and filing a few certificates natively.
+- [Requests](features/requests.md) - the own Заявки with their statuses, the bell on a status change, and filing every catalog template natively.
 - [Sport](features/sport.md) - catalog, bookings, queues.
 - [Recordbook](features/recordbook.md) - the MyITMO record book and the BARS overlay.
 - [Subject page](features/subject-page.md) - one subject's result, links, teachers, lessons.

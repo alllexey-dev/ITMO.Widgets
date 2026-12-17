@@ -2,7 +2,6 @@ package dev.alllexey.itmowidgets.feature.requests.presentation
 
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.text.UiText
-import dev.alllexey.itmowidgets.feature.requests.domain.NativeRequestTemplates
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestCatalogEntry
 import dev.alllexey.itmowidgets.shared.feature.requests.RequestsPlurals
 
@@ -27,15 +26,16 @@ internal object RequestCatalogPresenter {
      * that category whatever My ITMO calls it. My ITMO's catalog has a category id, but which id it is was never read.
      */
     private val CERTIFICATES: Set<Long> = setOf(2706L, 2846L, 3146L, 3706L, 2966L, 7826L)
+    private val CERTIFICATE_KEYS: Set<String> = CERTIFICATES.mapTo(mutableSetOf()) { "v1:$it" }
 
     /**
      * Every template of [entries] under its category, in My ITMO's order except that the documents category
-     * ([documents]) comes first: a native one ([NativeRequestTemplates]) opens the form, any other (a file to attach,
-     * repeated fields, a v2 form) its page on my.itmo.ru. The demo's repository lists only the native ones.
+     * ([documents]) comes first: a v1 template opens the app's form (which falls back to the website itself for a
+     * field kind it does not render), a v2 form its page on my.itmo.ru.
      */
     fun categories(entries: List<RequestCatalogEntry>): List<RequestCatalogCategory> {
         val categories = entries
-            .distinctBy { it.id }
+            .distinctBy { it.v2Alias?.let { alias -> "v2:$alias" } ?: "v1:${it.id}" }
             .groupBy { it.category }
             .map { (category, rows) -> RequestCatalogCategory(category, rows.map(::row)) }
         val documents = documents(categories) ?: return categories
@@ -48,7 +48,7 @@ internal object RequestCatalogPresenter {
      */
     fun documents(categories: List<RequestCatalogCategory>): RequestCatalogCategory? {
         val byTemplates = categories
-            .map { category -> category to category.rows.count { it.templateId in CERTIFICATES } }
+            .map { category -> category to category.rows.count { it.key in CERTIFICATE_KEYS } }
             .filter { (_, count) -> count > 0 }
             .maxByOrNull { (_, count) -> count }
             ?.first
@@ -83,12 +83,10 @@ internal object RequestCatalogPresenter {
         return RequestCatalogContent.Shown(groups, results)
     }
 
-    private fun row(entry: RequestCatalogEntry): RequestCatalogRow =
-        if (NativeRequestTemplates.isNative(entry.id)) {
-            RequestCatalogRow(entry.id, entry.name, entry.category, AppRoutes.RequestForm(entry.id))
-        } else {
-            RequestCatalogRow(entry.id, entry.name, entry.category, RequestFormPresenter.website(entry.id), website = true)
-        }
+    private fun row(entry: RequestCatalogEntry): RequestCatalogRow = when (val alias = entry.v2Alias) {
+        null -> RequestCatalogRow("v1:${entry.id}", entry.name, entry.category, AppRoutes.RequestForm(entry.id))
+        else -> RequestCatalogRow("v2:$alias", entry.name, entry.category, RequestFormPresenter.websiteV2(alias), website = true)
+    }
 }
 
 /**

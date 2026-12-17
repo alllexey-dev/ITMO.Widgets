@@ -10,18 +10,25 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.result.appResultOf
 import dev.alllexey.itmowidgets.feature.requests.data.demo.DemoRequestForms
-import dev.alllexey.itmowidgets.feature.requests.domain.NativeRequestTemplates
+import dev.alllexey.itmowidgets.feature.requests.domain.OpenedRequestFile
 import dev.alllexey.itmowidgets.feature.requests.domain.Request
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestBlockProblem
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestCatalogEntry
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestDictionaryRef
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFieldProblem
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFiledCheck
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestForm
-import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormAvailability
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormOption
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormRepository
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFileLimits
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFileSource
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormFile
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormValue
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormVisibility
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestPickedFile
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestSubmitOutcome
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestTemplateAttachment
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestUploadOutcome
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -30,11 +37,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
 /**
- * The native form over MyItmoApi's `RequestsApi`: the catalog, a template's form, its dictionaries, `form_update`
- * and the one write, `submitRequest` in [submit]. The templates of this process are kept in memory to encode values
- * through the library's builders; nothing is written to the disk, logged or sent anywhere but My ITMO. [DemoMode] is
- * checked before the client: the demo answers from [DemoRequestForms] (its native templates only: the others open
- * my.itmo.ru) and its submit fails with [AppError.DemoUnavailable] without sending anything.
+ * The native form over MyItmoApi's `RequestsApi`: the catalog (v1 with the v2 forms merged in), a template's form, its
+ * dictionaries, `form_update`, file uploads (`uploadRequestFile`, repeatable: an upload files nothing) and the one
+ * write, `submitRequest` in [submit]. The templates of this process are kept in memory to encode values through the
+ * library's builders; nothing is written to the disk, logged or sent anywhere but My ITMO, and a picked file's bytes
+ * live only for its upload. [DemoMode] is checked before the client: the demo answers from [DemoRequestForms] (no v2
+ * forms: they open my.itmo.ru, which the demo refuses), "uploads" a file without a request, and its submit fails with
+ * [AppError.DemoUnavailable] without sending anything.
  *
  * A submit is one write, then a read: the own requests are read right before it (nothing is sent when that fails),
  * the request is sent once and never again by itself, and the own requests are read after it. When the answer was
@@ -54,18 +63,17 @@ class RequestFormRepositoryImpl internal constructor(
     private val baselines = MutableStateFlow<Map<Long, Baseline>>(emptyMap())
 
     override suspend fun catalog(): AppResult<List<RequestCatalogEntry>> {
-        // The demo lists only the native templates: the others open my.itmo.ru, which the demo refuses.
-        if (demo.isActive()) {
-            return AppResult.Success(DemoRequestForms.catalog.toEntries().filter { NativeRequestTemplates.isNative(it.id) })
-        }
-        return read { client.requests.getRequestCatalog().toEntries() }
+        // The demo has no v2 forms: they open my.itmo.ru, which the demo refuses.
+        if (demo.isActive()) return AppResult.Success(DemoRequestForms.catalog.toEntries())
+        val v1 = read { client.requests.getRequestCatalog().toEntries() }
+        if (v1 is AppResult.Failure) return v1
+        // The v2 list is extra: when it fails, the v1 catalog stands alone.
+        val v2 = read { client.requests.getRequestFormsV2() }
+        val entries = (v1 as AppResult.Success).value
+        return AppResult.Success(if (v2 is AppResult.Success) mergeV2(entries, v2.value) else entries)
     }
 
     override suspend fun form(templateId: Long): AppResult<RequestForm> {
-        // A template outside the whitelist is not even asked for: it is filed on the website.
-        if (!NativeRequestTemplates.isNative(templateId)) {
-            return AppResult.Success(RequestForm(templateId, "", "", emptyList(), RequestFormAvailability.OnWebsite, emptyList()))
-        }
         val template = if (demo.isActive()) {
             DemoRequestForms.template(templateId)?.let { AppResult.Success(it) } ?: AppResult.Failure(AppError.NotFound)
         } else {
@@ -82,18 +90,22 @@ class RequestFormRepositoryImpl internal constructor(
 
     override suspend fun options(
         templateId: Long,
-        fieldId: Long,
+        ref: RequestDictionaryRef,
         values: Map<Long, RequestFormValue>,
+        query: String?,
     ): AppResult<List<RequestFormOption>> {
         val template = templates.value[templateId] ?: return AppResult.Failure(AppError.NotFound)
-        val field = template.fieldsData.firstOrNull { it.fieldId == fieldId } ?: return AppResult.Failure(AppError.NotFound)
-        val dictionary = field.dictionaryId ?: return AppResult.Success(emptyList())
-        val dependsOn = field.dependentFieldId?.let { parent ->
+        val field = template.fieldsData.firstOrNull { it.fieldId == ref.fieldId } ?: return AppResult.Failure(AppError.NotFound)
+        // A sub-field asks its own dictionary with the multiple_field's id, as the site does.
+        val sub = ref.subField?.let { field.multipleFieldData.getOrNull(it) ?: return AppResult.Failure(AppError.NotFound) }
+        val dictionary = (if (sub != null) sub.dictionary else field.dictionaryId) ?: return AppResult.Success(emptyList())
+        val dependsOn = (if (sub != null) sub.dependsId else field.dependentFieldId)?.let { parent ->
             template.fieldsData.firstOrNull { it.fieldId == parent }?.encode(values[parent])?.value?.takeIf { it.isNotEmpty() }
         }
-        if (demo.isActive()) return AppResult.Success(DemoRequestForms.options(dictionary, dependsOn).map { it.toOption() })
+        val search = query?.trim()?.takeIf { it.isNotEmpty() }
+        if (demo.isActive()) return AppResult.Success(DemoRequestForms.options(dictionary, dependsOn, search).map { it.toOption() })
         return read {
-            client.requests.getRequestDictionary(dictionary, fieldId = fieldId, dependsOn = dependsOn)
+            client.requests.getRequestDictionary(dictionary, fieldId = ref.fieldId, query = search, dependsOn = dependsOn)
                 .filter { it.id.isNotEmpty() }
                 .map { it.toOption() }
         }
@@ -113,6 +125,30 @@ class RequestFormRepositoryImpl internal constructor(
             RequestFormVisibility(update.show.toSet(), update.hide.toSet())
         }
     }
+
+    override suspend fun upload(file: RequestPickedFile): RequestUploadOutcome {
+        val known = file.size
+        if (known != null && known > RequestFileLimits.MAX_BYTES) return RequestUploadOutcome.TooLarge
+        // Read off the main thread, at most one byte past the limit; the bytes live only for this call.
+        val bytes = try {
+            withContext(dispatchers.io) { file.read(RequestFileLimits.MAX_BYTES) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return RequestUploadOutcome.Failed(AppError.Unknown(e))
+        } ?: return RequestUploadOutcome.TooLarge
+        val name = file.name.trim().ifEmpty { FALLBACK_NAME }
+        if (demo.isActive()) {
+            return RequestUploadOutcome.Uploaded(RequestFormFile(DemoRequestForms.uploadedName(bytes.size), name, bytes.size.toLong()))
+        }
+        return when (val stored = read { client.requests.uploadRequestFile(bytes, uploadName(name), file.mimeType.ifBlank { OCTET_STREAM }) }) {
+            is AppResult.Success -> RequestUploadOutcome.Uploaded(RequestFormFile(stored.value.name, name, bytes.size.toLong()))
+            is AppResult.Failure -> RequestUploadOutcome.Failed(stored.error)
+        }
+    }
+
+    override suspend fun attachment(attachment: RequestTemplateAttachment): AppResult<OpenedRequestFile> =
+        requests.open(RequestFileSource.Template(attachment.fileId, attachment.name))
 
     override suspend fun submit(
         templateId: Long,
@@ -158,13 +194,29 @@ class RequestFormRepositoryImpl internal constructor(
                 RequestSubmitOutcome.Filed(answer.requestId)
             }
             is RequestSubmitResult.Invalid -> RequestSubmitOutcome.Invalid(
-                answer.errors.map { RequestFieldProblem(it.fieldId.takeIf { id -> id > 0 }, it.errorText.trim()) },
+                answer.errors.map { error ->
+                    RequestFieldProblem(
+                        error.fieldId.takeIf { id -> id > 0 },
+                        error.errorText.trim(),
+                        error.blockErrors.map { RequestBlockProblem(it.partNumber, it.fieldNumber, it.errorText.trim()) },
+                    )
+                },
             )
         }
     }
 
     private suspend fun <T> read(block: suspend () -> T): AppResult<T> =
         appResultOf({ it.toMyItmoAppError() }) { withContext(dispatchers.io) { block() } }
+
+    private companion object {
+        const val OCTET_STREAM = "application/octet-stream"
+        const val FALLBACK_NAME = "file"
+
+        /** The name sent with the bytes: one line, as the library requires. */
+        fun uploadName(name: String): String = name.replace(LINE_BREAK, " ")
+
+        val LINE_BREAK = Regex("[\r\n]")
+    }
 
     /** The requests known before a submit of [templateId] named [templateName]. */
     private class Baseline(val templateId: Long, val templateName: String, val knownIds: Set<Long>) {

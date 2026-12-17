@@ -11,6 +11,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -299,5 +300,46 @@ class RequestSheetViewModelTest {
 
     private companion object {
         val PDF = "%PDF-1.4\n%%EOF\n".encodeToByteArray()
+    }
+
+    @Test
+    fun anEnteredFileOpensByItsDataAndBlocksReadAsNumberedLines() = runTest(main.dispatcher) {
+        harness.details(5003, "details-files.json")
+        harness.enteredFiles["synthetic-stored-0001"] = PDF
+        repository.refresh()
+        val viewModel = sheet(5003)
+        val events = mutableListOf<RequestSheetEvent>()
+        val collecting = launch { viewModel.events.collect { events += it } }
+        advanceUntilIdle()
+
+        val fields = (viewModel.uiState.value.content as RequestSheetContent.Shown).fields
+        val scan = assertNotNull(fields[0].file)
+        assertEquals(UiText.Dynamic("Синтетический скан.pdf"), scan.name)
+        assertEquals(RequestFileStatus.READY, scan.status)
+        // A file my.itmo names without its data cannot be opened: its name stays as text.
+        assertNull(fields[1].file)
+        assertEquals(UiText.Dynamic("Синтетическое согласие.pdf"), fields[1].value)
+        assertEquals(
+            listOf(
+                RequestBlockRow(
+                    "Дисциплина 1",
+                    listOf(
+                        RequestFieldRow("Название", UiText.Dynamic("Синтетическая дисциплина")),
+                        RequestFieldRow("Кредиты", UiText.Dynamic("5")),
+                        RequestFieldRow("Дата", UiText.Dynamic("20 июня 2026")),
+                    ),
+                ),
+                RequestBlockRow("Дисциплина 2", listOf(RequestFieldRow("Название", UiText.Dynamic("Вторая дисциплина")))),
+            ),
+            fields[2].blocks,
+        )
+
+        viewModel.openFile(scan.key)
+        advanceUntilIdle()
+        collecting.cancel()
+
+        assertTrue(RequestsHarness.ENTERED_FILE + "synthetic-stored-0001" in harness.paths())
+        assertEquals("application/pdf", (events.single() as RequestSheetEvent.OpenFile).mimeType)
+        assertEquals("Синтетический скан.pdf", harness.saved.file?.first)
     }
 }

@@ -1,0 +1,14 @@
+{
+  "error_code": 112,
+  "error_message": "Синтетическая ошибка проверки",
+  "result": {
+    "error_list": [
+      {"id": 32, "error_info": {"text": "Синтетическая ошибка файла", "obj_list": null}},
+      {"id": 33, "error_info": {"text": "Синтетическая ошибка блока", "obj_list": [
+        {"part_number": 2, "field_number": 1, "error_text": "Синтетическая ошибка названия"},
+        {"part_number": 9, "field_number": 1, "error_text": "Синтетическая ошибка вне блоков"}
+      ]}}
+    ],
+    "error": null
+  }
+}
