@@ -12,7 +12,8 @@ Product behaviour: [Как это работает: оценки](../how-it-work
   on `Материалы`. No `Люди` tab: teachers are rows of `Пары`.
 - `Баллы`: a BARS notice row (`Войти` or `Повторить`), the hero (points, grade or final result, the
   next grade hint), the connected sheet with its menu or, without one, `Мои баллы из таблицы` right under the
-  hero ([sheet scores](sheet-scores.md#on-the-subject-page)), the sport points of Физкультура, then the checkpoints by group with their sums and minimums. The source
+  hero ([sheet scores](sheet-scores.md#on-the-subject-page)), the [exam ahead](#exam-ahead), the sport points of
+  Физкультура, then the checkpoints by group with their sums and minimums. The source
   of the hero's number follows the list: BARS, a sheet's total while in progress, My ITMO.
 - `Пары`: the schedule question (below), the teachers as rows that open the person (review gate or
   `Написать отзыв` when no teacher has a summary), then the three nearest lessons as the schedule's lesson
@@ -59,15 +60,25 @@ controls or a `ControlGroup` in the place of its first control:
 ## Lessons
 
 - The schedule side is `core/schedule/SubjectLessonsGateway`, implemented in
-  `feature/schedule/data` (features never import each other). Window: today to +28 days, refreshed
-  through `ScheduleRefreshGateway`; a failed refresh with an empty cache is an error, with a cache the
-  cache is shown.
+  `feature/schedule/data` (features never import each other). `SubjectLessonsLoader` refreshes today to +70 days
+  (`SessionExams.WINDOW_DAYS`) once through `ScheduleRefreshGateway` and binds over that range; `Пары` lists the
+  bound lessons of the first 28 days, so a subject bound with none there is unmatched. A failed refresh with an
+  empty cache is an error, with a cache the cache is shown.
 - `SubjectContextResolver` binds a discipline to a schedule subject: `discipline_id == subject_id`
   binds silently (true on live data for every discipline except PE); a confirmed binding from
   `SubjectBindingStore` (DataStore, cleared on sign-out) wins; otherwise a single normalised-name
   match is proposed, nothing is stored on `Нет`. `subjectNameKey` is the one normalisation, shared
   with the BARS merge.
 - Links are observed separately from lessons, so a lesson update never drops a loaded link snapshot.
+
+## Exam ahead
+
+Under the hero on `Баллы`, while the subject is still to pass: the bound schedule subject's next exam or credit and
+its consultation, as rows of the lesson's kind (`Экзамен`, `Зачёт`, `Диф. зачёт`, `Консультация`) with
+`пт, 15 января, 10:00 · 1229, Ломо`; a tap opens the lesson sheet. The rules are the recordbook hero's
+([next exam](recordbook.md#next-exam)): the first one not over yet, the consultation before it, the 70 days the
+loader reads. Only a bound subject has it: an unconfirmed proposal shows none, and neither do a past period or
+physical education.
 
 ## Cache
 
@@ -81,6 +92,7 @@ page seed `Content(refreshing = true)` from it, so a second visit never shows th
 under the native bar (title, subtitle), over `RecordbookSubjectViewModel` resolved with the arguments
 (`ScreenViewModelStore.resolve(type:parameters:)`).
 
+- The exam ahead is a list group of `ItmoRow`s under the hero; a tap opens the lesson sheet.
 - Links open in the system; the link editor, a link's actions and `Все ссылки` are the SwiftUI sheets of
   [subject links](resources.md#ios); `Мои баллы` is the SwiftUI sheet of [sheet scores](sheet-scores.md#ios).
 - `Подключить` and `Войти` open `BarsLoginSheet`; a vote that fails says so in a banner.

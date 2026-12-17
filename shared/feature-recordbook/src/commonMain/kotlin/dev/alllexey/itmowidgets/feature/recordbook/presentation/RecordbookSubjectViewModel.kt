@@ -11,6 +11,7 @@ import dev.alllexey.itmowidgets.core.resources.SubjectLinksState
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.reviews.TeacherLevel
+import dev.alllexey.itmowidgets.core.schedule.SubjectLesson
 import dev.alllexey.itmowidgets.core.social.PersonPhotosRepository
 import dev.alllexey.itmowidgets.core.services.BackendGate
 import dev.alllexey.itmowidgets.core.text.UiText
@@ -86,6 +87,7 @@ class RecordbookSubjectViewModel(
     private var tab = SubjectTab.SCORES
     private var connected = false
     private var lessons: SubjectLessonsState = SubjectLessonsState.Loading
+    private var sessionLessons: List<SubjectLesson> = emptyList()
     private var lessonsExpanded = false
     private var teachers: List<SubjectTeacher> = emptyList()
     private var levels: Map<Long, TeacherLevel> = emptyMap()
@@ -269,6 +271,7 @@ class RecordbookSubjectViewModel(
         loadTeacherPhotos()
         if (!period.isCurrent() || subject.isPhysicalEducation) {
             lessons = SubjectLessonsState.Hidden
+            sessionLessons = emptyList()
             return publish()
         }
         lessons = SubjectLessonsState.Loading
@@ -276,6 +279,7 @@ class RecordbookSubjectViewModel(
         lessonsJob = viewModelScope.launch {
             lessonsLoader.observe(subject, proposalRejected, fallback).collect { update ->
                 lessons = update.lessons
+                sessionLessons = update.session
                 update.teachers?.let { teachers = it }
                 loadTeacherPhotos()
                 publish()
@@ -361,6 +365,8 @@ class RecordbookSubjectViewModel(
                     scope = scope,
                     today = time.today(),
                     timeZone = time.timeZone,
+                    sessionLessons = sessionLessons,
+                    now = time.localNow(),
                 ),
             ),
             lessons = SubjectLessons(

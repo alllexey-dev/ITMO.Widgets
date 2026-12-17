@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.recordbook.presentation
 
+import dev.alllexey.itmowidgets.core.lesson.LessonTarget
 import dev.alllexey.itmowidgets.core.navigation.RecordbookSubjectArgs
 import dev.alllexey.itmowidgets.core.navigation.SheetScoresArgs
 import dev.alllexey.itmowidgets.core.navigation.TeacherReviewArgs
@@ -608,4 +609,20 @@ class RecordbookSubjectViewModelTest {
     private fun scopeOf() = dev.alllexey.itmowidgets.core.resources.ResourceScope(1, "Тестовый предмет", "2025-2")
 
     private fun sheetUrl(id: String) = "https://docs.google.com/spreadsheets/d/1SyntheticSheet${id.padEnd(16, '0')}/edit"
+
+    // --- the exam ahead
+
+    @Test fun `the scores show the bound subject's exam ahead and its consultation`() = runTest {
+        val consultation = subjectLesson(5, "2026-10-29", subjectId = 1L, typeId = 10, start = "13:30")
+        val exam = subjectLesson(6, "2026-10-30", subjectId = 1L, typeId = 5, start = "10:00")
+        lessons.lessons.value = listOf(subjectLesson(1, "2026-09-08", subjectId = 1L), exam, consultation)
+        val vm = currentPeriodModel(recordbookSubject().copy(rate = null)); advanceUntilIdle()
+        assertEquals(listOf(6L, 5L), vm.scores.session.map { (it.target as LessonTarget.Lesson).args.pairId })
+    }
+
+    @Test fun `a past period shows no exam ahead`() = runTest {
+        lessons.lessons.value = listOf(subjectLesson(6, "2026-10-30", subjectId = 1L, typeId = 5))
+        val vm = model(); advanceUntilIdle()
+        assertTrue(vm.scores.session.isEmpty())
+    }
 }

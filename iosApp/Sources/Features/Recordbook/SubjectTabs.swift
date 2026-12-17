@@ -4,8 +4,8 @@ import SwiftUI
 // The subject page's three tabs over their parts of `RecordbookSubjectUiStateContent`.
 
 /// Scores: a BARS notice, the hero with the grade scale and the connected sheet (or the offer to connect one right
-/// under it), the sport points of physical education, the checkpoints by group with their minimums, or the quiet
-/// BARS offer without them.
+/// under it), the exam ahead with its consultation, the sport points of physical education, the checkpoints by group
+/// with their minimums, or the quiet BARS offer without them.
 struct SubjectScoresTab: View {
     let scores: SubjectScores
     let actions: RecordbookSubjectContentActions
@@ -17,6 +17,19 @@ struct SubjectScoresTab: View {
         SubjectHeroCard(hero: scores.hero, sheet: scores.sheet, actions: actions)
         if !scores.sheetOffer.isEmpty {
             ItmoListGroup { SheetOfferRow(options: scores.sheetOffer, open: actions.sheetScores) }
+        }
+        if !scores.session.isEmpty {
+            ItmoListGroup {
+                ForEach(scores.session.indices, id: \.self) { index in
+                    let row = scores.session[index]
+                    ItmoRow(
+                        title: row.title.resolved, subtitle: row.line.resolved,
+                        symbol: row.consultation ? .chat : .school, tone: .primary,
+                        chevron: true, action: { actions.openLesson(row.target) }
+                    )
+                }
+            }
+            .accessibilityIdentifier("subject.session")
         }
         if let sport = scores.sport {
             ItmoListGroup {

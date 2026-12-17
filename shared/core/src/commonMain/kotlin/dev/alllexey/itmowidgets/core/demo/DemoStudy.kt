@@ -1,5 +1,10 @@
 package dev.alllexey.itmowidgets.core.demo
 
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.number
+import kotlinx.datetime.plus
+
 /**
  * A subject of Anna's autumn semester. The schedule, the recordbook, the subject links and the reviews all use these
  * names and ids, so the demo screens agree with each other: [id] is both My ITMO's schedule `subject_id` and the
@@ -33,4 +38,24 @@ object DemoStudy {
     const val ALGORITHMS_SCORES_SHEET = "https://docs.google.com/spreadsheets/d/1qD8m3VbXkT0ZsLw9aE2rPnYcU4hJ6fGx7yN5oKiR2Ac/edit"
 
     val CURRENT = listOf(MATH, DISCRETE, ALGORITHMS, DATABASES, ENGLISH, PHYSICAL_EDUCATION)
+
+    /**
+     * The exams of the session: the subject and the days after [firstExamDay]. The recordbook dates them and the
+     * schedule lists each with its consultation the day before, so the two agree.
+     */
+    val SESSION_EXAMS: List<Pair<DemoSubject, Int>> = listOf(MATH to 0, DISCRETE to 4, DATABASES to 8)
+
+    /** The first exam of the session of [date]'s half-year: 12 January in autumn, 15 June in spring. */
+    fun firstExamDay(date: LocalDate): LocalDate {
+        val month = date.month.number
+        val spring = month in 2..8
+        val yearStart = date.year - if (month < 9) 1 else 0
+        return if (spring) LocalDate(yearStart + 1, 6, 15) else LocalDate(yearStart + 1, 1, 12)
+    }
+
+    /** The date of [subject]'s exam in [date]'s half-year, null for a subject without one. */
+    fun examDay(subject: DemoSubject, date: LocalDate): LocalDate? {
+        val days = SESSION_EXAMS.firstOrNull { it.first == subject }?.second ?: return null
+        return firstExamDay(date).plus(days, DateTimeUnit.DAY)
+    }
 }
