@@ -76,7 +76,11 @@ sealed interface SheetRuleResult {
     data object Insufficient : SheetRuleResult
     /** The analysis failed: the sheet is closed, too large, no longer shared, or the model failed. */
     data object Failed : SheetRuleResult
-    /** Backend does not analyse this link (not shared, not a sheet, the feature off) or the services are off. */
+    /** No published version of this link is available to the viewer. This alone does not imply moderation. */
+    data object LinkUnavailable : SheetRuleResult
+    /** Backend does not recognise the published URL as a sheet. */
+    data object NotSheet : SheetRuleResult
+    /** Analysis is unavailable, e.g. the service is disabled. */
     data object Unavailable : SheetRuleResult
     data object RateLimited : SheetRuleResult
     data object Offline : SheetRuleResult

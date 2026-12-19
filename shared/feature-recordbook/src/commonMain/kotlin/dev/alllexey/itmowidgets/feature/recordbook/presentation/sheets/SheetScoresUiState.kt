@@ -98,9 +98,9 @@ sealed interface SheetScoresUiState {
                 val option = aiOption
                 val running = ai == SheetAiState.Running
                 val failure = (ai as? SheetAiState.Failed)?.text
-                val ask = SheetAiAsk(again = option != null, running = running).takeIf { ai != SheetAiState.Hidden }
+                val ask = SheetAiAsk(again = option != null, running = running).takeIf { ai.canAsk }
                 if (option == null) {
-                    if (ask == null) return null
+                    if (ask == null && failure == null) return null
                     val line = failure ?: UiText.Res(if (running) RecordbookStrings.sheet_ai_running else RecordbookStrings.sheet_ai_offer_note)
                     return SheetAiCard(option = null, selected = false, subtitle = line, value = null, ask = ask)
                 }
@@ -340,7 +340,9 @@ sealed interface SheetAiState {
     data object Hidden : SheetAiState
     data object Offer : SheetAiState
     data object Running : SheetAiState
-    data class Failed(val text: UiText) : SheetAiState
+    data class Failed(val text: UiText, val retryable: Boolean = true) : SheetAiState
+
+    val canAsk: Boolean get() = this != Hidden && (this !is Failed || retryable)
 }
 
 /**

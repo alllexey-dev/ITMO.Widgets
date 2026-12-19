@@ -115,7 +115,7 @@ internal class RecordbookTestGraph(var barsEnabled: Boolean = false) {
                 FakePersonPhotosRepository(),
             )
         }
-        viewModel { SheetScoresViewModel(get<SavedStateHandle>(), NoSheets, NoRules) }
+        viewModel { SheetScoresViewModel(get<SavedStateHandle>(), NoSheets, NoRules, FakeSubjectLinksRepository()) }
     }
 
     private object NoMarks : MarkTrackingRepository {

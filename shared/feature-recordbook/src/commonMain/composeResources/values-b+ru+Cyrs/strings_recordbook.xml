@@ -92,7 +92,10 @@
     <string name="sheet_ai_timeout">Разборъ затянулся, извольте попытаться позднѣе</string>
     <string name="sheet_ai_insufficient">ИИ не уразумѣлъ, какъ считаются баллы</string>
     <string name="sheet_ai_failed">Не удалось разобрать вѣдомость</string>
-    <string name="sheet_ai_unavailable">Для сей вѣдомости разборъ недоступенъ</string>
+    <string name="sheet_ai_under_review">Ссылка на провѣркѣ. Послѣ публикаціи откройте «Мои баллы» ещё разъ. Пока можно выбрать столбецъ вручную.</string>
+    <string name="sheet_ai_link_unavailable">Для разбора нужна ссылка, опубликованная для потока или для всѣхъ. Провѣрьте ея состояніе или выберите столбецъ вручную.</string>
+    <string name="sheet_ai_not_sheet">Серверъ не распозналъ вѣдомость Google по опубликованной ссылкѣ. Провѣрьте ссылку или выберите столбецъ вручную.</string>
+    <string name="sheet_ai_unavailable">Сейчасъ разборъ недоступенъ. Попробуйте позднѣе или выберите столбецъ вручную.</string>
     <string name="sheet_ai_rate_limited">Слишкомъ много разборовъ, извольте попытаться черезъ часъ</string>
     <string name="sheet_ai_not_applicable">Разборъ не подходитъ къ вашей строкѣ</string>
     <string name="links_all_count">Всѣ ссылки, %1$d</string>

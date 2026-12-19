@@ -114,6 +114,10 @@ object SheetScoresPreviewSamples {
     /** The AI analysis found nothing: the card says why and asks again; the automatic total stays chosen. */
     val pickTotalAiFailed = pickTotal.copy(ai = SheetAiState.Failed(UiText.Res(RecordbookStrings.sheet_ai_insufficient)))
 
+    val pickTotalAiUnderReview = pickTotal.copy(
+        ai = SheetAiState.Failed(UiText.Res(RecordbookStrings.sheet_ai_under_review), retryable = false),
+    )
+
     /** An automatic total to check: the row is in another tab too, with another total there. */
     val pickTotalCheck = pickTotal.copy(
         decision = SheetTotalDecision(total, TotalReason.SEVERAL_TABS, listOf(total, SheetCell(englishTab, 14, TOTAL_HEADER, "52"))),

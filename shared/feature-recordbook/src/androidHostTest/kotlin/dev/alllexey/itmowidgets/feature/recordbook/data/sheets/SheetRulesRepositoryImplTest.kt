@@ -140,7 +140,7 @@ class SheetRulesRepositoryImplTest {
 
     @Test fun `errors say what happened`() = runTest(main.dispatcher) {
         val cases = listOf(
-            BackendException.NotFound("not_found") to SheetRuleResult.Unavailable,
+            BackendException.NotFound("not_found") to SheetRuleResult.LinkUnavailable,
             BackendException.Http(409, "business_rule_violation") to SheetRuleResult.Unavailable,
             BackendException.Http(429, "rate_limited") to SheetRuleResult.RateLimited,
             BackendException.Transport(IOException("offline")) to SheetRuleResult.Offline,
@@ -150,6 +150,14 @@ class SheetRulesRepositoryImplTest {
             answer = { throw error }
             assertEquals(error.message, expected, repository().request(linkId))
         }
+    }
+
+    @Test fun `only the stored rule conflict identifies an unsupported published URL`() = runTest(main.dispatcher) {
+        answer = { throw BackendException.Http(409, "business_rule_violation") }
+        assertEquals(SheetRuleResult.NotSheet, repository().state(linkId))
+        assertEquals(SheetRuleResult.Unavailable, repository().request(linkId))
+        answer = { throw BackendException.NotFound("not_found") }
+        assertEquals(SheetRuleResult.LinkUnavailable, repository().state(linkId))
     }
 
     @Test fun `without the services opt-in nothing is offered or called`() = runTest(main.dispatcher) {
