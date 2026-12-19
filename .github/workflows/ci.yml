@@ -261,8 +261,9 @@ jobs:
           path: ~/.konan
           key: ${{ steps.setup.outputs.konan-key }}
 
+      # cancelled(): a job stopped by its time limit keeps what the run got to (the bundle and, with --ci, ios.log).
       - name: Upload the result bundle and snapshot diffs
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-results

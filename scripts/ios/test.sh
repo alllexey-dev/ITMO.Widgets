@@ -33,7 +33,8 @@
 # - sim: the simulator scripts/ios/screenshots.sh drives between runs; prints only the UDID on stdout.
 # - --ci: CI=true; deletes the simulator at the end; links the Kotlin framework with Gradle before xcodebuild and
 #   stops the daemon (the runner has 7 GB); during build-for-testing prints the load, the swap and the heaviest
-#   processes every 5 minutes.
+#   processes every 5 minutes; boots the simulator before test-without-building and, when the tests print nothing
+#   for 5 minutes, prints the same plus a call graph of the host app.
 # - The last line of a finished run is `test.sh: ios[-only|-ui|-kn|-build] PASS|FAIL <secs>s <sha7>[+dirty]`.
 # - Exit code: 0 pass, 1 fail, 2 refused (usage).
 
@@ -201,18 +202,30 @@ wait_for_notification_server() {
     2>&1 | tail -n 20 >&2
 }
 
-# Xcode prints a script phase's output only when the phase ends, so while Gradle builds the Kotlin framework the log
-# is silent and a stalled CI build looks the same as a slow one. With --ci, every 5 minutes of the build say the load,
-# the swap in use and the heaviest processes (docs/testing.md, iOS test timeouts).
-build_heartbeat() {
-  local napper=""
+# Xcode buffers build phase output. During tests, a host that never starts a test can stay silent for over
+# half an hour (#737). Report every 5 minutes while building, only on silence while testing.
+ci_heartbeat() { # optional test log
+  local napper="" size last=0 pid message="still building"
   trap '[ -n "$napper" ] && kill "$napper" 2> /dev/null; exit 0' TERM
   while :; do
     sleep 300 &
     napper=$!
     wait "$napper"
-    note "still building: load $(sysctl -n vm.loadavg | tr -d '{}' | xargs), swap $(sysctl -n vm.swapusage | xargs)"
-    ps -Ao pcpu,pmem,rss,etime,command -r | head -n 6 | cut -c 1-180 >&2
+    if [ "$#" -gt 0 ]; then
+      size=$(stat -f %z "$1") || return
+      if [ "$size" != "$last" ]; then
+        last=$size
+        continue
+      fi
+      message="no test output for 5 minutes"
+    fi
+    note "$message: load $(sysctl -n vm.loadavg | tr -d '{}' | xargs), swap $(sysctl -n vm.swapusage | xargs)"
+    ps -Ao pcpu,pmem,rss,etime,ucomm -r | head -n 6 >&2
+    [ "$#" -gt 0 ] || continue
+    for pid in $(ps -axo pid=,comm= | awk -v id="/$udid/" 'index($0, id) && /\/ITMOWidgets.app\/ITMOWidgets$/ {print $1}'); do
+      note "call graph of ITMOWidgets (pid $pid):"
+      sample "$pid" 1 -file /dev/stdout 2> /dev/null | sed -n '/^Call graph:/,/^Total number in stack/p' | head -n 80 | cut -c 1-200 >&2
+    done
   done
 }
 
@@ -267,7 +280,7 @@ run_xcode() { # label
   note "xcodebuild build-for-testing for $sim_name"
   local heartbeat="" build_rc
   if [ "$ci" -eq 1 ]; then
-    build_heartbeat &
+    ci_heartbeat &
     heartbeat=$!
   fi
   xcodebuild "${xcode_args[@]}" build-for-testing
@@ -275,8 +288,11 @@ run_xcode() { # label
   [ -z "$heartbeat" ] || kill "$heartbeat" 2> /dev/null
   [ "$build_rc" -eq 0 ] || return 1
   [ "$mode" != build ] || return 0
+  if [ "$mode" = ui ] || [ "$ci" -eq 1 ]; then
+    note "xcrun simctl bootstatus $sim_name -b"
+    xcrun simctl bootstatus "$udid" -b >&2 || return 1
+  fi
   if [ "$mode" = ui ]; then
-    xcrun simctl bootstatus "$udid" -b > /dev/null || return 1
     wait_for_notification_server
     # iOS keeps a notification answer until the app is deleted: every UI run starts unasked.
     xcrun simctl uninstall "$udid" dev.alllexey.itmowidgets 2> /dev/null
@@ -288,7 +304,18 @@ run_xcode() { # label
     -maximum-test-execution-time-allowance "$allowance"
   )
   note "xcodebuild test-without-building on $sim_name ${test_args[*]}"
-  xcodebuild "${xcode_args[@]}" -resultBundlePath "$bundle" "${test_args[@]}" test-without-building
+  if [ "$ci" -ne 1 ]; then
+    xcodebuild "${xcode_args[@]}" -resultBundlePath "$bundle" "${test_args[@]}" test-without-building
+    return
+  fi
+  local out="$results/$label.log" test_rc
+  : > "$out"
+  ci_heartbeat "$out" &
+  heartbeat=$!
+  xcodebuild "${xcode_args[@]}" -resultBundlePath "$bundle" "${test_args[@]}" test-without-building 2>&1 | tee "$out"
+  test_rc=${PIPESTATUS[0]}
+  kill "$heartbeat" 2> /dev/null
+  return "$test_rc"
 }
 
 run_kn() {
@@ -309,8 +336,10 @@ allprojects {
         .configureEach { it.device.set('$udid') }
 }
 EOF
-  note "./gradlew ${tasks[*]}"
-  ./gradlew --continue --init-script "$init" "${tasks[@]}"
+  # A full local run otherwise links many native test binaries in one Gradle heap at once.
+  # Match ios-setup: serialize those links without changing normal Android builds.
+  note "./gradlew --max-workers=1 ${tasks[*]}"
+  ./gradlew --max-workers=1 --continue --init-script "$init" "${tasks[@]}"
 }
 
 case "$mode" in
