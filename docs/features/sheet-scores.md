@@ -249,11 +249,30 @@ sheet id, the tab id in decimal and `SheetText.normalize(headerPath)`,
 separated by single zero bytes. An ambiguous header or row cannot restore
 by falling back to an old index.
 
-`SheetSyncPlanner` has three modes: an explicit initial opt-in, restore
-on a new device, and a regular pass over deliberate edits. It takes only a
-complete authorised snapshot. A known sync receipt is required to propagate
-deletion. Check the owner, consent generation, local session and unchanged
-choice before each action. Nothing here issues a request or writes the file.
+The switch is account-wide. `SheetSyncPlanner` takes the owner's complete
+snapshot: generation UUID, revision and all entries. A missing, incomplete,
+older or unsupported snapshot produces no actions. Recheck the account,
+generation, session and unchanged local choice before applying a plan.
+There is no network or file access in the planner.
+
+- Initial opt-in can upload existing verified choices. Restore fills
+  missing local scopes only. Regular sync uploads deliberate pending
+  saves. An explicit disconnect needs a receipt for that key, owner and
+  generation, not a new download. A private replacement drops the receipt
+  and protects both choices.
+- GET and successful writes return the entire snapshot. PUT or DELETE one
+  key with `If-Match: "<generation>:<revision>"`. Before sending, persist
+  the returned `Write.edit` with that original revision. A fresh offline
+  edit uses the current snapshot; a lost response permits a retry only
+  with the original condition. Never infer order from `editedAt`.
+- After HTTP 200 replan from its snapshot. On revision conflict (409)
+  GET a new snapshot. Once the revision advances, accept the server's
+  choice for the attempted key even if only another subject changed.
+  `Complete` clears only that exact edit. An unchanged choice keeps its
+  baseline; a different one requires verified restoration. Missing on
+  the server does not by itself clear an unsynced local choice. Only a
+  separate pass can delete a previously synced local choice without a
+  pending edit. Replan for the next key; never overwrite the whole list.
 
 ## iOS
 

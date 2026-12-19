@@ -4,11 +4,11 @@ import dev.alllexey.itmowidgets.core.resources.GoogleSheetUrl
 import dev.alllexey.itmowidgets.core.resources.ResourceScope
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -39,26 +39,30 @@ class SheetSyncPlannerTest {
     private val projection = assertNotNull(SheetProjection.project(score, consent.ownerIsu))
     private val other = projection.copy(choice = TotalChoice.MANUAL)
     private val saved: PendingSheetEdit = assertNotNull(PendingSheetEdit.saved(consent, score))
-    private val deleted: PendingSheetEdit = assertNotNull(PendingSheetEdit.removed(consent, score, at, receipt))
+    private val deleted: PendingSheetEdit = assertNotNull(PendingSheetEdit.removed(consent, score, receipt))
     private val local = LocalSheets(consent, listOf(score), verified = mapOf(key to proof), receipts = setOf(receipt))
     private val edited = local.copy(pending = listOf(saved))
     private val absent = LocalSheets(consent, emptyList())
     private val removed: LocalSheets = absent.copy(pending = listOf(deleted))
 
-    private fun server(entry: RemoteSheet? = null) =
-        RemoteSheets(consent, if (entry == null) emptyMap() else mapOf(key to entry))
+    private fun server(entry: RemoteSheet? = null, revision: Long = 7) =
+        RemoteSheets(consent, revision, if (entry == null) emptyMap() else mapOf(key to entry), complete = true)
 
     private fun plan(
         source: LocalSheets,
         remote: RemoteSheet? = null,
         mode: SheetSyncMode = SheetSyncMode.REGULAR,
-    ) = SheetSyncPlanner.plan(consent, source, server(remote), mode).actionsFor(consent)[key]
+        revision: Long = 7,
+    ) = SheetSyncPlanner.plan(consent, source, server(remote, revision), mode).actionsFor(consent)[key]
 
     @Test
     fun onlyExplicitOptInAndCurrentPendingSavesUploadAnExistingChoice() {
-        assertNull(plan(local))
-        assertEquals(SheetSyncAction.Upload(proof), plan(local, mode = SheetSyncMode.INITIAL_OPT_IN))
-        assertEquals(SheetSyncAction.Upload(proof), plan(edited))
+        val unsynced = local.copy(receipts = emptySet())
+        assertNull(plan(unsynced))
+        val initial = assertIs<SheetSyncAction.Upload>(plan(unsynced, mode = SheetSyncMode.INITIAL_OPT_IN, revision = 0))
+        assertEquals(projection, initial.choice)
+        assertEquals("\"$generation:0\"", initial.ifMatch)
+        assertEquals(projection, assertIs<SheetSyncAction.Upload>(plan(edited)).choice)
         assertNull(plan(edited.copy(scores = listOf(score.copy(choice = TotalChoice.AI)))))
         assertNull(plan(absent))
         assertNull(plan(absent.copy(pending = listOf(saved))))
@@ -76,11 +80,11 @@ class SheetSyncPlannerTest {
         )) assertNull(SheetProjection.Verified.from(consent, score, invalid))
         val legacy = LocalSheets(consent, listOf(score))
         assertNull(plan(legacy, mode = SheetSyncMode.INITIAL_OPT_IN))
-        assertNull(plan(legacy, RemoteSheet.Deleted(after)))
         assertNull(plan(legacy, RemoteSheet.Live(other)))
         assertNull(plan(edited.copy(verified = emptyMap())))
-        assertNull(plan(local.copy(verified = emptyMap()), mode = SheetSyncMode.INITIAL_OPT_IN))
-        assertEquals(SheetSyncAction.Upload(proof), plan(legacy.copy(verified = mapOf(key to proof)), mode = SheetSyncMode.INITIAL_OPT_IN))
+        assertNull(plan(legacy.copy(verified = emptyMap()), mode = SheetSyncMode.INITIAL_OPT_IN))
+        val checked = legacy.copy(verified = mapOf(key to proof))
+        assertIs<SheetSyncAction.Upload>(plan(checked, mode = SheetSyncMode.INITIAL_OPT_IN))
     }
 
     @Test
@@ -105,55 +109,91 @@ class SheetSyncPlannerTest {
         }
         assertNull(SheetProjection.Verified.from(consent.copy(enabled = false), score, book))
         assertNull(SheetProjection.Verified.from(consent.copy(ownerIsu = 654321), score, book))
-        assertNull(plan(local.copy(scores = listOf(multi)), mode = SheetSyncMode.INITIAL_OPT_IN))
+        assertNull(plan(local.copy(scores = listOf(multi), receipts = emptySet()), mode = SheetSyncMode.INITIAL_OPT_IN))
     }
 
     @Test
     fun offlineDisconnectNeedsASyncedScopeButNoWorkbook() {
-        assertEquals(SheetSyncAction.DeleteRemote(at), plan(removed))
-        assertEquals(SheetSyncAction.DeleteLocal, plan(local.copy(verified = emptyMap()), RemoteSheet.Deleted(at)))
-        assertNull(plan(edited.copy(receipts = emptySet()), RemoteSheet.Deleted(at)))
+        val delete = assertIs<SheetSyncAction.DeleteRemote>(plan(removed, RemoteSheet.Live(other)))
+        assertEquals("\"$generation:7\"", delete.ifMatch)
+        assertEquals(SheetSyncAction.Complete(deleted, null), plan(removed))
         for (wrong in listOf(
             null, receipt.copy(ownerIsu = 654321), receipt.copy(generation = next),
             receipt.copy(key = key.copy(subjectId = 8)),
-        )) assertNull(PendingSheetEdit.removed(consent, score, at, wrong))
+        )) assertNull(PendingSheetEdit.removed(consent, score, wrong))
     }
 
     @Test
     fun restoreOnlyFillsMissingScopesAndNeverUploadsOrReplacesALocalChoice() {
-        val remote = RemoteSheet.Live(other.copy(editedAt = after))
-        assertEquals(SheetSyncAction.Restore(remote.choice), plan(absent, remote, SheetSyncMode.RESTORE))
+        val remote = RemoteSheet.Live(other)
+        assertEquals(SheetSyncAction.Restore(other), plan(absent, remote, SheetSyncMode.RESTORE))
         assertNull(plan(local, remote, SheetSyncMode.RESTORE))
+        assertNull(plan(local, mode = SheetSyncMode.RESTORE))
         assertNull(plan(edited, mode = SheetSyncMode.RESTORE))
-        assertNull(plan(local, RemoteSheet.Deleted(after), SheetSyncMode.RESTORE))
         assertNull(plan(removed, remote, SheetSyncMode.RESTORE))
-        assertNull(plan(absent, RemoteSheet.Deleted(after)))
     }
 
     @Test
-    fun onlyTheEditClockDecidesAndRemoteWinsLiveTiesWithoutResettingEquivalentBaselines() {
-        assertEquals(SheetSyncAction.Upload(proof), plan(edited, RemoteSheet.Live(other.copy(editedAt = before))))
-        assertEquals(SheetSyncAction.Restore(other), plan(edited, RemoteSheet.Live(other)))
-        val newer = other.copy(editedAt = after)
-        assertEquals(SheetSyncAction.Restore(newer), plan(edited, RemoteSheet.Live(newer)))
-        assertNull(plan(edited, RemoteSheet.Live(projection.copy(editedAt = after))))
-        val submillis = score.copy(editedAt = at + 1.nanoseconds)
-        assertEquals(SheetSyncAction.Restore(other), plan(local.copy(scores = listOf(submillis)), RemoteSheet.Live(other)))
-        assertNull(plan(local, RemoteSheet.Live(other.copy(editedAt = before))))
+    fun onlyACompleteCurrentSnapshotAndReceiptCanDeleteAnUneditedLocalChoice() {
+        assertEquals(SheetSyncAction.DeleteLocal, plan(local.copy(verified = emptyMap())))
+        assertNull(plan(local.copy(receipts = emptySet())))
+        assertNull(plan(local.copy(receipts = setOf(receipt.copy(generation = next)))))
+        assertNull(plan(local.copy(revision = 8)))
+        assertNull(plan(edited.copy(verified = emptyMap())))
+        for (snapshot in listOf(null, server().copy(complete = false), server(revision = -1))) {
+            for (source in listOf(local, edited, removed)) {
+                assertTrue(SheetSyncPlanner.plan(consent, source, snapshot).actionsFor(consent).isEmpty())
+            }
+        }
+        assertNull(plan(local, RemoteSheet.Live(projection)))
+        assertEquals(SheetSyncAction.Restore(other), plan(local, RemoteSheet.Live(other)))
     }
 
     @Test
-    fun onlyConfirmedDeletesPropagateAndDeletionWinsTiesOnEitherSide() {
-        assertEquals(SheetSyncAction.DeleteRemote(at), plan(removed))
-        assertEquals(SheetSyncAction.DeleteRemote(at), plan(removed, RemoteSheet.Live(other)))
-        val newer = other.copy(editedAt = after)
-        assertEquals(SheetSyncAction.Restore(newer), plan(removed, RemoteSheet.Live(newer)))
-        assertNull(plan(removed, RemoteSheet.Deleted(at)))
-        assertEquals(SheetSyncAction.DeleteLocal, plan(edited, RemoteSheet.Deleted(at)))
-        assertEquals(SheetSyncAction.DeleteLocal, plan(local, RemoteSheet.Deleted(after)))
-        assertEquals(SheetSyncAction.Upload(proof), plan(edited, RemoteSheet.Deleted(before)))
-        assertNull(plan(local, RemoteSheet.Deleted(before)))
-        assertNull(PendingSheetEdit.removed(consent, score, before, receipt))
+    fun aLostPutMayRetryOnlyAtItsOriginalRevisionEvenWhenOnlyANeighbourChanged() {
+        val send = assertIs<SheetSyncAction.Upload>(plan(edited, RemoteSheet.Live(other)))
+        val sent = edited.copy(pending = listOf(send.edit))
+        assertEquals(send, plan(sent, RemoteSheet.Live(other)))
+        assertEquals("\"$generation:7\"", send.ifMatch)
+        assertNull(plan(sent, revision = 6))
+        assertEquals(SheetSyncAction.Complete(send.edit, other), plan(sent, RemoteSheet.Live(other), revision = 8))
+        assertEquals(SheetSyncAction.Complete(send.edit, projection), plan(sent, RemoteSheet.Live(projection), revision = 8))
+        assertEquals(SheetSyncAction.Complete(send.edit, null), plan(sent, revision = 8))
+        assertEquals(SheetSyncAction.DeleteLocal, plan(local, revision = 8))
+        assertNull(plan(local.copy(receipts = emptySet()), revision = 8))
+    }
+
+    @Test
+    fun aLostDeleteCannotRemoveASubsequentSave() {
+        val send = assertIs<SheetSyncAction.DeleteRemote>(plan(removed, RemoteSheet.Live(projection)))
+        val sent = removed.copy(pending = listOf(send.edit))
+        assertEquals(send, plan(sent, RemoteSheet.Live(projection)))
+        assertEquals(SheetSyncAction.Complete(send.edit, null), plan(sent, revision = 8))
+        assertEquals(SheetSyncAction.Complete(send.edit, other), plan(sent, RemoteSheet.Live(other), revision = 9))
+        assertEquals(SheetSyncAction.Restore(other), plan(absent, RemoteSheet.Live(other), revision = 9))
+    }
+
+    @Test
+    fun onlyOneKeyIsSentAndTheNextUnsentEditUsesTheFullResponseRevision() {
+        val secondScore = score.copy(scope = score.scope.copy(subjectId = 8))
+        val second = key.copy(subjectId = 8)
+        val secondProof = assertNotNull(SheetProjection.Verified.from(consent, secondScore, book))
+        val secondEdit = assertNotNull(PendingSheetEdit.saved(consent, secondScore))
+        val both = edited.copy(
+            scores = listOf(score, secondScore), pending = listOf(saved, secondEdit),
+            verified = mapOf(key to proof, second to secondProof),
+        )
+        val first = SheetSyncPlanner.plan(consent, both, server()).actionsFor(consent)
+        assertEquals(setOf(key), first.keys)
+        val send = assertIs<SheetSyncAction.Upload>(first[key])
+        val sent = both.copy(pending = listOf(secondEdit, send.edit))
+        val response = server(RemoteSheet.Live(projection), revision = 8)
+        val complete = SheetSyncPlanner.plan(consent, sent, response).actionsFor(consent)
+        assertEquals(setOf(key), complete.keys)
+        assertEquals(SheetSyncAction.Complete(send.edit, projection), complete[key])
+        val next = SheetSyncPlanner.plan(consent, both.copy(pending = listOf(secondEdit)), response).actionsFor(consent)
+        assertEquals(setOf(second), next.keys)
+        assertEquals("\"$generation:8\"", assertIs<SheetSyncAction.Upload>(next[second]).ifMatch)
     }
 
     @Test
@@ -163,12 +203,11 @@ class SheetSyncPlannerTest {
             score.copy(rowKey = "654321"), score.copy(rowOccurrence = 1),
         )) {
             assertNull(PendingSheetEdit.saved(consent, privateRow))
-            assertNull(PendingSheetEdit.removed(consent, privateRow, after, receipt))
+            assertNull(PendingSheetEdit.removed(consent, privateRow, receipt))
             for (pending in listOf(emptyList(), listOf(saved), listOf(deleted))) {
                 val manual = LocalSheets(consent, listOf(privateRow), pending)
                 for (mode in SheetSyncMode.entries) {
-                    assertNull(plan(manual, RemoteSheet.Live(other.copy(editedAt = after)), mode))
-                    assertNull(plan(manual, RemoteSheet.Deleted(after), mode))
+                    assertNull(plan(manual, RemoteSheet.Live(other), mode))
                     assertNull(plan(manual, mode = mode))
                 }
             }
@@ -176,18 +215,18 @@ class SheetSyncPlannerTest {
     }
 
     @Test
-    fun anUnknownVersionOrAmbiguousScopeBlocksOnlyThatScope() {
+    fun anUnknownVersionBlocksTheSnapshotAndAnAmbiguousLocalScopeStaysLocal() {
         for (remote in listOf(
             RemoteSheet.Unsupported, RemoteSheet.Live(other.copy(format = 3)),
             RemoteSheet.Live(other.copy(subjectId = 8)), RemoteSheet.Live(other.copy(periodKey = "2026-2")),
         )) for (source in listOf(edited, removed, absent)) assertNull(plan(source, remote))
         assertNull(plan(absent.copy(protectedKeys = setOf(key)), RemoteSheet.Live(other)))
-        assertNull(plan(local.copy(scores = listOf(score, score)), RemoteSheet.Deleted(after)))
+        assertNull(plan(local.copy(scores = listOf(score, score))))
         val second = key.copy(periodKey = "2026-2")
         val fresh = other.copy(periodKey = second.periodKey)
-        val remote = RemoteSheets(consent, mapOf(key to RemoteSheet.Unsupported, second to RemoteSheet.Live(fresh)))
+        val remote = server().copy(entries = mapOf(key to RemoteSheet.Unsupported, second to RemoteSheet.Live(fresh)))
         val actions = SheetSyncPlanner.plan(consent, edited, remote).actionsFor(consent)
-        assertEquals(mapOf<SheetSyncKey, SheetSyncAction>(second to SheetSyncAction.Restore(fresh)), actions)
+        assertTrue(actions.isEmpty())
     }
 
     @Test

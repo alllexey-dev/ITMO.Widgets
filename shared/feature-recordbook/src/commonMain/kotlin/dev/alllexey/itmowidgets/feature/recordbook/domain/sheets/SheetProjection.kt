@@ -15,7 +15,6 @@ import okio.ByteString.Companion.encodeUtf8
 internal data class SheetProjection(
     val subjectId: Long,
     val periodKey: String,
-    val editedAt: Instant,
     val sheetId: String,
     val linkId: Uuid?,
     val tabGid: Long,
@@ -41,7 +40,6 @@ internal data class SheetProjection(
             SheetProjection(
                 subjectId = score.scope.subjectId,
                 periodKey = score.scope.periodKey,
-                editedAt = score.editedAt,
                 sheetId = sheetId,
                 linkId = score.linkId?.let(Uuid::parseOrNull)?.takeUnless { it == Uuid.NIL },
                 tabGid = score.tabGid,
@@ -65,7 +63,7 @@ internal data class SheetProjection(
     }
 
     fun hasKnownMetadata(): Boolean =
-        format == FORMAT && subjectId > 0 && PERIOD.matches(periodKey) && editedAt.toEpochMilliseconds() > 0 &&
+        format == FORMAT && subjectId > 0 && PERIOD.matches(periodKey) &&
             SHEET_ID.matches(sheetId) && linkId != Uuid.NIL && tabGid in TAB_IDS && keyColumn in COLUMNS
 
     /** A short-lived proof for this exact choice and consent. Does not retain the workbook or a row. */
@@ -101,7 +99,7 @@ internal data class SheetProjection(
             scope = scope, url = workbook.url.tabUrl(tabGid), tabGid = tabGid, tabName = bound.row.tab.name,
             rowKey = bound.key, keyColumn = bound.row.keyColumn, keyKind = KeyKind.ISU, linkId = linkId?.toString(),
             choice = choice, formula = bound.main, official = bound.teacher,
-            connectedAt = readAt, editedAt = editedAt, updatedAt = null,
+            connectedAt = readAt, updatedAt = null,
             value = null, baseline = null, status = SheetStatus.OK, tracked = false,
         )
         // Only use the cells just confirmed. The normal reader's index fallback is not safe here.

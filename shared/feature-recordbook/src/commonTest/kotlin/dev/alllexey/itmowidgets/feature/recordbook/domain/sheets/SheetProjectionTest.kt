@@ -64,7 +64,7 @@ class SheetProjectionTest {
     @Test
     fun projectionCarriesOnlyTheChoiceNotTheUsersRowOrSheetText() {
         val expected = SheetProjection(
-            subjectId = 71, periodKey = "2026-1", editedAt = edited, sheetId = id, linkId = Uuid.parse(link),
+            subjectId = 71, periodKey = "2026-1", sheetId = id, linkId = Uuid.parse(link),
             tabGid = 42, keyColumn = 0, choice = TotalChoice.MANUAL,
             formula = ProjectedFormula(
                 ProjectedFormula.Kind.DIRECT,
@@ -75,7 +75,7 @@ class SheetProjectionTest {
         assertFalse(project().toString().contains(id))
         assertEquals(expected, project(original.copy(
             scope = local, tabName = "Different tab", url = GoogleSheetUrl(id, 1).tabUrl(1),
-            value = null, baseline = null, officialValue = null, summary = null, updatedAt = null, tracked = true,
+            value = null, baseline = null, officialValue = null, summary = null, updatedAt = null, editedAt = readAt, tracked = true,
             status = SheetStatus.OK, formula = SheetFormula.Direct(cell(header = "итог зачет")),
         )))
         assertNull(project(original.copy(linkId = "not a link")).linkId)
@@ -97,7 +97,7 @@ class SheetProjectionTest {
         assertNull(score.summary)
         assertNull(score.officialValue)
         assertEquals(link, score.linkId)
-        assertEquals(edited, score.editedAt)
+        assertEquals(readAt, score.editedAt)
         assertEquals(readAt, score.updatedAt)
         assertNull(SheetScoreRules.apply(score, SheetReading("81", SheetStatus.OK), readAt, notify = true).change)
     }
@@ -134,7 +134,7 @@ class SheetProjectionTest {
         fun computed(node: ProjectedNode) = ProjectedFormula(ProjectedFormula.Kind.COMPUTED, node, BlankPolicy.PRESERVE)
         for (invalid in listOf(
             choice.copy(format = 99), choice.copy(keyColumn = -1), choice.copy(tabGid = -1),
-            choice.copy(linkId = Uuid.NIL), choice.copy(editedAt = Instant.fromEpochMilliseconds(0)),
+            choice.copy(linkId = Uuid.NIL),
             choice.copy(formula = direct(cell.copy(headerHash = cell.headerHash.uppercase()))),
             choice.copy(formula = direct(cell.copy(headerHash = "Итог зачет"))),
             choice.copy(formula = direct(cell.copy(column = 18278))),
@@ -167,7 +167,7 @@ class SheetProjectionTest {
         assertEquals(0, score.formula.cells.last().column.index)
         val again = project(score)
         assertEquals(projection.official, again.official)
-        assertEquals(edited, again.editedAt)
+        assertEquals(readAt, score.editedAt)
     }
 
     @Test
