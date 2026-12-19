@@ -97,8 +97,10 @@ never kept, in the app or on Backend.
   Android uses `PersonListRow`, iOS the standard `ItmoAvatar`/`AsyncImage`, with no directory calls from a View.
 - `core/social/PersonContactsRepository` is the cross-feature port to the kinds of a person's contacts; the
   Profile tab marks the user's own contacts with it ([Me](me.md)). Its implementation, `PersonContactsRepositoryImpl`
-  (`data/`, bound in `socialModule` for both platforms), asks the same `PersonRepository` as the card: the cached
-  person first, the on-device read otherwise, the demo fixture in the demo session, never Backend. It hands out
+  (`data/`, bound in `socialModule` for both platforms), asks the same `PersonRepository` as the card. The cache
+  supplies the initial marks; an explicit read always asks the directory (demo: the fixture), never Backend.
+  When two reads of one person overlap, a slow earlier lookup cannot replace the newer successful answer in
+  the cache or return stale contacts to its caller. Sign-out also discards still pending answers. It hands out
   kinds only, in the directory's order and each once (`EMAIL`, `PHONE`, `TELEGRAM`, `VK`; a site and every other
   kind are `OTHER`); the values stay with the card. A person the directory does not list, a failed read and a
   non-positive ISU answer `null`, a person without contacts an empty list.
