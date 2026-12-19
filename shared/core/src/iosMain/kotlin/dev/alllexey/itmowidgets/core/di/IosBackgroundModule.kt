@@ -6,6 +6,7 @@ import dev.alllexey.itmowidgets.core.notification.IosAppNotifier
 import dev.alllexey.itmowidgets.core.notification.LocalNotificationCenter
 import dev.alllexey.itmowidgets.core.notification.UserNotificationCenter
 import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
+import dev.alllexey.itmowidgets.core.session.SessionRepository
 import dev.alllexey.itmowidgets.core.text.UiTextResolver
 import dev.alllexey.itmowidgets.core.work.AppRefreshScheduler
 import dev.alllexey.itmowidgets.core.work.RefreshStepLog
@@ -31,7 +32,7 @@ fun iosBackgroundModule(texts: UiTextResolver): Module = module {
         val log = get<AppLog>()
         UserNotificationCenter { identifier, reason -> log.warn(TAG, "The system dropped $identifier: $reason") }
     }
-    single { IosAppNotifier(get(), get(), get(), get()) } binds arrayOf(AppNotifier::class)
+    single { IosAppNotifier(get(), get(), get(), get(), get<SessionRepository>().state) } binds arrayOf(AppNotifier::class)
     single<SessionDataCleaner>(named("notifications")) { get<IosAppNotifier>() }
 
     single { AppRefreshScheduler(SystemAppRefreshSubmitter, get(), get()) }

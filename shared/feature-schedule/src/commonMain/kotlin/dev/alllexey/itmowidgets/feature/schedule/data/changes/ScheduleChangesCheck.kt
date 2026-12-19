@@ -10,6 +10,8 @@ import dev.alllexey.itmowidgets.feature.schedule.domain.changes.ScheduleChangeDi
 import dev.alllexey.itmowidgets.feature.schedule.domain.changes.ScheduleChangeNotifier
 import dev.alllexey.itmowidgets.feature.schedule.domain.changes.ScheduleChangesRepository
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** One background run: check the own schedule, then deliver what waits, even when the check failed. */
 class ScheduleChangesCheck(
@@ -19,12 +21,19 @@ class ScheduleChangesCheck(
     private val notifier: ScheduleChangeNotifier,
     private val timeProvider: AcademicTimeProvider
 ) {
-    suspend fun run(): CheckOutcome {
-        if (!sessionTokens.hasRefreshToken() || !scheduleChecks.getScheduleChangesEnabled()) return CheckOutcome.SKIPPED
+    private val runs = Mutex()
+
+    suspend fun run(): CheckOutcome = runAndSchedule {}
+
+    // The repository serializes comparisons only. Keep the pending digest,
+    // acknowledgement and iOS morning schedule in the same run as the check.
+    internal suspend fun runAndSchedule(scheduleMorning: suspend () -> Unit): CheckOutcome = runs.withLock {
+        if (!sessionTokens.hasRefreshToken() || !scheduleChecks.getScheduleChangesEnabled()) return@withLock CheckOutcome.SKIPPED
         val result = repository.check()
         // Changes found in the quiet hours wait here for the first run after them, whatever the network does then.
         deliver()
-        return outcomeOf(listOfNotNull((result as? AppResult.Failure)?.error))
+        scheduleMorning()
+        outcomeOf(listOfNotNull((result as? AppResult.Failure)?.error))
     }
 
     private suspend fun deliver() {

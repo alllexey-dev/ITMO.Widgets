@@ -7,6 +7,28 @@ and the notification contract. Feature handlers are `FcmPayloadHandler`
 bindings (`di/ComponentBindingsModule.kt`). Local checks post through the same
 contract ([schedule changes](#schedule-changes), [marks](#marks)).
 
+## Requested checks
+
+[ADR 0049](../adr/0049-agent-hints.md) describes the optional agent hint.
+The local runners exist; the live FCM adapter and iOS background push mode
+are not enabled yet. Neither runner creates a timer or consumes the payload
+of a booking. Both use the signed-in account and local switches, and the
+ordinary periodic runs remain the fallback.
+
+- Android: `RequestedChecks.enqueue` stores the recipient, receipt time and
+  selected sources only. `requested-checks` is separate from `fcm-messages`,
+  expedited from API 31 with normal work out of quota. The same processing
+  tag cancels both queues on sign-out. Drop a request after five minutes.
+  A cold worker reads the current identity without registering a device.
+- iOS: `IosBackgroundRefresh.runRequested` shares the runner and deadline,
+  including time spent waiting for another refresh. It changes neither
+  due dates nor retry counters. Ordinary cold-start work waits for the
+  saved session before consuming any digest. The notifier rechecks the
+  session before posting, including after resolving localized text.
+- A schedule hint also refreshes placed widgets and asks for a calendar
+  sync when enabled. Mark sources share one digest. A QR hint bypasses
+  the one-hour freshness rule without a notification.
+
 ## Wire contract
 
 A data message: `data` holds the `{type, payload}` envelope from Core

@@ -4,6 +4,8 @@ import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.diagnostics.AppLog
 import dev.alllexey.itmowidgets.core.notification.IosAppNotifier
 import dev.alllexey.itmowidgets.core.notification.LocalNotificationCenter
+import dev.alllexey.itmowidgets.core.session.SessionRepository
+import dev.alllexey.itmowidgets.core.session.SessionState
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.core.work.AppRefreshScheduler
 import dev.alllexey.itmowidgets.core.work.CheckOutcome
@@ -13,6 +15,7 @@ import dev.alllexey.itmowidgets.core.work.RefreshStepKeys
 import dev.alllexey.itmowidgets.core.work.RefreshStepLog
 import dev.alllexey.itmowidgets.feature.recordbook.data.marks.IosMarksNotifier
 import dev.alllexey.itmowidgets.feature.recordbook.data.marks.MarksFixture
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkSource
 import dev.alllexey.itmowidgets.feature.schedule.data.changes.IosScheduleChangeNotifier
 import dev.alllexey.itmowidgets.feature.schedule.data.changes.ScheduleChangeFixture
 import dev.alllexey.itmowidgets.ios.di.IosKoin
@@ -24,16 +27,23 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
@@ -82,6 +92,7 @@ class BackgroundRunner(
     private val clock: Clock,
     private val log: AppLog,
     private val deadline: Duration = DEADLINE,
+    private val awaitSession: suspend () -> Unit = {},
 ) {
     private val mutex = Mutex()
 
@@ -93,6 +104,9 @@ class BackgroundRunner(
         val results = mutableListOf<StepRun>()
         try {
             val finished = withTimeoutOrNull(deadline) {
+                // Swift starts the runner before it starts reading the saved session.
+                // A notification must not be spent while its owner is still unknown.
+                awaitSession()
                 steps.forEach { step -> results += StepRun(step.key, runStep(step)) }
                 settle()
             }
@@ -104,6 +118,51 @@ class BackgroundRunner(
             reschedule()
         }
         RefreshReport(results.toList())
+    }
+
+    /**
+     * A hint is not a periodic wake. Include time spent waiting for the current run in its budget,
+     * and neither consult nor change due dates, retry counters or the next app refresh task.
+     */
+    internal suspend fun runRequested(
+        recipientIsu: Int,
+        schedule: Boolean,
+        markSources: Set<MarkSource>,
+        qr: Boolean,
+        request: RequestedRefresh,
+    ): RefreshReport {
+        val session = request.session.value as? SessionState.SignedIn
+        if (recipientIsu <= 0 || session == null || session.demo || session.user?.isu != recipientIsu) {
+            return RefreshReport(emptyList())
+        }
+        val sources = markSources.toSet()
+        val selection = request.select(steps, schedule, sources, qr)
+        if (selection.isEmpty()) return RefreshReport(emptyList())
+        val results = mutableListOf<StepRun>()
+        val finished = withTimeoutOrNull(deadline) {
+            mutex.withLock {
+                if (request.session.value !== session) return@withLock
+                coroutineScope {
+                    val run = coroutineContext.job
+                    val changes = launch(start = CoroutineStart.UNDISPATCHED) {
+                        request.session.first { it !== session }
+                        run.cancel()
+                    }
+                    try {
+                        for (step in selection) {
+                            if (!request.allowed() || request.session.value !== session) return@coroutineScope
+                            currentCoroutineContext().ensureActive()
+                            results += StepRun(step.key, runStep(step, requested = true))
+                        }
+                        if ((schedule || sources.isNotEmpty()) && request.session.value === session) settle()
+                    } finally {
+                        changes.cancel()
+                    }
+                }
+            }
+        }
+        if (finished == null) selection.drop(results.size).forEach { results += StepRun(it.key, StepResult.CUT) }
+        return RefreshReport(results.toList())
     }
 
     /** Runs on every value of [triggers] in [scope] until the scope ends; a failed run is logged. */
@@ -119,9 +178,9 @@ class BackgroundRunner(
         }
     }
 
-    private suspend fun runStep(step: RefreshStep): StepResult {
+    private suspend fun runStep(step: RefreshStep, requested: Boolean = false): StepResult {
         val startedAt = clock.now()
-        if (step.period > Duration.ZERO) {
+        if (!requested && step.period > Duration.ZERO) {
             val due = stepLog.dueAt(step.key)
             if (due != null && startedAt < due) return StepResult.NOT_DUE
         }
@@ -130,10 +189,10 @@ class BackgroundRunner(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
-            log.warn(TAG, "The ${step.key} step failed", error)
+            log.warn(TAG, "The ${step.key} step failed", if (requested) null else error)
             CheckOutcome.RETRY
         }
-        if (step.period > Duration.ZERO) record(step, outcome, startedAt)
+        if (!requested && step.period > Duration.ZERO) record(step, outcome, startedAt)
         return when (outcome) {
             CheckOutcome.DONE -> StepResult.DONE
             CheckOutcome.RETRY -> StepResult.RETRY
@@ -180,11 +239,13 @@ object IosBackgroundRefresh {
         val koin = IosKoin.koin()
         val scheduler = koin.get<AppRefreshScheduler>()
         val notifier = koin.get<IosAppNotifier>()
+        val sessions = koin.get<SessionRepository>().state
         val started = BackgroundRunner(
             steps = ordered(koin.getAll<RefreshStep>()),
             stepLog = koin.get(),
             reschedule = scheduler::ensurePeriodic,
             settle = notifier::awaitPosts,
+            awaitSession = { sessions.first { it !is SessionState.Initializing } },
             clock = koin.get(),
             log = koin.get(),
         )
@@ -196,6 +257,20 @@ object IosBackgroundRefresh {
 
     /** One run, the app refresh task's; waits for a run already going. */
     suspend fun run(): RefreshReport = checkNotNull(runner) { "IosBackgroundRefresh.start has not run" }.run()
+
+    /** Run only the locally requested checks. No transport payload, pass or mark enters this API. */
+    suspend fun runRequested(
+        recipientIsu: Int,
+        schedule: Boolean,
+        markSources: Set<MarkSource>,
+        qr: Boolean,
+    ): RefreshReport {
+        val started = runner ?: return RefreshReport(emptyList())
+        val koin = IosKoin.koin()
+        return withContext(koin.get<AppDispatchers>().main) {
+            started.runRequested(recipientIsu, schedule, markSources, qr, koin.requestedRefresh(recipientIsu))
+        }
+    }
 
     /** The bound steps in [RefreshStepKeys.ORDER]; a step without a place there is a wiring error. */
     internal fun ordered(steps: List<RefreshStep>): List<RefreshStep> {

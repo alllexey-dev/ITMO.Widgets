@@ -10,9 +10,14 @@ import dev.alllexey.itmowidgets.core.testing.scheduleChange
 import dev.alllexey.itmowidgets.core.work.CheckOutcome
 import dev.alllexey.itmowidgets.feature.schedule.FakeScheduleChangesRepository
 import dev.alllexey.itmowidgets.feature.schedule.RecordingScheduleChangeNotifier
+import dev.alllexey.itmowidgets.feature.schedule.domain.changes.ScheduleChangesRepository
 import dev.alllexey.itmowidgets.feature.schedule.domain.changes.ScheduleCheckResult
-import kotlinx.datetime.LocalDateTime
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,6 +30,48 @@ class ScheduleChangesCheckTest {
     private val notifier = RecordingScheduleChangeNotifier()
     private val time = MutableAcademicTime(LocalDateTime(2026, 9, 7, 12, 0))
     private val check = ScheduleChangesCheck(tokens, settings, repository, notifier, time)
+
+    private fun slowDelivery(resume: CompletableDeferred<Unit>): ScheduleChangesCheck {
+        val slow = object : ScheduleChangesRepository by repository {
+            override suspend fun markNotified(ids: Set<String>) {
+                resume.await()
+                repository.markNotified(ids)
+            }
+        }
+        return ScheduleChangesCheck(tokens, settings, slow, notifier, time)
+    }
+
+    @Test
+    fun `a second trigger waits until the first digest is acknowledged`() = runTest {
+        repository.changes.value = listOf(scheduleChange(id = "changed"))
+        val resume = CompletableDeferred<Unit>()
+        val shared = slowDelivery(resume)
+        val first = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        val second = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        resume.complete(Unit)
+        assertEquals(CheckOutcome.DONE, first.await())
+        assertEquals(CheckOutcome.DONE, second.await())
+        assertEquals(listOf("changed"), notifier.shown.map { it.first.id })
+        assertEquals(2, repository.checks)
+    }
+
+    @Test
+    fun `a waiting trigger rechecks the session and cancelling another waiter leaves the run intact`() = runTest {
+        repository.changes.value = listOf(scheduleChange(id = "one"))
+        val resume = CompletableDeferred<Unit>()
+        val shared = slowDelivery(resume)
+        val first = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        val cancelled = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        val waiting = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        cancelled.cancelAndJoin()
+        tokens.signedIn = false
+        resume.complete(Unit)
+        assertEquals(CheckOutcome.DONE, first.await())
+        assertEquals(CheckOutcome.SKIPPED, waiting.await())
+        assertEquals(setOf("one"), repository.notified)
+        assertEquals(1, notifier.shown.size)
+        assertEquals(1, repository.checks)
+    }
 
     @Test
     fun `no session or a switched off check asks nothing and shows nothing`() = runTest {
