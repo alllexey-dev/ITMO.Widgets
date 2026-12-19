@@ -90,10 +90,25 @@ runs:
       env:
         TASKS: ${{ inputs.tasks }}
       run: |
+        set -o pipefail
+        log=$(mktemp "$RUNNER_TEMP/gradle-resolution.XXXXXX")
+        refreshed=false
+        extra=()
         for attempt in 1 2 3 4 5; do
+          # Keep stderr visible and inspect only this attempt; stdout is the dry-run task list.
           # shellcheck disable=SC2086 # one word per task
-          ./gradlew --quiet --dry-run $TASKS > /dev/null && exit 0
+          if ./gradlew --quiet --dry-run "${extra[@]}" $TASKS 2>&1 > /dev/null | tee "$log" >&2; then
+            exit 0
+          fi
           echo "::warning::Gradle plugin resolution failed (attempt $attempt of 5)"
-          [ "$attempt" = 5 ] || sleep $((attempt * 15))
+          [ "$attempt" != 5 ] || exit 1
+          extra=()
+          # A restored Gradle home can remember a mirror miss from the day a dependency was published.
+          # On a Central 429, let one retry check the mirror again instead of sticking to Central (#737).
+          if [ "$refreshed" = false ] && grep -Eq 'https://repo\.maven\.apache\.org/.*Received status code 429' "$log"; then
+            echo "Rechecking the Maven Central mirror on the next attempt"
+            extra=(--refresh-dependencies)
+            refreshed=true
+          fi
+          sleep $((attempt * 15))
         done
-        exit 1
