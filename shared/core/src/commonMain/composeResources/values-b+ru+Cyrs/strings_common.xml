@@ -153,6 +153,7 @@
     <string name="services_stored_identity_short">ИСУ, имя, карточка, день и мѣсяцъ рожденія</string>
     <string name="services_stored_schedule_short">росписаніе</string>
     <string name="services_stored_sport_short">записи на гимнастику</string>
+    <string name="services_stored_links_short">ссылки къ предметамъ</string>
     <string name="services_stored_device_short">токенъ извѣщеній</string>
     <string name="services_stored_token">Токенъ ITMO.ID вычислительная машина провѣряетъ единожды и не сохраняетъ. Пароля она не видитъ никогда.</string>
     <string name="common_updated_now">Обновлено сію минуту</string>

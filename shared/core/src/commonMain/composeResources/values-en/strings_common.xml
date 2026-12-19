@@ -163,7 +163,7 @@
     <string name="services_stored_group_short">group</string>
     <string name="services_stored_schedule_short">schedule</string>
     <string name="services_stored_sport_short">sports bookings</string>
-    <string name="services_stored_links_short">your links</string>
+    <string name="services_stored_links_short">subject links</string>
     <string name="services_stored_device_short">notification token</string>
     <string name="services_stored_token">The server checks your ITMO.ID token once and doesn’t store it. It never sees your password.</string>
     <string name="common_updated_now">Just updated</string>

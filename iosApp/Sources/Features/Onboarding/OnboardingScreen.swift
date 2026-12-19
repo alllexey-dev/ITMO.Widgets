@@ -143,7 +143,8 @@ struct OnboardingContent: View {
                         .accessibilityAddTraits(.isHeader)
                     if let line {
                         Text(verbatim: AppStrings.string(line))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 4)
                             .padding(.bottom, 12)
                     }
@@ -220,7 +221,8 @@ struct OnboardingContent: View {
             if consenting {
                 Text(verbatim: AppStrings.string("onboarding_connection_consent"))
                     .font(.itmo(.bodySmall))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("onboarding.connection.consent")
@@ -352,7 +354,7 @@ struct OnboardingPermissionRow: View {
     }
 }
 
-/// Step 2: the stored data, a button for the full consent and the birthday audience before connecting.
+/// Step 2: the stored data, a button for the full consent and the initial audience before connecting.
 /// Once connected (a replay), a pill replaces the note. The footer's
 /// `onboarding_connection_connect` is the agreement.
 struct OnboardingConnectionStep: View {
@@ -380,14 +382,19 @@ struct OnboardingConnectionStep: View {
             }
             Text(verbatim: Self.storedSummary)
                 .font(.itmo(.bodyMedium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("onboarding.connection.stored")
         }
         if state.servicesEnabled {
             ItmoStatusPill(pill: ItmoPill(text: AppStrings.string("onboarding_connection_connected"), tone: .ok, symbol: .check))
                 .padding(.leading, ItmoSpacing.compact)
         } else {
-            ItmoGroupNote(text: AppStrings.string("onboarding_connection_birthday"))
+            Text(verbatim: AppStrings.string("onboarding_connection_audience"))
+                .font(.itmo(.bodySmall))
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, ItmoSpacing.related)
         }
     }
 

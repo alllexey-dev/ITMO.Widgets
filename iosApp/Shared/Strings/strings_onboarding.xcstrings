@@ -73,26 +73,26 @@
         }
       }
     },
-    "onboarding_connection_birthday" : {
+    "onboarding_connection_audience" : {
       "comment" : "Generated from strings_onboarding.xml",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On a new account, friends can see the day and month of your birth. You can hide them in “Who can see”."
+            "value" : "On a new account, only friends can see your schedule, sports bookings and birthday (day and month). Hide them in “Who can see”."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В новом аккаунте друзья видят день и месяц рождения. Скрыть их можно в разделе «Кто видит»."
+            "value" : "В новом аккаунте только друзья видят расписание, записи на спорт, день и месяц рождения. Скрыть их можно в «Кто видит»."
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Въ новой учётной записи сотоварищи видятъ день и мѣсяцъ рожденія. Скрыть ихъ можно въ раздѣлѣ «Кто видитъ»."
+            "value" : "Въ новой учётной записи лишь сотоварищи видятъ росписаніе, записи на гимнастику, день и мѣсяцъ рожденія. Скрыть ихъ можно въ «Кто видитъ»."
           }
         }
       }

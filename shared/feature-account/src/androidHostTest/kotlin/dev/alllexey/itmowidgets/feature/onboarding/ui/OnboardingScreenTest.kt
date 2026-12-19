@@ -39,6 +39,7 @@ import kotlin.test.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -132,25 +133,42 @@ class OnboardingScreenTest {
 
     /** The step is the consent in short: what the server keeps and the line that the button agrees, then one tap. */
     @Test
+    @Config(qualifiers = "+w360dp-h640dp")
     fun theLastStepShowsTheConsentAndFitsASmallPhoneWithoutScrolling() = runComposeUiTest {
         setContent { Box(Modifier.requiredSize(SmallWidth, SmallHeight)) { Screen(OnboardingSamples.state("connection")) } }
 
         onNodeWithText("Сервер будет хранить").assertIsDisplayed()
-        onNodeWithText("ИСУ, имя, фото, день и месяц рождения, группа, расписание, записи на спорт, ваши ссылки, токен уведомлений")
+        onNodeWithText("ИСУ, имя, фото, день и месяц рождения, группа, расписание, записи на спорт, ссылки к предметам, токен уведомлений")
             .assertIsDisplayed()
-        onNodeWithText("В новом аккаунте друзья видят день и месяц рождения.", substring = true).assertIsDisplayed()
+        onNodeWithText(AUDIENCE).assertIsDisplayed()
         onNodeWithTag(OnboardingTestTags.CONSENT_NOTE).assertIsDisplayed()
         onNodeWithTag(OnboardingTestTags.DETAILS).assertIsDisplayed()
         val scroll = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
             .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
-        assertEquals(0f, scroll.maxValue(), "the last step scrolls on a 360 x 640 dp phone")
+        assertEquals(0f, scroll.maxValue(), "the last step scrolls in the 360 x 568 dp content area")
+    }
+
+    @Test
+    @Config(qualifiers = "+w320dp-h640dp")
+    fun largeTextScrollsThroughTheDisclosureToBothActions() = runComposeUiTest {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.8f)) {
+                Box(Modifier.requiredSize(NarrowWidth, SmallHeight)) { Screen(OnboardingSamples.state("connection")) }
+            }
+        }
+
+        onNodeWithText(AUDIENCE).performScrollTo().assertIsDisplayed()
+        onNodeWithTag(OnboardingTestTags.CONSENT_NOTE).performScrollTo().assertIsDisplayed()
+        onNodeWithTag(OnboardingTestTags.NEXT).performScrollTo().assertIsDisplayed()
+        onNodeWithTag(OnboardingTestTags.NOT_NOW).performScrollTo().assertIsDisplayed()
+        assertNoTextOverflow()
     }
 
     @Test
     fun connectedTheLastStepHasNoConsentLine() = runComposeUiTest {
         setContent { Screen(OnboardingSamples.state("connected")) }
 
-        onNodeWithText("В новом аккаунте друзья видят", substring = true).assertDoesNotExist()
+        onNodeWithText(AUDIENCE).assertDoesNotExist()
         onNodeWithTag(OnboardingTestTags.CONSENT_NOTE).assertDoesNotExist()
     }
 
@@ -222,6 +240,7 @@ class OnboardingScreenTest {
         val WindowHeight: Dp = 891.dp
         const val NARROW_FONT_SCALE = 1.3f
         const val INITIALS = "АМ"
+        const val AUDIENCE = "В новом аккаунте только друзья видят расписание, записи на спорт, день и месяц рождения. Скрыть их можно в «Кто видит»."
     }
 }
 

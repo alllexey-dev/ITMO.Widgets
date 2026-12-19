@@ -3488,19 +3488,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "your links"
+            "value" : "subject links"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ваши ссылки"
+            "value" : "ссылки к предметам"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ваши ссылки"
+            "value" : "ссылки къ предметамъ"
           }
         }
       }

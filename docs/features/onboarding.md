@@ -33,8 +33,9 @@ last step. The screen sits on a `Surface`, so text without a colour of its own i
    (`CalendarSync.enable`, [calendar](calendar.md)).
 2. `Друзья и очередь` (`CONNECTION`), the consent in short (owner, 2026-11-27), sized to fit a 360 x 640 dp phone
    and an iPhone SE without scrolling: one line on what the server gives; a group with `Сервер будет хранить` over
-   the short names of `ServicesStoredData`, including the day and month of birth. A note explains that friends
-   see the birthday on new accounts and how to hide it. `Подробнее` opens the full consent sheet
+   the short names of `ServicesStoredData`, including the day and month of birth. A note names what friends see
+   by default on new accounts (schedule, sport bookings and the day and month of birth) and where to hide it.
+   With large text or a compact height the actions can scroll with the note. `Подробнее` opens the full consent sheet
    (`ServicesConsentSheet`, the one of «Сервер ITMO.Widgets», [settings](../settings.md)) to read; then, in the
    footer, the line that `Подключить` agrees to keeping this data, `Подключить` and `Не сейчас`. `Подключить` is the
    consent: one tap turns the opt-in on (`OnboardingViewModel.connect`, which records the consent on Backend as any
