@@ -59,6 +59,8 @@ publication or deployment.
   well as the coworkings, so no room sends the student to my.itmo.ru any more; the days, the competing requests and
   the participants follow each room's group and category. The demo books its halls and every third classroom in the
   form too, and still sends nothing ([docs](docs/features/map.md#which-rooms-the-app-books)).
+- Sport: the day and search keep own bookings and active queues even when the lesson is not open for free
+  attendance. Resetting empty results also clears the search. Bound repeats keep their queue without a prototype.
 - Спорт: a status area in `Моё` under the points ring on Android and iOS: `Попыток записи: 13 из 25` (in the error
   tone when none are left or My ITMO does not allow sign-ups), the health group as My ITMO names it, and while there is
   a debt `Долг: нужно 20 баллов`, whose sheet tells the points, the special attempts and that visits clear it. A part

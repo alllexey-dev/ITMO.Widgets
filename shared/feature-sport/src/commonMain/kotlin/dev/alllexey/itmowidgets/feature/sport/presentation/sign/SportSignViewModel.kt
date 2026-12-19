@@ -184,8 +184,10 @@ class SportSignViewModel(
 
     fun setOnlyFriends(on: Boolean) = filters.update { it.copy(onlyFriends = on) }
 
-    /** Every filter off; the search and the day stay. */
-    fun resetFilters() = filters.update { it.cleared() }
+    /** The sheet resets its controls. The day's reset also clears the search, which may be the only filter. */
+    fun resetFilters() = filters.update {
+        if (filtersOpen.value) it.cleared() else SportSignFilters(selectedDate = it.selectedDate)
+    }
 
     /** The way out of an empty day. */
     fun onEmptyAction(action: SportEmptyAction) = when (action) {
