@@ -24,24 +24,6 @@ internal class ConnectionScreenOffPreview {
     fun ConnectionScreen() = ItmoPreview { ConnectionScreen(ConnectionSamples.state("off"), ConnectionActions()) }
 }
 
-internal class ConnectionScreenSheetSyncPreview {
-    @Preview(name = "sheet-sync", heightDp = 1220)
-    @Composable
-    fun ConnectionScreen() = ItmoPreview { ConnectionScreen(ConnectionSamples.state("sheet-sync"), ConnectionActions()) }
-}
-
-internal class EnableSheetSyncPreview {
-    @Preview(name = "enable")
-    @Composable
-    fun SheetSyncPrompt() = ItmoPreview { SheetSyncPrompt(disabling = false, ConnectionActions(), preview = true) }
-}
-
-internal class DisableSheetSyncPreview {
-    @Preview(name = "disable")
-    @Composable
-    fun SheetSyncPrompt() = ItmoPreview { SheetSyncPrompt(disabling = true, ConnectionActions(), preview = true) }
-}
-
 internal class ConnectionScreenFailedPreview {
     @Preview(name = "failed", heightDp = 1000)
     @Composable

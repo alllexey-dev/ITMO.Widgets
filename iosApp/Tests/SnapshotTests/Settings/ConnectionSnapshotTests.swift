@@ -15,14 +15,6 @@ final class ConnectionSnapshotTests: XCTestCase {
         assertPushed(ConnectionDataContent(state: samples.state(state: "on")), named: "on", appearances: .largeText)
     }
 
-    func testSheetSync() {
-        let screen = NavigationStack {
-            ConnectionDataContent(state: samples.state(state: "sheet-sync"))
-                .itmoDetailHeader(title: AppStrings.string("connection_title"), subtitle: nil)
-        }
-        assertScreenAppearances(of: screen, named: "sheet-sync", height: 1100)
-    }
-
     func testNotConnected() {
         assertPushed(ConnectionDataContent(state: samples.state(state: "off")), named: "off", appearances: .largeText)
     }

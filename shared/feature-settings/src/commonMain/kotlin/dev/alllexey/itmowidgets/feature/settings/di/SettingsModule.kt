@@ -28,7 +28,6 @@ import dev.alllexey.itmowidgets.feature.settings.presentation.WidgetsPageProvide
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.Qualifier
 import org.koin.core.qualifier.named
@@ -68,7 +67,7 @@ val settingsModule = module {
     factoryOf(::LicensesPageProvider)
     factoryOf(::SettingsPages)
     viewModelOf(::SettingsViewModel)
-    viewModel { ConnectionViewModel(get(), get(), get(), getOrNull()) }
+    viewModelOf(::ConnectionViewModel)
     viewModelOf(::NotificationSettingsViewModel)
     viewModelOf(::AppearanceViewModel)
     viewModelOf(::IcsExportViewModel)

@@ -3,7 +3,6 @@ package dev.alllexey.itmowidgets.feature.settings.presentation.connection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.alllexey.itmowidgets.core.presentation.EventQueue
-import dev.alllexey.itmowidgets.core.recordbook.SheetSyncSettings
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.services.CustomServicesRepository
@@ -12,10 +11,8 @@ import dev.alllexey.itmowidgets.feature.settings.domain.SharingSettingsState
 import dev.alllexey.itmowidgets.feature.settings.domain.SharingVisibility
 import dev.alllexey.itmowidgets.feature.settings.domain.WidgetRefreshRequester
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,13 +33,9 @@ class ConnectionViewModel(
     private val customServices: CustomServicesRepository,
     private val settings: SettingsRepository,
     private val widgetRefreshRequester: WidgetRefreshRequester,
-    private val sheetSettings: SheetSyncSettings? = null,
 ) : ViewModel() {
 
     private val changeable = MutableStateFlow(true)
-    private val sheetSync = MutableStateFlow<ConnectionSheetSync?>(null)
-    private var sheetChoice: SheetSyncSettings.Choice? = null
-    private var sheetRequest: Job? = null
     private val privacyRefreshing = MutableStateFlow(false)
     private val privacyUpdating = MutableStateFlow(false)
     private val privacyRefreshMutex = Mutex()
@@ -65,14 +58,12 @@ class ConnectionViewModel(
         customServices.observeEnabled(),
         changeable,
         privacy,
-        sheetSync,
-    ) { connected, canChange, sharing, sync ->
+    ) { connected, canChange, sharing ->
         ConnectionUiState(
             loaded = true,
             connected = connected,
             changeable = canChange,
             privacy = if (connected) sharing.toPrivacy() else ConnectionPrivacy.OnlyYou,
-            sheetSync = sync.takeIf { connected && canChange },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ConnectionUiState())
 
@@ -80,69 +71,11 @@ class ConnectionViewModel(
         viewModelScope.launch { changeable.value = customServices.isChangeable() }
         viewModelScope.launch {
             customServices.observeEnabled().distinctUntilChanged().collectLatest { enabled ->
-                sheetRequest?.cancel()
-                sheetChoice = null
-                sheetSync.value = null
                 if (enabled) {
-                    if (sheetSettings != null && customServices.isChangeable()) loadSheetSync()
                     refreshPrivacy()
                 } else {
                     privacyRefreshing.value = false
                     settings.disableSharingSettings()
-                }
-            }
-        }
-    }
-
-    /** A tap asks first. The switch keeps showing the confirmed value until the server answers. */
-    fun requestSheetSync(enabled: Boolean) {
-        val ready = sheetSync.value as? ConnectionSheetSync.Ready ?: return
-        if (ready.saving || ready.enabled == enabled || sheetChoice == null) return
-        sheetSync.value = ready.copy(confirming = true)
-    }
-
-    fun dismissSheetSync() {
-        val ready = sheetSync.value as? ConnectionSheetSync.Ready ?: return
-        if (ready.confirming) sheetSync.value = ready.copy(confirming = false)
-    }
-
-    fun confirmSheetSync() {
-        val ready = sheetSync.value as? ConnectionSheetSync.Ready ?: return
-        if (!ready.confirming || ready.saving) return
-        loadSheetSync(previous = sheetChoice ?: return)
-    }
-
-    fun retrySheetSync() {
-        if (sheetSync.value == ConnectionSheetSync.Failed) loadSheetSync()
-    }
-
-    /** A retry only reads: a timeout does not say whether the server already applied the write. */
-    private fun loadSheetSync(previous: SheetSyncSettings.Choice? = null) {
-        val provider = sheetSettings ?: return
-        sheetChoice = null
-        sheetSync.value = if (previous == null) ConnectionSheetSync.Loading
-        else ConnectionSheetSync.Ready(previous.enabled, saving = true)
-        sheetRequest = viewModelScope.launch {
-            if (!customServices.isChangeable() || !customServices.isEnabled()) {
-                sheetSync.value = null
-                return@launch
-            }
-            val result = try {
-                if (previous == null) provider.read() else provider.change(previous, !previous.enabled)
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (_: Exception) {
-                AppResult.Failure(AppError.Unknown())
-            }
-            ensureActive()
-            when (result) {
-                is AppResult.Success -> {
-                    sheetChoice = result.value
-                    sheetSync.value = ConnectionSheetSync.Ready(result.value.enabled)
-                }
-                is AppResult.Failure -> {
-                    sheetSync.value = ConnectionSheetSync.Failed
-                    if (previous != null) eventQueue.send(ConnectionEvent.ShowError(result.error))
                 }
             }
         }

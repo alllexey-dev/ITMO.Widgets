@@ -165,12 +165,6 @@ ITMO.Widgets (`ConnectionViewModel`):
   `PUT /api/users/me/consent` first, which enrolls the account on Backend.
 - `Что хранит сервер` opens a sheet (`ServicesStoredData`) that mirrors the
   Backend tables, with a link to the server code.
-- The optional `Синхронизация таблиц` control requires a separate confirmation,
-  even on an already connected phone. It appears only with a `SheetSyncSettings`
-  provider, not in demo or while disconnected. Neither the general opt-in nor
-  granting an agent access enables it. A failed write offers a read, not an
-  automatic repeat. Disabling erases the server copy, not local choices.
-  Until the server contract is available, only fixtures supply this control.
 - `Удалить аккаунт ITMO.Widgets` is shown with the switch off too, since an
   account may remain from an earlier connection, and opens the account
   deletion (below). The site's `/delete-account` stays the public request page

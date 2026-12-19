@@ -74,10 +74,6 @@ internal fun ConnectionEntry(key: AppRoutes.Settings, navigator: Nav3AppNavigato
             onConnectedChange = viewModel::setConnected,
             onAudience = viewModel::setAudience,
             onRetryPrivacy = viewModel::retryPrivacy,
-            onRequestSheetSync = viewModel::requestSheetSync,
-            onConfirmSheetSync = viewModel::confirmSheetSync,
-            onDismissSheetSync = viewModel::dismissSheetSync,
-            onRetrySheetSync = viewModel::retrySheetSync,
             onSource = { openLink(platform, view, ProjectLinks.SERVICES_SOURCE_URL) },
             onDeleteAccount = viewModel::deleteAccount,
         )
