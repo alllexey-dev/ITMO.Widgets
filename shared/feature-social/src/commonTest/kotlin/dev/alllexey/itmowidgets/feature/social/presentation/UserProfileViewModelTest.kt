@@ -113,6 +113,54 @@ class UserProfileViewModelTest {
     }
 
     @Test
+    fun aPullOnAPartialCardGetsContactsNowInsteadOfWaitingForOneMoreRetry() = runTest(main.dispatcher) {
+        val slow = CompletableDeferred<Unit>()
+        val social = FakeSocialRepository().apply { profiles = mapOf(5 to profile(5, RelationshipState.NONE)) }
+        val people = personRepository().apply { gate = { slow.await() } }
+        val model = viewModel(social, people)
+        val events = events(model)
+        runCurrent()
+        expireDeadline()
+        assertTrue(model.content().contactLines.all.isEmpty())
+
+        val newPhone = PersonContact(ContactKind.PHONE, "phone", "+7 812 000-00-01", "tel:+78120000001")
+        people.people = mapOf(5 to AppResult.Success(samplePerson(5).copy(contacts = listOf(newPhone))))
+        people.gate = {}
+        model.refresh(RefreshMode.Pull)
+        runCurrent()
+        slow.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(newPhone.value, model.content().contactLines.all.singleOrNull()?.contact?.value)
+        assertEquals(2, people.calls)
+        assertTrue(events.isEmpty())
+        assertEquals(false, model.isRefreshing)
+    }
+
+    @Test
+    fun repeatedPullsOnACachedCardReplaceTheEntryReadOnlyOnce() = runTest(main.dispatcher) {
+        val first = CompletableDeferred<Unit>()
+        val fresh = CompletableDeferred<Unit>()
+        val people = personRepository().apply { cached = mapOf(5 to samplePerson(5)); gate = { first.await() } }
+        val model = viewModel(people = people)
+        runCurrent()
+        assertTrue(model.content().contactLines.all.isEmpty())
+        people.gate = { fresh.await() }
+        repeat(3) {
+            model.refresh(RefreshMode.Pull)
+            runCurrent()
+        }
+        val callsBeforeReply = people.calls
+        assertTrue(model.isRefreshing)
+        first.complete(Unit)
+        fresh.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(2, callsBeforeReply)
+        assertEquals(2, people.calls)
+        assertEquals(false, model.isRefreshing)
+    }
+
+    @Test
     fun aPersonSeenInAListOpensWithContentAndTheNetworkOnlyUpdatesIt() = runTest(main.dispatcher) {
         val gate = CompletableDeferred<Unit>()
         val repository = FakeSocialRepository().apply {

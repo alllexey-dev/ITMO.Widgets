@@ -131,7 +131,11 @@ class UserProfileViewModel(
      * keep the order.
      */
     fun refresh(mode: RefreshMode) {
-        refreshes.launch(mode) { load() }
+        // A visible card can still be waiting for its initial directory read.
+        // Joining that read would defer a late phone number until a second pull.
+        // Replace only the silent load; repeated pulls share the fresh request.
+        val replaceEntry = mode == RefreshMode.Pull && !isRefreshing && uiState.value is UserProfileUiState.Content
+        refreshes.launch(if (replaceEntry) RefreshMode.Force else mode) { load() }
     }
 
     private suspend fun load(): Unit = coroutineScope {

@@ -172,6 +172,8 @@ positions, rooms, education), `SocialRepository.profile(isu)` (the ITMO.Widgets 
 and, for someone My ITMO lists a position for, `TeacherLessonsGateway.taughtBy(isu)` (the viewer's own lessons with
 them; the first positive answer is enough). Pull down on the card to refresh it on Android or iOS. Contacts reflect the My ITMO directory, which
 can lag behind an edit in ISU. Returning to the Profile tab reuses the latest contact kinds from the own card.
+If the initial lookup is still pending when the card appears, pulling starts a fresh request instead of
+waiting for a deferred reply. Repeated pulls during that refresh share one request.
 A card exists when either identity source succeeds. `userProfileUiState`
 builds it:
 
