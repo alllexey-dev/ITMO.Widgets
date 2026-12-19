@@ -161,6 +161,12 @@ internal class SheetScoresSheetAiFailedPreview {
     fun SheetScoresSheet() = SheetPreview(SheetScoresPreviewSamples.pickTotalAiFailed)
 }
 
+internal class SheetScoresSheetAiUnderReviewPreview {
+    @Preview(name = "ai-under-review")
+    @Composable
+    fun SheetScoresSheet() = SheetPreview(SheetScoresPreviewSamples.pickTotalAiUnderReview)
+}
+
 @Composable
 private fun SheetPreview(state: SheetScoresUiState) = ItmoPreview {
     val shape = ItmoTheme.shapes.extraLarge.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)

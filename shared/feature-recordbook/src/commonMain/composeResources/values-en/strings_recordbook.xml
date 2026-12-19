@@ -118,7 +118,10 @@
     <string name="sheet_ai_timeout">The analysis took too long, try again later</string>
     <string name="sheet_ai_insufficient">AI couldn’t work out how the points are calculated</string>
     <string name="sheet_ai_failed">Couldn’t analyze the spreadsheet</string>
-    <string name="sheet_ai_unavailable">Analysis isn’t available for this spreadsheet</string>
+    <string name="sheet_ai_under_review">The link is under review. Reopen “My points” once it’s published. For now, you can choose a column manually.</string>
+    <string name="sheet_ai_link_unavailable">Analysis needs a link shared with your class or everyone. Check the link’s status or choose a column manually.</string>
+    <string name="sheet_ai_not_sheet">The server didn’t recognize the published link as a Google spreadsheet. Check the link or choose a column manually.</string>
+    <string name="sheet_ai_unavailable">Analysis is unavailable right now. Try again later or choose a column manually.</string>
     <string name="sheet_ai_rate_limited">Too many analyses, try again in an hour</string>
     <string name="sheet_ai_not_applicable">The analysis doesn’t fit your row</string>
     <string name="links_all_count">All links, %1$d</string>

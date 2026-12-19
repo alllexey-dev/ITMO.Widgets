@@ -8,6 +8,8 @@ import dev.alllexey.itmowidgets.core.navigation.SheetScoresArgs.Step
 import dev.alllexey.itmowidgets.core.presentation.EventQueue
 import dev.alllexey.itmowidgets.core.presentation.RefreshMode
 import dev.alllexey.itmowidgets.core.resources.ResourceScope
+import dev.alllexey.itmowidgets.core.resources.SubjectLinkStatus
+import dev.alllexey.itmowidgets.core.resources.SubjectLinksRepository
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.toUiText
@@ -60,6 +62,7 @@ class SheetScoresViewModel(
     handle: SavedStateHandle,
     private val repository: SheetScoresRepository,
     private val rules: SheetRulesRepository,
+    private val links: SubjectLinksRepository,
 ) : ViewModel() {
     val scope = ResourceScope(
         checkNotNull(handle[SheetScoresArgs.SUBJECT_ID]),
@@ -191,7 +194,7 @@ class SheetScoresViewModel(
     fun analyze() {
         val link = linkId ?: return
         val review = _state.value as? SheetScoresUiState.PickTotal ?: return
-        if (review.ai == SheetAiState.Hidden || review.ai == SheetAiState.Running) return
+        if (!review.ai.canAsk || review.ai == SheetAiState.Running) return
         aiJob?.cancel()
         val known = proposal?.second?.formula ?: connectedAi
         _state.update { if (it is SheetScoresUiState.PickTotal) it.copy(ai = SheetAiState.Running, aiUnchanged = false) else it }
@@ -232,14 +235,22 @@ class SheetScoresViewModel(
 
     /**
      * The rule Backend already has for this sheet (`GET`, never an analysis): a known rule is on the AI card at once,
-     * and the chosen total while nothing else is. Anything else leaves the offer as it is, quietly.
+     * and the chosen total while nothing else is. Explain an ineligible link, but ignore transient read errors.
      */
     private fun readStoredRule() {
         val link = linkId ?: return
         if ((_state.value as? SheetScoresUiState.PickTotal)?.ai != SheetAiState.Offer) return
         aiJob = viewModelScope.launch {
-            val rule = (rules.state(link) as? SheetRuleResult.Ready)?.rule ?: return@launch
-            val result = propose(rule) ?: return@launch
+            val result = when (val answer = rules.state(link)) {
+                SheetRuleResult.LinkUnavailable, SheetRuleResult.NotSheet -> {
+                    _state.update {
+                        if (it is SheetScoresUiState.PickTotal && it.ai == SheetAiState.Offer) it.copy(ai = failure(answer)) else it
+                    }
+                    return@launch
+                }
+                is SheetRuleResult.Ready -> propose(answer.rule) ?: return@launch
+                else -> return@launch
+            }
             _state.update {
                 if (it !is SheetScoresUiState.PickTotal || it.ai != SheetAiState.Offer) return@update it
                 it.copy(aiRule = result, selection = it.selection ?: TotalOption.Ai.takeUnless { result.connected })
@@ -356,8 +367,21 @@ class SheetScoresViewModel(
         choice = choice,
         saved = saved,
         columns = columnsOf(book, cells),
-        ai = if (linkId != null && rules.available()) SheetAiState.Offer else SheetAiState.Hidden,
+        ai = initialAi(),
     )
+
+    // The owner sees an edit immediately, but Backend analyses only the approved revision, possibly another URL.
+    // Look up the exact link, including a stored connection's id. Never infer moderation from a missing link.
+    private suspend fun initialAi(): SheetAiState {
+        val id = linkId ?: return SheetAiState.Hidden
+        if (!rules.available()) return SheetAiState.Hidden
+        return when (links.peek(scope)?.mine?.firstOrNull { it.id == id }?.status) {
+            SubjectLinkStatus.PENDING -> blocked(RecordbookStrings.sheet_ai_under_review)
+            SubjectLinkStatus.HIDDEN, SubjectLinkStatus.REJECTED -> blocked(RecordbookStrings.sheet_ai_link_unavailable)
+            SubjectLinkStatus.PRIVATE -> SheetAiState.Hidden
+            SubjectLinkStatus.PUBLISHED, null -> SheetAiState.Offer
+        }
+    }
 
     private fun decide(book: SheetWorkbook, rows: List<SheetRowMatch>): SheetTotalDecision? =
         SheetTotals.decide(book.tabs.filter { tab -> rows.any { it.tab == tab.tab } }, rows)
@@ -389,12 +413,16 @@ class SheetScoresViewModel(
         SheetRuleResult.Pending -> failed(RecordbookStrings.sheet_ai_timeout)
         SheetRuleResult.Insufficient -> failed(RecordbookStrings.sheet_ai_insufficient)
         SheetRuleResult.Failed -> failed(RecordbookStrings.sheet_ai_failed)
+        SheetRuleResult.LinkUnavailable -> blocked(RecordbookStrings.sheet_ai_link_unavailable)
+        SheetRuleResult.NotSheet -> blocked(RecordbookStrings.sheet_ai_not_sheet)
         SheetRuleResult.Unavailable -> failed(RecordbookStrings.sheet_ai_unavailable)
         SheetRuleResult.RateLimited -> failed(RecordbookStrings.sheet_ai_rate_limited)
         SheetRuleResult.Offline -> failed(RecordbookStrings.sheet_scores_offline)
     }
 
     private fun failed(key: String) = SheetAiState.Failed(UiText.Res(key))
+
+    private fun blocked(key: String) = SheetAiState.Failed(UiText.Res(key), retryable = false)
 
     /**
      * The rule over this workbook and the own row, remembered for [save]; null (nothing remembered) for a rule naming a

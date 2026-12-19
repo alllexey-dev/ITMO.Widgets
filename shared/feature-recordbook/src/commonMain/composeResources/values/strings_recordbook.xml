@@ -120,7 +120,10 @@
     <string name="sheet_ai_timeout">Разбор затянулся, попробуйте позже</string>
     <string name="sheet_ai_insufficient">ИИ не понял, как считаются баллы</string>
     <string name="sheet_ai_failed">Не удалось разобрать таблицу</string>
-    <string name="sheet_ai_unavailable">Для этой таблицы разбор недоступен</string>
+    <string name="sheet_ai_under_review">Ссылка на проверке. После публикации откройте «Мои баллы» ещё раз. Пока можно выбрать столбец вручную.</string>
+    <string name="sheet_ai_link_unavailable">Для разбора нужна ссылка, опубликованная для потока или для всех. Проверьте её статус или выберите столбец вручную.</string>
+    <string name="sheet_ai_not_sheet">Сервер не распознал Google Таблицу по опубликованной ссылке. Проверьте ссылку или выберите столбец вручную.</string>
+    <string name="sheet_ai_unavailable">Сейчас разбор недоступен. Попробуйте позже или выберите столбец вручную.</string>
     <string name="sheet_ai_rate_limited">Слишком много разборов, попробуйте через час</string>
     <string name="sheet_ai_not_applicable">Разбор не подходит к вашей строке</string>
     <string name="links_all_count">Все ссылки, %1$d</string>

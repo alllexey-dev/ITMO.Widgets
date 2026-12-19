@@ -43,9 +43,16 @@ class SheetRulesRepositoryImpl(
     override suspend fun request(linkId: String): SheetRuleResult =
         call(linkId, SheetRuleResult.Ready(DemoRecordbook.sheetRule())) { api.requestSheetRule(it) }
 
-    override suspend fun state(linkId: String): SheetRuleResult = call(linkId, SheetRuleResult.Pending) { api.sheetRule(it) }
+    // Only GET unambiguously reports an unsupported URL on 409. POST also uses it when analysis is disabled.
+    override suspend fun state(linkId: String): SheetRuleResult =
+        call(linkId, SheetRuleResult.Pending, conflict = SheetRuleResult.NotSheet) { api.sheetRule(it) }
 
-    private suspend fun call(linkId: String, demoAnswer: SheetRuleResult, route: suspend (Uuid) -> SheetRuleResponse): SheetRuleResult {
+    private suspend fun call(
+        linkId: String,
+        demoAnswer: SheetRuleResult,
+        conflict: SheetRuleResult = SheetRuleResult.Unavailable,
+        route: suspend (Uuid) -> SheetRuleResponse,
+    ): SheetRuleResult {
         if (demo.isActive()) return demoAnswer
         if (!backend.mayCallBackend()) return SheetRuleResult.Unavailable
         val id = Uuid.parseOrNull(linkId) ?: return SheetRuleResult.Unavailable
@@ -54,7 +61,7 @@ class SheetRulesRepositoryImpl(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
-            error.toResult()
+            error.toResult(conflict)
         }
     }
 
@@ -74,10 +81,10 @@ class SheetRulesRepositoryImpl(
         }
     }
 
-    private fun Exception.toResult(): SheetRuleResult = when {
+    private fun Exception.toResult(conflict: SheetRuleResult): SheetRuleResult = when {
         isCausedByNetworkFailure() || this is BackendException.Transport -> SheetRuleResult.Offline
-        this is BackendException.NotFound -> SheetRuleResult.Unavailable
-        this is BackendException.Http && status == CONFLICT -> SheetRuleResult.Unavailable
+        this is BackendException.NotFound -> SheetRuleResult.LinkUnavailable
+        this is BackendException.Http && status == CONFLICT -> conflict
         this is BackendException.Http && status == TOO_MANY_REQUESTS -> SheetRuleResult.RateLimited
         else -> SheetRuleResult.Failed
     }

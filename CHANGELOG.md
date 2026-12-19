@@ -27,6 +27,8 @@ publication or deployment.
   sent, a passive one without a sound, so a later Backend can make those attempts quiet cards. When the extension's
   time runs out after My ITMO answered, the booking or refusal is shown instead of `Освободилось место на занятии`
   (#792) ([docs](docs/features/notifications.md#ios-sport-alert)).
+- Sheet scores: explain when a link is under review or no longer shared. Keep manual totals available and
+  avoid starting an analysis against an unpublished edit on Android and iOS.
 - Session on Android and iOS: while `Сдано N из M` shows in Зачётка, the hero also names the next exam or credit
   from the own schedule under it, `Ближайший экзамен` with the subject, `пт, 15 января, 10:00 · 1229, Ломо` and
   the consultation before it; a tap opens the subject. The subject page's `Баллы` lists that subject's exam or credit
