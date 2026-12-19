@@ -17,6 +17,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetChange
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetCheck
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetGrid
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetInspection
+import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetProjection
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetReading
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetRowMatch
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetRows
@@ -39,9 +40,12 @@ import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
@@ -81,6 +85,19 @@ class SheetScoresRepositoryImpl(
     )
 
     private var ticket: SheetSyncStep? = null
+    // One invalidation, not a queue of choices. The atomic file is the only
+    // source of edits, including after process death. The first collection
+    // reads the account even if no choice has been made on this phone.
+    private val syncWake = MutableSharedFlow<Unit>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+        .apply { tryEmit(Unit) }
+    internal val syncRequests: Flow<Unit> = syncWake.asSharedFlow()
+
+    private fun Snapshot.edit(scope: ResourceScope, score: SheetScore?, previous: SheetScore? = null): SheetSyncIndex? {
+        val index = sync ?: if (ownerKnown && ticket?.owner == owner && owner != null) {
+            SheetSyncIndex(generation = null, revision = 0, marks = emptyList())
+        } else return null
+        return index.edited(scope, owner, score, previous)
+    }
 
     private val state = MutableStateFlow<Snapshot?>(null)
 
@@ -145,7 +162,7 @@ class SheetScoresRepositoryImpl(
             val score = connection(scope, url, row, total, linkId, connectedAt = clock.now())
             val next = current.scores.filterNot { it.scope.key == scope.key } + score
             write(
-                started, current, next, sync = current.sync?.edited(scope, current.owner, score),
+                started, current, next, sync = current.edit(scope, score), userEdit = true,
                 ownerKnown = current.ownerKnown || next.size == 1,
             )
         }
@@ -163,7 +180,7 @@ class SheetScoresRepositoryImpl(
                 editedAt = clock.now(),
             )
             val next = current.scores.map { if (it === previous) score else it }
-            write(started, current, next, sync = current.sync?.edited(scope, current.owner, score, previous))
+            write(started, current, next, sync = current.edit(scope, score, previous), userEdit = true)
         }
     }
 
@@ -174,7 +191,7 @@ class SheetScoresRepositoryImpl(
             val current = loaded()
             if (current.scores.none { it.scope.key == scope.key }) return@withLock
             val next = current.scores.filterNot { it.scope.key == scope.key }
-            write(started, current, next, keepOnFailure = current.sync == null, sync = current.sync?.edited(scope, current.owner, null))
+            write(started, current, next, keepOnFailure = current.sync == null, sync = current.edit(scope, null), userEdit = true)
         }
     }
 
@@ -232,6 +249,10 @@ class SheetScoresRepositoryImpl(
         }
     }
 
+    internal suspend fun accepts(step: SheetSyncStep): Boolean = lock.withLock {
+        ticket === step && isCurrent(step.session, step.owner)
+    }
+
     /**
      * Consume one full reply. Return a conditional write only once its exact precondition is on disk.
      * Pass the returned step back with the next snapshot. No HTTP work takes place under the lock.
@@ -239,8 +260,8 @@ class SheetScoresRepositoryImpl(
     internal suspend fun applySync(
         step: SheetSyncStep,
         remote: RemoteSheets?,
-        scopes: Map<SheetSyncKey, ResourceScope>,
-        books: Map<String, SheetWorkbook>,
+        scope: suspend (SheetSyncKey) -> ResourceScope?,
+        workbook: suspend (SheetProjection) -> SheetWorkbook?,
         mode: SheetSyncMode = SheetSyncMode.REGULAR,
     ): SheetSyncStep? {
         if (remote == null || remote.context.ownerIsu != step.owner || remote.context.session != step.session) return null
@@ -251,7 +272,7 @@ class SheetScoresRepositoryImpl(
             state.value ?: return null
         }
         val update = withContext(dispatchers.default) {
-            reconcileSheets(before.scores, before.sync, remote, mode, scopes, books, clock.now())
+            reconcileSheets(before.scores, before.sync, remote, mode, scope, workbook, clock.now())
         } ?: return null
         return lock.withLock {
             if (ticket !== step || state.value !== before || !isCurrent(step.session, step.owner)) return@withLock null
@@ -340,6 +361,7 @@ class SheetScoresRepositoryImpl(
         next: List<SheetScore>,
         keepOnFailure: Boolean = false,
         sync: SheetSyncIndex? = current.sync,
+        userEdit: Boolean = false,
         // A read or an unrelated edit does not establish ownership of legacy rows.
         ownerKnown: Boolean = current.ownerKnown || next.isEmpty(),
     ): AppResult<Unit> {
@@ -356,8 +378,13 @@ class SheetScoresRepositoryImpl(
             if (!keepOnFailure) return AppResult.Failure(AppError.Unknown())
         }
         if (!isCurrent(started, current.owner)) return AppResult.Failure(AppError.Unauthorized)
+        // A concurrent grade refresh invalidates the plan as well. Wake the
+        // collector again in that case, but never turn a normal read into a save.
+        // applySync consumes its own ticket before committing the snapshot here.
+        val interruptedSync = ticket != null
         ticket = null
         state.value = Snapshot(current.owner, next, sync, ownerKnown)
+        if (userEdit || interruptedSync) syncWake.tryEmit(Unit)
         return AppResult.Success(Unit)
     }
 

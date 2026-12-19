@@ -54,6 +54,6 @@ choices. Never carry work across generations. Signing out clears local
 state, not the online account. An unavailable server never prevents
 local use.
 
-**Rollout.** The planner and local file support this lifecycle, but no
-transport is wired. No configuration is sent until the contract reaches
+**Rollout.** The collector, planner and local file support this lifecycle,
+but no transport is wired. No configuration is sent until the contract reaches
 Backend's dev branch, the client is synchronized under [0026](0026-core-2-backend-client.md), and the disclosure is in place.

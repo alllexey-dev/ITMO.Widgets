@@ -1,6 +1,5 @@
 package dev.alllexey.itmowidgets.feature.recordbook.data.sheets
 
-import dev.alllexey.itmowidgets.core.resources.GoogleSheetUrl
 import dev.alllexey.itmowidgets.core.resources.ResourceScope
 import dev.alllexey.itmowidgets.feature.recordbook.data.RecordbookStoreJson
 import dev.alllexey.itmowidgets.feature.recordbook.data.sheets.SheetSyncIndex.Kind
@@ -27,7 +26,7 @@ internal class SheetSyncStep(val owner: Int, val session: Long, val write: Sheet
 
 /** The owner is the file's owner. Only scope keys and progress go here, never a second copy of the choices. */
 @Serializable
-internal data class SheetSyncIndex(val generation: String, val revision: Long, val marks: List<Mark>) {
+internal data class SheetSyncIndex(val generation: String?, val revision: Long, val marks: List<Mark>) {
     @Serializable
     enum class Kind { CONFIRMED, SAVE, EDIT, IMPORT, REMOVE, LOCAL }
 
@@ -73,14 +72,14 @@ internal class SheetSyncUpdate(
     val write: SheetSyncAction.Write? = null,
 )
 
-/** Pure step. The caller supplies already downloaded workbooks and the local subject names. */
-internal fun reconcileSheets(
+/** Ask for a workbook only when this pass needs to verify a pending choice or restore a subject. */
+internal suspend fun reconcileSheets(
     scores: List<SheetScore>,
     previous: SheetSyncIndex?,
     remote: RemoteSheets,
     mode: SheetSyncMode,
-    scopes: Map<SheetSyncKey, ResourceScope>,
-    books: Map<String, SheetWorkbook>,
+    scope: suspend (SheetSyncKey) -> ResourceScope?,
+    workbook: suspend (SheetProjection) -> SheetWorkbook?,
     now: Instant,
 ): SheetSyncUpdate? {
     val context = remote.context
@@ -94,9 +93,14 @@ internal fun reconcileSheets(
     val generation = checkNotNull(context.generation)
     val old = previous?.takeIf { it.generation == generation.toString() }
     if (old != null && remote.revision < old.revision) return null
-    val marks = old?.marks.orEmpty().associateByTo(linkedMapOf()) { it.key }
+    // An explicit choice can race the first GET. A generation-less file can
+    // carry only new local saves, never receipts, deletes or attempted writes.
+    val queued = previous?.takeIf { it.generation == null && it.revision == 0L }?.marks.orEmpty()
+    if (queued.any { it.baseRevision != null || it.kind != Kind.SAVE && it.kind != Kind.LOCAL }) return null
+    val indexed = old?.marks ?: queued
+    val marks = indexed.associateByTo(linkedMapOf()) { it.key }
     val local = scores.associateByTo(linkedMapOf()) { SheetSyncKey(it.scope.subjectId, it.scope.periodKey) }
-    if (local.size != scores.size || marks.size != old?.marks.orEmpty().size) return null
+    if (local.size != scores.size || marks.size != indexed.size) return null
     // A restore-only pass can be the first sight of this generation. Remember
     // import candidates now, but let only a later writable pass upload them.
     val initial = remote.revision == 0L && (old == null || mode == SheetSyncMode.FIRST_AGENT)
@@ -139,6 +143,7 @@ internal fun reconcileSheets(
         }
     }
     val continuing = old == null || remote.revision == old.revision || completed != null
+    var readyToWrite = false
     for ((key, score) in local) {
         val existing = marks[key]
         if (existing?.kind == Kind.IMPORT && existing.baseRevision == null && !continuing) {
@@ -148,16 +153,23 @@ internal fun reconcileSheets(
         // A missing workbook is not a negative answer. Remember every eligible key at revision zero,
         // but only give the planner a proof after all of that key's tabs have been verified.
         if (initial && existing == null && SheetProjection.project(score, owner) != null) mark(key, Kind.IMPORT)
+        // A write changes the condition for the remaining keys. Verify those
+        // workbooks against the next snapshot, not against every earlier one.
+        if (mode == SheetSyncMode.RESTORE || readyToWrite) continue
         when (marks[key]?.kind) {
             Kind.IMPORT, Kind.SAVE, Kind.EDIT -> Unit
             else -> continue
         }
-        val id = GoogleSheetUrl.parse(score.url)?.spreadsheetId ?: continue
-        val workbook = books[id] ?: continue
-        val proof = SheetProjection.Verified.from(context, score, workbook)
+        // A successful write or a stale precondition needs reconciliation,
+        // not another public download to prove the same upload again.
+        if (existing?.baseRevision != null && existing.baseRevision < remote.revision) continue
+        val choice = SheetProjection.project(score, owner) ?: continue
+        val book = workbook(choice) ?: continue
+        val proof = SheetProjection.Verified.from(context, score, book)
         if (proof != null) {
             proofs[key] = proof
-        } else if (existing?.kind == Kind.EDIT && score.tabs.all { gid -> workbook.tabs.any { it.tab.gid == gid } }) {
+            readyToWrite = (remote.entries[key] as? RemoteSheet.Live)?.choice != choice
+        } else if (existing?.kind == Kind.EDIT && score.tabs.all { gid -> book.tabs.any { it.tab.gid == gid } }) {
             // A complete but ambiguous workbook no longer confirms that this is the same row.
             mark(key, Kind.SAVE, existing.baseRevision)
         }
@@ -181,10 +193,10 @@ internal fun reconcileSheets(
         pending += if (base == null) edit else edit.attempted(base)
     }
 
-    fun restore(key: SheetSyncKey, winner: SheetProjection) {
-        val subject = scopes[key] ?: return
-        val workbook = books[winner.sheetId] ?: return
-        val restored = winner.restore(owner, subject, workbook, now) ?: return
+    suspend fun restore(key: SheetSyncKey, winner: SheetProjection) {
+        val subject = scope(key) ?: return
+        val book = workbook(winner) ?: return
+        val restored = winner.restore(owner, subject, book, now) ?: return
         val current = local[key]?.let { SheetProjection.project(it, owner) }
         if (current != SheetProjection.project(restored, owner)) local[key] = restored
         mark(key, Kind.CONFIRMED)

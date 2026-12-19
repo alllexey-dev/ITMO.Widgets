@@ -263,7 +263,20 @@ does not reuse receipts, pending edits or attempts from the previous one.
   `applySync` accepts a complete snapshot, local subject scopes and fresh
   workbooks. A newer request, a local change or a session reset invalidates
   an outstanding reply. An absent, incomplete, older or unsupported snapshot
-  makes no changes. These methods have no HTTP client or background caller.
+  makes no changes.
+- The session's `SheetConnectionSync` collector starts with a read and
+  observes successful saves, edits and disconnects. It accepts a second
+  stream of wake-ups for foreground, reconnect and pairing changes.
+  Recheck the services gate, demo mode and current identity around each
+  exchange. Conflate wake-ups without cancelling an in-flight write.
+  There is no timer, approval screen or separate setting. The collector
+  is not installed until Core mirrors the Backend contract.
+- Before the first answer from Backend, a local save can record its key
+  without a generation. These markers cannot carry a deletion, receipt
+  or prior condition. An answer with no paired agent clears them.
+  Verify only the next writable choice and consult the local subject
+  names only for a restore. Workbook failures defer that choice, not
+  other subjects. Never keep a workbook in the sync index.
 - `FIRST_AGENT` stages existing choices by key only at revision zero.
   A missing workbook defers that key until a regular pass can verify it.
   Continue the batch across its own successful writes, not across another

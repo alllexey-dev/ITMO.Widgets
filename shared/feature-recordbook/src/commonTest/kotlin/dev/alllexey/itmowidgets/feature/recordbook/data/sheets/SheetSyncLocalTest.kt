@@ -6,6 +6,7 @@ import dev.alllexey.itmowidgets.core.resources.ResourceScope
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.session.CurrentUser
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
+import dev.alllexey.itmowidgets.core.testing.FakeBackendGate
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
 import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.StudyHalf
@@ -46,7 +47,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.ForwardingFileSystem
@@ -112,6 +116,14 @@ class SheetSyncLocalTest {
         SheetSyncContext(step.owner, generation, step.session), revision, entries.toMap(), complete = true,
     )
 
+    private suspend fun SheetScoresRepositoryImpl.applySync(
+        step: SheetSyncStep,
+        snapshot: RemoteSheets?,
+        scopes: Map<SheetSyncKey, ResourceScope>,
+        books: Map<String, SheetWorkbook>,
+        mode: SheetSyncMode = SheetSyncMode.REGULAR,
+    ) = applySync(step, snapshot, { scopes[it] }, { books[it.sheetId] }, mode)
+
     private fun send(step: SheetSyncStep) {
         val write = assertNotNull(step.write)
         assertEquals("\"$generation:$revision\"", write.ifMatch)
@@ -136,6 +148,247 @@ class SheetSyncLocalTest {
 
     private suspend fun SheetScoresRepositoryImpl.save(target: ResourceScope = scope, match: SheetRowMatch = row) {
         assertEquals(AppResult.Success(Unit), connect(target, url.tabUrl(42), match, total, null))
+    }
+
+    private val gate = FakeBackendGate(true, demo)
+    private val refresh = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val calls = mutableListOf<String>()
+    private val downloads = mutableListOf<String>()
+
+    private fun answer(step: SheetSyncStep): SheetSyncReply {
+        calls += when (step.write) {
+            null -> "read"
+            is SheetSyncAction.Upload -> "save"
+            is SheetSyncAction.DeleteRemote -> "delete"
+        }
+        if (step.write != null) send(step)
+        return SheetSyncReply.Snapshot(snapshot(step))
+    }
+
+    private fun automatic(
+        phone: SheetScoresRepositoryImpl,
+        exchange: suspend (SheetSyncStep) -> SheetSyncReply? = { answer(it) },
+    ) = SheetConnectionSync(phone, gate, demo, exchange, { scopes }) {
+        downloads += it.sheetId
+        books[it.sheetId]
+    }
+
+    @Test fun aPairedAgentNeedsNoSeparateActionToSyncConnectEditOrRemove() = runTest(dispatcher) {
+        val a = phone()
+        generation = null
+        backgroundScope.launch { automatic(a).run(refresh) }
+        testScheduler.runCurrent()
+        a.save()
+        testScheduler.runCurrent()
+        assertTrue(entries.isEmpty())
+        assertTrue(downloads.isEmpty())
+        assertNull(store("a").read()?.sync)
+        generation = Uuid.random()
+        refresh.emit(Unit)
+        testScheduler.runCurrent()
+        assertEquals(1L, revision)
+        assertEquals(listOf(url.spreadsheetId), downloads)
+        a.refresh(scope)
+        testScheduler.runCurrent()
+        assertEquals(listOf("read", "read", "read", "save"), calls)
+        a.changeTotal(scope, row, other, null)
+        testScheduler.runCurrent()
+        assertEquals(2L, revision)
+        assertEquals(other.formula, phone("b").let { it.sync(); it.observe().first().single().formula })
+        a.disconnect(scope)
+        testScheduler.runCurrent()
+        assertTrue(entries.isEmpty())
+        assertEquals(listOf("read", "save", "read", "delete"), calls.takeLast(4))
+        assertEquals(2, downloads.size)
+    }
+
+    @Test fun aSaveDuringTheFirstReadStillPublishesInAUsedGenerationAfterRestart() = runTest(dispatcher) {
+        val a = phone()
+        revision = 4
+        val delayed = CompletableDeferred<Unit>()
+        val run = backgroundScope.launch { automatic(a) { delayed.await(); answer(it) }.run(refresh) }
+        testScheduler.runCurrent()
+        a.save()
+        run.cancel()
+        testScheduler.runCurrent()
+        assertTrue(calls.isEmpty())
+        backgroundScope.launch { automatic(phone()).run(refresh) }
+        testScheduler.runCurrent()
+        assertEquals(listOf("read", "save"), calls)
+        assertEquals(setOf(key), entries.keys)
+        assertEquals(5L, revision)
+    }
+
+    @Test fun automaticallyRecoverFromOfflineSaveAndUnknownWriteOutcomeWithoutRepeatingIt() = runTest(dispatcher) {
+        var offline = false
+        val a = phone()
+        backgroundScope.launch {
+            automatic(a) {
+                if (offline) throw IOException("offline")
+                val response = answer(it)
+                if (it.write != null) throw IOException("lost reply")
+                response
+            }.run(refresh)
+        }
+        testScheduler.runCurrent()
+        offline = true
+        a.save()
+        testScheduler.runCurrent()
+        assertEquals("66", a.observe().first().single().value)
+        assertTrue(entries.isEmpty())
+        offline = false
+        refresh.emit(Unit)
+        testScheduler.runCurrent()
+        refresh.emit(Unit)
+        testScheduler.runCurrent()
+        assertEquals(listOf("read", "read", "save", "read"), calls)
+        assertEquals(1L, revision)
+        assertEquals(1, downloads.size)
+    }
+
+    @Test fun automaticSyncHonoursServicesDemoAndAccountChangesBetweenResponses() = runTest(dispatcher) {
+        val a = phone()
+        gate.optedIn.value = false
+        backgroundScope.launch { automatic(a).run(refresh) }
+        testScheduler.runCurrent()
+        a.save()
+        testScheduler.runCurrent()
+        demo.active.value = true
+        gate.optedIn.value = true
+        testScheduler.runCurrent()
+        assertTrue(calls.isEmpty())
+        demo.active.value = false
+        testScheduler.runCurrent()
+        assertEquals(listOf("read", "save"), calls)
+        val waiting = CompletableDeferred<Unit>()
+        val b = phone("b")
+        backgroundScope.launch { automatic(b) { waiting.await(); answer(it) }.run(refresh) }
+        testScheduler.runCurrent()
+        owner = 654321
+        waiting.complete(Unit)
+        testScheduler.runCurrent()
+        assertNull(store("b").read())
+        assertEquals(1, downloads.size)
+    }
+
+    @Test fun aBatchShouldNotDownloadEveryPendingWorkbookAfterEveryWrite() = runTest(dispatcher) {
+        val a = phone()
+        val another = GoogleSheetUrl(url.spreadsheetId + "-other", 42)
+        val more = books + (another.spreadsheetId to SheetWorkbook(another, listOf(SheetTabGrid(tab, grid))))
+        a.save()
+        a.connect(second, another.tabUrl(42), row, total, null)
+        backgroundScope.launch {
+            SheetConnectionSync(a, gate, demo, { answer(it) }, { error("no restoration needed") }) {
+                downloads += it.sheetId
+                more[it.sheetId]
+            }.run(refresh)
+        }
+        testScheduler.runCurrent()
+        assertEquals(listOf("read", "save", "save"), calls)
+        assertEquals(scopes.keys, entries.keys)
+        assertEquals(more.keys.toList(), downloads)
+        refresh.emit(Unit)
+        testScheduler.runCurrent()
+        assertEquals(more.keys.toList(), downloads)
+    }
+
+    @Test fun aConflictRereadsAndAdoptsTheOtherPhonesChoiceWithoutRepeatingOurWrite() = runTest(dispatcher) {
+        val a = phone()
+        val b = phone("b")
+        backgroundScope.launch {
+            automatic(a) { request ->
+                if (request.write == null) answer(request) else {
+                    calls += "conflict"
+                    b.sync()
+                    b.connect(scope, url.tabUrl(42), row, other, null)
+                    b.sync()
+                    SheetSyncReply.Conflict
+                }
+            }.run(refresh)
+        }
+        testScheduler.runCurrent()
+        a.save()
+        testScheduler.runCurrent()
+        assertEquals(listOf("read", "read", "conflict", "read"), calls)
+        assertEquals(1L, revision)
+        assertEquals(other.formula, a.observe().first().single().formula)
+        assertEquals("81", a.observe().first().single().baseline)
+    }
+
+    @Test fun unchangedRevisionAfterConflictDoesNotLoopOrRepeatTheSave() = runTest(dispatcher) {
+        val a = phone()
+        backgroundScope.launch {
+            automatic(a) { request ->
+                if (request.write == null) answer(request) else {
+                    calls += "conflict"
+                    SheetSyncReply.Conflict
+                }
+            }.run(refresh)
+        }
+        testScheduler.runCurrent()
+        a.save()
+        testScheduler.runCurrent()
+        assertEquals(listOf("read", "read", "conflict", "read"), calls)
+        assertEquals(0L, revision)
+        assertEquals("66", a.observe().first().single().value)
+    }
+
+    @Test fun aReplacementDuringVerificationDoesNotSendTheSupersededChoice() = runTest(dispatcher) {
+        val a = phone()
+        val ready = CompletableDeferred<Unit>()
+        backgroundScope.launch {
+            SheetConnectionSync(a, gate, demo, { answer(it) }, { scopes }) {
+                ready.await()
+                books[it.sheetId]
+            }.run(refresh)
+        }
+        testScheduler.runCurrent()
+        a.save()
+        testScheduler.runCurrent()
+        a.changeTotal(scope, row, other, null)
+        ready.complete(Unit)
+        testScheduler.runCurrent()
+        assertEquals(1L, revision)
+        val b = phone("b")
+        b.sync()
+        assertEquals(other.formula, b.observe().first().single().formula)
+    }
+
+    @Test fun replacingTheChoiceWithSomebodyElsesRowDoesNotSendOrRemoveAnything() = runTest(dispatcher) {
+        val a = phone()
+        backgroundScope.launch { automatic(a).run(refresh) }
+        testScheduler.runCurrent()
+        a.save()
+        testScheduler.runCurrent()
+        a.save(match = row.copy(key = "654321"))
+        testScheduler.runCurrent()
+        assertEquals(1L, revision)
+        assertEquals(1, downloads.size)
+        assertEquals(setOf(key), entries.keys)
+        assertEquals("654321", a.observe().first().single().rowKey)
+    }
+
+    @Test fun readingTheNewTotalWhileTheWorkbookIsBeingVerifiedCannotStrandTheSave() = runTest(dispatcher) {
+        val a = phone()
+        val ready = CompletableDeferred<Unit>()
+        backgroundScope.launch {
+            SheetConnectionSync(a, gate, demo, { answer(it) }, { scopes }) {
+                ready.await()
+                books[it.sheetId]
+            }.run(refresh)
+        }
+        testScheduler.runCurrent()
+        a.save()
+        testScheduler.runCurrent()
+        a.refresh(scope)
+        ready.complete(Unit)
+        testScheduler.runCurrent()
+        assertEquals(1L, revision)
+        assertEquals("72", a.observe().first().single().value)
+        val previous = calls.toList()
+        a.refresh(scope)
+        testScheduler.runCurrent()
+        assertEquals(previous, calls)
     }
 
     @Test fun connectChangeRestoreAndDisconnectSurviveRestartsWithoutBaselineNews() = runTest(dispatcher) {
