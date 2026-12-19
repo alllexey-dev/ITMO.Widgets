@@ -33,6 +33,9 @@ green, as in the recordbook.
   hides the lessons the viewer can neither sign up for nor queue for and keeps the own ones; `Есть места` keeps those
   bookable now and the own ones. Every filter starts off. A clash with an own lesson (MyITMO's `intersection`) names
   the lesson from the timetable cache (`DayLessonsGateway`); it only warns, never blocks.
+- Search includes an own booking or active queue even outside free attendance when the catalog contains the lesson.
+  A queue bound to a published lesson uses that lesson's id even after the prototype leaves the catalog. Resetting
+  an empty result clears the search and filters but keeps the day; resetting the filter sheet keeps the search.
 - The week strip runs from the current week to the week of the catalog's last lesson, published or predicted, at
   least to the next week and at most five weeks ahead (`MAX_WEEKS_FORWARD`). My ITMO publishes about two weeks ahead
   and answers `/api/sport/sign/schedule` with everything published from `date_start`, ignoring `date_end`; the

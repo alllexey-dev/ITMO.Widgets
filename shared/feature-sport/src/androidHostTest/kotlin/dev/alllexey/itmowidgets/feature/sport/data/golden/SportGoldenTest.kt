@@ -9,6 +9,8 @@ import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
 import dev.alllexey.itmowidgets.feature.sport.data.MainDispatcherRule
 import dev.alllexey.itmowidgets.feature.sport.data.golden.SportGolden.assertGolden
 import dev.alllexey.itmowidgets.feature.sport.data.golden.SportGoldenHarness.Companion.NETWORK
+import dev.alllexey.itmowidgets.feature.sport.presentation.common.SportBookingAction
+import dev.alllexey.itmowidgets.feature.sport.presentation.common.bookingConditions
 import java.io.File
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
@@ -56,6 +58,51 @@ class SportGoldenTest {
             "time slots" to harness.schedule.observeSportTimeSlots().first(),
             "requests" to harness.requests
         )
+    }
+
+    @Test
+    fun `restricted lessons stay hidden except for my actual booking and active queue without new sign-up offers`() = runTest {
+        val harness = harness().apply {
+            myItmo["GET /api/sport/sign/schedule"] = myItmoFixture("schedule.json")
+                .replace("\"lesson_level\": 1", "\"lesson_level\": 3")
+                .replace("{\"can_sign_in\": false, \"unavailable_reasons\": [\"synthetic_reason\"]}", "{\"can_sign_in\": true, \"unavailable_reasons\": []}")
+                .replace("500001", "9001")
+            backend["GET /api/sport/free-sign/entry/my"] = contractFixture("http/sport-free-sign/mySportFreeSignEntries.json")
+            backend["GET /api/sport/auto-sign/entry/my"] = """{"success":true,"data":[],"error":null}"""
+        }
+        harness.schedule.refreshSportSchedule()
+        harness.data.refreshSportQueueEntries()
+        harness.data.refreshSportQueues()
+        harness.data.refreshFriendsBookings()
+
+        val lessons = harness.schedule.observeSportSchedule().first().valueOrNull().orEmpty()
+        assertEquals(listOf(9001L, STANDARDS_LESSON), lessons.map { it.lessonId })
+        // A later closed entry in the history of the same lesson must not replace the live queue.
+        assertEquals(11L, lessons.first().signEntry?.id)
+        assertEquals(SportBookingAction.CANCEL_AUTO, lessons.first().bookingConditions().evaluate(time.now()).action)
+        assertEquals(SportBookingAction.CANCEL, lessons.last().bookingConditions().evaluate(time.now()).action)
+        assertEquals(0, harness.schedule.observeSportCatalog().first().valueOrNull()?.size)
+
+        harness.backend["GET /api/sport/free-sign/entry/my"] = """{"success":true,"data":[],"error":null}"""
+        harness.data.refreshSportQueueEntries()
+        assertEquals(listOf(STANDARDS_LESSON), harness.schedule.observeSportSchedule().first().valueOrNull()?.map { it.lessonId })
+    }
+
+    @Test
+    fun `a bound auto queue stays on the real lesson after its prototype left the catalog`() = runTest {
+        val harness = harness().apply {
+            myItmo["GET /api/sport/sign/schedule"] = myItmoFixture("schedule.json").replace("500001", "9001")
+            backend["GET /api/sport/free-sign/entry/my"] = """{"success":true,"data":[],"error":null}"""
+            backend["GET /api/sport/auto-sign/entry/my"] = contractFixture("http/sport-auto-sign/mySportAutoSignEntries.json")
+        }
+        harness.schedule.refreshSportSchedule()
+        harness.data.refreshSportQueueEntries()
+        harness.data.refreshSportQueues()
+        harness.data.refreshFriendsBookings()
+
+        val lessons = harness.schedule.observeSportSchedule().first().valueOrNull().orEmpty()
+        assertEquals(22L, lessons.single { it.isLessonReal && it.lessonId == 9001L }.signEntry?.id)
+        assertEquals(null, lessons.single { !it.isLessonReal }.signEntry)
     }
 
     @Test
