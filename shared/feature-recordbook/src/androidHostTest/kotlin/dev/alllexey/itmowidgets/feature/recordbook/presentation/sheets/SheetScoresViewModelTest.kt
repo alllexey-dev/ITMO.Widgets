@@ -4,9 +4,15 @@ import androidx.lifecycle.SavedStateHandle
 import dev.alllexey.itmowidgets.core.navigation.SheetScoresArgs
 import dev.alllexey.itmowidgets.core.navigation.SheetScoresArgs.Step
 import dev.alllexey.itmowidgets.core.presentation.RefreshMode
+import dev.alllexey.itmowidgets.core.resources.LinkVisibility
 import dev.alllexey.itmowidgets.core.resources.ResourceScope
+import dev.alllexey.itmowidgets.core.resources.SubjectLinkStatus
+import dev.alllexey.itmowidgets.core.resources.SubjectLinksState
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.testing.FakeSubjectLinksRepository
+import dev.alllexey.itmowidgets.core.testing.linksSnapshot
+import dev.alllexey.itmowidgets.core.testing.subjectLink
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.feature.recordbook.FakeSheetRulesRepository
@@ -61,6 +67,7 @@ class SheetScoresViewModelTest {
     private val repository = FakeSheetScoresRepository()
     private val scope = ResourceScope(1, "Тестовый предмет", "2026-1")
     private val rules = FakeSheetRulesRepository()
+    private val links = FakeSubjectLinksRepository()
     private val grades = SheetTab(22, "P3110")
     private val linkId = "00000000-0000-0000-0000-000000000042"
 
@@ -77,6 +84,7 @@ class SheetScoresViewModelTest {
         ),
         repository,
         rules,
+        links,
     )
 
     private fun ref(column: Int, path: String, gid: Long = 22) = SheetCellRef(gid, SheetColumnRef(path, column))
@@ -375,6 +383,75 @@ class SheetScoresViewModelTest {
         off.analyze()
         runCurrent()
         assertTrue(rules.requests.isEmpty())
+    }
+
+    private fun ownLink(status: SubjectLinkStatus) {
+        val link = subjectLink(linkId, visibility = LinkVisibility.FLOW, status = status).copy(scope = scope, url = TEST_SHEET_URL)
+        links.state.value = SubjectLinksState.Content(linksSnapshot(mine = listOf(link)))
+    }
+
+    @Test fun `a new link under review explains the wait without losing a manual choice or the link id`() = runTest(main.dispatcher) {
+        ownLink(SubjectLinkStatus.PENDING)
+        repository.inspections += ready(only("no_total.csv"))
+        val vm = model(link = linkId)
+        runCurrent()
+
+        val picker = vm.pickTotal()
+        assertEquals(UiText.Res(RecordbookStrings.sheet_ai_under_review), picker.aiCard?.subtitle)
+        assertNull(picker.aiCard?.ask)
+        vm.analyze()
+        runCurrent()
+        assertEquals(0, rules.reads)
+        assertTrue(rules.requests.isEmpty())
+        vm.openColumns()
+        vm.pickColumn(picker.cells.first { it.column == 2 })
+        vm.save()
+        runCurrent()
+        assertEquals(linkId, repository.connected.single().linkId)
+        assertEquals(TotalChoice.MANUAL, repository.connected.single().choice)
+
+        ownLink(SubjectLinkStatus.PUBLISHED)
+        repository.inspections += ready(only("no_total.csv"))
+        val reopened = model(Step.TOTAL)
+        runCurrent()
+        assertEquals(SheetAiState.Offer, reopened.pickTotal().ai)
+        assertEquals(1, rules.reads)
+    }
+
+    @Test fun `a link under review keeps a connected AI total but cannot recalculate it`() = runTest(main.dispatcher) {
+        ownLink(SubjectLinkStatus.PENDING)
+        repository.scores.value = listOf(sheetScore().copy(linkId = linkId, choice = TotalChoice.AI))
+        repository.inspections += ready(testWorkbook())
+        rules.stored = SheetRuleResult.Ready(rule)
+        val vm = model(Step.TOTAL)
+        runCurrent()
+
+        val card = vm.pickTotal().aiCard!!
+        assertEquals(UiText.Res(RecordbookStrings.sheet_ai_under_review), card.status)
+        assertEquals("66,3", card.value)
+        assertTrue(card.selected)
+        assertNull(card.ask)
+        assertEquals(0, rules.reads)
+        assertEquals(TotalAction.DONE, vm.pickTotal().action)
+    }
+
+    @Test fun `a missing or unsupported published link is explained on opening without guessing moderation`() = runTest(main.dispatcher) {
+        for ((result, message) in listOf(
+            SheetRuleResult.LinkUnavailable to RecordbookStrings.sheet_ai_link_unavailable,
+            SheetRuleResult.NotSheet to RecordbookStrings.sheet_ai_not_sheet,
+        )) {
+            repository.inspections += ready(only("no_total.csv"))
+            rules.stored = result
+            val vm = model(link = linkId)
+            runCurrent()
+            assertEquals(UiText.Res(message), vm.pickTotal().aiCard?.subtitle)
+            assertNull(vm.pickTotal().aiCard?.ask)
+            vm.analyze()
+            runCurrent()
+            assertTrue(rules.requests.isEmpty())
+            vm.openColumns()
+            assertEquals(TotalPage.COLUMNS, vm.pickTotal().page)
+        }
     }
 
     @Test fun `a shared link offers AI and a pending analysis is polled until its rule is proposed`() = runTest(main.dispatcher) {

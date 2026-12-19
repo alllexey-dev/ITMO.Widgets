@@ -165,10 +165,14 @@ one screen that saves and two pages (`TotalPage`):
 ## AI rule
 
 - The AI shows only with a link id and `SheetRulesRepository.available()` (the services opt-in, or the demo session).
-- Opening the total reads the rule Backend already has: `GET /api/links/{id}/sheet-rule` once, which never starts an
+- For the owner's own link, the sheet checks the cached review status by link id first. While the link is under
+  review it explains when to try again; a rejected or hidden link explains the publication requirement. Neither
+  reads nor asks for a rule: Backend might still return a rule for a previously approved URL. A private link has
+  no offer. The saved total, the link id and manual column selection are independent of moderation.
+- Otherwise opening the total reads the rule Backend already has: `GET /api/links/{id}/sheet-rule` once, which never starts an
   analysis. A usable rule (`READY`, or a stale one sent with `PENDING`/`RUNNING` while Backend checks it) is on the AI
-  card at once, and the chosen total only while nothing else is; anything else (none yet, a failure, no connection)
-  leaves the card as it is, without a message. Backend keeps one rule per sheet, so every student of the flow and
+  card at once, and the chosen total only while nothing else is. A missing rule or a transient error leaves the
+  offer in place. Backend keeps one rule per sheet, so every student of the flow and
   every later opening reuse it.
 - Only an explicit tap asks for an analysis: `Посчитать с ИИ` on the card without a rule, or `Пересчитать` on the
   card with one. It posts `POST /api/links/{id}/sheet-rule` (Backend queues an analysis only for a sheet without a verdict or
@@ -188,7 +192,10 @@ one screen that saves and two pages (`TotalPage`):
   again keeps the choice (the AI's total stays chosen, a total chosen by hand stays as it is). `Сохранить` saves it
   (choice `AI`); another total chosen over it drops nothing and saves nothing of it. The connected AI rule read again
   is that total, not another one: the card stands for the connected total, and `Готово` closes.
-- INSUFFICIENT, FAILED, 404 or 409 (not shared, not a sheet, the feature off), 429, no connection, a rule naming what
+- A 404 explains that analysis needs a published link, without guessing its review status. A 409 on `GET` means
+  Backend did not recognise the published URL as a sheet. Both replace the action with advice on manual selection.
+  A 409 on `POST` can also mean analysis is disabled, so the message offers a later retry instead.
+- INSUFFICIENT, FAILED, 429, no connection, a rule naming what
   the device does not see, or still pending after 3 minutes: a short Russian line on the AI card, whose button asks
   again.
 

@@ -2701,6 +2701,30 @@
         }
       }
     },
+    "sheet_ai_link_unavailable" : {
+      "comment" : "Generated from strings_recordbook.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analysis needs a link shared with your class or everyone. Check the link’s status or choose a column manually."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для разбора нужна ссылка, опубликованная для потока или для всех. Проверьте её статус или выберите столбец вручную."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для разбора нужна ссылка, опубликованная для потока или для всѣхъ. Провѣрьте ея состояніе или выберите столбецъ вручную."
+          }
+        }
+      }
+    },
     "sheet_ai_more" : {
       "comment" : "Generated from strings_recordbook.xml",
       "extractionState" : "manual",
@@ -2745,6 +2769,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разборъ не подходитъ къ вашей строкѣ"
+          }
+        }
+      }
+    },
+    "sheet_ai_not_sheet" : {
+      "comment" : "Generated from strings_recordbook.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server didn’t recognize the published link as a Google spreadsheet. Check the link or choose a column manually."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не распознал Google Таблицу по опубликованной ссылке. Проверьте ссылку или выберите столбец вручную."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серверъ не распозналъ вѣдомость Google по опубликованной ссылкѣ. Провѣрьте ссылку или выберите столбецъ вручную."
           }
         }
       }
@@ -2876,19 +2924,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analysis isn’t available for this spreadsheet"
+            "value" : "Analysis is unavailable right now. Try again later or choose a column manually."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для этой таблицы разбор недоступен"
+            "value" : "Сейчас разбор недоступен. Попробуйте позже или выберите столбец вручную."
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для сей вѣдомости разборъ недоступенъ"
+            "value" : "Сейчасъ разборъ недоступенъ. Попробуйте позднѣе или выберите столбецъ вручную."
           }
         }
       }
@@ -2913,6 +2961,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Формула не измѣнилась"
+          }
+        }
+      }
+    },
+    "sheet_ai_under_review" : {
+      "comment" : "Generated from strings_recordbook.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link is under review. Reopen “My points” once it’s published. For now, you can choose a column manually."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка на проверке. После публикации откройте «Мои баллы» ещё раз. Пока можно выбрать столбец вручную."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка на провѣркѣ. Послѣ публикаціи откройте «Мои баллы» ещё разъ. Пока можно выбрать столбецъ вручную."
           }
         }
       }
