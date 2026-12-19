@@ -66,16 +66,16 @@ internal data class SheetProjection(
         format == FORMAT && subjectId > 0 && PERIOD.matches(periodKey) &&
             SHEET_ID.matches(sheetId) && linkId != Uuid.NIL && tabGid in TAB_IDS && keyColumn in COLUMNS
 
-    /** A short-lived proof for this exact choice and consent. Does not retain the workbook or a row. */
-    class Verified private constructor(private val consent: SheetSyncConsent, val choice: SheetProjection) {
-        fun matches(current: SheetSyncConsent, candidate: SheetProjection): Boolean = consent == current && choice == candidate
+    /** A short-lived proof for this exact choice and context. Does not retain the workbook or a row. */
+    class Verified private constructor(private val context: SheetSyncContext, val choice: SheetProjection) {
+        fun matches(current: SheetSyncContext, candidate: SheetProjection): Boolean = context == current && choice == candidate
 
         companion object {
-            fun from(consent: SheetSyncConsent, score: SheetScore, workbook: SheetWorkbook?): Verified? = confirmed {
-                require(consent.active && workbook != null)
-                val choice = requireNotNull(project(score, consent.ownerIsu))
-                choice.bind(consent.ownerIsu, workbook)
-                Verified(consent, choice)
+            fun from(context: SheetSyncContext, score: SheetScore, workbook: SheetWorkbook?): Verified? = confirmed {
+                require(context.active && workbook != null)
+                val choice = requireNotNull(project(score, context.ownerIsu))
+                choice.bind(context.ownerIsu, workbook)
+                Verified(context, choice)
             }
         }
     }

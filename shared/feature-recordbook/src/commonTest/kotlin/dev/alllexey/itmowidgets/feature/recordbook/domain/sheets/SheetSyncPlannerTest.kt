@@ -15,7 +15,7 @@ import kotlin.uuid.Uuid
 class SheetSyncPlannerTest {
     private val generation = Uuid.parse("00000000-0000-4000-8000-000000000007")
     private val next = Uuid.parse("00000000-0000-4000-8000-000000000008")
-    private val consent = SheetSyncConsent(123456, generation, enabled = true, session = 1)
+    private val context = SheetSyncContext(123456, generation, session = 1)
     private val at = Instant.fromEpochMilliseconds(1_800_000_000_000)
     private val before = at - 1.milliseconds
     private val after = at + 1.milliseconds
@@ -35,31 +35,31 @@ class SheetSyncPlannerTest {
     )
 
     private val book = SheetWorkbook(assertNotNull(GoogleSheetUrl.parse(score.url)), listOf(tab()))
-    private val proof = assertNotNull(SheetProjection.Verified.from(consent, score, book))
-    private val projection = assertNotNull(SheetProjection.project(score, consent.ownerIsu))
+    private val proof = assertNotNull(SheetProjection.Verified.from(context, score, book))
+    private val projection = assertNotNull(SheetProjection.project(score, context.ownerIsu))
     private val other = projection.copy(choice = TotalChoice.MANUAL)
-    private val saved: PendingSheetEdit = assertNotNull(PendingSheetEdit.saved(consent, score))
-    private val deleted: PendingSheetEdit = assertNotNull(PendingSheetEdit.removed(consent, score, receipt))
-    private val local = LocalSheets(consent, listOf(score), verified = mapOf(key to proof), receipts = setOf(receipt))
+    private val saved: PendingSheetEdit = assertNotNull(PendingSheetEdit.saved(context, score))
+    private val deleted: PendingSheetEdit = assertNotNull(PendingSheetEdit.removed(context, score, receipt))
+    private val local = LocalSheets(context, listOf(score), verified = mapOf(key to proof), receipts = setOf(receipt))
     private val edited = local.copy(pending = listOf(saved))
-    private val absent = LocalSheets(consent, emptyList())
+    private val absent = LocalSheets(context, emptyList())
     private val removed: LocalSheets = absent.copy(pending = listOf(deleted))
 
     private fun server(entry: RemoteSheet? = null, revision: Long = 7) =
-        RemoteSheets(consent, revision, if (entry == null) emptyMap() else mapOf(key to entry), complete = true)
+        RemoteSheets(context, revision, if (entry == null) emptyMap() else mapOf(key to entry), complete = true)
 
     private fun plan(
         source: LocalSheets,
         remote: RemoteSheet? = null,
         mode: SheetSyncMode = SheetSyncMode.REGULAR,
         revision: Long = 7,
-    ) = SheetSyncPlanner.plan(consent, source, server(remote, revision), mode).actionsFor(consent)[key]
+    ) = SheetSyncPlanner.plan(context, source, server(remote, revision), mode).actionsFor(context)[key]
 
     @Test
-    fun onlyExplicitOptInAndCurrentPendingSavesUploadAnExistingChoice() {
+    fun onlyFirstAgentAndCurrentPendingSavesUploadAnExistingChoice() {
         val unsynced = local.copy(receipts = emptySet())
         assertNull(plan(unsynced))
-        val initial = assertIs<SheetSyncAction.Upload>(plan(unsynced, mode = SheetSyncMode.INITIAL_OPT_IN, revision = 0))
+        val initial = assertIs<SheetSyncAction.Upload>(plan(unsynced, mode = SheetSyncMode.FIRST_AGENT, revision = 0))
         assertEquals(projection, initial.choice)
         assertEquals("\"$generation:0\"", initial.ifMatch)
         assertEquals(projection, assertIs<SheetSyncAction.Upload>(plan(edited)).choice)
@@ -69,7 +69,7 @@ class SheetSyncPlannerTest {
     }
 
     @Test
-    fun uploadsRequireAUniqueOwnerInAFreshWorkbookEvenAtFirstOptIn() {
+    fun uploadsRequireAUniqueOwnerInAFreshWorkbookEvenAtFirstAgent() {
         val own = listOf("123456", "71")
         for (invalid in listOf(
             null, book.copy(tabs = emptyList()), book.copy(url = GoogleSheetUrl("another_sheet_id_12345", 42)),
@@ -77,14 +77,15 @@ class SheetSyncPlannerTest {
             book.copy(tabs = listOf(tab(42, own, own))),
             book.copy(tabs = listOf(tab(42, listOf("123456", "654321")))),
             book.copy(tabs = listOf(tab(42), tab(42))),
-        )) assertNull(SheetProjection.Verified.from(consent, score, invalid))
-        val legacy = LocalSheets(consent, listOf(score))
-        assertNull(plan(legacy, mode = SheetSyncMode.INITIAL_OPT_IN))
+        )) assertNull(SheetProjection.Verified.from(context, score, invalid))
+        val legacy = LocalSheets(context, listOf(score))
+        assertNull(plan(legacy, mode = SheetSyncMode.FIRST_AGENT, revision = 0))
         assertNull(plan(legacy, RemoteSheet.Live(other)))
         assertNull(plan(edited.copy(verified = emptyMap())))
-        assertNull(plan(legacy.copy(verified = emptyMap()), mode = SheetSyncMode.INITIAL_OPT_IN))
+        assertNull(plan(legacy.copy(verified = emptyMap()), mode = SheetSyncMode.FIRST_AGENT, revision = 0))
         val checked = legacy.copy(verified = mapOf(key to proof))
-        assertIs<SheetSyncAction.Upload>(plan(checked, mode = SheetSyncMode.INITIAL_OPT_IN))
+        assertNull(plan(checked, mode = SheetSyncMode.FIRST_AGENT, revision = 2))
+        assertIs<SheetSyncAction.Upload>(plan(checked, mode = SheetSyncMode.FIRST_AGENT, revision = 0))
     }
 
     @Test
@@ -94,22 +95,22 @@ class SheetSyncPlannerTest {
             formula = SheetFormula.sum(listOf(cell, cell.copy(gid = 43))),
             official = SheetFormula.Direct(cell.copy(gid = 44)),
         )
-        assertNull(SheetProjection.Verified.from(consent, multi, book))
+        assertNull(SheetProjection.Verified.from(context, multi, book))
         val all = book.copy(tabs = listOf(tab(), tab(43), tab(44)))
-        assertNotNull(SheetProjection.Verified.from(consent, multi, all))
+        assertNotNull(SheetProjection.Verified.from(context, multi, all))
         for (gid in listOf(42L, 43L, 44L)) {
             val duplicate = tab(gid, listOf("123456", "71"), listOf("123456", "82"))
             val partial = all.copy(tabs = all.tabs.filterNot { it.tab.gid == gid })
-            assertNull(SheetProjection.Verified.from(consent, multi, partial))
-            assertNull(SheetProjection.Verified.from(consent, multi, partial.copy(tabs = partial.tabs + duplicate)))
+            assertNull(SheetProjection.Verified.from(context, multi, partial))
+            assertNull(SheetProjection.Verified.from(context, multi, partial.copy(tabs = partial.tabs + duplicate)))
         }
-        for (otherConsent in listOf(consent.copy(generation = next), consent.copy(session = 2))) {
-            val old = assertNotNull(SheetProjection.Verified.from(otherConsent, score, book))
+        for (otherContext in listOf(context.copy(generation = next), context.copy(session = 2))) {
+            val old = assertNotNull(SheetProjection.Verified.from(otherContext, score, book))
             assertNull(plan(edited.copy(verified = mapOf(key to old))))
         }
-        assertNull(SheetProjection.Verified.from(consent.copy(enabled = false), score, book))
-        assertNull(SheetProjection.Verified.from(consent.copy(ownerIsu = 654321), score, book))
-        assertNull(plan(local.copy(scores = listOf(multi), receipts = emptySet()), mode = SheetSyncMode.INITIAL_OPT_IN))
+        assertNull(SheetProjection.Verified.from(context.copy(generation = null), score, book))
+        assertNull(SheetProjection.Verified.from(context.copy(ownerIsu = 654321), score, book))
+        assertNull(plan(local.copy(scores = listOf(multi), receipts = emptySet()), mode = SheetSyncMode.FIRST_AGENT))
     }
 
     @Test
@@ -120,7 +121,7 @@ class SheetSyncPlannerTest {
         for (wrong in listOf(
             null, receipt.copy(ownerIsu = 654321), receipt.copy(generation = next),
             receipt.copy(key = key.copy(subjectId = 8)),
-        )) assertNull(PendingSheetEdit.removed(consent, score, wrong))
+        )) assertNull(PendingSheetEdit.removed(context, score, wrong))
     }
 
     @Test
@@ -142,7 +143,7 @@ class SheetSyncPlannerTest {
         assertNull(plan(edited.copy(verified = emptyMap())))
         for (snapshot in listOf(null, server().copy(complete = false), server(revision = -1))) {
             for (source in listOf(local, edited, removed)) {
-                assertTrue(SheetSyncPlanner.plan(consent, source, snapshot).actionsFor(consent).isEmpty())
+                assertTrue(SheetSyncPlanner.plan(context, source, snapshot).actionsFor(context).isEmpty())
             }
         }
         assertNull(plan(local, RemoteSheet.Live(projection)))
@@ -177,21 +178,21 @@ class SheetSyncPlannerTest {
     fun onlyOneKeyIsSentAndTheNextUnsentEditUsesTheFullResponseRevision() {
         val secondScore = score.copy(scope = score.scope.copy(subjectId = 8))
         val second = key.copy(subjectId = 8)
-        val secondProof = assertNotNull(SheetProjection.Verified.from(consent, secondScore, book))
-        val secondEdit = assertNotNull(PendingSheetEdit.saved(consent, secondScore))
+        val secondProof = assertNotNull(SheetProjection.Verified.from(context, secondScore, book))
+        val secondEdit = assertNotNull(PendingSheetEdit.saved(context, secondScore))
         val both = edited.copy(
             scores = listOf(score, secondScore), pending = listOf(saved, secondEdit),
             verified = mapOf(key to proof, second to secondProof),
         )
-        val first = SheetSyncPlanner.plan(consent, both, server()).actionsFor(consent)
+        val first = SheetSyncPlanner.plan(context, both, server()).actionsFor(context)
         assertEquals(setOf(key), first.keys)
         val send = assertIs<SheetSyncAction.Upload>(first[key])
         val sent = both.copy(pending = listOf(secondEdit, send.edit))
         val response = server(RemoteSheet.Live(projection), revision = 8)
-        val complete = SheetSyncPlanner.plan(consent, sent, response).actionsFor(consent)
+        val complete = SheetSyncPlanner.plan(context, sent, response).actionsFor(context)
         assertEquals(setOf(key), complete.keys)
         assertEquals(SheetSyncAction.Complete(send.edit, projection), complete[key])
-        val next = SheetSyncPlanner.plan(consent, both.copy(pending = listOf(secondEdit)), response).actionsFor(consent)
+        val next = SheetSyncPlanner.plan(context, both.copy(pending = listOf(secondEdit)), response).actionsFor(context)
         assertEquals(setOf(second), next.keys)
         assertEquals("\"$generation:8\"", assertIs<SheetSyncAction.Upload>(next[second]).ifMatch)
     }
@@ -202,10 +203,10 @@ class SheetSyncPlannerTest {
             score.copy(rowKey = "Synthetic Student", keyKind = KeyKind.NAME),
             score.copy(rowKey = "654321"), score.copy(rowOccurrence = 1),
         )) {
-            assertNull(PendingSheetEdit.saved(consent, privateRow))
-            assertNull(PendingSheetEdit.removed(consent, privateRow, receipt))
+            assertNull(PendingSheetEdit.saved(context, privateRow))
+            assertNull(PendingSheetEdit.removed(context, privateRow, receipt))
             for (pending in listOf(emptyList(), listOf(saved), listOf(deleted))) {
-                val manual = LocalSheets(consent, listOf(privateRow), pending)
+                val manual = LocalSheets(context, listOf(privateRow), pending)
                 for (mode in SheetSyncMode.entries) {
                     assertNull(plan(manual, RemoteSheet.Live(other), mode))
                     assertNull(plan(manual, mode = mode))
@@ -225,29 +226,29 @@ class SheetSyncPlannerTest {
         val second = key.copy(periodKey = "2026-2")
         val fresh = other.copy(periodKey = second.periodKey)
         val remote = server().copy(entries = mapOf(key to RemoteSheet.Unsupported, second to RemoteSheet.Live(fresh)))
-        val actions = SheetSyncPlanner.plan(consent, edited, remote).actionsFor(consent)
+        val actions = SheetSyncPlanner.plan(context, edited, remote).actionsFor(context)
         assertTrue(actions.isEmpty())
     }
 
     @Test
-    fun staleOwnerConsentAndOfflineResultsCannotPublishAnythingEvenAfterReenable() {
+    fun staleOwnerAndOfflineResultsCannotPublishAnythingAfterReconnection() {
         val server = server(RemoteSheet.Live(other))
-        assertTrue(SheetSyncPlanner.plan(consent, edited, null).actionsFor(consent).isEmpty())
-        val ready = SheetSyncPlanner.plan(consent, edited, server)
-        assertEquals(1, ready.actionsFor(consent).size)
+        assertTrue(SheetSyncPlanner.plan(context, edited, null).actionsFor(context).isEmpty())
+        val ready = SheetSyncPlanner.plan(context, edited, server)
+        assertEquals(1, ready.actionsFor(context).size)
         for (stale in listOf(
-            consent.copy(enabled = false), consent.copy(generation = next), consent.copy(session = 2), consent.copy(ownerIsu = null),
-            consent.copy(ownerIsu = 654321), consent.copy(ownerIsu = 999),
-            consent.copy(generation = null), consent.copy(generation = Uuid.NIL),
+            context.copy(generation = next), context.copy(session = 2), context.copy(ownerIsu = null),
+            context.copy(ownerIsu = 654321), context.copy(ownerIsu = 999),
+            context.copy(generation = null), context.copy(generation = Uuid.NIL),
         )) {
             assertTrue(ready.actionsFor(stale).isEmpty())
             assertTrue(SheetSyncPlanner.plan(stale, edited, server).actionsFor(stale).isEmpty())
-            assertTrue(SheetSyncPlanner.plan(consent, edited.copy(consent = stale), server).actionsFor(consent).isEmpty())
-            assertTrue(SheetSyncPlanner.plan(consent, edited, server.copy(consent = stale)).actionsFor(consent).isEmpty())
+            assertTrue(SheetSyncPlanner.plan(context, edited.copy(context = stale), server).actionsFor(context).isEmpty())
+            assertTrue(SheetSyncPlanner.plan(context, edited, server.copy(context = stale)).actionsFor(context).isEmpty())
         }
-        val again = consent.copy(generation = next)
+        val again = context.copy(generation = next)
         for (snapshot in listOf(edited, removed)) {
-            val result = SheetSyncPlanner.plan(again, snapshot.copy(consent = again), server.copy(consent = again))
+            val result = SheetSyncPlanner.plan(again, snapshot.copy(context = again), server.copy(context = again))
             assertTrue(result.actionsFor(again).isEmpty())
         }
     }

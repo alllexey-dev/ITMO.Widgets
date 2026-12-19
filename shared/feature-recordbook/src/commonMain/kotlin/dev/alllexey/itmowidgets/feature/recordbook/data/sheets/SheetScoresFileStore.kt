@@ -18,6 +18,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetStatus
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.TotalChoice
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 import okio.FileSystem
 import okio.Path
 
@@ -34,6 +35,8 @@ data class StoredSheetScores(
     val format: Int = SHEET_SCORES_FORMAT,
     val owner: Int? = null,
     val connections: List<StoredSheetConnection> = emptyList(),
+    /** Optional [SheetSyncIndex], decoded separately from the local choices. Absent while sync is off. */
+    val sync: JsonElement? = null,
 )
 
 @Serializable

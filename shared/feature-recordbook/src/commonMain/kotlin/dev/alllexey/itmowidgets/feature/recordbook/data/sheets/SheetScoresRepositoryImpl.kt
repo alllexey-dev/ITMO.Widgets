@@ -12,6 +12,7 @@ import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.recordbook.data.demo.DemoRecordbook
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.StudyHalf
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.OwnIdentity
+import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.RemoteSheets
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetChange
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetCheck
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetGrid
@@ -23,6 +24,8 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetScore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetScoreRules
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetScoresRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetStatus
+import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetSyncKey
+import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetSyncMode
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetTab
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetTabGrid
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetTotalPick
@@ -70,7 +73,14 @@ class SheetScoresRepositoryImpl(
 
     // A regular class: StateFlow must retain the new score instances even when a user reconnects
     // with an identical choice and baseline within the same clock tick.
-    private class Snapshot(val owner: Int?, val scores: List<SheetScore>)
+    private class Snapshot(
+        val owner: Int?,
+        val scores: List<SheetScore>,
+        val sync: SheetSyncIndex? = null,
+        val ownerKnown: Boolean = true,
+    )
+
+    private var ticket: SheetSyncStep? = null
 
     private val state = MutableStateFlow<Snapshot?>(null)
 
@@ -133,7 +143,8 @@ class SheetScoresRepositoryImpl(
         return lock.withLock {
             val current = loaded()
             val score = connection(scope, url, row, total, linkId, connectedAt = clock.now())
-            write(started, current, current.scores.filterNot { it.scope.key == scope.key } + score)
+            val next = current.scores.filterNot { it.scope.key == scope.key } + score
+            write(started, current, next, sync = current.sync?.edited(scope, current.owner, score))
         }
     }
 
@@ -148,7 +159,8 @@ class SheetScoresRepositoryImpl(
                 previous.scope, previous.url, row, total, linkId ?: previous.linkId, connectedAt = previous.connectedAt,
                 editedAt = clock.now(),
             )
-            write(started, current, current.scores.map { if (it === previous) score else it })
+            val next = current.scores.map { if (it === previous) score else it }
+            write(started, current, next, sync = current.sync?.edited(scope, current.owner, score, previous))
         }
     }
 
@@ -157,7 +169,9 @@ class SheetScoresRepositoryImpl(
         if (demo.isActive()) return
         lock.withLock {
             val current = loaded()
-            write(started, current, current.scores.filterNot { it.scope.key == scope.key }, keepOnFailure = true)
+            if (current.scores.none { it.scope.key == scope.key }) return@withLock
+            val next = current.scores.filterNot { it.scope.key == scope.key }
+            write(started, current, next, keepOnFailure = current.sync == null, sync = current.sync?.edited(scope, current.owner, null))
         }
     }
 
@@ -197,7 +211,52 @@ class SheetScoresRepositoryImpl(
         generation.incrementAndFetch()
         lock.withLock {
             withContext(dispatchers.io) { store.clear() }
+            ticket = null
             state.value = Snapshot(null, emptyList())
+        }
+    }
+
+    /** Capture the current session before a GET. A newer request or local publication invalidates its reply. */
+    internal suspend fun beginSync(): SheetSyncStep? {
+        val started = generation.load()
+        if (demo.isActive()) return null
+        return lock.withLock {
+            val owner = currentUser.getCurrentUser()?.isu ?: return@withLock null
+            if (owner !in 1000..99_999_999 || !isCurrent(started, owner)) return@withLock null
+            val current = loaded()
+            if (!current.ownerKnown || current.owner != owner || generation.load() != started) return@withLock null
+            SheetSyncStep(owner, started).also { ticket = it }
+        }
+    }
+
+    /**
+     * Consume one full reply. Return a conditional write only once its exact precondition is on disk.
+     * Pass the returned step back with the next snapshot. No HTTP work takes place under the lock.
+     */
+    internal suspend fun applySync(
+        step: SheetSyncStep,
+        remote: RemoteSheets?,
+        scopes: Map<SheetSyncKey, ResourceScope>,
+        books: Map<String, SheetWorkbook>,
+        mode: SheetSyncMode = SheetSyncMode.REGULAR,
+    ): SheetSyncStep? {
+        if (remote == null || remote.context.ownerIsu != step.owner || remote.context.session != step.session) return null
+        // A write can never start a new generation. Get a fresh snapshot after a generation conflict.
+        if (step.write != null && remote.context.active && step.write.edit.context.generation != remote.context.generation) return null
+        val before = lock.withLock {
+            if (ticket !== step || !isCurrent(step.session, step.owner)) return null
+            state.value ?: return null
+        }
+        val update = withContext(dispatchers.default) {
+            reconcileSheets(before.scores, before.sync, remote, mode, scopes, books, clock.now())
+        } ?: return null
+        return lock.withLock {
+            if (ticket !== step || state.value !== before || !isCurrent(step.session, step.owner)) return@withLock null
+            ticket = null
+            if (update.write == null && update.index == before.sync && update.scores == before.scores) return@withLock null
+            val saved = write(step.session, before, update.scores, keepOnFailure = update.index == null, sync = update.index)
+            if (saved !is AppResult.Success) return@withLock null
+            update.write?.let { SheetSyncStep(step.owner, step.session, it).also { next -> ticket = next } }
         }
     }
 
@@ -277,11 +336,12 @@ class SheetScoresRepositoryImpl(
         current: Snapshot,
         next: List<SheetScore>,
         keepOnFailure: Boolean = false,
+        sync: SheetSyncIndex? = current.sync,
     ): AppResult<Unit> {
         if (!isCurrent(started, current.owner)) return AppResult.Failure(AppError.Unauthorized)
         try {
             withContext(dispatchers.io) {
-                store.write(StoredSheetScores(owner = current.owner, connections = next.map { it.toStored() }))
+                store.write(StoredSheetScores(owner = current.owner, connections = next.map { it.toStored() }, sync = sync?.encode()))
             }
         } catch (cancellation: CancellationException) {
             throw cancellation
@@ -290,7 +350,8 @@ class SheetScoresRepositoryImpl(
             if (!keepOnFailure) return AppResult.Failure(AppError.Unknown())
         }
         if (!isCurrent(started, current.owner)) return AppResult.Failure(AppError.Unauthorized)
-        state.value = Snapshot(current.owner, next)
+        ticket = null
+        state.value = Snapshot(current.owner, next, sync)
         return AppResult.Success(Unit)
     }
 
@@ -298,7 +359,7 @@ class SheetScoresRepositoryImpl(
     private suspend fun loaded(): Snapshot {
         val owner = currentUser.getCurrentUser()?.isu
         state.value?.let { if (it.owner == owner) return it }
-        val scores = withContext(dispatchers.io) {
+        val snapshot = withContext(dispatchers.io) {
             val stored = try {
                 store.read()
             } catch (_: Exception) {
@@ -306,15 +367,21 @@ class SheetScoresRepositoryImpl(
                 null
             }
             when {
-                stored == null -> emptyList()
+                stored == null -> Snapshot(owner, emptyList())
                 stored.owner != null && stored.owner != owner -> {
                     store.clear()
-                    emptyList()
+                    Snapshot(owner, emptyList())
                 }
-                else -> stored.connections.map { it.toModel() }
+                else -> Snapshot(
+                    owner, stored.connections.map { it.toModel() },
+                    if (owner != null && stored.owner == owner) SheetSyncIndex.decode(stored.sync) else null,
+                    ownerKnown = stored.owner != null || stored.connections.isEmpty(),
+                )
             }
         }
-        return Snapshot(owner, scores).also { state.value = it }
+        ticket = null
+        state.value = snapshot
+        return snapshot
     }
 
     private companion object {

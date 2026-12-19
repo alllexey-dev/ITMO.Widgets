@@ -249,30 +249,41 @@ sheet id, the tab id in decimal and `SheetText.normalize(headerPath)`,
 separated by single zero bytes. An ambiguous header or row cannot restore
 by falling back to an old index.
 
-The switch is account-wide. `SheetSyncPlanner` takes the owner's complete
-snapshot: generation UUID, revision and all entries. A missing, incomplete,
-older or unsupported snapshot produces no actions. Recheck the account,
-generation, session and unchanged local choice before applying a plan.
-There is no network or file access in the planner.
+The first pairing of the official agent starts a sync generation. The
+account keeps its snapshot even when the agent is offline. Reading cells
+requires the agent's `watch:marks` grant, not a separate sheet permission.
+Without a paired agent, choices stay local. The last revocation clears the
+server snapshot. The phone drops only its sync metadata. A new generation
+does not reuse receipts, pending edits or attempts from the previous one.
 
-- Initial opt-in can upload existing verified choices. Restore fills
-  missing local scopes only. Regular sync uploads deliberate pending
-  saves. An explicit disconnect needs a receipt for that key, owner and
-  generation, not a new download. A private replacement drops the receipt
-  and protects both choices.
-- GET and successful writes return the entire snapshot. PUT or DELETE one
-  key with `If-Match: "<generation>:<revision>"`. Before sending, persist
-  the returned `Write.edit` with that original revision. A fresh offline
-  edit uses the current snapshot; a lost response permits a retry only
-  with the original condition. Never infer order from `editedAt`.
-- After HTTP 200 replan from its snapshot. On revision conflict (409)
-  GET a new snapshot. Once the revision advances, accept the server's
-  choice for the attempted key even if only another subject changed.
-  `Complete` clears only that exact edit. An unchanged choice keeps its
-  baseline; a different one requires verified restoration. Missing on
-  the server does not by itself clear an unsynced local choice. Only a
-  separate pass can delete a previously synced local choice without a
-  pending edit. Replan for the next key; never overwrite the whole list.
+- `SheetScoresRepositoryImpl.beginSync()` captures the owner and session.
+  `applySync` accepts a complete snapshot, local subject scopes and fresh
+  workbooks. A newer request, a local change or a session reset invalidates
+  an outstanding reply. An absent, incomplete, older or unsupported snapshot
+  makes no changes. These methods have no HTTP client or background caller.
+- `FIRST_AGENT` stages existing choices by key only at revision zero.
+  A missing workbook defers that key until a regular pass can verify it.
+  Continue the batch across its own successful writes, not across another
+  phone's edits. A nonzero revision blocks a new import even if every
+  server entry is gone. Restore fills missing scopes only.
+- The optional `sync` section in the same format 2 file records the generation,
+  latest revision and per-scope progress, without a second copy of any
+  choice. Editing the total of the same confirmed row preserves its receipt
+  for an offline disconnect. A private replacement drops the receipt.
+  Disconnecting during an unconfirmed first upload cannot safely delete
+  the server choice: if that upload succeeded, it may remain on the server.
+  A routine reading, status change or tracking reset never stages a save.
+- GET and successful writes return the entire snapshot. Before releasing
+  a single PUT or DELETE with `If-Match: "<generation>:<revision>"`, commit
+  the choice, marker and original revision together through `AtomicTextFile`.
+  A failed commit releases no write. A fresh offline edit uses the current
+  snapshot; a lost response permits a retry only with the original condition.
+- After HTTP 200 replan from its snapshot. On revision conflict (409) GET
+  a fresh snapshot. If the revision advanced, accept the server's choice
+  for the attempted key and leave other unsent edits pending. Restoration
+  must verify the workbook and starts a fresh baseline without notification.
+  Only a previously confirmed, unedited choice can be deleted by absence
+  from an authoritative snapshot.
 
 ## iOS
 

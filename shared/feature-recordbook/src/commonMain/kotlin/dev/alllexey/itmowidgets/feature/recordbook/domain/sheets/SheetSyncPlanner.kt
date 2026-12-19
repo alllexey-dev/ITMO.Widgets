@@ -2,11 +2,11 @@ package dev.alllexey.itmowidgets.feature.recordbook.domain.sheets
 
 import kotlin.uuid.Uuid
 
-/** Local only. The server generation changes on re-enable, the session even on a same-user sign-in. */
-internal data class SheetSyncConsent(val ownerIsu: Int?, val generation: Uuid?, val enabled: Boolean, val session: Long) {
-    val active: Boolean get() = enabled && ownerIsu != null && ownerIsu in 1000..99_999_999 &&
+/** Local only. Pairing the first official agent starts a generation even while offline. */
+internal data class SheetSyncContext(val ownerIsu: Int?, val generation: Uuid?, val session: Long) {
+    val active: Boolean get() = ownerIsu != null && ownerIsu in 1000..99_999_999 &&
         generation != null && generation != Uuid.NIL && session >= 0
-    override fun toString(): String = "SheetSyncConsent(active=$active)"
+    override fun toString(): String = "SheetSyncContext(active=$active)"
 }
 
 internal data class SheetSyncKey(val subjectId: Long, val periodKey: String)
@@ -14,15 +14,15 @@ private val SheetProjection.key get() = SheetSyncKey(subjectId, periodKey)
 
 /** Record only a confirmed sync. Drop the receipt when a private choice replaces that connection. */
 internal data class SheetSyncReceipt(val ownerIsu: Int, val generation: Uuid, val key: SheetSyncKey) {
-    fun matches(consent: SheetSyncConsent, scope: SheetSyncKey): Boolean =
-        ownerIsu == consent.ownerIsu && generation == consent.generation && key == scope
+    fun matches(context: SheetSyncContext, scope: SheetSyncKey): Boolean =
+        ownerIsu == context.ownerIsu && generation == context.generation && key == scope
 
     override fun toString(): String = "SheetSyncReceipt"
 }
 
 /** One outstanding, explicit user action per scope. Removing a local-only choice is never a remote delete. */
 internal class PendingSheetEdit private constructor(
-    val consent: SheetSyncConsent,
+    val context: SheetSyncContext,
     val key: SheetSyncKey,
     private val choice: SheetProjection?,
     /** Null until the first send. Never move a possibly delivered edit to a different revision. */
@@ -34,27 +34,33 @@ internal class PendingSheetEdit private constructor(
 
     fun attempted(revision: Long): PendingSheetEdit {
         require(revision >= 0 && (baseRevision == null || revision == baseRevision))
-        return if (baseRevision == null) PendingSheetEdit(consent, key, choice, revision) else this
+        return if (baseRevision == null) PendingSheetEdit(context, key, choice, revision) else this
     }
 
     companion object {
-        fun saved(consent: SheetSyncConsent, score: SheetScore): PendingSheetEdit? {
-            if (!consent.active) return null
-            val choice = SheetProjection.project(score, consent.ownerIsu) ?: return null
-            return PendingSheetEdit(consent, choice.key, choice)
+        fun saved(context: SheetSyncContext, score: SheetScore): PendingSheetEdit? {
+            if (!context.active) return null
+            val choice = SheetProjection.project(score, context.ownerIsu) ?: return null
+            return PendingSheetEdit(context, choice.key, choice)
         }
 
         /** Explicit disconnect of a synced choice. No download: the sheet may no longer be accessible. */
-        fun removed(consent: SheetSyncConsent, score: SheetScore, receipt: SheetSyncReceipt?): PendingSheetEdit? {
-            val previous = saved(consent, score) ?: return null
-            if (receipt == null || !receipt.matches(consent, previous.key)) return null
-            return PendingSheetEdit(consent, previous.key, null)
+        fun removed(context: SheetSyncContext, score: SheetScore, receipt: SheetSyncReceipt?): PendingSheetEdit? {
+            val previous = saved(context, score) ?: return null
+            if (receipt == null || !receipt.matches(context, previous.key)) return null
+            return recordedRemoval(context, receipt)
+        }
+
+        /** Rehydrate only a removal explicitly recorded before the local row was dropped. */
+        fun recordedRemoval(context: SheetSyncContext, receipt: SheetSyncReceipt): PendingSheetEdit? {
+            if (!context.active || !receipt.matches(context, receipt.key)) return null
+            return PendingSheetEdit(context, receipt.key, null)
         }
     }
 }
 
 internal data class LocalSheets(
-    val consent: SheetSyncConsent,
+    val context: SheetSyncContext,
     val scores: List<SheetScore>,
     val pending: List<PendingSheetEdit> = emptyList(),
     val verified: Map<SheetSyncKey, SheetProjection.Verified> = emptyMap(),
@@ -67,12 +73,12 @@ internal data class LocalSheets(
 
 /** Only a complete, understood snapshot can prove absence. Keep unrecognised keys as Unsupported. */
 internal data class RemoteSheets(
-    val consent: SheetSyncConsent,
+    val context: SheetSyncContext,
     val revision: Long,
     val entries: Map<SheetSyncKey, RemoteSheet>,
     val complete: Boolean,
 ) {
-    fun usable(): Boolean = complete && revision >= 0 && entries.all { (key, entry) ->
+    fun usable(): Boolean = complete && revision >= 0 && (revision != 0L || entries.isEmpty()) && entries.all { (key, entry) ->
         entry is RemoteSheet.Live && entry.choice.key == key && entry.choice.hasKnownMetadata()
     }
 }
@@ -82,13 +88,13 @@ internal sealed interface RemoteSheet {
     data object Unsupported : RemoteSheet
 }
 
-internal enum class SheetSyncMode { REGULAR, INITIAL_OPT_IN, RESTORE }
+internal enum class SheetSyncMode { REGULAR, FIRST_AGENT, RESTORE }
 
 internal sealed interface SheetSyncAction {
     /** Atomically save [edit] in place of its unsent version before issuing this one conditional write. */
     sealed interface Write : SheetSyncAction {
         val edit: PendingSheetEdit
-        val ifMatch: String get() = "\"${edit.consent.generation}:${checkNotNull(edit.baseRevision)}\""
+        val ifMatch: String get() = "\"${edit.context.generation}:${checkNotNull(edit.baseRevision)}\""
     }
 
     data class Upload(override val edit: PendingSheetEdit, private val verified: SheetProjection.Verified) : Write {
@@ -105,24 +111,24 @@ internal sealed interface SheetSyncAction {
 }
 
 internal class SheetSyncPlan(
-    private val consent: SheetSyncConsent,
+    private val context: SheetSyncContext,
     private val actions: Map<SheetSyncKey, SheetSyncAction>,
 ) {
     /** Check again before each effect. A change of local choices also requires a fresh plan. */
-    fun actionsFor(current: SheetSyncConsent): Map<SheetSyncKey, SheetSyncAction> =
-        if (current.active && current == consent) actions else emptyMap()
+    fun actionsFor(current: SheetSyncContext): Map<SheetSyncKey, SheetSyncAction> =
+        if (current.active && current == context) actions else emptyMap()
 }
 
 /** Replan against the entire successful response or, on a conflict, a fresh GET. Never patch a stale list. */
 internal object SheetSyncPlanner {
     fun plan(
-        current: SheetSyncConsent,
+        current: SheetSyncContext,
         local: LocalSheets,
         remote: RemoteSheets?,
         mode: SheetSyncMode = SheetSyncMode.REGULAR,
     ): SheetSyncPlan {
         val none = SheetSyncPlan(current, emptyMap())
-        if (!current.active || local.consent != current || remote == null || remote.consent != current ||
+        if (!current.active || local.context != current || remote == null || remote.context != current ||
             !remote.usable() || local.revision < 0 || remote.revision < local.revision
         ) return none
         val scores = local.scores.groupBy { SheetSyncKey(it.scope.subjectId, it.scope.periodKey) }
@@ -142,7 +148,7 @@ internal object SheetSyncPlanner {
             val proof = local.verified[key]?.takeIf { choice != null && it.matches(current, choice) }
 
             if (edit != null) {
-                if (edit.consent != current || !edit.matches(choice)) continue
+                if (edit.context != current || !edit.matches(choice)) continue
                 val base = edit.baseRevision
                 if (base != null && base > remote.revision) return none
                 if (base == null && !edit.isRemoval && proof == null) continue
@@ -160,7 +166,7 @@ internal object SheetSyncPlanner {
             } else if (synced) {
                 if (live == null) reads[key] = SheetSyncAction.DeleteLocal
                 else if (live != choice) reads[key] = SheetSyncAction.Restore(live)
-            } else if (mode == SheetSyncMode.INITIAL_OPT_IN && live == null && proof != null) {
+            } else if (mode == SheetSyncMode.FIRST_AGENT && remote.revision == 0L && live == null && proof != null) {
                 val save = PendingSheetEdit.saved(current, score ?: continue) ?: continue
                 val action = SheetSyncAction.Upload(save.attempted(remote.revision), proof)
                 return SheetSyncPlan(current, mapOf(key to action))
