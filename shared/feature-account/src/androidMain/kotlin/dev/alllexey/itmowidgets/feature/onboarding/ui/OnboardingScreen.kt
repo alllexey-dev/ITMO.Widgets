@@ -43,6 +43,7 @@ import dev.alllexey.itmowidgets.designsystem.components.services.ServicesConsent
 import dev.alllexey.itmowidgets.designsystem.kit.IconTile
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
+import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.PersonListRow
 import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
@@ -55,8 +56,6 @@ import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_calendar_add
 import dev.alllexey.itmowidgets.shared.designsystem.ic_check
-import dev.alllexey.itmowidgets.shared.designsystem.ic_info
-import dev.alllexey.itmowidgets.shared.designsystem.ic_lock
 import dev.alllexey.itmowidgets.shared.designsystem.ic_notification
 import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
 import org.jetbrains.compose.resources.DrawableResource
@@ -175,7 +174,7 @@ private fun StepBody(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = ItmoTheme.spacing.screenMargin)
-            .padding(bottom = ItmoTheme.spacing.group),
+            .padding(bottom = if (line == null) ItmoTheme.spacing.group else ItmoTheme.spacing.related),
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
         top?.invoke()
@@ -187,7 +186,7 @@ private fun StepBody(
         if (line != null) {
             Text(
                 text(line),
-                Modifier.padding(horizontal = ItmoTheme.spacing.compact).padding(bottom = ItmoTheme.spacing.content),
+                Modifier.padding(horizontal = ItmoTheme.spacing.compact),
                 color = ItmoTheme.colorScheme.onSurfaceVariant,
                 style = ItmoTheme.typography.bodyLarge,
             )
@@ -285,8 +284,8 @@ private fun PermissionRow(
 }
 
 /**
- * Step 2, the consent in short (owner, 2026-11-27): what the server keeps in one line, a row to the consent sheet for
- * the details, and, once connected (a replay), the pill that says so. The footer's `Подключить` is the agreement.
+ * Step 2, the consent in short (owner, 2026-11-27): a tappable summary of what the server keeps, then the birthday
+ * audience or the connected pill on a replay. The footer's `Подключить` is the agreement.
  */
 @Composable
 private fun ConnectionStep(state: OnboardingUiState, actions: OnboardingActions) {
@@ -294,16 +293,16 @@ private fun ConnectionStep(state: OnboardingUiState, actions: OnboardingActions)
         item {
             ListRow(
                 text(CoreStrings.services_consent_stored),
-                subtitle = ServicesStoredData.items.map { it.brief.asString() }.joinToString(", "),
-                icon = painterResource(Res.drawable.ic_lock),
-            )
-        }
-        item {
-            ListRow(
-                text(AccountStrings.onboarding_connection_details),
                 Modifier.testTag(OnboardingTestTags.DETAILS),
-                icon = painterResource(Res.drawable.ic_info),
-                chevron = true,
+                subtitle = ServicesStoredData.items.map { it.brief.asString() }.joinToString(", "),
+                titleEmphasized = true,
+                below = {
+                    Text(
+                        text(AccountStrings.onboarding_connection_details),
+                        color = ItmoTheme.colorScheme.primary,
+                        style = ItmoTheme.typography.labelLarge,
+                    )
+                },
                 onClick = actions.onDetails,
             )
         }
@@ -315,6 +314,8 @@ private fun ConnectionStep(state: OnboardingUiState, actions: OnboardingActions)
             tone = Tone.Success,
             icon = painterResource(Res.drawable.ic_check),
         )
+    } else {
+        ListGroupNote(text(AccountStrings.onboarding_connection_birthday))
     }
 }
 

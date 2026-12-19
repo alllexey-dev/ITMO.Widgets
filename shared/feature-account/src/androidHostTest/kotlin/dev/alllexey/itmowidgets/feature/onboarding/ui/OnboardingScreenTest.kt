@@ -136,8 +136,9 @@ class OnboardingScreenTest {
         setContent { Box(Modifier.requiredSize(SmallWidth, SmallHeight)) { Screen(OnboardingSamples.state("connection")) } }
 
         onNodeWithText("Сервер будет хранить").assertIsDisplayed()
-        onNodeWithText("ИСУ, имя и фото, группа, расписание, записи на спорт, ваши ссылки, токен уведомлений")
+        onNodeWithText("ИСУ, имя, фото, день и месяц рождения, группа, расписание, записи на спорт, ваши ссылки, токен уведомлений")
             .assertIsDisplayed()
+        onNodeWithText("В новом аккаунте друзья видят день и месяц рождения.", substring = true).assertIsDisplayed()
         onNodeWithTag(OnboardingTestTags.CONSENT_NOTE).assertIsDisplayed()
         onNodeWithTag(OnboardingTestTags.DETAILS).assertIsDisplayed()
         val scroll = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
@@ -149,6 +150,7 @@ class OnboardingScreenTest {
     fun connectedTheLastStepHasNoConsentLine() = runComposeUiTest {
         setContent { Screen(OnboardingSamples.state("connected")) }
 
+        onNodeWithText("В новом аккаунте друзья видят", substring = true).assertDoesNotExist()
         onNodeWithTag(OnboardingTestTags.CONSENT_NOTE).assertDoesNotExist()
     }
 

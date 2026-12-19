@@ -13,6 +13,7 @@
     <string name="onboarding_calendar_add">Прибавить пары</string>
     <string name="onboarding_connection_title">Сотоварищи и очередь</string>
     <string name="onboarding_connection_text">Для нихъ потребна вычислительная машина ITMO.Widgets, прочее работаетъ безъ нея.</string>
+    <string name="onboarding_connection_birthday">Въ новой учётной записи сотоварищи видятъ день и мѣсяцъ рожденія. Скрыть ихъ можно въ раздѣлѣ «Кто видитъ».</string>
     <string name="onboarding_connection_details">Подробнѣе</string>
     <string name="onboarding_connection_not_now">Не нынѣ</string>
 </resources>

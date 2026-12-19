@@ -46,8 +46,9 @@ and keep their numbers.
 - [0038 Backend analyses a flow-shared sheet; the device computes the own total](0038-ai-sheet-formula.md) - accepted
 - [0039 Display My ITMO person contacts](0039-person-contacts.md) - accepted
 - [0040 Connections become a platform: registered clients, grants chosen on the phone](0040-client-platform.md) - accepted
-- [0041 Birthdays: day and month from ITMO.ID, shared only after the owner says so](0041-birthdays.md) - accepted
+- [0041 Birthdays: day and month from ITMO.ID, shared only after the owner says so](0041-birthdays.md) - amended by 0048
 - [0042 One catalog for Russian and English](0042-app-localization.md) - accepted
 - [0043 Pre-reform Russian, an optional handwritten language](0043-pre-reform-russian.md) - accepted
 - [0044 The ITMO browser's own page scripts](0044-browser-page-scripts.md) - accepted
 - [0045 Adaptive layout: window size classes in the shell, the rail on an expanded window](0045-adaptive-layout.md) - accepted
+- [0048 New accounts start with the birthday visible to friends](0048-birthday-default.md) - accepted

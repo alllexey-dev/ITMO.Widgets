@@ -15,6 +15,7 @@
     <string name="onboarding_calendar_add">Add classes</string>
     <string name="onboarding_connection_title">Friends and waitlist</string>
     <string name="onboarding_connection_text">These need the ITMO.Widgets server; everything else works without it.</string>
+    <string name="onboarding_connection_birthday">On a new account, friends can see the day and month of your birth. You can hide them in “Who can see”.</string>
     <string name="onboarding_connection_details">More details</string>
     <string name="onboarding_connection_consent">By tapping “Connect”, you agree to the storage of this data. You can delete it in Settings.</string>
     <string name="onboarding_connection_connect">Connect</string>

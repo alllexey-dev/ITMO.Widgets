@@ -3224,19 +3224,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At first, only friends can see your schedule and sports. You can turn this off and delete everything in Settings, “ITMO.Widgets server”."
+            "value" : "On a new account, only friends can see your schedule, sports bookings and birthday without the year. You can change this in “Who can see”. You can disconnect and delete your data in Settings."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расписание и спорт сначала видят только друзья. Выключить и удалить всё можно в настройках, «Сервер ITMO.Widgets»."
+            "value" : "В новом аккаунте расписание, записи на спорт и день рождения без года видят только друзья. Это можно изменить в разделе «Кто видит». Отключить сервер и удалить данные можно в настройках."
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Росписаніе и гимнастику сперва видятъ лишь сотоварищи. Выключить и изничтожить все можно въ уставѣ, «Вычислительная машина ITMO.Widgets»."
+            "value" : "Въ новой учётной записи росписаніе, записи на гимнастику и день рожденія безъ года видятъ лишь сотоварищи. Измѣнить сіе можно въ раздѣлѣ «Кто видитъ». Отключить машину и удалить свѣдѣнія можно въ уставѣ."
           }
         }
       }
@@ -3440,19 +3440,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISU ID, name and photo"
+            "value" : "ISU ID, name, photo, day and month of birth"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИСУ, имя и фото"
+            "value" : "ИСУ, имя, фото, день и месяц рождения"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИСУ, имя и карточка"
+            "value" : "ИСУ, имя, карточка, день и мѣсяцъ рожденія"
           }
         }
       }

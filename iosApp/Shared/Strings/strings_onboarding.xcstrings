@@ -73,6 +73,30 @@
         }
       }
     },
+    "onboarding_connection_birthday" : {
+      "comment" : "Generated from strings_onboarding.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a new account, friends can see the day and month of your birth. You can hide them in “Who can see”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В новом аккаунте друзья видят день и месяц рождения. Скрыть их можно в разделе «Кто видит»."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Въ новой учётной записи сотоварищи видятъ день и мѣсяцъ рожденія. Скрыть ихъ можно въ раздѣлѣ «Кто видитъ»."
+          }
+        }
+      }
+    },
     "onboarding_connection_connect" : {
       "comment" : "Generated from strings_onboarding.xml",
       "extractionState" : "manual",
