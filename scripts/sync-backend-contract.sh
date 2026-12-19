@@ -8,14 +8,21 @@
 # conflict there is solved by rerunning it with the newer commit, never by hand.
 #
 # The copy is replaced wholesale with
-# - Backend's src/test/resources/contract/** byte for byte (http/<area>/, requests/, fcm/, index.json, README.md);
+# - Backend's contract/** byte for byte (http/<area>/, requests/, fcm/, errors/, index.json, README.md);
 # - Backend's docs/openapi.json as openapi.json, when that commit has it;
 # - BACKEND_COMMIT: the full commit SHA on line 1, then `version <Backend version>` and `date <commit date>`.
 #
+# Backend's layout depends on the commit, and both layouts are read:
+# - since the Go port the fixtures are in contract/ at the root, and the version is the nearest release tag (v*)
+#   the commit descends from, without the v: the release the commit builds on, not the one that will ship it;
+# - a commit of the Kotlin Backend has them in src/test/resources/contract/, and the version is the version line
+#   of its build.gradle.kts (a tag on such a commit is not read, so its record does not change).
+#
 # Backend is ${ITMO_BACKEND_REPO:-$HOME/proj/itmo-widgets-backend}, read only through git rev-parse, merge-base,
-# ls-tree and cat-file: no checkout, stash, fetch or write there. <backend-sha> must be merged work (an ancestor of
-# origin/dev, or of ITMO_BACKEND_REF) and must not go back behind the recorded commit unless --allow-older is given. A commit
-# Backend's clone does not have exits 2 with the fetch command to run.
+# ls-tree, cat-file, show and describe: no checkout, stash, fetch or write there. <backend-sha> must be merged work
+# (an ancestor of origin/dev, or of ITMO_BACKEND_REF) and must not go back behind the recorded commit unless
+# --allow-older is given. A commit or a release tag Backend's clone does not have exits 2 with the fetch command
+# to run.
 #
 # ITMO_CONTRACT_DIR overrides the destination (the self-test uses it).
 # Portable: macOS /bin/bash 3.2 with BSD tools and Ubuntu with GNU tools.
@@ -25,9 +32,11 @@ set -u
 
 me=sync-backend-contract.sh
 BACKEND_REF=${ITMO_BACKEND_REF:-origin/dev}
-SOURCE_DIR=src/test/resources/contract
+SOURCE_DIR=contract
+KOTLIN_SOURCE_DIR=src/test/resources/contract
 OPENAPI=docs/openapi.json
-VERSION_FILE=build.gradle.kts
+KOTLIN_VERSION_FILE=build.gradle.kts
+RELEASE_TAGS='v[0-9]*'
 RELATIVE_DEST=shared/backend-client/src/commonTest/resources/contract
 
 die() { printf '%s: %s\n' "$me" "$*" >&2; exit 2; }
@@ -74,29 +83,56 @@ recorded_sha() {
   head -n 1 "$1/BACKEND_COMMIT"
 }
 
+# Prints the directory of commit $1 that holds the fixtures; fails when the commit has neither layout.
+source_dir() {
+  local dir
+  for dir in "$SOURCE_DIR" "$KOTLIN_SOURCE_DIR"; do
+    if [ "$(bgit cat-file -t "$1:$dir" 2> /dev/null)" = tree ]; then
+      printf '%s\n' "$dir"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Prints Backend's version at commit $1, or exits 2 when the commit's layout gives none.
+backend_version() {
+  local sha=$1 version tag
+  if bgit cat-file -e "$sha:$KOTLIN_VERSION_FILE" 2> /dev/null; then
+    version=$(bgit cat-file blob "$sha:$KOTLIN_VERSION_FILE" |
+      sed -n 's/^version[[:space:]]*=[[:space:]]*"\([^"]*\)".*$/\1/p' | head -n 1)
+    [ -n "$version" ] || die "no version line in $KOTLIN_VERSION_FILE at $sha"
+  elif tag=$(bgit describe --tags --match "$RELEASE_TAGS" --abbrev=0 "$sha" 2> /dev/null); then
+    version=${tag#v}
+  else
+    printf '%s: Backend has no release tag (%s) behind %s; run\n  git -C %s fetch origin --tags\nand retry\n' \
+      "$me" "$RELEASE_TAGS" "$sha" "$backend" >&2
+    exit 2
+  fi
+  printf '%s\n' "$version"
+}
+
 # Writes the contract of commit $1 into the new directory $2.
 extract() {
-  local sha=$1 out=$2 mode type object mode_type_object path relative version date
+  local sha=$1 out=$2 source mode type object mode_type_object path relative version date
   mkdir -p "$out" || die "cannot create $out"
-  bgit cat-file -e "$sha:$SOURCE_DIR" 2> /dev/null || die "Backend commit $sha has no $SOURCE_DIR"
-  bgit ls-tree -r "$sha" -- "$SOURCE_DIR/" > "$tmp/tree" || die "cannot list $SOURCE_DIR at $sha"
+  source=$(source_dir "$sha") || die "Backend commit $sha has no $SOURCE_DIR and no $KOTLIN_SOURCE_DIR"
+  bgit ls-tree -r "$sha" -- "$source/" > "$tmp/tree" || die "cannot list $source at $sha"
   while IFS="$(printf '\t')" read -r mode_type_object path; do
     set -- $mode_type_object
     mode=$1 type=$2 object=$3
     [ "$type" = blob ] || die "unexpected $type at $path"
     case "$mode" in 100644 | 100755) ;; *) die "unexpected mode $mode at $path" ;; esac
-    relative=${path#"$SOURCE_DIR"/}
+    relative=${path#"$source"/}
     mkdir -p "$out/$(dirname "$relative")" || die "cannot create a directory for $relative"
     bgit cat-file blob "$object" > "$out/$relative" || die "cannot read $path at $sha"
   done < "$tmp/tree"
   if bgit cat-file -e "$sha:$OPENAPI" 2> /dev/null; then
-    [ ! -e "$out/openapi.json" ] || die "$SOURCE_DIR/openapi.json at $sha clashes with $OPENAPI"
+    [ ! -e "$out/openapi.json" ] || die "$source/openapi.json at $sha clashes with $OPENAPI"
     bgit cat-file blob "$sha:$OPENAPI" > "$out/openapi.json" || die "cannot read $OPENAPI at $sha"
   fi
-  [ ! -e "$out/BACKEND_COMMIT" ] || die "$SOURCE_DIR/BACKEND_COMMIT at $sha clashes with the record"
-  version=$(bgit cat-file blob "$sha:$VERSION_FILE" 2> /dev/null |
-    sed -n 's/^version[[:space:]]*=[[:space:]]*"\([^"]*\)".*$/\1/p' | head -n 1)
-  [ -n "$version" ] || die "no version line in $VERSION_FILE at $sha"
+  [ ! -e "$out/BACKEND_COMMIT" ] || die "$source/BACKEND_COMMIT at $sha clashes with the record"
+  version=$(backend_version "$sha") || exit 2
   date=$(bgit show -s --format=%cI "$sha") || die "cannot read the date of $sha"
   printf '%s\nversion %s\ndate %s\n' "$sha" "$version" "$date" > "$out/BACKEND_COMMIT"
 }
@@ -171,26 +207,44 @@ st_commit() { # message; prints the new SHA
 }
 st_has() { [ -f "$st_dest/$1" ] && echo 1 || echo 0; }
 st_lacks() { [ -e "$st_dest/$1" ] && echo 0 || echo 1; }
+st_same() { # commit directory: the vendored http/users/a.json is the one of that directory at that commit
+  cmp -s "$st_dest/http/users/a.json" <(git -C "$st_backend" show "$1:$2/http/users/a.json") && echo 1 || echo 0
+}
 
+# The fixture history: c0 has no contract, c1 and c2 have the Kotlin layout, c3 and c4 the layout since the Go port.
+# c2 is tagged v1.9.0 while its build.gradle.kts says 1.8.0, c3 carries a tag that is not a release, c4 is v2.0.0.
 self_test() {
-  local c1 c2 c3 side line
+  local c0 c1 c2 c3 c4 side missing line old
   st_backend="$tmp/backend"
   st_dest="$tmp/app/resources/contract"
-  mkdir -p "$st_backend/$SOURCE_DIR/http/users" "$st_backend/$SOURCE_DIR/requests" "$st_backend/docs" ||
-    die "cannot create the fixture repository"
+  old="$st_backend/$KOTLIN_SOURCE_DIR"
+  mkdir -p "$st_backend/docs" || die "cannot create the fixture repository"
   git init -q "$st_backend" || die "git init failed"
-  printf 'version = "1.7.0"\n' > "$st_backend/$VERSION_FILE"
-  printf '{"success":true}\n' > "$st_backend/$SOURCE_DIR/http/users/a.json"
-  printf '{"idToken":"synthetic"}\n' > "$st_backend/$SOURCE_DIR/requests/R.json"
-  printf '[]\n' > "$st_backend/$SOURCE_DIR/index.json"
   printf 'Not part of the contract.\n' > "$st_backend/docs/other.md"
+  c0=$(st_commit c0) || die "commit c0 failed"
+  mkdir -p "$old/http/users" "$old/requests" || die "cannot create the fixture repository"
+  printf 'version = "1.7.0"\n' > "$st_backend/$KOTLIN_VERSION_FILE"
+  printf '{"success":true}\n' > "$old/http/users/a.json"
+  printf '{"idToken":"synthetic"}\n' > "$old/requests/R.json"
+  printf '[]\n' > "$old/index.json"
   c1=$(st_commit c1) || die "commit c1 failed"
-  printf 'version = "1.8.0"\n' > "$st_backend/$VERSION_FILE"
-  printf '{"success":false}\n' > "$st_backend/$SOURCE_DIR/http/users/a.json"
-  rm "$st_backend/$SOURCE_DIR/requests/R.json"
+  printf 'version = "1.8.0"\n' > "$st_backend/$KOTLIN_VERSION_FILE"
+  printf '{"success":false}\n' > "$old/http/users/a.json"
+  rm "$old/requests/R.json"
   printf '{"openapi":"3.1.0"}\n' > "$st_backend/$OPENAPI"
   c2=$(st_commit c2) || die "commit c2 failed"
-  git -C "$st_backend" update-ref "refs/remotes/$BACKEND_REF" "$c2" || die "update-ref failed"
+  st_git tag v1.9.0 "$c2" || die "tag v1.9.0 failed"
+  mv "$old" "$st_backend/$SOURCE_DIR" && rm "$st_backend/$KOTLIN_VERSION_FILE" && mkdir -p "$old" ||
+    die "cannot move the fixtures"
+  printf '{"leftover":true}\n' > "$old/leftover.json"
+  printf '# Golden contract fixtures\n' > "$st_backend/$SOURCE_DIR/README.md"
+  c3=$(st_commit c3) || die "commit c3 failed"
+  st_git tag vendor-drop "$c3" || die "tag vendor-drop failed"
+  rm "$old/leftover.json"
+  printf '{"success":null}\n' > "$st_backend/$SOURCE_DIR/http/users/a.json"
+  c4=$(st_commit c4) || die "commit c4 failed"
+  st_git tag v2.0.0 "$c4" || die "tag v2.0.0 failed"
+  git -C "$st_backend" update-ref "refs/remotes/$BACKEND_REF" "$c4" || die "update-ref failed"
   st_git checkout -q -b side
   printf '{"unmerged":true}\n' > "$st_backend/$SOURCE_DIR/index.json"
   side=$(st_commit side) || die "commit side failed"
@@ -198,8 +252,7 @@ self_test() {
   mkdir -p "$st_dest" && printf 'stale\n' > "$st_dest/stale.json"
   st_run 0 "the first sync passes" "$c1"
   st_report "$(st_lacks stale.json)" "replace removes files Backend does not have"
-  st_report "$(cmp -s "$st_dest/http/users/a.json" <(git -C "$st_backend" show "$c1:$SOURCE_DIR/http/users/a.json") &&
-    echo 1 || echo 0)" "replace copies fixtures byte for byte"
+  st_report "$(st_same "$c1" "$KOTLIN_SOURCE_DIR")" "replace copies fixtures byte for byte"
   st_report "$(st_has requests/R.json)" "replace keeps the directory layout"
   st_report "$(st_lacks openapi.json)" "no openapi.json while Backend has none"
   st_report "$(st_lacks other.md)" "only the contract directory is copied"
@@ -221,9 +274,29 @@ self_test() {
   st_run 0 "--allow-older goes back" "$c1" --allow-older
   st_run 0 "a newer commit syncs after going back" "$c2"
 
+  st_run 0 "a commit after the move to $SOURCE_DIR/ syncs" "$c3"
+  st_report "$(st_same "$c3" "$SOURCE_DIR")" "the fixtures come from $SOURCE_DIR/ byte for byte"
+  st_report "$(st_has README.md)" "a file added to $SOURCE_DIR/ is vendored"
+  st_report "$(st_lacks leftover.json)" "$SOURCE_DIR/ wins over a leftover $KOTLIN_SOURCE_DIR/"
+  st_report "$(st_has openapi.json)" "openapi.json stays vendored after the move"
+  st_report "$(grep -qx 'version 1.9.0' "$st_dest/BACKEND_COMMIT" && echo 1 || echo 0)" \
+    "without $KOTLIN_VERSION_FILE the version is the nearest release tag behind the commit"
+  st_run 0 "check passes after the move" --check
+  st_run 0 "a tagged release syncs" "$c4"
+  st_report "$(grep -qx 'version 2.0.0' "$st_dest/BACKEND_COMMIT" && echo 1 || echo 0)" \
+    "a tagged release records its own tag"
+  st_run 0 "--allow-older goes back across the move" "$c2" --allow-older
+  st_report "$(st_same "$c2" "$KOTLIN_SOURCE_DIR")" "a commit before the move still reads $KOTLIN_SOURCE_DIR/"
+  st_report "$(grep -qx 'version 1.8.0' "$st_dest/BACKEND_COMMIT" && echo 1 || echo 0)" \
+    "$KOTLIN_VERSION_FILE wins over a tag on the same commit"
+  st_run 0 "check passes before the move" --check
+
   st_run 1 "an unmerged commit is refused" "$side"
-  c3=0123456789abcdef0123456789abcdef01234567
-  st_run 2 "a missing commit exits 2" "$c3"
+  st_run 2 "a commit with no contract directory exits 2" "$c0" --allow-older
+  st_report "$([ "$(head -n 1 "$st_dest/BACKEND_COMMIT")" = "$c2" ] && echo 1 || echo 0)" \
+    "a failed sync leaves the copy alone"
+  missing=0123456789abcdef0123456789abcdef01234567
+  st_run 2 "a missing commit exits 2" "$missing"
   st_report "$(grep -q 'fetch origin' "$tmp/out" && echo 1 || echo 0)" "a missing commit prints the fetch command"
   ITMO_BACKEND_REPO="$tmp/missing" ITMO_CONTRACT_DIR="$st_dest" "$self" --check > "$tmp/out" 2>&1
   st_report "$([ $? -eq 2 ] && echo 1 || echo 0)" "a missing Backend repository exits 2"
@@ -237,8 +310,14 @@ self_test() {
   rm "$st_dest/openapi.json"
   st_run 1 "check finds a removed file" --check
   st_run 0 "a sync restores the removed file" "$c2"
-  printf '%s\n' "$c3" > "$st_dest/BACKEND_COMMIT"
+  printf '%s\n' "$missing" > "$st_dest/BACKEND_COMMIT"
   st_run 2 "check of an unknown recorded commit exits 2" --check
+
+  st_git tag -d v1.9.0 v2.0.0 || die "cannot delete the release tags"
+  st_run 2 "a commit with no $KOTLIN_VERSION_FILE and no release tag exits 2" "$c3" --allow-older
+  st_report "$(grep -q 'fetch origin --tags' "$tmp/out" && echo 1 || echo 0)" \
+    "a missing release tag prints the fetch command"
+  st_run 0 "a commit with $KOTLIN_VERSION_FILE needs no tag" "$c2" --allow-older
 
   if [ "$st_failures" -gt 0 ]; then
     printf 'sync-backend-contract self-test: FAIL (%d case(s))\n' "$st_failures"
