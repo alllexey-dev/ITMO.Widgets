@@ -158,6 +158,7 @@
     <string name="services_stored_schedule">Schedule for the coming weeks</string>
     <string name="services_stored_sport">Sports bookings, waitlists and booking attempt results</string>
     <string name="services_stored_links">Your subject links</string>
+    <string name="services_stored_sheets">If an agent is connected: spreadsheet settings, not scores</string>
     <string name="services_stored_device">This device’s notification token</string>
     <string name="services_stored_identity_short">ISU ID, name, photo, day and month of birth</string>
     <string name="services_stored_group_short">group</string>

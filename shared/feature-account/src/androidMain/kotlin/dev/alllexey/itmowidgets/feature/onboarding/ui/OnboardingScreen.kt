@@ -303,7 +303,7 @@ private fun ConnectionStep(state: OnboardingUiState, actions: OnboardingActions)
             ListRow(
                 text(CoreStrings.services_consent_stored),
                 Modifier.testTag(OnboardingTestTags.DETAILS),
-                subtitle = ServicesStoredData.items.map { it.brief.asString() }.joinToString(", "),
+                subtitle = ServicesStoredData.items.mapNotNull { it.brief?.asString() }.joinToString(", "),
                 titleEmphasized = true,
                 below = {
                     Text(

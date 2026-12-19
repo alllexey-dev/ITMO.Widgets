@@ -66,6 +66,27 @@ internal data class SheetProjection(
         format == FORMAT && subjectId > 0 && PERIOD.matches(periodKey) &&
             SHEET_ID.matches(sheetId) && linkId != Uuid.NIL && tabGid in TAB_IDS && keyColumn in COLUMNS
 
+    /** Check the shared formula budget before requesting any of the tabs. Include the identity tab. */
+    fun requiredTabs(): Set<Long>? = confirmed {
+        require(hasKnownMetadata())
+        val limits = FormulaLimits(tabGid, keyColumn)
+        fun collect(node: ProjectedNode, depth: Int) {
+            limits.visit(depth)
+            when (node) {
+                is ProjectedNode.Cell -> limits.cell(node)
+                is ProjectedNode.Apply -> {
+                    limits.arguments(node.op, node.args.size)
+                    node.args.forEach { collect(it, depth + 1) }
+                }
+                is ProjectedNode.Round -> collect(node.arg, depth + 1)
+                is ProjectedNode.Number -> Unit
+            }
+        }
+        limits.formula { collect(formula.node, 1) }
+        official?.let { limits.formula { collect(it.node, 1) } }
+        limits.tabs
+    }
+
     /** A short-lived proof for this exact choice and context. Does not retain the workbook or a row. */
     class Verified private constructor(private val context: SheetSyncContext, val choice: SheetProjection) {
         fun matches(current: SheetSyncContext, candidate: SheetProjection): Boolean = context == current && choice == candidate
@@ -131,7 +152,7 @@ private fun headerHash(sheetId: String, gid: Long, normalized: String): String =
 private class FormulaLimits(private val tabGid: Long, private val keyColumn: Int) {
     private val byColumn = mutableMapOf<Pair<Long, Int>, String>()
     private val byHash = mutableMapOf<Pair<Long, String>, Int>()
-    private val tabs = mutableSetOf<Long>()
+    val tabs = linkedSetOf<Long>()
     private var nodes = 0
     private var cells = 0
 

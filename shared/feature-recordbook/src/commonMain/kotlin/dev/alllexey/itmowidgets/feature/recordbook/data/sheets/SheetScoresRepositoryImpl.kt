@@ -237,11 +237,12 @@ class SheetScoresRepositoryImpl(
     }
 
     /** Capture the current session before a GET. A newer request or local publication invalidates its reply. */
-    internal suspend fun beginSync(): SheetSyncStep? {
+    internal suspend fun beginSync(expectedOwner: Int? = null): SheetSyncStep? {
         val started = generation.load()
         if (demo.isActive()) return null
         return lock.withLock {
             val owner = currentUser.getCurrentUser()?.isu ?: return@withLock null
+            if (expectedOwner != null && owner != expectedOwner) return@withLock null
             if (owner !in 1000..99_999_999 || !isCurrent(started, owner)) return@withLock null
             val current = loaded()
             if (!current.ownerKnown || current.owner != owner || generation.load() != started) return@withLock null

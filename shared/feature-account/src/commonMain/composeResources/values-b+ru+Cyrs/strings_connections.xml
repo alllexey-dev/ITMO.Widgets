@@ -160,7 +160,7 @@
     <string name="delete_schedule">Росписаніе и гимнастика</string>
     <string name="delete_schedule_text">Росписаніе на вычислительной машинѣ, записи, очереди и итоги попытокъ записи на гимнастику</string>
     <string name="delete_content">Ссылки, отзывы и голоса</string>
-    <string name="delete_content_text">Личныя и неопубликованныя ссылки и отзывы, всѣ ваши голоса</string>
+    <string name="delete_content_text">Личныя и неопубликованныя ссылки и отзывы, голоса и настройки таблицъ</string>
     <string name="delete_section_kept">Останется безъ вашего имени</string>
     <string name="delete_reviews">Опубликованные отзывы</string>
     <string name="delete_reviews_text">Станутъ безыменными</string>

@@ -30,7 +30,7 @@ data class SheetChange(val scope: ResourceScope, val kind: MarkEventKind)
 /** A background read of the connections of one half-year: what changed and what failed. */
 data class SheetCheck(val changes: List<SheetChange>, val errors: List<AppError>)
 
-/** The own totals from public Google Sheets, one connection per subject period; on the device only. */
+/** Own totals stay on the device. Only the verified choice of calculation can sync with a paired agent. */
 interface SheetScoresRepository {
     /** Every connection with its last reading; the file is read on the first collection. */
     fun observe(): Flow<List<SheetScore>>

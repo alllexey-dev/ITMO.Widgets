@@ -45,9 +45,9 @@ last step. The screen sits on a `Surface`, so text without a colour of its own i
 - The entry (`AccountEntries.kt`, `OnboardingContent` in `:app`) does what only Android can: the notification and
   calendar permissions and the details sheet kept in its saved state. Its events are one queue with one collector.
 - **The stored-data list must match the Backend schema.** `ServicesStoredData` (`core/services`) mirrors the tables
-  `users`, `user_groups`, `lessons`, `user_sport_lessons`, `sport_*_sign_entries`, the private links and `devices`; a
-  new table with user data adds a line with its `services_stored_*` string and the short `services_stored_*_short`
-  one. The connection page, the consent sheet and this step read the same list.
+  `users`, `user_groups`, `lessons`, `user_sport_lessons`, `sport_*_sign_entries`, private links, `sheet_sync` and
+  `devices`. Each has a `services_stored_*` string. The first-run summary lists only data that can be stored
+  on a fresh account (`services_stored_*_short`). The full list also describes sheet settings with an agent.
 
 ## Replay
 

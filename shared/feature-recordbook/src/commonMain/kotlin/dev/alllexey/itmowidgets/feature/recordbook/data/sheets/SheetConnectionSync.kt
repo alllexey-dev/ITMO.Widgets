@@ -3,6 +3,8 @@ package dev.alllexey.itmowidgets.feature.recordbook.data.sheets
 import dev.alllexey.itmowidgets.core.demo.DemoMode
 import dev.alllexey.itmowidgets.core.resources.ResourceScope
 import dev.alllexey.itmowidgets.core.services.BackendGate
+import dev.alllexey.itmowidgets.core.session.SessionState
+import dev.alllexey.itmowidgets.core.session.SessionTokenStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.RemoteSheets
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetProjection
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetSyncAction
@@ -12,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
@@ -24,54 +27,67 @@ internal sealed interface SheetSyncReply {
     data object Conflict : SheetSyncReply
 }
 
+internal fun interface SheetSyncExchange {
+    suspend fun exchange(step: SheetSyncStep): SheetSyncReply?
+}
+
+internal interface SheetSyncInputs {
+    suspend fun scope(key: SheetSyncKey): ResourceScope?
+    suspend fun workbook(choice: SheetProjection): SheetWorkbook?
+}
+
 /**
- * One collector for the signed-in session. The transport is not installed until Core mirrors the
- * contract. [SheetSyncStep] is local bookkeeping, never a request body. Only a verified projection
- * or a previously confirmed key and its condition can be sent by the adapter.
+ * One collector for the signed-in session. [SheetSyncStep] is local bookkeeping, never a request body.
+ * The adapter sends only a verified projection or a confirmed key and its condition.
  */
 internal class SheetConnectionSync(
     private val scores: SheetScoresRepositoryImpl,
     private val backend: BackendGate,
     private val demo: DemoMode,
-    private val exchange: suspend (SheetSyncStep) -> SheetSyncReply?,
-    private val subjects: suspend () -> Map<SheetSyncKey, ResourceScope>,
-    private val workbook: suspend (SheetProjection) -> SheetWorkbook?,
+    private val sessions: StateFlow<SessionState>,
+    private val tokens: SessionTokenStore,
+    private val exchange: SheetSyncExchange,
+    private val inputs: (suspend () -> Boolean) -> SheetSyncInputs,
 ) {
     /** [refresh] is for reconnect, foreground and changes to the paired devices. Never start a timer. */
     suspend fun run(refresh: Flow<Unit>) {
-        combine(demo.observeActive(), backend.observeConnected()) { simulated, connected -> !simulated && connected }
-            .distinctUntilChanged().collectLatest { enabled ->
-                if (!enabled) return@collectLatest
-                merge(scores.syncRequests, refresh).conflate().collect {
-                    // Finish the in-flight write before the next GET. On a network failure
-                    // the next wake-up reads the persisted condition, even after a restart.
-                    attempt { synchronize() }
+        sessions.collectLatest { session ->
+            if (session !is SessionState.SignedIn || session.demo) return@collectLatest
+            val owner = session.user?.isu ?: return@collectLatest
+            combine(demo.observeActive(), backend.observeConnected()) { simulated, connected -> !simulated && connected }
+                .distinctUntilChanged().collectLatest { enabled ->
+                    if (enabled) merge(scores.syncRequests, refresh).conflate().collect {
+                        // Never cancel an in-flight write on another wake. A session or opt-out does cancel it.
+                        attempt { synchronize(owner) }
+                    }
                 }
-            }
+        }
     }
 
-    private suspend fun allowed(step: SheetSyncStep): Boolean {
-        currentCoroutineContext().ensureActive()
-        return !demo.isActive() && backend.mayCallBackend() && scores.accepts(step)
-    }
-
-    private suspend fun synchronize() {
-        if (demo.isActive() || !backend.mayCallBackend()) return
-        var step = scores.beginSync() ?: return
+    private suspend fun synchronize(owner: Int) {
+        val session = sessions.value as? SessionState.SignedIn ?: return
+        if (session.demo || session.user?.isu != owner) return
+        suspend fun active(): Boolean {
+            currentCoroutineContext().ensureActive()
+            return !demo.isActive() && backend.mayCallBackend() && tokens.hasRefreshToken() && sessions.value === session
+        }
+        if (!active()) return
+        var step = scores.beginSync(owner) ?: return
+        suspend fun allowed() = step.owner == owner && active() && scores.accepts(step) && sessions.value === session
+        val reads = inputs { allowed() }
         var basedOn: RemoteSheets? = null
         var rejected: SheetSyncAction.Write? = null
-        var scopes: Map<SheetSyncKey, ResourceScope>? = null
         val unavailable = mutableSetOf<SheetProjection>()
         // A non-progressing reply must not loop. A full account holds at most 128 choices.
         repeat(2 * MAX_CHOICES + 1) {
-            if (!allowed(step)) return
-            val reply = exchange(step) ?: return
-            if (!allowed(step)) return
+            if (!allowed()) return
+            val reply = exchange.exchange(step) ?: return
+            if (!allowed()) return
             when (reply) {
                 SheetSyncReply.Conflict -> {
                     if (step.write == null || rejected != null) return
                     rejected = step.write
-                    step = scores.beginSync() ?: return
+                    step = scores.beginSync(owner) ?: return
                 }
                 is SheetSyncReply.Snapshot -> {
                     val remote = reply.sheets
@@ -96,14 +112,13 @@ internal class SheetConnectionSync(
                         step, remote,
                         retry = retry,
                         scope = { key ->
-                            if (scopes == null && allowed(step)) scopes = attempt { subjects() }.orEmpty()
-                            scopes?.get(key)
+                            if (allowed()) attempt { reads.scope(key) } else null
                         },
                         workbook = { choice ->
-                            if (choice in unavailable || !allowed(step)) return@applySync null
-                            val book = attempt { workbook(choice) }
+                            if (choice in unavailable || !allowed()) return@applySync null
+                            val book = attempt { reads.workbook(choice) }
                             if (book == null) unavailable += choice
-                            book?.takeIf { allowed(step) }
+                            book?.takeIf { allowed() }
                         },
                     ) ?: return
                     basedOn = remote

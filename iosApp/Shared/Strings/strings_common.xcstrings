@@ -3553,6 +3553,30 @@
         }
       }
     },
+    "services_stored_sheets" : {
+      "comment" : "Generated from strings_common.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If an agent is connected: spreadsheet settings, not scores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если подключён агент — настройки таблиц без баллов"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если подключёнъ агентъ — настройки таблицъ безъ балловъ"
+          }
+        }
+      }
+    },
     "services_stored_sport" : {
       "comment" : "Generated from strings_common.xml",
       "extractionState" : "manual",

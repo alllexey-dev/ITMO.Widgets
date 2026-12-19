@@ -1220,19 +1220,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private and unpublished links and reviews, all your votes"
+            "value" : "Private and unpublished links and reviews, votes and spreadsheet settings"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Личные и неопубликованные ссылки и отзывы, все ваши голоса"
+            "value" : "Личные и неопубликованные ссылки и отзывы, голоса и настройки таблиц"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Личныя и неопубликованныя ссылки и отзывы, всѣ ваши голоса"
+            "value" : "Личныя и неопубликованныя ссылки и отзывы, голоса и настройки таблицъ"
           }
         }
       }

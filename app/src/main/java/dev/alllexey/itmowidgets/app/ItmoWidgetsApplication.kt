@@ -16,6 +16,7 @@ import dev.alllexey.itmowidgets.core.work.BackgroundCheck
 import dev.alllexey.itmowidgets.designsystem.theme.AppColorSource
 import dev.alllexey.itmowidgets.di.KoinStarter
 import dev.alllexey.itmowidgets.feature.qr.work.QrWidgetWork
+import dev.alllexey.itmowidgets.feature.recordbook.di.startSheetAutoSync
 import dev.alllexey.itmowidgets.feature.schedule.work.ScheduleWidgetWork
 import dev.alllexey.itmowidgets.feature.sport.work.SportWidgetWork
 import kotlinx.coroutines.CoroutineScope
@@ -47,6 +48,7 @@ class ItmoWidgetsApplication : Application() {
         val diagnostics = koin.get<FileAppDiagnostics>()
         val applicationScope = koin.get<CoroutineScope>()
         DiagnosticsCrashHandler.install(diagnostics)
+        koin.startSheetAutoSync()
         diagnostics.importPendingCrashes()
         AppNotificationChannels.create(this)
         FcmWork.syncToken(this)

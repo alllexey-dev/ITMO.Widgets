@@ -398,8 +398,8 @@ struct OnboardingConnectionStep: View {
         }
     }
 
-    /// The short name (`services_stored_*_short`) of each kind of data the server keeps, joined with commas.
+    /// Only the items relevant at first sign-in. Agent settings are explained in the full list.
     static var storedSummary: String {
-        ServicesStoredData.shared.items.map(\.brief.resolved).joined(separator: ", ")
+        ServicesStoredData.shared.items.compactMap { $0.brief?.resolved }.joined(separator: ", ")
     }
 }

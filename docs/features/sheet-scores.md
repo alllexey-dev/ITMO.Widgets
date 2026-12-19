@@ -3,10 +3,11 @@
 Part of the [recordbook](recordbook.md).
 Product behaviour: [Как это работает: оценки](../how-it-works/grades.md).
 
-The own total of a subject from a teacher's public Google Sheet. The connection, the downloaded sheet
-and other people's names stay on the device: no connection to ITMO.Widgets needed
-(decision [0014](../adr/0014-sheet-scores-on-device.md)). Only `Посчитать с ИИ` for a sheet a link shares
-with a flow or everybody asks Backend for a rule, never with sheet data
+The own total of a subject from a teacher's public Google Sheet. The downloaded sheet,
+names and scores stay on the device. Local use does not require ITMO.Widgets
+([0014](../adr/0014-sheet-scores-on-device.md)). With an agent, the verified settings
+[sync automatically](#sync-boundary). Only `Посчитать с ИИ` for a sheet a link shares
+with a flow or everybody asks Backend for an analysis, never with sheet data
 (decision [0038](../adr/0038-ai-sheet-formula.md)). `feature/resources` only offers the action.
 
 ## Connecting
@@ -251,7 +252,8 @@ ITMO and BARS.
 
 ## Sync boundary
 
-[Decision 0050](../adr/0050-sheet-connections.md) is not active transport.
+[Decision 0050](../adr/0050-sheet-connections.md): `BackendSheetSyncExchange` uses Core's
+`SheetConnectionsApi` to send the selection and calculation, not the local file.
 `SheetProjection.Verified.from` requires the current account and a fresh
 workbook. An upload cannot use a stored key alone. The header fingerprint
 is the lowercase SHA-256 hex of the UTF-8 bytes of `sheet-column-v1`, the
@@ -271,13 +273,24 @@ does not reuse receipts, pending edits or attempts from the previous one.
   workbooks. A newer request, a local change or a session reset invalidates
   an outstanding reply. An absent, incomplete, older or unsupported snapshot
   makes no changes.
-- The session's `SheetConnectionSync` collector starts with a read and
-  observes successful saves, edits and disconnects. It accepts a second
-  stream of wake-ups for foreground, reconnect and pairing changes.
-  Recheck the services gate, demo mode and current identity around each
-  exchange. Conflate wake-ups without cancelling an in-flight write.
-  There is no timer, approval screen or separate setting. The collector
-  is not installed until Core mirrors the Backend contract.
+- Register `sheetAutoSync()` alongside the exchange. Only the app process
+  calls `startSheetAutoSync()` after installing its crash handler. This
+  starts one `SheetConnectionSync` collector after the first foreground.
+  A cold silent push or worker launch alone does not start synchronization.
+  A signed-in, non-demo session with custom services enabled reads the snapshot on entry, successful
+  local saves, edits and disconnects, foreground returns and network recovery
+  (Android default network, iOS path monitor). A change in the set of connected
+  agents on the device also wakes it, without requesting the device list.
+  Only the snapshot establishes pairing. An unpaired answer needs no My ITMO
+  or spreadsheet requests.
+- Conflate wake-ups without cancelling an in-flight write. A session change
+  or opt-out cancels the pass. Check the same signed-in owner against the
+  current tokens and local file around each exchange. No timer, approval
+  screen or separate setting.
+- A restore resolves the discipline id and study half against local subject
+  names, using the recordbook cache first and requesting only the corresponding
+  semesters if needed. Read only the identity and formula tabs, including the
+  optional official total. The next sync starts with no previously read grids.
 - Before the first answer from Backend, a local save can record its key
   without a generation. These markers cannot carry a deletion, receipt
   or prior condition. An answer with no paired agent clears them.
