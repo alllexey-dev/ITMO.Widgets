@@ -240,6 +240,29 @@ class BackgroundRunnerTest {
     }
 
     @Test
+    fun aColdSilentLaunchOnlyRunsTheHintUntilTheFirstForeground() = runTest {
+        val runner = runner(step(RefreshStepKeys.QR_PASS), step(RefreshStepKeys.MARKS))
+        val foregrounds = MutableSharedFlow<Unit>()
+        val requests = MutableSharedFlow<Unit>()
+        val triggers = IosBackgroundRefresh.triggers(false, foregrounds, requests)
+        val job = runner.launchIn(backgroundScope, triggers)
+        runCurrent()
+        val now = clock.now().toEpochMilliseconds()
+        val data = """{"type":"CHECK_REQUEST_PAYLOAD","payload":{"kinds":["qr"]}}"""
+        runner.runCheckPush(data, 123456, now, now) { request() }
+        assertEquals(listOf("forced-pass"), events)
+        foregrounds.emit(Unit)
+        runCurrent()
+        assertEquals(listOf("forced-pass", RefreshStepKeys.QR_PASS, RefreshStepKeys.MARKS, "settle", "reschedule"), events)
+        job.cancel()
+        events.clear()
+        val launch = runner.launchIn(backgroundScope, IosBackgroundRefresh.triggers(true, foregrounds, requests))
+        runCurrent()
+        assertEquals(listOf(RefreshStepKeys.QR_PASS, RefreshStepKeys.MARKS, "settle", "reschedule"), events)
+        launch.cancel()
+    }
+
+    @Test
     fun theBoundStepsRunInTheFixedOrderAndAnUnplacedStepIsAWiringError() {
         val bound = listOf(
             step(RefreshStepKeys.CALENDAR_SYNC),
@@ -316,6 +339,51 @@ class BackgroundRunnerTest {
         },
         pass = pass,
     )
+
+    @Test
+    fun aSilentPushRequestsOnlyTheNamedSourcesWithoutAlertOrPeriodicBookkeeping() = runTest {
+        val runner = runner(*RefreshStepKeys.ORDER.map { step(it, period = 2.hours) }.toTypedArray())
+        val now = clock.now().toEpochMilliseconds()
+        suspend fun deliver(kinds: String) {
+            val data = """{"type":"CHECK_REQUEST_PAYLOAD","payload":{"kinds":$kinds}}"""
+            runner.runCheckPush(data, 123456, now, now) { request() }
+        }
+        deliver("""["marks","marks"]""")
+        deliver("""["qr"]""")
+        deliver("""["sheets","bars","schedule"]""")
+        assertEquals(
+            listOf(
+                "MY_ITMO", "settle", "forced-pass", RefreshStepKeys.WIDGET_SNAPSHOTS, RefreshStepKeys.SCHEDULE_CHANGES,
+                "BARS, SHEETS", RefreshStepKeys.CALENDAR_SYNC, "settle",
+            ),
+            events,
+        )
+        assertTrue(RefreshStepKeys.ORDER.all { stepLog.dueAt(it) == null })
+    }
+
+    @Test
+    fun aSilentPushRejectsMalformedOrExpiredBatchesAndSharesTheDeliveryDeadlineWithColdStart() = runTest {
+        val runner = runner(step(RefreshStepKeys.QR_PASS))
+        val now = clock.now().toEpochMilliseconds()
+        val data = """{"type":"CHECK_REQUEST_PAYLOAD","payload":{"kinds":["qr"]}}"""
+        suspend fun reject(json: String = data, age: Long = 0, owner: Int = 123456) {
+            val report = runner.runCheckPush(json, owner, now, now - age) { error("must be rejected before lookup") }
+            assertTrue(report.steps.isEmpty())
+        }
+        reject("not-json")
+        reject(data.replace("qr", "future"))
+        reject(data.replace("CHECK_REQUEST_PAYLOAD", "SPORT_AGENT_BOOKED_PAYLOAD"))
+        reject(age = -1)
+        reject(age = 300_000)
+        reject(owner = 0)
+        val foreign = runner.runCheckPush(data, 654321, now, now) { request() }
+        assertTrue(foreign.steps.isEmpty())
+        session.value = SessionState.Initializing
+        val report = runner.runCheckPush(data, 123456, now, now - 299_000) { request() }
+        assertEquals(1_000L, testScheduler.currentTime)
+        assertEquals(StepResult.CUT, report.resultOf(RefreshStepKeys.QR_PASS))
+        assertTrue(events.isEmpty())
+    }
 
     @Test
     fun requestedStepsKeepTheirOrderButNotThePeriodicGatesOrBookkeeping() = runTest {

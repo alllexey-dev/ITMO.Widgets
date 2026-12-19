@@ -10,20 +10,28 @@ contract ([schedule changes](#schedule-changes), [marks](#marks)).
 ## Requested checks
 
 [ADR 0049](../adr/0049-agent-hints.md) describes the optional agent hint.
-The local runners exist; the live FCM adapter and iOS background push mode
-are not enabled yet. Neither runner creates a timer or consumes the payload
-of a booking. Both use the signed-in account and local switches, and the
-ordinary periodic runs remain the fallback.
+`CHECK_REQUEST_PAYLOAD` is a silent wake-up, not a notification. Its `kinds`
+select local checks: `schedule`, `marks` (My ITMO only), `bars`, `sheets` and
+`qr`. `CheckPush` accepts one to five entries, runs each once and rejects the
+whole batch on an unknown kind. It never trusts a mark, pass or change
+from the agent. Both phones check the current non-demo session, recipient,
+credentials and services opt-in before doing work. Ordinary periodic runs
+remain the fallback if the hint is missed, expires or fails.
 
-- Android: `RequestedChecks.enqueue` stores the recipient, receipt time and
+- Android: `RequestedChecks.enqueue` stores the recipient, receipt time, expiry and
   selected sources only. `requested-checks` is separate from `fcm-messages`,
   expedited from API 31 with normal work out of quota. The same processing
-  tag cancels both queues on sign-out. Drop a request after five minutes.
+  tag cancels both queues on sign-out. The queue and the checks share the
+  remaining [FCM TTL](https://firebase.google.com/docs/reference/android/com/google/firebase/messaging/RemoteMessage),
+  capped at five minutes from sending. Missing or future send times are invalid.
   A cold worker reads the current identity without registering a device.
   It accepts the first matching sign-in during startup, not a session
   replacement, even for the same account.
-- iOS: `IosBackgroundRefresh.runRequested` shares the runner and deadline,
-  including time spent waiting for another refresh. It changes neither
+- iOS: `IosBackgroundRefresh.runCheckPush` uses the same `runRequested` runner.
+  APNs enforces the five-minute expiration. When a send timestamp is present
+  the app also checks it; an invalid timestamp drops the batch. The remaining
+  lifetime bounds the 25-second refresh budget, including time spent waiting
+  for another refresh. The requested run changes neither
   due dates nor retry counters. Both paths wait for the saved session
   inside that deadline. Skip personal steps on sign-out or a session
   change without advancing their due dates. The notifier rechecks the
@@ -44,7 +52,8 @@ an older Backend has none and is booked as before. Types: `SPORT_FREE_SIGN_LESSO
 (`SportSignPushHandler`, `QueueKind.FREE`/`AUTO`), `FRIENDSHIP_EVENT_PAYLOAD`
 (`FriendshipPushHandler`; an acceptance by a woman reads «приняла вашу заявку», by the actor's `gender`), `DEVICE_CONNECTED_PAYLOAD` (`DeviceConnectedPushHandler`: `Подключено новое
 устройство`, the client's name or the site, opens `Устройства`) and `SPORT_AGENT_BOOKED_PAYLOAD`
-(`SportAgentBookedPushHandler`: `Вы записаны на спорт` with `записал «<agent>»`, nothing booked) and
+(`SportAgentBookedPushHandler`: `Вы записаны на спорт` with `записал «<agent>»`, nothing booked),
+`SPORT_AGENT_REJECTED_PAYLOAD` (a final refusal for one lesson, no retry or attempt report), and
 `MODERATION_NOTICE_PAYLOAD` (`ModerationNoticePushHandler`, [moderation](#moderation)). iOS shows
 Backend's alert for a new connection (`notification_device_connected_title`, `_agent`, `_web`) and rewrites the
 agent's booking with `notification_sport_agent_booked`. Unknown types and malformed payloads are logged by
@@ -52,7 +61,7 @@ type only and ignored; payloads above 4 KB (`FcmPayloadDispatcher.MAX_PAYLOAD_BY
 
 ## Flow
 
-1. `MyFirebaseMessagingService.onMessageReceived` enqueues `FcmMessageWorker`
+1. Except for [requested checks](#requested-checks), `MyFirebaseMessagingService.onMessageReceived` enqueues `FcmMessageWorker`
    (`FcmWork.receive`): a serialized unique chain (`fcm-messages`, append) with
    a network constraint, so Firebase's short callback cannot interrupt a
    booking and two pushes never book the same lesson concurrently. The input
@@ -280,13 +289,13 @@ See [iOS app](../ios.md#notifications) and
 - `IosAppNotifier` (`shared/core`, iosMain): identifier `<channel>-<id>`,
   thread = channel id, no sound when `silent`; `publicTitle` is unused. Sign-out
   removes shown and scheduled notifications.
-- `IosScheduleChangeNotifier`, `IosMarksNotifier` and `IosPaymentsNotifier` match Android. Checks run
-  only on background refresh or app open, so they may be hours late; a find in
+- `IosScheduleChangeNotifier`, `IosMarksNotifier` and `IosPaymentsNotifier` match Android. Regular checks run
+  on background refresh or app open, so they may be hours late; a find in
   00:00-06:00 is scheduled for 06:00 with a calendar trigger.
 - Taps: `NotificationTapRoutes.userInfoOf` stores Android's action and extras;
   `NotificationTaps` reads a push's `data` envelope first, else the action via
   `EntryRouteParser`.
-- Backend pushes arrive as `mutable-content` alerts; the notification service
+- Except for [requested checks](#requested-checks), Backend pushes arrive as `mutable-content` alerts; the notification service
   runs a Swift port of the [sport handler](#sport-handler) before showing. Another
   account, the demo and a missing opt-in drop the push. Dropped pushes are not
   hidden until the filtering entitlement exists; until then the types switched

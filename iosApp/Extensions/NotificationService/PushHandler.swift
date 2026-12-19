@@ -50,6 +50,15 @@ struct PushHandler {
             if muted { return Self.dropped }
             switch message.type {
             case PushMessage.agentBooked: return Self.agentBooked(content, payload: message.payload)
+            case PushMessage.agentRejected:
+                // A final result is neither a queue attempt nor another local notification.
+                guard session.servicesEnabled, let lessons = message.payload["sportLessons"] as? [Any],
+                      lessons.count == 1, let lesson = PushedLesson(lessons[0]), lesson.id > 0,
+                      lesson.start < lesson.end, lesson.end > booker.now() else { return Self.dropped }
+                return Self.rewritten(content, with: SportSignNotice(
+                    lessonId: lesson.id, sectionName: lesson.sectionName.trimmingCharacters(in: .whitespacesAndNewlines),
+                    start: lesson.start, booked: false
+                ))
             case PushMessage.friendship: return Self.friendship(content, payload: message.payload)
             default: return content
             }

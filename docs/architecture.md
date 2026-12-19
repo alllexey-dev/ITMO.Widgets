@@ -252,13 +252,15 @@ Widget data is shared, rendering is native.
 
 ## Push
 
-Backend sends push messages for friendships and sport bookings.
+Backend sends alerts and [silent check requests](features/notifications.md#requested-checks).
 
-- **Android.** `MyFirebaseMessagingService` hands each message to
+- **Android.** `MyFirebaseMessagingService` queues requested checks separately from
+  bookings in `RequestedChecksWorker`. Other messages go to
   `FcmPayloadDispatcher`, which picks a `FcmPayloadHandler` by type
   (`FriendshipPushHandler`, `SportSignPushHandler`). `DefaultFcmTokenSync`
   registers the token with Backend behind `BackendGate`.
-- **iOS.** `iosApp/Extensions/NotificationService/` decodes and shows pushes
+- **iOS.** The app delegate sends silent checks to the shared background runner.
+  `iosApp/Extensions/NotificationService/` decodes and shows alerts
   without Kotlin; the app registers the APNs token (`IosPushDevice`) and
   handles taps in `iosApp/Sources/Push/`.
 

@@ -3,14 +3,23 @@ package dev.alllexey.itmowidgets.core.notification
 import dev.alllexey.itmowidgets.client.push.FcmDecoder
 import dev.alllexey.itmowidgets.client.push.FriendshipEvent
 import dev.alllexey.itmowidgets.client.push.FriendshipEventPayload
+import dev.alllexey.itmowidgets.client.push.SportAgentBookedPayload
+import dev.alllexey.itmowidgets.client.push.SportAgentRejectedPayload
 import dev.alllexey.itmowidgets.client.push.SportAutoSignLessonsPayload
 import dev.alllexey.itmowidgets.client.push.SportFreeSignLessonsPayload
 import dev.alllexey.itmowidgets.core.network.Core2Harness.Companion.contractFixture
 import dev.alllexey.itmowidgets.core.storage.PushCategoryPreferences
+import dev.alllexey.itmowidgets.core.testing.FakeBackendGate
+import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
 import dev.alllexey.itmowidgets.core.testing.InMemoryPreferencesDataStore
 import dev.alllexey.itmowidgets.core.testing.RecordingAppNotifier
 import dev.alllexey.itmowidgets.core.testing.RecordingDiagnostics
 import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.feature.sport.data.push.SportAgentRejectedPushHandler
+import dev.alllexey.itmowidgets.shared.core.CoreStrings
+import dev.alllexey.itmowidgets.testkit.FakeClock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
@@ -153,6 +162,37 @@ class FcmPayloadDispatcherTest {
 
         assertEquals(listOf(AppNotificationChannels.FRIENDS), notifier.shown.map { it.channel })
         assertEquals(listOf(AppNotificationChannels.SPORT to 0, AppNotificationChannels.FRIENDS to 0), notifier.cancelled)
+    }
+
+    @Test fun aFinalAgentRejectionOnlyShowsTheUnexpiredFailureToAnOptedInRecipient() = runTest {
+        val demo = FakeDemoMode()
+        val gate = FakeBackendGate(optedIn = true, demo = demo)
+        val clock = FakeClock(Instant.parse("2026-10-07T06:00:00Z"))
+        val notifier = RecordingAppNotifier()
+        val categories = PushCategoryPreferences(InMemoryPreferencesDataStore())
+        val dispatcher = FcmPayloadDispatcher(
+            listOf(SportAgentRejectedPushHandler(gate, clock)), notifier, categories, RecordingDiagnostics(),
+        )
+        val lessons = fcmData(SportAgentBookedPayload.TYPE).getValue("payload").jsonObject.getValue("sportLessons")
+        val data = """{"type":"${SportAgentRejectedPayload.TYPE}","payload":{"sportLessons":$lessons}}"""
+        dispatcher.dispatch(data)
+        val notice = notifier.shown.single()
+        assertEquals(9001, notice.id)
+        assertEquals(UiText.Res(CoreStrings.notification_sport_failure), notice.title)
+        assertEquals(NotificationDestination.Sport, notice.destination)
+        dispatcher.dispatch(data.replace(lessons.toString(), "[]"))
+        demo.active.value = true
+        dispatcher.dispatch(data)
+        demo.active.value = false
+        gate.optedIn.value = false
+        dispatcher.dispatch(data)
+        gate.optedIn.value = true
+        categories.setEnabled(AppNotificationChannels.SPORT, false)
+        dispatcher.dispatch(data)
+        categories.setEnabled(AppNotificationChannels.SPORT, true)
+        clock.advanceBy(1.days)
+        dispatcher.dispatch(data)
+        assertEquals(1, notifier.shown.size)
     }
 
     private fun dispatcher(handlers: List<FcmPayloadHandler>, diagnostics: RecordingDiagnostics) = FcmPayloadDispatcher(

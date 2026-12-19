@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.core.notification
 import android.app.Application
 import android.content.Context
 import android.os.Build
+import android.os.Bundle
 import androidx.work.Configuration
 import androidx.work.Data
 import androidx.work.NetworkType
@@ -16,6 +17,8 @@ import androidx.work.impl.WorkManagerImpl
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.google.firebase.messaging.RemoteMessage
+import dev.alllexey.itmowidgets.app.AndroidCheckPushScheduler
+import dev.alllexey.itmowidgets.app.RequestedChecks
 import dev.alllexey.itmowidgets.client.sport.model.PushPriority
 import dev.alllexey.itmowidgets.core.diagnostics.AppLog
 import dev.alllexey.itmowidgets.core.work.startWorkerGraph
@@ -109,6 +112,46 @@ class FcmWorkTest {
         val info = WorkManager.getInstance(context).getWorkInfosForUniqueWork(FcmWork.MESSAGES).get().single()
         WorkManagerTestInitHelper.getTestDriver(context)!!.setAllConstraintsMet(info.id)
         assertEquals(RECEIVED, FcmWork.receivedAt(inputs.single()))
+    }
+
+    @Test
+    fun aHintOnlyQueuesItsLocalChecksAndRemainingTimeOutsideTheBookingQueue() {
+        val context = startWorkerGraph(module {
+            single<Clock> { FixedClock(RECEIVED) }
+            single<AppLog> { SilentLog }
+            single<CheckPushScheduler> { AndroidCheckPushScheduler(get()) }
+        })
+        val inputs = mutableListOf<Data>()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, capturingConfiguration(inputs))
+        val service = Robolectric.buildService(MyFirebaseMessagingService::class.java).create().get()
+        fun send(age: Long, ttl: Int, kinds: String = """["sheets","qr","sheets"]""") {
+            service.onMessageReceived(RemoteMessage(Bundle().apply {
+                putLong("google.sent_time", RECEIVED.toEpochMilliseconds() - age)
+                putInt("google.ttl", ttl)
+                putString("data", """{"type":"CHECK_REQUEST_PAYLOAD","payload":{"kinds":$kinds}}""")
+                putString("recipient_isu", "100001")
+            }))
+        }
+        send(1000, 60, """["schedule","new"]""")
+        send(1000, 60, "[]")
+        send(1000, 60, """["qr","qr","qr","qr","qr","qr"]""")
+        send(-1, 60)
+        send(0, 0)
+        send(300_000, 3600)
+        send(60_000, 60)
+        send(58_000, 60)
+        val manager = WorkManager.getInstance(context)
+        assertTrue(manager.getWorkInfosForUniqueWork(FcmWork.MESSAGES).get().isEmpty())
+        val info = manager.getWorkInfosForUniqueWork(RequestedChecks.CHAIN).get().single()
+        WorkManagerTestInitHelper.getTestDriver(context)!!.setAllConstraintsMet(info.id)
+        val input = inputs.single()
+        assertNull(input.getString(FcmWork.PAYLOAD))
+        assertEquals(100001, input.getInt(FcmWork.RECIPIENT, 0))
+        assertEquals(RECEIVED, FcmWork.receivedAt(input))
+        assertEquals(STARTED.toEpochMilliseconds(), input.getLong(RequestedChecks.EXPIRES_AT, 0L))
+        assertEquals(listOf("SHEETS"), input.getStringArray(RequestedChecks.MARKS)?.toList())
+        assertTrue(input.getBoolean(RequestedChecks.PASS, false))
+        assertFalse(input.getBoolean(RequestedChecks.SCHEDULE, true))
     }
 
     @Test

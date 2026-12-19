@@ -1,5 +1,6 @@
 @testable import ITMOWidgets
 import Shared
+import UIKit
 import XCTest
 
 /// The app refresh task on the app's graph, the mark check included. The system's scheduler cannot be forced
@@ -10,7 +11,66 @@ final class BackgroundRunnerTests: XCTestCase {
     func testTheTaskIsPermittedAndBackgroundFetchIsOn() throws {
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
         XCTAssertEqual(info["BGTaskSchedulerPermittedIdentifiers"] as? [String], [BackgroundRefresh.taskIdentifier])
-        XCTAssertEqual(info["UIBackgroundModes"] as? [String], ["fetch"])
+        XCTAssertEqual(info["UIBackgroundModes"] as? [String], ["fetch", "remote-notification"])
+    }
+
+    func testSilentAPNsUsesReceiptOnlyIfNoSendTimeIsPresent() throws {
+        let time = Date(timeIntervalSince1970: 1_800_000_000)
+        var info: [AnyHashable: Any] = [
+            "aps": ["content-available": 1], "recipient_isu": "100001",
+            "data": #"{"type":"CHECK_REQUEST_PAYLOAD","payload":{"kinds":["qr"]}}"#
+        ]
+        let untimed = try XCTUnwrap(BackgroundCheckPush(info, at: time))
+        XCTAssertEqual(untimed.owner, 100_001)
+        XCTAssertEqual(untimed.sent, untimed.received)
+        info["google.sent_time"] = "1799999999000"
+        XCTAssertEqual(BackgroundCheckPush(info, at: time)?.sent, untimed.received - 1000)
+        for invalid in ["", "not-a-number", "-1", "0", "1800000000001"] {
+            info["google.sent_time"] = invalid
+            XCTAssertNil(BackgroundCheckPush(info, at: time))
+        }
+        info["google.sent_time"] = nil
+        info["aps"] = ["content-available": 1, "alert": "alert"] as [String: Any]
+        XCTAssertNil(BackgroundCheckPush(info, at: time))
+        info["aps"] = ["content-available": true]
+        XCTAssertNil(BackgroundCheckPush(info, at: time))
+        info["aps"] = ["content-available": 1]
+        info["recipient_isu"] = "0"
+        XCTAssertNil(BackgroundCheckPush(info, at: time))
+    }
+
+    @MainActor
+    func testTheSilentCallbackFinishesOnceEvenIfCancelledWorkReturnsLate() async {
+        let finished = expectation(description: "completion")
+        let cancelled = expectation(description: "fetch cancelled")
+        var results: [UIBackgroundFetchResult] = []
+        BackgroundCheckFetch.start(timeout: .milliseconds(10), completion: {
+            results.append($0)
+            finished.fulfill()
+        }) {
+            do { try await Task.sleep(for: .seconds(30)) } catch { cancelled.fulfill() }
+            return .newData
+        }
+        await fulfillment(of: [finished, cancelled], timeout: 2)
+        XCTAssertEqual(results, [.failed])
+    }
+
+    @MainActor
+    func testTheSilentCallbackIgnoresAlertsAndAnUnknownKind() async {
+        let delegate = ITMOWidgetsAppDelegate()
+        let finished = expectation(description: "completions")
+        finished.expectedFulfillmentCount = 2
+        for aps in [["content-available": 1], ["mutable-content": 1]] {
+            let info: [AnyHashable: Any] = [
+                "aps": aps, "recipient_isu": "100001",
+                "data": #"{"type":"CHECK_REQUEST_PAYLOAD","payload":{"kinds":["unknown"]}}"#
+            ]
+            delegate.application(.shared, didReceiveRemoteNotification: info) { result in
+                XCTAssertEqual(result, .noData)
+                finished.fulfill()
+            }
+        }
+        await fulfillment(of: [finished], timeout: 2)
     }
 
     func testTheEntryPointRunsTheWidgetsThenScheduleChangesThenMarksThenDormitoryPaymentsThenTheCalendarSync() async throws {

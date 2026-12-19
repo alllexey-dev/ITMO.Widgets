@@ -9,8 +9,10 @@ subjects in one notification.
 
 - The switches (`Баллы` and its sources) are on «Уведомления»
   ([settings](../settings.md#notifications)).
-- Everything stays on the device: marks, the BARS token and the ITMO.ID cookies never reach Backend;
-  the feature works without the connection to ITMO.Widgets.
+- Comparisons, marks, the BARS token and the phone's ITMO.ID cookies stay local.
+  Periodic checks work without ITMO.Widgets. An agent [hint](notifications.md#requested-checks)
+  rechecks only the indicated sources, subject to the same switches. Private sheet
+  [settings](sheet-scores.md#sync-boundary) are not readings.
 - BARS is read in the background through the cookie renewal (decision
   [0012](../adr/0012-bars-background-renewal.md)); storage and delivery follow the schedule
   changes (decision [0013](../adr/0013-schedule-changes-on-device.md)).

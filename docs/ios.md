@@ -449,7 +449,8 @@ route id (`qr_pass`, `today`) through `RouteInbox` (`Shared/Intents/`), which th
 ## Background refresh
 
 One app refresh task, `dev.alllexey.itmowidgets.refresh`. `BackgroundRunner` (`shared/ios`) is the entry point of the
-task, of every launch and every return to the foreground. It runs the bound `RefreshStep`s in `RefreshStepKeys.ORDER`
+task, of every foreground launch and every return to the foreground. A cold background wake does not start
+a full run alongside the task or requested check. The runner runs the bound `RefreshStep`s in `RefreshStepKeys.ORDER`
 (widget snapshots, the sport widget at most every 30 minutes, the QR pass, schedule changes, marks with the BARS
 cookie renewal, calendar sync), keeps Android's periods in
 `UserDefaultsRefreshStepLog`, and stops after 25 s. `IosAppNotifier` posts local notifications; anything found between
@@ -465,10 +466,17 @@ older than an hour.
 
 ## Notifications
 
-- Token. Backend sends through FCM, which reaches iOS as an APNs alert. At launch `PushRegistration` starts Firebase
+- Token. Backend sends through FCM, which reaches iOS through APNs. At launch `PushRegistration` starts Firebase
   (only with a GoogleService-Info.plist, never in the unit-test host) and registers with APNs, which shows no prompt;
   the app delegate passes the APNs token to Firebase Messaging (swizzling is off, `FirebaseAppDelegateProxyEnabled`),
   and the FCM token goes to `IosPushDevice`. Unsigned and re-signed builds get no APNs token, so no push.
+- [Requested checks](features/notifications.md#requested-checks) are
+  [background updates](https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app).
+  The app declares `remote-notification`; its
+  [app delegate](https://firebase.google.com/docs/cloud-messaging/ios/receive-messages)
+  accepts only a silent `aps` with `content-available: 1`. No notification service extension, tap or alert.
+  `BackgroundCheckFetch` cancels a late refresh and completes once on the main actor after at most 27 seconds,
+  reserving time within the system's 30-second budget. iOS may throttle or discard these pushes.
 - Registration. `PushDeviceRegistration` registers the FCM token with Backend (`platform = IOS`, `alertsAllowed`,
   app version) only with the services opt-in, a signed-in ISU and a token, on every new token and every return to
   the foreground. Each return to the foreground refreshes
@@ -479,6 +487,7 @@ older than an hour.
   it ignores the types switched off in the app (`disabledPushes`) until `honorsDisabledPushes` comes with the
   filtering entitlement (a sport push would still book first); shows friendship pushes as Backend sent them, but a woman's acceptance of a request, whose body it rewrites in the feminine form (`notification_friend_accepted_female`, by the actor's `gender` in the payload; Backend's alert is masculine); books sport pushes through `SportPushBooker` on MyITMO and reports
   the outcome to Backend with the app's `X-App-Version` and `X-Client` (the install id from session-v1.json).
+  A final agent refusal is already an outcome: rewrite the existing sport alert, never book or report again.
 - Sport alert level. A booking or MyITMO's refusal (`notification_sport_success`, `_failure`) is delivered
   `active` with the default sound, whatever `interruption-level` Backend sent. Every other outcome keeps
   Backend's level: a failure before MyITMO's answer (`network`, `timeout`, `auth`, `myitmo_error`, a refusal whose

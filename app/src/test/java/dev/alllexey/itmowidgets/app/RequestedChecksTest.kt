@@ -30,6 +30,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkSource
 import dev.alllexey.itmowidgets.testkit.FakeClock
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -52,6 +53,7 @@ import org.robolectric.annotation.Config
 class RequestedChecksTest {
     @get:Rule val stopKoin = StopKoinRule()
     private val now = Instant.parse("2026-10-10T09:00:00Z")
+    private val expiry = now + 5.minutes
     private val clock = FakeClock(now)
     private val demo = FakeDemoMode()
     private val gate = FakeBackendGate(optedIn = true, demo = demo)
@@ -93,20 +95,23 @@ class RequestedChecksTest {
     })
 
     private suspend fun Context.run(request: RequestedChecks, isu: Int = 123456) {
-        val input = request.work(isu, now).workSpec.input
+        val input = request.work(isu, now, expiry).workSpec.input
         assertEquals(Result.success(), buildWorker<RequestedChecksWorker>(this, input).doWork())
     }
 
     @Test
     fun independentWorkIsExpeditedOnlyFromApi31AndNeverStoresThePayload() {
-        val job = sheet.work(123456, now, api = 31)
+        val job = sheet.work(123456, now, expiry, api = 31)
         assertTrue(job.workSpec.expedited)
         assertEquals(NetworkType.CONNECTED, job.workSpec.constraints.requiredNetworkType)
         assertEquals(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST, job.workSpec.outOfQuotaPolicy)
-        assertFalse(sheet.work(123456, now, api = 30).workSpec.expedited)
+        assertFalse(sheet.work(123456, now, expiry, api = 30).workSpec.expedited)
         assertTrue(FcmWork.TAG in job.tags)
         assertEquals(
-            setOf(FcmWork.RECIPIENT, FcmWork.RECEIVED_AT, RequestedChecks.SCHEDULE, RequestedChecks.MARKS, RequestedChecks.PASS),
+            setOf(
+                FcmWork.RECIPIENT, FcmWork.RECEIVED_AT, RequestedChecks.EXPIRES_AT,
+                RequestedChecks.SCHEDULE, RequestedChecks.MARKS, RequestedChecks.PASS,
+            ),
             job.workSpec.input.keyValueMap.keys,
         )
     }
@@ -115,9 +120,9 @@ class RequestedChecksTest {
     fun aSlowCheckNeverQueuesABookingBehindItAndSignOutCancelsBoth() {
         val context = graph()
         WorkManagerTestInitHelper.initializeTestWorkManager(context)
-        sheet.enqueue(context, 123456, now)
-        RequestedChecks(false, emptySet(), false).enqueue(context, 123456, now)
-        everything.enqueue(context, 0, now)
+        sheet.enqueue(context, 123456, now, expiry)
+        RequestedChecks(false, emptySet(), false).enqueue(context, 123456, now, expiry)
+        everything.enqueue(context, 0, now, expiry)
         FcmWork.receive(context, "{}", 123456, now)
         val work = WorkManager.getInstance(context)
         fun status(chain: String) = work.getWorkInfosForUniqueWork(chain).get().single().state
@@ -126,6 +131,23 @@ class RequestedChecksTest {
         FcmWork.cancelMessages(context)
         assertEquals(WorkInfo.State.CANCELLED, status(RequestedChecks.CHAIN))
         assertEquals(WorkInfo.State.CANCELLED, status(FcmWork.MESSAGES))
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun aDelayedPushCannotRenewItsDeadlineOrRunAfterItInTheQueue() = runTest {
+        val context = graph { awaitCancellation() }
+        suspend fun runUntil(end: Instant) {
+            val input = everything.work(123456, now, end).workSpec.input
+            assertEquals(Result.success(), buildWorker<RequestedChecksWorker>(context, input).doWork())
+        }
+        runUntil(expiry + 1.seconds)
+        runUntil(now + 2.seconds)
+        assertEquals(2_000L, testScheduler.currentTime)
+        clock.advanceBy(2.seconds)
+        runUntil(now + 2.seconds)
+        assertEquals(2_000L, testScheduler.currentTime)
+        assertTrue(events.isEmpty())
     }
 
     @Test
