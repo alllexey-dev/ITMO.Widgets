@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -163,7 +164,7 @@ fun ListRow(
 
 /**
  * A row with a trailing switch (a check in the thumb when on); the whole row toggles. [inset] drops the side padding
- * and the minimum height of a group row, for a switch placed straight inside a card.
+ * and the minimum height of a group row and uses the surrounding card's foreground.
  */
 @Composable
 fun SwitchListRow(
@@ -192,7 +193,11 @@ fun SwitchListRow(
         Column(Modifier.weight(1f)) {
             Text(
                 title,
-                color = if (enabled) ItmoTheme.colorScheme.onSurface else ItmoTheme.colorScheme.onSurfaceVariant,
+                color = when {
+                    inset -> LocalContentColor.current
+                    enabled -> ItmoTheme.colorScheme.onSurface
+                    else -> ItmoTheme.colorScheme.onSurfaceVariant
+                },
                 style = ItmoTheme.typography.bodyLarge,
             )
             if (subtitle != null) {

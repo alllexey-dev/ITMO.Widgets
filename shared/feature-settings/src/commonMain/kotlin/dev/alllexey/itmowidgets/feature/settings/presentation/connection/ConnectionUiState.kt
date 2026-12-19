@@ -13,7 +13,20 @@ data class ConnectionUiState(
     /** False in the demo: the switch shows the demo's opt-in and changes nothing. */
     val changeable: Boolean = true,
     val privacy: ConnectionPrivacy = ConnectionPrivacy.OnlyYou,
+    /** Null when the account cannot use the optional sheet sync. */
+    val sheetSync: ConnectionSheetSync? = null,
 )
+
+/** Never display a made-up "off" after a failed read or an unanswered write. */
+sealed interface ConnectionSheetSync {
+    data object Loading : ConnectionSheetSync
+    data object Failed : ConnectionSheetSync
+    data class Ready(
+        val enabled: Boolean,
+        val confirming: Boolean = false,
+        val saving: Boolean = false,
+    ) : ConnectionSheetSync
+}
 
 /** «Кто видит»: only the owner while not connected, else the audiences Backend keeps. */
 sealed interface ConnectionPrivacy {

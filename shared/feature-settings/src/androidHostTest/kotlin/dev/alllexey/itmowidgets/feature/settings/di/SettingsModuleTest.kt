@@ -11,6 +11,7 @@ import dev.alllexey.itmowidgets.core.onboarding.OnboardingRepository
 import dev.alllexey.itmowidgets.core.platform.AppBuild
 import dev.alllexey.itmowidgets.core.platform.PlatformCapabilities
 import dev.alllexey.itmowidgets.core.recordbook.MarkTracking
+import dev.alllexey.itmowidgets.core.recordbook.SheetSyncSettings
 import dev.alllexey.itmowidgets.core.schedule.CalendarSync
 import dev.alllexey.itmowidgets.core.schedule.ScheduleChangeTracking
 import dev.alllexey.itmowidgets.core.social.SocialRepository
@@ -62,6 +63,7 @@ class SettingsModuleTest {
                 OnboardingRepository::class,
                 ScheduleChangeTracking::class,
                 MarkTracking::class,
+                SheetSyncSettings::class,
                 CalendarSync::class,
                 ScheduleIcsExport::class,
                 AcademicTimeProvider::class,

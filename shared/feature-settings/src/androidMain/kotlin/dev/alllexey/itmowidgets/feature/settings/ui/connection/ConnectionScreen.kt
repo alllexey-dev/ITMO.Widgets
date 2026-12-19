@@ -26,6 +26,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialogSurface
 import dev.alllexey.itmowidgets.designsystem.components.expressive.ItmoLoadingIndicator
 import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenu
 import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenuGroup
@@ -47,6 +49,7 @@ import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.settings.domain.SharingVisibility
 import dev.alllexey.itmowidgets.feature.settings.presentation.connection.ConnectionPrivacy
+import dev.alllexey.itmowidgets.feature.settings.presentation.connection.ConnectionSheetSync
 import dev.alllexey.itmowidgets.feature.settings.presentation.connection.ConnectionUiState
 import dev.alllexey.itmowidgets.feature.settings.presentation.connection.PrivacyTopic
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
@@ -61,6 +64,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_folder
 import dev.alllexey.itmowidgets.shared.designsystem.ic_group
 import dev.alllexey.itmowidgets.shared.designsystem.ic_link
 import dev.alllexey.itmowidgets.shared.designsystem.ic_sprint
+import dev.alllexey.itmowidgets.shared.designsystem.ic_table
 import dev.alllexey.itmowidgets.shared.feature.settings.SettingsStrings
 import org.jetbrains.compose.resources.painterResource
 
@@ -72,6 +76,10 @@ data class ConnectionActions(
     val onRetryPrivacy: () -> Unit = {},
     val onSource: () -> Unit = {},
     val onDeleteAccount: () -> Unit = {},
+    val onRequestSheetSync: (Boolean) -> Unit = {},
+    val onConfirmSheetSync: () -> Unit = {},
+    val onDismissSheetSync: () -> Unit = {},
+    val onRetrySheetSync: () -> Unit = {},
 )
 
 /** Test tags of «Сервер ITMO.Widgets». */
@@ -82,6 +90,7 @@ object ConnectionTags {
     const val STORED = "connection_stored"
     const val STORED_SHEET = "connection_stored_sheet"
     const val DELETE = "connection_delete"
+    const val SHEET_SYNC = "connection_sheet_sync"
 }
 
 /**
@@ -119,6 +128,9 @@ fun ConnectionScreen(
                 StatusCard(state) { on -> if (on) consent = true else actions.onConnectedChange(false) }
                 if (state.connected) Audiences(state.privacy, actions) else Gives()
                 ListGroup(Modifier.padding(top = ItmoTheme.spacing.group)) {
+                    if (state.connected && state.changeable && state.sheetSync != null) {
+                        item { SheetSyncRow(state.sheetSync, actions) }
+                    }
                     item {
                         ListRow(
                             text(if (state.connected) SettingsStrings.connection_stored_on else SettingsStrings.connection_stored_off),
@@ -156,6 +168,54 @@ fun ConnectionScreen(
         )
     }
     if (stored) StoredDataSheet(state.connected, actions.onSource, onDismiss = { stored = false })
+    val sync = state.sheetSync as? ConnectionSheetSync.Ready
+    if (state.connected && state.changeable && sync?.confirming == true) {
+        SheetSyncPrompt(sync.enabled, actions)
+    }
+}
+
+@Composable
+internal fun SheetSyncPrompt(disabling: Boolean, actions: ConnectionActions, preview: Boolean = false) {
+    val title = text(
+        if (disabling) SettingsStrings.connection_sheet_sync_disable_title else SettingsStrings.connection_sheet_sync_enable_title,
+    )
+    val body = text(
+        if (disabling) SettingsStrings.connection_sheet_sync_disable_text else SettingsStrings.connection_sheet_sync_enable_text,
+    )
+    val confirm = text(if (disabling) SettingsStrings.connection_sheet_sync_disable else SettingsStrings.connection_sheet_sync_enable)
+    val cancel = text(CoreStrings.common_cancel)
+    if (preview) {
+        ConfirmDialogSurface(title, confirm, cancel, actions.onConfirmSheetSync, actions.onDismissSheetSync, text = body)
+    } else {
+        ConfirmDialog(title, confirm, cancel, actions.onConfirmSheetSync, actions.onDismissSheetSync, text = body)
+    }
+}
+
+@Composable
+private fun SheetSyncRow(sync: ConnectionSheetSync, actions: ConnectionActions) {
+    val icon = painterResource(Res.drawable.ic_table)
+    val title = text(SettingsStrings.connection_sheet_sync_title)
+    val modifier = Modifier.testTag(ConnectionTags.SHEET_SYNC)
+    when (sync) {
+        ConnectionSheetSync.Loading -> ListRow(
+            title, modifier, subtitle = text(SettingsStrings.connection_sheet_sync_loading), icon = icon,
+        )
+        ConnectionSheetSync.Failed -> ListRow(
+            text(SettingsStrings.connection_sheet_sync_failed), modifier, icon = icon,
+            accessory = { SmallButton(text(CoreStrings.common_retry), actions.onRetrySheetSync) },
+        )
+        is ConnectionSheetSync.Ready -> SwitchListRow(
+            title, checked = sync.enabled, onCheckedChange = actions.onRequestSheetSync, modifier = modifier,
+            subtitle = text(
+                when {
+                    sync.saving -> SettingsStrings.connection_sheet_sync_saving
+                    sync.enabled -> SettingsStrings.connection_sheet_sync_on
+                    else -> SettingsStrings.connection_sheet_sync_off
+                },
+            ),
+            icon = icon, enabled = !sync.saving,
+        )
+    }
 }
 
 @Composable

@@ -721,6 +721,294 @@
         }
       }
     },
+    "connection_sheet_sync_disable" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить"
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_disable_text" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server will delete your sheet settings. Your devices will keep their copies. Your agent will no longer receive the list of sheets."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки таблиц удалятся с сервера, но останутся на ваших устройствах. Агент больше не получит список таблиц."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уставки таблицъ будутъ удалены съ машины, но останутся на вашихъ аппаратахъ. Агентъ болѣе не получитъ перечня таблицъ."
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_disable_title" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off sheet sync?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить синхронизацию таблиц?"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить согласованіе таблицъ?"
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_enable" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить"
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_enable_text" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server will store which sheets you use for each subject and how to calculate the total, including sheets already connected. Rows without your ISU number stay on this device.\n\nNo sheet contents, names or grades are sent. Agent access is a separate choice."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер сохранит, к каким предметам подключены таблицы и как считать итог. Это касается и ранее подключённых таблиц. Строки без вашего номера ИСУ останутся на этом устройстве.\n\nТаблицы, имена и баллы не отправляются. Доступ для агента включается отдельно."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Машина запомнитъ, какія таблицы относятся къ предметамъ и какъ считать итогъ, въ томъ числѣ для прежнихъ таблицъ. Строки безъ вашего номера ИСУ останутся на семъ аппаратѣ.\n\nТаблицы, имена и баллы не посылаются. Доступъ агенту даётся отдѣльно."
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_enable_title" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync sheet settings?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизировать настройки таблиц?"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Согласовать уставки таблицъ?"
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_failed" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t check sheet sync"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить синхронизацию таблиц"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось провѣрить согласованіе таблицъ"
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_loading" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the setting…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяем настройку…"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провѣряемъ уставку…"
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_off" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use your sheets and formulas on your other devices"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переносить выбор таблиц и формул на другие устройства"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переносить выборъ таблицъ и формулъ на другіе аппараты"
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_on" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only for rows with your ISU number"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только для строк с вашим номером ИСУ"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лишь для строкъ съ вашимъ номеромъ ИСУ"
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_saving" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохраняем…"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохраняемъ…"
+          }
+        }
+      }
+    },
+    "connection_sheet_sync_title" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync sheet settings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация таблиц"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Согласованіе таблицъ"
+          }
+        }
+      }
+    },
     "connection_source" : {
       "comment" : "Generated from strings_settings.xml",
       "extractionState" : "manual",

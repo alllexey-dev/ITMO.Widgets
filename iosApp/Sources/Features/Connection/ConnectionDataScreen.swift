@@ -23,6 +23,10 @@ struct ConnectionDataScreen: View {
                 },
                 audience: { topic, visibility in model.viewModel.setAudience(topic: topic, visibility: visibility) },
                 retryPrivacy: { model.viewModel.retryPrivacy() },
+                requestSheetSync: { model.viewModel.requestSheetSync(enabled: $0) },
+                confirmSheetSync: { model.viewModel.confirmSheetSync() },
+                dismissSheetSync: { model.viewModel.dismissSheetSync() },
+                retrySheetSync: { model.viewModel.retrySheetSync() },
                 storedData: { showsStoredData = true },
                 deleteAccount: { model.viewModel.deleteAccount() }
             )
@@ -69,6 +73,10 @@ struct ConnectionDataActions {
     var switchChanged: (Bool) -> Void = { _ in }
     var audience: (PrivacyTopic, SharingVisibility) -> Void = { _, _ in }
     var retryPrivacy: () -> Void = {}
+    var requestSheetSync: (Bool) -> Void = { _ in }
+    var confirmSheetSync: () -> Void = {}
+    var dismissSheetSync: () -> Void = {}
+    var retrySheetSync: () -> Void = {}
     var storedData: () -> Void = {}
     var deleteAccount: () -> Void = {}
 }
@@ -84,6 +92,9 @@ struct ConnectionDataContent: View {
                 statusCard
                 if state.connected { audiences } else { gives }
                 ItmoListGroup {
+                    if state.connected, state.changeable, let sync = state.sheetSync {
+                        sheetSyncRow(sync)
+                    }
                     ItmoRow(
                         title: AppStrings.string(state.connected ? "connection_stored_on" : "connection_stored_off"),
                         symbol: .folder,
@@ -108,6 +119,42 @@ struct ConnectionDataContent: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("connection.delete")
                 ItmoGroupNote(text: AppStrings.string("connection_delete_note"))
+            }
+        }
+    }
+
+    @ViewBuilder private func sheetSyncRow(_ sync: ConnectionSheetSync) -> some View {
+        let title = AppStrings.string("connection_sheet_sync_title")
+        switch onEnum(of: sync) {
+        case .loading:
+            ItmoRow(title: title, subtitle: AppStrings.string("connection_sheet_sync_loading"), symbol: .table)
+        case .failed:
+            ItmoRow(title: AppStrings.string("connection_sheet_sync_failed"), symbol: .table).accessory {
+                Button(AppStrings.string("common_retry"), action: actions.retrySheetSync)
+                    .buttonStyle(.glass)
+            }
+        case let .ready(choice):
+            let detail = choice.enabled ? "connection_sheet_sync_on" : "connection_sheet_sync_off"
+            ItmoSwitchRow(
+                title: title,
+                subtitle: AppStrings.string(choice.saving ? "connection_sheet_sync_saving" : detail),
+                symbol: .table,
+                enabled: !choice.saving,
+                isOn: Binding(get: { choice.enabled }, set: actions.requestSheetSync)
+            )
+            .accessibilityIdentifier("connection.sheetSync")
+            .alert(
+                Text(verbatim: AppStrings.string(choice.enabled ? "connection_sheet_sync_disable_title" : "connection_sheet_sync_enable_title")),
+                isPresented: Binding(get: { choice.confirming }, set: { if !$0 { actions.dismissSheetSync() } })
+            ) {
+                Button(role: choice.enabled ? .destructive : nil, action: actions.confirmSheetSync) {
+                    Text(verbatim: AppStrings.string(choice.enabled ? "connection_sheet_sync_disable" : "connection_sheet_sync_enable"))
+                }
+                Button(role: .cancel, action: actions.dismissSheetSync) {
+                    Text(verbatim: AppStrings.string("common_cancel"))
+                }
+            } message: {
+                Text(verbatim: AppStrings.string(choice.enabled ? "connection_sheet_sync_disable_text" : "connection_sheet_sync_enable_text"))
             }
         }
     }
