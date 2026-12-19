@@ -87,8 +87,8 @@ Two sources, joined by `sid`:
 
 ## Pairing (`PairingViewModel`)
 
-The app opens every code with `?protocol=2`, so Backend answers both protocols ([ADR 0040](../adr/0040-client-platform.md)):
-a protocol-1 challenge (a client that sent `scopes`: today's agent, itmo-mcp without `--itmo-cookie`, the web) gets the
+The app opens every code with `?protocol=2&watch=1`, so Backend answers both protocols ([ADR 0040](../adr/0040-client-platform.md)):
+a protocol-1 challenge (a client that sent `scopes`: older agents, itmo-mcp without `--itmo-cookie`, the web) gets the
 card with scope switches and the v1 bundle byte for byte; a protocol-2 one (a client that sent `grants`) gets the
 grant card and the v2 bundle. The preview's `protocol` decides; a newer protocol, or a protocol-2 request that
 requires an ITMO grant this version cannot mint, is «Обновите приложение, чтобы подключить это устройство». A 403
@@ -174,8 +174,9 @@ per-user access; a Backend before the agents opened also answered 403 to a user 
   inputs of connected sheets. There is no separate sheet switch. Show the
   BARS check only after the user confirms full ITMO.ID access; it starts off.
   Removing that access also clears BARS. A renewal does not request new
-  Widgets grants. This policy is tested with protocol-2 previews; the app
-  does not advertise support for watch pairings to Backend yet.
+  Widgets grants. Open, approve, list and edit send `watch=1` to acknowledge
+  that the phone can show the choices. Only the grants the user kept are
+  sent on approval. The capability itself adds no access.
 
 The link, the PKCE secrets, the client's tokens and its `KEYCLOAK_IDENTITY` live only in memory, with redacted
 `toString`s, and are never logged; the saved state keeps the pasted text.

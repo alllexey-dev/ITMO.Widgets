@@ -19,6 +19,9 @@ class SubjectLinksVendoredFixturesTest {
     private val fixtures = ResourceContractFixtures
 
     private val responses = listOf(
+        ResponseClaim("http/links/matchSubjectLink.json", ListSerializer(LinkMatchOption.serializer())) {
+            linksMatch.matchSubjectLink(SubjectLinksRouteCases.match)
+        },
         ResponseClaim("http/links/subjectLinks.json", SubjectLinksResponse.serializer()) {
             links.subjectLinks(SUBJECT_ID, PERIOD)
         },
@@ -41,6 +44,7 @@ class SubjectLinksVendoredFixturesTest {
     )
 
     private val requests = listOf(
+        RequestClaim("requests/LinkMatchRequest.json", LinkMatchRequest.serializer()),
         RequestClaim("requests/ModerationReportRequest.json", ModerationReportRequest.serializer()),
         RequestClaim("requests/PinSubjectLinkRequest.json", PinSubjectLinkRequest.serializer()),
         RequestClaim("requests/ResourceVoteRequest.json", ResourceVoteRequest.serializer()),

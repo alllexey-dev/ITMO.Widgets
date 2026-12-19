@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "data": {
+    "enabled": true,
+    "generation": "00000000-0000-4000-8000-000000000791",
+    "revision": 2,
+    "entries": []
+  },
+  "error": null
+}

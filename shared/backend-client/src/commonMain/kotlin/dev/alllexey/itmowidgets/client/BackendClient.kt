@@ -4,12 +4,16 @@ import dev.alllexey.itmowidgets.client.app.AppApi
 import dev.alllexey.itmowidgets.client.app.KtorAppApi
 import dev.alllexey.itmowidgets.client.connections.ConnectionsApi
 import dev.alllexey.itmowidgets.client.connections.KtorConnectionsApi
+import dev.alllexey.itmowidgets.client.connections.KtorSessionDeliveryApi
+import dev.alllexey.itmowidgets.client.connections.SessionDeliveryApi
 import dev.alllexey.itmowidgets.client.device.DeviceApi
 import dev.alllexey.itmowidgets.client.device.KtorDeviceApi
 import dev.alllexey.itmowidgets.client.friends.FriendsApi
 import dev.alllexey.itmowidgets.client.friends.KtorFriendsApi
 import dev.alllexey.itmowidgets.client.http.BackendHttp
+import dev.alllexey.itmowidgets.client.links.KtorLinksMatchApi
 import dev.alllexey.itmowidgets.client.links.KtorSubjectLinksApi
+import dev.alllexey.itmowidgets.client.links.LinksMatchApi
 import dev.alllexey.itmowidgets.client.links.SubjectLinksApi
 import dev.alllexey.itmowidgets.client.moderation.KtorModerationNoticesApi
 import dev.alllexey.itmowidgets.client.moderation.ModerationNoticesApi
@@ -17,7 +21,9 @@ import dev.alllexey.itmowidgets.client.reviews.KtorTeacherReviewsApi
 import dev.alllexey.itmowidgets.client.reviews.TeacherReviewsApi
 import dev.alllexey.itmowidgets.client.schedule.KtorScheduleApi
 import dev.alllexey.itmowidgets.client.schedule.ScheduleApi
+import dev.alllexey.itmowidgets.client.sheets.KtorSheetConnectionsApi
 import dev.alllexey.itmowidgets.client.sheets.KtorSheetRulesApi
+import dev.alllexey.itmowidgets.client.sheets.SheetConnectionsApi
 import dev.alllexey.itmowidgets.client.sheets.SheetRulesApi
 import dev.alllexey.itmowidgets.client.sport.KtorSportApi
 import dev.alllexey.itmowidgets.client.sport.SportApi
@@ -52,11 +58,14 @@ class BackendClient(
     val friends: FriendsApi = KtorFriendsApi(http)
     val sport: SportApi = KtorSportApi(http)
     val links: SubjectLinksApi = KtorSubjectLinksApi(http)
+    val linksMatch: LinksMatchApi = KtorLinksMatchApi(http)
     val sheets: SheetRulesApi = KtorSheetRulesApi(http)
+    val sheetConnections: SheetConnectionsApi = KtorSheetConnectionsApi(http)
     val reviews: TeacherReviewsApi = KtorTeacherReviewsApi(http)
     val device: DeviceApi = KtorDeviceApi(http)
     val app: AppApi = KtorAppApi(http)
     val schedule: ScheduleApi = KtorScheduleApi(http)
     val connections: ConnectionsApi = KtorConnectionsApi(http)
+    val sessionDelivery: SessionDeliveryApi = KtorSessionDeliveryApi(http)
     val moderationNotices: ModerationNoticesApi = KtorModerationNoticesApi(http)
 }

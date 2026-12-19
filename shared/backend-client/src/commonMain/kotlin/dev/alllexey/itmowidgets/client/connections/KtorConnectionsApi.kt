@@ -11,20 +11,24 @@ internal class KtorConnectionsApi(private val http: BackendHttp) : ConnectionsAp
 
     override suspend fun openPairing(code: String): PairingPreview =
         http.call(
-            route(HttpMethod.Post, "pair", code, "open", query = listOf("protocol" to PROTOCOL)),
+            route(HttpMethod.Post, "pair", code, "open", query = listOf("protocol" to PROTOCOL) + WATCH),
             PairingPreview.serializer(),
         )
 
     override suspend fun approvePairing(challengeId: Uuid, request: ApprovePairingRequest): ApprovedPairing =
         http.call(
-            route(HttpMethod.Post, "pair", challengeId.toHexDashString(), "approve", body = jsonBody(request)),
+            route(
+                HttpMethod.Post, "pair", challengeId.toHexDashString(), "approve",
+                query = WATCH, body = jsonBody(request),
+            ),
             ApprovedPairing.serializer(),
         )
 
-    override suspend fun devices(): UserDevices = http.call(route(HttpMethod.Get, "devices"), UserDevices.serializer())
+    override suspend fun devices(): UserDevices =
+        http.call(route(HttpMethod.Get, "devices", query = WATCH), UserDevices.serializer())
 
     override suspend fun updateScopes(id: Uuid, request: UpdateScopesRequest): ConnectionInfo = http.call(
-        route(HttpMethod.Put, "connections", id.toHexDashString(), "scopes", body = jsonBody(request)),
+        route(HttpMethod.Put, "connections", id.toHexDashString(), "scopes", query = WATCH, body = jsonBody(request)),
         ConnectionInfo.serializer(),
     )
 
@@ -50,5 +54,6 @@ internal class KtorConnectionsApi(private val http: BackendHttp) : ConnectionsAp
     private companion object {
         /** The pairing protocol this client speaks (ADR 0040). */
         const val PROTOCOL = "2"
+        val WATCH = listOf("watch" to "1")
     }
 }

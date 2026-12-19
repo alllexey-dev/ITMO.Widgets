@@ -13,6 +13,7 @@ object SubjectLinksRouteCases {
 
     val pin = PinSubjectLinkRequest(PERIOD, fixtures.id)
     val report = ModerationReportRequest(ReportReason.BROKEN, "Не открывается")
+    val match = LinkMatchRequest(501L, "2026-1", "https://docs.google.com/spreadsheets/d/example")
 
     val subjectLinks = RouteCase("subjectLinks") { links.subjectLinks(SUBJECT_ID, PERIOD) }
     val saveSubjectLink = RouteCase("saveSubjectLink") { links.saveSubjectLink(fixtures.id, fixtures.save) }
@@ -21,6 +22,7 @@ object SubjectLinksRouteCases {
     val voteSubjectLink = RouteCase("voteSubjectLink") { links.voteSubjectLink(fixtures.id, ResourceVoteRequest(-1)) }
     val reportSubjectLink = RouteCase("reportSubjectLink") { links.reportSubjectLink(fixtures.id, report) }
     val myRestrictions = RouteCase("myRestrictions") { links.myRestrictions() }
+    val matchSubjectLink = RouteCase("matchSubjectLink") { linksMatch.matchSubjectLink(match) }
 
     val all: List<RouteCase> = listOf(
         subjectLinks,
@@ -30,5 +32,6 @@ object SubjectLinksRouteCases {
         voteSubjectLink,
         reportSubjectLink,
         myRestrictions,
+        matchSubjectLink,
     )
 }

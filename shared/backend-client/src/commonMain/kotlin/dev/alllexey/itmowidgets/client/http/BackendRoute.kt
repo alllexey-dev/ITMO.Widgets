@@ -15,6 +15,7 @@ internal class BackendRoute(
     val query: List<Pair<String, String?>> = emptyList(),
     val body: BackendBody? = null,
     val bearer: String? = null,
+    val ifMatch: String? = null,
 ) {
     override fun toString(): String = "BackendRoute($method /${segments.joinToString("/")})"
 }

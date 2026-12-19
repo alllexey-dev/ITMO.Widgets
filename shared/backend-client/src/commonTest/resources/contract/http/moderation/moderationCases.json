@@ -22,7 +22,8 @@
           "submittedAt": "2026-10-02T07:00:00Z",
           "decidedAt": null,
           "note": null,
-          "flowOptions": null
+          "flowOptions": null,
+          "match": null
         },
         "link": {
           "id": "00000000-0000-4000-8000-000000000101",
@@ -367,7 +368,8 @@
           "submittedAt": "2026-10-03T07:00:00Z",
           "decidedAt": "2026-10-03T08:00:00Z",
           "note": "Ссылка ведёт не на тот предмет",
-          "flowOptions": null
+          "flowOptions": null,
+          "match": null
         },
         "link": {
           "id": "00000000-0000-4000-8000-000000000101",
@@ -467,7 +469,8 @@
           "submittedAt": "2026-10-01T07:00:00Z",
           "decidedAt": "2026-10-01T08:00:00Z",
           "note": null,
-          "flowOptions": null
+          "flowOptions": null,
+          "match": null
         },
         "link": {
           "id": "00000000-0000-4000-8000-000000000101",

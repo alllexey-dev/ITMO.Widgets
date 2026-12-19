@@ -18,6 +18,38 @@ import kotlin.time.Instant
 class FcmDecoderTest {
 
     @Test
+    fun backgroundChecksRejectTheWholeBatchOnAnyBadKind() {
+        val envelope = FcmDecoder.envelope(FcmFixtures.data("fcm/CHECK_REQUEST_PAYLOAD.json"))
+        assertEquals(CheckRequestPayload.TYPE, envelope.type)
+        assertEquals(CheckKind.entries, FcmDecoder.checkRequest(envelope.payload).kinds)
+        for (bad in listOf(
+            "{}",
+            """{"kinds":null}""",
+            """{"kinds":[]}""",
+            """{"kinds":["marks","unknown"]}""",
+            """{"kinds":["QR"]}""",
+            """{"kinds":["marks",42]}""",
+            """{"kinds":["qr","qr","qr","qr","qr","qr"]}""",
+        )) {
+            assertFailsWith<BackendException.Contract>(bad) {
+                FcmDecoder.checkRequest(BackendJson.parseToJsonElement(bad))
+            }
+        }
+    }
+
+    @Test
+    fun aSportRefusalIdentifiesExactlyOneLesson() {
+        val envelope = FcmDecoder.envelope(FcmFixtures.data("fcm/SPORT_AGENT_REJECTED_PAYLOAD.json"))
+        assertEquals(SportAgentRejectedPayload.TYPE, envelope.type)
+        assertEquals(9001L, FcmDecoder.sportAgentRejected(envelope.payload).sportLessons.single().id)
+        val many = FcmDecoder.envelope(SyntheticFcm.GSON_SPORT_AUTO_SIGN_LESSONS).payload
+        val none = JsonObject(mapOf("sportLessons" to JsonArray(emptyList())))
+        for (invalid in listOf(many, none, JsonObject(emptyMap()))) {
+            assertFailsWith<BackendException.Contract> { FcmDecoder.sportAgentRejected(invalid) }
+        }
+    }
+
+    @Test
     fun unknownTypeIsReturnedNotThrown() {
         val envelope = FcmDecoder.envelope("""{"type":"FUTURE_PAYLOAD","payload":{"anything":[1,2]}}""")
 

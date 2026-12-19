@@ -8,6 +8,7 @@ import dev.alllexey.itmowidgets.client.links.SubjectLinksRouteCases
 import dev.alllexey.itmowidgets.client.moderation.ModerationNoticesRouteCases
 import dev.alllexey.itmowidgets.client.reviews.TeacherReviewsRouteCases
 import dev.alllexey.itmowidgets.client.schedule.ScheduleRouteCases
+import dev.alllexey.itmowidgets.client.sheets.SheetConnectionsRouteCases
 import dev.alllexey.itmowidgets.client.sheets.SheetRulesRouteCases
 import dev.alllexey.itmowidgets.client.sport.SportRouteCases
 import dev.alllexey.itmowidgets.client.support.RouteCase
@@ -19,6 +20,7 @@ object AllRouteCases {
         FriendsRouteCases.all +
         SubjectLinksRouteCases.all +
         SheetRulesRouteCases.all +
+        SheetConnectionsRouteCases.all +
         TeacherReviewsRouteCases.all +
         ScheduleRouteCases.all +
         SportRouteCases.all +

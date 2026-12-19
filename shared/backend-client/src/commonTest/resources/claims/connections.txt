@@ -6,7 +6,15 @@ http/connections/connectionItmoEnded.json
 http/connections/openPairing.json
 http/connections/openPairingConfidential.json
 http/connections/openPairingProtocol2.json
+http/connections/openPairingWatch.json
 http/connections/revokeConnection.json
 http/connections/signOutInstall.json
 http/connections/updateConnectionScopes.json
 http/connections/userDevices.json
+http/connections/ownerDelivery.json
+http/connections/publishDelivery.json
+http/connections/cancelDelivery.json
+http/connections/closeDeliverySession.json
+requests/CancelDeliveryRequest.json
+requests/DeliveryClosedRequest.json
+requests/DeliveryOffer.json

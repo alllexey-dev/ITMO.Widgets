@@ -13,9 +13,9 @@
           "id": "00000000-0000-4000-8000-000000000112",
           "linkId": "00000000-0000-4000-8000-000000000101",
           "number": 2,
-          "category": "MATERIALS",
-          "url": "https://example.org/links/new",
-          "title": "Конспекты лекций",
+          "category": "SCORES",
+          "url": "https://docs.google.com/spreadsheets/d/example",
+          "title": "Баллы группы",
           "visibility": "ALL",
           "flowId": null,
           "status": "PENDING",
@@ -34,6 +34,38 @@
               "label": "МАТ АН 3.2",
               "typeId": 2,
               "depth": 2
+            }
+          ],
+          "match": [
+            {
+              "flowId": null,
+              "audienceSize": 64,
+              "sheetPeople": 22,
+              "matched": 21,
+              "level": "PARTIAL",
+              "reason": null,
+              "suggested": false,
+              "tie": false
+            },
+            {
+              "flowId": 7001,
+              "audienceSize": 64,
+              "sheetPeople": 22,
+              "matched": 21,
+              "level": "PARTIAL",
+              "reason": null,
+              "suggested": false,
+              "tie": false
+            },
+            {
+              "flowId": 7002,
+              "audienceSize": 23,
+              "sheetPeople": 22,
+              "matched": 20,
+              "level": "STRONG",
+              "reason": null,
+              "suggested": true,
+              "tie": false
             }
           ]
         },

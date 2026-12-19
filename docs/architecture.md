@@ -348,3 +348,8 @@ Backend, MyItmoApi and the web version live in their own repositories
 of MyITMO and BARS, so extend it instead of adding a second one. ISU pages are read on the device by `IsuWebClient`
 and the VT account page of se.ifmo.ru by `SeWebClient` (`core/network`,
 [ADR 0037](adr/0037-on-device-isu-client.md)) with the phone's ITMO.ID cookies.
+
+The Backend APIs for private sheet settings, shared link audience suggestions and
+agent sign-in delivery are separate. A sheet setting contains a calculation, not
+the student's row. An agent check message names a source, never the result. See
+[sheet sync](adr/0050-sheet-connections.md) and [agent sign-in](adr/0051-agent-session-renewal.md).
