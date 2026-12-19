@@ -65,15 +65,17 @@ class SportScheduleRepositoryImpl(
 
         val schedules = schedulesState.valueOrNull().orEmpty()
 
-        val freeSignEntries = queueEntries.valueOrNull().orEmpty()
-            .mapNotNull { it as? SportFreeSignEntry }
-            .associateBy { it.lessonId }
+        // Filter before indexing: a closed entry later in the history must not replace a waiting one.
+        val active = queueEntries.valueOrNull().orEmpty().filter { !it.isCancelled && it.status in notifiableStatuses }
+        val freeSignEntries = active.filterIsInstance<SportFreeSignEntry>().associateBy { it.lessonId }
         val freeSignQueues = queues.valueOrNull().orEmpty()
             .mapNotNull { it as? SportFreeSignQueue }
             .associateBy { it.lessonId }
-        val autoSignEntries = queueEntries.valueOrNull().orEmpty()
-            .mapNotNull { it as? SportAutoSignEntry }
-            .associateBy { it.prototypeLessonId }
+        val autoSignEntries = active.filterIsInstance<SportAutoSignEntry>().associateBy { it.prototypeLessonId }
+        // The server can bind a repeat after its prototype has left the catalog's date range.
+        val boundEntries = autoSignEntries.values.mapNotNull { entry ->
+            entry.realLessonId?.let { it to entry }
+        }.toMap()
         val autoSignQueues = queues.valueOrNull().orEmpty()
             .mapNotNull { it as? SportAutoSignQueue }
             .associateBy { it.lessonId }
@@ -96,33 +98,37 @@ class SportScheduleRepositoryImpl(
             friendsBookings.errorOrNull()
         )
 
-        val realLessons = schedules.flatMap { it.value }
-            // we show only free attendance sports
-            .filter { it.isFreeAttendance() }
-            .map {
-                it.copy(
-                    // add free sign state (if available)
-                    signEntry = freeSignEntries[it.lessonId],
-                    signQueue = freeSignQueues[it.lessonId],
-                    // add friend bookings
-                    friendsBookings = friendsRealBookings[it.lessonId].orEmpty() + friendsFreeSignBookings[it.lessonId].orEmpty() + friendsAutoSignBookingsByReal[it.lessonId].orEmpty()
-                )
-            }
+        val realLessons = schedules.values.flatten().mapNotNull { lesson ->
+            val id = lesson.lessonId
+            val bound = boundEntries[id]
+            val entry = bound ?: freeSignEntries[id]
+            // Other levels are not open for new sign-ups here, but the student's own booking or queue
+            // must still be visible in the day and in search. Never infer a lesson from a queue alone.
+            if (!lesson.isFreeAttendance() && !lesson.signed && entry == null) return@mapNotNull null
+            lesson.copy(
+                canSignIn = lesson.isFreeAttendance() && lesson.canSignIn,
+                signEntry = entry,
+                signQueue = if (bound != null) autoSignQueues[bound.prototypeLessonId] else freeSignQueues[id],
+                friendsBookings = friendsRealBookings[id].orEmpty() + friendsFreeSignBookings[id].orEmpty() +
+                    friendsAutoSignBookingsByReal[id].orEmpty(),
+            )
+        }
 
         val realLessonsById = realLessons.associateBy { it.lessonId }.toMutableMap()
         val realLessonsByStart = realLessons.groupBy { it.start }
         val futureLessons = realLessons
             // only timetable lessons repeat; any other type would predict a lesson that never comes
-            .filter { it.forecastsRepeat() }
+            .filter { it.isFreeAttendance() && it.forecastsRepeat() }
             // map prototypes to already present lessons by key parameters
             .map { prototype ->
                 prototype to realLessonsByStart[prototype.predictedStart()]?.firstOrNull { it.repeats(prototype) }
             }
             .mapNotNull { (prototype, real) ->
-                val autoSignEntry =
-                    autoSignEntries[prototype.lessonId]?.takeIf { it.status in notifiableStatuses }
+                val autoSignEntry = autoSignEntries[prototype.lessonId]
+                // An explicit binding wins over the local match and must not also mark a prediction.
+                if (autoSignEntry?.realLessonId != null) return@mapNotNull null
                 if (real != null) {
-                    if (autoSignEntry != null) {
+                    if (autoSignEntry != null && real.signEntry == null) {
                         // user is still not auto-signed, show him his status
                         realLessonsById[real.lessonId] = real.copy(
                             signEntry = autoSignEntry,
