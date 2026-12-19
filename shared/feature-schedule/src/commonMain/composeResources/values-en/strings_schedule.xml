@@ -8,6 +8,15 @@
     <string name="schedule_week">Week %1$d</string>
     <string name="schedule_day_free">%1$s · no classes</string>
     <string name="schedule_weekend">Weekend, %1$s</string>
+    <string name="schedule_break_winter">Winter break</string>
+    <string name="schedule_break_summer">Summer break</string>
+    <string name="schedule_holiday_unity">Unity Day</string>
+    <string name="schedule_holiday_new_year">New Year holidays</string>
+    <string name="schedule_holiday_defender">Defender of the Fatherland Day</string>
+    <string name="schedule_holiday_women">International Women’s Day</string>
+    <string name="schedule_holiday_spring">Spring and Labour Day</string>
+    <string name="schedule_holiday_victory">Victory Day</string>
+    <string name="schedule_holiday_russia">Russia Day</string>
     <string name="schedule_empty_title">No classes</string>
     <string name="schedule_empty_description">No classes scheduled for these weeks</string>
     <string name="schedule_month_title">Go to date</string>

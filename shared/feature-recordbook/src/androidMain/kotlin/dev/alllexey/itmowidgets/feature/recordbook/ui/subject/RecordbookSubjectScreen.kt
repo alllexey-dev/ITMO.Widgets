@@ -186,6 +186,7 @@ private fun Tabs(state: RecordbookSubjectUiState.Content, actions: RecordbookSub
     Column(Modifier.fillMaxSize()) {
         SegmentedChoice(
             options = labels,
+            fitLabels = true,
             // The swipe's destination, so the tab follows the finger before the page settles.
             selectedIndex = pager.targetPage,
             onSelect = { actions.onSelectTab(tabs[it]) },

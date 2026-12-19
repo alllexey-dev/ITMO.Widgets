@@ -34,7 +34,7 @@
     <string name="me_isu_site">Сайт ИСУ</string>
     <string name="me_isu_site_subtitle">Личный кабинет на isu.ifmo.ru</string>
     <!-- Мои контакты (docs/features/my-contacts.md) -->
-    <string name="my_contacts_subtitle">Хранятся в ИСУ, их видят студенты и сотрудники ИТМО</string>
+    <string name="my_contacts_subtitle">Контакты из ИСУ видны студентам и сотрудникам ИТМО. Настройка «Кто видит» на них не влияет.</string>
     <string name="my_contacts_add">Добавить контакт</string>
     <string name="my_contacts_open_isu">Открыть в ИСУ</string>
     <string name="my_contacts_empty_title">Контактов нет</string>

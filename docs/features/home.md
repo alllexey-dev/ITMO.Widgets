@@ -28,7 +28,7 @@ than its row, so a lesson tomorrow never looks as if it were about to start.
     an online first lesson), which opens the own schedule on tomorrow (`TabRequest.ScheduleDay`);
   - once today's lessons are over, the rail ends in `Пары закончились` and tomorrow follows as its own timeline under
     `Завтра, вторник` with `2 пары`, without countdowns or buttons; `Завтра пар нет` when it is free. A free day says
-    `Сегодня пар нет` over tomorrow's timeline, or `Пар нет` over `Сегодня и завтра свободны`;
+    `Сегодня пар нет` over tomorrow's timeline, or `Пар нет` over `Сегодня и завтра свободны`. On Android the latter is centred with a weekend icon when there is nothing else to show;
   - cancelled lessons, sport queues and own room bookings get neither a countdown nor a button and do not count.
 - `Дни рождения` lists the friends whose birthday (`UserSummary.birthday`, sent by Backend only for a friend who
   shares it, [social](social.md#birthdays)) is today or in the next six days, the nearest first: the person with
@@ -54,7 +54,7 @@ than its row, so a lesson tomorrow never looks as if it were about to start.
   по физкультуре` with the points still needed, while My ITMO reports a debt; `Открыть` opens Спорт on `Моё`. It
   sends no request, so a debt cleared since then stays until the Спорт tab is refreshed.
 - States: `Loading` while nothing is cached and the first refresh runs; `Failed` when it failed; after a failed
-  refresh over the cache the rest of the day is dimmed under `Данные на 11:44` (the note alone when nothing of the
+  refresh over the cache the rest of the day stays under `Данные на 11:44` (the note alone when nothing of the
   day is left). The first show refreshes once (silent), a pull and
   a return of the app to the foreground (`AppForeground`) after five minutes refresh again; a tab switch or a sheet
   closing over Сегодня does not. Only a pull shows the indicator. The header (`TodayHeaderViewModel`) re-reads the

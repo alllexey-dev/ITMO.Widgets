@@ -1,8 +1,5 @@
 package dev.alllexey.itmowidgets.feature.requests.ui
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,12 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.text.UiText
@@ -32,13 +26,13 @@ import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
+import dev.alllexey.itmowidgets.designsystem.kit.ExpandableGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupScope
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.SearchField
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
-import dev.alllexey.itmowidgets.designsystem.tokens.rememberReducedMotion
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCatalogContent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCatalogGroup
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCatalogRow
@@ -48,7 +42,6 @@ import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_assignment
 import dev.alllexey.itmowidgets.shared.designsystem.ic_error
-import dev.alllexey.itmowidgets.shared.designsystem.ic_expand_more
 import dev.alllexey.itmowidgets.shared.designsystem.ic_open_in_new
 import dev.alllexey.itmowidgets.shared.designsystem.ic_search
 import dev.alllexey.itmowidgets.shared.feature.requests.RequestsStrings
@@ -179,41 +172,21 @@ fun RequestCatalogScreen(state: RequestCatalogUiState, actions: RequestCatalogAc
  */
 @Composable
 private fun Group(group: RequestCatalogGroup, actions: RequestCatalogActions) {
-    val reduced = rememberReducedMotion()
-    val spatial = ItmoTheme.motion.scheme
-    val turn by animateFloatAsState(
-        if (group.expanded) 180f else 0f,
-        if (reduced) snap() else spatial.defaultSpatialSpec(),
-        label = "arrow",
-    )
     val count = group.count.asString()
-    val state = text(if (group.expanded) RequestsStrings.requests_catalog_group_expanded else RequestsStrings.requests_catalog_group_collapsed)
-    ListGroup(if (reduced) Modifier else Modifier.animateContentSize(spatial.defaultSpatialSpec())) {
-        item {
-            ListRow(
-                group.title,
-                Modifier
-                    .semantics {
-                        heading()
-                        contentDescription = "${group.title}, $count"
-                        stateDescription = state
-                    }
-                    .testTag(RequestCatalogTestTags.GROUP),
-                trailing = group.rows.size.toString(),
-                accessory = {
-                    Icon(
-                        painterResource(Res.drawable.ic_expand_more),
-                        contentDescription = null,
-                        modifier = Modifier.rotate(turn),
-                        tint = ItmoTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                onClick = { actions.onToggleGroup(group.key) },
-                titleMaxLines = NAME_LINES,
-                titleEmphasized = true,
-            )
-        }
-        if (group.expanded) group.rows.forEach { template(it, actions, withCategory = false) }
+    ExpandableGroup(
+        title = group.title,
+        expanded = group.expanded,
+        stateDescription = text(
+            if (group.expanded) RequestsStrings.requests_catalog_group_expanded else RequestsStrings.requests_catalog_group_collapsed,
+        ),
+        onToggle = { actions.onToggleGroup(group.key) },
+        headerModifier = Modifier
+            .semantics { contentDescription = "${group.title}, $count" }
+            .testTag(RequestCatalogTestTags.GROUP),
+        trailing = group.rows.size.toString(),
+        titleMaxLines = NAME_LINES,
+    ) {
+        group.rows.forEach { template(it, actions, withCategory = false) }
     }
 }
 

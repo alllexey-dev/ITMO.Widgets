@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,6 +30,8 @@ import dev.alllexey.itmowidgets.core.bell.BellItem
 import dev.alllexey.itmowidgets.core.bell.BellKind
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.avatar.Avatar
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ButtonRow
+import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetClose
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
@@ -193,7 +195,7 @@ private fun Event(row: BellRow, actions: BellActions) {
                     style = ItmoTheme.typography.bodyLarge,
                     fontWeight = if (row.new) FontWeight.SemiBold else null,
                 )
-                row.time?.let {
+                row.time?.takeIf { item.request == null }?.let {
                     Text(it.asString(), Modifier.padding(top = LineGap), color = muted, style = ItmoTheme.typography.labelMedium)
                 }
                 if (row.new) {
@@ -204,7 +206,19 @@ private fun Event(row: BellRow, actions: BellActions) {
                     )
                 }
             }
-            item.text?.let { Text(it.asString(), color = muted, style = ItmoTheme.typography.bodyMedium) }
+            // A request title includes a full name. Keep the time with the group, not beside the surname.
+            if (item.request != null && row.time != null) {
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    item.text?.let { Text(it.asString(), color = muted, style = ItmoTheme.typography.bodyMedium) }
+                    Text(row.time.asString(), color = muted, style = ItmoTheme.typography.labelMedium)
+                }
+            } else {
+                item.text?.let { Text(it.asString(), color = muted, style = ItmoTheme.typography.bodyMedium) }
+            }
             item.was?.let {
                 Text(it.asString(), color = muted, style = ItmoTheme.typography.bodyMedium, textDecoration = TextDecoration.LineThrough)
             }
@@ -224,17 +238,14 @@ private fun Event(row: BellRow, actions: BellActions) {
 @Composable
 private fun Answer(row: BellRow, actions: BellActions) {
     val item = row.item
-    Row(
-        Modifier.padding(top = ItmoTheme.spacing.related),
-        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
-    ) {
+    ButtonRow(Modifier.padding(top = ItmoTheme.spacing.related)) {
         Button(
             onClick = { actions.onAnswer(item, true) },
             modifier = Modifier.testTag(BellTestTags.accept(item.id)),
             enabled = !row.busy,
             contentPadding = ButtonDefaults.SmallContentPadding,
         ) { Text(stringResource(Res.string.bell_accept)) }
-        OutlinedButton(
+        TonalButton(
             onClick = { actions.onAnswer(item, false) },
             modifier = Modifier.testTag(BellTestTags.decline(item.id)),
             enabled = !row.busy,

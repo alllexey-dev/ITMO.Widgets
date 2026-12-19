@@ -41,8 +41,8 @@ my.itmo again once; a failure keeps the stored answer and its count.
 - One group of rows, **newest filed first** (`createdAt` descending, then the larger id). Each row: the request's
   name; `Подана 12 ноября`, or `Подана 1 декабря · обновлена 3 декабря` when my.itmo changed it on a later day
   (dates in Moscow, the year only outside the current one); my.itmo's status in a pill, primary while open, success
-  when final; the office's comment in full under it, with character references decoded (`htmlText`). Comments run to
-  a few hundred characters and are not cut.
+  when final; the office's comment, with character references decoded (`htmlText`). Android previews up to two
+  lines and keeps the full comment in the sheet and accessibility text. iOS shows it in full.
 - A row is one element for TalkBack and VoiceOver; a tap opens the request's sheet. The row draws no chevron.
 - States: loading (no stored answer yet); `Заявок нет` for none; `Не удалось загрузить` with the error and `Повторить`
   when nothing is stored and the request failed. Pull to refresh on both platforms.
@@ -356,7 +356,7 @@ before the client) and `Отправить` fails with `AppError.DemoUnavailable
   (`RequestsFileStore`) with its wall-clock time and the account's ISU. The screen and the Профиль row read it
   first, so they open offline. A file of another account or a corrupt one is removed. Sign-out removes it
   (`SessionDataCleaner` `requests`); an answer that lands after sign-out is dropped.
-- **Offline and errors.** A failed refresh keeps the stored answer and the screen shows it dimmed under
+- **Offline and errors.** A failed refresh keeps the stored answer and the screen shows it under
   `Обновлено N ч назад` (core's `updatedAgo`); a later successful refresh drops the line. Errors map in core's
   `toMyItmoAppError`; an answer MyItmoApi cannot decode is its redacted `MyItmoException.Decode`. A file that cannot
   be written is `AppError.Unknown` and changes nothing.

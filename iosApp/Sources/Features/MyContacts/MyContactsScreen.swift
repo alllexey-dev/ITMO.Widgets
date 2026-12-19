@@ -19,7 +19,6 @@ struct MyContactsScreen: View {
             signIn: { showsSignIn = true },
             retry: { model.viewModel.start() }
         )
-        .itmoDetailHeader(title: AppStrings.string("me_contacts"), subtitle: AppStrings.string("my_contacts_subtitle"))
         .toolbar {
             if let add = state.addRoute {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -60,6 +59,7 @@ struct MyContactsContent: View {
                         ItmoEmptyView(
                             symbol: .person,
                             title: AppStrings.string("my_contacts_empty_title"),
+                            description: AppStrings.string("my_contacts_subtitle"),
                             action: state.addRoute.map { route in (AppStrings.string("my_contacts_add"), { open(route) }) }
                         )
                         openIsu
@@ -93,17 +93,30 @@ struct MyContactsContent: View {
         .background(Color(.systemGroupedBackground))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("myContacts.screen")
+        .itmoDetailHeader(title: AppStrings.string("me_contacts"), subtitle: nil)
     }
 
     private func list(_ ready: MyContactsStatusReady) -> some View {
         ItmoScreenStack {
+            HStack(spacing: ItmoSpacing.content) {
+                AppSymbol.visibility.image
+                    .font(.itmo(.bodyMedium))
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                Text(verbatim: AppStrings.string("my_contacts_subtitle"))
+                    .font(.itmo(.bodySmall))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .foregroundStyle(.primary)
+            .padding(.horizontal, ItmoSpacing.cardPadding)
+            .padding(.top, ItmoSpacing.compact)
             if !ready.rows.isEmpty {
                 ItmoListGroup(inset: ItmoSpacing.cardPadding + 20 + ItmoSpacing.content) {
                     ForEach(ready.rows, id: \.id) { row in
                         MyContactLine(row: row) { open(row.route) }
                     }
                 }
-                .padding(.top, ItmoSpacing.compact)
             }
             if !ready.socialEditable {
                 Text(verbatim: AppStrings.string("my_contacts_social_unavailable"))

@@ -84,6 +84,18 @@ internal class ScheduleFeedEmptyPreview {
     fun ScheduleFeed() = ItmoPreview { ScheduleFeedScreen(ScheduleSamples.Empty, actions()) }
 }
 
+internal class ScheduleFeedNewYearPreview {
+    @Preview(name = "new-year", heightDp = SCREEN_HEIGHT)
+    @Composable
+    fun ScheduleFeed() = ItmoPreview { ScheduleFeedScreen(ScheduleSamples.NewYear, actions()) }
+}
+
+internal class ScheduleFeedWinterBreakPreview {
+    @Preview(name = "winter-break", heightDp = SCREEN_HEIGHT)
+    @Composable
+    fun ScheduleFeed() = ItmoPreview { ScheduleFeedScreen(ScheduleSamples.WinterBreak, actions()) }
+}
+
 internal class ScheduleFeedErrorPreview {
     @Preview(name = "error", heightDp = SCREEN_HEIGHT)
     @Composable

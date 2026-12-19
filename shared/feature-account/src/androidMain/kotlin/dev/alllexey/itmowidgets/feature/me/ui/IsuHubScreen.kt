@@ -12,7 +12,6 @@ import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
-import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
@@ -68,7 +67,7 @@ fun IsuHubScreen(actions: IsuHubActions, modifier: Modifier = Modifier) {
                             Modifier.testTag(IsuHubTestTags.MESSAGES_ROW),
                             subtitle = text(AccountStrings.me_isu_messages_subtitle),
                             icon = painterResource(Res.drawable.ic_mail),
-                            iconTone = Tone.Neutral,
+                            titleEmphasized = true,
                             chevron = true,
                             onClick = actions.onOpenMessages,
                         )
@@ -79,7 +78,7 @@ fun IsuHubScreen(actions: IsuHubActions, modifier: Modifier = Modifier) {
                             Modifier.testTag(IsuHubTestTags.WIFI_ROW),
                             subtitle = text(AccountStrings.me_wifi_subtitle),
                             icon = painterResource(Res.drawable.ic_wifi),
-                            iconTone = Tone.Neutral,
+                            titleEmphasized = true,
                             chevron = true,
                             onClick = actions.onOpenWifi,
                         )
@@ -90,7 +89,7 @@ fun IsuHubScreen(actions: IsuHubActions, modifier: Modifier = Modifier) {
                             Modifier.testTag(IsuHubTestTags.SITE_ROW),
                             subtitle = text(AccountStrings.me_isu_site_subtitle),
                             icon = painterResource(Res.drawable.ic_brand_itmo),
-                            iconTone = Tone.Neutral,
+                            titleEmphasized = true,
                             chevron = true,
                             onClick = actions.onOpenSite,
                         )

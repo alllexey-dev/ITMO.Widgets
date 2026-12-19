@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,9 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +35,7 @@ import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateActionStyle
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
 import dev.alllexey.itmowidgets.designsystem.icons.drawable
 import dev.alllexey.itmowidgets.designsystem.kit.HeaderAction
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
@@ -49,6 +50,7 @@ import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_add
 import dev.alllexey.itmowidgets.shared.designsystem.ic_chevron_right
+import dev.alllexey.itmowidgets.shared.designsystem.ic_visibility
 import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -96,10 +98,10 @@ fun MyContactsRoute(
 }
 
 /**
- * The user's contacts as ISU holds them (docs/features/my-contacts.md), pushed from Профиль: the line under the title
- * says where they live and who sees them; one dense line per contact, the kind before the value as on the person
- * card, in the order e-mail, phone, site, social networks; a tap opens the editor. `Добавить контакт` sits in the
- * header. ISU's own page is the quiet way out under the list, and the only one when ISU's page does not read.
+ * The user's contacts as ISU holds them (docs/features/my-contacts.md), pushed from Профиль: a note above the list
+ * says where they live and who sees them. The kind is above the value (e-mail, phone, site, social networks);
+ * a tap opens the editor. `Добавить контакт` sits in the header. ISU's own page is the quiet way out under the
+ * list, and the only one when ISU's page does not read.
  */
 @Composable
 fun MyContactsScreen(state: MyContactsUiState, actions: MyContactsActions, modifier: Modifier = Modifier) {
@@ -109,7 +111,6 @@ fun MyContactsScreen(state: MyContactsUiState, actions: MyContactsActions, modif
         onBack = actions.onBack,
         backLabel = text(CoreStrings.common_back),
         modifier = modifier.testTag(MyContactsTestTags.ROOT),
-        subtitle = text(AccountStrings.my_contacts_subtitle),
         actions = {
             if (add != null) {
                 HeaderAction(
@@ -151,10 +152,11 @@ fun MyContactsScreen(state: MyContactsUiState, actions: MyContactsActions, modif
 private fun ContactList(status: MyContactsStatus.Ready, state: MyContactsUiState, actions: MyContactsActions, modifier: Modifier) {
     if (status.rows.isEmpty() && status.socialEditable) {
         val add = state.addRoute
-        Column(modifier) {
+        Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
             ContentState(
                 text(AccountStrings.my_contacts_empty_title),
-                Modifier.weight(1f),
+                size = ContentStateSize.Compact,
+                description = text(AccountStrings.my_contacts_subtitle),
                 action = add?.let { stateAction(text(AccountStrings.my_contacts_add), { actions.onOpenRoute(it) }, ContentStateActionStyle.Filled) },
             )
             OpenIsu(state, actions, Modifier.align(Alignment.CenterHorizontally))
@@ -170,6 +172,21 @@ private fun ContactList(status: MyContactsStatus.Ready, state: MyContactsUiState
             bottom = ItmoTheme.spacing.section,
         ),
     ) {
+        item(key = "visibility") {
+            val color = ItmoTheme.colorScheme.onSurfaceVariant
+            Row(
+                Modifier.padding(horizontal = ItmoTheme.spacing.cardPadding).padding(bottom = ItmoTheme.spacing.content),
+                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(Res.drawable.ic_visibility), null, Modifier.size(GlyphSize), tint = color)
+                Text(
+                    text(AccountStrings.my_contacts_subtitle),
+                    color = color,
+                    style = ItmoTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading),
+                )
+            }
+        }
         if (status.rows.isNotEmpty()) {
             item(key = "rows") {
                 ListGroup { status.rows.forEach { row -> item { ContactLine(row) { actions.onOpenRoute(row.route) } } } }
@@ -188,10 +205,7 @@ private fun ContactList(status: MyContactsStatus.Ready, state: MyContactsUiState
     }
 }
 
-/**
- * One contact as a line of the person card: the kind's mark, the kind's name in the quiet colour before the value,
- * which wraps in full. The whole line opens the editor; it keeps a touch target's height.
- */
+/** Give the value the whole text column so a long address never has to share a line with its label. */
 @Composable
 private fun ContactLine(row: MyContactRow, onClick: () -> Unit) {
     val label = row.label.asString()
@@ -207,14 +221,10 @@ private fun ContactLine(row: MyContactRow, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(row.icon.drawable), contentDescription = null, Modifier.size(GlyphSize), tint = quiet)
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = quiet)) { append("$label: ") }
-                append(row.value)
-            },
-            Modifier.weight(1f),
-            style = ItmoTheme.typography.bodyMedium,
-        )
+        Column(Modifier.weight(1f)) {
+            Text(label, color = quiet, style = ItmoTheme.typography.labelMedium)
+            Text(row.value, color = ItmoTheme.colorScheme.onSurface, style = ItmoTheme.typography.bodyMedium)
+        }
         Icon(painterResource(Res.drawable.ic_chevron_right), contentDescription = null, Modifier.size(GlyphSize), tint = quiet)
     }
 }

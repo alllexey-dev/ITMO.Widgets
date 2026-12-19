@@ -26,8 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.presentation.GroupPosition
@@ -51,7 +51,6 @@ import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.RichTextParagraph
 import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.kit.SegmentedChoice
-import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.messages.domain.IsuFolder
 import dev.alllexey.itmowidgets.feature.messages.presentation.IsuMessageDetail
@@ -108,7 +107,7 @@ fun IsuMessagesScreen(
 ) {
     val opened = state.opened
     ItmoDetailScreen(
-        title = opened?.subject ?: text(MessagesStrings.isu_messages_title),
+        title = text(MessagesStrings.isu_messages_title),
         onBack = if (opened != null) actions.onClose else actions.onBack,
         backLabel = text(CoreStrings.common_back),
         modifier = modifier,
@@ -195,8 +194,8 @@ private fun LazyListScope.messages(list: IsuMessagesList.Messages, actions: IsuM
 }
 
 /**
- * Sender, paperclip and date on the first line, the subject in up to two lines, two lines of the text. Unread: the
- * sender and the subject bold, the date in `primary` with a dot; read ones are in regular weight.
+ * The subject leads visually. The sender, date and paperclip are metadata above it. A dot and heavier
+ * subject mark an unread message even when colour alone cannot tell the two states apart.
  */
 @Composable
 private fun MessageRow(row: IsuMessageRow, position: GroupPosition, onClick: () -> Unit) {
@@ -223,9 +222,8 @@ private fun MessageRow(row: IsuMessageRow, position: GroupPosition, onClick: () 
                 Text(
                     row.sender,
                     Modifier.weight(1f),
-                    style = type.titleSmall,
-                    fontWeight = if (row.unread) FontWeight.Bold else FontWeight.Normal,
-                    color = colors.onSurface,
+                    style = type.labelLarge,
+                    color = if (row.unread) colors.primary else colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -237,13 +235,14 @@ private fun MessageRow(row: IsuMessageRow, position: GroupPosition, onClick: () 
             }
             Text(
                 row.subject,
-                style = type.bodyMedium,
-                fontWeight = if (row.unread) FontWeight.SemiBold else null,
+                style = if (row.unread) ItmoTheme.emphasizedTypography.titleMedium else type.bodyLarge,
                 color = colors.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(row.preview, style = type.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (row.preview.isNotBlank()) {
+                Text(row.preview, style = type.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
@@ -255,6 +254,15 @@ private fun MessageDetail(message: IsuMessageDetail, downloading: String?, actio
         contentPadding = screenPadding(),
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
+        // Long subjects scroll with the message instead of taking up most of a compact window's fixed header.
+        item(key = "subject") {
+            Text(
+                message.subject,
+                Modifier.semantics { heading() },
+                style = ItmoTheme.typography.headlineSmall,
+                color = ItmoTheme.colorScheme.onSurface,
+            )
+        }
         item(key = "sender") {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.group)) {
                 Avatar(message.sender, pictureUrl = null, size = AvatarSize)
@@ -285,7 +293,6 @@ private fun MessageDetail(message: IsuMessageDetail, downloading: String?, actio
                                 Modifier.testTag(IsuMessagesTestTags.ATTACHMENT),
                                 subtitle = file.kind.asString(),
                                 icon = painterResource(Res.drawable.ic_attach_file),
-                                iconTone = Tone.Neutral,
                                 accessory = {
                                     if (downloading == file.id) {
                                         ItmoActivityIndicator()

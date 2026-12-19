@@ -73,7 +73,8 @@ holds, so an add or replace is confirmed by ISU's answer and the read after it, 
 
 ## Screens
 
-- **List.** One line under the title: the contacts are kept in ISU and people at ITMO see them. Dense lines as on the
+- **List.** The note above the contacts explains that people at ITMO see them through ISU, independently of
+  the app's privacy settings. It scrolls with the list. Dense lines as on the
   person card, kind before value, in the order e-mail, phone, site, social networks, other; a line opens its editor.
   `Добавить контакт` in the header once the list is read. Loading, `Контактов нет` with `Добавить контакт`, the
   sign-in state, ISU's unknown page, an error with `Повторить`. `Открыть в ИСУ` under the list opens page 7 in the
