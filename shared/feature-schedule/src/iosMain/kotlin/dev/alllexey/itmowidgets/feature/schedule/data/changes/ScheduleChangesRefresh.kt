@@ -26,9 +26,7 @@ class ScheduleChangesRefresh(
 ) {
     suspend fun run(): CheckOutcome {
         val check = check() ?: return CheckOutcome.SKIPPED
-        val outcome = check.run()
-        if (outcome != CheckOutcome.SKIPPED) repository()?.let { scheduleMorningDigest(it) }
-        return outcome
+        return check.runAndSchedule { repository()?.let { scheduleMorningDigest(it) } }
     }
 
     private suspend fun scheduleMorningDigest(repository: ScheduleChangesRepository) {
@@ -36,7 +34,6 @@ class ScheduleChangesRefresh(
         if (!QuietHours.isQuiet(now.time)) return
         val morning = LocalDateTime(now.date, QuietHours.UNTIL)
         val decision = ScheduleChangeDigests.decide(repository.observeChanges().first(), morning)
-        decision.digest?.let { notifier.showAt(it, morning.toInstant(timeProvider.timeZone)) }
-        if (decision.handled.isNotEmpty()) repository.markNotified(decision.handled)
+        decision.deliver(repository) { notifier.showAt(it, morning.toInstant(timeProvider.timeZone)) }
     }
 }

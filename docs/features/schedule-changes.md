@@ -16,6 +16,9 @@ The app detects changes of the own personal schedule on the device only and neve
 - `ScheduleChangesCheck.run()` is `SKIPPED` without a request when there is no refresh token or the switch is off.
   Otherwise it runs `ScheduleChangesRepository.check()` and then always delivers the notification, even after a failed
   check, so night findings go out on the first run after the quiet hours.
+- The periodic and one-off runs share a single `ScheduleChangesCheck`. A waiting run checks the current
+  session and switch after the previous run has acknowledged its digest, including a scheduled iOS
+  morning notification. Two triggers cannot announce the same pending change twice.
 - Outcome via `outcomeOf(errors)` (`core/work`, shared with the mark check): `Unauthorized` and success end the run;
   other errors retry, which `workResultOf` grants twice (`runAttemptCount < 2`).
 - A network failure before any answer (`IOException` in the cause chain, `isCausedByNetworkFailure` in

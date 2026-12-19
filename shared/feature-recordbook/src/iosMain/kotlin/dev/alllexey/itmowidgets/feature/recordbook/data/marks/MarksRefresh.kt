@@ -1,12 +1,12 @@
 package dev.alllexey.itmowidgets.feature.recordbook.data.marks
 
-import dev.alllexey.itmowidgets.core.recordbook.BarsLoginPrompt
 import dev.alllexey.itmowidgets.core.storage.MarkSourcePreferences
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.core.work.CheckOutcome
 import dev.alllexey.itmowidgets.core.work.QuietHours
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkDigests
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkSource
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkTrackingRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
@@ -27,11 +27,10 @@ class MarksRefresh(
     private val notifier: MorningMarksNotifier,
     private val timeProvider: AcademicTimeProvider,
 ) {
-    suspend fun run(): CheckOutcome {
-        val outcome = check.run()
-        if (outcome != CheckOutcome.SKIPPED) scheduleMorningDelivery()
-        return outcome
-    }
+    suspend fun run(): CheckOutcome = run(MarkSource.entries.toSet())
+
+    suspend fun run(sources: Set<MarkSource>): CheckOutcome =
+        check.runAndSchedule(sources, ::scheduleMorningDelivery)
 
     private suspend fun scheduleMorningDelivery() {
         val now = timeProvider.localNow()
@@ -39,14 +38,10 @@ class MarksRefresh(
         val morning = LocalDateTime(now.date, QuietHours.UNTIL)
         val at = morning.toInstant(timeProvider.timeZone)
         val decision = MarkDigests.decide(repository.observeNews().first(), markSources.getBarsLoginPrompt(), morning)
-        decision.digest?.let { digest ->
-            val target = digest.single?.let { repository.target(it, barsPreference.isEnabled()) }
-            notifier.showDigestAt(digest, target, at)
-        }
-        if (decision.showPrompt) {
-            notifier.showBarsPromptAt(at)
-            markSources.setBarsLoginPrompt(BarsLoginPrompt.SHOWN)
-        }
-        if (decision.handled.isNotEmpty()) repository.markNotified(decision.handled)
+        decision.deliver(
+            repository, markSources, barsPreference,
+            sendDigest = { digest, target -> notifier.showDigestAt(digest, target, at) },
+            sendPrompt = { notifier.showBarsPromptAt(at) },
+        )
     }
 }

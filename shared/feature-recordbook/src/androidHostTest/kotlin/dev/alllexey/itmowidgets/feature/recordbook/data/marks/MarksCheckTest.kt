@@ -1,24 +1,32 @@
 package dev.alllexey.itmowidgets.feature.recordbook.data.marks
 
-import dev.alllexey.itmowidgets.core.testing.FakeSessionTokenStore
-import dev.alllexey.itmowidgets.feature.recordbook.MutableAcademicTime
-import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.SheetsCheck
 import dev.alllexey.itmowidgets.core.recordbook.BarsLoginPrompt
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.storage.MarkSourcePreferences
+import dev.alllexey.itmowidgets.core.testing.FakeSessionTokenStore
 import dev.alllexey.itmowidgets.core.testing.InMemoryPreferencesDataStore
 import dev.alllexey.itmowidgets.core.work.CheckOutcome
 import dev.alllexey.itmowidgets.feature.recordbook.FakeBarsPreference
 import dev.alllexey.itmowidgets.feature.recordbook.FakeMarkTrackingRepository
+import dev.alllexey.itmowidgets.feature.recordbook.MutableAcademicTime
 import dev.alllexey.itmowidgets.feature.recordbook.RecordingMarksNotifier
+import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.BarsCheck
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkCheckResult
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkSource
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkSubjectTarget
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkTrackingRepository
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.SheetsCheck
 import dev.alllexey.itmowidgets.feature.recordbook.markNews
 import kotlin.time.Instant
-import kotlinx.datetime.LocalDateTime
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
+import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -33,6 +41,180 @@ class MarksCheckTest {
     private val chip = FakeBarsPreference(enabled = false)
     private val time = MutableAcademicTime(LocalDateTime(2026, 9, 7, 12, 0))
     private val check = MarksCheck(tokens, settings, repository, notifier, chip, time)
+
+    @Test
+    fun `cancelling the active check during acknowledgement does not repeat the digest`() = runTest {
+        repository.news.value = listOf(markNews("Synthetic"))
+        val resume = CompletableDeferred<Unit>()
+        val slow = object : MarkTrackingRepository by repository {
+            override suspend fun markNotified(ids: Set<String>) {
+                resume.await()
+                repository.markNotified(ids)
+            }
+        }
+        val shared = MarksCheck(tokens, settings, slow, notifier, chip, time)
+        val requested = async(start = CoroutineStart.UNDISPATCHED) { shared.run(setOf(MarkSource.MY_ITMO)) }
+        val periodic = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        requested.cancel()
+        resume.complete(Unit)
+        requested.join()
+        assertEquals(CheckOutcome.DONE, periodic.await())
+        assertEquals(1, notifier.digests.size)
+    }
+
+    @Test
+    fun `cancelling while resolving the target does not spend the notification`() = runTest {
+        repository.news.value = listOf(markNews("Synthetic"))
+        val resume = CompletableDeferred<Unit>()
+        val slow = object : BarsPreferenceRepository by chip {
+            override suspend fun isEnabled(): Boolean {
+                resume.await()
+                return false
+            }
+        }
+        val shared = MarksCheck(tokens, settings, repository, notifier, slow, time)
+        val requested = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        requested.cancel()
+        resume.complete(Unit)
+        requested.join()
+
+        assertTrue(notifier.digests.isEmpty())
+        assertTrue(repository.notified.isEmpty())
+        assertEquals(CheckOutcome.DONE, shared.run())
+        assertEquals(1, notifier.digests.size)
+    }
+
+    @Test
+    fun `a late session ended answer cannot restore the cleared BARS prompt`() = runTest {
+        settings.setBarsMarksEnabled(true)
+        val late = object : MarkTrackingRepository by repository {
+            override suspend fun checkBars(): BarsCheck {
+                settings.clearBarsMarkState()
+                return BarsCheck.SessionEnded
+            }
+        }
+        MarksCheck(tokens, settings, late, notifier, chip, time).run(setOf(MarkSource.BARS))
+        assertEquals(0, notifier.prompts)
+        assertEquals(BarsLoginPrompt.NONE, settings.getBarsLoginPrompt())
+    }
+
+    @Test
+    fun `selection limits this run only and ignores errors from other sources`() = runTest {
+        settings.setBarsMarksEnabled(true)
+        repository.myItmoResult = AppResult.Failure(AppError.Network)
+        repository.barsResult = BarsCheck.SessionEnded
+
+        assertEquals(CheckOutcome.DONE, check.run(setOf(MarkSource.SHEETS)))
+        assertEquals(0, repository.myItmoChecks)
+        assertEquals(0, repository.barsChecks)
+        assertEquals(1, repository.sheetsChecks)
+        assertEquals(BarsLoginPrompt.NONE, settings.getBarsLoginPrompt())
+
+        assertEquals(CheckOutcome.RETRY, check.run(setOf(MarkSource.MY_ITMO, MarkSource.BARS)))
+        assertEquals(1, repository.myItmoChecks)
+        assertEquals(1, repository.barsChecks)
+        assertEquals(1, repository.sheetsChecks)
+        assertEquals(1, notifier.prompts)
+
+        assertEquals(CheckOutcome.RETRY, check.run())
+        assertEquals(2, repository.myItmoChecks)
+        assertEquals(2, repository.barsChecks)
+        assertEquals(2, repository.sheetsChecks)
+        assertEquals(1, notifier.prompts)
+    }
+
+    @Test
+    fun `empty signed out and disabled selections skip without consuming pending news`() = runTest {
+        repository.news.value = listOf(markNews())
+        assertEquals(CheckOutcome.SKIPPED, check.run(emptySet()))
+        assertEquals(CheckOutcome.SKIPPED, check.run(setOf(MarkSource.BARS))) // Not yet enabled.
+        tokens.signedIn = false
+        assertEquals(CheckOutcome.SKIPPED, check.run(setOf(MarkSource.MY_ITMO)))
+        tokens.signedIn = true
+        settings.setMyItmoMarksEnabled(false)
+        settings.setBarsMarksEnabled(false)
+        assertEquals(CheckOutcome.SKIPPED, check.run(setOf(MarkSource.MY_ITMO, MarkSource.BARS)))
+        settings.setSheetMarksEnabled(false)
+        settings.setBarsMarksEnabled(true)
+        assertEquals(CheckOutcome.SKIPPED, check.run(setOf(MarkSource.SHEETS)))
+        assertEquals(0, repository.myItmoChecks)
+        assertEquals(0, repository.barsChecks)
+        assertEquals(0, repository.sheetsChecks)
+        assertTrue(notifier.digests.isEmpty())
+        assertTrue(repository.notified.isEmpty())
+
+        assertEquals(CheckOutcome.DONE, check.run(setOf(MarkSource.BARS, MarkSource.SHEETS)))
+        assertEquals(1, repository.barsChecks)
+        assertEquals(0, repository.sheetsChecks)
+        assertEquals(1, notifier.digests.size)
+    }
+
+    private fun pausedMyItmoCheck(release: CompletableDeferred<Unit>): MarksCheck {
+        val slow = object : MarkTrackingRepository by repository {
+            override suspend fun checkMyItmo(): AppResult<MarkCheckResult> {
+                release.await()
+                return repository.checkMyItmo()
+            }
+        }
+        return MarksCheck(tokens, settings, slow, notifier, chip, time)
+    }
+
+    @Test
+    fun `a periodic run queued before sign out does not read after sign out`() = runTest {
+        val release = CompletableDeferred<Unit>()
+        val shared = pausedMyItmoCheck(release)
+        val active = async(start = CoroutineStart.UNDISPATCHED) { shared.run(setOf(MarkSource.MY_ITMO)) }
+        val waiting = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        tokens.signedIn = false
+        release.complete(Unit)
+
+        active.await()
+        assertEquals(CheckOutcome.SKIPPED, waiting.await())
+        assertEquals(1, repository.myItmoChecks)
+        assertEquals(0, repository.sheetsChecks)
+    }
+
+    @Test
+    fun `cancelling a queued run leaves the active run alone and a waiter rechecks its switch`() = runTest {
+        val release = CompletableDeferred<Unit>()
+        val shared = pausedMyItmoCheck(release)
+        val active = async(start = CoroutineStart.UNDISPATCHED) { shared.run(setOf(MarkSource.MY_ITMO)) }
+        fun queueSheets() = async(start = CoroutineStart.UNDISPATCHED) { shared.run(setOf(MarkSource.SHEETS)) }
+        val cancelled = queueSheets()
+        val waiting = queueSheets()
+        cancelled.cancelAndJoin()
+        settings.setSheetMarksEnabled(false)
+        release.complete(Unit)
+
+        assertTrue(cancelled.isCancelled)
+        assertEquals(CheckOutcome.DONE, active.await())
+        assertEquals(CheckOutcome.SKIPPED, waiting.await())
+        assertEquals(1, repository.myItmoChecks)
+        assertEquals(0, repository.sheetsChecks)
+    }
+
+    @Test
+    fun `overlapping runs deliver one digest and one pending prompt`() = runTest {
+        settings.setBarsMarksEnabled(true)
+        settings.setBarsLoginPrompt(BarsLoginPrompt.PENDING)
+        repository.news.value = listOf(markNews())
+        // Suspend while resolving the tap target, after deciding what to show but before marking it delivered.
+        val slowChip = object : BarsPreferenceRepository by chip {
+            override suspend fun isEnabled(): Boolean {
+                yield()
+                return chip.isEnabled()
+            }
+        }
+        val shared = MarksCheck(tokens, settings, repository, notifier, slowChip, time)
+
+        val periodic = async { shared.run() }
+        val once = async { shared.run(setOf(MarkSource.SHEETS)) }
+
+        assertEquals(CheckOutcome.DONE, periodic.await())
+        assertEquals(CheckOutcome.DONE, once.await())
+        assertEquals(1, notifier.digests.size)
+        assertEquals(1, notifier.prompts)
+    }
 
     @Test
     fun `no session or both sources off asks nothing and shows nothing`() = runTest {

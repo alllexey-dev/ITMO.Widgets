@@ -59,6 +59,17 @@ class MarkSourcePreferences(dataStore: DataStore<Preferences>) : DataStorePrefer
         write(BARS_MARKS_PROMPT, prompt.name)
     }
 
+    /** A late check or acknowledgement must not recreate a prompt cleared on sign-out or opt-out. */
+    suspend fun advanceBarsLoginPrompt(expected: BarsLoginPrompt, next: BarsLoginPrompt) {
+        dataStore.edit { preferences ->
+            if (preferences[BARS_MARKS_ENABLED] == true &&
+                safeEnumOf(preferences[BARS_MARKS_PROMPT], BarsLoginPrompt.NONE) == expected
+            ) {
+                preferences[BARS_MARKS_PROMPT] = next.name
+            }
+        }
+    }
+
     /** Forgets the BARS switch and the sign-in prompt with the BARS session; My ITMO's switch stays. */
     suspend fun clearBarsMarkState() {
         dataStore.edit {

@@ -27,7 +27,7 @@ import org.koin.core.component.inject
 
 /** Persistent work owns network processing beyond Firebase's short callback lifetime. */
 object FcmWork {
-    private const val TAG = "fcm-processing"
+    internal const val TAG = "fcm-processing"
     internal const val PAYLOAD = "payload"
     internal const val RECIPIENT = "recipient_isu"
     internal const val RECEIVED_AT = "received_at_ms"

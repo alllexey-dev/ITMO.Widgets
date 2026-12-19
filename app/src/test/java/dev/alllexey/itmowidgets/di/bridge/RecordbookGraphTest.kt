@@ -60,8 +60,8 @@ class RecordbookGraphTest {
 
         assertSame(tracking, koin.get<MarkTracking>())
         assertSame(tracking, koin.get<BackgroundCheck>(named("marks")))
-        // Stateless and unscoped: the worker gets a new check from Koin on every run.
-        assertNotSame(koin.get<MarksCheck>(), koin.get<MarksCheck>())
+        // All workers must share the lock around checking and delivering a digest.
+        assertSame(koin.get<MarksCheck>(), koin.get<MarksCheck>())
     }
 
     /** As in `KoinStartTest`: Robolectric's `onCreate()` stops at `FcmWork.syncToken` after Koin is up. */
