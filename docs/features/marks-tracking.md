@@ -26,6 +26,13 @@ subjects in one notification.
   delivers even when a check failed. The outcome is `outcomeOf(errors)`: any error except
   `Unauthorized` asks for a retry, `workResultOf` grants two retries per period. BARS `NoSession` /
   `SessionEnded` ends the run normally.
+- `MarksCheck.run(sources: Set<MarkSource>)` narrows one run to the requested sources. Each source
+  (`MY_ITMO`, `BARS`, `SHEETS`) must still be switched on at the time of its read. An empty selection
+  or no enabled match is `SKIPPED`: no reads or delivery. Otherwise the digest and pending BARS
+  reminder are shared, not filtered by source. This does not change switches or the periodic schedule.
+- `MarksCheck` is one Koin single. A mutex serializes periodic and one-off runs from the session check
+  through acknowledging delivery, so two runs cannot both post the same pending digest. A queued
+  run sees the current session and switches when it starts; cancelling it leaves the active run alone.
 - `MarkTracking` (`DefaultMarkTracking`): the work exists with a refresh token and at least one source
   on. `syncWork()` on app start, after sign-in and on a switch change; `stopWork()` before a session
   change cancels the periodic and the one-off work. `BarsMarksActivation` enqueues when BARS turns on
@@ -162,5 +169,6 @@ Same shared check; `PlatformCapabilities.marks` is on. Platform side:
 - `IosMarksNotifier` posts via `IosAppNotifier` on thread `marks` (`marks-1` digest, `marks-2`
   prompt).
 - Quiet hours differ: `MarksRefresh` hands night results to the system for 06:00 at once (calendar
-  trigger) and counts them delivered.
+  trigger) and counts them delivered. Both `MarksRefresh.run()` and `MarksRefresh.run(sources)` schedule
+  that morning delivery inside the same lock as the check.
 - Debug: `-itmoRunRefresh` also posts a fixture digest (`MarksFixture`).

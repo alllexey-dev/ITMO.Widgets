@@ -7,6 +7,7 @@ import dev.alllexey.itmowidgets.core.work.CheckOutcome
 import dev.alllexey.itmowidgets.core.work.QuietHours
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkDigests
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkSource
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkTrackingRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
@@ -27,11 +28,10 @@ class MarksRefresh(
     private val notifier: MorningMarksNotifier,
     private val timeProvider: AcademicTimeProvider,
 ) {
-    suspend fun run(): CheckOutcome {
-        val outcome = check.run()
-        if (outcome != CheckOutcome.SKIPPED) scheduleMorningDelivery()
-        return outcome
-    }
+    suspend fun run(): CheckOutcome = run(MarkSource.entries.toSet())
+
+    suspend fun run(sources: Set<MarkSource>): CheckOutcome =
+        check.runAndSchedule(sources, ::scheduleMorningDelivery)
 
     private suspend fun scheduleMorningDelivery() {
         val now = timeProvider.localNow()

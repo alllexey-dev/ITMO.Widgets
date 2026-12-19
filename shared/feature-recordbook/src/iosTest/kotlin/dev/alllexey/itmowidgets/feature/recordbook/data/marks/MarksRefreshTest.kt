@@ -26,9 +26,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import kotlinx.datetime.LocalDateTime
 
 /**
@@ -98,6 +100,23 @@ class MarksRefreshTest {
     }
 
     @Test
+    fun aSelectiveAndAPeriodicNightRunScheduleThePendingDigestJustOnce() = runTest {
+        val refresh = refresh(at = NIGHT)
+        repository.news.value = listOf(news("Базы данных"))
+        assertEquals(CheckOutcome.SKIPPED, refresh.run(setOf(MarkSource.BARS)))
+        assertTrue(notifier.scheduledDigests.isEmpty())
+
+        val selective = async { refresh.run(setOf(MarkSource.SHEETS)) }
+        val periodic = async { refresh.run() }
+
+        assertEquals(CheckOutcome.DONE, selective.await())
+        assertEquals(CheckOutcome.DONE, periodic.await())
+        assertEquals(3, repository.checks) // Sheets once, then My ITMO and sheets.
+        assertEquals(SIX_MOSCOW, notifier.scheduledDigests.single().third)
+        assertTrue(notifier.digests.isEmpty())
+    }
+
+    @Test
     fun dayMarksAreShownAtOnceByTheCheckItself() = runTest {
         repository.news.value = listOf(news("Базы данных"), news("Физика"))
 
@@ -154,6 +173,7 @@ class MarksRefreshTest {
         }
 
         override suspend fun showDigestAt(digest: MarkDigest, target: MarkSubjectTarget?, at: Instant) {
+            yield() // Posting to the system can suspend before the digest is marked delivered.
             scheduledDigests += Triple(digest, target, at)
         }
 

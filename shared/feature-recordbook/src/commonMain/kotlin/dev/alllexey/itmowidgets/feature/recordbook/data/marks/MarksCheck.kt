@@ -11,9 +11,12 @@ import dev.alllexey.itmowidgets.core.work.outcomeOf
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.BarsCheck
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkDigests
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkSource
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkTrackingRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarksNotifier
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** One background run: check the switched-on sources, then deliver what waits, even when a check failed. */
 class MarksCheck(
@@ -24,14 +27,27 @@ class MarksCheck(
     private val barsPreference: BarsPreferenceRepository,
     private val timeProvider: AcademicTimeProvider
 ) {
-    suspend fun run(): CheckOutcome {
-        if (!sessionTokens.hasRefreshToken()) return CheckOutcome.SKIPPED
-        val myItmo = markSources.getMyItmoMarksEnabled()
-        val bars = markSources.getBarsMarksEnabled() == true
-        val sheets = markSources.getSheetMarksEnabled()
-        if (!myItmo && !bars && !sheets) return CheckOutcome.SKIPPED
+    private val runs = Mutex()
+
+    suspend fun run(): CheckOutcome = run(MarkSource.entries.toSet())
+
+    /** Limit reads to requested sources still switched on. Delivery always covers the shared pending digest. */
+    suspend fun run(sources: Set<MarkSource>): CheckOutcome = runAndSchedule(sources) {}
+
+    // One lock from the session check through markNotified, including iOS scheduling in quiet hours.
+    internal suspend fun runAndSchedule(sources: Set<MarkSource>, scheduleMorning: suspend () -> Unit): CheckOutcome =
+        runs.withLock {
+            val outcome = check(sources)
+            if (outcome != CheckOutcome.SKIPPED) scheduleMorning()
+            outcome
+        }
+
+    private suspend fun check(sources: Set<MarkSource>): CheckOutcome {
+        if (sources.isEmpty() || !sessionTokens.hasRefreshToken()) return CheckOutcome.SKIPPED
         val errors = mutableListOf<AppError>()
+        val myItmo = MarkSource.MY_ITMO in sources && markSources.getMyItmoMarksEnabled()
         if (myItmo) (repository.checkMyItmo() as? AppResult.Failure)?.let { errors += it.error }
+        val bars = MarkSource.BARS in sources && markSources.getBarsMarksEnabled() == true
         if (bars) {
             when (val result = repository.checkBars()) {
                 // A network failure is retried and never prompts: only ITMO.ID's answer or missing cookies end a session.
@@ -41,7 +57,9 @@ class MarksCheck(
                 is BarsCheck.Done, BarsCheck.NoSession -> Unit
             }
         }
+        val sheets = MarkSource.SHEETS in sources && markSources.getSheetMarksEnabled()
         if (sheets) errors += repository.checkSheets().errors
+        if (!myItmo && !bars && !sheets) return CheckOutcome.SKIPPED
         // Marks found in the quiet hours wait here for the first run after them, whatever the network does then.
         deliver()
         return outcomeOf(errors)
