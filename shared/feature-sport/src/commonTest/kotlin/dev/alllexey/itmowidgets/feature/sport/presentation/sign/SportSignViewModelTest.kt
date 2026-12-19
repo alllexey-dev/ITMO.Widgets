@@ -536,6 +536,19 @@ class SportSignViewModelTest {
     }
 
     @Test
+    fun aZeroLimitExplainsWhyAutoSignIsOffWithoutPromisingADate() = runTest(main.dispatcher) {
+        data.limits = SportAutoSignLimits(limit = 0, available = 0, nextAvailableAt = Instant.parse("2026-10-08T09:00:00+03:00"))
+        emitCatalog(lessonOn(7, day = 9).predicted())
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onSheetAction(7, SportBookingAction.AUTO)
+        advanceUntilIdle()
+
+        assertEquals(SportPrompt.Info(UiText.Res(SportStrings.sport_auto_sign_disabled)), viewModel.uiState.value.prompt)
+    }
+
+    @Test
     fun aSheetActionTheLessonNoLongerOffersSaysItIsUnavailable() = runTest(main.dispatcher) {
         emitCatalog(SportCardFixtures.lesson(1))
         val viewModel = viewModel()

@@ -80,6 +80,19 @@ class SportAutoSignFlowTest {
     }
 
     @Test
+    fun aZeroAutoLimitDoesNotBlockLeavingAnAutoQueueOrJoiningAFreeQueue() = runTest {
+        data.limits = SportAutoSignLimits(limit = 0, available = 0, nextAvailableAt = Instant.parse("2026-10-08T06:00:00Z"))
+        val flow = flow()
+        val queued = predicted.copy(signEntry = autoEntry(id = 4, target = predicted.start))
+        assertEquals(
+            SportAutoSignDecision.LeaveQueue(position = 2, total = 5, command = SportSignCommand.CancelAutoSign(4)),
+            flow.onClick(queued),
+        )
+        assertEquals(SportAutoSignDecision.ConfirmFreeSign(SportSignCommand.CreateFreeSign(1)), flow.onClick(SportCardFixtures.lesson(1)))
+        assertEquals(0, data.limitsRefreshCount)
+    }
+
+    @Test
     fun aPredictedLessonWithinTheLimitConfirmsAnAutoSign() = runTest {
         assertEquals(
             SportAutoSignDecision.ConfirmAutoSign(SportSignCommand.CreateAutoSign(7), available = 2, limit = 3),

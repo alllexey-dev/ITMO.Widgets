@@ -23,7 +23,8 @@
     <string name="sport_unsign_success">Запись отменена</string>
     <string name="sport_community_services_disabled">Нет подключения к ITMO.Widgets. Подключиться можно в настройках.</string>
     <string name="sport_auto_sign_existing_day">На этот день автозапись уже есть:\n%1$s\n%2$s</string>
-    <string name="sport_auto_sign_limit_reached">Месячный лимит автозаписи исчерпан.\n\nСледующая попытка будет доступна %1$s</string>
+    <string name="sport_auto_sign_disabled">Сервер сейчас не принимает новые автозаписи</string>
+    <string name="sport_auto_sign_limit_reached">Месячный лимит автозаписи исчерпан.\n\nНовая автозапись будет доступна примерно %1$s</string>
     <string name="sport_lesson_unavailable">Недоступно</string>
     <string name="sport_map_unavailable">Нет приложения для карт</string>
     <string name="sport_rule_time_conflict">На это время запись уже есть</string>

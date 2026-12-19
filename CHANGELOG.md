@@ -67,6 +67,8 @@ publication or deployment.
   My ITMO did not answer is hidden. The lesson sheet says under `Записаться` that signing up spends an attempt and how
   many are left. A debt also puts `Закройте долг по физкультуре` into Сегодня's `Нужно сделать`, from the answer kept
   by the Спорт tab, with no request of its own (#589) ([docs](docs/features/sport.md#screens)).
+- Sport on Android and iOS: the next auto-booking date is an estimate. If the server disables new auto-bookings,
+  the app explains that instead of showing a date ([docs](docs/features/sport.md#queue-timing-and-limits)).
 - Own room bookings in the schedule, Сегодня and the schedule widgets on Android and iOS: a row of its day with the
   room and the event, `ждёт согласования` until agreed, rejected and cancelled ones left out; never the next lesson
   and not counted; a tap opens the room on the map. `Брони аудиторий` in Настройки -> Разделы turns the rows off

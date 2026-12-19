@@ -11,8 +11,8 @@ import kotlinx.serialization.Serializable
  * code, `[a-z0-9_]{1,32}`, an open set ([SportAttemptReasons]). The instants are the device clock's: [receivedAt]
  * when the push was handed to the app, [startedAt] when the booking work began (null when it never did),
  * [finishedAt] when the device was done with the attempt. [priority] and [originalPriority] are the FCM priority the
- * message arrived and was sent with; null where the platform has none (iOS). Diagnostics only: a report never changes
- * the queue.
+ * message arrived and was sent with; null where the platform has none (iOS). Backend may use this report to schedule
+ * retries or mark the corresponding queue entry satisfied. A report never makes a booking in My ITMO.
  */
 @Serializable
 data class SportAttemptReportRequest(
