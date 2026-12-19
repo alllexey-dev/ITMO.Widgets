@@ -106,7 +106,9 @@ internal object ScheduleSamples {
 private object NoCache : ScheduleLocalDataSource {
     override fun observeRange(userIsu: Int?, start: LocalDate, end: LocalDate): Flow<List<DaySchedule>> = flowOf(emptyList())
     override suspend fun save(schedule: DaySchedule, userIsu: Int?) = Unit
-    override suspend fun replaceRange(userIsu: Int?, start: LocalDate, end: LocalDate, schedules: List<DaySchedule>) = Unit
+    override suspend fun replaceRange(
+        userIsu: Int?, start: LocalDate, end: LocalDate, schedules: List<DaySchedule>, excludedDates: Set<LocalDate>,
+    ) = Unit
     override suspend fun get(userIsu: Int?, date: LocalDate): CacheEntry? = null
     override suspend fun clearUser(userIsu: Int) = Unit
     override suspend fun clear() = Unit

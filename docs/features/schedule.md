@@ -44,10 +44,12 @@ sync, atomic move).
   saved (Сегодня's stale label). Memory holds each day decoded once; an observer emits only when one of its own days
   changes. A refresh keeps the loaded range (including pages fetched by
   scrolling) and replaces it with one snapshot after success; partial lists are never published. Dates missing from
-  the response are removed; other ranges and users are kept. Refreshing the own schedule skips sport requests while
-  queue rows are off.
-- `Forbidden` for a foreign schedule removes that user's cache and content only. A generation check stops a late
-  response from restoring a revoked cache. Ordinary network failures keep cached content.
+  the response are removed; other ranges and users are kept. For overlapping refreshes of one user, the latest
+  started successful request wins each date, even an empty or omitted one. An older response still fills the rest
+  of its range in one snapshot. Refreshing the own schedule skips sport requests while queue rows are off.
+- `Forbidden` for a foreign schedule removes that user's cache and invalidates their outstanding requests.
+  Clearing the session invalidates all outstanding requests. A late success or denial from an invalidated request
+  cannot change the new cache. Ordinary network failures keep cached content.
 - One instance of each repository, gateway and source per process (`scheduleDataModule`); workers, widgets and the
   list adapter reach Koin through `KoinStarter`. Sign-out runs four `SessionDataCleaner`s: cache, change history,
   teacher weeks, calendar sync.

@@ -10,6 +10,7 @@ import dev.alllexey.itmowidgets.di.KoinStarter
 import dev.alllexey.itmowidgets.feature.schedule.data.widget.ScheduleWidgetDataProvider
 import dev.alllexey.itmowidgets.feature.schedule.data.widget.ScheduleWidgetLoadResult
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.CardsWidgetPageStore
+import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSelection
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSelector
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSnapshot
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSnapshotStore
@@ -20,8 +21,12 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.koin.core.Koin
 
 class ScheduleWidgetUpdateWorker(
@@ -62,39 +67,70 @@ internal class ScheduleWidgetUpdate(koin: Koin, private val context: Context) {
         }
 
         val generation = store.currentGeneration()
-        val (selected, nextUpdate) = try {
-            when (val result = dataProvider.load(refresh)) {
-                is ScheduleWidgetLoadResult.Available -> result.selection.snapshot to result.selection.nextUpdateDelay
-                ScheduleWidgetLoadResult.Unavailable -> {
-                    diagnostics.warn(TAG, "Schedule refresh failed and nothing is cached; keeping the last snapshot")
-                    fallbackSnapshot() to ScheduleWidgetSelector.PERIODIC_UPDATE_DELAY
+        var observed = publication.withLock { refreshRevision }
+        var selection = load(refresh)
+        while (true) {
+            val theme = themes.current()
+            val now = time.now()
+            val pages = cardsPages.currentPages(cardsIds, now, time.timeZone)
+            val reset = cardsPages.nextReset(cardsIds, now, time.timeZone)
+            publication.withLock {
+                if (store.currentGeneration() != generation) return
+                if (observed != refreshRevision) {
+                    // A completed refresh owns both the snapshot and the alarms. Never replace it with a
+                    // delayed minute tick or fallback. A second worker may have fetched newer data, though.
+                    if (!refresh || selection == null) return
+                    observed = refreshRevision
+                    return@withLock
                 }
-            }
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (error: Exception) {
-            diagnostics.warn(TAG, "Widget update failed; keeping the last snapshot", error)
-            fallbackSnapshot() to ScheduleWidgetSelector.PERIODIC_UPDATE_DELAY
-        }
 
-        currentCoroutineContext().ensureActive()
-        if (!store.writeIfCurrent(selected, generation)) return
-        // Re-check persisted gates/expiry immediately before either widget type renders.
-        val snapshot = store.read()
-        currentCoroutineContext().ensureActive()
-        if (store.currentGeneration() != generation) return
-        val now = time.now()
-        val pages = cardsPages.currentPages(cardsIds, now, time.timeZone)
-        ScheduleWidgetProviders.render(context, snapshot, themes.current(), now, singleIds, dayIds, listIds, cardsIds, pages)
-        if (refresh) ScheduleWidgetWork.scheduleNext(context, nextUpdate)
-        // A turned cards widget needs one more tick to return to its first page.
-        val reset = cardsPages.nextReset(cardsIds, now, time.timeZone)
-        when {
-            snapshot.isLive && (singleIds.isNotEmpty() || dayIds.isNotEmpty() || cardsIds.isNotEmpty()) ->
-                ScheduleWidgetWork.scheduleTick(context, untilNextMinute(now.toEpochMilliseconds()))
-            reset != null -> ScheduleWidgetWork.scheduleTick(context, reset + TICK_LATENESS_MILLIS.milliseconds)
-            else -> ScheduleWidgetWork.cancelTick(context)
+                val selected = selection?.snapshot ?: fallbackSnapshot()
+                currentCoroutineContext().ensureActive()
+                // The old tick must see this revision even if the worker is cancelled
+                // on the way back from the IO dispatcher after replacing the file.
+                val written = withContext(NonCancellable) {
+                    store.writeIfCurrent(selected, generation).also { saved ->
+                        if (saved && refresh && selection != null) refreshRevision++
+                    }
+                }
+                if (!written) return
+                currentCoroutineContext().ensureActive()
+                // Re-check persisted gates/expiry immediately before either widget type renders.
+                val snapshot = store.read()
+                currentCoroutineContext().ensureActive()
+                if (store.currentGeneration() != generation) return
+                ScheduleWidgetProviders.render(context, snapshot, theme, now, singleIds, dayIds, listIds, cardsIds, pages)
+                if (refresh) {
+                    ScheduleWidgetWork.scheduleNext(context, selection?.nextUpdateDelay ?: ScheduleWidgetSelector.PERIODIC_UPDATE_DELAY)
+                }
+                // A turned cards widget needs one more tick to return to its first page.
+                when {
+                    snapshot.isLive && (singleIds.isNotEmpty() || dayIds.isNotEmpty() || cardsIds.isNotEmpty()) ->
+                        ScheduleWidgetWork.scheduleTick(context, untilNextMinute(now.toEpochMilliseconds()))
+                    reset != null -> ScheduleWidgetWork.scheduleTick(context, reset + TICK_LATENESS_MILLIS.milliseconds)
+                    else -> ScheduleWidgetWork.cancelTick(context)
+                }
+                return
+            }
+            // Overlapping workers: reselect from the current cache, including the boundary delay, without
+            // repeating the network request or blocking another publication.
+            selection = load(refresh = false) ?: return
         }
+    }
+
+    private suspend fun load(refresh: Boolean): ScheduleWidgetSelection? = try {
+        when (val result = dataProvider.load(refresh)) {
+            is ScheduleWidgetLoadResult.Available -> result.selection
+            ScheduleWidgetLoadResult.Unavailable -> {
+                diagnostics.warn(TAG, "Schedule refresh failed and nothing is cached; keeping the last snapshot")
+                null
+            }
+        }
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (error: Exception) {
+        diagnostics.warn(TAG, "Widget update failed; keeping the last snapshot", error)
+        null
     }
 
     private suspend fun fallbackSnapshot(): ScheduleWidgetSnapshot {
@@ -115,6 +151,10 @@ internal class ScheduleWidgetUpdate(koin: Koin, private val context: Context) {
     }
 
     private companion object {
+        // The minute receiver and WorkManager create different instances for the same file and launcher.
+        val publication = Mutex()
+        var refreshRevision = 0L
+
         const val TAG = "ScheduleWidget"
         const val TICK_LATENESS_MILLIS = 500L
     }
