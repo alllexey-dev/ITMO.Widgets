@@ -68,7 +68,13 @@ object NotMirrored {
             method = null,
             path = "/api/client/**",
             reason = "the connected clients' own routes (agent, MCP, web); the app's bearer is refused there",
-            fixtures = listOf("http/client/"),
+            fixtures = listOf(
+                "http/client/",
+                "requests/ClientSignalsRequest.json",
+                "requests/DeliveryDecisionRequest.json",
+                "requests/RegisterDeliveryRequest.json",
+                "requests/SportRejectedAttemptRequest.json",
+            ),
         ),
         NotMirroredRoute(
             method = HttpMethod.Get,

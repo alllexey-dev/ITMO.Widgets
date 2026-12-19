@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "data": [
+    {
+      "sheetId": "synthetic_sheet_id_42",
+      "cells": [
+        {
+          "gid": 1,
+          "column": 3,
+          "headerHash": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ]
+    }
+  ],
+  "error": null
+}

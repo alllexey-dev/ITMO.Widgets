@@ -53,6 +53,14 @@ object FcmDecoder {
     fun sportAgentBooked(payload: JsonElement): SportAgentBookedPayload =
         decode(SportAgentBookedPayload.serializer(), payload)
 
+    @Throws(BackendException::class)
+    fun sportAgentRejected(payload: JsonElement): SportAgentRejectedPayload =
+        decode(SportAgentRejectedPayload.serializer(), payload)
+
+    @Throws(BackendException::class)
+    fun checkRequest(payload: JsonElement): CheckRequestPayload =
+        decode(CheckRequestPayload.serializer(), payload)
+
     /** The payload of a [ModerationNotice.TYPE] envelope; an unknown `outcome` is `UNKNOWN`. */
     @Throws(BackendException::class)
     fun moderationNotice(payload: JsonElement): ModerationNotice =

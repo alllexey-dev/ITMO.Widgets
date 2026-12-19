@@ -16,15 +16,22 @@ import dev.alllexey.itmowidgets.client.connections.ApprovedPairing
 import dev.alllexey.itmowidgets.client.connections.ClientAppInfo
 import dev.alllexey.itmowidgets.client.connections.ClientDeployment
 import dev.alllexey.itmowidgets.client.connections.ClientDeploymentSerializer
+import dev.alllexey.itmowidgets.client.connections.CancelDeliveryRequest
 import dev.alllexey.itmowidgets.client.connections.ConnectionClient
 import dev.alllexey.itmowidgets.client.connections.ConnectionClientSerializer
 import dev.alllexey.itmowidgets.client.connections.ConnectionInfo
 import dev.alllexey.itmowidgets.client.connections.ConnectionScope
 import dev.alllexey.itmowidgets.client.connections.ConnectionScopeSerializer
+import dev.alllexey.itmowidgets.client.connections.DeliveryClosedRequest
+import dev.alllexey.itmowidgets.client.connections.DeliveryOffer
+import dev.alllexey.itmowidgets.client.connections.DeliveryPhase
+import dev.alllexey.itmowidgets.client.connections.DeliveryPhaseSerializer
+import dev.alllexey.itmowidgets.client.connections.DeliveryReceipt
 import dev.alllexey.itmowidgets.client.connections.InstallInfo
 import dev.alllexey.itmowidgets.client.connections.ItmoSession
 import dev.alllexey.itmowidgets.client.connections.ItmoStatus
 import dev.alllexey.itmowidgets.client.connections.ItmoStatusSerializer
+import dev.alllexey.itmowidgets.client.connections.OwnerDelivery
 import dev.alllexey.itmowidgets.client.connections.PairingKind
 import dev.alllexey.itmowidgets.client.connections.PairingKindSerializer
 import dev.alllexey.itmowidgets.client.connections.PairingGrant
@@ -41,6 +48,10 @@ import dev.alllexey.itmowidgets.client.json.WireEnumSerializer
 import dev.alllexey.itmowidgets.client.links.LinkAudience
 import dev.alllexey.itmowidgets.client.links.LinkCategory
 import dev.alllexey.itmowidgets.client.links.LinkCategorySerializer
+import dev.alllexey.itmowidgets.client.links.LinkMatchLevel
+import dev.alllexey.itmowidgets.client.links.LinkMatchLevelSerializer
+import dev.alllexey.itmowidgets.client.links.LinkMatchOption
+import dev.alllexey.itmowidgets.client.links.LinkMatchRequest
 import dev.alllexey.itmowidgets.client.links.LinkVisibility
 import dev.alllexey.itmowidgets.client.links.LinkVisibilitySerializer
 import dev.alllexey.itmowidgets.client.links.PinSubjectLinkRequest
@@ -76,6 +87,14 @@ import dev.alllexey.itmowidgets.client.reviews.TeacherSummaryLevel
 import dev.alllexey.itmowidgets.client.reviews.TeacherSummaryScale
 import dev.alllexey.itmowidgets.client.schedule.LessonDto
 import dev.alllexey.itmowidgets.client.schedule.LessonSyncRequest
+import dev.alllexey.itmowidgets.client.sheets.PutSheetConnectionRequest
+import dev.alllexey.itmowidgets.client.sheets.SheetConnection
+import dev.alllexey.itmowidgets.client.sheets.SheetConnectionChoice
+import dev.alllexey.itmowidgets.client.sheets.SheetConnectionChoiceSerializer
+import dev.alllexey.itmowidgets.client.sheets.SheetConnectionEntry
+import dev.alllexey.itmowidgets.client.sheets.SheetConnectionFormula
+import dev.alllexey.itmowidgets.client.sheets.SheetConnectionNode
+import dev.alllexey.itmowidgets.client.sheets.SheetConnections
 import dev.alllexey.itmowidgets.client.sheets.SheetRuleResponse
 import dev.alllexey.itmowidgets.client.sheets.SheetRuleStatus
 import dev.alllexey.itmowidgets.client.sheets.SheetRuleStatusSerializer
@@ -158,15 +177,28 @@ object WireModels {
         model<InstallInfo>(),
         model<UserDevices>(),
         model<UpdateScopesRequest>(),
+        model<OwnerDelivery>(),
+        model<DeliveryOffer>(),
+        model<DeliveryReceipt>(),
+        model<CancelDeliveryRequest>(),
+        model<DeliveryClosedRequest>(),
         model<ResourceVoteRequest>(),
         model<ModerationReportRequest>(),
         model<SubjectLink>(),
+        model<LinkMatchOption>(),
+        model<LinkMatchRequest>(),
         model<SubjectLinksResponse>(),
         model<LinkAudience>(),
         model<SaveSubjectLinkRequest>(),
         model<PinSubjectLinkRequest>(),
         model<UserRestriction>(),
         model<SheetRuleResponse>(),
+        model<SheetConnections>(),
+        model<SheetConnectionEntry>(),
+        model<PutSheetConnectionRequest>(),
+        model<SheetConnection>(),
+        model<SheetConnectionFormula>(),
+        model<SheetConnectionNode>(),
         model<TeacherReviewsResponse>(),
         model<TeacherReview>(),
         model<OwnTeacherReview>(),
@@ -209,8 +241,10 @@ object WireModels {
         wireEnum(QueueEntryStatusSerializer, QueueEntryStatus.entries),
         wireEnum(SportSectionOccurrenceStateSerializer, SportSectionOccurrenceState.entries),
         wireEnum(LinkCategorySerializer, LinkCategory.entries),
+        wireEnum(LinkMatchLevelSerializer, LinkMatchLevel.entries),
         wireEnum(SubjectLinkStatusSerializer, SubjectLinkStatus.entries),
         wireEnum(SheetRuleStatusSerializer, SheetRuleStatus.entries),
+        wireEnum(SheetConnectionChoiceSerializer, SheetConnectionChoice.entries),
         wireEnum(TeacherReviewKindSerializer, TeacherReviewKind.entries),
         wireEnum(TeacherReviewStatusSerializer, TeacherReviewStatus.entries),
         wireEnum(SummaryLevelSerializer, SummaryLevel.entries),
@@ -220,6 +254,7 @@ object WireModels {
         wireEnum(PairingKindSerializer, PairingKind.entries),
         wireEnum(ConnectionClientSerializer, ConnectionClient.entries),
         wireEnum(ConnectionScopeSerializer, ConnectionScope.entries),
+        wireEnum(DeliveryPhaseSerializer, DeliveryPhase.entries),
         wireEnum(ItmoStatusSerializer, ItmoStatus.entries),
         wireEnum(ClientDeploymentSerializer, ClientDeployment.entries),
         wireEnum(SportAttemptOutcomeSerializer, SportAttemptOutcome.entries),

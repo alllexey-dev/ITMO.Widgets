@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.client.connections
 
+import dev.alllexey.itmowidgets.client.contract.RequestClaim
 import dev.alllexey.itmowidgets.client.contract.ResponseClaim
 import dev.alllexey.itmowidgets.client.contract.assertAreaClaims
 import dev.alllexey.itmowidgets.client.support.runSuspend
@@ -18,6 +19,9 @@ class ConnectionsVendoredFixturesTest {
             connections.openPairing("K7Q2M9AB")
         },
         ResponseClaim("http/connections/openPairingProtocol2.json", PairingPreview.serializer()) {
+            connections.openPairing("K7Q2M9AB")
+        },
+        ResponseClaim("http/connections/openPairingWatch.json", PairingPreview.serializer()) {
             connections.openPairing("K7Q2M9AB")
         },
         ResponseClaim("http/connections/openPairingConfidential.json", PairingPreview.serializer()) {
@@ -40,8 +44,26 @@ class ConnectionsVendoredFixturesTest {
             connections.connectionItmoClosed(cases.connectionId)
         },
         ResponseClaim("http/connections/signOutInstall.json", null) { connections.signOutInstall(cases.instanceId) },
+        ResponseClaim("http/connections/ownerDelivery.json", OwnerDelivery.serializer()) {
+            sessionDelivery.ownerDelivery(cases.connectionId)
+        },
+        ResponseClaim("http/connections/publishDelivery.json", DeliveryReceipt.serializer()) {
+            sessionDelivery.publishDelivery(cases.connectionId, cases.offer)
+        },
+        ResponseClaim("http/connections/cancelDelivery.json", null) {
+            sessionDelivery.cancelDelivery(cases.connectionId, cases.cancel)
+        },
+        ResponseClaim("http/connections/closeDeliverySession.json", null) {
+            sessionDelivery.closeDeliverySession(cases.connectionId, cases.closed)
+        },
+    )
+
+    private val requests = listOf(
+        RequestClaim("requests/CancelDeliveryRequest.json", CancelDeliveryRequest.serializer()),
+        RequestClaim("requests/DeliveryClosedRequest.json", DeliveryClosedRequest.serializer()),
+        RequestClaim("requests/DeliveryOffer.json", DeliveryOffer.serializer()),
     )
 
     @Test
-    fun everyClaimDecodesAndRoundTrips() = runSuspend { assertAreaClaims("connections", responses, emptyList()) }
+    fun everyClaimDecodesAndRoundTrips() = runSuspend { assertAreaClaims("connections", responses, requests) }
 }

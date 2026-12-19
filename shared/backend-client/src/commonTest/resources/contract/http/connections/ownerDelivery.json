@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "data": {
+    "pairingId": "00000000-0000-4000-8000-000000000789",
+    "receipt": {
+      "deliveryId": "00000000-0000-4000-8000-000000000790",
+      "version": 1,
+      "phase": "ACKED"
+    },
+    "cleanup": {
+      "sid": "synthetic-current",
+      "expiresAt": "2027-01-10T09:00:00Z"
+    }
+  },
+  "error": null
+}

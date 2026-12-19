@@ -42,6 +42,17 @@ class ContractConformanceTest {
     }
 
     @Test
+    fun aChangedPropertyEvenInOneFormulaVariantFails() {
+        val drifted = spec.edited("components", "schemas", "SheetConnectionFormula", "oneOf") { variants ->
+            val first = variants.jsonArray.first().jsonObject
+            val properties = first.getValue("properties").jsonObject
+            val changed = JsonObject(first + ("properties" to JsonObject(properties - "blanks")))
+            JsonArray(listOf(changed) + variants.jsonArray.drop(1))
+        }
+        assertHas(modelProblems(drifted), "SheetConnectionFormula.blanks is not in Backend's schema")
+    }
+
+    @Test
     fun operationsAreUnderApi() {
         val outside = spec.operations.filterNot { it.path.startsWith("/api/") }
 

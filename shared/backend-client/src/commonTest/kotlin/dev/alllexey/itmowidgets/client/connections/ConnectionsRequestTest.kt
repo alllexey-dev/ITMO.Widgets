@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.client.connections
 
+import dev.alllexey.itmowidgets.client.contract.VendoredContract
 import dev.alllexey.itmowidgets.client.support.assertJsonEquals
 import dev.alllexey.itmowidgets.client.support.assertRequest
 import dev.alllexey.itmowidgets.client.support.recordRequest
@@ -16,8 +17,23 @@ class ConnectionsRequestTest {
 
     @Test
     fun everyPublicFunctionHasOneCase() {
-        assertEquals(8, cases.all.size)
+        assertEquals(12, cases.all.size)
         assertEquals(cases.all.size, cases.all.map { it.name }.toSet().size)
+    }
+
+    @Test
+    fun deliveryAndLogoutUseTheExactConnectionAndNeverTheLegacyPath() = runSuspend {
+        val path = "/api/users/me/connections/${cases.connectionId}/itmo-delivery"
+        cases.ownerDelivery.assertRequest(HttpMethod.Get, path)
+        cases.publishDelivery.assertRequest(
+            HttpMethod.Post, path, body = VendoredContract.read("requests/DeliveryOffer.json"),
+        )
+        cases.cancelDelivery.assertRequest(
+            HttpMethod.Post, "$path/cancel", body = VendoredContract.read("requests/CancelDeliveryRequest.json"),
+        )
+        cases.closeDeliverySession.assertRequest(
+            HttpMethod.Post, "$path/closed", body = VendoredContract.read("requests/DeliveryClosedRequest.json"),
+        )
     }
 
     @Test
@@ -25,7 +41,7 @@ class ConnectionsRequestTest {
         cases.openPairing.assertRequest(
             HttpMethod.Post,
             "/api/users/me/pair/K7M2QX9P/open",
-            query = listOf("protocol" to "2"),
+            query = listOf("protocol" to "2", "watch" to "1"),
         )
     }
 
@@ -34,6 +50,7 @@ class ConnectionsRequestTest {
         cases.approvePairing.assertRequest(
             HttpMethod.Post,
             "/api/users/me/pair/${cases.challengeId}/approve",
+            query = listOf("watch" to "1"),
             body = """{"sealedBundle":"BwcH","scopes":["sport","friends:read"],
                 "itmo":{"sid":"sid-1","expiresAt":"2026-12-30T09:00:00Z"}}""",
         )
@@ -71,7 +88,7 @@ class ConnectionsRequestTest {
 
     @Test
     fun devices() = runSuspend {
-        cases.devices.assertRequest(HttpMethod.Get, "/api/users/me/devices")
+        cases.devices.assertRequest(HttpMethod.Get, "/api/users/me/devices", query = listOf("watch" to "1"))
     }
 
     @Test
@@ -79,6 +96,7 @@ class ConnectionsRequestTest {
         cases.updateScopes.assertRequest(
             HttpMethod.Put,
             "/api/users/me/connections/${cases.connectionId}/scopes",
+            query = listOf("watch" to "1"),
             body = """{"scopes":["sport"]}""",
         )
     }

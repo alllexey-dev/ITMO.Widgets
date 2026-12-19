@@ -1,0 +1,97 @@
+{
+  "success": true,
+  "data": {
+    "challengeId": "00000000-0000-4000-8000-000000000501",
+    "kind": "CONNECT",
+    "client": "agent",
+    "name": "nas",
+    "version": "1.2.0",
+    "platform": "linux",
+    "requestedScopes": [
+      {
+        "id": "watch:schedule",
+        "title": "Изменения расписания",
+        "description": "Замечает новые пары, переносы, отмены и смену аудитории"
+      },
+      {
+        "id": "watch:marks",
+        "title": "Оценки и баллы",
+        "description": "Этот агент проверяет зачётку и выбранные ячейки. Если выключить проверку, настройки таблиц всё равно синхронизируются с сервером."
+      },
+      {
+        "id": "watch:bars",
+        "title": "Оценки в БАРС",
+        "description": "Читает баллы через отдельный вход в ITMO.ID"
+      },
+      {
+        "id": "watch:qr",
+        "title": "Код пропуска",
+        "description": "Просит телефон обновить пропуск, когда меняется QR-код"
+      }
+    ],
+    "keyCommitment": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+    "connectionId": null,
+    "expiresAt": "2026-10-05T09:10:00Z",
+    "protocol": 2,
+    "app": {
+      "id": "itmo-widgets-agent",
+      "name": "ITMO.Widgets agent",
+      "homepage": null,
+      "iconUrl": null,
+      "deployment": "self_hosted",
+      "verified": false,
+      "returnUrl": null
+    },
+    "grants": [
+      {
+        "id": "itmo:refresh:student-personal-cabinet",
+        "required": true,
+        "title": null,
+        "description": null,
+        "purpose": null,
+        "granted": null
+      },
+      {
+        "id": "itmo:sso",
+        "required": false,
+        "title": null,
+        "description": null,
+        "purpose": null,
+        "granted": null
+      },
+      {
+        "id": "widgets:watch:schedule",
+        "required": false,
+        "title": "Изменения расписания",
+        "description": "Замечает новые пары, переносы, отмены и смену аудитории",
+        "purpose": null,
+        "granted": null
+      },
+      {
+        "id": "widgets:watch:marks",
+        "required": false,
+        "title": "Оценки и баллы",
+        "description": "Этот агент проверяет зачётку и выбранные ячейки. Если выключить проверку, настройки таблиц всё равно синхронизируются с сервером.",
+        "purpose": null,
+        "granted": null
+      },
+      {
+        "id": "widgets:watch:bars",
+        "required": false,
+        "title": "Оценки в БАРС",
+        "description": "Читает баллы через отдельный вход в ITMO.ID",
+        "purpose": null,
+        "granted": null
+      },
+      {
+        "id": "widgets:watch:qr",
+        "required": false,
+        "title": "Код пропуска",
+        "description": "Просит телефон обновить пропуск, когда меняется QR-код",
+        "purpose": null,
+        "granted": null
+      }
+    ]
+  },
+  "error": null
+}

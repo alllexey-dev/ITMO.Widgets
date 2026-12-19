@@ -1,0 +1,15 @@
+{
+  "data": {
+    "type": "CHECK_REQUEST_PAYLOAD",
+    "payload": {
+      "kinds": [
+        "schedule",
+        "marks",
+        "bars",
+        "sheets",
+        "qr"
+      ]
+    }
+  },
+  "recipient_isu": "100001"
+}

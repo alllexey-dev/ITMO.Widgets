@@ -1,0 +1,14 @@
+{
+  "deliveryId": "00000000-0000-4000-8000-000000000790",
+  "pairingId": "00000000-0000-4000-8000-000000000789",
+  "expectedVersion": 0,
+  "expectedApprovedAt": "2026-10-12T09:00:00Z",
+  "itmo": {
+    "sid": "synthetic-new",
+    "expiresAt": "2026-12-11T09:00:00Z"
+  },
+  "itmoGrants": [
+    "itmo:refresh:student-personal-cabinet"
+  ],
+  "sealedBlob": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4v"
+}

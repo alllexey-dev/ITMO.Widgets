@@ -8,11 +8,13 @@ import kotlin.uuid.Uuid
  * The phone's side of connected clients: pairing (`/api/users/me/pair`) and «Устройства» (`/api/users/me/devices`,
  * `connections`, `installs`). Semantics are in Backend's `connections.md` contract. Scope texts follow the client's
  * `Accept-Language`. The client's own routes (`/api/pair/challenges`, `/api/client`) are not mirrored.
+ * The watch capability on open, approve, list and edit means the app can display the four optional watch
+ * scopes. It grants none: the phone must still send the user's explicit selection.
  */
 interface ConnectionsApi {
 
     /**
-     * `POST /api/users/me/pair/{code}/open?protocol=2`: binds the code to the caller (anyone else then gets 404) and
+     * `POST /api/users/me/pair/{code}/open?protocol=2&watch=1`: binds the code to the caller (else 404) and
      * extends it to ten minutes. The app always opens with protocol 2, so Backend's 409 `update_required` for a
      * protocol-2 challenge opened without it never reaches it, and the preview carries `protocol`, `app` and `grants`. 404 `not_found` for an unknown, expired or foreign code; for `CONNECT` 403 `permission_denied` with
      * the client type off and 409 `business_rule_violation` with five live connections of the type.

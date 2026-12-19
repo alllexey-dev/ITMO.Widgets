@@ -152,7 +152,12 @@ private class ModelCheck(
         }
         when (descriptor.kind) {
             PolymorphicKind.SEALED -> checkSealed(model, descriptor, schema)
-            StructureKind.CLASS -> checkClass(model, descriptor, schema)
+            StructureKind.CLASS -> when (model.name) {
+                // The same fields, with unused ones null. Check each arm, not just their union.
+                "SheetConnectionFormula", "SheetConnectionNode" ->
+                    schema.variants(spec).forEach { checkClass(model, descriptor, it) }
+                else -> checkClass(model, descriptor, schema)
+            }
             else -> problems += "$model is a ${descriptor.kind}, not a class"
         }
     }
@@ -217,6 +222,7 @@ private class ModelCheck(
             problems += "$label is non-null without a default, Backend does not mark it required"
         }
         if (property.isNullable && !element.isNullable) problems += "$label may be null on Backend, not in the client"
+        if (property.nullOnly) return
         val target = element.target()
         val enum = enumsBySerialName[target.serialName]
         when {
@@ -232,6 +238,9 @@ private class ModelCheck(
                 val nested = models.firstOrNull { it.serializer.descriptor == target }
                 when {
                     nested == null -> problems += "$label: ${target.serialName} is not in WireModels"
+                    // A direct formula narrows its node to the cell variant.
+                    label == "SheetConnectionFormula.node" && nested.name == "SheetConnectionNode" &&
+                        property.ref == "SheetConnectionCell" && property.ref in spec.schema(nested.name)!!.oneOf -> Unit
                     nested.name != property.ref ->
                         problems += "$label is a ${nested.name}, Backend's is ${property.ref}"
                 }

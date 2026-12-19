@@ -16,6 +16,17 @@ object ConnectionsRouteCases {
         granted = null,
     )
     val narrowed = UpdateScopesRequest(listOf(ConnectionScope.SPORT))
+    val offer = DeliveryOffer(
+        deliveryId = Uuid.parse("00000000-0000-4000-8000-000000000790"),
+        pairingId = Uuid.parse("00000000-0000-4000-8000-000000000789"),
+        expectedVersion = 0,
+        expectedApprovedAt = Instant.parse("2026-10-12T09:00:00Z"),
+        itmo = ItmoSession("synthetic-new", Instant.parse("2026-12-11T09:00:00Z")),
+        itmoGrants = listOf("itmo:refresh:student-personal-cabinet"),
+        sealedBlob = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4v",
+    )
+    val cancel = CancelDeliveryRequest(offer.deliveryId, 1)
+    val closed = DeliveryClosedRequest("synthetic-current")
 
     val openPairing = RouteCase("openPairing") { connections.openPairing("K7M2QX9P") }
     val approvePairing = RouteCase("approvePairing") { connections.approvePairing(challengeId, approval) }
@@ -25,6 +36,10 @@ object ConnectionsRouteCases {
     val connectionItmoEnded = RouteCase("connectionItmoEnded") { connections.connectionItmoEnded(connectionId) }
     val connectionItmoClosed = RouteCase("connectionItmoClosed") { connections.connectionItmoClosed(connectionId) }
     val signOutInstall = RouteCase("signOutInstall") { connections.signOutInstall(instanceId) }
+    val ownerDelivery = RouteCase("ownerDelivery") { sessionDelivery.ownerDelivery(connectionId) }
+    val publishDelivery = RouteCase("publishDelivery") { sessionDelivery.publishDelivery(connectionId, offer) }
+    val cancelDelivery = RouteCase("cancelDelivery") { sessionDelivery.cancelDelivery(connectionId, cancel) }
+    val closeDeliverySession = RouteCase("closeDeliverySession") { sessionDelivery.closeDeliverySession(connectionId, closed) }
 
     val all: List<RouteCase> = listOf(
         openPairing,
@@ -35,5 +50,9 @@ object ConnectionsRouteCases {
         connectionItmoEnded,
         connectionItmoClosed,
         signOutInstall,
+        ownerDelivery,
+        publishDelivery,
+        cancelDelivery,
+        closeDeliverySession,
     )
 }

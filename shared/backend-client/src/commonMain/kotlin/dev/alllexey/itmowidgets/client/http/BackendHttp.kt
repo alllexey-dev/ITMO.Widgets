@@ -86,6 +86,7 @@ internal class BackendHttp(
                 if (version != null) header(ClientVersion.HEADER, version.headerValue)
                 if (clientValue != null) header(ClientHeader.HEADER, clientValue)
                 if (languageValue != null) header(HttpHeaders.AcceptLanguage, languageValue)
+                if (route.ifMatch != null) header(HttpHeaders.IfMatch, route.ifMatch)
                 route.body?.let {
                     contentType(ContentType.Application.Json)
                     setBody(it.value, it.type)

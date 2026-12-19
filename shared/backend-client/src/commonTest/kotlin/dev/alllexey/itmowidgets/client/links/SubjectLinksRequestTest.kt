@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.client.links
 
+import dev.alllexey.itmowidgets.client.contract.VendoredContract
 import dev.alllexey.itmowidgets.client.error.BackendException
 import dev.alllexey.itmowidgets.client.json.BackendJson
 import dev.alllexey.itmowidgets.client.links.ResourceContractFixtures.PERIOD
@@ -20,8 +21,17 @@ class SubjectLinksRequestTest {
 
     @Test
     fun everyPublicFunctionHasOneCase() {
-        assertEquals(7, SubjectLinksRouteCases.all.size)
+        assertEquals(8, SubjectLinksRouteCases.all.size)
         assertEquals(SubjectLinksRouteCases.all.size, SubjectLinksRouteCases.all.map { it.name }.toSet().size)
+    }
+
+    @Test
+    fun matchSubjectLinkDoesNotPublishAnything() = runSuspend {
+        SubjectLinksRouteCases.matchSubjectLink.assertRequest(
+            HttpMethod.Post,
+            "/api/links/match",
+            body = VendoredContract.read("requests/LinkMatchRequest.json"),
+        )
     }
 
     @Test

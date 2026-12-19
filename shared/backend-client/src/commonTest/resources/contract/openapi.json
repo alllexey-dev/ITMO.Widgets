@@ -1623,6 +1623,122 @@
         ]
       }
     },
+    "/api/client/itmo-delivery": {
+      "get": {
+        "operationId": "client_agentDelivery",
+        "description": "Self-hosted agent connection bearer only. Read the pending offer without consuming it. Never returns a cleanup session. No query parameters. See docs/contracts/session-delivery.md.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAgentDelivery"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The operation conflicts with the current pairing, delivery, registry or session. Reconcile from the receipt."
+          }
+        },
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/client/itmo-delivery/decision": {
+      "post": {
+        "operationId": "client_decideDelivery",
+        "description": "Self-hosted agent connection bearer only. Acknowledge after local verification or reject the exact pending generation. No query parameters. See docs/contracts/session-delivery.md.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The operation conflicts with the current pairing, delivery, registry or session. Reconcile from the receipt."
+          }
+        },
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/client/itmo-delivery/register": {
+      "post": {
+        "operationId": "client_registerDelivery",
+        "description": "Self-hosted agent connection bearer only. Confirm local retention within two minutes of this connection's latest protocol-2 ITMO claim. No query parameters. See docs/contracts/session-delivery.md.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeliveryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The operation conflicts with the current pairing, delivery, registry or session. Reconcile from the receipt."
+          }
+        },
+        "tags": [
+          "connections"
+        ]
+      }
+    },
     "/api/client/me": {
       "get": {
         "operationId": "client_me",
@@ -1690,6 +1806,87 @@
         },
         "tags": [
           "connections"
+        ]
+      }
+    },
+    "/api/client/sheets": {
+      "get": {
+        "operationId": "client_sheets",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListWatchedSheet"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/client/signals": {
+      "post": {
+        "operationId": "client_signals",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientSignalsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/client/sport/attempts/rejected": {
+      "post": {
+        "operationId": "client_reportAgentSportRejection",
+        "description": "A self-hosted agent with sport reports a confirmed My ITMO refusal for one reserved AGENT attempt. Never send a reason. Repeated or superseded attempts make no change.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SportRejectedAttemptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "sport"
         ]
       }
     },
@@ -1995,6 +2192,36 @@
         },
         "tags": [
           "social"
+        ]
+      }
+    },
+    "/api/links/match": {
+      "post": {
+        "operationId": "subjectLink_match",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkMatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListLinkMatchOption"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "links"
         ]
       }
     },
@@ -2717,6 +2944,191 @@
         },
         "tags": [
           "schedule"
+        ]
+      }
+    },
+    "/api/sheets/connections": {
+      "get": {
+        "operationId": "sheetConnection_sheetConnections",
+        "description": "Owner ITMO.ID bearer only. No query parameters. The first read with a claimed self-hosted agent creates an empty generation. A final disconnect erases it. See docs/contracts/sheet-connections.md.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSheetConnections"
+                }
+              }
+            },
+            "description": "Full snapshot",
+            "headers": {
+              "ETag": {
+                "description": "Current generation and revision in quotes. Present only while enabled.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:(0|[1-9][0-9]{0,18})\"$",
+                  "example": "\"00000000-0000-4000-8000-000000000791:1\""
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "sheets"
+        ]
+      }
+    },
+    "/api/sheets/connections/{subjectId}/{periodKey}": {
+      "put": {
+        "operationId": "sheetConnection_putSheetConnection",
+        "description": "App ITMO.ID bearer only. No query parameters. See docs/contracts/sheet-connections.md.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subjectId",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "path",
+            "name": "periodKey",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{3}-[12]$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "description": "One strong ETag of the whole current snapshot. No wildcard, weak tags or lists.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:(0|[1-9][0-9]{0,18})\"$",
+              "example": "\"00000000-0000-4000-8000-000000000791:1\""
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutSheetConnectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSheetConnections"
+                }
+              }
+            },
+            "description": "Full snapshot",
+            "headers": {
+              "ETag": {
+                "description": "Current generation and revision in quotes. Present only while enabled.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:(0|[1-9][0-9]{0,18})\"$",
+                  "example": "\"00000000-0000-4000-8000-000000000791:1\""
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict: sheet_sync_revision (no eligible agent or stale tag), sheet_sync_format or sheet_sync_limit. Fetch the current snapshot before any new edit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSheetConnections"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "sheets"
+        ]
+      },
+      "delete": {
+        "operationId": "sheetConnection_deleteSheetConnection",
+        "description": "App ITMO.ID bearer only. No query parameters. See docs/contracts/sheet-connections.md. No request body.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subjectId",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "path",
+            "name": "periodKey",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{3}-[12]$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "description": "One strong ETag of the whole current snapshot. No wildcard, weak tags or lists.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:(0|[1-9][0-9]{0,18})\"$",
+              "example": "\"00000000-0000-4000-8000-000000000791:1\""
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSheetConnections"
+                }
+              }
+            },
+            "description": "Full snapshot",
+            "headers": {
+              "ETag": {
+                "description": "Current generation and revision in quotes. Present only while enabled.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:(0|[1-9][0-9]{0,18})\"$",
+                  "example": "\"00000000-0000-4000-8000-000000000791:1\""
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict: sheet_sync_revision (no eligible agent or stale tag), sheet_sync_format or sheet_sync_limit. Fetch the current snapshot before any new edit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSheetConnections"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "sheets"
         ]
       }
     },
@@ -3726,6 +4138,218 @@
         ]
       }
     },
+    "/api/users/me/connections/{id}/itmo-delivery": {
+      "get": {
+        "operationId": "connections_ownerDelivery",
+        "description": "Enrolled owner ITMO.ID bearer only. Read pairing id, outcome and any session awaiting logout. Never returns sealed data. No query parameters. See docs/contracts/session-delivery.md.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerDelivery"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The operation conflicts with the current pairing, delivery, registry or session. Reconcile from the receipt."
+          }
+        },
+        "tags": [
+          "connections"
+        ]
+      },
+      "post": {
+        "operationId": "connections_publishDelivery",
+        "description": "Enrolled owner ITMO.ID bearer only. Publish one offer without changing the active login, even on an identical retry. No query parameters. See docs/contracts/session-delivery.md.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryOffer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDeliveryReceipt"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The operation conflicts with the current pairing, delivery, registry or session. Reconcile from the receipt."
+          }
+        },
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/users/me/connections/{id}/itmo-delivery/cancel": {
+      "post": {
+        "operationId": "connections_cancelDelivery",
+        "description": "Enrolled owner ITMO.ID bearer only. Cancel the matching offer without changing the active session. No query parameters. See docs/contracts/session-delivery.md.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelDeliveryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The operation conflicts with the current pairing, delivery, registry or session. Reconcile from the receipt."
+          }
+        },
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/users/me/connections/{id}/itmo-delivery/closed": {
+      "post": {
+        "operationId": "connections_closeDeliverySession",
+        "description": "Enrolled owner ITMO.ID bearer only. Report logout of the exact active or cleanup session. No fallback to itmo-closed. No query parameters. See docs/contracts/session-delivery.md.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryClosedRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The operation conflicts with the current pairing, delivery, registry or session. Reconcile from the receipt."
+          }
+        },
+        "tags": [
+          "connections"
+        ]
+      }
+    },
     "/api/users/me/connections/{id}/itmo-ended": {
       "post": {
         "operationId": "connections_itmoEnded",
@@ -3799,6 +4423,18 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "watch",
+            "description": "Set to 1 only when the phone understands watch scopes and separate BARS access.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
             }
           }
         ],
@@ -3882,6 +4518,20 @@
     "/api/users/me/devices": {
       "get": {
         "operationId": "connections_devices",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "watch",
+            "description": "Set to 1 only when the phone understands watch scopes and separate BARS access.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -3992,6 +4642,18 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "in": "query",
+            "name": "watch",
+            "description": "Set to 1 only when the phone understands watch scopes and separate BARS access.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            }
           }
         ],
         "requestBody": {
@@ -4040,6 +4702,18 @@
             "schema": {
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "in": "query",
+            "name": "watch",
+            "description": "Set to 1 only when the phone understands watch scopes and separate BARS access.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
             }
           }
         ],
@@ -7407,6 +8081,29 @@
           "pictureUrl"
         ]
       },
+      "AgentDelivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/DeliveryReceipt"
+          },
+          "offer": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryOffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "offer"
+        ]
+      },
       "ApiResponseAdminAgentAccess": {
         "type": "object",
         "properties": {
@@ -8199,6 +8896,40 @@
           "success"
         ]
       },
+      "ApiResponseAgentDelivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgentDelivery"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "error"
+        ]
+      },
       "ApiResponseAppVersionInfo": {
         "type": "object",
         "properties": {
@@ -8430,6 +9161,40 @@
           "success"
         ]
       },
+      "ApiResponseDeliveryReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "error"
+        ]
+      },
       "ApiResponseFriendsSportBookingsResponse": {
         "type": "object",
         "properties": {
@@ -8569,6 +9334,38 @@
             ],
             "items": {
               "$ref": "#/components/schemas/LessonDto"
+            }
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "error",
+          "success"
+        ]
+      },
+      "ApiResponseListLinkMatchOption": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LinkMatchOption"
             }
           },
           "error": {
@@ -8975,6 +9772,38 @@
           "success"
         ]
       },
+      "ApiResponseListWatchedSheet": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WatchedSheet"
+            }
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "error",
+          "success"
+        ]
+      },
       "ApiResponseModerationCase": {
         "type": "object",
         "properties": {
@@ -9074,6 +9903,40 @@
           "success"
         ]
       },
+      "ApiResponseOwnerDelivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OwnerDelivery"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "error"
+        ]
+      },
       "ApiResponsePairingClaimResponse": {
         "type": "object",
         "properties": {
@@ -9114,6 +9977,40 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/PairingPreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "error",
+          "success"
+        ]
+      },
+      "ApiResponseSheetConnections": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SheetConnections"
               },
               {
                 "type": "null"
@@ -9695,6 +10592,7 @@
             ]
           },
           "scopes": {
+            "description": "Protocol 1 only: a watch approval must use granted and watch=1.",
             "type": [
               "array",
               "null"
@@ -9708,7 +10606,11 @@
                 "reviews:read",
                 "links:read",
                 "sport:queue",
-                "user"
+                "user",
+                "watch:schedule",
+                "watch:marks",
+                "watch:bars",
+                "watch:qr"
               ]
             }
           },
@@ -9735,6 +10637,28 @@
         },
         "required": [
           "connectionId"
+        ]
+      },
+      "CancelDeliveryRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "deliveryId",
+          "version"
         ]
       },
       "ClaimPairingRequest": {
@@ -9879,6 +10803,29 @@
         "required": [
           "connection",
           "isu"
+        ]
+      },
+      "ClientSignalsRequest": {
+        "type": "object",
+        "properties": {
+          "kinds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "schedule",
+                "marks",
+                "bars",
+                "sheets",
+                "qr"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kinds"
         ]
       },
       "ClientStatusRequest": {
@@ -10220,6 +11167,7 @@
             ]
           },
           "scopes": {
+            "description": "Protocol 1 only: watch scopes are not allowed here. Request explicit widgets:watch:* grants via grants.",
             "type": [
               "array",
               "null"
@@ -10233,7 +11181,11 @@
                 "reviews:read",
                 "links:read",
                 "sport:queue",
-                "user"
+                "user",
+                "watch:schedule",
+                "watch:marks",
+                "watch:bars",
+                "watch:qr"
               ]
             }
           },
@@ -10300,6 +11252,176 @@
           "capability",
           "days"
         ]
+      },
+      "DeliveryClosedRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+          }
+        },
+        "required": [
+          "sid"
+        ]
+      },
+      "DeliveryDecisionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "ACK",
+              "REJECT"
+            ]
+          }
+        },
+        "required": [
+          "deliveryId",
+          "version",
+          "decision"
+        ]
+      },
+      "DeliveryOffer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "pairingId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "expectedApprovedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z$"
+          },
+          "itmo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ItmoSession"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "sid": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z$"
+                  }
+                },
+                "required": [
+                  "sid",
+                  "expiresAt"
+                ]
+              }
+            ]
+          },
+          "itmoGrants": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "enum": [
+                "itmo:refresh:student-personal-cabinet",
+                "itmo:sso"
+              ]
+            },
+            "contains": {
+              "const": "itmo:refresh:student-personal-cabinet"
+            }
+          },
+          "sealedBlob": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{64,21846}$",
+            "description": "Opaque 48 to 16384 bytes, canonical base64url without padding."
+          }
+        },
+        "required": [
+          "deliveryId",
+          "pairingId",
+          "expectedVersion",
+          "expectedApprovedAt",
+          "itmo",
+          "itmoGrants",
+          "sealedBlob"
+        ],
+        "description": "Owner-approved ITMO grants only within the current registry. No grant is enabled by these routes. The session ends within 91 days. One offer waits up to 7 days and never past the session end."
+      },
+      "DeliveryReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deliveryId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "not": {
+                  "const": "00000000-0000-0000-0000-000000000000"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "EMPTY",
+              "PENDING",
+              "ACKED",
+              "CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "deliveryId",
+          "version",
+          "phase"
+        ],
+        "description": "EMPTY has a null deliveryId and version 0. Otherwise the id and positive version identify the latest delivery, not the current login."
       },
       "ErrorDetails": {
         "type": "object",
@@ -10746,6 +11868,90 @@
           "flowId",
           "label",
           "typeId"
+        ]
+      },
+      "LinkMatchOption": {
+        "type": "object",
+        "properties": {
+          "audienceSize": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "flowId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "STRONG",
+              "PARTIAL",
+              "NONE",
+              "UNKNOWN"
+            ]
+          },
+          "matched": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sheetPeople": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "suggested": {
+            "type": "boolean"
+          },
+          "tie": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "audienceSize",
+          "flowId",
+          "level",
+          "matched",
+          "reason",
+          "sheetPeople",
+          "suggested",
+          "tie"
+        ]
+      },
+      "LinkMatchRequest": {
+        "type": "object",
+        "properties": {
+          "periodKey": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "periodKey",
+          "subjectId",
+          "url"
         ]
       },
       "ModeratedTeacherReview": {
@@ -11370,6 +12576,37 @@
           "writtenOn"
         ]
       },
+      "OwnerDelivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pairingId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/DeliveryReceipt"
+          },
+          "cleanup": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItmoSession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "pairingId",
+          "receipt",
+          "cleanup"
+        ]
+      },
       "PairingClaimResponse": {
         "type": "object",
         "properties": {
@@ -11575,6 +12812,34 @@
         },
         "required": [
           "periodKey"
+        ]
+      },
+      "PutSheetConnectionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/SheetConnection"
+          }
+        },
+        "required": [
+          "connection"
+        ]
+      },
+      "RegisterDeliveryRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pairingId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        "required": [
+          "pairingId"
         ]
       },
       "RegisterDeviceRequest": {
@@ -11806,7 +13071,11 @@
               "reviews:read",
               "links:read",
               "sport:queue",
-              "user"
+              "user",
+              "watch:schedule",
+              "watch:marks",
+              "watch:bars",
+              "watch:qr"
             ]
           },
           "title": {
@@ -11829,6 +13098,426 @@
         "required": [
           "value"
         ]
+      },
+      "SheetConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "type": "integer",
+            "const": 2
+          },
+          "sheetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{20,128}$"
+          },
+          "linkId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "not": {
+                  "const": "00000000-0000-0000-0000-000000000000"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tabGid": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 999999999999
+          },
+          "keyColumn": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 18277
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "AUTO",
+              "AUTO_CHECK",
+              "MANUAL",
+              "AI"
+            ]
+          },
+          "formula": {
+            "$ref": "#/components/schemas/SheetConnectionFormula"
+          },
+          "official": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SheetConnectionFormula"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "format",
+          "sheetId",
+          "tabGid",
+          "keyColumn",
+          "choice",
+          "formula"
+        ],
+        "description": "Own ISU only. Both formulas together: 256 nodes, depth 12, 50 tabs including tabGid. Each formula must reference a cell."
+      },
+      "SheetConnectionCell": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "cell"
+            ]
+          },
+          "gid": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 999999999999
+          },
+          "headerHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "column": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 18277
+          },
+          "value": {
+            "type": "null"
+          },
+          "digits": {
+            "type": "null"
+          },
+          "args": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "op",
+          "gid",
+          "headerHash",
+          "column"
+        ]
+      },
+      "SheetConnectionEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subjectId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "periodKey": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{3}-[12]$"
+          },
+          "connection": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SheetConnection"
+              },
+              {
+                "type": "object",
+                "description": "Future format. Leave the entire snapshot untouched.",
+                "properties": {
+                  "format": {
+                    "type": "integer",
+                    "not": {
+                      "const": 2
+                    }
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "subjectId",
+          "periodKey",
+          "connection"
+        ]
+      },
+      "SheetConnectionFormula": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "direct"
+                ]
+              },
+              "node": {
+                "$ref": "#/components/schemas/SheetConnectionCell"
+              },
+              "blanks": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "kind",
+              "node"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "computed"
+                ]
+              },
+              "node": {
+                "$ref": "#/components/schemas/SheetConnectionNode"
+              },
+              "blanks": {
+                "type": "string",
+                "enum": [
+                  "PRESERVE",
+                  "IGNORE_BLANK_INPUTS"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "node",
+              "blanks"
+            ]
+          }
+        ]
+      },
+      "SheetConnectionNode": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SheetConnectionCell"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "number"
+                ]
+              },
+              "value": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "gid": {
+                "type": "null"
+              },
+              "headerHash": {
+                "type": "null"
+              },
+              "column": {
+                "type": "null"
+              },
+              "digits": {
+                "type": "null"
+              },
+              "args": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "op",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "sum",
+                  "min",
+                  "max",
+                  "multiply"
+                ]
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SheetConnectionNode"
+                },
+                "minItems": 1,
+                "maxItems": 64
+              },
+              "gid": {
+                "type": "null"
+              },
+              "headerHash": {
+                "type": "null"
+              },
+              "column": {
+                "type": "null"
+              },
+              "value": {
+                "type": "null"
+              },
+              "digits": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "op",
+              "args"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "subtract",
+                  "divide"
+                ]
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SheetConnectionNode"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "gid": {
+                "type": "null"
+              },
+              "headerHash": {
+                "type": "null"
+              },
+              "column": {
+                "type": "null"
+              },
+              "value": {
+                "type": "null"
+              },
+              "digits": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "op",
+              "args"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "round"
+                ]
+              },
+              "digits": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SheetConnectionNode"
+                },
+                "minItems": 1,
+                "maxItems": 1
+              },
+              "gid": {
+                "type": "null"
+              },
+              "headerHash": {
+                "type": "null"
+              },
+              "column": {
+                "type": "null"
+              },
+              "value": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "op",
+              "digits",
+              "args"
+            ]
+          }
+        ]
+      },
+      "SheetConnections": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "generation": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "not": {
+                  "const": "00000000-0000-0000-0000-000000000000"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetConnectionEntry"
+            },
+            "minItems": 0,
+            "maxItems": 128
+          }
+        },
+        "required": [
+          "enabled",
+          "generation",
+          "revision",
+          "entries"
+        ],
+        "description": "One account snapshot for owners with a claimed self-hosted agent. Without one: enabled false, generation null, revision 0 and entries empty. Otherwise all active entries ordered by subject and period."
       },
       "SheetRuleResponse": {
         "type": "object",
@@ -12697,6 +14386,15 @@
             "type": "string",
             "format": "uuid"
           },
+          "match": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LinkMatchOption"
+            }
+          },
           "note": {
             "type": [
               "string",
@@ -12745,6 +14443,7 @@
           "flowOptions",
           "id",
           "linkId",
+          "match",
           "note",
           "number",
           "status",
@@ -13299,6 +14998,7 @@
         "type": "object",
         "properties": {
           "scopes": {
+            "description": "Without watch=1, omit watch scopes; stored watch scopes are preserved.",
             "type": "array",
             "items": {
               "type": "string",
@@ -13309,7 +15009,11 @@
                 "reviews:read",
                 "links:read",
                 "sport:queue",
-                "user"
+                "user",
+                "watch:schedule",
+                "watch:marks",
+                "watch:bars",
+                "watch:qr"
               ]
             }
           }
@@ -13630,6 +15334,69 @@
         "required": [
           "entries",
           "lessonIds"
+        ]
+      },
+      "WatchedCell": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18277
+          },
+          "gid": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 999999999999
+          },
+          "headerHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "column",
+          "gid",
+          "headerHash"
+        ]
+      },
+      "WatchedSheet": {
+        "type": "object",
+        "properties": {
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WatchedCell"
+            }
+          },
+          "sheetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{20,128}$"
+          }
+        },
+        "required": [
+          "cells",
+          "sheetId"
+        ]
+      },
+      "SportRejectedAttemptRequest": {
+        "type": "object",
+        "properties": {
+          "attempt": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^sport-(auto|free):[1-9][0-9]{0,17}:[1-9][0-9]{0,8}$"
+          },
+          "lessonId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "attempt",
+          "lessonId"
         ]
       }
     }

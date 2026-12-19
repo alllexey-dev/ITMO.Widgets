@@ -20,6 +20,29 @@ import kotlin.uuid.Uuid
 /** The connections models: required fields, the display enums with wire names, and no `sid` in `toString`. */
 class ConnectionsContractTest {
 
+    @Test
+    fun anEmptyOrMismatchedReceiptCannotAcknowledgeAReplacement() {
+        val offer = ConnectionsRouteCases.offer
+        DeliveryReceipt(null, 0, DeliveryPhase.EMPTY)
+        assertFailsWith<IllegalArgumentException> { DeliveryReceipt(offer.deliveryId, 0, DeliveryPhase.PENDING) }
+        assertFailsWith<IllegalArgumentException> { DeliveryReceipt(null, 1, DeliveryPhase.ACKED) }
+        assertFailsWith<IllegalArgumentException> { DeliveryReceipt(offer.deliveryId, 1, DeliveryPhase.EMPTY) }
+        assertFailsWith<SerializationException> {
+            BackendJson.decodeFromString(DeliveryPhase.serializer(), "\"UNKNOWN\"")
+        }
+    }
+
+    @Test
+    fun aDeliveryCannotCarryAnUnsealedSessionOrExposeItInDiagnostics() {
+        val offer = ConnectionsRouteCases.offer
+        assertFalse(offer.toString().contains(offer.sealedBlob))
+        assertFalse(offer.toString().contains(offer.itmo.sid))
+        assertFalse(ConnectionsRouteCases.closed.toString().contains(ConnectionsRouteCases.closed.sid))
+        assertFailsWith<IllegalArgumentException> { offer.copy(sealedBlob = "not a sealed offer") }
+        assertFailsWith<IllegalArgumentException> { offer.copy(itmoGrants = listOf("itmo:sso")) }
+        assertFailsWith<IllegalArgumentException> { offer.copy(expectedVersion = -1) }
+    }
+
     private val preview = PairingPreview(
         challengeId = Uuid.parse("00000000-0000-4000-8000-000000000501"),
         kind = PairingKind.CONNECT,
@@ -57,7 +80,8 @@ class ConnectionsContractTest {
 
     @Test
     fun scopesUseTheirWireNamesAndANewOneIsUnknown() {
-        val wire = """["sport","friends:read","schedule:write","reviews:read","links:read","sport:queue","user","x"]"""
+        val wire = """["sport","friends:read","schedule:write","reviews:read","links:read","sport:queue","user",
+            "watch:schedule","watch:marks","watch:bars","watch:qr","x"]"""
         val decoded = BackendJson.decodeFromString(ListSerializer(ConnectionScope.serializer()), wire)
 
         assertEquals(ConnectionScope.entries, decoded)

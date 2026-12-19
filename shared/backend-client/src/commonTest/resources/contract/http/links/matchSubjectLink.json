@@ -1,0 +1,36 @@
+{
+  "success": true,
+  "data": [
+    {
+      "flowId": null,
+      "audienceSize": 64,
+      "sheetPeople": 22,
+      "matched": 21,
+      "level": "PARTIAL",
+      "reason": null,
+      "suggested": false,
+      "tie": false
+    },
+    {
+      "flowId": 7001,
+      "audienceSize": 64,
+      "sheetPeople": 22,
+      "matched": 21,
+      "level": "PARTIAL",
+      "reason": null,
+      "suggested": false,
+      "tie": false
+    },
+    {
+      "flowId": 7002,
+      "audienceSize": 23,
+      "sheetPeople": 22,
+      "matched": 20,
+      "level": "STRONG",
+      "reason": null,
+      "suggested": true,
+      "tie": false
+    }
+  ],
+  "error": null
+}

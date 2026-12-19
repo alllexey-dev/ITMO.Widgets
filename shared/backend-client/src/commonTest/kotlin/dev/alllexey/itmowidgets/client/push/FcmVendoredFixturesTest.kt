@@ -37,6 +37,12 @@ class FcmVendoredFixturesTest {
             SportAgentBookedPayload.serializer(),
             FcmDecoder::sportAgentBooked,
         ),
+        FcmClaim(
+            "fcm/SPORT_AGENT_REJECTED_PAYLOAD.json",
+            SportAgentRejectedPayload.serializer(),
+            FcmDecoder::sportAgentRejected,
+        ),
+        FcmClaim("fcm/CHECK_REQUEST_PAYLOAD.json", CheckRequestPayload.serializer(), FcmDecoder::checkRequest),
         FcmClaim("fcm/MODERATION_NOTICE_PAYLOAD.json", ModerationNotice.serializer(), FcmDecoder::moderationNotice),
     )
 

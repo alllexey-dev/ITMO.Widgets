@@ -14,7 +14,7 @@ import kotlin.uuid.Uuid
  * Backend. [requestedScopes] carry Backend's texts in the request's `Accept-Language`; [connectionId] is set for
  * [PairingKind.RENEW]. [name], [version] and [platform] are the client's own.
  *
- * Opened with `?protocol=2` (the app always is), the preview also carries [protocol] (1 or 2), the registry entry
+ * Opened with `?protocol=2&watch=1`, the preview also carries [protocol] (1 or 2), the registry entry
  * [app] and the requested [grants] in registry order (ADR 0040). They are nullable so an older Backend still decodes.
  */
 @Serializable
@@ -194,6 +194,10 @@ enum class ConnectionScope(internal val wire: String) {
     LINKS_READ("links:read"),
     SPORT_QUEUE("sport:queue"),
     USER("user"),
+    WATCH_SCHEDULE("watch:schedule"),
+    WATCH_MARKS("watch:marks"),
+    WATCH_BARS("watch:bars"),
+    WATCH_QR("watch:qr"),
     UNKNOWN("UNKNOWN"),
 }
 

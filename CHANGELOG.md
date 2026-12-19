@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- Pairing and Devices now understand optional agent checks. Existing connections keep their permissions.
+  The shared client mirrors the private sheet settings, link audience preview, agent check and sport
+  refusal messages, and the disabled session delivery pilot. No sign-in or credentials are sent by this change.
+
 - For developers: `scripts/sync-backend-contract.sh` reads Backend's contract from either layout of the commit it is
   given: `contract/` at the root since Backend's Go port, with the version taken from the nearest release tag, and
   `src/test/resources/contract/` with the `build.gradle.kts` version for a commit of the Kotlin Backend. The

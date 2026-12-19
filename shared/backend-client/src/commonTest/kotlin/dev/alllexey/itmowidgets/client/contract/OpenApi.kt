@@ -76,6 +76,12 @@ class Schema(val name: String, private val json: JsonObject) {
     /** The `oneOf` schema names, empty for an object schema. */
     val oneOf: List<String> = json["oneOf"]?.jsonArray?.mapNotNull { it.jsonObject.ref() }.orEmpty()
 
+    /** A formula describes all its cases inline. A node also references its cell case by name. */
+    fun variants(spec: OpenApi): List<Schema> = json.getValue("oneOf").jsonArray.map { variant ->
+        val obj = variant.jsonObject
+        obj.ref()?.let { checkNotNull(spec.schema(it)) } ?: Schema(name, obj)
+    }
+
     val discriminator: String? = json["discriminator"]?.jsonObject?.string("propertyName")
 
     /** Discriminator value to schema name. */
@@ -87,15 +93,18 @@ class Schema(val name: String, private val json: JsonObject) {
 /** One property of a [Schema]. */
 class Property(val name: String, private val json: JsonObject) {
 
+    val nullOnly: Boolean = json.string("type") == "null"
+
     /** `type` lists `null`, or `oneOf` has a `{"type":"null"}` branch. */
     val isNullable: Boolean = when (val type = json["type"]) {
         is JsonArray -> type.any { it.jsonPrimitive.content == "null" }
-        else -> json["oneOf"]?.jsonArray?.any { it.jsonObject.string("type") == "null" } == true
+        else -> nullOnly || json["oneOf"]?.jsonArray?.any { it.jsonObject.string("type") == "null" } == true
     }
 
     /** The schema this property, its list items or its non-null `oneOf` branch refers to. */
     val ref: String? = json.ref()
         ?: json["items"]?.jsonObject?.ref()
+        ?: json["allOf"]?.jsonArray?.firstNotNullOfOrNull { it.jsonObject.ref() }
         ?: json["oneOf"]?.jsonArray?.firstNotNullOfOrNull { it.jsonObject.ref() }
 
     /** The enum values of this property or of its list items, without `null`; `null` when it is no enum. */
