@@ -44,7 +44,7 @@ data class TuitionActions(
 
 /**
  * `Оплата обучения` (docs/features/finances.md): each Договор об обучении with its balance, `Оплатить` and its
- * Платежи, earlier years under `Прошлые годы`; the stored answer dimmed under `Обновлено 2 ч назад` when my.itmo did
+ * Платежи, earlier years under `Прошлые годы`; the stored answer shown under `Обновлено 2 ч назад` when my.itmo did
  * not answer. Stateless; [TuitionRoute] feeds it.
  */
 @Composable

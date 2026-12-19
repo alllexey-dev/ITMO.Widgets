@@ -29,6 +29,10 @@ publication or deployment.
   ahead and its consultation, each opening the lesson sheet. The schedule is read ten weeks ahead in one request;
   nothing is added when no exam is ahead. The demo has its three exams with consultations in the session (#590)
   ([docs](docs/features/recordbook.md#next-exam)).
+- Android: shared animated disclosures for requests, bookings, scholarships, housing and tuition. Offline rows
+  stay legible under their update time. Empty days use compact rows in the schedule and a single empty state on
+  Today. Profile, messages, contacts and update notes have clearer headings and fewer icon tiles. Subject tabs,
+  friend actions and dialog buttons adapt to narrow screens and larger fonts.
 - Every request of My ITMO's catalog is filed in the app on Android and iOS, not only the simple certificates:
   file fields (a document or a photo, uploaded at once, with progress, retry, replace and remove, up to 25 MB),
   repeatable blocks with their own errors, dictionaries searched as one types, several options, and the template's

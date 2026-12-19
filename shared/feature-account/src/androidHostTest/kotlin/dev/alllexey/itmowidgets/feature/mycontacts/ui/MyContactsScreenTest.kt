@@ -1,13 +1,22 @@
 package dev.alllexey.itmowidgets.feature.mycontacts.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.result.AppError
@@ -16,11 +25,13 @@ import dev.alllexey.itmowidgets.feature.mycontacts.domain.MyContactKind
 import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactRow
 import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactsStatus
 import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactsUiState
+import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
 import kotlin.test.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -33,10 +44,10 @@ class MyContactsScreenTest {
             ItmoTheme { MyContactsScreen(MyContactsUiState(MyContactsStatus.Ready(ROWS, true)), MyContactsActions(onOpenRoute = { opened += it })) }
         }
 
-        onNodeWithText("Мои контакты", substring = true).assertExists()
-        onNodeWithText("Хранятся в ИСУ, их видят студенты и сотрудники ИТМО", substring = true).assertExists()
-        onNodeWithText("Почта: anna@example.com").assertExists()
-        onNodeWithText("Telegram: anna_example").assertExists()
+        onNodeWithText("Мои контакты").assertExists()
+        onNode(hasText(VISIBILITY) and hasAnyAncestor(hasTestTag(MyContactsTestTags.LIST))).assertExists()
+        onNodeWithTag(MyContactsTestTags.row("1001")).assertTextEquals("Почта", "anna@example.com")
+        onNodeWithTag(MyContactsTestTags.row("TELEGRAM")).assertTextEquals("Telegram", "anna_example")
         onNodeWithTag(MyContactsTestTags.SOCIAL_NOTE).assertDoesNotExist()
         assertTouchTargets()
 
@@ -65,8 +76,24 @@ class MyContactsScreenTest {
         }
 
         onNodeWithText("Контактов нет").assertExists()
+        onNodeWithText(VISIBILITY).assertExists()
         onNodeWithTag(MyContactsTestTags.STATE_ACTION).performClick()
         assertEquals(listOf<AppRoute>(AppRoutes.MyContactEditor()), opened)
+    }
+
+    @Test
+    @Config(qualifiers = "+w320dp-h360dp")
+    fun aShortWindowCanShowTheAudienceAndReachBothEmptyStateActions() = runComposeUiTest {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.5f)) {
+                ItmoTheme { MyContactsScreen(MyContactsUiState(MyContactsStatus.Ready(emptyList(), true)), MyContactsActions()) }
+            }
+        }
+
+        onNodeWithText(VISIBILITY).performScrollTo().assertIsDisplayed()
+        onNodeWithTag(MyContactsTestTags.STATE_ACTION).performScrollTo().assertIsDisplayed()
+        onNodeWithTag(MyContactsTestTags.OPEN_ISU).performScrollTo().assertIsDisplayed()
+        assertNoTextOverflow()
     }
 
     @Test
@@ -100,6 +127,7 @@ class MyContactsScreenTest {
     }
 
     private companion object {
+        const val VISIBILITY = "Хранятся в ИСУ, их видят студенты и сотрудники ИТМО"
         val ROWS = listOf(
             MyContactRow("1001", MyContactKind.EMAIL, "anna@example.com"),
             MyContactRow("TELEGRAM", MyContactKind.TELEGRAM, "anna_example"),

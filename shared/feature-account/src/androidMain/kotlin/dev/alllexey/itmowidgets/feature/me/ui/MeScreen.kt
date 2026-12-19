@@ -50,8 +50,6 @@ import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.RowIconButton
 import dev.alllexey.itmowidgets.designsystem.kit.RowIconButtonInset
 import dev.alllexey.itmowidgets.designsystem.kit.SmallButton
-import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
-import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.me.presentation.MeContacts
 import dev.alllexey.itmowidgets.feature.me.presentation.MeHeader
@@ -260,7 +258,7 @@ private fun Identity(header: MeHeader, name: String, actions: MeActions) {
                 name,
                 Modifier.testTag(MeTestTags.PROFILE_NAME),
                 // A long double surname breaks at its hyphen or by syllables, never mid-word.
-                style = ItmoTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph),
+                style = ItmoTheme.emphasizedTypography.titleMedium.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph),
             )
             header.group?.let {
                 Text(
@@ -396,7 +394,7 @@ private fun University(state: MeUiState, actions: MeActions) {
                     Modifier.testTag(MeTestTags.FRIENDS_ROW),
                     subtitle = text(AccountStrings.me_friends_no_server),
                     icon = painterResource(Res.drawable.ic_group),
-                    iconTone = Tone.Warning,
+                    iconTone = null,
                 ) {
                     SmallButton(
                         text(AccountStrings.me_gate_fix),
@@ -410,7 +408,7 @@ private fun University(state: MeUiState, actions: MeActions) {
                     text(AccountStrings.me_friends_title),
                     Modifier.testTag(MeTestTags.FRIENDS_ROW).semantics { if (requests > 0) contentDescription = badge },
                     icon = painterResource(Res.drawable.ic_group),
-                    iconTone = Tone.Primary,
+                    iconTone = null,
                     badge = requests,
                     status = state.friendsStatus?.asString(),
                     chevron = true,
@@ -423,6 +421,7 @@ private fun University(state: MeUiState, actions: MeActions) {
                 text(AccountStrings.me_itmo_services),
                 Modifier.testTag(MeTestTags.ITMO_SERVICES_ROW),
                 icon = painterResource(Res.drawable.ic_language),
+                iconTone = null,
                 chevron = true,
                 actionsInset = RowIconButtonInset,
                 onClick = actions.onOpenItmoServices,
@@ -449,7 +448,7 @@ private fun EntryRow(entry: ProfileEntry, onOpen: (AppRoute) -> Unit) {
         entry.title.asString(),
         Modifier.testTag(MeTestTags.entry(entry.id)),
         icon = painterResource(entry.icon.drawable),
-        iconTone = Tone.Primary,
+        iconTone = null,
         status = entry.status?.asString(),
         chevron = true,
         onClick = { onOpen(entry.route) },
@@ -464,17 +463,18 @@ private fun EntryRow(entry: ProfileEntry, onOpen: (AppRoute) -> Unit) {
 private fun App(devices: DevicesSummary, showDebugTools: Boolean, actions: MeActions) {
     ListGroup {
         item {
-            OpenRow(AccountStrings.me_widgets_title, Res.drawable.ic_widgets, MeTestTags.WIDGETS_ROW, Tone.Primary, actions.onOpenWidgets)
+            OpenRow(AccountStrings.me_widgets_title, Res.drawable.ic_widgets, MeTestTags.WIDGETS_ROW, onClick = actions.onOpenWidgets)
         }
         item {
             ListRow(
                 text(AccountStrings.devices_title),
                 Modifier.testTag(MeTestTags.DEVICES_ROW),
                 icon = painterResource(Res.drawable.ic_devices),
-                iconTone = Tone.Neutral,
                 trailing = devices.count?.toString(),
                 chevron = true,
-                below = devices.warning?.let { warning -> { StatusPill(warning.asString(), tone = Tone.Warning) } },
+                below = devices.warning?.let { warning ->
+                    { Text(warning.asString(), color = ItmoTheme.colorScheme.primary, style = ItmoTheme.typography.labelLarge) }
+                },
                 onClick = actions.onOpenDevices,
             )
         }
@@ -489,6 +489,7 @@ private fun App(devices: DevicesSummary, showDebugTools: Boolean, actions: MeAct
                 text(AccountStrings.me_about),
                 Modifier.testTag(MeTestTags.ABOUT_ROW),
                 icon = painterResource(Res.drawable.ic_info),
+                iconTone = null,
                 actionsInset = RowIconButtonInset,
                 onClick = actions.onOpenAbout,
             ) {
@@ -513,12 +514,11 @@ private fun ProjectButton(label: String, icon: DrawableResource, tag: String, on
 
 /** A row that only opens a screen. */
 @Composable
-private fun OpenRow(title: String, icon: DrawableResource, tag: String, tone: Tone = Tone.Neutral, onClick: () -> Unit) {
+private fun OpenRow(title: String, icon: DrawableResource, tag: String, onClick: () -> Unit) {
     ListRow(
         text(title),
         Modifier.testTag(tag),
         icon = painterResource(icon),
-        iconTone = tone,
         chevron = true,
         onClick = onClick,
     )

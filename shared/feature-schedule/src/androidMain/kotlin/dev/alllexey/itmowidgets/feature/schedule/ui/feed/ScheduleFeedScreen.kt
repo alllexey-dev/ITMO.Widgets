@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -24,7 +23,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -463,24 +461,18 @@ private fun DayHeader(row: FeedRow.DayHeader) {
 /** `пар нет` and a free weekend: one quiet row each. */
 @Composable
 private fun QuietRow(icon: Painter, text: String, key: String) {
-    Surface(
+    val colors = ItmoTheme.colorScheme
+    Row(
         Modifier
             .fillMaxWidth()
-            .background(ItmoTheme.colorScheme.background)
-            .padding(horizontal = ItmoTheme.spacing.screenMargin, vertical = ItmoTheme.spacing.compact)
-            .testTag(ScheduleFeedTestTags.row(key)),
-        shape = ItmoTheme.shapes.cardContent,
-        color = ItmoTheme.colorScheme.surfaceContainerLow,
-        contentColor = ItmoTheme.colorScheme.onSurfaceVariant,
+            .background(colors.surface)
+            .testTag(ScheduleFeedTestTags.row(key))
+            .padding(horizontal = ItmoTheme.spacing.screenMargin, vertical = ItmoTheme.spacing.content),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
-        Row(
-            Modifier.padding(horizontal = ItmoTheme.spacing.cardPadding, vertical = ItmoTheme.spacing.content),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
-        ) {
-            Icon(icon, contentDescription = null, Modifier.size(ItmoTheme.spacing.stateInlineIcon))
-            Text(text, style = ItmoTheme.typography.bodyLarge)
-        }
+        Icon(icon, contentDescription = null, tint = colors.onSurfaceVariant)
+        Text(text, color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
     }
 }
 

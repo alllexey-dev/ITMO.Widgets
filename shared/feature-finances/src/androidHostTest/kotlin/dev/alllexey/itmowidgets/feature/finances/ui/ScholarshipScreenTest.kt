@@ -68,6 +68,7 @@ class ScholarshipScreenTest {
         var toggles = 0
         setContent { ItmoTheme { ScholarshipScreen(state, ScholarshipActions(onTogglePastYears = { toggles++ })) } }
 
+        onNodeWithText("2025/2026 учебный год").assertDoesNotExist()
         onNodeWithTag(ScholarshipTestTags.PAST_YEARS).performScrollTo()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "свёрнуто"))
             .performClick()
@@ -78,6 +79,9 @@ class ScholarshipScreenTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "развёрнуто"))
         onNodeWithText("2025/2026 учебный год").performScrollTo().assertExists()
         onNodeWithText("Июнь 2026").performScrollTo().assertExists()
+
+        state = ScholarshipSamples.shown
+        onNodeWithText("Июнь 2026").assertDoesNotExist()
     }
 
     @Test

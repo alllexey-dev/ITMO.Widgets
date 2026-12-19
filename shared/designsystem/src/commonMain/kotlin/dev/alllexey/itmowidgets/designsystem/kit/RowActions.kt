@@ -74,7 +74,7 @@ fun RowIconButton(
 }
 
 /**
- * A list row whose end adapts to the width: an icon tile, the [title] over an optional [subtitle], then a [badge]
+ * A list row whose end adapts to the width: an icon (tiled unless [iconTone] is null), the [title] over an optional [subtitle], then a [badge]
  * count, a short [status] (`Заселён`, a count), the row's own [actions] ([RowIconButton]s or one [SmallButton]) and
  * a chevron when [chevron]. With [onClick] the row is a target and the actions stay targets of their own inside it.
  * Where the end is short it looks as a [ListRow] does.
@@ -91,7 +91,7 @@ fun AdaptiveListRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     icon: Painter? = null,
-    iconTone: Tone = Tone.Neutral,
+    iconTone: Tone? = Tone.Neutral,
     badge: Int? = null,
     status: String? = null,
     chevron: Boolean = false,
@@ -102,7 +102,11 @@ fun AdaptiveListRow(
     val spacing = ItmoTheme.spacing
     Layout(
         content = {
-            if (icon != null) IconTile(icon, iconTone, Modifier.layoutId(Slot.Icon))
+            if (icon != null) {
+                val slot = Modifier.layoutId(Slot.Icon)
+                if (iconTone != null) IconTile(icon, iconTone, slot)
+                else Icon(icon, contentDescription = null, modifier = slot, tint = ItmoTheme.colorScheme.onSurfaceVariant)
+            }
             Column(Modifier.layoutId(Slot.Text)) {
                 Text(title, color = ItmoTheme.colorScheme.onSurface, style = ItmoTheme.typography.bodyLarge)
                 if (subtitle != null) {

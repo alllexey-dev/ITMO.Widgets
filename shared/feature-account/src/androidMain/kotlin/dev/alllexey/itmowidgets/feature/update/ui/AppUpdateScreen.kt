@@ -3,29 +3,30 @@ package dev.alllexey.itmowidgets.feature.update.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import dev.alllexey.itmowidgets.designsystem.components.bars.AppTopBarAction
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
+import dev.alllexey.itmowidgets.designsystem.kit.contentColumn
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.update.presentation.AppUpdateUiState
 import dev.alllexey.itmowidgets.shared.compose.strings.Res
@@ -48,15 +49,15 @@ object AppUpdateTestTags {
     const val TITLE = "app_update_title"
     const val VERSIONS = "app_update_versions"
     const val DESCRIPTION = "app_update_description"
+    const val NOTE = "app_update_note"
     const val UPDATE = "app_update_update"
     const val LATER = "app_update_later"
     const val SKIP = "app_update_skip"
 }
 
 /**
- * The offer of the release Backend reported: a close button, then a scrolling content-state column with the icon,
- * the title (outdated when [AppUpdateUiState.unsupported]), the versions, the reason followed by the release notes,
- * and three stacked actions. An unsupported build has nowhere to skip to, so it only offers the reminder.
+ * The update offer keeps its actions in reach while long release notes scroll. In a short window or with large
+ * text the actions scroll too. An unsupported build has nowhere to skip to, so it only offers the reminder.
  * [copy] words the reason and the update button for the place the build is updated from.
  */
 @Composable
@@ -80,17 +81,20 @@ fun AppUpdateScreen(
                 modifier = Modifier.padding(start = ItmoTheme.spacing.compact, top = ItmoTheme.spacing.related)
                     .testTag(AppUpdateTestTags.CLOSE),
             )
-            // The whole offer scrolls: three stacked actions and release notes outgrow a tall font scale.
-            Column(
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(ItmoTheme.spacing.statePadding),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                AppUpdateOffer(state, copy, onUpdate, onLater, onSkip)
+            val spacing = ItmoTheme.spacing
+            BoxWithConstraints(Modifier.weight(1f).contentColumn().padding(horizontal = spacing.section)) {
+                // Three actions, their gaps and room for at least as much readable text above them.
+                val pinActions = maxHeight >= spacing.touchTarget * 8 && LocalDensity.current.fontScale <= 1.5f
+                val scroll = rememberScrollState()
+                Column(
+                    Modifier.fillMaxSize().then(if (pinActions) Modifier else Modifier.verticalScroll(scroll)),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Column(if (pinActions) Modifier.weight(1f, fill = false).verticalScroll(scroll) else Modifier) {
+                        AppUpdateDetails(state, copy)
+                    }
+                    AppUpdateActions(state, copy, onUpdate, onLater, onSkip)
+                }
             }
         }
         ItmoSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
@@ -98,79 +102,67 @@ fun AppUpdateScreen(
 }
 
 @Composable
-private fun AppUpdateOffer(
+private fun AppUpdateDetails(state: AppUpdateUiState, copy: AppUpdateCopy) {
+    val type = ItmoTheme.typography
+    val colors = ItmoTheme.colorScheme
+    val spacing = ItmoTheme.spacing
+    Text(
+        stringResource(if (state.unsupported) Res.string.app_update_unsupported_title else Res.string.app_update_title),
+        Modifier.padding(top = spacing.content).testTag(AppUpdateTestTags.TITLE).semantics { heading() },
+        color = colors.onSurface,
+        style = type.headlineSmall,
+    )
+    Text(
+        stringResource(Res.string.app_update_versions, state.installed, state.latest),
+        Modifier.padding(top = spacing.related).testTag(AppUpdateTestTags.VERSIONS),
+        color = colors.primary,
+        style = type.titleMedium,
+    )
+    Text(
+        stringResource(if (state.unsupported) Res.string.app_update_unsupported_description else copy.description),
+        Modifier.padding(top = spacing.content).testTag(AppUpdateTestTags.DESCRIPTION),
+        color = colors.onSurfaceVariant,
+        style = type.bodyMedium,
+    )
+    if (copy.showsNote && state.note.isNotBlank()) {
+        Text(
+            state.note,
+            Modifier.padding(top = spacing.group).testTag(AppUpdateTestTags.NOTE),
+            color = colors.onSurface,
+            style = type.bodyMedium,
+        )
+    }
+}
+
+@Composable
+private fun AppUpdateActions(
     state: AppUpdateUiState,
     copy: AppUpdateCopy,
     onUpdate: () -> Unit,
     onLater: () -> Unit,
     onSkip: () -> Unit,
 ) {
-    Icon(
-        painterResource(KitRes.drawable.ic_download),
-        contentDescription = null,
-        modifier = Modifier.size(ItmoTheme.spacing.stateIcon),
-        tint = ItmoTheme.colorScheme.primary,
-    )
     Spacer(Modifier.height(ItmoTheme.spacing.group))
-    Text(
-        stringResource(if (state.unsupported) Res.string.app_update_unsupported_title else Res.string.app_update_title),
-        Modifier.testTag(AppUpdateTestTags.TITLE),
-        color = ItmoTheme.colorScheme.onSurface,
-        style = ItmoTheme.typography.titleMedium,
-        textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(ItmoTheme.spacing.related))
-    Text(
-        stringResource(Res.string.app_update_versions, state.installed, state.latest),
-        Modifier.testTag(AppUpdateTestTags.VERSIONS),
-        color = ItmoTheme.colorScheme.primary,
-        style = ItmoTheme.typography.bodyMedium,
-        textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(ItmoTheme.spacing.compact))
-    Text(
-        description(state, copy),
-        Modifier.testTag(AppUpdateTestTags.DESCRIPTION),
-        color = ItmoTheme.colorScheme.onSurfaceVariant,
-        style = ItmoTheme.typography.bodyMedium,
-        textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(ActionGap))
     ProgressButton(
         stringResource(copy.action),
         onUpdate,
-        Modifier.testTag(AppUpdateTestTags.UPDATE),
-        style = ProgressButtonStyle.Filled,
+        Modifier.fillMaxWidth().testTag(AppUpdateTestTags.UPDATE),
+        icon = painterResource(KitRes.drawable.ic_download),
     )
     Spacer(Modifier.height(ItmoTheme.spacing.compact))
     ProgressButton(
         stringResource(Res.string.app_update_later),
         onLater,
-        Modifier.testTag(AppUpdateTestTags.LATER),
+        Modifier.fillMaxWidth().testTag(AppUpdateTestTags.LATER),
         style = ProgressButtonStyle.Tonal,
     )
     if (!state.unsupported) {
-        Spacer(Modifier.height(ItmoTheme.spacing.related))
         ProgressButton(
             stringResource(Res.string.app_update_skip),
             onSkip,
-            Modifier.testTag(AppUpdateTestTags.SKIP),
+            Modifier.fillMaxWidth().testTag(AppUpdateTestTags.SKIP),
             style = ProgressButtonStyle.Text,
         )
     }
+    Spacer(Modifier.height(ItmoTheme.spacing.group))
 }
-
-/**
- * Release notes come from Backend and explain the release; they do not explain why this screen is open, so they
- * follow the reason after a blank line instead of replacing it. A [copy] without notes shows the reason alone.
- */
-@Composable
-private fun description(state: AppUpdateUiState, copy: AppUpdateCopy): String {
-    val reason = stringResource(
-        if (state.unsupported) Res.string.app_update_unsupported_description else copy.description
-    )
-    return if (state.note.isEmpty() || !copy.showsNote) reason else "$reason\n\n${state.note}"
-}
-
-/** `Widget.ItmoWidgets.ContentState.PrimaryAction`'s 20 dp top margin, off the spacing scale. */
-private val ActionGap = 20.dp

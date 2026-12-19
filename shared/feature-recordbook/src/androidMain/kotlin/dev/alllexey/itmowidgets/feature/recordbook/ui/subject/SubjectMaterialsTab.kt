@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -143,18 +144,22 @@ private fun LinkRow(row: SubjectLinkRow, args: SubjectLinksArgs, actions: Record
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
-        IconTile(painterResource(row.icon.drawable), if (chat) Tone.Primary else Tone.Neutral)
+        // The section already names the material type. Give its title and domain the space beside the votes.
+        if (chat) IconTile(painterResource(row.icon.drawable), Tone.Primary)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related)) {
-            Text(row.title, style = ItmoTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(row.title, style = ItmoTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
             Text(
                 row.line.asString(),
                 color = ItmoTheme.colorScheme.onSurfaceVariant,
                 style = ItmoTheme.typography.bodyMedium,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (row.own) {
-                Row(horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
+                    verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
+                ) {
                     StatusPill(stringResource(Res.string.subject_link_mine))
                     row.status?.let { StatusPill(it.asString(), tone = row.statusTone.kit()) }
                 }

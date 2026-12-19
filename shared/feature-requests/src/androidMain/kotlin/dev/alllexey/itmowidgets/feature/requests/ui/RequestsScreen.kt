@@ -1,16 +1,20 @@
 package dev.alllexey.itmowidgets.feature.requests.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
@@ -55,7 +59,7 @@ object RequestsTestTags {
 
 /**
  * `Заявки и справки` (docs/features/requests.md): the student's own requests, newest filed first, each with its dates,
- * my.itmo's status in a pill and the office's comment in full; `2 в работе` under the title; the stored answer dimmed
+ * my.itmo's status in a pill and a preview of the office's comment; `2 в работе` under the title; the stored answer shown
  * under `Обновлено 2 ч назад` when my.itmo did not answer. A row opens the request's sheet; `Новая заявка` in the header (and on the empty screen) opens the catalog. Stateless; [RequestsRoute]
  * feeds it.
  */
@@ -131,11 +135,24 @@ private fun Request(row: RequestRow, onClick: () -> Unit) {
     ListRow(
         row.name,
         Modifier.semantics(mergeDescendants = true) {}.testTag(RequestsTestTags.ROW),
-        subtitle = row.dates.asString(),
+        titleEmphasized = true,
         below = {
-            StatusPill(row.status.asString(), tone = if (row.open) Tone.Primary else Tone.Success)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
+                verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                StatusPill(row.status.asString(), tone = if (row.open) Tone.Primary else Tone.Success)
+                Text(row.dates.asString(), style = ItmoTheme.typography.bodySmall, color = ItmoTheme.colorScheme.onSurfaceVariant)
+            }
             row.notice?.let { notice ->
-                Text(notice, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+                Text(
+                    notice,
+                    color = ItmoTheme.colorScheme.onSurfaceVariant,
+                    style = ItmoTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         },
         onClick = onClick,

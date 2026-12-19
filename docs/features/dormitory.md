@@ -135,7 +135,7 @@ ITMO's rubles become kopecks and its dates Moscow calendar dates when stored.
   instructions are kept as ITMO's HTML and parsed again on read.
   The screen, the Профиль row and `Нужно сделать` read it first, so they open offline. A file of another account or a corrupt one is
   removed. Sign-out removes it (`SessionDataCleaner` `dormitory`); an answer that lands after sign-out is dropped.
-- **Offline and errors.** A failed refresh keeps the stored answer and the screen shows it dimmed under
+- **Offline and errors.** A failed refresh keeps the stored answer and the screen shows it under
   `Обновлено N мин / ч назад` or `Обновлено N дней назад`; a later successful refresh drops the line. Errors map in
   core's `toMyItmoAppError` (network first, then `MyItmoException`); a file that cannot be written is
   `AppError.Unknown` and changes nothing.

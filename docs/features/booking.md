@@ -34,7 +34,7 @@ made on the site shows up on its own; a failure keeps the stored answer.
   a spinner replaces the button meanwhile, and the snackbar says `Бронь отменена`, MyITMO's refusal as MyITMO wrote
   it, or the error (the demo's `DemoUnavailable` text in the demo).
 - States: loading (no stored answer yet); `Броней нет`; `Не удалось загрузить` with the error and `Повторить` when
-  nothing is stored and the request failed; the stored answer dimmed under `Обновлено N ч назад` after a failed
+  nothing is stored and the request failed; the stored answer under `Обновлено N ч назад` after a failed
   refresh. Pull to refresh on both platforms.
 
 ### Order

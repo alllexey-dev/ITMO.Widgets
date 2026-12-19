@@ -3,7 +3,7 @@ package dev.alllexey.itmowidgets.designsystem.components.dialogs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -99,12 +99,12 @@ internal fun DialogSurface(
                     content()
                 }
             }
-            Row(
+            FlowRow(
                 Modifier
                     .align(Alignment.End)
                     .padding(top = padding, start = padding, end = padding),
-                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact, Alignment.End),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 buttons()
             }
