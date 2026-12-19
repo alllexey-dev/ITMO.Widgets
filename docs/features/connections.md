@@ -11,6 +11,12 @@ generic computer icon. Agents and MCP
 servers can get their own ITMO.ID session, signed in on the phone; the web gets none. The phone never hands out its
 own session or its own ITMO.ID cookie; what a client gets of its own session is the user's choice of grants.
 
+The app still uses the QR or pairing link for renewal. [ADR 0051](../adr/0051-agent-session-renewal.md)
+describes the deferred sign-in pilot. Its optional `AgentPairingPins` decorator is not installed:
+it can retain a public key only after a verified approval and a matching registration, and cannot
+obtain a key from Backend. An HTTP 409 with `update_required` means this pairing needs an app
+update, not that the account reached the device limit.
+
 ## Entry points
 
 - Профиль: the row «Устройства» before «Настройки» with the number of installs and live clients and a warning pill
@@ -163,6 +169,13 @@ per-user access; a Backend before the agents opened also answered 403 to a user 
 - A grant with the registry's `purpose` says «Зачем: …» under it.
 - ITMO grant texts and the warning are app strings, so Backend cannot soften them; Widgets texts and the purpose
   change without a release.
+- For a new agent the optional schedule, grade and pass checks start selected
+  when offered with the agent's My ITMO sign-in. Grades include the selected
+  inputs of connected sheets. There is no separate sheet switch. Show the
+  BARS check only after the user confirms full ITMO.ID access; it starts off.
+  Removing that access also clears BARS. A renewal does not request new
+  Widgets grants. This policy is tested with protocol-2 previews; the app
+  does not advertise support for watch pairings to Backend yet.
 
 The link, the PKCE secrets, the client's tokens and its `KEYCLOAK_IDENTITY` live only in memory, with redacted
 `toString`s, and are never logged; the saved state keeps the pasted text.

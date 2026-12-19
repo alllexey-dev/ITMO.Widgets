@@ -1,0 +1,268 @@
+package dev.alllexey.itmowidgets.feature.connections.data
+
+import dev.alllexey.itmowidgets.client.connections.ClientDeployment
+import dev.alllexey.itmowidgets.client.connections.ConnectionClient
+import dev.alllexey.itmowidgets.client.connections.ConnectionInfo
+import dev.alllexey.itmowidgets.core.connections.PairLink
+import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
+import dev.alllexey.itmowidgets.core.demo.DemoMode
+import dev.alllexey.itmowidgets.core.navigation.AppLinks
+import dev.alllexey.itmowidgets.core.services.BackendGate
+import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
+import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
+import dev.alllexey.itmowidgets.core.storage.InstallIdPreferences
+import dev.alllexey.itmowidgets.core.storage.SecureStore
+import dev.alllexey.itmowidgets.feature.connections.domain.ClientType
+import dev.alllexey.itmowidgets.feature.connections.domain.ItmoGrants
+import dev.alllexey.itmowidgets.feature.connections.domain.PairingApproval
+import dev.alllexey.itmowidgets.feature.connections.domain.PairingError
+import dev.alllexey.itmowidgets.feature.connections.domain.PairingKind
+import dev.alllexey.itmowidgets.feature.connections.domain.PairingRepository
+import dev.alllexey.itmowidgets.feature.connections.domain.PairingRequest
+import dev.alllexey.itmowidgets.feature.connections.domain.PairingResult
+import kotlin.io.encoding.Base64
+import kotlin.uuid.Uuid
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/**
+ * Optional decorator of the existing QR flow, not installed in DI. Use one instance per phone.
+ * Only the verified QR supplies the key. A fresh registration supplies identifiers, never a key.
+ * A failed pin must not turn an approved pairing into a failed one or repeat the approval.
+ */
+internal class AgentPairingPins(
+    private val store: SecureStore,
+    private val installs: InstallIdPreferences,
+    private val users: CurrentUserProvider,
+    private val host: String,
+    private val pairing: PairingRepositoryImpl,
+    private val backend: BackendGate,
+    private val demo: DemoMode,
+    private val dispatchers: AppDispatchers,
+) : PairingRepository, SessionDataCleaner {
+
+    /** From a fresh devices response and the registration for this exact connection. Offline agents are allowed. */
+    class Registration(connection: ConnectionInfo, pairingId: Uuid) {
+        val connectionId = connection.id
+        val pairingId = pairingId.takeIf {
+            val app = connection.app
+            it != Uuid.NIL && connection.revokedAt == null && connection.client == ConnectionClient.AGENT &&
+                connection.clientId == AGENT && app?.id == AGENT && app.deployment == ClientDeployment.SELF_HOSTED && !app.verified
+        }
+    }
+
+    private val lock = Mutex()
+    private var epoch = Any()
+    private var preview: Preview? = null
+    private var pending: Pending? = null
+    private var blocked = false
+
+    @Serializable
+    private data class Owner(val isu: Int, val install: Uuid, val host: String) {
+        override fun toString() = "Owner(redacted)"
+    }
+
+    @Serializable
+    private class Entry(val connectionId: Uuid, val pairingId: Uuid, val publicKey: String)
+
+    @Serializable
+    private class File(val owner: Owner, val entries: List<Entry>)
+
+    private class Preview(val owner: Owner, val request: PairingRequest, val publicKey: String)
+    private class Pending(val owner: Owner, val entry: Entry)
+
+    override suspend fun open(link: PairLink): PairingResult<PairingRequest> {
+        if (link.host != host) return PairingResult.Failure(PairingError.LinkMismatch)
+        // PairLink contains mutable arrays. Freeze before any suspension and never expose this copy.
+        val scanned = PairLink.parse(link.toUrl()) ?: return PairingResult.Failure(PairingError.LinkMismatch)
+        val start = lock.withLock {
+            invalidate()
+            epoch to owner()
+        }
+        val result = pairing.open(scanned)
+        val opened = (result as? PairingResult.Success)?.value ?: return result
+        val initialOwner = start.second ?: return result
+        if (opened.protocol != 2 || opened.client != ClientType.AGENT || opened.clientId != AGENT || opened.verified ||
+            opened.challengeId == Uuid.NIL || (opened.kind == PairingKind.RENEW) != (opened.connectionId != null) ||
+            opened.connectionId == Uuid.NIL || opened.grants.none { it.id == ItmoGrants.REFRESH }
+        ) return result
+        lock.withLock {
+            if (epoch === start.first && owner() == initialOwner) {
+                preview = Preview(initialOwner, opened, BASE64.encode(scanned.publicKey))
+            }
+        }
+        return result
+    }
+
+    override suspend fun approve(request: PairingRequest, approval: PairingApproval): PairingResult<Uuid> {
+        val captured = lock.withLock {
+            preview?.takeIf { it.request === request && owner() == it.owner }
+        }
+        val result = pairing.approve(request, approval)
+        val id = (result as? PairingResult.Success)?.value ?: return result
+        if (captured == null || id == Uuid.NIL || request.connectionId != null && id != request.connectionId) return result
+        lock.withLock {
+            if (preview !== captured || owner() != captured.owner) return result
+            invalidate()
+            val entries = read(captured.owner) ?: return result
+            val retained = entries.filterNot { it.connectionId == id || it.pairingId == request.challengeId }
+            if (retained.size != entries.size && !save(captured.owner, retained)) return result
+            if (entries.any { it.pairingId == request.challengeId } || approval.session == null ||
+                approval.sealedBundle.isNullOrBlank() || ItmoGrants.REFRESH !in approval.granted.orEmpty()
+            ) return result
+            pending = Pending(captured.owner, Entry(id, request.challengeId, captured.publicKey))
+        }
+        return result
+    }
+
+    /** Null from [confirm] means no fresh answer. Never hold the storage lock across a remote call. */
+    suspend fun pin(confirm: suspend (Uuid) -> Registration?): Boolean {
+        val candidate = lock.withLock {
+            pending?.takeIf { owner() == it.owner }
+        } ?: return false
+        val entry = candidate.entry
+        val registration = fresh(entry.connectionId, confirm) ?: return false
+        return lock.withLock {
+            if (pending !== candidate || owner() != candidate.owner) return false
+            invalidate()
+            if (registration.connectionId != entry.connectionId || registration.pairingId != entry.pairingId) return false
+            val entries = read(candidate.owner) ?: return false
+            if (entries.any { it.connectionId == entry.connectionId || it.pairingId == entry.pairingId }) return false
+            save(candidate.owner, entries + entry) && owner() == candidate.owner
+        }
+    }
+
+    /** No offline fallback. A missing response does not erase a valid pin. */
+    suspend fun key(connectionId: Uuid, confirm: suspend (Uuid) -> Registration?): ByteArray? {
+        val start = lock.withLock { epoch to (owner() ?: return null) }
+        val registration = fresh(connectionId, confirm) ?: return null
+        return lock.withLock {
+            if (epoch !== start.first || owner() != start.second || registration.connectionId != connectionId) return null
+            val entries = read(start.second) ?: return null
+            val pinned = entries.singleOrNull { it.connectionId == connectionId } ?: return null
+            if (registration.pairingId != pinned.pairingId) {
+                save(start.second, entries - pinned)
+                return null
+            }
+            if (owner() == start.second) BASE64.decode(pinned.publicKey) else null
+        }
+    }
+
+    private suspend fun fresh(id: Uuid, confirm: suspend (Uuid) -> Registration?): Registration? = try {
+        confirm(id)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
+    }
+
+    /** Also call on a confirmed revocation or disappearance from the owner's complete devices list. */
+    suspend fun forget(connectionId: Uuid) = lock.withLock {
+        invalidate()
+        val owner = owner() ?: return@withLock erase()
+        val entries = read(owner) ?: return@withLock erase()
+        val retained = entries.filterNot { it.connectionId == connectionId }
+        if (entries.size != retained.size && !save(owner, retained)) erase()
+    }
+
+    override suspend fun clearSessionData() = lock.withLock {
+        invalidate()
+        erase()
+    }
+
+    private suspend fun erase() {
+        blocked = true
+        try {
+            withContext(dispatchers.io) { store.delete(NAME) }
+            blocked = false
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // A failed cleanup must not make an old pin usable, or expose a platform exception.
+            error("Could not clear agent pairing keys")
+        }
+    }
+
+    private fun invalidate() {
+        epoch = Any()
+        preview = null
+        pending = null
+    }
+
+    private suspend fun owner(): Owner? {
+        if (blocked || host != AppLinks.PROD_HOST && host != AppLinks.DEV_HOST || demo.isActive() || !backend.mayCallBackend()) return null
+        return try {
+            val isu = users.getCurrentUser()?.isu?.takeIf { it > 0 } ?: return null
+            val install = Uuid.parseOrNull(installs.installId())?.takeUnless { it == Uuid.NIL } ?: return null
+            Owner(isu, install, host)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // A local preferences failure must not change the result of an approved pairing.
+            null
+        }
+    }
+
+    private suspend fun read(owner: Owner): List<Entry>? = withContext(dispatchers.io) {
+        val raw = try {
+            store.read(NAME) ?: return@withContext emptyList()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            return@withContext null
+        }
+        val file = try {
+            Json.decodeFromString<File>(raw)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+        if (file == null || file.owner != owner || !valid(file.entries)) {
+            // Keychain can outlive an installation; never adopt its pin on a new install.
+            try {
+                store.delete(NAME)
+                emptyList()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                blocked = true
+                null
+            }
+        } else file.entries
+    }
+
+    private fun valid(entries: List<Entry>): Boolean = try {
+        entries.size <= 5 && entries.distinctBy { it.connectionId }.size == entries.size &&
+            entries.distinctBy { it.pairingId }.size == entries.size && entries.all {
+                it.connectionId != Uuid.NIL && it.pairingId != Uuid.NIL && BASE64.decode(it.publicKey).size == 32
+            }
+    } catch (_: IllegalArgumentException) {
+        false
+    }
+
+    private suspend fun save(owner: Owner, entries: List<Entry>): Boolean {
+        if (!valid(entries)) return false
+        blocked = true
+        return try {
+            withContext(dispatchers.io) {
+                if (entries.isEmpty()) store.delete(NAME)
+                else store.write(NAME, Json.encodeToString(File(owner, entries)))
+            }
+            blocked = false
+            true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private companion object {
+        const val NAME = "agent-pairing-pins-v1.enc"
+        const val AGENT = "itmo-widgets-agent"
+        val BASE64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
+    }
+}

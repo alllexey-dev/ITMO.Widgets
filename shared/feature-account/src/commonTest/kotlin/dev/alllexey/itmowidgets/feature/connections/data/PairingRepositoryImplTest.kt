@@ -86,6 +86,29 @@ class PairingRepositoryImplTest {
     }
 
     @Test
+    fun updateRequiredWhenOpeningIsNotTheDeviceLimit() = runTest(dispatcher) {
+        api.failure = BackendException.Http(409, "update_required")
+
+        assertEquals(PairingResult.Failure(PairingError.Unsupported), repository().open(link))
+    }
+
+    @Test
+    fun approvalDistinguishesAnUnsupportedProtocolFromOtherConflicts() = runTest(dispatcher) {
+        val pairing = repository()
+        val request = assertIs<PairingResult.Success<PairingRequest>>(pairing.open(link)).value
+        val approval = PairingApproval(null, null, null)
+
+        api.failure = BackendException.Http(409, "update_required")
+        assertEquals(PairingResult.Failure(PairingError.Unsupported), pairing.approve(request, approval))
+        for (code in listOf("business_rule_violation", null)) {
+            api.failure = BackendException.Http(409, code)
+            assertEquals(PairingResult.Failure(PairingError.TooManyDevices), pairing.approve(request, approval))
+        }
+        api.failure = BackendException.Http(500, "update_required")
+        assertIs<PairingError.Failed>(assertIs<PairingResult.Failure>(pairing.approve(request, approval)).error)
+    }
+
+    @Test
     fun theDemoAndTheMissingOptInNeverReachBackend() = runTest(dispatcher) {
         assertEquals(PairingResult.Failure(PairingError.Failed(AppError.DemoUnavailable)), repository(demo = true).open(link))
         assertEquals(
@@ -130,6 +153,16 @@ class PairingRepositoryImplTest {
 
         assertEquals(1, opened.protocol)
         assertTrue(opened.grants.isEmpty())
+    }
+
+    @Test
+    fun anAgentCannotMakeOptionalChecksOrFullAccessMandatory() = runTest(dispatcher) {
+        val agent = ClientAppInfo("itmo-widgets-agent", "Synthetic", deployment = ClientDeployment.SELF_HOSTED)
+        for (id in listOf(ItmoGrants.SSO, "widgets:watch:bars", "widgets:watch:marks", "widgets:watch:qr", "widgets:watch:schedule")) {
+            api.preview = protocol2(REFRESH, PairingGrant(id, true)).copy(client = ConnectionClient.AGENT, app = agent)
+            assertEquals(PairingResult.Failure(PairingError.Unsupported), repository().open(link))
+        }
+        assertTrue(api.approvals.isEmpty())
     }
 
     @Test
@@ -227,6 +260,7 @@ class PairingRepositoryImplTest {
 
         override suspend fun approvePairing(challengeId: Uuid, request: ApprovePairingRequest): ApprovedPairing {
             approvals += request
+            failure?.let { throw it }
             return ApprovedPairing(CONNECTION)
         }
 

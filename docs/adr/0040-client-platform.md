@@ -1,5 +1,8 @@
 # 0040 Connections become a platform: registered clients, grants chosen on the phone
 
+**Amended by [0051](0051-agent-session-renewal.md):** a self-hosted agent can renew
+without another QR only if the phone retained its key from the verified pairing.
+
 **Status.** Accepted (2026-11-27); step 1 is built, step 2 is built in the app (2026-11-28) with Backend in
 parallel. Amends [connections](../features/connections.md)
 and Backend's `docs/contracts/connections.md`.
