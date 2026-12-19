@@ -37,8 +37,10 @@ import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.Dispatcher
@@ -58,6 +60,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SheetScoresRepositoryImplTest {
 
     @get:Rule
@@ -201,6 +204,7 @@ class SheetScoresRepositoryImplTest {
 
         assertEquals("66,3", score.value)
         assertEquals("66,3", score.baseline)
+        assertEquals(score.connectedAt, score.editedAt)
         assertTrue(score.tracked)
         assertEquals(SheetStatus.OK, score.status)
         assertEquals(22L, score.tabGid)
@@ -222,6 +226,7 @@ class SheetScoresRepositoryImplTest {
         assertEquals("70", score.value)
         assertEquals("70", score.baseline)
         assertEquals(clock.now(), score.updatedAt)
+        assertEquals(score.connectedAt, score.editedAt)
         assertEquals(SheetCheck(emptyList(), emptyList()), repository.check(StudyHalf(2026, 1)))
     }
 
@@ -245,6 +250,7 @@ class SheetScoresRepositoryImplTest {
         assertEquals(SheetStatus.NETWORK, failed.status)
         assertEquals("66,3", failed.value)
         assertEquals(connected.updatedAt, failed.updatedAt)
+        assertEquals(connected.editedAt, failed.editedAt)
     }
 
     @Test fun `a computed total reads every tab it names and keeps the official total beside it`() = runTest {
@@ -341,6 +347,141 @@ class SheetScoresRepositoryImplTest {
         assertEquals("66,3", store.read()!!.connections.single().value)
     }
 
+    /** Capture the old response, make another change, then let the pending call finish. */
+    private suspend fun <T> TestScope.delayed(call: suspend () -> T, meanwhile: suspend () -> Unit): T {
+        val release = CountDownLatch(1)
+        gate = release
+        val pending = async { call() }
+        try {
+            runCurrent()
+            assertTrue(held.await(10, TimeUnit.SECONDS))
+            gate = null
+            meanwhile()
+        } finally {
+            release.countDown()
+        }
+        return pending.await()
+    }
+
+    @Test fun `a late check cannot replace an identical reconnection in the same millisecond`() = runTest {
+        val repository = repository()
+        val original = repository.connectGrades()
+        tabs["22"] = { withOwnTotal("70") }
+
+        val check = delayed({ repository.check(StudyHalf(2026, 1)) }) {
+            tabs["22"] = { csv("grades_multiheader.csv") }
+            assertEquals(original, repository.connectGrades())
+        }
+
+        assertEquals(SheetCheck(emptyList(), emptyList()), check)
+        assertEquals(original, repository.observe().first().single())
+        assertEquals("66,3", store.read()!!.connections.single().baseline)
+    }
+
+    @Test fun `a late refresh cannot replace a new baseline of the same column with another key column`() = runTest {
+        val repository = repository()
+        val original = repository.connectGrades()
+        val ready = repository.inspect(url) as SheetInspection.Ready
+        val match = (ready.search as RowSearch.Found).matches.single { it.tab.gid == 22L }
+        val row = match.copy(keyColumn = match.keyColumn + 1)
+        val total = SheetTotalPick(original.formula, TotalChoice.MANUAL, SheetReading("85", SheetStatus.OK))
+        tabs["22"] = { withOwnTotal("70") }
+
+        delayed({ repository.refresh(scope) }) {
+            assertEquals(AppResult.Success(Unit), repository.changeTotal(scope, row, total, "link-2"))
+        }
+
+        val current = repository.observe().first().single()
+        assertEquals("85", current.baseline)
+        assertEquals(row.keyColumn, current.keyColumn)
+        assertEquals(current, store.read()!!.connections.single().toModel())
+    }
+
+    @Test fun `a late check cannot overwrite a newer refresh or notify an already viewed change`() = runTest {
+        val repository = repository()
+        val original = repository.connectGrades()
+        tabs["22"] = { withOwnTotal("70") }
+        val check = delayed({ repository.check(StudyHalf(2026, 1)) }) {
+            tabs["22"] = { withOwnTotal("78") }
+            repository.refresh(scope)
+        }
+
+        assertEquals(SheetCheck(emptyList(), emptyList()), check)
+        assertEquals(original.copy(value = "78", baseline = "78"), store.read()!!.connections.single().toModel())
+    }
+
+    @Test fun `a check reports only the connections still current after the last download`() = runTest {
+        val repository = repository()
+        val second = scope.copy(subjectId = 2)
+        repository.connectGrades()
+        repository.connectGrades(second)
+        requests.clear()
+        val release = CountDownLatch(1)
+        tabs["22"] = {
+            if (requests.size == 2) gate = release
+            withOwnTotal("70")
+        }
+        val check = async(dispatchers.io) { repository.check(StudyHalf(2026, 1)) }
+        try {
+            assertTrue(held.await(10, TimeUnit.SECONDS))
+            repository.disconnect(scope)
+        } finally {
+            release.countDown()
+        }
+
+        assertEquals(listOf(SheetChange(second, MarkEventKind.MARK_CHANGED)), check.await().changes)
+    }
+
+    @Test fun `a late check cannot undo a tracking reset`() = runTest {
+        val repository = repository()
+        val original = repository.connectGrades()
+        tabs["22"] = { withOwnTotal("70") }
+
+        val check = delayed({ repository.check(StudyHalf(2026, 1)) }) { repository.untrack() }
+
+        assertEquals(SheetCheck(emptyList(), emptyList()), check)
+        assertEquals(original.copy(tracked = false), store.read()!!.connections.single().toModel())
+    }
+
+    @Test fun `an inspection of the previous account does not open its workbook`() = runTest {
+        val repository = repository()
+        tabsPage = {
+            gate?.let { held.countDown(); it.await(10, TimeUnit.SECONDS) }
+            html("tabs_htmlview.html")
+        }
+
+        val result = delayed({ repository.inspect(url) }) { repository.clearSessionData() }
+
+        assertTrue(result is SheetInspection.Failed)
+        assertEquals(1, requests.size)
+    }
+
+    @Test fun `a late check cannot move a sheet into another account`() = runTest {
+        val repository = repository()
+        repository.connectGrades()
+        val original = store.read()
+        tabs["22"] = { withOwnTotal("70") }
+
+        val check = delayed({ repository.check(StudyHalf(2026, 1)) }) { isu = 654321 }
+
+        assertEquals(SheetCheck(emptyList(), emptyList()), check)
+        assertEquals(original, store.read())
+        assertTrue(repository.observe().first().isEmpty())
+    }
+
+    @Test fun `a late error in demo mode neither schedules a retry nor changes the real file`() = runTest {
+        val demo = FakeDemoMode()
+        val repository = repository(demo)
+        repository.connectGrades()
+        val original = store.read()
+        tabs["22"] = { MockResponse().setResponseCode(503) }
+
+        val check = delayed({ repository.check(StudyHalf(2026, 1)) }) { demo.active.value = true }
+
+        assertEquals(SheetCheck(emptyList(), emptyList()), check)
+        assertEquals(original, store.read())
+    }
+
     @Test fun `a session cleared during a download writes nothing`() = runTest {
         val repository = repository()
         repository.connectGrades()
@@ -390,6 +531,13 @@ class SheetScoresRepositoryImplTest {
         assertEquals("5A", score.baseline)
         assertEquals(connected.connectedAt, score.connectedAt)
         assertEquals(clock.now(), score.updatedAt)
+        assertEquals(clock.now(), score.editedAt)
+        clock.now += 1.hours
+        repository.check(StudyHalf(2026, 1))
+        repository.untrack()
+        val restored = repository().observe().first().single()
+        assertEquals(clock.now(), restored.updatedAt)
+        assertEquals(score.editedAt, restored.editedAt)
         assertNull(ResourceScope(9, "x", "2026-1").let { s -> repository.observe().first().firstOrNull { it.scope == s } })
     }
 }

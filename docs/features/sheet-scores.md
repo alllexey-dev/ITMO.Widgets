@@ -236,9 +236,85 @@ ITMO and BARS.
   `tabGid` and written back as format 2. 2.2 deletes a format 2 file, so a downgrade loses the connections
   ([0038](../adr/0038-ai-sheet-formula.md)). A corrupt file, another format, an invalid field or another
   account's file is deleted.
+- `connectedAt` dates the connection. `editedAt` dates the last choice the user saved, including a
+  change of total; it defaults to `connectedAt` in format 1 and older format 2 files. `updatedAt`
+  dates the last successful reading. Reading a grade, updating a status or resetting tracking
+  never counts as editing the choice.
 - `SheetScoresRepositoryImpl` is one Koin single and a `SessionDataCleaner`: sign-out deletes the
-  file; a reading is written only when the session generation and the whole connection it was taken
-  for are unchanged.
+  file. A late reading can update only the same in-memory score in the same account and session,
+  outside demo mode. Reconnecting even with identical values in the same millisecond, changing
+  the choice, publishing another reading or resetting tracking replaces that score. A discarded
+  result contributes neither a mark change nor a retry error.
+- Legacy files without a known owner cannot seed a sync. A background
+  reading does not assign that file to the signed-in user. Start fresh
+  after removing those connections or explicitly reconnecting the last one.
+
+## Sync boundary
+
+[Decision 0050](../adr/0050-sheet-connections.md) is not active transport.
+`SheetProjection.Verified.from` requires the current account and a fresh
+workbook. An upload cannot use a stored key alone. The header fingerprint
+is the lowercase SHA-256 hex of the UTF-8 bytes of `sheet-column-v1`, the
+sheet id, the tab id in decimal and `SheetText.normalize(headerPath)`,
+separated by single zero bytes. An ambiguous header or row cannot restore
+by falling back to an old index.
+
+The first pairing of the official agent starts a sync generation. The
+account keeps its snapshot even when the agent is offline. Reading cells
+requires the agent's `watch:marks` grant, not a separate sheet permission.
+Without a paired agent, choices stay local. The last revocation clears the
+server snapshot. The phone drops only its sync metadata. A new generation
+does not reuse receipts, pending edits or attempts from the previous one.
+
+- `SheetScoresRepositoryImpl.beginSync()` captures the owner and session.
+  `applySync` accepts a complete snapshot, local subject scopes and fresh
+  workbooks. A newer request, a local change or a session reset invalidates
+  an outstanding reply. An absent, incomplete, older or unsupported snapshot
+  makes no changes.
+- The session's `SheetConnectionSync` collector starts with a read and
+  observes successful saves, edits and disconnects. It accepts a second
+  stream of wake-ups for foreground, reconnect and pairing changes.
+  Recheck the services gate, demo mode and current identity around each
+  exchange. Conflate wake-ups without cancelling an in-flight write.
+  There is no timer, approval screen or separate setting. The collector
+  is not installed until Core mirrors the Backend contract.
+- Before the first answer from Backend, a local save can record its key
+  without a generation. These markers cannot carry a deletion, receipt
+  or prior condition. An answer with no paired agent clears them.
+  Verify only the next writable choice and consult the local subject
+  names only for a restore. Workbook failures defer that choice, not
+  other subjects. Never keep a workbook in the sync index.
+- `FIRST_AGENT` stages existing choices by key only at revision zero.
+  A missing workbook defers that key until a regular pass can verify it.
+  Continue the batch across its own successful writes, not across another
+  phone's edits. A nonzero revision blocks a new import even if every
+  server entry is gone. A restore-only pass records the initial candidates
+  at revision zero but sends nothing. A later writable pass can verify them.
+- The optional `sync` section in the same format 2 file records the generation,
+  latest revision and per-scope progress, without a second copy of any
+  choice. Editing the total of the same confirmed row preserves its receipt
+  for an offline disconnect. A private replacement drops the receipt.
+  Disconnecting during an unconfirmed first upload cannot safely delete
+  the server choice: if that upload succeeded, it may remain on the server.
+  A routine reading, status change or tracking reset never stages a save.
+- GET and successful writes return the entire snapshot. Before releasing
+  a single PUT or DELETE with `If-Match: "<generation>:<revision>"`, commit
+  the choice, marker and original revision together through `AtomicTextFile`.
+  A failed commit releases no write. A fresh offline edit uses the current
+  snapshot; a lost response permits a retry only with the original condition.
+  If a workbook is missing, other choices can still sync. When the single
+  next revision contains one expected edit, a different edit with the same
+  condition could not have committed and can safely be staged again.
+- After HTTP 200 replan from its snapshot. On revision conflict (409) GET
+  a fresh snapshot. If only one revision elapsed and the two snapshots
+  prove another subject changed, replan the rejected explicit edit once
+  against the new snapshot. Never do this for startup imports, a lost
+  answer, a changed generation or a change to the same subject. Otherwise
+  accept the server's choice for the attempted key and leave other unsent
+  edits pending. Restoration
+  must verify the workbook and starts a fresh baseline without notification.
+  Only a previously confirmed, unedited choice can be deleted by absence
+  from an authoritative snapshot.
 
 ## iOS
 
