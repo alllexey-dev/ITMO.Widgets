@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +24,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import dev.alllexey.itmowidgets.designsystem.components.bars.AppTopBarAction
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
@@ -90,7 +93,10 @@ fun AppUpdateScreen(
                     Modifier.fillMaxSize().then(if (pinActions) Modifier else Modifier.verticalScroll(scroll)),
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Column(if (pinActions) Modifier.weight(1f, fill = false).verticalScroll(scroll) else Modifier) {
+                    Column(
+                        if (pinActions) Modifier.weight(1f, fill = false).verticalScroll(scroll) else Modifier,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
                         AppUpdateDetails(state, copy)
                     }
                     AppUpdateActions(state, copy, onUpdate, onLater, onSkip)
@@ -106,28 +112,37 @@ private fun AppUpdateDetails(state: AppUpdateUiState, copy: AppUpdateCopy) {
     val type = ItmoTheme.typography
     val colors = ItmoTheme.colorScheme
     val spacing = ItmoTheme.spacing
+    Icon(
+        painterResource(KitRes.drawable.ic_download),
+        contentDescription = null,
+        modifier = Modifier.size(spacing.stateIcon),
+        tint = colors.primary,
+    )
     Text(
         stringResource(if (state.unsupported) Res.string.app_update_unsupported_title else Res.string.app_update_title),
         Modifier.padding(top = spacing.content).testTag(AppUpdateTestTags.TITLE).semantics { heading() },
         color = colors.onSurface,
         style = type.headlineSmall,
+        textAlign = TextAlign.Center,
     )
     Text(
         stringResource(Res.string.app_update_versions, state.installed, state.latest),
         Modifier.padding(top = spacing.related).testTag(AppUpdateTestTags.VERSIONS),
         color = colors.primary,
         style = type.titleMedium,
+        textAlign = TextAlign.Center,
     )
     Text(
         stringResource(if (state.unsupported) Res.string.app_update_unsupported_description else copy.description),
         Modifier.padding(top = spacing.content).testTag(AppUpdateTestTags.DESCRIPTION),
         color = colors.onSurfaceVariant,
         style = type.bodyMedium,
+        textAlign = TextAlign.Center,
     )
     if (copy.showsNote && state.note.isNotBlank()) {
         Text(
             state.note,
-            Modifier.padding(top = spacing.group).testTag(AppUpdateTestTags.NOTE),
+            Modifier.fillMaxWidth().padding(top = spacing.group).testTag(AppUpdateTestTags.NOTE),
             color = colors.onSurface,
             style = type.bodyMedium,
         )
@@ -147,7 +162,6 @@ private fun AppUpdateActions(
         stringResource(copy.action),
         onUpdate,
         Modifier.fillMaxWidth().testTag(AppUpdateTestTags.UPDATE),
-        icon = painterResource(KitRes.drawable.ic_download),
     )
     Spacer(Modifier.height(ItmoTheme.spacing.compact))
     ProgressButton(

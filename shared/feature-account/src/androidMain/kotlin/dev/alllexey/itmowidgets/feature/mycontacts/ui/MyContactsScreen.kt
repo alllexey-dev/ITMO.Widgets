@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -174,12 +175,16 @@ private fun ContactList(status: MyContactsStatus.Ready, state: MyContactsUiState
         item(key = "visibility") {
             val color = ItmoTheme.colorScheme.onSurfaceVariant
             Row(
-                Modifier.padding(start = ItmoTheme.spacing.related, bottom = ItmoTheme.spacing.content),
-                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
-                verticalAlignment = Alignment.Top,
+                Modifier.padding(horizontal = ItmoTheme.spacing.cardPadding).padding(bottom = ItmoTheme.spacing.content),
+                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(painterResource(Res.drawable.ic_visibility), null, Modifier.size(GlyphSize), tint = color)
-                Text(text(AccountStrings.my_contacts_subtitle), color = color, style = ItmoTheme.typography.bodyMedium)
+                Text(
+                    text(AccountStrings.my_contacts_subtitle),
+                    color = color,
+                    style = ItmoTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading),
+                )
             }
         }
         if (status.rows.isNotEmpty()) {
