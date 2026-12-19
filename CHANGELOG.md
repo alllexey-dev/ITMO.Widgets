@@ -15,6 +15,8 @@ publication or deployment.
   the date and amount; the lock screen shows the title only), found by the background check once a day; the first
   load only remembers the history. Android and iOS
   ([docs](docs/features/finances.md#scholarship-bell-and-notification)).
+- Pairing on Android and iOS: when a client needs a newer app, show the update message instead of
+  the device limit. Renewing a sign-in still requires a QR ([pilot](docs/adr/0051-agent-session-renewal.md)).
 - For developers: route `AppRoutes.Scholarship`, entry action `ACTION_OPEN_SCHOLARSHIP`, `AppIcon.ACCOUNT_BALANCE`;
   MyItmoApi 2.8.0 (`getScholarshipPayouts`, `getScholarshipAssignments`).
 

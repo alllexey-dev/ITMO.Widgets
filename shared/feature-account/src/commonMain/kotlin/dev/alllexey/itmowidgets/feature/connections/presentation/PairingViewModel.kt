@@ -135,7 +135,7 @@ class PairingViewModel(
         val opened = request ?: return
         if (current.busy || current.ask != null || grantId !in choice) return
         val grant = opened.grants.firstOrNull { it.id == grantId } ?: return
-        if (grant.required || !grant.mintable) return
+        if (grant.required || !grant.mintable || !grant.sessionSelected) return
         if (grantId == ItmoGrants.SSO && checked) {
             _uiState.value = current.copy(
                 ask = ConfirmAsk(
@@ -147,6 +147,9 @@ class PairingViewModel(
             return
         }
         choice = choice + (grantId to checked)
+        if (!checked && grant.itmo) {
+            choice = choice + opened.grants.filter { it.watchSession == grantId }.associate { it.id to false }
+        }
         _uiState.value = withGrants(current, opened)
     }
 
@@ -342,7 +345,7 @@ class PairingViewModel(
 
     /** [current] with the switches, the note, the button and [PairingUiState.Confirm.ready] of the present choice. */
     private fun withGrants(current: PairingUiState.Confirm, opened: PairingRequest): PairingUiState.Confirm {
-        val shown = shownGrants(opened)
+        val shown = shownGrants(opened).filter { it.sessionSelected }
         val granted = granted(opened)
         val signs = granted.any(ItmoGrants::isItmo)
         val web = opened.client == ClientType.WEB
@@ -385,7 +388,7 @@ class PairingViewModel(
      * the ITMO grants and `identity` the connection already holds; never an ITMO grant this version cannot mint.
      */
     private fun granted(opened: PairingRequest): List<String> = opened.grants.filter { grant ->
-        grant.mintable && when {
+        grant.mintable && grant.sessionSelected && when {
             grant.id in choice -> choice[grant.id] == true
             grant.required -> true
             else -> opened.kind == PairingKind.RENEW && grant.renewable && grant.held == true
@@ -401,7 +404,10 @@ class PairingViewModel(
 
     private val Grant.mintable: Boolean get() = !itmo || ItmoGrants.isKnown(id)
 
-    private val Grant.initiallyOn: Boolean get() = mintable && (required || id != ItmoGrants.SSO)
+    private val Grant.sessionSelected: Boolean get() = watchSession?.let { choice[it] == true } ?: true
+
+    private val Grant.initiallyOn: Boolean
+        get() = mintable && (required || id != ItmoGrants.SSO && watchSession != ItmoGrants.SSO)
 
     private fun Grant.toSwitch(checked: Boolean): GrantSwitch {
         val (title, description) = when (id) {

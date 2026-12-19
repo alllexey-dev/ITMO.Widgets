@@ -283,6 +283,81 @@ class PairingViewModelTest {
 
     private fun PairingUiState.Confirm.switch(id: String): GrantSwitch = grants.flatMap { it.grants }.single { it.id == id }
 
+    private fun watchAgent() = Samples.request().copy(
+        protocol = 2,
+        clientId = "itmo-widgets-agent",
+        grants = listOf(
+            Samples.grant("widgets:sport"),
+            Samples.grant("widgets:watch:schedule"),
+            Samples.grant("widgets:watch:marks"),
+            Samples.grant("widgets:watch:qr"),
+            Samples.grant("widgets:watch:bars"),
+            Samples.grant(ItmoGrants.REFRESH, required = true),
+            Samples.grant(ItmoGrants.SSO),
+        ),
+    )
+
+    @Test
+    fun anAgentStartsWithGradesScheduleAndPassButNoBarsOrExtraSheetSwitch() = runTest(main.dispatcher) {
+        val model = openGrants(watchAgent())
+        val card = assertIs<PairingUiState.Confirm>(model.uiState.value)
+        val defaults = listOf("widgets:sport", "widgets:watch:schedule", "widgets:watch:marks", "widgets:watch:qr")
+        val offered = card.grants.flatMap { it.grants }
+        assertEquals(defaults + listOf(ItmoGrants.REFRESH, ItmoGrants.SSO), offered.map { it.id })
+        assertEquals(defaults + ItmoGrants.REFRESH, offered.filter { it.checked }.map { it.id })
+        model.onGrantChanged("widgets:watch:bars", true)
+        model.onGrantChanged("widgets:watch:marks", false)
+        model.proceed(UNLOCKED)
+        advanceUntilIdle()
+        assertFalse(assertIs<PairingUiState.SigningIn>(model.uiState.value).readIdentity)
+        model.onSignInCallback(FakeClientSignIn.CALLBACK, null)
+        advanceUntilIdle()
+        assertEquals(defaults - "widgets:watch:marks" + ItmoGrants.REFRESH, pairing.approvals.single().granted)
+    }
+
+    @Test
+    fun barsIsASeparateChoiceOnlyAfterSsoConfirmationAndIsClearedWhenSsoIsRemoved() = runTest(main.dispatcher) {
+        val model = openGrants(watchAgent())
+        val bars = "widgets:watch:bars"
+        fun card() = assertIs<PairingUiState.Confirm>(model.uiState.value)
+        model.onGrantChanged(ItmoGrants.SSO, true)
+        assertNotNull(card().ask)
+        model.dismissGrant()
+        assertTrue(card().grants.flatMap { it.grants }.none { it.id == bars })
+        model.onGrantChanged(ItmoGrants.SSO, true)
+        model.confirmGrant()
+        assertFalse(card().switch(bars).checked)
+        model.onGrantChanged(bars, true)
+        assertTrue(card().switch(bars).checked)
+        model.onGrantChanged(ItmoGrants.SSO, false)
+        assertTrue(card().grants.flatMap { it.grants }.none { it.id == bars })
+        model.onGrantChanged(ItmoGrants.SSO, true)
+        model.confirmGrant()
+        assertFalse(card().switch(bars).checked)
+        model.onGrantChanged(ItmoGrants.SSO, false)
+        model.proceed(UNLOCKED)
+        advanceUntilIdle()
+        model.onSignInCallback(FakeClientSignIn.CALLBACK, null)
+        advanceUntilIdle()
+        val grants = assertNotNull(pairing.approvals.single().granted)
+        assertFalse(bars in grants || ItmoGrants.SSO in grants)
+    }
+
+    @Test
+    fun aConfirmedAgentMayRequestBarsWithItsOwnSeparateSignIn() = runTest(main.dispatcher) {
+        signIn.result = ClientSignInResult.Success(sessionWithIdentity)
+        val model = openGrants(watchAgent())
+        model.onGrantChanged(ItmoGrants.SSO, true)
+        model.confirmGrant()
+        model.onGrantChanged("widgets:watch:bars", true)
+        model.proceed(UNLOCKED)
+        advanceUntilIdle()
+        assertTrue(assertIs<PairingUiState.SigningIn>(model.uiState.value).readIdentity)
+        model.onSignInCallback(FakeClientSignIn.CALLBACK, "test-identity-cookie")
+        advanceUntilIdle()
+        assertEquals(watchAgent().grants.map { it.id }, pairing.approvals.single().granted)
+    }
+
     @Test
     fun aProtocol2CardGroupsTheGrantsAndKeepsSsoOffWithItsWarning() = runTest(main.dispatcher) {
         val model = openGrants(Samples.mcpRequest())
