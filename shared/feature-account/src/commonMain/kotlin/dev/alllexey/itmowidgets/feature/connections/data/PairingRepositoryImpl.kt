@@ -62,6 +62,10 @@ class PairingRepositoryImpl(
                 if (grants.any { it.required && it.itmo && !ItmoGrants.isKnown(it.id) }) {
                     return PairingResult.Failure(PairingError.Unsupported)
                 }
+                // A stale agent preview must never bypass the owner's choice, even during rollout.
+                if (client == ClientType.AGENT && grants.any { it.required && (it.id == ItmoGrants.SSO || it.watchSession != null) }) {
+                    return PairingResult.Failure(PairingError.Unsupported)
+                }
             }
             client == ClientType.OTHER -> return PairingResult.Failure(PairingError.Unsupported)
         }

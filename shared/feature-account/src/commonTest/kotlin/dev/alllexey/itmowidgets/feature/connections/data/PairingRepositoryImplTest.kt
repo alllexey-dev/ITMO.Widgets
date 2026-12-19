@@ -156,6 +156,16 @@ class PairingRepositoryImplTest {
     }
 
     @Test
+    fun anAgentCannotMakeOptionalChecksOrFullAccessMandatory() = runTest(dispatcher) {
+        val agent = ClientAppInfo("itmo-widgets-agent", "Synthetic", deployment = ClientDeployment.SELF_HOSTED)
+        for (id in listOf(ItmoGrants.SSO, "widgets:watch:bars", "widgets:watch:marks", "widgets:watch:qr", "widgets:watch:schedule")) {
+            api.preview = protocol2(REFRESH, PairingGrant(id, true)).copy(client = ConnectionClient.AGENT, app = agent)
+            assertEquals(PairingResult.Failure(PairingError.Unsupported), repository().open(link))
+        }
+        assertTrue(api.approvals.isEmpty())
+    }
+
+    @Test
     fun anUnknownItmoGrantIsUnsupportedOnlyWhenRequired() = runTest(dispatcher) {
         api.preview = protocol2(REFRESH, PairingGrant("itmo:refresh:dev-stand", false, null, null, null, null))
         assertIs<PairingResult.Success<PairingRequest>>(repository().open(link))

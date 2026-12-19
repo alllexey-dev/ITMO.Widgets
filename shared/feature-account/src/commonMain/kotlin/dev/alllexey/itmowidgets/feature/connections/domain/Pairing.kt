@@ -135,6 +135,14 @@ data class Grant(
     val held: Boolean?,
 ) {
     val itmo: Boolean get() = ItmoGrants.isItmo(id)
+
+    /** A watcher needs its own granted session. The grade grant includes connected sheets. */
+    internal val watchSession: String?
+        get() = when (id) {
+            "widgets:watch:marks", "widgets:watch:schedule", "widgets:watch:qr" -> ItmoGrants.REFRESH
+            "widgets:watch:bars" -> ItmoGrants.SSO
+            else -> null
+        }
 }
 
 /**
