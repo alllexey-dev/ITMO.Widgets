@@ -32,6 +32,23 @@ class ScheduleChangesRefreshTest {
     private val notifier = RecordingMorningNotifier()
 
     @Test
+    fun cancellingBeforeTheMorningHandoffLeavesTheChangePending() = runTest {
+        settings.setScheduleChangesEnabled(true)
+        val resume = CompletableDeferred<Unit>()
+        notifier.beforeSchedule = { resume.await() }
+        val step = refresh(at = LocalDateTime(2026, 10, 7, 3, 0))
+        val first = async(start = CoroutineStart.UNDISPATCHED) { step.run() }
+        first.cancel()
+        resume.complete(Unit)
+        first.join()
+        assertTrue(notifier.scheduled.isEmpty())
+        assertTrue(repository.notified.isEmpty())
+
+        step.run()
+        assertEquals(listOf("tomorrow"), notifier.scheduled.map { it.first.first.id })
+    }
+
+    @Test
     fun simultaneousNightChecksScheduleOnlyOneMorningNotification() = runTest {
         settings.setScheduleChangesEnabled(true)
         val resume = CompletableDeferred<Unit>()

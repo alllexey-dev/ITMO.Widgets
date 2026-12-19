@@ -35,6 +35,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -92,7 +93,7 @@ class BackgroundRunner(
     private val clock: Clock,
     private val log: AppLog,
     private val deadline: Duration = DEADLINE,
-    private val awaitSession: suspend () -> Unit = {},
+    private val sessions: StateFlow<SessionState>? = null,
 ) {
     private val mutex = Mutex()
 
@@ -106,8 +107,8 @@ class BackgroundRunner(
             val finished = withTimeoutOrNull(deadline) {
                 // Swift starts the runner before it starts reading the saved session.
                 // A notification must not be spent while its owner is still unknown.
-                awaitSession()
-                steps.forEach { step -> results += StepRun(step.key, runStep(step)) }
+                val owner = sessions?.first { it !is SessionState.Initializing }
+                steps.forEach { step -> results += StepRun(step.key, periodic(step, owner)) }
                 settle()
             }
             if (finished == null) {
@@ -131,33 +132,25 @@ class BackgroundRunner(
         qr: Boolean,
         request: RequestedRefresh,
     ): RefreshReport {
-        val session = request.session.value as? SessionState.SignedIn
-        if (recipientIsu <= 0 || session == null || session.demo || session.user?.isu != recipientIsu) {
-            return RefreshReport(emptyList())
-        }
+        if (recipientIsu <= 0) return RefreshReport(emptyList())
         val sources = markSources.toSet()
         val selection = request.select(steps, schedule, sources, qr)
         if (selection.isEmpty()) return RefreshReport(emptyList())
         val results = mutableListOf<StepRun>()
         val finished = withTimeoutOrNull(deadline) {
+            val session = request.session.first { it !is SessionState.Initializing }
+            if (session !is SessionState.SignedIn || session.demo || session.user?.isu != recipientIsu) {
+                return@withTimeoutOrNull
+            }
             mutex.withLock {
                 if (request.session.value !== session) return@withLock
-                coroutineScope {
-                    val run = coroutineContext.job
-                    val changes = launch(start = CoroutineStart.UNDISPATCHED) {
-                        request.session.first { it !== session }
-                        run.cancel()
+                whileCurrent(request.session, session) {
+                    for (step in selection) {
+                        if (!request.allowed() || request.session.value !== session) return@whileCurrent
+                        currentCoroutineContext().ensureActive()
+                        results += StepRun(step.key, runStep(step, requested = true))
                     }
-                    try {
-                        for (step in selection) {
-                            if (!request.allowed() || request.session.value !== session) return@coroutineScope
-                            currentCoroutineContext().ensureActive()
-                            results += StepRun(step.key, runStep(step, requested = true))
-                        }
-                        if ((schedule || sources.isNotEmpty()) && request.session.value === session) settle()
-                    } finally {
-                        changes.cancel()
-                    }
+                    if ((schedule || sources.isNotEmpty()) && request.session.value === session) settle()
                 }
             }
         }
@@ -178,7 +171,44 @@ class BackgroundRunner(
         }
     }
 
-    private suspend fun runStep(step: RefreshStep, requested: Boolean = false): StepResult {
+    private suspend fun periodic(step: RefreshStep, owner: SessionState?): StepResult {
+        // Widget and calendar cleanup can still be needed while signed out. A skipped
+        // personal check must not consume a digest, advance a due date or forget a retry.
+        if (sessions == null || step.key !in PERSONAL) return runStep(step)
+        if (owner !is SessionState.SignedIn || owner.demo || sessions.value !== owner) return StepResult.SKIPPED
+        return try {
+            whileCurrent(sessions, owner) { runStep(step, owner = owner) }
+        } catch (cancelled: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            if (sessions.value === owner) throw cancelled
+            // Only the old account's work is cancelled. Keep collecting future foreground events.
+            StepResult.SKIPPED
+        }
+    }
+
+    private suspend fun <T> whileCurrent(
+        states: StateFlow<SessionState>,
+        owner: SessionState.SignedIn,
+        action: suspend () -> T,
+    ): T = coroutineScope {
+        val run = coroutineContext.job
+        val changes = launch(start = CoroutineStart.UNDISPATCHED) {
+            states.first { it !== owner }
+            run.cancel()
+        }
+        try {
+            currentCoroutineContext().ensureActive()
+            action()
+        } finally {
+            changes.cancel()
+        }
+    }
+
+    private suspend fun runStep(
+        step: RefreshStep,
+        requested: Boolean = false,
+        owner: SessionState.SignedIn? = null,
+    ): StepResult {
         val startedAt = clock.now()
         if (!requested && step.period > Duration.ZERO) {
             val due = stepLog.dueAt(step.key)
@@ -192,6 +222,8 @@ class BackgroundRunner(
             log.warn(TAG, "The ${step.key} step failed", if (requested) null else error)
             CheckOutcome.RETRY
         }
+        currentCoroutineContext().ensureActive()
+        if (owner != null && sessions?.value !== owner) return StepResult.SKIPPED
         if (!requested && step.period > Duration.ZERO) record(step, outcome, startedAt)
         return when (outcome) {
             CheckOutcome.DONE -> StepResult.DONE
@@ -212,6 +244,9 @@ class BackgroundRunner(
     }
 
     companion object {
+        private val PERSONAL = setOf(
+            RefreshStepKeys.SCHEDULE_CHANGES, RefreshStepKeys.MARKS, RefreshStepKeys.PAYMENTS, RefreshStepKeys.QR_PASS,
+        )
         val DEADLINE: Duration = 25.seconds
 
         /** Android's backoff of the schedule change check (`SCHEDULE_CHANGES_SPEC`). */
@@ -245,7 +280,7 @@ object IosBackgroundRefresh {
             stepLog = koin.get(),
             reschedule = scheduler::ensurePeriodic,
             settle = notifier::awaitPosts,
-            awaitSession = { sessions.first { it !is SessionState.Initializing } },
+            sessions = sessions,
             clock = koin.get(),
             log = koin.get(),
         )

@@ -20,14 +20,20 @@ ordinary periodic runs remain the fallback.
   expedited from API 31 with normal work out of quota. The same processing
   tag cancels both queues on sign-out. Drop a request after five minutes.
   A cold worker reads the current identity without registering a device.
+  It accepts the first matching sign-in during startup, not a session
+  replacement, even for the same account.
 - iOS: `IosBackgroundRefresh.runRequested` shares the runner and deadline,
   including time spent waiting for another refresh. It changes neither
-  due dates nor retry counters. Ordinary cold-start work waits for the
-  saved session before consuming any digest. The notifier rechecks the
+  due dates nor retry counters. Both paths wait for the saved session
+  inside that deadline. Skip personal steps on sign-out or a session
+  change without advancing their due dates. The notifier rechecks the
   session before posting, including after resolving localized text.
 - A schedule hint also refreshes placed widgets and asks for a calendar
   sync when enabled. Mark sources share one digest. A QR hint bypasses
   the one-hour freshness rule without a notification.
+- After posting or scheduling a digest, finish marking its records as
+  notified even if the run is cancelled. Only this local write survives
+  cancellation, not a subsequent sign-in reminder.
 
 ## Wire contract
 

@@ -43,6 +43,62 @@ class MarksCheckTest {
     private val check = MarksCheck(tokens, settings, repository, notifier, chip, time)
 
     @Test
+    fun `cancelling the active check during acknowledgement does not repeat the digest`() = runTest {
+        repository.news.value = listOf(markNews("Synthetic"))
+        val resume = CompletableDeferred<Unit>()
+        val slow = object : MarkTrackingRepository by repository {
+            override suspend fun markNotified(ids: Set<String>) {
+                resume.await()
+                repository.markNotified(ids)
+            }
+        }
+        val shared = MarksCheck(tokens, settings, slow, notifier, chip, time)
+        val requested = async(start = CoroutineStart.UNDISPATCHED) { shared.run(setOf(MarkSource.MY_ITMO)) }
+        val periodic = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        requested.cancel()
+        resume.complete(Unit)
+        requested.join()
+        assertEquals(CheckOutcome.DONE, periodic.await())
+        assertEquals(1, notifier.digests.size)
+    }
+
+    @Test
+    fun `cancelling while resolving the target does not spend the notification`() = runTest {
+        repository.news.value = listOf(markNews("Synthetic"))
+        val resume = CompletableDeferred<Unit>()
+        val slow = object : BarsPreferenceRepository by chip {
+            override suspend fun isEnabled(): Boolean {
+                resume.await()
+                return false
+            }
+        }
+        val shared = MarksCheck(tokens, settings, repository, notifier, slow, time)
+        val requested = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        requested.cancel()
+        resume.complete(Unit)
+        requested.join()
+
+        assertTrue(notifier.digests.isEmpty())
+        assertTrue(repository.notified.isEmpty())
+        assertEquals(CheckOutcome.DONE, shared.run())
+        assertEquals(1, notifier.digests.size)
+    }
+
+    @Test
+    fun `a late session ended answer cannot restore the cleared BARS prompt`() = runTest {
+        settings.setBarsMarksEnabled(true)
+        val late = object : MarkTrackingRepository by repository {
+            override suspend fun checkBars(): BarsCheck {
+                settings.clearBarsMarkState()
+                return BarsCheck.SessionEnded
+            }
+        }
+        MarksCheck(tokens, settings, late, notifier, chip, time).run(setOf(MarkSource.BARS))
+        assertEquals(0, notifier.prompts)
+        assertEquals(BarsLoginPrompt.NONE, settings.getBarsLoginPrompt())
+    }
+
+    @Test
     fun `selection limits this run only and ignores errors from other sources`() = runTest {
         settings.setBarsMarksEnabled(true)
         repository.myItmoResult = AppResult.Failure(AppError.Network)

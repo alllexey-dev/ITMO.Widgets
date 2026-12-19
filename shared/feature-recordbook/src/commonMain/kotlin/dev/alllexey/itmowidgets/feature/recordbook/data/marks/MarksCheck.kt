@@ -10,13 +10,20 @@ import dev.alllexey.itmowidgets.core.work.CheckOutcome
 import dev.alllexey.itmowidgets.core.work.outcomeOf
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.BarsCheck
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkDigest
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkDigestDecision
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkDigests
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkSource
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkSubjectTarget
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkTrackingRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarksNotifier
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** One background run: check the switched-on sources, then deliver what waits, even when a check failed. */
 class MarksCheck(
@@ -52,8 +59,7 @@ class MarksCheck(
             when (val result = repository.checkBars()) {
                 // A network failure is retried and never prompts: only ITMO.ID's answer or missing cookies end a session.
                 is BarsCheck.Failed -> errors += result.error
-                BarsCheck.SessionEnded ->
-                    if (markSources.getBarsLoginPrompt() == BarsLoginPrompt.NONE) markSources.setBarsLoginPrompt(BarsLoginPrompt.PENDING)
+                BarsCheck.SessionEnded -> markSources.advanceBarsLoginPrompt(BarsLoginPrompt.NONE, BarsLoginPrompt.PENDING)
                 is BarsCheck.Done, BarsCheck.NoSession -> Unit
             }
         }
@@ -71,16 +77,33 @@ class MarksCheck(
             markSources.getBarsLoginPrompt(),
             timeProvider.localNow()
         )
-        decision.digest?.let { digest ->
-            val target = digest.single?.let { repository.target(it, barsPreference.isEnabled()) }
-            notifier.showDigest(digest, target)
+        decision.deliver(repository, markSources, barsPreference, notifier::showDigest, notifier::showBarsPrompt)
+    }
+}
+
+/** Day and iOS morning delivery share the same cancellation boundary. Only finish the local write for a
+ * notification already handed off, not the next prompt or the work needed to build it. */
+internal suspend fun MarkDigestDecision.deliver(
+    repository: MarkTrackingRepository,
+    markSources: MarkSourcePreferences,
+    barsPreference: BarsPreferenceRepository,
+    sendDigest: suspend (MarkDigest, MarkSubjectTarget?) -> Unit,
+    sendPrompt: suspend () -> Unit,
+) {
+    digest?.let { digest ->
+        val target = digest.single?.let { repository.target(it, barsPreference.isEnabled()) }
+        currentCoroutineContext().ensureActive()
+        sendDigest(digest, target)
+        // Even without permission the attempt counts; the bell and the subject dots remain.
+        withContext(NonCancellable) { repository.markNotified(handled) }
+        currentCoroutineContext().ensureActive()
+    }
+    if (showPrompt && markSources.getBarsLoginPrompt() == BarsLoginPrompt.PENDING) {
+        currentCoroutineContext().ensureActive()
+        sendPrompt()
+        withContext(NonCancellable) {
+            markSources.advanceBarsLoginPrompt(BarsLoginPrompt.PENDING, BarsLoginPrompt.SHOWN)
         }
-        if (decision.showPrompt) {
-            notifier.showBarsPrompt()
-            // Shown or not (no permission), the reminder is spent; the recordbook's snackbar still offers the sign-in.
-            markSources.setBarsLoginPrompt(BarsLoginPrompt.SHOWN)
-        }
-        // Delivered even without the permission: the records stay in the home card and the recordbook dots.
-        if (decision.handled.isNotEmpty()) repository.markNotified(decision.handled)
+        currentCoroutineContext().ensureActive()
     }
 }

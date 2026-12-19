@@ -1,6 +1,5 @@
 package dev.alllexey.itmowidgets.feature.recordbook.data.marks
 
-import dev.alllexey.itmowidgets.core.recordbook.BarsLoginPrompt
 import dev.alllexey.itmowidgets.core.storage.MarkSourcePreferences
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.core.work.CheckOutcome
@@ -39,14 +38,10 @@ class MarksRefresh(
         val morning = LocalDateTime(now.date, QuietHours.UNTIL)
         val at = morning.toInstant(timeProvider.timeZone)
         val decision = MarkDigests.decide(repository.observeNews().first(), markSources.getBarsLoginPrompt(), morning)
-        decision.digest?.let { digest ->
-            val target = digest.single?.let { repository.target(it, barsPreference.isEnabled()) }
-            notifier.showDigestAt(digest, target, at)
-        }
-        if (decision.showPrompt) {
-            notifier.showBarsPromptAt(at)
-            markSources.setBarsLoginPrompt(BarsLoginPrompt.SHOWN)
-        }
-        if (decision.handled.isNotEmpty()) repository.markNotified(decision.handled)
+        decision.deliver(
+            repository, markSources, barsPreference,
+            sendDigest = { digest, target -> notifier.showDigestAt(digest, target, at) },
+            sendPrompt = { notifier.showBarsPromptAt(at) },
+        )
     }
 }

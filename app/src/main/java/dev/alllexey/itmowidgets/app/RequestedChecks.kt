@@ -30,6 +30,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.data.marks.MarksCheck
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkSource
 import dev.alllexey.itmowidgets.feature.schedule.data.changes.ScheduleChangesCheck
 import dev.alllexey.itmowidgets.feature.schedule.work.ScheduleWidgetWork
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -105,14 +106,27 @@ class RequestedChecksWorker(context: Context, params: WorkerParameters) : Corout
             (start !is SessionState.SignedIn || start.demo || start.user?.isu != recipient)
         ) return Result.success()
 
+        // The shell can finish reading the very same account while a cold worker is running.
+        // Both the session observer and step gates can see this transition first. Bind once;
+        // every later change, even to another session of that ISU, invalidates the batch.
+        val bound = AtomicReference(start)
+        fun sameSession(state: SessionState): Boolean {
+            if (state is SessionState.SignedIn && !state.demo && state.user?.isu == recipient) {
+                bound.compareAndSet(SessionState.Initializing, state)
+            }
+            return bound.get() === state
+        }
+
         suspend fun allowed(): Boolean {
             currentCoroutineContext().ensureActive()
             val now = clock.now()
             if (now < received || now >= received + 5.minutes || graph.get<DemoMode>().isActive()) return false
+            val enabled = graph.get<BackendGate>().mayCallBackend()
+            val current = graph.get<CurrentUserProvider>().getCurrentUser()?.isu
+            currentCoroutineContext().ensureActive()
             return FcmDeliveryGuard.canDeliver(
-                recipient, graph.get<CurrentUserProvider>().getCurrentUser()?.isu,
-                graph.get<SessionTokenStore>().hasRefreshToken(), graph.get<BackendGate>().mayCallBackend(),
-            ) && sessions.value === start
+                recipient, current, graph.get<SessionTokenStore>().hasRefreshToken(), enabled,
+            ) && sameSession(sessions.value)
         }
 
         if (!allowed()) return Result.success()
@@ -140,7 +154,7 @@ class RequestedChecksWorker(context: Context, params: WorkerParameters) : Corout
                 if (request.marks.isNotEmpty()) runStep { actions.marks(request.marks) }
             }
             val changed = launch(start = CoroutineStart.UNDISPATCHED) {
-                sessions.first { it !== start }
+                sessions.first { !sameSession(it) }
                 work.cancel()
             }
             try {

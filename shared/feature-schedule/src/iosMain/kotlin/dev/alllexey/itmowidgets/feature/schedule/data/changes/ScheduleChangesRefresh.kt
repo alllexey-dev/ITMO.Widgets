@@ -34,7 +34,6 @@ class ScheduleChangesRefresh(
         if (!QuietHours.isQuiet(now.time)) return
         val morning = LocalDateTime(now.date, QuietHours.UNTIL)
         val decision = ScheduleChangeDigests.decide(repository.observeChanges().first(), morning)
-        decision.digest?.let { notifier.showAt(it, morning.toInstant(timeProvider.timeZone)) }
-        if (decision.handled.isNotEmpty()) repository.markNotified(decision.handled)
+        decision.deliver(repository) { notifier.showAt(it, morning.toInstant(timeProvider.timeZone)) }
     }
 }

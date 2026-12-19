@@ -42,6 +42,20 @@ class ScheduleChangesCheckTest {
     }
 
     @Test
+    fun `cancelling the active check during acknowledgement does not repeat the digest`() = runTest {
+        repository.changes.value = listOf(scheduleChange(id = "changed"))
+        val resume = CompletableDeferred<Unit>()
+        val shared = slowDelivery(resume)
+        val first = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        val periodic = async(start = CoroutineStart.UNDISPATCHED) { shared.run() }
+        first.cancel()
+        resume.complete(Unit)
+        first.join()
+        assertEquals(CheckOutcome.DONE, periodic.await())
+        assertEquals(listOf("changed"), notifier.shown.map { it.first.id })
+    }
+
+    @Test
     fun `a second trigger waits until the first digest is acknowledged`() = runTest {
         repository.changes.value = listOf(scheduleChange(id = "changed"))
         val resume = CompletableDeferred<Unit>()

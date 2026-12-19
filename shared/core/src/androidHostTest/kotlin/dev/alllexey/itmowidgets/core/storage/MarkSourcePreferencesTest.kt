@@ -58,6 +58,20 @@ class MarkSourcePreferencesTest {
     }
 
     @Test
+    fun `acknowledging a BARS prompt cannot undo sign out or a successful sign in`() = runTest {
+        val preferences = MarkSourcePreferences(InMemoryPreferencesDataStore())
+        preferences.setBarsMarksEnabled(true)
+        preferences.advanceBarsLoginPrompt(BarsLoginPrompt.NONE, BarsLoginPrompt.PENDING)
+        assertEquals(BarsLoginPrompt.PENDING, preferences.getBarsLoginPrompt())
+        preferences.clearBarsMarkState()
+        preferences.advanceBarsLoginPrompt(BarsLoginPrompt.PENDING, BarsLoginPrompt.SHOWN)
+        assertEquals(BarsLoginPrompt.NONE, preferences.getBarsLoginPrompt())
+        preferences.setBarsMarksEnabled(true)
+        preferences.advanceBarsLoginPrompt(BarsLoginPrompt.PENDING, BarsLoginPrompt.SHOWN)
+        assertEquals(BarsLoginPrompt.NONE, preferences.getBarsLoginPrompt())
+    }
+
+    @Test
     fun `sheet marks start on and keep what is written`() = runTest {
         val preferences = MarkSourcePreferences(InMemoryPreferencesDataStore())
         assertTrue(preferences.getSheetMarksEnabled())

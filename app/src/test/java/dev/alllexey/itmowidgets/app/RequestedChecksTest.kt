@@ -35,6 +35,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -173,6 +174,69 @@ class RequestedChecksTest {
     @Test
     fun revokingAccessBetweenStepsSkipsTheRestOfTheBatch() = runTest {
         val context = graph { gate.optedIn.value = false }
+        context.run(everything)
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun aColdWorkerKeepsRunningWhenTheSameAccountInitializes() = runTest {
+        val entered = CompletableDeferred<Unit>()
+        val resume = CompletableDeferred<Unit>()
+        val context = graph {
+            entered.complete(Unit)
+            resume.await()
+            events += "pass"
+        }
+        session.mutableState.value = SessionState.Initializing
+        val job = async { context.run(everything) }
+        entered.await()
+        session.mutableState.value = SessionState.SignedIn(user)
+        resume.complete(Unit)
+        job.await()
+        assertEquals(listOf("pass", "widgets", "calendar", "schedule", "MY_ITMO, BARS, SHEETS"), events)
+    }
+
+    @Test
+    fun aColdWorkerBindsOnlyOnceAndNeverFollowsAnotherLogin() = runTest {
+        val entered = CompletableDeferred<Unit>()
+        val resume = CompletableDeferred<Unit>()
+        val context = graph {
+            entered.complete(Unit)
+            resume.await()
+            events += "pass"
+        }
+        session.mutableState.value = SessionState.Initializing
+        val job = async { context.run(everything) }
+        entered.await()
+        session.mutableState.value = SessionState.SignedIn(user)
+        yield()
+        session.mutableState.value = SessionState.SignedIn(CurrentUser(123456, "Second session", null))
+        resume.complete(Unit)
+        job.await()
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun aColdWorkerDoesNotAdoptAnotherOwnerOrDemo() = runTest {
+        val context = graph {
+            session.mutableState.value = SessionState.SignedIn(CurrentUser(654321, "Other", null))
+        }
+        session.mutableState.value = SessionState.Initializing
+        context.run(everything)
+        assertTrue(events.isEmpty())
+        session.mutableState.value = SessionState.Initializing
+        gate.beforeAnswer = { session.mutableState.value = SessionState.SignedIn(user, demo = true) }
+        context.run(everything)
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun theOptInIsRecheckedAfterColdStart() = runTest {
+        val context = graph {
+            session.mutableState.value = SessionState.SignedIn(user)
+            gate.optedIn.value = false
+        }
+        session.mutableState.value = SessionState.Initializing
         context.run(everything)
         assertTrue(events.isEmpty())
     }

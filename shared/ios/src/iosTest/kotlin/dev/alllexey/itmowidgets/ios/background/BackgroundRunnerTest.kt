@@ -42,22 +42,58 @@ class BackgroundRunnerTest {
 
     @Test
     fun coldStartDoesNotSpendTheDigestBeforeTheSessionIsRead() = runTest {
-        val runner = runner(step("marks", period = 3.hours), awaitSession = { delay(1.seconds) })
+        session.value = SessionState.Initializing
+        val runner = runner(step("marks", period = 3.hours))
         val running = async { runner.run() }
         runCurrent()
         assertTrue(events.isEmpty())
         assertNull(stepLog.dueAt("marks"))
+        session.value = signedIn()
         assertEquals(StepResult.DONE, running.await().resultOf("marks"))
         assertEquals(listOf("marks", "settle", "reschedule"), events)
     }
 
     @Test
     fun initialSessionDelayIsPartOfTheDeadlineAndDoesNotAdvanceThePeriod() = runTest {
-        val runner = runner(step("marks", period = 3.hours), awaitSession = { awaitCancellation() })
+        session.value = SessionState.Initializing
+        val runner = runner(step("marks", period = 3.hours))
         assertEquals(StepResult.CUT, runner.run().resultOf("marks"))
         assertEquals(BackgroundRunner.DEADLINE, testScheduler.currentTime.milliseconds)
         assertEquals(listOf("reschedule"), events)
         assertNull(stepLog.dueAt("marks"))
+    }
+
+    @Test
+    fun aClosedLoginKeepsPendingPersonalChecksButAllowsWidgetCleanup() = runTest {
+        val personal = listOf(
+            RefreshStepKeys.SCHEDULE_CHANGES, RefreshStepKeys.MARKS, RefreshStepKeys.PAYMENTS, RefreshStepKeys.QR_PASS,
+        )
+        val runner = runner(step(RefreshStepKeys.WIDGET_SNAPSHOTS), *personal.map { step(it, period = 3.hours) }.toTypedArray())
+        val due = clock.now() - 1.hours
+        personal.forEach { stepLog.record(it, due, retries = 1) }
+        for (blocked in listOf(SessionState.SigningOut, SessionState.ReauthenticationRequired, SessionState.SignedOut)) {
+            events.clear()
+            session.value = blocked
+            val report = runner.run()
+            assertEquals(listOf(RefreshStepKeys.WIDGET_SNAPSHOTS, "settle", "reschedule"), events)
+            for (key in personal) {
+                assertEquals(StepResult.SKIPPED, report.resultOf(key))
+                assertEquals(due, stepLog.dueAt(key))
+                assertEquals(1, stepLog.retries(key))
+            }
+        }
+    }
+
+    @Test
+    fun replacingAnAccountInterruptsOnlyItsWorkAndLeavesTheNextRunUsable() = runTest {
+        val runner = runner(slowStep(RefreshStepKeys.MARKS, 3.hours, 2.seconds))
+        val started = async { runner.run() }
+        runCurrent()
+        session.value = signedIn(222222)
+        assertEquals(StepResult.SKIPPED, started.await().resultOf(RefreshStepKeys.MARKS))
+        assertNull(stepLog.dueAt(RefreshStepKeys.MARKS))
+        assertEquals(StepResult.DONE, runner.run().resultOf(RefreshStepKeys.MARKS))
+        assertEquals(clock.now() + 3.hours, stepLog.dueAt(RefreshStepKeys.MARKS))
     }
 
     @Test
@@ -323,11 +359,48 @@ class BackgroundRunnerTest {
     }
 
     @Test
+    fun aHintDuringInitializationWaitsForTheRestoredAccountWithinTheSameBudget() = runTest {
+        val runner = runner(step(RefreshStepKeys.MARKS, period = 3.hours))
+        session.value = SessionState.Initializing
+        val result = async { runner.runRequested(123456, false, setOf(MarkSource.SHEETS), false, request()) }
+        runCurrent()
+        assertTrue(events.isEmpty())
+        delay(1.seconds)
+        session.value = signedIn()
+        assertEquals(StepResult.DONE, result.await().resultOf(RefreshStepKeys.MARKS))
+        assertEquals(listOf("SHEETS", "settle"), events)
+        assertNull(stepLog.dueAt(RefreshStepKeys.MARKS))
+    }
+
+    @Test
+    fun aHintForAnAccountOtherThanTheRestoredOneIsDropped() = runTest {
+        val runner = runner(step(RefreshStepKeys.QR_PASS))
+        session.value = SessionState.Initializing
+        val result = async { runner.runRequested(123456, false, emptySet(), true, request()) }
+        runCurrent()
+        session.value = signedIn(222222)
+        assertTrue(result.await().steps.isEmpty())
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun initializationUsesTheRequestedDeadlineAndLeavesNoPendingRun() = runTest {
+        val runner = runner(step(RefreshStepKeys.QR_PASS))
+        session.value = SessionState.Initializing
+        val result = runner.runRequested(123456, false, emptySet(), true, request())
+        assertEquals(BackgroundRunner.DEADLINE, testScheduler.currentTime.milliseconds)
+        assertEquals(StepResult.CUT, result.resultOf(RefreshStepKeys.QR_PASS))
+        session.value = signedIn()
+        advanceUntilIdle()
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
     fun aRequestMustStillBeForThisNonDemoAccountAfterWaiting() = runTest {
         val runner = runner(step(RefreshStepKeys.MARKS), step(RefreshStepKeys.QR_PASS))
         val active = session.value
         for (invalid in listOf(
-            SessionState.Initializing, SessionState.SignedOut, SessionState.SigningOut,
+            SessionState.SignedOut, SessionState.SigningOut,
             SessionState.ReauthenticationRequired, SessionState.SignedIn(null), signedIn(222222), signedIn(demo = true),
         )) {
             session.value = invalid
@@ -399,13 +472,12 @@ class BackgroundRunnerTest {
     private fun runner(
         vararg steps: RefreshStep,
         log: AppLog = RecordingLog(),
-        awaitSession: suspend () -> Unit = {},
     ) = BackgroundRunner(
         steps = steps.toList(),
         stepLog = stepLog,
         reschedule = { events += "reschedule" },
         settle = { events += "settle" },
-        awaitSession = awaitSession,
+        sessions = session,
         clock = clock,
         log = log,
     )
