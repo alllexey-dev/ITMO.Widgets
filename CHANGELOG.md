@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- With a paired ITMO.Widgets agent, Android and iOS sync the selected sheet and calculation automatically.
+  Settings are shared across the account, not per agent. Scores, rows and manually selected classmates
+  stay local. Disconnecting the last agent clears the server copy. See [sheet scores](docs/features/sheet-scores.md#sync-boundary).
+
 - Pairing and Devices now understand optional agent checks. Existing connections keep their permissions.
   The shared client mirrors the private sheet settings, link audience preview, agent check and sport
   refusal messages, and the disabled session delivery pilot. No sign-in or credentials are sent by this change.

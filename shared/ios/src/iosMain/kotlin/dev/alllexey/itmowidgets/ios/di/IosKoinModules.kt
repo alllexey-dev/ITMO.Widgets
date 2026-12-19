@@ -27,6 +27,7 @@ import dev.alllexey.itmowidgets.feature.qr.di.qrIosModule
 import dev.alllexey.itmowidgets.feature.qr.di.qrModule
 import dev.alllexey.itmowidgets.feature.recordbook.di.recordbookIosModule
 import dev.alllexey.itmowidgets.feature.recordbook.di.recordbookModule
+import dev.alllexey.itmowidgets.feature.recordbook.di.sheetAutoSyncModule
 import dev.alllexey.itmowidgets.feature.requests.di.requestsModule
 import dev.alllexey.itmowidgets.feature.resources.di.resourcesIosModule
 import dev.alllexey.itmowidgets.feature.resources.di.resourcesModule
@@ -74,7 +75,7 @@ object IosKoinModules {
         settingsDataModule, settingsModule, settingsIosModule,
         // The recordbook graph with the BARS session on WebKit and the Keychain; the tab, the subject page
         // and `Мои баллы`.
-        recordbookModule, recordbookIosModule(platform),
+        recordbookModule, recordbookIosModule(platform), sheetAutoSyncModule,
         // The schedule and sport widgets' App Group timelines and the refresh port sport asks after a booking.
         scheduleWidgetIosModule, sportWidgetIosModule,
         // «Устройства» and pairing with its CryptoKit and LocalAuthentication ports, and the update offer on its iOS

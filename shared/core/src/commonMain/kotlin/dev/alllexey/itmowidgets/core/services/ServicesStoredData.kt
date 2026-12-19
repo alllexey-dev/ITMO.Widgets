@@ -6,17 +6,17 @@ import dev.alllexey.itmowidgets.shared.core.CoreStrings
 
 /**
  * One kind of data the ITMO.Widgets server keeps once the user is connected: [text] for a row of its own, [brief] for
- * the one-line list on the first-run step, joined with commas.
+ * the first-run summary. Data that requires a separately connected agent is explained in the full list.
  */
-data class StoredDatum(val icon: AppIcon, val text: UiText, val brief: UiText)
+data class StoredDatum(val icon: AppIcon, val text: UiText, val brief: UiText?)
 
 /**
  * What the server keeps, named once for «Сервер ITMO.Widgets», the consent sheet and the first-run step.
  *
  * **The list must match the Backend schema.** It mirrors the tables `users` (ISU, name, photo, birthday),
  * `user_groups`, `lessons`, `user_sport_lessons` with `sport_*_sign_entries` and `sport_attempts` with the devices'
- * attempt reports (the sport row), the private links of `resources` and `devices`. A new table with user data adds a
- * line here with its `services_stored_*` and `services_stored_*_short` strings.
+ * attempt reports (the sport row), private links, `sheet_sync` and `devices`. A new table with user data adds a
+ * line here with its `services_stored_*` string and a short name if it applies to a new account.
  */
 object ServicesStoredData {
     val items: List<StoredDatum> = listOf(
@@ -44,6 +44,11 @@ object ServicesStoredData {
             AppIcon.LINK,
             UiText.Res(CoreStrings.services_stored_links),
             UiText.Res(CoreStrings.services_stored_links_short),
+        ),
+        StoredDatum(
+            AppIcon.TABLE,
+            UiText.Res(CoreStrings.services_stored_sheets),
+            brief = null,
         ),
         StoredDatum(
             AppIcon.NOTIFICATION,

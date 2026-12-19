@@ -187,7 +187,7 @@
     <string name="delete_schedule">Schedule and sports</string>
     <string name="delete_schedule_text">Schedule on the server, sports bookings, waitlists and booking attempt results</string>
     <string name="delete_content">Links, reviews and votes</string>
-    <string name="delete_content_text">Private and unpublished links and reviews, all your votes</string>
+    <string name="delete_content_text">Private and unpublished links and reviews, votes and spreadsheet settings</string>
     <string name="delete_section_kept">Kept without your name</string>
     <string name="delete_reviews">Published reviews</string>
     <string name="delete_reviews_text">Become anonymous</string>

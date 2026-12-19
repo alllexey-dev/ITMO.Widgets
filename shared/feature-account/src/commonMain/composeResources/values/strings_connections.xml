@@ -197,7 +197,7 @@
     <string name="delete_schedule">Расписание и спорт</string>
     <string name="delete_schedule_text">Расписание на сервере, записи, очереди и итоги попыток записи на спорт</string>
     <string name="delete_content">Ссылки, отзывы и голоса</string>
-    <string name="delete_content_text">Личные и неопубликованные ссылки и отзывы, все ваши голоса</string>
+    <string name="delete_content_text">Личные и неопубликованные ссылки и отзывы, голоса и настройки таблиц</string>
     <string name="delete_section_kept">Останется без вашего имени</string>
     <string name="delete_reviews">Опубликованные отзывы</string>
     <string name="delete_reviews_text">Станут анонимными</string>

@@ -164,7 +164,8 @@ ITMO.Widgets (`ConnectionViewModel`):
   ([connected clients](features/connections.md)). Turning the switch on sends
   `PUT /api/users/me/consent` first, which enrolls the account on Backend.
 - `Что хранит сервер` opens a sheet (`ServicesStoredData`) that mirrors the
-  Backend tables, with a link to the server code.
+  Backend tables, with a link to the server code. Sheet settings appear here
+  with their condition: only while an agent is connected, never the scores.
 - `Удалить аккаунт ITMO.Widgets` is shown with the switch off too, since an
   account may remain from an earlier connection, and opens the account
   deletion (below). The site's `/delete-account` stays the public request page

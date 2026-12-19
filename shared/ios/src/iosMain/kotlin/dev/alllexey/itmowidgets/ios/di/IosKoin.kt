@@ -4,6 +4,7 @@ package dev.alllexey.itmowidgets.ios.di
 
 import dev.alllexey.itmowidgets.core.diagnostics.IosAppDiagnostics
 import dev.alllexey.itmowidgets.core.diagnostics.IosCrashHook
+import dev.alllexey.itmowidgets.feature.recordbook.di.startSheetAutoSync
 import dev.alllexey.itmowidgets.ios.IosPlatform
 import kotlin.concurrent.Volatile
 import kotlin.reflect.KClass
@@ -55,6 +56,7 @@ object IosKoin {
         }.koin
         started = koin
         IosCrashHook.install(koin.get<IosAppDiagnostics>())
+        koin.startSheetAutoSync()
         return true
     }
 

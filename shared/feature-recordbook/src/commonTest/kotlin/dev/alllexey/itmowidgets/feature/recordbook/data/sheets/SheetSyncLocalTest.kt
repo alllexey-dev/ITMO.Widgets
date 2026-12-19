@@ -1,15 +1,34 @@
 package dev.alllexey.itmowidgets.feature.recordbook.data.sheets
 
+import dev.alllexey.itmowidgets.client.AccessTokenSource
+import dev.alllexey.itmowidgets.client.BackendClient
+import dev.alllexey.itmowidgets.core.connections.AgentChanges
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
+import dev.alllexey.itmowidgets.core.demo.DemoMode
+import dev.alllexey.itmowidgets.core.platform.AppForeground
 import dev.alllexey.itmowidgets.core.resources.GoogleSheetUrl
 import dev.alllexey.itmowidgets.core.resources.ResourceScope
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.services.BackendGate
 import dev.alllexey.itmowidgets.core.session.CurrentUser
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
+import dev.alllexey.itmowidgets.core.session.SessionRepository
+import dev.alllexey.itmowidgets.core.session.SessionState
+import dev.alllexey.itmowidgets.core.session.SessionTokenStore
+import dev.alllexey.itmowidgets.core.testing.FakeAppForeground
 import dev.alllexey.itmowidgets.core.testing.FakeBackendGate
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
+import dev.alllexey.itmowidgets.core.testing.FakeSessionRepository
+import dev.alllexey.itmowidgets.core.testing.FakeSessionTokenStore
 import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
+import dev.alllexey.itmowidgets.feature.recordbook.di.sheetAutoSync
+import dev.alllexey.itmowidgets.feature.recordbook.di.startSheetAutoSync
+import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.StudyHalf
+import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookPeriod
+import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookProgram
+import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookSubject
+import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.BlankPolicy
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.KeyKind
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.RemoteSheet
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.RemoteSheets
@@ -18,6 +37,9 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetCheck
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetColumnRef
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetFormula
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetGrid
+import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetNode
+import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetOp
+import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetProjection
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetReading
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetRowMatch
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetStatus
@@ -35,7 +57,10 @@ import dev.alllexey.itmowidgets.testkit.fakeFileSystemOf
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
+import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -48,15 +73,21 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import okio.ForwardingFileSystem
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 
 /** Two independent local files, a synthetic workbook and one in-memory authoritative snapshot. */
 class SheetSyncLocalTest {
@@ -165,12 +196,234 @@ class SheetSyncLocalTest {
         return SheetSyncReply.Snapshot(snapshot(step))
     }
 
+    private val sessions = MutableStateFlow<SessionState>(SessionState.SignedIn(CurrentUser(owner, null, null)))
+    private val tokens = FakeSessionTokenStore()
+
     private fun automatic(
         phone: SheetScoresRepositoryImpl,
+        lookup: (SheetSyncKey) -> ResourceScope? = scopes::get,
+        read: suspend (SheetProjection) -> SheetWorkbook? = {
+            downloads += it.sheetId
+            books[it.sheetId]
+        },
         exchange: suspend (SheetSyncStep) -> SheetSyncReply? = { answer(it) },
-    ) = SheetConnectionSync(phone, gate, demo, exchange, { scopes }) {
-        downloads += it.sheetId
-        books[it.sheetId]
+    ) = SheetConnectionSync(phone, gate, demo, sessions, tokens, SheetSyncExchange(exchange)) {
+        object : SheetSyncInputs {
+            override suspend fun scope(key: SheetSyncKey) = lookup(key)
+            override suspend fun workbook(choice: SheetProjection) = read(choice)
+        }
+    }
+
+    private inner class Subjects : RecordbookRepository {
+        val terms = mutableListOf<Pair<Long, Int>>()
+        override suspend fun getPrograms() = AppResult.Success(listOf(RecordbookProgram(9, "Study", listOf(
+            RecordbookPeriod("2026/2027", 3, 2, true), RecordbookPeriod("2025/2026", 2, 1, false),
+        ))))
+        override suspend fun getSubjects(programId: Long, semester: Int): AppResult<List<RecordbookSubject>> {
+            terms += programId to semester
+            return AppResult.Success(listOf(scope, second).map {
+                RecordbookSubject(it.subjectName, it.subjectId, 881, "test", null, null, null, null, false, null)
+            })
+        }
+        override suspend fun getControls(entryId: Long) = error("no details needed")
+    }
+
+    @Test fun theRealClientSendsOnlyCalculationInputsAndAcceptsTheReturnedSnapshot() = runTest(dispatcher) {
+        val local = phone()
+        val cell = SheetNode.Cell(SheetCellRef(42, SheetColumnRef("Total", 1)))
+        val node = SheetNode.Round(SheetNode.Apply(SheetOp.MULTIPLY, listOf(cell, SheetNode.Number(0.5))), 1)
+        val pick = SheetTotalPick(
+            SheetFormula.Computed(node, BlankPolicy.IGNORE_BLANK_INPUTS), TotalChoice.AI,
+            SheetReading("36", SheetStatus.OK, "81"), other.formula, "Private summary",
+        )
+        assertIs<AppResult.Success<Unit>>(local.connect(scope, url.tabUrl(42), row, pick, null))
+        val first = assertNotNull(local.beginSync())
+        val upload = assertNotNull(local.applySync(first, snapshot(first), scopes, books))
+        val choice = assertIs<SheetSyncAction.Upload>(upload.write).choice
+        val server = MockEngine { request ->
+            assertEquals(HttpMethod.Put, request.method)
+            assertEquals("/api/sheets/connections/71/2026-1", request.url.encodedPath)
+            assertEquals("\"$generation:0\"", request.headers[HttpHeaders.IfMatch])
+            val body = (request.body as TextContent).text
+            for (privateText in listOf("Total", "Other", "Synthetic", "Local subject", "Private summary", "rowKey", "baseline")) {
+                assertFalse(privateText in body)
+            }
+            val connection = Json.parseToJsonElement(body).jsonObject.getValue("connection").jsonObject
+            assertEquals(setOf("format", "sheetId", "tabGid", "keyColumn", "choice", "formula", "official"), connection.keys)
+            respond(
+                """{"success":true,"data":{"enabled":true,"generation":"$generation","revision":1,
+                    "entries":[{"subjectId":71,"periodKey":"2026-1","connection":$connection}]}}""",
+                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+        try {
+            val adapter = exchangeOver(server)
+            val remote = assertIs<SheetSyncReply.Snapshot>(adapter.exchange(upload)).sheets
+            assertEquals(RemoteSheet.Live(choice), remote.entries[key])
+            assertNull(local.applySync(upload, remote, scopes, books))
+            assertEquals(SheetSyncIndex.Kind.CONFIRMED, SheetSyncIndex.decode(store("a").read()?.sync)?.marks?.single()?.kind)
+            assertEquals(1, server.requestHistory.size)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test fun aDeleteDoesNotRetryAConflictOrRunInDemoOrWithoutServices() = runTest(dispatcher) {
+        val local = phone()
+        local.save()
+        local.sync()
+        local.disconnect(scope)
+        val first = assertNotNull(local.beginSync())
+        val delete = assertNotNull(local.applySync(first, snapshot(first), scopes, books))
+        val server = MockEngine { request ->
+            assertEquals(HttpMethod.Delete, request.method)
+            assertEquals("\"$generation:1\"", request.headers[HttpHeaders.IfMatch])
+            respond("", HttpStatusCode.Conflict)
+        }
+        try {
+            val adapter = exchangeOver(server)
+            demo.active.value = true
+            assertNull(adapter.exchange(delete))
+            demo.active.value = false
+            gate.optedIn.value = false
+            assertNull(adapter.exchange(delete))
+            assertTrue(server.requestHistory.isEmpty())
+            gate.optedIn.value = true
+            assertEquals(SheetSyncReply.Conflict, adapter.exchange(delete))
+            assertEquals(1, server.requestHistory.size)
+        } finally {
+            server.close()
+        }
+    }
+
+    private fun exchangeOver(server: MockEngine): SheetSyncExchange = BackendSheetSyncExchange(
+        BackendClient("https://backend.invalid", AccessTokenSource { null }, server).sheetConnections,
+        demo, gate, AppDispatchers(dispatcher, dispatcher, dispatcher),
+    )
+
+    @Test fun theAppGraphRestoresOnlyAfterLoginAndPairingAndStopsOnLogout() = runTest(dispatcher) {
+        val foreground = FakeAppForeground()
+        val network = MutableStateFlow(true)
+        val session = FakeSessionRepository(SessionState.Initializing)
+        val a = phone()
+        a.save()
+        a.save(second)
+        a.sync()
+        val paired = generation
+        val remote = entries.toMap()
+        generation = null
+        revision = 0
+        entries.clear()
+        val b = phone("b")
+        b.save(match = row.copy(key = "654321"))
+        val subject = Subjects()
+        val app = koinApplication {
+            modules(module {
+                single<CoroutineScope> { backgroundScope }
+                single<SessionRepository> { session }
+                single<SessionTokenStore> { tokens }
+                single<AppForeground> { foreground }
+                single<AgentChanges> { AgentChanges { refresh } }
+                single<DemoMode> { demo }
+                single<BackendGate> { gate }
+                single<RecordbookRepository> { subject }
+                single { b }
+                single { PublicSheetClient(http, Url("https://sheet.invalid/"), demo, AppDispatchers(dispatcher, dispatcher, dispatcher)) }
+                single { SheetSyncExchange(::answer) }
+                sheetAutoSync { network }
+            })
+        }
+        try {
+            app.koin.startSheetAutoSync()
+            app.koin.startSheetAutoSync()
+            testScheduler.runCurrent()
+            assertTrue(calls.isEmpty())
+            session.mutableState.value = sessions.value
+            refresh.emit(Unit)
+            testScheduler.runCurrent()
+            assertTrue(calls.isEmpty())
+            assertEquals(0, network.subscriptionCount.value)
+            foreground.comeBack()
+            testScheduler.runCurrent()
+            assertEquals(listOf("read"), calls)
+            assertTrue(subject.terms.isEmpty())
+            assertTrue(engine.requestHistory.isEmpty())
+
+            generation = paired
+            entries.putAll(remote)
+            revision = 2L
+            refresh.emit(Unit)
+            val scores = b.observe().first { it.size == 2 }
+            assertEquals("654321", scores.single { it.scope == scope }.rowKey)
+            assertEquals("72", scores.single { it.scope == second }.baseline)
+            assertEquals(listOf(9L to 3), subject.terms)
+            assertEquals(listOf("42"), engine.requestHistory.map { it.url.parameters["gid"] })
+            assertEquals(listOf("read", "read"), calls)
+            network.value = false
+            testScheduler.runCurrent()
+            network.value = true
+            testScheduler.runCurrent()
+            foreground.comeBack()
+            testScheduler.runCurrent()
+            assertEquals(List(4) { "read" }, calls)
+            assertEquals(1, engine.requestHistory.size)
+            assertEquals(1, subject.terms.size)
+
+            session.mutableState.value = SessionState.SigningOut
+            testScheduler.runCurrent()
+            refresh.emit(Unit)
+            foreground.comeBack()
+            testScheduler.runCurrent()
+            assertEquals(4, calls.size)
+        } finally {
+            app.close()
+        }
+    }
+
+    @Test fun onlyReferencedTabsAreReadAndACancelledProofDoesNotFetchTheNextTab() = runTest(dispatcher) {
+        val a = phone()
+        a.save()
+        val score = a.observe().first().single().copy(
+            formula = SheetFormula.Direct(SheetCellRef(7, SheetColumnRef("Total", 1))),
+            official = SheetFormula.Direct(SheetCellRef(11, SheetColumnRef("Other", 2))),
+        )
+        val choice = assertNotNull(SheetProjection.project(score, owner))
+        val client = PublicSheetClient(http, Url("https://sheet.invalid/"), demo, AppDispatchers(dispatcher, dispatcher, dispatcher))
+        val reader = SheetSyncReader(Subjects(), client) { true }
+        val book = assertNotNull(reader.workbook(choice))
+        assertEquals("72", choice.restore(owner, scope, book, clock.now())?.baseline)
+        assertNotNull(reader.workbook(choice))
+        assertEquals(listOf("42", "7", "11"), engine.requestHistory.map { it.url.parameters["gid"] })
+        val interrupted = SheetSyncReader(Subjects(), client) { engine.requestHistory.size < 4 }
+        assertNull(interrupted.workbook(choice))
+        assertEquals(4, engine.requestHistory.size)
+    }
+
+    @Test fun onlyTheSameSignedInOwnerMayFinishTheWorkbookRead() = runTest(dispatcher) {
+        val a = phone()
+        a.save()
+        val waiting = CompletableDeferred<Unit>()
+        backgroundScope.launch {
+            automatic(a, read = { waiting.await(); books[it.sheetId] }).run(refresh)
+        }
+        tokens.signedIn = false
+        testScheduler.runCurrent()
+        tokens.signedIn = true
+        sessions.value = SessionState.SignedIn(CurrentUser(654321, null, null))
+        testScheduler.runCurrent()
+        sessions.value = SessionState.SignedIn(CurrentUser(owner, null, null), demo = true)
+        testScheduler.runCurrent()
+        assertTrue(calls.isEmpty())
+        sessions.value = SessionState.SignedIn(CurrentUser(owner, null, null))
+        testScheduler.runCurrent()
+        sessions.value = SessionState.SigningOut
+        waiting.complete(Unit)
+        testScheduler.runCurrent()
+        assertEquals(listOf("read"), calls)
+        assertTrue(entries.isEmpty())
+        sessions.value = SessionState.SignedIn(CurrentUser(owner, null, null))
+        testScheduler.runCurrent()
+        assertEquals(listOf("read", "read", "save"), calls)
     }
 
     @Test fun aPairedAgentNeedsNoSeparateActionToSyncConnectEditOrRemove() = runTest(dispatcher) {
@@ -278,10 +531,10 @@ class SheetSyncLocalTest {
         a.save()
         a.connect(second, another.tabUrl(42), row, total, null)
         backgroundScope.launch {
-            SheetConnectionSync(a, gate, demo, { answer(it) }, { error("no restoration needed") }) {
+            automatic(a, lookup = { error("no restoration needed") }, read = {
                 downloads += it.sheetId
                 more[it.sheetId]
-            }.run(refresh)
+            }).run(refresh)
         }
         testScheduler.runCurrent()
         assertEquals(listOf("read", "save", "save"), calls)
@@ -411,10 +664,10 @@ class SheetSyncLocalTest {
         val a = phone()
         val ready = CompletableDeferred<Unit>()
         backgroundScope.launch {
-            SheetConnectionSync(a, gate, demo, { answer(it) }, { scopes }) {
+            automatic(a, read = {
                 ready.await()
                 books[it.sheetId]
-            }.run(refresh)
+            }).run(refresh)
         }
         testScheduler.runCurrent()
         a.save()
@@ -446,10 +699,10 @@ class SheetSyncLocalTest {
         val a = phone()
         val ready = CompletableDeferred<Unit>()
         backgroundScope.launch {
-            SheetConnectionSync(a, gate, demo, { answer(it) }, { scopes }) {
+            automatic(a, read = {
                 ready.await()
                 books[it.sheetId]
-            }.run(refresh)
+            }).run(refresh)
         }
         testScheduler.runCurrent()
         a.save()
