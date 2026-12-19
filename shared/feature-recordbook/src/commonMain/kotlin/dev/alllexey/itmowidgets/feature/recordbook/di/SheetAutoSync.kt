@@ -56,10 +56,9 @@ internal fun Module.sheetAutoSync(network: Scope.() -> Flow<Boolean> = Scope::sh
             ) { allowed -> SheetSyncReader(recordbook, client, allowed) }
             val refresh = merge(
                 foreground.returns(),
-                get<AgentChanges>().changes(),
                 network().distinctUntilChanged().drop(1).filter { it }.map { },
             )
-            sync.run(refresh)
+            sync.run(get<AgentChanges>().changes(), refresh)
         }
     } onClose { it?.cancel() }
 }

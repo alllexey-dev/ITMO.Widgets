@@ -348,6 +348,13 @@ class SheetSyncLocalTest {
             assertEquals(listOf("read"), calls)
             assertTrue(subject.terms.isEmpty())
             assertTrue(engine.requestHistory.isEmpty())
+            foreground.comeBack()
+            testScheduler.runCurrent()
+            network.value = false
+            testScheduler.runCurrent()
+            network.value = true
+            testScheduler.runCurrent()
+            assertEquals(listOf("read"), calls, "No repeated probes while the account has no agent")
 
             generation = paired
             entries.putAll(remote)
@@ -443,7 +450,7 @@ class SheetSyncLocalTest {
         assertEquals(listOf(url.spreadsheetId), downloads)
         a.refresh(scope)
         testScheduler.runCurrent()
-        assertEquals(listOf("read", "read", "read", "save"), calls)
+        assertEquals(listOf("read", "read", "save"), calls)
         a.changeTotal(scope, row, other, null)
         testScheduler.runCurrent()
         assertEquals(2L, revision)
@@ -451,7 +458,7 @@ class SheetSyncLocalTest {
         a.disconnect(scope)
         testScheduler.runCurrent()
         assertTrue(entries.isEmpty())
-        assertEquals(listOf("read", "save", "read", "delete"), calls.takeLast(4))
+        assertEquals(listOf("read", "read", "save", "save", "delete"), calls)
         assertEquals(2, downloads.size)
     }
 
@@ -489,6 +496,9 @@ class SheetSyncLocalTest {
         testScheduler.runCurrent()
         assertEquals("66", a.observe().first().single().value)
         assertTrue(entries.isEmpty())
+        // The last snapshot lets the phone try the PUT directly. It got as far as
+        // verifying the workbook before the Backend transport failed.
+        assertEquals(1, downloads.size)
         offline = false
         refresh.emit(Unit)
         testScheduler.runCurrent()
@@ -496,7 +506,7 @@ class SheetSyncLocalTest {
         testScheduler.runCurrent()
         assertEquals(listOf("read", "read", "save", "read"), calls)
         assertEquals(1L, revision)
-        assertEquals(1, downloads.size)
+        assertEquals(2, downloads.size)
     }
 
     @Test fun automaticSyncHonoursServicesDemoAndAccountChangesBetweenResponses() = runTest(dispatcher) {
@@ -562,7 +572,7 @@ class SheetSyncLocalTest {
         testScheduler.runCurrent()
         a.save()
         testScheduler.runCurrent()
-        assertEquals(listOf("read", "read", "conflict", "read"), calls)
+        assertEquals(listOf("read", "conflict", "read"), calls)
         assertEquals(1L, revision)
         assertEquals(other.formula, a.observe().first().single().formula)
         assertEquals("81", a.observe().first().single().baseline)
@@ -581,7 +591,7 @@ class SheetSyncLocalTest {
         testScheduler.runCurrent()
         a.save()
         testScheduler.runCurrent()
-        assertEquals(listOf("read", "read", "conflict", "read"), calls)
+        assertEquals(listOf("read", "conflict", "read"), calls)
         assertEquals(0L, revision)
         assertEquals("66", a.observe().first().single().value)
     }
@@ -607,7 +617,7 @@ class SheetSyncLocalTest {
         testScheduler.runCurrent()
         assertEquals(scopes.keys, entries.keys)
         assertEquals(2L, revision)
-        assertEquals(listOf("read", "read", "conflict", "read", "save"), calls)
+        assertEquals(listOf("read", "conflict", "read", "save"), calls)
         b.sync()
         assertEquals(2, b.observe().first().size)
     }
@@ -989,16 +999,42 @@ class SheetSyncLocalTest {
         }
     }
 
-    @Test fun anAmbiguousEditAndAnUnconfirmedFirstWriteCannotDeleteRemoteChoices() = runTest(dispatcher) {
+    @Test fun disconnectWhileTheFirstUploadIsInFlightRemovesItAfterConfirmation() = runTest(dispatcher) {
         val a = phone()
         a.save()
         val get = assertNotNull(a.beginSync())
         val first = assertNotNull(a.applySync(get, snapshot(get), scopes, books))
         a.disconnect(scope)
+        // A read before the delayed commit must not consume the intent, even across a restart.
+        phone().sync()
+        assertEquals(0L, revision)
         send(first)
         assertNull(a.applySync(first, snapshot(first), scopes, books))
         phone().sync()
-        assertTrue(key in entries)
+        assertTrue(entries.isEmpty())
+        assertTrue(phone().observe().first().isEmpty())
+        assertEquals(2L, revision)
+    }
+
+    @Test fun withdrawingAnUploadDoesNotDeleteADifferentChoice() = runTest(dispatcher) {
+        val a = phone()
+        a.save()
+        val get = assertNotNull(a.beginSync())
+        assertNotNull(a.applySync(get, snapshot(get), scopes, books))
+        a.disconnect(scope)
+        val otherDevice = phone("other")
+        otherDevice.connect(scope, url.tabUrl(42), row, other, null)
+        otherDevice.sync()
+        val saved = entries.getValue(key)
+        phone().sync()
+        assertEquals(1L, revision)
+        assertEquals(saved, entries[key])
+    }
+
+    @Test fun anAmbiguousEditCannotDeleteRemoteChoices() = runTest(dispatcher) {
+        val a = phone()
+        a.save()
+        a.sync()
 
         val b = phone("b")
         b.sync(SheetSyncMode.RESTORE)

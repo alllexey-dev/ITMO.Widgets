@@ -22,6 +22,7 @@ import dev.alllexey.itmowidgets.feature.connections.domain.HpkeSender
 import io.ktor.client.engine.HttpClientEngine
 import kotlin.test.Test
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineScope
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
 import org.koin.test.verify.verify
@@ -44,6 +45,7 @@ class ConnectionsModuleTest {
                 BackendGate::class,
                 DemoMode::class,
                 AppDispatchers::class,
+                CoroutineScope::class,
                 AcademicTimeProvider::class,
                 SavedStateHandle::class,
                 MyItmoClient::class,

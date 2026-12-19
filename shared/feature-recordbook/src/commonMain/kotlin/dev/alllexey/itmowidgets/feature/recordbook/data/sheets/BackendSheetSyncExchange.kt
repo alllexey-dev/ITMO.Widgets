@@ -12,6 +12,7 @@ import dev.alllexey.itmowidgets.client.sheets.SheetConnectionsApi
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
 import dev.alllexey.itmowidgets.core.services.BackendGate
+import dev.alllexey.itmowidgets.feature.recordbook.data.RecordbookStoreJson
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.BlankPolicy
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.ProjectedFormula
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.ProjectedNode
@@ -24,6 +25,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetSyncContex
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetSyncKey
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.TotalChoice
 import kotlinx.coroutines.withContext
+import okio.ByteString.Companion.encodeUtf8
 
 /** One request per step. Only a verified projection crosses the boundary, never the local score file. */
 internal class BackendSheetSyncExchange(
@@ -65,6 +67,10 @@ private fun SheetConnections.toSnapshot(step: SheetSyncStep) = RemoteSheets(
     },
     complete = true,
 )
+
+/** Local only: remember an upload withdrawn before its reply, without saving a second copy of the choice. */
+internal fun SheetProjection.uploadFingerprint(): String =
+    RecordbookStoreJson.encodeToString(PutSheetConnectionRequest(toWire())).encodeUtf8().sha256().hex()
 
 private fun SheetProjection.toWire() = SheetConnection(
     format, sheetId, linkId, tabGid, keyColumn, SheetConnectionChoice.valueOf(choice.name),

@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.alllexey.itmowidgets.core.connections.PairLink
 import dev.alllexey.itmowidgets.core.result.AppError
+import dev.alllexey.itmowidgets.core.session.SessionRepository
+import dev.alllexey.itmowidgets.core.session.SessionState
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
@@ -34,10 +36,17 @@ import dev.alllexey.itmowidgets.feature.connections.domain.PairingRequest
 import dev.alllexey.itmowidgets.feature.connections.domain.PairingResult
 import dev.alllexey.itmowidgets.feature.connections.domain.PairingSealer
 import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
+import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -65,6 +74,8 @@ class PairingViewModel(
     private val devices: DevicesRepository,
     private val logins: ItmoLoginsRepository,
     private val time: AcademicTimeProvider,
+    private val sessions: SessionRepository,
+    private val appScope: CoroutineScope,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<PairingUiState>(PairingUiState.Input(handle[KEY_TEXT] ?: ""))
     val uiState: StateFlow<PairingUiState> = _uiState.asStateFlow()
@@ -496,6 +507,7 @@ class PairingViewModel(
             session = ItmoSessionRef(session.sid, session.expiresAt),
             granted = granted,
         )
+        val owner = sessions.state.value
         return when (val approved = pairing.approve(opened, approval)) {
             is PairingResult.Failure -> {
                 // The new session reached nobody; end it so it does not linger on id.itmo.ru.
@@ -504,7 +516,7 @@ class PairingViewModel(
             }
             is PairingResult.Success -> {
                 previous?.itmo?.sid?.takeIf { it != session.sid }?.let { logins.end(listOf(it)) }
-                devices.refresh()
+                refreshAfterApproval(opened, approved.value, owner)
                 done(opened, session)
             }
         }
@@ -549,12 +561,38 @@ class PairingViewModel(
             session = null,
             granted = if (opened.protocol >= 2) granted(opened) else null,
         )
+        val owner = sessions.state.value
         _uiState.value = when (val approved = pairing.approve(opened, approval)) {
             is PairingResult.Failure -> pairingFailure(approved.error)
             is PairingResult.Success -> {
-                devices.refresh()
+                refreshAfterApproval(opened, approved.value, owner)
                 done(opened, null)
             }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun refreshAfterApproval(opened: PairingRequest, id: Uuid, owner: SessionState) {
+        if (opened.client != ClientType.AGENT || opened.kind != PairingKind.CONNECT) {
+            devices.refresh()
+            return
+        }
+        if (owner !is SessionState.SignedIn || owner.demo) return
+        // The agent claims every two seconds. Only then is it listed. Outlive the sheet, not the phone's session.
+        val state = sessions.state
+        val repository = devices
+        fun listed() = repository.devices.value?.connections.orEmpty().any { it.id == id }
+        appScope.launch {
+            state.mapLatest { current ->
+                if (current !== owner) return@mapLatest
+                // One fallback for a slow claim, only if the new connection is still absent.
+                for (wait in listOf(3.seconds, 6.seconds)) {
+                    delay(wait)
+                    if (state.value !== owner || listed()) break
+                    repository.refresh()
+                    if (listed()) break
+                }
+            }.first()
         }
     }
 
