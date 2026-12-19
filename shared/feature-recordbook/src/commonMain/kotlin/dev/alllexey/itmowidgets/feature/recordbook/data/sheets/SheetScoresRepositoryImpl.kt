@@ -263,6 +263,7 @@ class SheetScoresRepositoryImpl(
         scope: suspend (SheetSyncKey) -> ResourceScope?,
         workbook: suspend (SheetProjection) -> SheetWorkbook?,
         mode: SheetSyncMode = SheetSyncMode.REGULAR,
+        retry: SheetSyncKey? = null,
     ): SheetSyncStep? {
         if (remote == null || remote.context.ownerIsu != step.owner || remote.context.session != step.session) return null
         // A write can never start a new generation. Get a fresh snapshot after a generation conflict.
@@ -272,7 +273,7 @@ class SheetScoresRepositoryImpl(
             state.value ?: return null
         }
         val update = withContext(dispatchers.default) {
-            reconcileSheets(before.scores, before.sync, remote, mode, scope, workbook, clock.now())
+            reconcileSheets(before.scores, before.sync, remote, mode, scope, workbook, clock.now(), retry)
         } ?: return null
         return lock.withLock {
             if (ticket !== step || state.value !== before || !isCurrent(step.session, step.owner)) return@withLock null

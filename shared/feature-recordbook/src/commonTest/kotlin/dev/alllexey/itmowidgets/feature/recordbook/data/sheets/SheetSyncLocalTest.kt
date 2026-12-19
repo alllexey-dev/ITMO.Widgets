@@ -333,6 +333,80 @@ class SheetSyncLocalTest {
         assertEquals("66", a.observe().first().single().value)
     }
 
+    @Test fun aSecondPhoneSavingAnotherSubjectCannotSilentlyCancelMyNewChoice() = runTest(dispatcher) {
+        val a = phone()
+        val b = phone("b")
+        var intervened = false
+        backgroundScope.launch {
+            automatic(a) { request ->
+                if (!intervened && request.write != null) {
+                    intervened = true
+                    b.sync()
+                    b.save(second)
+                    b.sync()
+                    calls += "conflict"
+                    SheetSyncReply.Conflict
+                } else answer(request)
+            }.run(refresh)
+        }
+        testScheduler.runCurrent()
+        a.save()
+        testScheduler.runCurrent()
+        assertEquals(scopes.keys, entries.keys)
+        assertEquals(2L, revision)
+        assertEquals(listOf("read", "read", "conflict", "read", "save"), calls)
+        b.sync()
+        assertEquals(2, b.observe().first().size)
+    }
+
+    @Test fun aConcurrentChangeToAnotherSubjectCannotReconnectTheOneIJustRemoved() = runTest(dispatcher) {
+        val a = phone()
+        val b = phone("b")
+        a.save()
+        a.sync()
+        b.sync()
+        var intervened = false
+        backgroundScope.launch {
+            automatic(a) { request ->
+                if (!intervened && request.write is SheetSyncAction.DeleteRemote) {
+                    intervened = true
+                    b.save(second)
+                    b.sync()
+                    SheetSyncReply.Conflict
+                } else answer(request)
+            }.run(refresh)
+        }
+        testScheduler.runCurrent()
+        a.disconnect(scope)
+        testScheduler.runCurrent()
+        assertEquals(setOf(second.subjectId), entries.keys.map { it.subjectId }.toSet())
+        assertEquals(3L, revision)
+        assertEquals(second, a.observe().first().single().scope)
+    }
+
+    @Test fun anUnrelatedConflictStillDoesNotReplayAnInitialImport() = runTest(dispatcher) {
+        val a = phone()
+        val b = phone("b")
+        a.save()
+        var writes = 0
+        backgroundScope.launch {
+            automatic(a) { request ->
+                if (request.write != null && writes++ == 0) {
+                    b.sync()
+                    b.save(second)
+                    b.sync()
+                    SheetSyncReply.Conflict
+                } else answer(request)
+            }.run(refresh)
+        }
+        testScheduler.runCurrent()
+        refresh.emit(Unit)
+        testScheduler.runCurrent()
+        assertEquals(1, writes)
+        assertFalse(key in entries)
+        assertEquals(1L, revision)
+    }
+
     @Test fun aReplacementDuringVerificationDoesNotSendTheSupersededChoice() = runTest(dispatcher) {
         val a = phone()
         val ready = CompletableDeferred<Unit>()

@@ -299,8 +299,12 @@ does not reuse receipts, pending edits or attempts from the previous one.
   next revision contains one expected edit, a different edit with the same
   condition could not have committed and can safely be staged again.
 - After HTTP 200 replan from its snapshot. On revision conflict (409) GET
-  a fresh snapshot. If the revision advanced, accept the server's choice
-  for the attempted key and leave other unsent edits pending. Restoration
+  a fresh snapshot. If only one revision elapsed and the two snapshots
+  prove another subject changed, replan the rejected explicit edit once
+  against the new snapshot. Never do this for startup imports, a lost
+  answer, a changed generation or a change to the same subject. Otherwise
+  accept the server's choice for the attempted key and leave other unsent
+  edits pending. Restoration
   must verify the workbook and starts a fresh baseline without notification.
   Only a previously confirmed, unedited choice can be deleted by absence
   from an authoritative snapshot.

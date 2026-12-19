@@ -81,6 +81,7 @@ internal suspend fun reconcileSheets(
     scope: suspend (SheetSyncKey) -> ResourceScope?,
     workbook: suspend (SheetProjection) -> SheetWorkbook?,
     now: Instant,
+    retry: SheetSyncKey?,
 ): SheetSyncUpdate? {
     val context = remote.context
     if (!remote.usable()) return null
@@ -101,6 +102,14 @@ internal suspend fun reconcileSheets(
     val marks = indexed.associateByTo(linkedMapOf()) { it.key }
     val local = scores.associateByTo(linkedMapOf()) { SheetSyncKey(it.scope.subjectId, it.scope.periodKey) }
     if (local.size != scores.size || marks.size != indexed.size) return null
+    // Only the rejected edit from this exact revision can be retried. Never
+    // restart an initial import after another phone has touched the account.
+    if (retry != null && old != null) {
+        val edit = marks[retry]
+        if (edit?.baseRevision == old.revision && edit.kind != Kind.IMPORT) {
+            marks[retry] = edit.copy(baseRevision = null)
+        }
+    }
     // A restore-only pass can be the first sight of this generation. Remember
     // import candidates now, but let only a later writable pass upload them.
     val initial = remote.revision == 0L && (old == null || mode == SheetSyncMode.FIRST_AGENT)

@@ -58,6 +58,7 @@ internal class SheetConnectionSync(
     private suspend fun synchronize() {
         if (demo.isActive() || !backend.mayCallBackend()) return
         var step = scores.beginSync() ?: return
+        var basedOn: RemoteSheets? = null
         var rejected: SheetSyncAction.Write? = null
         var scopes: Map<SheetSyncKey, ResourceScope>? = null
         val unavailable = mutableSetOf<SheetProjection>()
@@ -84,8 +85,16 @@ internal class SheetConnectionSync(
                     if (step.write == null && rejected?.edit?.context == remote.context &&
                         rejected.edit.baseRevision == remote.revision
                     ) return
+                    val retry = if (step.write == null) rejected?.edit?.key?.takeIf { key ->
+                        // A single, demonstrable change to a different subject did not
+                        // supersede this explicit edit. A lost response is not a rejection.
+                        val before = basedOn ?: return@takeIf false
+                        before.context == remote.context && remote.revision - before.revision == 1L &&
+                            before.entries[key] == remote.entries[key] && before.entries != remote.entries
+                    } else null
                     step = scores.applySync(
                         step, remote,
+                        retry = retry,
                         scope = { key ->
                             if (scopes == null && allowed(step)) scopes = attempt { subjects() }.orEmpty()
                             scopes?.get(key)
@@ -97,6 +106,7 @@ internal class SheetConnectionSync(
                             book?.takeIf { allowed(step) }
                         },
                     ) ?: return
+                    basedOn = remote
                 }
             }
         }

@@ -44,9 +44,12 @@ A possibly delivered change can retry only with its original condition.
 If another key demonstrably won that exact revision, the losing request
 can no longer commit. Its edit becomes unsent again. A missing workbook
 does not block a verified choice for a different subject.
-On a stale write, read again and accept the server's choice for that
-key. Other unsent edits keep their turn. Never merge an incomplete
-snapshot or one with an unknown format.
+On an explicit conflict, read again. Replan a rejected user edit once
+if both snapshots prove only a different subject changed in the single
+intervening revision. Never restart an initial import this way. For the
+same key, or when in doubt, accept the server's choice. Other unsent
+edits keep their turn. Never merge an incomplete snapshot or one with
+an unknown format.
 
 **Revocation.** Revoking the last paired official agent clears the generation
 and the server snapshot. Drop receipts and pending edits, never local
