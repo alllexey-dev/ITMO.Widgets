@@ -30,7 +30,7 @@
     <string name="me_about">About</string>
     <string name="me_isu_site">ISU website</string>
     <string name="me_isu_site_subtitle">Your account at isu.ifmo.ru</string>
-    <string name="my_contacts_subtitle">Stored in ISU and visible to ITMO students and staff</string>
+    <string name="my_contacts_subtitle">ITMO students and staff can see your ISU contacts. “Who can see” does not apply to them.</string>
     <string name="my_contacts_add">Add contact</string>
     <string name="my_contacts_open_isu">Open in ISU</string>
     <string name="my_contacts_empty_title">No contacts</string>

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
@@ -97,6 +98,21 @@ class MyContactsScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "+w320dp-h360dp")
+    fun aShortWindowWrapsTheVisibilityNoteAndKeepsContactsReachable() = runComposeUiTest {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.5f)) {
+                ItmoTheme { MyContactsScreen(MyContactsUiState(MyContactsStatus.Ready(ROWS, true)), MyContactsActions()) }
+            }
+        }
+
+        onNodeWithText(VISIBILITY).assertIsDisplayed()
+        assertNoTextOverflow()
+        onNodeWithTag(MyContactsTestTags.LIST).performScrollToNode(hasTestTag(MyContactsTestTags.OPEN_ISU))
+        onNodeWithTag(MyContactsTestTags.OPEN_ISU).assertIsDisplayed()
+    }
+
+    @Test
     fun everyStateThatIsNoListHasItsWayOut() = runComposeUiTest {
         var state by mutableStateOf(MyContactsUiState(MyContactsStatus.Loading))
         val calls = mutableListOf<String>()
@@ -127,7 +143,7 @@ class MyContactsScreenTest {
     }
 
     private companion object {
-        const val VISIBILITY = "Хранятся в ИСУ, их видят студенты и сотрудники ИТМО"
+        const val VISIBILITY = "Контакты из ИСУ видны студентам и сотрудникам ИТМО. Настройка «Кто видит» на них не влияет."
         val ROWS = listOf(
             MyContactRow("1001", MyContactKind.EMAIL, "anna@example.com"),
             MyContactRow("TELEGRAM", MyContactKind.TELEGRAM, "anna_example"),
