@@ -89,6 +89,16 @@ class SheetScoresFileStoreTest {
         assertMigrates("sheet_scores/state-sp08.json", expected)
     }
 
+    @Test fun `a format 2 file without edit times uses the connection time rather than the last read`() {
+        directory.mkdirs()
+        file.writeText(encode(connection).replace(""","editedAt":10""", ""))
+
+        val restored = store.read()!!.connections.single().toModel()
+
+        assertEquals(10L, restored.editedAt.toEpochMilliseconds())
+        assertEquals(20L, restored.updatedAt!!.toEpochMilliseconds())
+    }
+
     @Test fun `an AI rule keeps its computed formula, official total, summary and link`() {
         val node = SheetNode.Apply(
             SheetOp.SUM,

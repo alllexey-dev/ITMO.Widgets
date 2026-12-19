@@ -26,6 +26,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetStatus
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetTab
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetTabGrid
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetTotalPick
+import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetUpdate
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetWorkbook
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -38,9 +39,11 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -64,34 +67,43 @@ class SheetScoresRepositoryImpl(
 
     private val lock = Mutex()
     private val generation = AtomicLong(0L)
-    /** The file's connections, read once; null until the first reader. */
-    private val state = MutableStateFlow<List<SheetScore>?>(null)
+
+    // A regular class: StateFlow must retain the new score instances even when a user reconnects
+    // with an identical choice and baseline within the same clock tick.
+    private class Snapshot(val owner: Int?, val scores: List<SheetScore>)
+
+    private val state = MutableStateFlow<Snapshot?>(null)
 
     override fun observe(): Flow<List<SheetScore>> = flow {
         if (demo.isActive()) {
             emit(DemoRecordbook.sheetScores(time.today(), clock.now()))
             return@flow
         }
-        lock.withLock { loaded() }
-        emitAll(state.filterNotNull())
+        val owner = lock.withLock { loaded().owner }
+        emitAll(state.filterNotNull().map { if (it.owner == owner) it.scores else emptyList() }.distinctUntilChanged())
     }
 
     override suspend fun refresh(scope: ResourceScope) {
-        if (demo.isActive()) return
         val started = generation.load()
-        val score = lock.withLock { loaded().firstOrNull { it.scope.key == scope.key } } ?: return
+        if (demo.isActive()) return
+        val snapshot = lock.withLock { loaded() }
+        val score = snapshot.scores.firstOrNull { it.scope.key == scope.key } ?: return
         val (reading, _) = read(score)
         store(started, score, reading, notify = false)
     }
 
     override suspend fun inspect(url: String): SheetInspection {
         val sheet = GoogleSheetUrl.parse(url) ?: return SheetInspection.Failed(SheetStatus.CLOSED)
+        val started = generation.load()
+        if (demo.isActive()) return SheetInspection.Failed(SheetStatus.NETWORK)
+        val user = currentUser.getCurrentUser()
         val listed = when (val fetch = client.tabs(sheet.spreadsheetId)) {
             is SheetFetch.Loaded -> fetch.value
             SheetFetch.Closed, SheetFetch.Missing -> return SheetInspection.Failed(SheetStatus.CLOSED)
             SheetFetch.TooLarge -> return SheetInspection.Failed(SheetStatus.TOO_LARGE)
             is SheetFetch.Failed -> return SheetInspection.Failed(SheetStatus.NETWORK)
         }
+        if (!isCurrent(started, user?.isu)) return SheetInspection.Failed(SheetStatus.NETWORK)
         val tabs = listed.ifEmpty { listOf(SheetTab(sheet.gid ?: 0, "")) }
             .sortedBy { it.gid != sheet.gid }
             .take(MAX_TABS)
@@ -103,8 +115,8 @@ class SheetScoresRepositoryImpl(
         if (fetched.any { it.second is SheetFetch.Failed }) return SheetInspection.Failed(SheetStatus.NETWORK)
         val grids = fetched.mapNotNull { (tab, fetch) -> (fetch as? SheetFetch.Loaded)?.let { SheetTabGrid(tab, it.value) } }
         if (grids.isEmpty()) return SheetInspection.Failed(SheetStatus.TOO_LARGE)
+        if (!isCurrent(started, user?.isu)) return SheetInspection.Failed(SheetStatus.NETWORK)
         val workbook = SheetWorkbook(sheet, grids)
-        val user = currentUser.getCurrentUser()
         val identity = OwnIdentity(user?.isu, user?.name, user?.familyName, user?.givenName, user?.middleName)
         return SheetInspection.Ready(workbook, SheetRows.find(workbook, identity))
     }
@@ -116,56 +128,76 @@ class SheetScoresRepositoryImpl(
         total: SheetTotalPick,
         linkId: String?,
     ): AppResult<Unit> {
+        val started = generation.load()
         if (demo.isActive()) return AppResult.Failure(AppError.DemoUnavailable)
         return lock.withLock {
-            val now = clock.now()
-            val score = connection(scope, url, row, total, linkId, connectedAt = now)
-            write(loaded().filterNot { it.scope.key == scope.key } + score)
+            val current = loaded()
+            val score = connection(scope, url, row, total, linkId, connectedAt = clock.now())
+            write(started, current, current.scores.filterNot { it.scope.key == scope.key } + score)
         }
     }
 
     override suspend fun changeTotal(scope: ResourceScope, row: SheetRowMatch, total: SheetTotalPick, linkId: String?): AppResult<Unit> {
+        val started = generation.load()
         if (demo.isActive()) return AppResult.Failure(AppError.DemoUnavailable)
         return lock.withLock {
             val current = loaded()
-            val previous = current.firstOrNull { it.scope.key == scope.key }
+            val previous = current.scores.firstOrNull { it.scope.key == scope.key }
                 ?: return@withLock AppResult.Failure(AppError.NotFound)
             val score = connection(
                 previous.scope, previous.url, row, total, linkId ?: previous.linkId, connectedAt = previous.connectedAt,
+                editedAt = clock.now(),
             )
-            write(current.map { if (it.scope.key == scope.key) score else it })
+            write(started, current, current.scores.map { if (it === previous) score else it })
         }
     }
 
     override suspend fun disconnect(scope: ResourceScope) {
+        val started = generation.load()
         if (demo.isActive()) return
-        lock.withLock { persistOrKeep(loaded().filterNot { it.scope.key == scope.key }) }
+        lock.withLock {
+            val current = loaded()
+            write(started, current, current.scores.filterNot { it.scope.key == scope.key }, keepOnFailure = true)
+        }
     }
 
     override suspend fun check(half: StudyHalf): SheetCheck {
-        if (demo.isActive()) return SheetCheck(emptyList(), emptyList())
         val started = generation.load()
-        val scores = lock.withLock { loaded().filter { it.scope.periodKey == half.periodKey } }
-        val changes = mutableListOf<SheetChange>()
-        val errors = mutableListOf<AppError>()
-        for (score in scores) {
+        val empty = SheetCheck(emptyList(), emptyList())
+        if (demo.isActive()) return empty
+        val snapshot = lock.withLock { loaded() }
+        val pending = mutableListOf<Pair<SheetUpdate, AppError?>>()
+        for (score in snapshot.scores) {
+            if (score.scope.periodKey != half.periodKey) continue
+            if (!isCurrent(started, snapshot.owner)) return empty
             val (reading, error) = read(score)
-            if (error != null) errors += error
-            val change = store(started, score, reading, notify = true) ?: continue
-            changes += change
+            val update = store(started, score, reading, notify = true) ?: continue
+            if (update.change != null || error != null) pending += update to error
         }
-        return SheetCheck(changes, errors)
+        // An earlier subject could have been replaced while a later tab was still downloading.
+        if (pending.isEmpty() || !isCurrent(started, snapshot.owner)) return empty
+        val latest = state.value?.scores.orEmpty().associateBy { it.scope.key }
+        val valid = pending.filter { (update, _) -> latest[update.score.scope.key] === update.score }
+        return SheetCheck(
+            changes = valid.mapNotNull { (update, _) -> update.change?.let { SheetChange(update.score.scope, it) } },
+            errors = valid.mapNotNull { (_, error) -> error },
+        )
     }
 
     override suspend fun untrack() {
-        lock.withLock { persistOrKeep(loaded().map { it.copy(tracked = false) }) }
+        val started = generation.load()
+        if (demo.isActive()) return
+        lock.withLock {
+            val current = loaded()
+            write(started, current, current.scores.map { it.copy(tracked = false) }, keepOnFailure = true)
+        }
     }
 
     override suspend fun clearSessionData() {
         generation.incrementAndFetch()
         lock.withLock {
             withContext(dispatchers.io) { store.clear() }
-            state.value = emptyList()
+            state.value = Snapshot(null, emptyList())
         }
     }
 
@@ -176,6 +208,7 @@ class SheetScoresRepositoryImpl(
         total: SheetTotalPick,
         linkId: String?,
         connectedAt: Instant,
+        editedAt: Instant = connectedAt,
     ): SheetScore {
         val value = total.reading.value?.trim()?.ifEmpty { null }
         return SheetScore(
@@ -197,7 +230,8 @@ class SheetScoresRepositoryImpl(
             baseline = value,
             tracked = true,
             status = SheetStatus.OK,
-            updatedAt = clock.now(),
+            updatedAt = editedAt,
+            editedAt = editedAt,
             connectedAt = connectedAt,
         )
     }
@@ -222,57 +256,49 @@ class SheetScoresRepositoryImpl(
     }
 
     /**
-     * Writes [reading] of [read] when the session and the connection are still those it was taken for; returns the
-     * change it makes, if any.
+     * Every publication replaces the affected scores, keeping all other instances. A read therefore
+     * becomes stale even after an identical reconnect, another reading or a tracking reset.
      */
-    private suspend fun store(started: Long, read: SheetScore, reading: SheetReading, notify: Boolean): SheetChange? =
+    private suspend fun store(started: Long, read: SheetScore, reading: SheetReading, notify: Boolean): SheetUpdate? =
         lock.withLock {
-            if (generation.load() != started) return@withLock null
-            val current = loaded()
-            val score = current.firstOrNull { it.scope.key == read.scope.key }
-            if (score == null || !score.sameTarget(read)) return@withLock null
-            val update = SheetScoreRules.apply(score, reading, clock.now(), notify)
-            persistOrKeep(current.map { if (it === score) update.score else it })
-            update.change?.let { SheetChange(score.scope, it) }
+            val current = state.value ?: return@withLock null
+            if (current.scores.none { it === read }) return@withLock null
+            val update = SheetScoreRules.apply(read, reading, clock.now(), notify)
+            val next = current.scores.map { if (it === read) update.score else it }
+            if (write(started, current, next, keepOnFailure = true) is AppResult.Success) update else null
         }
 
-    private fun SheetScore.sameTarget(other: SheetScore): Boolean =
-        connectedAt == other.connectedAt && url == other.url && tabGid == other.tabGid && rowKey == other.rowKey &&
-            keyKind == other.keyKind && rowOccurrence == other.rowOccurrence && formula == other.formula && official == other.official
+    private suspend fun isCurrent(started: Long, owner: Int?): Boolean =
+        !demo.isActive() && currentUser.getCurrentUser()?.isu == owner && generation.load() == started
 
-    /** Writes [next] and publishes it; a failed write leaves the state as it was. Must hold [lock]. */
-    private suspend fun write(next: List<SheetScore>): AppResult<Unit> = try {
-        persist(next)
-        AppResult.Success(Unit)
-    } catch (cancellation: CancellationException) {
-        throw cancellation
-    } catch (error: Exception) {
-        AppResult.Failure(AppError.Unknown())
-    }
-
-    /** Must hold [lock]. */
-    private suspend fun persistOrKeep(next: List<SheetScore>) {
+    /** Must hold [lock]. Never relabel a previous account's cached scores with the new owner's ISU. */
+    private suspend fun write(
+        started: Long,
+        current: Snapshot,
+        next: List<SheetScore>,
+        keepOnFailure: Boolean = false,
+    ): AppResult<Unit> {
+        if (!isCurrent(started, current.owner)) return AppResult.Failure(AppError.Unauthorized)
         try {
-            persist(next)
+            withContext(dispatchers.io) {
+                store.write(StoredSheetScores(owner = current.owner, connections = next.map { it.toStored() }))
+            }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {
-            // The file is behind until the next write; this process keeps the state in memory.
-            state.value = next
+            // A failed user save keeps the previous choice. Background reads and resets keep the in-memory update.
+            if (!keepOnFailure) return AppResult.Failure(AppError.Unknown())
         }
-    }
-
-    /** Must hold [lock]. */
-    private suspend fun persist(next: List<SheetScore>) {
-        val owner = currentUser.getCurrentUser()?.isu
-        withContext(dispatchers.io) { store.write(StoredSheetScores(owner = owner, connections = next.map { it.toStored() })) }
-        state.value = next
+        if (!isCurrent(started, current.owner)) return AppResult.Failure(AppError.Unauthorized)
+        state.value = Snapshot(current.owner, next)
+        return AppResult.Success(Unit)
     }
 
     /** A corrupt file or another account's file is removed and the state starts empty. Must hold [lock]. */
-    private suspend fun loaded(): List<SheetScore> = state.value ?: run {
+    private suspend fun loaded(): Snapshot {
         val owner = currentUser.getCurrentUser()?.isu
-        withContext(dispatchers.io) {
+        state.value?.let { if (it.owner == owner) return it }
+        val scores = withContext(dispatchers.io) {
             val stored = try {
                 store.read()
             } catch (_: Exception) {
@@ -288,7 +314,8 @@ class SheetScoresRepositoryImpl(
                 else -> stored.connections.map { it.toModel() }
             }
         }
-    }.also { state.value = it }
+        return Snapshot(owner, scores).also { state.value = it }
+    }
 
     private companion object {
         const val MAX_TABS = 50

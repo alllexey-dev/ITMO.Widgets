@@ -65,6 +65,8 @@ data class StoredSheetConnection(
     val status: String,
     val updatedAt: Long? = null,
     val connectedAt: Long,
+    /** Older files record no edit time. A later reading is not evidence of an edit. */
+    val editedAt: Long = connectedAt,
 )
 
 /**
@@ -185,6 +187,7 @@ internal fun StoredSheetConnection.toModel(): SheetScore {
         status = SheetStatus.valueOf(required(status)),
         updatedAt = updatedAt?.let(Instant::fromEpochMilliseconds),
         connectedAt = Instant.fromEpochMilliseconds(connectedAt),
+        editedAt = Instant.fromEpochMilliseconds(editedAt),
     )
 }
 
@@ -211,4 +214,5 @@ internal fun SheetScore.toStored() = StoredSheetConnection(
     status = status.name,
     updatedAt = updatedAt?.toEpochMilliseconds(),
     connectedAt = connectedAt.toEpochMilliseconds(),
+    editedAt = editedAt.toEpochMilliseconds(),
 )

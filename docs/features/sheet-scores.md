@@ -229,9 +229,15 @@ ITMO and BARS.
   `tabGid` and written back as format 2. 2.2 deletes a format 2 file, so a downgrade loses the connections
   ([0038](../adr/0038-ai-sheet-formula.md)). A corrupt file, another format, an invalid field or another
   account's file is deleted.
+- `connectedAt` dates the connection. `editedAt` dates the last choice the user saved, including a
+  change of total; it defaults to `connectedAt` in format 1 and older format 2 files. `updatedAt`
+  dates the last successful reading. Reading a grade, updating a status or resetting tracking
+  never counts as editing the choice.
 - `SheetScoresRepositoryImpl` is one Koin single and a `SessionDataCleaner`: sign-out deletes the
-  file; a reading is written only when the session generation and the whole connection it was taken
-  for are unchanged.
+  file. A late reading can update only the same in-memory score in the same account and session,
+  outside demo mode. Reconnecting even with identical values in the same millisecond, changing
+  the choice, publishing another reading or resetting tracking replaces that score. A discarded
+  result contributes neither a mark change nor a retry error.
 
 ## iOS
 

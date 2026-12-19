@@ -18,6 +18,9 @@ publication or deployment.
 - For developers: route `AppRoutes.Scholarship`, entry action `ACTION_OPEN_SCHOLARSHIP`, `AppIcon.ACCOUNT_BALANCE`;
   MyItmoApi 2.8.0 (`getScholarshipPayouts`, `getScholarshipAssignments`).
 
+- Sheet scores on Android and iOS: a late check no longer overwrites a newly saved total or reports a
+  change for a replaced connection. The [local file](docs/features/sheet-scores.md#storage) now dates
+  the user's choice separately from the last reading.
 - Sport queue on iOS: a booking or My ITMO's refusal now always alerts (a banner with a sound; it respects a Focus), even when
   Backend sends the attempt as a passive notification; an attempt that decided nothing stays at the level Backend
   sent, a passive one without a sound, so a later Backend can make those attempts quiet cards. When the extension's
