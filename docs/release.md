@@ -130,6 +130,27 @@ published; Core 1.x stays at 1.7.0.
    [releases](product/releases.md), and the baseline and startup profiles
    regenerated on an emulator and committed
    ([testing](testing.md#baseline-profiles)).
+
+   After the last startup, tab or navigation change, run both demo journeys
+   on a clean API 33+ phone emulator with no personal account. Set the serial
+   to the one shown by `adb devices`. Generation is not part of the release
+   build; a successful APK build alone can still package old profiles.
+
+   ```bash
+   export ANDROID_SERIAL=emulator-5554
+   ./gradlew :app:generateBaselineProfile \
+     -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile
+   profiles=app/src/main/generated/baselineProfiles
+   test -s "$profiles/baseline-prof.txt" && test -s "$profiles/startup-prof.txt"
+   git diff --stat -- "$profiles"
+   git diff --check -- "$profiles"
+   ```
+
+   Stop if generation failed, either journey (`startup`, `navigation`) was
+   skipped or a file is missing or empty. Review both files and include any
+   changes in the release commit before building signed artifacts. The
+   GitHub flavour generates them for both distributions.
+
 2. Build and check:
 
    ```bash
