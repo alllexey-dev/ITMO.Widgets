@@ -62,6 +62,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.today_todo_title
 import dev.alllexey.itmowidgets.shared.designsystem.ic_calendar_month
 import dev.alllexey.itmowidgets.shared.designsystem.ic_directions
 import dev.alllexey.itmowidgets.shared.designsystem.ic_videocam
+import dev.alllexey.itmowidgets.shared.designsystem.ic_weekend
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
@@ -145,7 +146,18 @@ private fun Content(state: TodayUiState.Content, actions: TodayActions, listStat
         val stale = state.stale
         // A free day says so first; after a day that is over it follows the day (`Завтра пар нет`).
         val free = state.free
-        if (free != null && state.past == null) item(key = "free") { Free(free) }
+        if (free != null && state.past == null) item(key = "free") {
+            if (state.tomorrowDay == null && state.todos.isEmpty() && state.birthdays.isEmpty() && stale == null) {
+                ContentState(
+                    title = free.title.asString(),
+                    description = free.text?.asString(),
+                    icon = painterResource(KitRes.drawable.ic_weekend),
+                    modifier = Modifier.fillParentMaxHeight().testTag(TodayTestTags.FREE),
+                )
+            } else {
+                Free(free)
+            }
+        }
         if (state.past != null || state.day != null) {
             item(key = "day") {
                 val today: @Composable () -> Unit = { Today(state.past, state.day, state.tomorrow, actions) }

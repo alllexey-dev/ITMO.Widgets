@@ -1,22 +1,21 @@
 package dev.alllexey.itmowidgets.feature.booking.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import dev.alllexey.itmowidgets.core.booking.RoomBookingTexts
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
@@ -27,11 +26,11 @@ import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.kit.ExpandableGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
-import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.kit.StaleContent
 import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
@@ -45,8 +44,6 @@ import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.designsystem.ic_event_available
-import dev.alllexey.itmowidgets.shared.designsystem.ic_expand_more
-import dev.alllexey.itmowidgets.shared.designsystem.ic_history
 import dev.alllexey.itmowidgets.shared.feature.booking.BookingStrings
 import org.jetbrains.compose.resources.painterResource
 
@@ -70,7 +67,7 @@ object RoomBookingsTestTags {
 /**
  * `Брони аудиторий` (docs/features/booking.md): the upcoming bookings, the nearest first, then `Прошедшие и
  * отменённые` folded; each booking with its room, day and hours, event, organizer or co-bookers and status. The stored
- * answer is dimmed under `Обновлено 2 ч назад` when my.itmo did not answer. An own booking my.itmo still lets the
+ * answer appears under `Обновлено 2 ч назад` when my.itmo did not answer. An own booking my.itmo still lets the
  * student cancel has `Отменить бронь`, which asks first. Stateless; [RoomBookingsRoute] feeds it.
  */
 @Composable
@@ -134,11 +131,16 @@ fun RoomBookingsScreen(
 @Composable
 private fun Shown(content: RoomBookingsContent.Shown, actions: RoomBookingsActions) {
     Column {
-        SectionHeader(text(BookingStrings.booking_upcoming_section))
+        SectionHeader(
+            text(BookingStrings.booking_upcoming_section),
+            count = content.upcoming.size.takeIf { it > 0 }?.toString(),
+        )
         if (content.upcoming.isEmpty()) {
             ListGroupNote(text(BookingStrings.booking_upcoming_none), Modifier.padding(top = ItmoTheme.spacing.related))
         } else {
-            Bookings(content.upcoming, actions, Modifier.padding(top = ItmoTheme.spacing.related))
+            ListGroup(Modifier.padding(top = ItmoTheme.spacing.content)) {
+                content.upcoming.forEach { booking -> item { Booking(booking, actions) } }
+            }
         }
         if (content.past.isNotEmpty()) Past(content, actions)
     }
@@ -148,66 +150,57 @@ private fun Shown(content: RoomBookingsContent.Shown, actions: RoomBookingsActio
 @Composable
 private fun Past(content: RoomBookingsContent.Shown, actions: RoomBookingsActions) {
     val state = text(if (content.pastExpanded) CoreStrings.contract_past_years_expanded else CoreStrings.contract_past_years_collapsed)
-    ListGroup(Modifier.padding(top = ItmoTheme.spacing.section)) {
-        item {
-            ListRow(
-                text(BookingStrings.booking_past_section),
-                Modifier.semantics { stateDescription = state }.testTag(RoomBookingsTestTags.PAST),
-                icon = painterResource(Res.drawable.ic_history),
-                iconTone = Tone.Neutral,
-                trailing = content.past.size.toString(),
-                accessory = {
-                    Icon(
-                        painterResource(Res.drawable.ic_expand_more),
-                        null,
-                        Modifier.rotate(if (content.pastExpanded) 180f else 0f),
-                        tint = ItmoTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                onClick = actions.onTogglePast,
-            )
-        }
-    }
-    if (content.pastExpanded) Bookings(content.past, actions, Modifier.padding(top = ItmoTheme.spacing.content))
-}
-
-@Composable
-private fun Bookings(bookings: List<RoomBookingCard>, actions: RoomBookingsActions, modifier: Modifier = Modifier) {
-    ListGroup(modifier) {
-        bookings.forEach { booking -> item { Booking(booking, actions) } }
+    ExpandableGroup(
+        title = text(BookingStrings.booking_past_section),
+        expanded = content.pastExpanded,
+        stateDescription = state,
+        onToggle = actions.onTogglePast,
+        modifier = Modifier.padding(top = ItmoTheme.spacing.group),
+        headerModifier = Modifier.testTag(RoomBookingsTestTags.PAST),
+        trailing = content.past.size.toString(),
+    ) {
+        content.past.forEach { booking -> item { Booking(booking, actions) } }
     }
 }
 
-/**
- * The room, then the day and hours, where it is, the event, the people, and the status pill; `Отменить бронь` under
- * an own booking my.itmo still lets the student cancel, a spinner in its place while that is on its way.
- */
+/** Time and room lead; the secondary action shares a line with the status when both fit. */
 @Composable
 private fun Booking(booking: RoomBookingCard, actions: RoomBookingsActions) {
-    ListRow(
-        booking.room.asString(),
-        subtitle = booking.time.asString(),
-        below = {
-            val lines = listOfNotNull(booking.place, booking.event) + booking.people
-            if (lines.isNotEmpty()) {
-                Column {
-                    lines.forEach {
-                        Text(it.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
-                    }
-                }
+    val type = ItmoTheme.typography
+    val colors = ItmoTheme.colorScheme
+    val spacing = ItmoTheme.spacing
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = spacing.cardPadding, vertical = spacing.content),
+        verticalArrangement = Arrangement.spacedBy(spacing.compact),
+    ) {
+        Column {
+            Text(booking.time.asString(), color = colors.primary, style = type.titleSmall)
+            Text(booking.room.asString(), color = colors.onSurface, style = ItmoTheme.emphasizedTypography.titleMedium)
+            booking.place?.let { Text(it.asString(), color = colors.onSurfaceVariant, style = type.bodyMedium) }
+        }
+        if (booking.event != null || booking.people.isNotEmpty()) {
+            Column {
+                booking.event?.let { Text(it.asString(), color = colors.onSurface, style = type.bodyMedium) }
+                booking.people.forEach { Text(it.asString(), color = colors.onSurfaceVariant, style = type.bodySmall) }
             }
+        }
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             StatusPill(booking.status.asString(), tone = booking.tone.pillTone())
             if (booking.cancellable) {
                 ProgressButton(
                     label = RoomBookingTexts.cancelAction.asString(),
                     onClick = { actions.onCancel(booking.id) },
-                    modifier = Modifier.padding(top = ItmoTheme.spacing.related).testTag(RoomBookingsTestTags.CANCEL),
+                    modifier = Modifier.testTag(RoomBookingsTestTags.CANCEL),
                     inProgress = booking.cancelling,
-                    style = ProgressButtonStyle.Outlined,
+                    style = ProgressButtonStyle.Text,
                 )
             }
-        },
-    )
+        }
+    }
 }
 
 private fun BookingTone.pillTone(): Tone = when (this) {

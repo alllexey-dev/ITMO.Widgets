@@ -2,10 +2,13 @@ package dev.alllexey.itmowidgets.feature.me.ui
 
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -22,6 +25,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
@@ -48,6 +53,9 @@ import dev.alllexey.itmowidgets.testkit.RunWith
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -246,6 +254,24 @@ class MeScreenTest {
         for (text in listOf("Люди", "Университет", "Приложение", "Ссылки", "Схема корпусов", "Сайты университета", "Договор об обучении")) {
             onNodeWithText(text, substring = true).assertDoesNotExist()
         }
+    }
+
+    @Test
+    @Config(qualifiers = "+w320dp-h640dp")
+    fun aDeviceWarningWrapsInsteadOfLosingTheEndAtLargeTextSizes() = runComposeUiTest {
+        setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.3f)) {
+                ItmoTheme { MeScreen(MeSamples.full, showDebugTools = false, actions = MeActions()) }
+            }
+        }
+
+        scrollTo(MeTestTags.DEVICES_ROW)
+        val layouts = mutableListOf<TextLayoutResult>()
+        onNodeWithText("Claude: вход в ИТМО закрыт", useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertTrue(layouts.single().lineCount > 1)
+        assertFalse(layouts.single().hasVisualOverflow)
     }
 
     @Test

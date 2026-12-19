@@ -1472,19 +1472,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stored in ISU and visible to ITMO students and staff"
+            "value" : "ITMO students and staff can see your ISU contacts. “Who can see” does not apply to them."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хранятся в ИСУ, их видят студенты и сотрудники ИТМО"
+            "value" : "Контакты из ИСУ видны студентам и сотрудникам ИТМО. Настройка «Кто видит» на них не влияет."
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хранятся въ ИСУ, ихъ видятъ студенты и служащіе ИТМО"
+            "value" : "Адреса изъ ИСУ видны студентамъ и служащимъ ИТМО. Уставъ «Кто видитъ» на нихъ не вліяетъ."
           }
         }
       }

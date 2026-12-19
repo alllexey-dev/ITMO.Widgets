@@ -295,8 +295,33 @@ object ScheduleSamples {
             address = Kronva,
         ).toScheduleRow(Zone)
 
-    /** Weeks without a lesson (a holiday): short `пар нет` rows and collapsed weekends. */
+    /** A week without lessons need not be a break. */
     val Empty: ScheduleFeedUiState get() = feed(days = emptyList())
+
+    val NewYear: ScheduleFeedUiState
+        get() = calendarFeed(LocalDate(2026, 12, 28), mapOf(
+            1 to lesson("10:00", "11:30", "Физика", 6, Smirnova, "2202", Lomo),
+            5 to lesson("17:00", "18:30", "Плавание", 11, Zakharov, "бассейн", Lomo, sport = SportMark.BOOKED),
+        ))
+
+    val WinterBreak: ScheduleFeedUiState
+        get() = calendarFeed(LocalDate(2027, 1, 25), mapOf(
+            2 to lesson("10:00", "11:30", Matan, 5, Lebedev, "1506", Kronva),
+            10 to lesson("11:40", "13:10", "Алгоритмы и структуры данных", 1, Filatov, "1216", Kronva),
+        ))
+
+    private fun calendarFeed(start: LocalDate, events: Map<Int, DayLesson>): ScheduleFeedUiState {
+        val days = (0..13).map { offset ->
+            val date = start.plus(offset, DateTimeUnit.DAY)
+            LessonDay(date, listOfNotNull(events[offset]), CachedAt)
+        }
+        return ScheduleFeedPresenter.state(
+            FeedInput(
+                LocalDateTime(start, LocalTime(9, 0)), FeedOwner.Own, start..days.last().date, days, emptySet(),
+                start, loading = false, error = null, denied = null, refreshing = false, jump = FeedJump(start, 0),
+            ),
+        )
+    }
 
     val Loading: ScheduleFeedUiState get() = feed(days = emptyList(), known = emptySet(), loading = true)
 

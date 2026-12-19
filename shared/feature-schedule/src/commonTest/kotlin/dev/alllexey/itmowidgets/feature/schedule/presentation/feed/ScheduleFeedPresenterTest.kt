@@ -99,6 +99,79 @@ class ScheduleFeedPresenterTest {
     }
 
     @Test
+    fun termWeeksCorrectOnlyTheKnownShiftInBothHeadings() {
+        fun check(date: String, reported: Int, expected: Int) {
+            val visible = LocalDate.parse(date)
+            val days = listOf(LessonDay(visible, emptyList(), null, week = reported))
+            val state = ScheduleFeedPresenter.state(input(days, emptySet(), visible).copy(window = visible..visible))
+            val week = UiText.Res(ScheduleStrings.schedule_week, listOf(expected))
+            assertEquals(week, state.subtitle, date)
+            assertEquals(week, rows(state).filterIsInstance<FeedRow.WeekLabel>().single().text, date)
+        }
+        check("2025-09-01", 2, 1)
+        check("2026-02-05", 2, 1)
+        check("2026-09-02", 2, 1)
+        check("2026-11-03", 11, 10)
+        check("2026-12-17", 17, 16)
+        check("2026-12-17", 16, 16)
+        check("2026-12-17", 7, 7)
+        check("2027-09-01", 2, 2)
+    }
+
+    @Test
+    fun aHolidayAcrossNewYearIsOneRangeAndItsSportBookingRemainsReachable() {
+        val start = LocalDate(2026, 12, 31)
+        val sport = LocalDate(2027, 1, 2)
+        val end = LocalDate(2027, 1, 8)
+        val known = (0..8).map { start.plus(it, DateTimeUnit.DAY) }.toSet()
+        val days = listOf(LessonDay(sport, listOf(feedLesson("17:00", "18:30").copy(typeId = 11, sport = SportMark.BOOKED)), null))
+        val state = ScheduleFeedPresenter.state(input(days, known, sport).copy(window = start..end))
+        val body = assertIs<ScheduleFeedBody.Days>(state.body)
+        val holiday = body.rows.filterIsInstance<FeedRow.TimeOff>().single()
+
+        assertEquals(start..end, holiday.dates)
+        assertEquals(UiText.Res(ScheduleStrings.schedule_holiday_new_year), holiday.title)
+        assertFalse(holiday.vacation)
+        assertEquals(holiday, body.rows[body.indexOf(end)])
+        assertEquals(sport, assertIs<FeedRow.DayHeader>(body.rows[body.indexOf(sport)]).date)
+        assertEquals(sport, body.rows.filterIsInstance<FeedRow.Lessons>().single().date)
+        assertTrue(body.rows.none { it is FeedRow.NoLessons || it is FeedRow.Weekend })
+    }
+
+    @Test
+    fun vacationsCoverOnlyKnownDatesAndNeverAssumeAnotherPersonsStudyCalendar() {
+        val start = LocalDate(2027, 1, 29)
+        val end = LocalDate(2027, 2, 3)
+        val dates = (0..5).map { start.plus(it, DateTimeUnit.DAY) }.toSet()
+        val data = input(emptyList(), dates, start).copy(window = start..end)
+        val vacation = assertIs<FeedRow.TimeOff>(rows(ScheduleFeedPresenter.state(data)).single())
+
+        assertTrue(vacation.vacation)
+        assertEquals(start..end, vacation.dates)
+        assertEquals(UiText.Res(ScheduleStrings.schedule_break_winter), vacation.title)
+        val hole = start.plus(2, DateTimeUnit.DAY)
+        val partial = rows(ScheduleFeedPresenter.state(data.copy(known = dates - hole)))
+        assertTrue(partial.none { hole in it.dates })
+        assertTrue(partial.any { end in it.dates })
+        val teacher = FeedOwner.Other(SelectedUser(300002, "Иванов", null))
+        assertTrue(rows(ScheduleFeedPresenter.state(data.copy(owner = teacher))).none { it is FeedRow.TimeOff })
+    }
+
+    @Test
+    fun aHolidayOnSundayIsNotSwallowedByTheWeekend() {
+        val sat = LocalDate(2027, 5, 8)
+        val sun = LocalDate(2027, 5, 9)
+        val mon = LocalDate(2027, 5, 10)
+        val state = ScheduleFeedPresenter.state(input(emptyList(), setOf(sat, sun, mon), sat).copy(window = sat..mon))
+        val rows = rows(state)
+
+        assertEquals(sat, assertIs<FeedRow.NoLessons>(rows.first()).date)
+        val holiday = assertIs<FeedRow.TimeOff>(rows.last())
+        assertEquals(sun..mon, holiday.dates)
+        assertEquals(UiText.Res(ScheduleStrings.schedule_holiday_victory), holiday.title)
+    }
+
+    @Test
     fun theStripListsTypesInStartOrderForLessonsThatTakePlaceAndMarksAChange() {
         val lecture = feedLesson("08:20", "09:50").copy(typeId = 1)
         val practice = feedLesson("10:00", "11:30").copy(typeId = 3, change = LessonChange(now, previousRoom = "1506"))

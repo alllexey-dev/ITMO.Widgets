@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
@@ -36,6 +37,7 @@ import kotlin.test.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -48,8 +50,9 @@ class AppUpdateScreenTest {
         onNodeWithTag(AppUpdateTestTags.TITLE).assertTextEquals("Вышла новая версия")
         onNodeWithTag(AppUpdateTestTags.VERSIONS).assertTextEquals("2.1 → 2.2")
         onNodeWithTag(AppUpdateTestTags.DESCRIPTION).assertTextEquals(
-            "Обновление уже можно скачать. В нём новые возможности и исправления.\n\n$NOTE"
+            "Обновление уже можно скачать. В нём новые возможности и исправления."
         )
+        onNodeWithTag(AppUpdateTestTags.NOTE).assertTextEquals(NOTE)
         // A release the user can postpone keeps every way out visible.
         val ways = listOf(AppUpdateTestTags.CLOSE, AppUpdateTestTags.UPDATE, AppUpdateTestTags.LATER, AppUpdateTestTags.SKIP)
         for (tag in ways) {
@@ -81,6 +84,7 @@ class AppUpdateScreenTest {
         onNodeWithTag(AppUpdateTestTags.DESCRIPTION).assertTextEquals(
             "Обновление уже доступно в Google Play. В нём новые возможности и исправления."
         )
+        onNodeWithTag(AppUpdateTestTags.NOTE).assertDoesNotExist()
         onNodeWithTag(AppUpdateTestTags.UPDATE).assertTextEquals("Обновить")
         onNodeWithTag(AppUpdateTestTags.VERSIONS).assertTextEquals("2.1 → 2.2")
         assertTouchTargets()
@@ -113,20 +117,21 @@ class AppUpdateScreenTest {
             }
         }
 
-        onNodeWithTag(AppUpdateTestTags.UPDATE).performScrollTo().performClick()
-        onNodeWithTag(AppUpdateTestTags.LATER).performScrollTo().performClick()
-        onNodeWithTag(AppUpdateTestTags.SKIP).performScrollTo().performClick()
+        onNodeWithTag(AppUpdateTestTags.UPDATE).performClick()
+        onNodeWithTag(AppUpdateTestTags.LATER).performClick()
+        onNodeWithTag(AppUpdateTestTags.SKIP).performClick()
         onNodeWithTag(AppUpdateTestTags.CLOSE).performClick()
 
         assertEquals(listOf("update", "later", "skip", "close"), calls)
     }
 
     @Test
+    @Config(qualifiers = "+w320dp-h891dp")
     fun nothingClipsAtFontScale13In320Dp() = runComposeUiTest {
         var state by mutableStateOf(Supported)
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, NARROW_FONT_SCALE)) {
-                Box(Modifier.requiredSize(NarrowWidth, WindowHeight)) { Screen(state) }
+                Screen(state)
             }
         }
 
@@ -138,10 +143,19 @@ class AppUpdateScreenTest {
             // The close button keeps its 48 dp at a large font instead of a fixed box.
             assertTrue(touchHeight(AppUpdateTestTags.CLOSE) >= 48.dp, "the close button is too low")
             val last = if (value.unsupported) AppUpdateTestTags.LATER else AppUpdateTestTags.SKIP
-            // The offer scrolls, so the last action is reachable under the longest note.
-            val bounds = onNodeWithTag(last).performScrollTo().getBoundsInRoot()
+            onNodeWithTag(AppUpdateTestTags.UPDATE).assertIsDisplayed()
+            val bounds = onNodeWithTag(last).getBoundsInRoot()
             assertTrue(bounds.right <= NarrowWidth && bounds.bottom <= WindowHeight, "$last ends at $bounds")
         }
+    }
+
+    @Test
+    fun actionsScrollIntoReachWhenTheWindowIsTooShortToPinThem() = runComposeUiTest {
+        setContent {
+            Box(Modifier.requiredSize(NarrowWidth, 300.dp)) { Screen(AppUpdatePreviewData.LongNote) }
+        }
+        onNodeWithTag(AppUpdateTestTags.SKIP).performScrollTo().assertIsDisplayed()
+        onNodeWithTag(AppUpdateTestTags.CLOSE).assertIsDisplayed()
     }
 
     @Test
@@ -158,7 +172,7 @@ class AppUpdateScreenTest {
             }
         }
 
-        onNodeWithTag(AppUpdateTestTags.SKIP).performScrollTo().performClick()
+        onNodeWithTag(AppUpdateTestTags.SKIP).performClick()
         waitUntil { skippedWhenClosed.isNotEmpty() }
 
         assertEquals(listOf<AppVersionName?>(AppVersionName("2.2")), skippedWhenClosed)
@@ -180,7 +194,7 @@ class AppUpdateScreenTest {
             }
         }
 
-        onNodeWithTag(AppUpdateTestTags.UPDATE).performScrollTo().performClick()
+        onNodeWithTag(AppUpdateTestTags.UPDATE).performClick()
         val snackbar = awaitText(OPEN_FAILED)
 
         assertEquals(listOf(true), requests)
@@ -200,7 +214,7 @@ class AppUpdateScreenTest {
             }
         }
 
-        onNodeWithTag(AppUpdateTestTags.UPDATE).performScrollTo().performClick()
+        onNodeWithTag(AppUpdateTestTags.UPDATE).performClick()
 
         awaitText(PLAY_OPEN_FAILED).assertExists()
     }

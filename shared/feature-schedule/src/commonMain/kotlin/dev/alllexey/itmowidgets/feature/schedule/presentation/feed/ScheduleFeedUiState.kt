@@ -65,7 +65,15 @@ sealed interface ScheduleFeedBody {
         /** The row that shows [date], else the first after it, else the last; -1 without rows. */
         fun indexOf(date: LocalDate): Int {
             val exact = rows.indexOfFirst { date in it.dates }
-            if (exact >= 0) return exact
+            // A day with lessons inside a break still has its own scroll target.
+            if (exact >= 0) {
+                val row = rows[exact]
+                if (row is FeedRow.TimeOff && row.date != date) {
+                    val event = rows.indexOfFirst { it is FeedRow.DayHeader && it.date == date }
+                    if (event >= 0) return event
+                }
+                return exact
+            }
             val after = rows.indexOfFirst { it.date > date }
             return if (after >= 0) after else rows.lastIndex
         }
@@ -80,7 +88,7 @@ sealed interface FeedRow {
     /** The days this row stands for. */
     val dates: ClosedRange<LocalDate> get() = date..date
 
-    /** `2-я неделя` (MyITMO's week number) before a week; [date] is its Monday. */
+    /** `2-я неделя` before a week; [date] is its Monday. */
     data class WeekLabel(override val date: LocalDate, val text: UiText) : FeedRow {
         override val key get() = "week-$date"
     }
@@ -107,6 +115,18 @@ sealed interface FeedRow {
     /** A weekday without lessons: `Вт, 15 сентября — пар нет`. */
     data class NoLessons(override val date: LocalDate, val text: UiText) : FeedRow {
         override val key get() = "free-$date"
+    }
+
+    /** A published break, not an inference from missing lessons. Events within it keep their own rows. */
+    data class TimeOff(
+        override val date: LocalDate,
+        val through: LocalDate,
+        val title: UiText,
+        val range: String,
+        val vacation: Boolean,
+    ) : FeedRow {
+        override val key get() = "break-$date"
+        override val dates get() = date..through
     }
 
     /** A Saturday and Sunday without lessons in one row: `Выходные, 12–13 сентября`; [date] is the Saturday. */

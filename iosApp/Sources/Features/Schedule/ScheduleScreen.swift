@@ -363,12 +363,14 @@ struct ScheduleWeekPager: View {
 /// One item of the feed's list: a day with lessons is a section whose header sticks.
 private enum FeedItem: Identifiable {
     case label(FeedRowWeekLabel)
+    case timeOff(FeedRowTimeOff)
     case day(FeedRowDayHeader, FeedRowLessons)
     case quiet(id: String, date: Kotlinx_datetimeLocalDate, symbol: AppSymbol, text: String)
 
     var id: String {
         switch self {
         case let .label(row): row.key
+        case let .timeOff(row): row.key
         case let .day(header, _): header.key
         case let .quiet(id, _, _, _): id
         }
@@ -386,6 +388,7 @@ private enum FeedItem: Identifiable {
     var date: Kotlinx_datetimeLocalDate {
         switch self {
         case let .label(row): row.date
+        case let .timeOff(row): row.date
         case let .day(header, _): header.date
         case let .quiet(_, date, _, _): date
         }
@@ -397,6 +400,7 @@ private enum FeedItem: Identifiable {
         while index < rows.count {
             switch onEnum(of: rows[index]) {
             case let .weekLabel(row): items.append(.label(row))
+            case let .timeOff(row): items.append(.timeOff(row))
             case let .dayHeader(header):
                 if index + 1 < rows.count, let lessons = rows[index + 1] as? FeedRowLessons {
                     items.append(.day(header, lessons))
@@ -432,6 +436,8 @@ private struct ScheduleFeedList: View {
                         switch item {
                         case let .label(row):
                             weekLabel(row.text.resolved).id(item.jumpID).accessibilityIdentifier("schedule.row.\(item.id)")
+                        case let .timeOff(row):
+                            timeOffRow(row).id(item.jumpID).accessibilityIdentifier("schedule.row.\(item.id)")
                         case let .day(header, lessons):
                             Section {
                                 ItmoLessonTimeline(rows: lessons.items.kitRows, showsNow: lessons.showNow) { index in
@@ -498,7 +504,7 @@ private struct ScheduleFeedList: View {
                 let exact = items.contains { "\($0.date)" == "\(jump.date)" }
                 if !exact && state.loading { return }
                 let index = Int(days.indexOf(date: jump.date))
-                if index >= 0, let target = items.first(where: { "\($0.date)" == "\(days.rows[index].date)" }) {
+                if index >= 0, let target = items.first(where: { $0.id == days.rows[index].key }) {
                     await ScheduleFeedScroll.settle(
                         scroll: { proxy.scrollTo(target.jumpID, anchor: .top) },
                         completed: {
@@ -567,6 +573,22 @@ private struct ScheduleFeedList: View {
         .padding(.top, ItmoSpacing.content)
         .padding(.bottom, ItmoSpacing.compact)
         .background(Color(.systemGroupedBackground))
+    }
+
+    private func timeOffRow(_ row: FeedRowTimeOff) -> some View {
+        let accent = row.vacation ? ItmoColor.primary : ItmoColor.tertiary
+        return HStack(spacing: ItmoSpacing.content) {
+            (row.vacation ? AppSymbol.weekend : AppSymbol.starShine).image
+                .foregroundStyle(accent).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: row.title.resolved).font(.itmo(.titleMedium, emphasized: true)).foregroundStyle(accent)
+                Text(verbatim: row.range).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, ItmoKit.margin)
+        .padding(.vertical, ItmoSpacing.content)
+        .accessibilityElement(children: .combine)
     }
 
     private func quietRow(symbol: AppSymbol, text: String) -> some View {

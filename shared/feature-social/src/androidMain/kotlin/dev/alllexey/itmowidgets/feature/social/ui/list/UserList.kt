@@ -1,8 +1,5 @@
 package dev.alllexey.itmowidgets.feature.social.ui.list
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -14,11 +11,11 @@ import androidx.compose.ui.platform.testTag
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.personInitials
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ButtonRow
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.PersonListRow
 import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
-import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.social.presentation.UserAction
 import dev.alllexey.itmowidgets.feature.social.presentation.UserListItem
 import dev.alllexey.itmowidgets.feature.social.presentation.UserRowUi
@@ -33,9 +30,8 @@ object UserListTestTags {
 }
 
 /**
- * One person of a list (DECISIONS.md, Друзья): the avatar, the name, the group line and a status line. A pair of
- * actions (an incoming request) sits under the texts, the filled one first; a single action is a text button at the
- * end; a row without actions opens the card with a chevron. A [UserRowUi.busy] row keeps its buttons inert.
+ * One person of a list: the avatar, the name, the group line and a status line. Actions sit below the
+ * text so they never squeeze the name. A [UserRowUi.busy] row keeps its buttons inert.
  */
 @Composable
 fun PersonRow(row: UserRowUi, onOpen: (UserRowUi) -> Unit, onAction: (UserRowUi, UserAction) -> Unit) {
@@ -47,28 +43,26 @@ fun PersonRow(row: UserRowUi, onOpen: (UserRowUi) -> Unit, onAction: (UserRowUi,
         modifier = Modifier.testTag(UserListTestTags.row(row.isu)),
         initials = personInitials(name, row.familyName, row.givenName),
         subtitle = listOfNotNull(row.subtitle.asString(), row.status?.asString()).joinToString("\n"),
-        accessory = actions.singleOrNull()?.let { action ->
-            {
-                TextButton(
-                    onClick = { onAction(row, action) },
-                    enabled = !row.busy,
-                    modifier = Modifier.testTag(UserListTestTags.action(row.isu, action)),
-                ) { Text(action.label().asString()) }
-            }
-        },
         chevron = actions.isEmpty() && row.opensProfile,
-        below = if (actions.size > 1) {
-            { PairedActions(row, actions, onAction) }
-        } else {
-            null
+        below = if (actions.isEmpty()) null else {
+            { PersonActions(row, actions, onAction) }
         },
         onClick = if (row.opensProfile) { { onOpen(row) } } else null,
     )
 }
 
 @Composable
-private fun PairedActions(row: UserRowUi, actions: List<UserAction>, onAction: (UserRowUi, UserAction) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact)) {
+private fun PersonActions(row: UserRowUi, actions: List<UserAction>, onAction: (UserRowUi, UserAction) -> Unit) {
+    if (actions.size == 1) {
+        val action = actions.single()
+        TextButton(
+            onClick = { onAction(row, action) },
+            enabled = !row.busy,
+            modifier = Modifier.testTag(UserListTestTags.action(row.isu, action)),
+        ) { Text(action.label().asString()) }
+        return
+    }
+    ButtonRow {
         actions.forEachIndexed { index, action ->
             val tagged = Modifier.testTag(UserListTestTags.action(row.isu, action))
             val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {

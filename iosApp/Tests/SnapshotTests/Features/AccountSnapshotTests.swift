@@ -120,9 +120,6 @@ final class AccountSnapshotTests: XCTestCase {
     private func myContacts(_ status: MyContactsStatus) -> some View {
         NavigationStack {
             MyContactsContent(state: MyContactsUiState(status: status))
-                .itmoDetailHeader(
-                    title: AppStrings.string("me_contacts"), subtitle: AppStrings.string("my_contacts_subtitle")
-                )
         }
     }
 

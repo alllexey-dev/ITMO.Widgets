@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -48,6 +49,21 @@ class RoomBookingsScreenTest {
         onNodeWithText("согласована").assertExists()
         onNodeWithText("нужно исправить").performScrollTo().assertExists()
         onNodeWithText("Встреча проектной команды, 5\u00A0участников").assertDoesNotExist()
+    }
+
+    @Test
+    fun eachCancellationActionNamesItsOwnBooking() = runComposeUiTest {
+        val cancelled = mutableListOf<Long>()
+        setContent {
+            ItmoTheme {
+                RoomBookingsScreen(RoomBookingsSamples.upcoming, RoomBookingsActions(onCancel = { cancelled += it }))
+            }
+        }
+
+        val actions = onAllNodesWithTag(RoomBookingsTestTags.CANCEL)
+        actions[1].performScrollTo().performClick()
+        actions[0].performScrollTo().performClick()
+        assertEquals(listOf(2L, 1L), cancelled)
     }
 
     @Test

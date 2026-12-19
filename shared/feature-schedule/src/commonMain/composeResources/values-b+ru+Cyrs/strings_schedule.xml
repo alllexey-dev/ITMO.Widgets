@@ -8,6 +8,15 @@
     <string name="schedule_week">%1$d-я седмица</string>
     <string name="schedule_day_free">%1$s — паръ нѣтъ</string>
     <string name="schedule_weekend">Праздные дни, %1$s</string>
+    <string name="schedule_break_winter">Зимнія каникулы</string>
+    <string name="schedule_break_summer">Лѣтнія каникулы</string>
+    <string name="schedule_holiday_unity">День народнаго единства</string>
+    <string name="schedule_holiday_new_year">Новогодніе праздники</string>
+    <string name="schedule_holiday_defender">День защитника Отечества</string>
+    <string name="schedule_holiday_women">Международный женскій день</string>
+    <string name="schedule_holiday_spring">Праздникъ Весны и Труда</string>
+    <string name="schedule_holiday_victory">День Побѣды</string>
+    <string name="schedule_holiday_russia">День Россіи</string>
     <string name="schedule_empty_title">Паръ нѣтъ</string>
     <string name="schedule_empty_description">На сіи седмицы росписаніе пусто</string>
     <string name="schedule_month_title">Переходъ къ числу</string>

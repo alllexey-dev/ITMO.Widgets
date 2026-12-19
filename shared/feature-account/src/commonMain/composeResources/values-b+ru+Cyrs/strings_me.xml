@@ -26,7 +26,7 @@
     <string name="me_wifi_subtitle">Имя и пароль ITMO-Corp</string>
     <string name="me_isu_site">Сайтъ ИСУ</string>
     <string name="me_isu_site_subtitle">Личная контора на isu.ifmo.ru</string>
-    <string name="my_contacts_subtitle">Хранятся въ ИСУ, ихъ видятъ студенты и служащіе ИТМО</string>
+    <string name="my_contacts_subtitle">Адреса изъ ИСУ видны студентамъ и служащимъ ИТМО. Уставъ «Кто видитъ» на нихъ не вліяетъ.</string>
     <string name="my_contacts_add">Прибавить адресъ</string>
     <string name="my_contacts_open_isu">Открыть въ ИСУ</string>
     <string name="my_contacts_empty_title">Адресовъ нѣтъ</string>

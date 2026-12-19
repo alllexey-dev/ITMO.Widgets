@@ -38,6 +38,14 @@ final class ScheduleSnapshotTests: XCTestCase {
         assertFeed(samples.Empty, named: "empty", appearances: .themed)
     }
 
+    func testNewYear() {
+        assertFeed(samples.NewYear, named: "new-year", height: 920)
+    }
+
+    func testWinterBreak() {
+        assertFeed(samples.WinterBreak, named: "winter-break", height: 920)
+    }
+
     func testFailed() {
         assertFeed(samples.Failed, named: "failed", appearances: .themed)
     }
@@ -106,6 +114,7 @@ final class ScheduleSnapshotTests: XCTestCase {
         _ state: ScheduleFeedUiState,
         named name: String,
         appearances: [SnapshotAppearance] = .standard,
+        height: CGFloat = SnapshotMatrix.screenHeight,
         file: StaticString = #filePath,
         testName: String = #function,
         line: UInt = #line
@@ -135,7 +144,7 @@ final class ScheduleSnapshotTests: XCTestCase {
             }
         }
         assertScreenAppearances(
-            of: screen, named: name, appearances: appearances, settle: 1.5, file: file, testName: testName, line: line
+            of: screen, named: name, appearances: appearances, height: height, settle: 1.5, file: file, testName: testName, line: line
         )
     }
 

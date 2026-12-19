@@ -1,8 +1,10 @@
 package dev.alllexey.itmowidgets.feature.finances.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -12,15 +14,18 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import dev.alllexey.itmowidgets.designsystem.kit.ContractTestTags
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.finances.presentation.TuitionContent
 import dev.alllexey.itmowidgets.feature.finances.presentation.TuitionSamples
 import dev.alllexey.itmowidgets.testkit.RobolectricTestRunner
 import dev.alllexey.itmowidgets.testkit.RunWith
+import dev.alllexey.itmowidgets.testkit.assertNoTextOverflow
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -39,6 +44,21 @@ class TuitionScreenTest {
             waitForIdle()
             assertTouchTargets()
         }
+    }
+
+    @Test
+    @Config(qualifiers = "+w320dp-h640dp")
+    fun aNarrowScreenWithLargeTextKeepsTheBalancePaymentAndActionReadable() = runComposeUiTest {
+        setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.5f)) {
+                ItmoTheme { TuitionScreen(TuitionSamples.debt, TuitionActions()) }
+            }
+        }
+
+        onNodeWithTag(ContractTestTags.PAY).performScrollTo().assertExists()
+        assertTouchTargets()
+        assertNoTextOverflow()
     }
 
     @Test

@@ -24,7 +24,7 @@ attachment download were not run on a device yet.
 - Ten messages a page; reaching the end of the list loads the next one (a spinner in place), a failed page offers
   `Не загрузилось. Повторить`. A page with fewer than ten, or with nothing new, ends the list.
 - A tap opens the message over the list (Android: in the same route, Back closes it; iOS: pushed on the stack):
-  sender and date, the body as selectable text, `Вложения` with a download mark (a spinner while the file loads). The body comes from the list already loaded, so opening
+  sender and date, the subject in the scrollable body on Android, the message as selectable text, `Вложения` with a download mark (a spinner while the file loads). The body comes from the list already loaded, so opening
   it sends nothing to ISU and ISU keeps it unread; an unread message says so under the body.
 - Links in the body open outside the app (`PlatformActions.openLink` on Android, Safari on iOS). An attachment is
   downloaded and opened in the system viewer: Android `ACTION_VIEW` on a `content://` address of the app's

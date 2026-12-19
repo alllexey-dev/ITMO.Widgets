@@ -24,6 +24,8 @@ import dev.alllexey.itmowidgets.core.location.MapDestination
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
+import dev.alllexey.itmowidgets.designsystem.components.groups.SectionHeading
+import dev.alllexey.itmowidgets.designsystem.components.groups.SectionHeadingSpacing
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
@@ -36,7 +38,6 @@ import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.RichTextParagraph
-import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.kit.StaleContent
 import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
@@ -84,7 +85,7 @@ object DormitoryTestTags {
  * `Общежитие` (docs/features/dormitory.md): the Этап общежития with the queue place or `Выбрать дату заселения`, the
  * Документы для заселения while they matter, the Договоры найма with their Платежи and `Оплатить`, the assigned
  * dormitory with `На карте` and the settlement instructions;
- * the stored answer dimmed under `Обновлено 2 ч назад` when my.itmo did not answer. Stateless; [DormitoryRoute] feeds
+ * the stored answer shown under `Обновлено 2 ч назад` when my.itmo did not answer. Stateless; [DormitoryRoute] feeds
  * it.
  */
 @Composable
@@ -137,21 +138,21 @@ fun DormitoryScreen(
 
 @Composable
 private fun Shown(content: DormitoryContent.Shown, actions: DormitoryActions) {
-    Column(verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.group)) {
         content.stage?.let { Stage(it, actions) }
-        content.documents?.let { Documents(it, actions) }
+        content.documents?.let { Column { Documents(it, actions) } }
         content.contracts?.let { ContractSections(it, onPay = actions.onPay, onTogglePastYears = actions.onTogglePastYears) }
-        content.dormitory?.let { Place(it, actions) }
+        content.dormitory?.let { Column { Place(it, actions) } }
     }
 }
 
 /** The stage as the screen's hero: what it means, the queue place, since when the place is seen, the date to pick. */
 @Composable
 private fun Stage(stage: DormitoryStageCard, actions: DormitoryActions) {
-    ItmoCard(hero = true, tone = stage.tone.cardTone()) {
-        Text(stage.title.asString(), Modifier.semantics { heading() }, style = ItmoTheme.typography.titleLarge)
+    ItmoCard(hero = true, tone = stage.tone.cardTone(), wash = true) {
+        Text(stage.title.asString(), Modifier.semantics { heading() }, style = ItmoTheme.emphasizedTypography.titleLarge)
         stage.queuePlace?.let { Text(it.asString(), style = ItmoTheme.typography.titleMedium) }
-        Text(stage.text.asString(), style = ItmoTheme.typography.bodyMedium)
+        Text(stage.text.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
         stage.seen?.let {
             Text(it.asString(), style = ItmoTheme.typography.labelMedium)
         }
@@ -170,7 +171,7 @@ private fun Stage(stage: DormitoryStageCard, actions: DormitoryActions) {
 /** Each document with ITMO's status, then `Загрузить` while one is not confirmed. */
 @Composable
 private fun Documents(documents: DormitoryDocuments, actions: DormitoryActions) {
-    SectionHeader(text(DormitoryStrings.dormitory_documents_section), Modifier.padding(top = ItmoTheme.spacing.content))
+    SectionHeading(text(DormitoryStrings.dormitory_documents_section), spacing = SectionHeadingSpacing.First)
     if (documents.rows.isEmpty()) {
         ListGroupNote(text(DormitoryStrings.dormitory_documents_none))
         return
@@ -209,17 +210,16 @@ private fun Documents(documents: DormitoryDocuments, actions: DormitoryActions) 
 /** The dormitory, `На карте` in the system map app, and how to settle in. */
 @Composable
 private fun Place(place: DormitoryPlace, actions: DormitoryActions) {
-    SectionHeader(text(DormitoryStrings.dormitory_place_section), Modifier.padding(top = ItmoTheme.spacing.content))
+    SectionHeading(text(DormitoryStrings.dormitory_place_section), spacing = SectionHeadingSpacing.First)
     ListGroup {
         item {
-            ListRow(place.name, subtitle = place.address, icon = painterResource(Res.drawable.ic_apartment), iconTone = Tone.Primary)
+            ListRow(place.name, subtitle = place.address, titleEmphasized = true)
         }
         item {
             ListRow(
                 text(DormitoryStrings.dormitory_on_map),
                 Modifier.testTag(DormitoryTestTags.MAP),
                 icon = painterResource(Res.drawable.ic_map),
-                iconTone = Tone.Neutral,
                 accessory = {
                     Icon(painterResource(Res.drawable.ic_open_in_new), null, tint = ItmoTheme.colorScheme.onSurfaceVariant)
                 },
@@ -228,11 +228,12 @@ private fun Place(place: DormitoryPlace, actions: DormitoryActions) {
         }
     }
     if (place.instructions.blocks.isNotEmpty()) {
-        SectionHeader(text(DormitoryStrings.dormitory_instructions_section), Modifier.padding(top = ItmoTheme.spacing.content))
-        ItmoCard {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content)) {
-                place.instructions.blocks.forEach { RichTextParagraph(it, actions.onLink) }
-            }
+        SectionHeading(text(DormitoryStrings.dormitory_instructions_section))
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = ItmoTheme.spacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
+        ) {
+            place.instructions.blocks.forEach { RichTextParagraph(it, actions.onLink) }
         }
     }
 }

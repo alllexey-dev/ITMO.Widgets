@@ -97,12 +97,21 @@ Demo answers from the demo week.
 `ScheduleFeedViewModel` reads a window of whole weeks around the visible day from `ScheduleDays` (the same source as
 Сегодня's `DayLessonsGateway`), re-evaluated every minute.
 
-- Every day of the window that a refresh answered for is a row: a day with lessons is a sticky header over the
+- Every day the refresh answered for is represented: a day with lessons is a sticky header over the
   shared lesson timeline (`core/lesson/LessonTimelines`, the rules of Сегодня), whose rail ends in a mark with the
   time the day's lessons end (`Конец пар`, then `Пары закончились` on today) and whose current lesson says
   `ещё 41 мин`; a weekday without lessons is one
-  short row; a free Saturday and Sunday are one `Выходные` row; a week starts with MyITMO's week number (its parity
-  is never shown). Days no refresh answered for yet are left out, so a missing day never reads as free.
+  short row; a free Saturday and Sunday are one `Выходные` row. Days no refresh answered for yet are left out,
+  so a missing day never reads as free.
+- `StudyCalendar` uses the common dates in appendix 1 of ITMO's [2025/26](https://edu.itmo.ru/files/896)
+  and [2026/27](https://edu.itmo.ru/files/934) calendars. A holiday, or a winter or summer break in the own
+  timetable, gets one named row across consecutive known dates, even across a week boundary. It names the
+  published period, not an assurance of free time. Lessons, cancellations, sport and bookings inside it stay
+  visible and reachable. Graduation-only breaks are excluded. Add the next year only after ITMO publishes it.
+- The toolbar and week heading use the same number. In these two academic years, week one contains 1 September
+  or 4 February. When MyITMO reports exactly one more than the calendar, the feed shows the calendar number.
+  For example the week containing 4 November 2026 is week 10 in the [public timetable](https://itmo.ru/ru/schedule/3/306984/raspisanie_zanyatiy.htm),
+  but `week_number` was 11. Other numbers, missing weeks and the stored responses are unchanged.
 - The week strip pages by weeks with a swipe: settling on a week shows its Monday (today on the current week), a tap
   shows that day. Pages and settled callbacks identify a week by its Monday, never by a mutable index. Only a settled
   user gesture selects a week; programmatic synchronization and prepending pages do not. A new date jump wins over a

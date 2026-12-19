@@ -71,7 +71,7 @@ other Профиль row. ITMO's rubles become kopecks and its dates Moscow cale
   (`TuitionFileStore`) with its wall-clock time and the account's ISU. The screen and the Профиль row read it first,
   so they open offline. A file of another account or a corrupt one is removed. Sign-out removes it
   (`SessionDataCleaner` `tuition`); an answer that lands after sign-out is dropped.
-- **Offline and errors.** A failed refresh keeps the stored answer and the screen shows it dimmed under
+- **Offline and errors.** A failed refresh keeps the stored answer and the screen shows it under
   `Обновлено N мин / ч назад` or `Обновлено N дней назад` (core's `updatedAgo`); a later successful refresh drops the
   line. Errors map in core's `toMyItmoAppError` (network first, then `MyItmoException`); a file that cannot be
   written is `AppError.Unknown` and changes nothing. A null list of agreements counts as none (MyItmoApi
@@ -115,12 +115,13 @@ owed.
   one line each: `1 сентября 2026 – 31 января 2027`, `с 1 февраля 2027` for an open end, `по 31 января 2027` without a
   start. No section when my.itmo names none; under a scholarship without any Выплата yet, `Выплат пока не было`.
 - The Выплаты by month, newest first: a header `Ноябрь 2026` with the month's total, then each Выплата with its date
-  and amount. A tap unfolds its Начисления (my.itmo's name and amount of each accrual kind) under it, and folds them
+  and amount. On Android the current year is one list; only a month with multiple payments needs a separate
+  heading and sum. A tap unfolds its Начисления (my.itmo's name and amount of each accrual kind) under it, and folds them
   again (`ScholarshipViewModel.togglePayout`); the row is read out as `развёрнуто` or `свёрнуто`.
 - The shown academic year is the current one, or the latest with a Выплата while the current has none yet; earlier
   years fold into `Прошлые годы` (`togglePastYears`), each under `2025/2026 учебный год`, read out as the tuition's are.
 - States: loading (no stored answer yet); `Стипендии нет` with no Выплата and no assigned scholarship; `Не удалось
-  загрузить` with the error and `Повторить` when nothing is stored and the request failed; the stored answer dimmed
+  загрузить` with the error and `Повторить` when nothing is stored and the request failed; the stored answer
   under `Обновлено N ч назад` after a failed refresh. Pull to refresh on both platforms.
 
 ### Data

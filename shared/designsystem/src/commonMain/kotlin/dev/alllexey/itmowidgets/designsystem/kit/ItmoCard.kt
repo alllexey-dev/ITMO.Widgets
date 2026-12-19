@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.shared.designsystem.Res
+import dev.alllexey.itmowidgets.shared.designsystem.ic_history
 import dev.alllexey.itmowidgets.shared.designsystem.ic_lock
 import org.jetbrains.compose.resources.painterResource
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
@@ -171,19 +172,21 @@ private fun NoticeCard(title: String, reason: String, icon: Painter, tone: Tone,
 }
 
 /**
- * Old data kept visible, offline or under a gate: [label] (`Данные на 11:44`) over the [content], dimmed so it does
- * not read as current.
+ * Mark cached data with its age, not a disabled appearance: links and disclosures still work offline.
  */
 @Composable
 fun StaleContent(label: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(CardContentGap)) {
-        Text(
-            label,
+        Row(
             Modifier.padding(start = ItmoTheme.spacing.related),
-            color = ItmoTheme.colorScheme.onSurfaceVariant,
-            style = ItmoTheme.typography.labelMedium,
-        )
-        Box(Modifier.alpha(STALE_ALPHA)) { content() }
+            horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val color = ItmoTheme.colorScheme.onSurfaceVariant
+            Icon(painterResource(Res.drawable.ic_history), null, Modifier.size(18.dp), tint = color)
+            Text(label, color = color, style = ItmoTheme.typography.labelLarge)
+        }
+        content()
     }
 }
 
@@ -202,4 +205,3 @@ internal val RowGap = 14.dp
 
 internal val IconTileSize = 40.dp
 private const val ICON_SHARE = 0.55f
-private const val STALE_ALPHA = 0.55f
