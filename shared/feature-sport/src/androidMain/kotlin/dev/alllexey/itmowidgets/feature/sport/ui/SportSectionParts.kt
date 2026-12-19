@@ -13,8 +13,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,6 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import dev.alllexey.itmowidgets.core.text.asString
+import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoSwitch
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
 import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
@@ -36,7 +35,6 @@ import dev.alllexey.itmowidgets.feature.sport.domain.model.SportSectionDateState
 import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportSectionCardUi
 import dev.alllexey.itmowidgets.feature.sport.presentation.my.SportSectionDateUi
 import dev.alllexey.itmowidgets.shared.designsystem.Res
-import dev.alllexey.itmowidgets.shared.designsystem.ic_check
 import dev.alllexey.itmowidgets.shared.designsystem.ic_group
 import dev.alllexey.itmowidgets.shared.designsystem.ic_hourglass_top
 import dev.alllexey.itmowidgets.shared.designsystem.ic_location_on
@@ -76,7 +74,7 @@ private fun SectionGroup(section: SportSectionCardUi, actions: SportMyActions) {
                     section.place?.let { MetaLine(painterResource(Res.drawable.ic_location_on), it.asString()) }
                     StatusPill(section.position.asString(), tone = Tone.Primary, icon = painterResource(Res.drawable.ic_group))
                 }
-                SectionSwitch(
+                ItmoSwitch(
                     checked = true,
                     onCheckedChange = { actions.onStopSection(section.id) },
                     enabled = !section.busy,
@@ -128,7 +126,7 @@ private fun DateRow(date: SportSectionDateUi, onCheckedChange: (Boolean) -> Unit
                 icon = if (date.state == SportSectionDateState.QUEUED) painterResource(Res.drawable.ic_hourglass_top) else null,
             )
         }
-        SectionSwitch(date.on, null, date.enabled)
+        ItmoSwitch(checked = date.on, onCheckedChange = null, enabled = date.enabled)
     }
 }
 
@@ -137,20 +135,4 @@ private fun SportSectionDateState?.tone(): Tone = when (this) {
     SportSectionDateState.QUEUED -> Tone.Warning
     SportSectionDateState.LIMIT -> Tone.Error
     SportSectionDateState.SKIPPED, null -> Tone.Neutral
-}
-
-/** The kit's switch look, a check in the thumb when on, as `SwitchListRow` draws it. */
-@Composable
-private fun SectionSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, enabled: Boolean, modifier: Modifier = Modifier) {
-    Switch(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        modifier = modifier,
-        enabled = enabled,
-        thumbContent = if (checked) {
-            { Icon(painterResource(Res.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
-        } else {
-            null
-        },
-    )
 }

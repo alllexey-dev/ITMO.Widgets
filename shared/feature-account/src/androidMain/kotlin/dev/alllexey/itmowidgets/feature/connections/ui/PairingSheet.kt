@@ -14,8 +14,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +31,7 @@ import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
 import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoActivityIndicator
 import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoActivityIndicatorSize
+import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoSwitch
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetClose
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
@@ -52,7 +51,6 @@ import dev.alllexey.itmowidgets.feature.connections.presentation.PairingViewMode
 import dev.alllexey.itmowidgets.feature.connections.presentation.ResultAction
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
-import dev.alllexey.itmowidgets.shared.designsystem.ic_check
 import dev.alllexey.itmowidgets.shared.designsystem.ic_check_circle
 import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.designsystem.ic_qr_code_scanner
@@ -289,16 +287,7 @@ private fun GrantRow(grant: GrantSwitch, enabled: Boolean, onGrant: (String, Boo
         grant.note?.let { Text(it.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.labelMedium) }
         grant.warning?.let { Text(it.asString(), color = ItmoTheme.colorScheme.error, style = ItmoTheme.typography.bodyMedium) }
     }
-    Switch(
-        checked = grant.checked,
-        onCheckedChange = null,
-        enabled = enabled,
-        thumbContent = if (grant.checked) {
-            { Icon(painterResource(Res.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
-        } else {
-            null
-        },
-    )
+    ItmoSwitch(checked = grant.checked, onCheckedChange = null, enabled = enabled)
 }
 
 @Composable

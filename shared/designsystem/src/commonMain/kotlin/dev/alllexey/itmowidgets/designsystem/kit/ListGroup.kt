@@ -12,13 +12,11 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,11 +36,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.presentation.GroupPosition
+import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoSwitch
 import dev.alllexey.itmowidgets.designsystem.components.groups.GroupSurface
 import dev.alllexey.itmowidgets.designsystem.components.groups.connectedGroupItem
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.shared.designsystem.Res
-import dev.alllexey.itmowidgets.shared.designsystem.ic_check
 import dev.alllexey.itmowidgets.shared.designsystem.ic_chevron_right
 import org.jetbrains.compose.resources.painterResource
 
@@ -163,7 +161,7 @@ fun ListRow(
 
 /**
  * A row with a trailing switch (a check in the thumb when on); the whole row toggles. [inset] drops the side padding
- * and the minimum height of a group row, for a switch placed straight inside a card.
+ * and the minimum height of a group row and uses the surrounding card's foreground.
  */
 @Composable
 fun SwitchListRow(
@@ -192,23 +190,18 @@ fun SwitchListRow(
         Column(Modifier.weight(1f)) {
             Text(
                 title,
-                color = if (enabled) ItmoTheme.colorScheme.onSurface else ItmoTheme.colorScheme.onSurfaceVariant,
+                color = when {
+                    inset -> LocalContentColor.current
+                    enabled -> ItmoTheme.colorScheme.onSurface
+                    else -> ItmoTheme.colorScheme.onSurfaceVariant
+                },
                 style = ItmoTheme.typography.bodyLarge,
             )
             if (subtitle != null) {
                 Text(subtitle, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
             }
         }
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            enabled = enabled,
-            thumbContent = if (checked) {
-                { Icon(painterResource(Res.drawable.ic_check), null, Modifier.size(SwitchDefaults.IconSize)) }
-            } else {
-                null
-            },
-        )
+        ItmoSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

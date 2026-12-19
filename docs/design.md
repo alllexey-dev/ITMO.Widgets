@@ -382,7 +382,7 @@ drawing its own variant.
 | `LoadingPulse` | A shown value that a slower source is about to replace |
 | `AppRefreshBox` | Pull-to-refresh that the user asked for |
 | `ProgressButton` | A button with its own progress, same size, second tap ignored |
-| `ItmoSwitch` | An on/off switch; with no callback it only shows the state and the row carries the toggle |
+| `ItmoSwitch` | The shared switch for rows, permissions and standalone controls. The checked thumb uses a contrasting primary check. With no callback the row carries the toggle. |
 | `ItmoActivityIndicator` | A small inline wait that must not change its slot (a switch's slot, a row) |
 | `ButtonRow` | Two buttons side by side, stacked at full width when the labels do not fit |
 | `Pill` | The `моя` badge, a count, a status in its tone over a 12 % wash |
