@@ -86,8 +86,8 @@ val scheduleDataModule = module {
     singleOf(::ScheduleChangesRepositoryImpl) { bind<ScheduleChangesRepository>() }
     single<SessionDataCleaner>(named("schedule-changes")) { get<ScheduleChangesRepositoryImpl>() }
     singleOf(::DefaultScheduleChangeTracking) { bind<ScheduleChangeTracking>() }
-    // One run of the background check (iOS runs it from its own task).
-    factoryOf(::ScheduleChangesCheck)
+    // All triggers share the lock from the check through delivery and acknowledgement.
+    singleOf(::ScheduleChangesCheck)
 
     singleOf(::ScheduleDaysImpl) {
         bind<ScheduleDays>()

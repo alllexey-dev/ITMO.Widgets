@@ -15,6 +15,9 @@ publication or deployment.
   unfolds what it was made of. Earlier academic years fold into `Прошлые годы`. Kept on the phone for offline; the
   masked bank account my.itmo sends is never kept or shown. The row is hidden for a student with no payment and no
   assigned scholarship. The demo shows a few fictional months (#591) ([docs](docs/features/finances.md#scholarship)).
+- Overlapping checks no longer announce the same grade or schedule change twice, including
+  morning delivery on iOS. Prepare [requested checks](docs/features/notifications.md#requested-checks)
+  without enabling agent pushes or changing the periodic intervals.
 - A new scholarship payment reaches the bell and a notification of `Общежитие и оплата` (`Стипендия зачислена` with
   the date and amount; the lock screen shows the title only), found by the background check once a day; the first
   load only remembers the history. Android and iOS

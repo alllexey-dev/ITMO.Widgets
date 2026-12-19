@@ -141,8 +141,8 @@ val recordbookModule = module {
     single<SessionDataCleaner>(named("recordbook-marks")) { get<MarkTrackingRepositoryImpl>() }
     // The switches; the app also binds this one instance as a background check.
     singleOf(::DefaultMarkTracking) { bind<MarkTracking>() }
-    // One background run; stateless.
-    factoryOf(::MarksCheck)
+    // The periodic and one-off runs share a single delivery lock.
+    singleOf(::MarksCheck)
     // The bell's marks and the BARS sign-in under the day, each under its qualifier in the open sets Сегодня reads.
     single<BellSource>(marksQualifier) { MarksBellSource(get(), get()) }
     single<TodayTodoSource>(marksQualifier) { BarsTodoSource(get(), get(), get()) }

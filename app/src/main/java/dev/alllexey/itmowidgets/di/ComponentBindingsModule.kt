@@ -1,5 +1,7 @@
 package dev.alllexey.itmowidgets.di
 
+import dev.alllexey.itmowidgets.app.AndroidCheckActions
+import dev.alllexey.itmowidgets.app.CheckActions
 import dev.alllexey.itmowidgets.core.diagnostics.AndroidAppLog
 import dev.alllexey.itmowidgets.core.diagnostics.AppLog
 import dev.alllexey.itmowidgets.core.notification.FcmPayloadDispatcher
@@ -32,6 +34,7 @@ import org.koin.dsl.module
  */
 val componentBindingsModule = module {
     singleOf(::AndroidAppLog) { bind<AppLog>() }
+    singleOf(::AndroidCheckActions) { bind<CheckActions>() }
 
     // The widgets, the worker and the session effects share one store; the cleaner contribution is qualified.
     singleOf(::ScheduleWidgetSnapshotStoreImpl) { bind<ScheduleWidgetSnapshotStore>() }

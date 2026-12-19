@@ -14,6 +14,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -27,6 +30,38 @@ class ScheduleChangesRefreshTest {
         scheduleChange(id = "tomorrow", before = slot(1, LocalDate(2026, 10, 8)), after = slot(1, LocalDate(2026, 10, 9)))
     )
     private val notifier = RecordingMorningNotifier()
+
+    @Test
+    fun cancellingBeforeTheMorningHandoffLeavesTheChangePending() = runTest {
+        settings.setScheduleChangesEnabled(true)
+        val resume = CompletableDeferred<Unit>()
+        notifier.beforeSchedule = { resume.await() }
+        val step = refresh(at = LocalDateTime(2026, 10, 7, 3, 0))
+        val first = async(start = CoroutineStart.UNDISPATCHED) { step.run() }
+        first.cancel()
+        resume.complete(Unit)
+        first.join()
+        assertTrue(notifier.scheduled.isEmpty())
+        assertTrue(repository.notified.isEmpty())
+
+        step.run()
+        assertEquals(listOf("tomorrow"), notifier.scheduled.map { it.first.first.id })
+    }
+
+    @Test
+    fun simultaneousNightChecksScheduleOnlyOneMorningNotification() = runTest {
+        settings.setScheduleChangesEnabled(true)
+        val resume = CompletableDeferred<Unit>()
+        notifier.beforeSchedule = { resume.await() }
+        val step = refresh(at = LocalDateTime(2026, 10, 7, 3, 0))
+        val first = async(start = CoroutineStart.UNDISPATCHED) { step.run() }
+        val second = async(start = CoroutineStart.UNDISPATCHED) { step.run() }
+        resume.complete(Unit)
+        assertEquals(CheckOutcome.DONE, first.await())
+        assertEquals(CheckOutcome.DONE, second.await())
+        assertEquals(listOf("tomorrow"), notifier.scheduled.map { it.first.first.id })
+        assertEquals(setOf("tomorrow"), repository.notified)
+    }
 
     @Test
     fun aNightChangeIsScheduledForSixMoscowTimeAndCountsAsDelivered() = runTest {
@@ -82,12 +117,14 @@ class ScheduleChangesRefreshTest {
     private class RecordingMorningNotifier : MorningScheduleChangeNotifier {
         val shown = mutableListOf<ScheduleChangeDigest>()
         val scheduled = mutableListOf<Pair<ScheduleChangeDigest, Instant>>()
+        var beforeSchedule: suspend () -> Unit = {}
 
         override fun show(digest: ScheduleChangeDigest) {
             shown += digest
         }
 
         override suspend fun showAt(digest: ScheduleChangeDigest, at: Instant) {
+            beforeSchedule()
             scheduled += digest to at
         }
     }

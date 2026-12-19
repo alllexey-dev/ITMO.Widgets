@@ -12,7 +12,7 @@ and keep their numbers.
 - [0004 Privacy audiences without reciprocity](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0004-privacy-audiences.md) - Backend
 - [0005 Explicit friendships, crossed request accepts](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0005-friendships.md) - Backend
 - [0006 People search via MyITMO plus lookup](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0006-people-search.md) - Backend
-- [0007 Push delivery guard by recipient ISU](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0007-push-guard.md) - Backend
+- [0007 Push delivery guard by recipient ISU](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0007-push-guard.md) - Backend; see [0049: agent hints](0049-agent-hints.md)
 - [0008 Subject links: schedule-flow audiences, premoderation only for everybody](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0008-community-moderation.md) - Backend
 - [0009 One person profile, direct My ITMO identity and copied reviews](0009-person-profile.md) - amended by 0039
 - [0010 Own teacher reviews verified through ISU flows](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0010-review-verification.md) - Backend

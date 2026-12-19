@@ -26,9 +26,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import kotlinx.datetime.LocalDateTime
 
 /**
@@ -98,6 +101,59 @@ class MarksRefreshTest {
     }
 
     @Test
+    fun cancellingAfterTheMorningDigestAcknowledgesOnlyThatDigest() = runTest {
+        markSources.setBarsMarksEnabled(true)
+        markSources.setBarsLoginPrompt(BarsLoginPrompt.PENDING)
+        repository.news.value = listOf(news("Базы данных"))
+        val entered = CompletableDeferred<Unit>()
+        val resume = CompletableDeferred<Unit>()
+        repository.beforeAcknowledgement = {
+            entered.complete(Unit)
+            resume.await()
+        }
+        val step = refresh(at = NIGHT)
+        val requested = async { step.run(setOf(MarkSource.MY_ITMO)) }
+        entered.await()
+        requested.cancel()
+        resume.complete(Unit)
+        requested.join()
+        assertEquals(setOf(news("Базы данных").id), repository.notified)
+        assertTrue(notifier.scheduledPrompts.isEmpty())
+        assertEquals(BarsLoginPrompt.PENDING, markSources.getBarsLoginPrompt())
+
+        step.run()
+        assertEquals(1, notifier.scheduledDigests.size)
+        assertEquals(listOf(SIX_MOSCOW), notifier.scheduledPrompts)
+    }
+
+    @Test
+    fun aPromptClearedDuringMorningDeliveryIsNotRestored() = runTest {
+        barsOnly()
+        repository.barsResult = BarsCheck.SessionEnded
+        notifier.afterPrompt = { markSources.clearBarsMarkState() }
+        refresh(at = NIGHT).run()
+        assertEquals(listOf(SIX_MOSCOW), notifier.scheduledPrompts)
+        assertEquals(BarsLoginPrompt.NONE, markSources.getBarsLoginPrompt())
+    }
+
+    @Test
+    fun aSelectiveAndAPeriodicNightRunScheduleThePendingDigestJustOnce() = runTest {
+        val refresh = refresh(at = NIGHT)
+        repository.news.value = listOf(news("Базы данных"))
+        assertEquals(CheckOutcome.SKIPPED, refresh.run(setOf(MarkSource.BARS)))
+        assertTrue(notifier.scheduledDigests.isEmpty())
+
+        val selective = async { refresh.run(setOf(MarkSource.SHEETS)) }
+        val periodic = async { refresh.run() }
+
+        assertEquals(CheckOutcome.DONE, selective.await())
+        assertEquals(CheckOutcome.DONE, periodic.await())
+        assertEquals(3, repository.checks) // Sheets once, then My ITMO and sheets.
+        assertEquals(SIX_MOSCOW, notifier.scheduledDigests.single().third)
+        assertTrue(notifier.digests.isEmpty())
+    }
+
+    @Test
     fun dayMarksAreShownAtOnceByTheCheckItself() = runTest {
         repository.news.value = listOf(news("Базы данных"), news("Физика"))
 
@@ -144,6 +200,7 @@ class MarksRefreshTest {
         var prompts = 0
         val scheduledDigests = mutableListOf<Triple<MarkDigest, MarkSubjectTarget?, Instant>>()
         val scheduledPrompts = mutableListOf<Instant>()
+        var afterPrompt: suspend () -> Unit = {}
 
         override fun showDigest(digest: MarkDigest, target: MarkSubjectTarget?) {
             digests += digest
@@ -154,11 +211,13 @@ class MarksRefreshTest {
         }
 
         override suspend fun showDigestAt(digest: MarkDigest, target: MarkSubjectTarget?, at: Instant) {
+            yield() // Posting to the system can suspend before the digest is marked delivered.
             scheduledDigests += Triple(digest, target, at)
         }
 
         override suspend fun showBarsPromptAt(at: Instant) {
             scheduledPrompts += at
+            afterPrompt()
         }
     }
 
@@ -169,6 +228,7 @@ class MarksRefreshTest {
         val targets = mutableMapOf<String, MarkSubjectTarget>()
         val notified = mutableSetOf<String>()
         var checks = 0
+        var beforeAcknowledgement: suspend () -> Unit = {}
 
         override fun observeNews(): Flow<List<MarkNews>> = news
 
@@ -206,6 +266,7 @@ class MarksRefreshTest {
         override suspend fun target(news: MarkNews, withBars: Boolean): MarkSubjectTarget? = targets[news.id]
 
         override suspend fun markNotified(ids: Set<String>) {
+            beforeAcknowledgement()
             notified += ids
             news.value = news.value.map { if (it.id in ids) it.copy(notified = true) else it }
         }

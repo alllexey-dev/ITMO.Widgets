@@ -1,5 +1,8 @@
 # 0013 Schedule changes are detected on the device
 
+**Amended by [0049](0049-agent-hints.md):** a paired agent can request a
+local check without sending the schedule to Backend for comparison.
+
 **Decision (2026-09-30).** The application notices changes of the own personal
 schedule itself. A periodic background check compares My ITMO's answer for
 today and the next 7 days with the last snapshot on the device and keeps what

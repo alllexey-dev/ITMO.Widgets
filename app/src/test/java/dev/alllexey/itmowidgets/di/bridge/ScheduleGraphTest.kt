@@ -37,7 +37,6 @@ import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSna
 import dev.alllexey.itmowidgets.feature.schedule.work.AndroidScheduleChangeNotifier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -110,8 +109,8 @@ class ScheduleGraphTest {
         bootApplication()
         val koin = GlobalContext.get()
 
-        // Stateless and unscoped: every run of the worker gets a new check.
-        assertNotSame(koin.get<ScheduleChangesCheck>(), koin.get<ScheduleChangesCheck>())
+        // The one-off and periodic workers share the same delivery lock.
+        assertSame(koin.get<ScheduleChangesCheck>(), koin.get<ScheduleChangesCheck>())
         // Koin's one single, read by its contract and by its implementation type.
         assertSame(koin.get<CalendarSync>(), koin.get<DefaultCalendarSync>())
     }
