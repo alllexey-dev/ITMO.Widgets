@@ -83,6 +83,19 @@ class SheetProjectionTest {
     }
 
     @Test
+    fun typesetHeadersMatchTheSameColumnOnBothPhonesAndTheAgent() {
+        val expected = project()
+        for (space in listOf("\u00a0", "\u202f", "\u2009", "\u2007", "\u2002", "\u2003", "\u0085", "\t", "\n")) {
+            val label = "ИТОГ" + space + space + "зачёт"
+            val choice = project(original.copy(formula = SheetFormula.Direct(cell(header = label))))
+            assertEquals(expected.formula, choice.formula, "separator " + space.first().code)
+            assertNotNull(choice.restore(owner, local, book(tab()), readAt))
+            val shifted = tab(42, listOf("ИСУ", "Другое", label), listOf("123456", "11", "72"))
+            assertEquals("72", expected.restore(owner, local, book(shifted), readAt)?.value)
+        }
+    }
+
+    @Test
     fun restoredChoiceUsesLocalLabelsAndFreshValuesEvenWhenTheColumnsMove() {
         val moved = tab(42, listOf("Note", "ИСУ", "Итог зачет"), listOf("", "123456", "81"))
         val score = assertNotNull(project().restore(owner, local, book(moved), readAt))
