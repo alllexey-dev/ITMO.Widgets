@@ -18,6 +18,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetStatus
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.TotalChoice
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 import okio.FileSystem
 import okio.Path
 
@@ -34,6 +35,8 @@ data class StoredSheetScores(
     val format: Int = SHEET_SCORES_FORMAT,
     val owner: Int? = null,
     val connections: List<StoredSheetConnection> = emptyList(),
+    /** Optional [SheetSyncIndex], decoded separately from the local choices. Absent while sync is off. */
+    val sync: JsonElement? = null,
 )
 
 @Serializable
@@ -65,6 +68,8 @@ data class StoredSheetConnection(
     val status: String,
     val updatedAt: Long? = null,
     val connectedAt: Long,
+    /** Older files record no edit time. A later reading is not evidence of an edit. */
+    val editedAt: Long = connectedAt,
 )
 
 /**
@@ -185,6 +190,7 @@ internal fun StoredSheetConnection.toModel(): SheetScore {
         status = SheetStatus.valueOf(required(status)),
         updatedAt = updatedAt?.let(Instant::fromEpochMilliseconds),
         connectedAt = Instant.fromEpochMilliseconds(connectedAt),
+        editedAt = Instant.fromEpochMilliseconds(editedAt),
     )
 }
 
@@ -211,4 +217,5 @@ internal fun SheetScore.toStored() = StoredSheetConnection(
     status = status.name,
     updatedAt = updatedAt?.toEpochMilliseconds(),
     connectedAt = connectedAt.toEpochMilliseconds(),
+    editedAt = editedAt.toEpochMilliseconds(),
 )

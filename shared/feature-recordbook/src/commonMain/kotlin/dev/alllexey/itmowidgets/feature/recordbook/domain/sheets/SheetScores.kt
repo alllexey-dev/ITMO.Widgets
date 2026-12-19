@@ -45,6 +45,8 @@ data class SheetScore(
     val summary: String? = null,
     val linkId: String? = null,
     val rowOccurrence: Int = 0,
+    /** When the user last saved the choice, unlike [updatedAt] which moves on every successful reading. */
+    val editedAt: Instant = connectedAt,
 ) {
     /** Every tab a reading downloads: the row's tab first. */
     val tabs: List<Long> get() = (listOf(tabGid) + formula.cells.map { it.gid } + official?.cells.orEmpty().map { it.gid }).distinct()

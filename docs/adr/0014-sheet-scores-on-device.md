@@ -1,5 +1,8 @@
 # 0014 Own totals from public Google Sheets are read on the device
 
+**Amended by [0050](0050-sheet-connections.md):** while the official agent is paired, only
+a verified choice and formula may sync. The value and baseline stay on the device.
+
 **Amended by [0032](0032-score-source-priority.md):** a connected total is shown over BARS and My ITMO, not only
 while they have no points.
 **Amended by [0038](0038-ai-sheet-formula.md):** Backend may analyse a sheet a link shares with a flow or everybody;
