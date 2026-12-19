@@ -308,6 +308,29 @@ channel (iOS: `dev`, `sideload`, `testflight` or `appstore` from
 session change ([contract](../shared/backend-client/CONTRACT.md#request-headers)).
 Release lines and version codes: [releases](product/releases.md).
 
+### Backend entry selection (not enabled)
+
+`BackendSlotsApi(engine)` in `:shared:backend-client` is an optional,
+standalone probe for a future multi-host deployment. Neither app constructs
+it. `BackendClient` still uses its fixed base URL. Development, single-host
+installs and the public web URL do not use slots.
+
+`currentOrigin` starts at `https://widgets.alllexey.dev`. Only an explicit
+`refresh()` probes that host and its five fixed HTTPS entries `n1` through
+`n5` in parallel. Each anonymous `GET /api/health` has two seconds to return
+200 and a small JSON body with `status: "active"` and a nonblank `node`.
+The node describes the leader, never a URL. Timeouts, DNS errors, redirects
+and standby responses are not candidates. Two consecutive failures move
+the client to the fastest healthy entry. If all fail, keep the current
+choice until one works. Otherwise a challenger must be at least 50 ms
+and 25 percent faster for three consecutive rounds.
+
+There is no timer, persistence or replay of a user's request. Before
+enabling this, a holder must check demo mode and `BackendGate`, supply a
+separate engine without cookies, credentials or native redirects, and use
+the selected origin only for subsequent requests. Close the selector and
+its caller-owned engine when done.
+
 ## Enforced rules
 
 The Konsist suite (`konsist/src/test/`) fails the build when a rule breaks.
