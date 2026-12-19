@@ -358,9 +358,12 @@ Every CI job resolves Maven Central through Google's mirror first: both setup
 actions copy `.github/gradle/maven-central-mirror.init.gradle.kts` into the
 Gradle home, and it puts the mirror before `mavenCentral()` and before the
 Gradle Plugin Portal (which redirects to Maven Central for what it does not
-host) in every build. Maven Central answers the runners' shared addresses with
-429 whenever a job misses the Gradle home cache; an artifact the mirror lacks
-still comes from where it lives. Local builds are not affected.
+host) in every build. An artifact the mirror lacks still comes from where it
+lives. A cached miss for a newly published version can keep Gradle on Maven
+Central even after the mirror catches up. If Central rate-limits the Android
+setup dry run (HTTP 429), one of the existing retries uses
+`--refresh-dependencies` to check the mirror again. No tests are retried.
+Local builds are not affected.
 
 | Workflow | When | What |
 |---|---|---|
