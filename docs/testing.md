@@ -200,6 +200,8 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   tokens match `itmo-tokens.json`).
 - It creates one simulator per checkout (`itmo-<directory>`) from the pinned
   device type and runtime and leaves other simulators alone.
+- The `kn` run uses one Gradle worker, as in iOS CI. Linking all the Kotlin/Native
+  test binaries in parallel can exhaust the local Gradle heap before any test runs.
 - Results go to `iosApp/build/test-results/`, snapshot failure images to
   `iosApp/build/snapshot-artifacts/`.
 - Unit tests never run the real `WKWebsiteDataStore.removeData`: on a CI

@@ -336,8 +336,10 @@ allprojects {
         .configureEach { it.device.set('$udid') }
 }
 EOF
-  note "./gradlew ${tasks[*]}"
-  ./gradlew --continue --init-script "$init" "${tasks[@]}"
+  # A full local run otherwise links many native test binaries in one Gradle heap at once.
+  # Match ios-setup: serialize those links without changing normal Android builds.
+  note "./gradlew --max-workers=1 ${tasks[*]}"
+  ./gradlew --max-workers=1 --continue --init-script "$init" "${tasks[@]}"
 }
 
 case "$mode" in
