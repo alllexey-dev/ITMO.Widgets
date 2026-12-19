@@ -9,6 +9,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":shared:core"))
+            implementation(libs.kotlinx.atomicfu)
             // QrPassViewModel is a KMP ViewModel that :app obtains through Koin and SwiftUI through the bridge.
             api(libs.jetbrains.lifecycle.viewmodel)
             api(libs.koin.core)

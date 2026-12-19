@@ -10,6 +10,11 @@ import dev.alllexey.itmowidgets.feature.qr.domain.QrCodeSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -18,6 +23,86 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 
 class QrCodeRepositoryImplTest {
+
+    @Test
+    fun lateResponseCannotBringBackThePreviousSessionAfterLogout() = runTest {
+        val local = FakeQrCodeLocalDataSource(cached = "old")
+        val remote = DelayedRemote()
+        val repository = QrCodeRepositoryImpl(local, remote, dispatchers())
+        val beforeSignOut = async(start = CoroutineStart.UNDISPATCHED) { repository.refreshQrHex(force = true) }
+
+        repository.clearSessionData()
+        remote.first.complete("previous-session")
+        assertEquals(AppResult.Failure(AppError.Unauthorized), beforeSignOut.await())
+        assertEquals(null, repository.lastQr())
+        assertEquals(emptyList(), local.savedValues)
+    }
+
+    @Test
+    fun aPreviousSessionCannotReplaceTheNextAccountsPass() = runTest {
+        val local = FakeQrCodeLocalDataSource()
+        val remote = DelayedRemote()
+        val repository = QrCodeRepositoryImpl(local, remote, dispatchers())
+        val before = async(start = CoroutineStart.UNDISPATCHED) { repository.refreshQrHex() }
+
+        repository.clearCache()
+        assertEquals(AppResult.Success(Unit), repository.refreshQrHex())
+        remote.first.complete("previous-session")
+        assertEquals(AppResult.Failure(AppError.Unauthorized), before.await())
+        assertEquals(listOf("new"), local.savedValues)
+        assertEquals("new", repository.currentQrHex())
+    }
+
+    @Test
+    fun delayedWidgetReadCannotOverwriteANewerPassOrItsTimestamp() = runTest {
+        val local = FakeQrCodeLocalDataSource()
+        val remote = DelayedRemote()
+        val repository = QrCodeRepositoryImpl(local, remote, dispatchers())
+        val widget = async(start = CoroutineStart.UNDISPATCHED) { repository.refreshQrHex(force = true) }
+
+        assertEquals(AppResult.Success(Unit), repository.refreshQrHex(force = true))
+        remote.first.complete("stale")
+        assertEquals(AppResult.Success(Unit), widget.await())
+        assertEquals("new", repository.currentQrHex())
+        assertEquals(listOf("new"), local.savedValues)
+    }
+
+    @Test
+    fun aFailedRefreshDoesNotDiscardAnotherSuccessfulReadOfThisSession() = runTest {
+        val local = FakeQrCodeLocalDataSource()
+        val remote = DelayedRemote(failSecond = true)
+        val repository = QrCodeRepositoryImpl(local, remote, dispatchers())
+        val widget = async(start = CoroutineStart.UNDISPATCHED) { repository.refreshQrHex(force = true) }
+        assertIs<AppResult.Failure>(repository.refreshQrHex(force = true))
+        remote.first.complete("valid")
+        assertEquals(AppResult.Success(Unit), widget.await())
+        assertEquals(listOf("valid"), local.savedValues)
+    }
+
+    @Test
+    fun aCancelledRequestReturningAValueDoesNotSaveIt() = runTest {
+        val local = FakeQrCodeLocalDataSource()
+        val remote = object : QrCodeRemoteDataSource {
+            override suspend fun getQrHex(): String {
+                currentCoroutineContext().cancel()
+                return "abandoned"
+            }
+        }
+        val repository = QrCodeRepositoryImpl(local, remote, dispatchers())
+        async { repository.refreshQrHex(force = true) }.join()
+        assertEquals(emptyList(), local.savedValues)
+    }
+
+    private class DelayedRemote(val failSecond: Boolean = false) : QrCodeRemoteDataSource {
+        val first = CompletableDeferred<String>()
+        private var calls = 0
+
+        override suspend fun getQrHex(): String {
+            if (++calls == 1) return first.await()
+            if (failSecond) throw IOException("no network")
+            return "new"
+        }
+    }
 
     @Test
     fun cachedValueSkipsRemoteRequest() = runTest {
