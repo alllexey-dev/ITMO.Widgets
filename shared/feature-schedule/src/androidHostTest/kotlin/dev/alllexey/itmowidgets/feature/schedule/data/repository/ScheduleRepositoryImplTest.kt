@@ -217,7 +217,10 @@ class ScheduleRepositoryImplTest {
 
     private fun day(date: LocalDate) = DaySchedule(date.dayOfWeek.isoDayNumber, 1, date, null, emptyList())
 
-    private data class Replacement(val userIsu: Int?, val start: LocalDate, val end: LocalDate, val schedules: List<DaySchedule>)
+    private data class Replacement(
+        val userIsu: Int?, val start: LocalDate, val end: LocalDate, val schedules: List<DaySchedule>,
+        val excludedDates: Set<LocalDate> = emptySet(),
+    )
 
     private fun createRepository(customServicesEnabled: Boolean): ScheduleRepositoryImpl {
         return ScheduleRepositoryImpl(
@@ -261,8 +264,10 @@ class ScheduleRepositoryImplTest {
 
         override suspend fun save(schedule: DaySchedule, userIsu: Int?) { saves++ }
 
-        override suspend fun replaceRange(userIsu: Int?, start: LocalDate, end: LocalDate, schedules: List<DaySchedule>) {
-            replacements += Replacement(userIsu, start, end, schedules)
+        override suspend fun replaceRange(
+            userIsu: Int?, start: LocalDate, end: LocalDate, schedules: List<DaySchedule>, excludedDates: Set<LocalDate>,
+        ) {
+            replacements += Replacement(userIsu, start, end, schedules, excludedDates.toSet())
         }
 
         override suspend fun get(userIsu: Int?, date: LocalDate): CacheEntry? = null

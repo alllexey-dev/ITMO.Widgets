@@ -152,6 +152,9 @@ publication or deployment.
   height left under the holder (down to 160 dp), so the whole code shows without scrolling there and on a phone in
   landscape (ADR 0045, #728).
 - Android: restore the pass image and tap action after an interrupted QR widget animation.
+- A delayed schedule response no longer replaces a newer lesson, its type or an empty day.
+  On Android the minute tick also keeps a newer [schedule widget](docs/features/widgets.md#schedule-widgets)
+  snapshot, lesson colours and next refresh time.
 - Android widgets: from Android 12 every widget declares its default cells (`targetCellWidth`/`Height`: the cards
   and the day 4 x 4, the next lesson, the list and sport 4 x 2, the QR pass 2 x 2) and a largest size
   (`maxResizeWidth` 640 dp, the QR pass 400 x 400 dp). The QR widget redraws from its cache when it is resized and

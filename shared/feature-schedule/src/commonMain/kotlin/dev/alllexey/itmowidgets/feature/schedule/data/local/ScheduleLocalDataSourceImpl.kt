@@ -104,9 +104,10 @@ class ScheduleLocalDataSourceImpl internal constructor(
         userIsu: Int?,
         start: LocalDate,
         end: LocalDate,
-        schedules: List<DaySchedule>
+        schedules: List<DaySchedule>,
+        excludedDates: Set<LocalDate>,
     ) {
-        val dates = datesBetween(start, end)
+        val dates = datesBetween(start, end).filterNot(excludedDates::contains)
         if (dates.isEmpty()) return
         withContext(dispatchers.io) {
             cacheMutex.withLock {

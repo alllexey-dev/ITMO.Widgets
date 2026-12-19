@@ -39,6 +39,10 @@ timelines ([iOS widgets](../ios.md#widgets)).
   hourly periodic work and, only while a queue shows (`pendingValidUntil`) with the auto sign and the opt-in on, the
   7-minute queue refresh run the worker with a fetch. The queue's booking itself arrives by push. The providers set
   `updatePeriodMillis="0"`: the periodic work is their only hourly source (the QR widget keeps its hourly one).
+- Android publishes a snapshot, renders the widgets and sets the next alarms under the same lock.
+  A late minute tick or failed load cannot replace a completed refresh. When two refreshes overlap,
+  the later publisher reselects from the current cache, including the time of the next boundary.
+  Neither the network fetch nor this second selection holds the publication lock.
 - The next-lesson widget is one provider (`SingleLessonWidgetProvider`) with two layouts: from API 31 a responsive `RemoteViews(Map)`
   (small from 110 dp, medium from 250 dp wide); below it the layout of the widget's narrowest width.
 - The day widget (`DayTimelineWidgetProvider`): from API 31 one layout per launcher size (`OPTION_APPWIDGET_SIZES`)
