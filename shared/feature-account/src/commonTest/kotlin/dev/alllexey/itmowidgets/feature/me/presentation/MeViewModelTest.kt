@@ -266,6 +266,42 @@ class MeViewModelTest {
     }
 
     @Test
+    fun returningFromTheOwnCardPicksUpItsFreshContactKindsWithoutPolling() = runTest(main.dispatcher) {
+        val contacts = FakePersonContactsRepository().apply { kinds = mapOf(123456 to emptyList()) }
+        val viewModel = viewModel(contacts = contacts)
+        advanceUntilIdle()
+        assertEquals(MeContacts(emptyList()), viewModel.uiState.value.contacts)
+
+        contacts.cached = mapOf(123456 to listOf(PersonContactKind.PHONE), 456 to listOf(PersonContactKind.VK))
+        viewModel.shown()
+        advanceUntilIdle()
+        assertEquals(MeContacts(listOf(PersonContactKind.PHONE)), viewModel.uiState.value.contacts)
+
+        contacts.cached = mapOf(123456 to emptyList())
+        viewModel.shown()
+        advanceUntilIdle()
+        assertEquals(MeContacts(emptyList()), viewModel.uiState.value.contacts)
+        assertEquals(listOf(123456), contacts.calls)
+    }
+
+    @Test
+    fun aContactLookupCannotBringBackThePreviousAccountsMarksAfterSignOut() = runTest(main.dispatcher) {
+        val answer = CompletableDeferred<List<PersonContactKind>>()
+        val contacts = FakePersonContactsRepository().apply { read = { answer.await() } }
+        val session = FakeSessionRepository(SessionState.SignedIn(CurrentUser(123456, "Иванов Иван", null)))
+        val viewModel = MeViewModel(
+            session, FakeSocialRepository(), FakeCustomServicesRepository(true), FakeDevicesOverview(), personContacts = contacts,
+        )
+        advanceUntilIdle()
+        assertEquals(listOf(123456), contacts.calls)
+        session.mutableState.value = SessionState.SignedOut
+        advanceUntilIdle()
+        answer.complete(listOf(PersonContactKind.PHONE))
+        advanceUntilIdle()
+        assertEquals(MeContacts(), viewModel.uiState.value.contacts)
+    }
+
+    @Test
     fun anotherAccountStartsWithoutThePreviousOnesMarks() = runTest(main.dispatcher) {
         val contacts = FakePersonContactsRepository().apply {
             kinds = mapOf(123456 to listOf(PersonContactKind.TELEGRAM))

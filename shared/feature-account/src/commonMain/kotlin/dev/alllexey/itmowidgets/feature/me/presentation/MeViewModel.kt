@@ -26,6 +26,7 @@ import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.personInitials
 import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -121,6 +122,11 @@ class MeViewModel(
 
     /** The tab is on screen again (a return from a pushed screen, another tab). */
     fun shown() {
+        // The own card may have refreshed after ISU's change reached the directory. Reuse its answer on return
+        // without polling or treating the private editor's contacts as publicly visible.
+        ownIsu.value?.let { isu ->
+            personContacts?.cachedContactKinds(isu)?.let { contactKinds.value = it }
+        }
         if (!contactsMayHaveChanged) return
         contactsMayHaveChanged = false
         readContacts()
@@ -128,10 +134,12 @@ class MeViewModel(
 
     private fun readContacts() {
         val contacts = personContacts ?: return
-        val isu = ownIsu.value ?: return
         contactsRead?.cancel()
+        val isu = ownIsu.value ?: return
         contactsRead = viewModelScope.launch {
-            contacts.contactKinds(isu)?.let { contactKinds.value = it }
+            val fresh = contacts.contactKinds(isu) ?: return@launch
+            ensureActive()
+            if (ownIsu.value == isu) contactKinds.value = fresh
         }
     }
 

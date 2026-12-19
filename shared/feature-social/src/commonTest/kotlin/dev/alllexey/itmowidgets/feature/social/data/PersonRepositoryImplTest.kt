@@ -25,6 +25,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
@@ -270,6 +272,88 @@ class PersonRepositoryImplTest {
         assertEquals(AppResult.Failure(AppError.NotFound), repository.person(1))
     }
 
-    private fun TestScope.repository(answer: MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
+    @Test
+    fun aSlowReadCannotRestoreAContactAfterANewerDirectoryAnswer() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val isu = PersonalityFixtures.PERSON_ISU
+        val repository = repository {
+            if (started.complete(Unit)) {
+                release.await()
+                respondJson(PersonalityFixtures.PERSON)
+            } else {
+                respondJson("""{"error_code":0,"result":{"isu":$isu,"fio":"Тестовый Профиль","contacts":[]}}""")
+            }
+        }
+        val earlier = async { repository.person(isu) }
+        started.await()
+        val fresh = (repository.person(isu) as AppResult.Success).value
+        release.complete(Unit)
+
+        assertTrue(fresh.contacts.isEmpty())
+        assertEquals(AppResult.Success(fresh), earlier.await())
+        assertEquals(fresh, repository.cachedPerson(isu))
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun aProfileRefreshWithANewPhoneNumberWinsOverAnOlderIconsRead() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val isu = PersonalityFixtures.PERSON_ISU
+        val repository = repository {
+            if (started.complete(Unit)) {
+                release.await()
+                respondJson(PersonalityFixtures.PERSON)
+            } else {
+                respondJson(PersonalityFixtures.PERSON.replace("test@example.invalid", "+70000000000").replace("E-mail", "Телефон"))
+            }
+        }
+        val icons = PersonContactsRepositoryImpl(repository)
+        val earlier = async { icons.contactKinds(isu) }
+        started.await()
+        val profile = (repository.person(isu) as AppResult.Success).value
+        release.complete(Unit)
+
+        assertEquals(ContactKind.PHONE, profile.contacts.single().kind)
+        assertEquals(profile.contactKinds(), earlier.await())
+        assertEquals(profile.contactKinds(), icons.cachedContactKinds(isu))
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun switchingToDemoDuringALookupDoesNotCacheTheRealAnswer() = runTest {
+        val demo = FakeDemoMode()
+        val client = personalitiesClient(requests) {
+            demo.active.value = true
+            respondJson(PersonalityFixtures.PERSON)
+        }
+        val repository = PersonRepositoryImpl(client, demo, testAppDispatchers())
+
+        assertEquals(AppResult.Failure(AppError.DemoUnavailable), repository.person(PersonalityFixtures.PERSON_ISU))
+        assertNull(repository.cachedPerson(PersonalityFixtures.PERSON_ISU))
+        assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun clearingTheSessionAlsoDiscardsAnInFlightDirectoryAnswer() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val isu = PersonalityFixtures.PERSON_ISU
+        val repository = repository {
+            started.complete(Unit)
+            release.await()
+            respondJson(PersonalityFixtures.PERSON)
+        }
+        val earlier = async { repository.person(isu) }
+        started.await()
+        repository.clearSessionData()
+        release.complete(Unit)
+
+        assertEquals(AppResult.Failure(AppError.Unauthorized), earlier.await())
+        assertNull(repository.cachedPerson(isu))
+    }
+
+    private fun TestScope.repository(answer: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
         PersonRepositoryImpl(personalitiesClient(requests, answer), noDemo(), testAppDispatchers())
 }

@@ -21,7 +21,7 @@ internal const val MY_ITMO_HOST = "my.itmo.ru"
  */
 internal fun personalitiesClient(
     requests: MutableList<HttpRequestData>,
-    answer: MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
+    answer: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
 ): MyItmoClient {
     val clock = FakeClock(Instant.parse("2026-07-24T00:00:00Z"))
     val tokens = TokenSet(
