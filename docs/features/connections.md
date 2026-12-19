@@ -177,9 +177,10 @@ per-user access; a Backend before the agents opened also answered 403 to a user 
   Widgets grants. Open, approve, list and edit send `watch=1` to acknowledge
   that the phone can show the choices. Only the grants the user kept are
   sent on approval. The capability itself adds no access.
-- The agent claims a new pairing on its next two-second poll. The phone
-  refreshes Devices once after three seconds, not before the agent can be listed.
-  Closing the pairing screen does not cancel the refresh. Switching accounts does.
+- The agent claims a new pairing on its next two-second poll. The phone waits three
+  seconds before refreshing Devices and retries once six seconds later only if the
+  connection is still missing. Closing the pairing screen does not cancel this work.
+  Switching accounts does.
 
 The link, the PKCE secrets, the client's tokens and its `KEYCLOAK_IDENTITY` live only in memory, with redacted
 `toString`s, and are never logged; the saved state keeps the pasted text.

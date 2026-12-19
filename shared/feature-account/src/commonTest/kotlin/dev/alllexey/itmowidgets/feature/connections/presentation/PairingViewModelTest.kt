@@ -332,6 +332,18 @@ class PairingViewModelTest {
     }
 
     @Test
+    fun aSlowClaimGetsOneRetryAndNeverPollsAgain() = runTest(main.dispatcher) {
+        devices.next = Devices(emptyList(), emptyList())
+        approveAgentAndClose()
+        testScheduler.advanceTimeBy(4_000)
+        assertEquals(listOf("refresh"), devices.calls)
+        devices.next = Devices(listOf(Samples.agent()), emptyList())
+        testScheduler.advanceTimeBy(10_000)
+        assertEquals(Samples.agentId, devices.state.value?.liveConnections?.singleOrNull()?.id)
+        assertEquals(listOf("refresh", "refresh"), devices.calls)
+    }
+
+    @Test
     fun anAgentAlreadyListedByTheDevicesScreenNeedsNoExtraRequest() = runTest(main.dispatcher) {
         approveAgentAndClose()
         devices.state.value = Devices(listOf(Samples.agent()), emptyList())

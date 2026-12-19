@@ -581,12 +581,16 @@ class PairingViewModel(
         // The agent claims every two seconds. Only then is it listed. Outlive the sheet, not the phone's session.
         val state = sessions.state
         val repository = devices
+        fun listed() = repository.devices.value?.connections.orEmpty().any { it.id == id }
         appScope.launch {
             state.mapLatest { current ->
                 if (current !== owner) return@mapLatest
-                delay(3.seconds)
-                if (state.value === owner && repository.devices.value?.connections.orEmpty().none { it.id == id }) {
+                // One fallback for a slow claim, only if the new connection is still absent.
+                for (wait in listOf(3.seconds, 6.seconds)) {
+                    delay(wait)
+                    if (state.value !== owner || listed()) break
                     repository.refresh()
+                    if (listed()) break
                 }
             }.first()
         }
