@@ -45,7 +45,6 @@ timelines ([iOS widgets](../ios.md#widgets)).
   with the hours, gaps, lessons and the `сейчас` line placed at their minutes (`DayTimelineLayout`: a lesson keeps at
   least two lines' height, an hour at most 32 dp times the text size, so a short day stays compact at the top). The
   `сейчас` line never crosses a lesson's text (iOS draws the same). Below API 31 the lessons stack in a list.
-  When a subject has different lesson types that day, Android adds the type beside its name as well as the colour bar.
 - The classic list (`DayScheduleWidgetProvider`, `Список пар`) is 2.2's list widget on the same snapshot:
   `ScheduleListRows` turns `day` into a header, a row per lesson and the end marker, or one message row. The rows are
   inline `RemoteCollectionItems` with ids from their identity; `ScheduleWidgetRemoteViewsService` serves the same rows

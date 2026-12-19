@@ -19,7 +19,6 @@ import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSel
 import dev.alllexey.itmowidgets.feature.schedule.ui.widget.DayWidgetRenderer
 import dev.alllexey.itmowidgets.feature.schedule.ui.widget.ScheduleSettingsPreview
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -50,7 +49,6 @@ class DayWidgetLessonTypesTest {
         val colors = listOf(R.color.lesson_type_lecture, R.color.lesson_type_practice)
         assertEquals(colors.map { PorterDuffColorFilter(context.getColor(it), PorterDuff.Mode.SRC_ATOP) }, filters)
         val titles = rows.map { it.findViewById<TextView>(R.id.lesson_subject).text.toString() }
-        assertTrue(titles[0].contains(context.getString(R.string.schedule_lesson_type_lecture)))
-        assertTrue(titles[1].contains(context.getString(R.string.schedule_lesson_type_practice)))
+        assertEquals(listOf(labels.physics, labels.physics), titles)
     }
 }
