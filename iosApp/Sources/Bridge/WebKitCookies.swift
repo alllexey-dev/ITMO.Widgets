@@ -7,8 +7,11 @@ import WebKit
 /// `ItmoIdCookieExport` keeps only the `id.itmo.ru` ones in the Keychain; nothing here logs a value. Kotlin calls it on
 /// the main thread, and WebKit answers there.
 enum WebKitCookies {
+    // The hosted BARS test supplies a private, in-memory store for the duration of the export.
+    static var dataStore: () -> WKWebsiteDataStore = { .default() }
+
     static func all(completion: @escaping ([WebKitCookie]) -> Void) {
-        WKWebsiteDataStore.default().httpCookieStore.getAllCookies { cookies in
+        dataStore().httpCookieStore.getAllCookies { cookies in
             completion(cookies.map(copy))
         }
     }

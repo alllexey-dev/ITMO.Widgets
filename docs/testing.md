@@ -200,6 +200,8 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   tokens match `itmo-tokens.json`).
 - It creates one simulator per checkout (`itmo-<directory>`) from the pinned
   device type and runtime and leaves other simulators alone.
+- The `kn` run uses one Gradle worker, as in iOS CI. Linking all the Kotlin/Native
+  test binaries in parallel can exhaust the local Gradle heap before any test runs.
 - Results go to `iosApp/build/test-results/`, snapshot failure images to
   `iosApp/build/snapshot-artifacts/`.
 - Unit tests never run the real `WKWebsiteDataStore.removeData`: on a CI
@@ -210,6 +212,10 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   `AppPlatform.removeWebsiteData`. UI tests launch a Debug build with
   `-itmoUITests` (`XCUIApplication.itmo`, `itmoSignedOut`), which makes that
   removal complete at once; Release builds ignore it.
+- Only the BARS cookie export test needs a WebKit store. It supplies its own
+  `WKWebsiteDataStore.nonPersistent()` to the app's export code, keeping the
+  real WebKit and Keychain round trip without reading a simulator login or
+  waiting for WebKit to flush cookies to disk on a busy runner.
 - UI tests run on a pinned academic date, this week's Wednesday
   (`XCUIApplication.academicDate`, launch argument `-itmoAcademicDate`), so the
   demo's day has lessons on any weekday; a test that needs another day passes
@@ -243,6 +249,15 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   inside `xcodebuild`, next to the compilation of the Swift packages, the
   runner froze until the job's time limit. The script phase then finds the
   framework up to date, and Gradle's output is in the log as it goes.
+- With `--ci` the script boots the simulator (`xcrun simctl bootstatus -b`)
+  before `test-without-building`, so the first boot has its own lines in the
+  log. The tests' output also goes to
+  `iosApp/build/test-results/<label>.log`; when it has not grown for
+  5 minutes, the script prints `test.sh: no test output for 5 minutes` with
+  the load, the swap, the heaviest processes and a call graph of the host app
+  (`sample`). A host app that starts and never runs a test is silent for more
+  than half an hour before XCTest gives up (`Timed out while preparing
+  execution worker`), and the time allowance of a test does not cover it.
 
 ### iOS test timeouts
 
@@ -269,7 +284,7 @@ the run. (On a Mac with a Russian system language the message reads `2 мину�
 To investigate a hang:
 
 - Xcode attaches a spindump of the whole simulator, taken when the allowance ran out, to the failed test in the result
-  bundle (`iosApp/build/test-results/<label>.xcresult`; CI uploads it as the `ios-results` artifact on failure). Export
+  bundle (`iosApp/build/test-results/<label>.xcresult`; CI uploads it as the `ios-results` artifact on failure or when the job ran out of time). Export
   it with `xcrun xcresulttool export attachments --path <bundle> --output-path <dir>`; `<dir>/manifest.json` names
   the test of each `Spindump` file. In the spindump, find `Process: ITMOWidgets` (the host of the hosted tests) and its main
   thread: the test's frame and what it is blocked in (a lock, a `drawHierarchy`, a run loop that keeps turning).
