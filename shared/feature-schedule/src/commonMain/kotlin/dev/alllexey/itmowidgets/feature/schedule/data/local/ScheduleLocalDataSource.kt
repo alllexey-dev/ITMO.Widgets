@@ -17,10 +17,17 @@ interface ScheduleLocalDataSource {
 
     /**
      * Replaces the inclusive range for one user in a single observer snapshot.
-     * Missing dates are removed; other dates/users are retained. Out-of-range input
-     * is ignored. The on-disk cache remains best-effort, not a durable transaction.
+     * Missing dates are removed; [excludedDates] already have a newer answer and must
+     * not be changed, even when absent from [schedules]. Other dates/users are retained.
+     * The on-disk cache remains best-effort, not a durable transaction.
      */
-    suspend fun replaceRange(userIsu: Int?, start: LocalDate, end: LocalDate, schedules: List<DaySchedule>)
+    suspend fun replaceRange(
+        userIsu: Int?,
+        start: LocalDate,
+        end: LocalDate,
+        schedules: List<DaySchedule>,
+        excludedDates: Set<LocalDate> = emptySet(),
+    )
 
     /** When an already hydrated day was saved, however long ago, without IO or JSON decoding. */
     fun peekTimestamp(userIsu: Int?, date: LocalDate): Long? = null

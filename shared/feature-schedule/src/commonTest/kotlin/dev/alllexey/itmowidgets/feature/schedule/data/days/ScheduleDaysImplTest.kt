@@ -237,7 +237,9 @@ class ScheduleDaysImplTest {
     private object CachedAt : ScheduleLocalDataSource {
         override fun observeRange(userIsu: Int?, start: LocalDate, end: LocalDate): Flow<List<DaySchedule>> = flowOf(emptyList())
         override suspend fun save(schedule: DaySchedule, userIsu: Int?) = Unit
-        override suspend fun replaceRange(userIsu: Int?, start: LocalDate, end: LocalDate, schedules: List<DaySchedule>) = Unit
+        override suspend fun replaceRange(
+            userIsu: Int?, start: LocalDate, end: LocalDate, schedules: List<DaySchedule>, excludedDates: Set<LocalDate>,
+        ) = Unit
         override fun peekTimestamp(userIsu: Int?, date: LocalDate): Long = CACHED_AT
         override suspend fun get(userIsu: Int?, date: LocalDate): CacheEntry? = error("Day projection must not read disk")
         override suspend fun clearUser(userIsu: Int) = Unit

@@ -9,17 +9,28 @@ class QrWidgetRefreshDecisionTest {
 
     @Test
     fun `does not interrupt reveal animation`() {
-        assertNull(decideQrWidgetRefresh(QrWidgetState.REVEALING, true, true))
+        assertNull(decideQrWidgetRefresh(QrWidgetState.REVEALING, true, true, transitioning = true))
+        assertNull(decideQrWidgetRefresh(QrWidgetState.HIDDEN, false, true, transitioning = true))
+    }
+
+    @Test
+    fun `an interrupted transition restores the spoiler and never reveals a protected pass`() {
+        for (state in listOf(QrWidgetState.REVEALING, QrWidgetState.HIDING)) {
+            assertEquals(
+                QrWidgetRefreshDecision(QrWidgetState.HIDDEN, QrWidgetRefreshContent.SPOILER, cancelAutoHide = true),
+                decideQrWidgetRefresh(state, true, true, transitioning = false),
+            )
+        }
     }
 
     @Test
     fun `does not cover a visible pass after background refresh`() {
-        assertNull(decideQrWidgetRefresh(QrWidgetState.VISIBLE, true, true))
+        assertNull(decideQrWidgetRefresh(QrWidgetState.VISIBLE, true, true, transitioning = false))
     }
 
     @Test
     fun `does not clear a visible pass when refresh has no result`() {
-        assertNull(decideQrWidgetRefresh(QrWidgetState.VISIBLE, false, true))
+        assertNull(decideQrWidgetRefresh(QrWidgetState.VISIBLE, false, true, transitioning = false))
     }
 
     @Test
@@ -30,7 +41,7 @@ class QrWidgetRefreshDecisionTest {
                 content = QrWidgetRefreshContent.SPOILER,
                 cancelAutoHide = true
             ),
-            decideQrWidgetRefresh(QrWidgetState.HIDDEN, true, true)
+            decideQrWidgetRefresh(QrWidgetState.HIDDEN, true, true, transitioning = false)
         )
     }
 
@@ -42,7 +53,7 @@ class QrWidgetRefreshDecisionTest {
                 content = QrWidgetRefreshContent.QR_CODE,
                 cancelAutoHide = true
             ),
-            decideQrWidgetRefresh(QrWidgetState.HIDDEN, true, false)
+            decideQrWidgetRefresh(QrWidgetState.HIDDEN, true, false, transitioning = false)
         )
     }
 
@@ -54,7 +65,7 @@ class QrWidgetRefreshDecisionTest {
                 content = QrWidgetRefreshContent.SPOILER,
                 cancelAutoHide = true
             ),
-            decideQrWidgetRefresh(QrWidgetState.HIDDEN, false, true)
+            decideQrWidgetRefresh(QrWidgetState.HIDDEN, false, true, transitioning = false)
         )
     }
 }

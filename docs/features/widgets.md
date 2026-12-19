@@ -39,6 +39,10 @@ timelines ([iOS widgets](../ios.md#widgets)).
   hourly periodic work and, only while a queue shows (`pendingValidUntil`) with the auto sign and the opt-in on, the
   7-minute queue refresh run the worker with a fetch. The queue's booking itself arrives by push. The providers set
   `updatePeriodMillis="0"`: the periodic work is their only hourly source (the QR widget keeps its hourly one).
+- Android publishes a snapshot, renders the widgets and sets the next alarms under the same lock.
+  A late minute tick or failed load cannot replace a completed refresh. When two refreshes overlap,
+  the later publisher reselects from the current cache, including the time of the next boundary.
+  Neither the network fetch nor this second selection holds the publication lock.
 - The next-lesson widget is one provider (`SingleLessonWidgetProvider`) with two layouts: from API 31 a responsive `RemoteViews(Map)`
   (small from 110 dp, medium from 250 dp wide); below it the layout of the widget's narrowest width.
 - The day widget (`DayTimelineWidgetProvider`): from API 31 one layout per launcher size (`OPTION_APPWIDGET_SIZES`)
@@ -129,6 +133,8 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
 - Widget, worker and renderer stay in `:app`; the pass, cache and per-widget reveal state
   (`qr_widget_state_<appWidgetId>`) are `QrCodeRepository` and `QrWidgetStateStore` of `:shared:feature-qr`, shared
   with the pass screen ([QR pass](qr.md#data)).
+- Android initially shows a pass icon with no code. If the launcher restores a widget after the process died
+  during an animation, the worker redraws it and restores its tap action. It leaves a running animation alone.
 - The widget draws the last cached code at any age (`currentQrHex(allowExpired = true)`), with no caption, until
   `QrWidgetUpdateWorker` or a tap fetches a new one; the one-hour freshness of the cache never blanks it. iOS draws
   the same way ([iOS app](../ios.md#widgets)).
