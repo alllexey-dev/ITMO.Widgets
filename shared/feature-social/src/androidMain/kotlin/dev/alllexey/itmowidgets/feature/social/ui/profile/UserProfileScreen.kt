@@ -52,6 +52,7 @@ import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.avatar.Avatar
 import dev.alllexey.itmowidgets.designsystem.components.expressive.ItmoMark
+import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
@@ -127,6 +128,7 @@ class UserProfileActions(
     val onCopyContact: (String) -> Unit = {},
     val onService: (url: String) -> Unit = {},
     val review: TeacherReviewActions = TeacherReviewActions(),
+    val onRefresh: () -> Unit = {},
 )
 
 /** Test tags of [UserProfileScreen]; the review rows and the summary carry `TeacherReviewTestTags`. */
@@ -177,6 +179,7 @@ fun UserProfileScreen(
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    refreshing: Boolean = false,
 ) {
     // The header carries the name, so the bar shows only back and share, as a contact card does.
     ItmoDetailScreen(
@@ -203,7 +206,9 @@ fun UserProfileScreen(
                     rows = SKELETON_ROWS,
                 )
                 is UserProfileUiState.Error -> ProfileError(state.error, actions.onRetry)
-                is UserProfileUiState.Content -> Card(state, actions, listState)
+                is UserProfileUiState.Content -> AppRefreshBox(refreshing, actions.onRefresh, Modifier.fillMaxSize()) {
+                    Card(state, actions, listState)
+                }
             }
             ItmoSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
         }

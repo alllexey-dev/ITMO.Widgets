@@ -79,7 +79,8 @@ class UserProfileViewModel(
     private val refreshes = RefreshTracker(viewModelScope)
 
     /** A pull's or a retry's refresh is in flight; the iOS host's pull-to-refresh reads it while its spinner shows. */
-    val isRefreshing: Boolean get() = refreshes.refreshing.value
+    internal val refreshing: StateFlow<Boolean> = refreshes.refreshing
+    val isRefreshing: Boolean get() = refreshing.value
 
     /**
      * A load of any mode is running. Unlike `refreshes.refreshing` it covers the silent load on entry too: while

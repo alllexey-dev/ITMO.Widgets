@@ -168,7 +168,9 @@ with `UserProfileViewModel`, rendered by `UserProfileScreen` (the person card). 
 opens for any positive ISU and combines four independently loaded parts: `PersonRepository` (My ITMO identity,
 positions, rooms, education), `SocialRepository.profile(isu)` (the ITMO.Widgets block), `TeacherReviewsRepository`
 and, for someone My ITMO lists a position for, `TeacherLessonsGateway.taughtBy(isu)` (the viewer's own lessons with
-them; the first positive answer is enough). A card exists when either identity source succeeds. `userProfileUiState`
+them; the first positive answer is enough). Pull down on the card to refresh it on Android or iOS. Contacts reflect the My ITMO directory, which
+can lag behind an edit in ISU. Returning to the Profile tab reuses the latest contact kinds from the own card.
+A card exists when either identity source succeeds. `userProfileUiState`
 builds it:
 
 - Name and photo come from My ITMO when the person exists, else from Backend;

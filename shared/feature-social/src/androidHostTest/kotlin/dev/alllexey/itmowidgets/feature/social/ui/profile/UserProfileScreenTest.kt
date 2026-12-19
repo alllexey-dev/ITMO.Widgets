@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -47,6 +48,20 @@ import org.robolectric.annotation.Config
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class UserProfileScreenTest {
+
+    @Test
+    fun pullingTheVisibleCardAsksForFreshDirectoryData() = runComposeUiTest {
+        var pulls = 0
+        setContent {
+            ItmoTheme {
+                UserProfileScreen(SocialSamples.card("app", "none"), UserProfileActions(onRefresh = { pulls++ }))
+            }
+        }
+
+        onNodeWithTag(UserProfileTestTags.LIST).performTouchInput { swipeDown() }
+        waitForIdle()
+        assertEquals(1, pulls)
+    }
 
     @Test
     fun theTwoButtonsFollowWhoThePersonIsAndSayTheirFullAction() = runComposeUiTest {

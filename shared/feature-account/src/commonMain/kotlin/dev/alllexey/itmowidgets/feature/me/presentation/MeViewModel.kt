@@ -121,6 +121,11 @@ class MeViewModel(
 
     /** The tab is on screen again (a return from a pushed screen, another tab). */
     fun shown() {
+        // The own card may have refreshed after ISU's change reached the directory. Reuse its answer on return
+        // without polling or treating the private editor's contacts as publicly visible.
+        ownIsu.value?.let { isu ->
+            personContacts?.cachedContactKinds(isu)?.let { contactKinds.value = it }
+        }
         if (!contactsMayHaveChanged) return
         contactsMayHaveChanged = false
         readContacts()

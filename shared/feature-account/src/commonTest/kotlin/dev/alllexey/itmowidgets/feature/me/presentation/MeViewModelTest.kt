@@ -266,6 +266,25 @@ class MeViewModelTest {
     }
 
     @Test
+    fun returningFromTheOwnCardPicksUpItsFreshContactKindsWithoutPolling() = runTest(main.dispatcher) {
+        val contacts = FakePersonContactsRepository().apply { kinds = mapOf(123456 to emptyList()) }
+        val viewModel = viewModel(contacts = contacts)
+        advanceUntilIdle()
+        assertEquals(MeContacts(emptyList()), viewModel.uiState.value.contacts)
+
+        contacts.cached = mapOf(123456 to listOf(PersonContactKind.PHONE), 456 to listOf(PersonContactKind.VK))
+        viewModel.shown()
+        advanceUntilIdle()
+        assertEquals(MeContacts(listOf(PersonContactKind.PHONE)), viewModel.uiState.value.contacts)
+
+        contacts.cached = mapOf(123456 to emptyList())
+        viewModel.shown()
+        advanceUntilIdle()
+        assertEquals(MeContacts(emptyList()), viewModel.uiState.value.contacts)
+        assertEquals(listOf(123456), contacts.calls)
+    }
+
+    @Test
     fun anotherAccountStartsWithoutThePreviousOnesMarks() = runTest(main.dispatcher) {
         val contacts = FakePersonContactsRepository().apply {
             kinds = mapOf(123456 to listOf(PersonContactKind.TELEGRAM))

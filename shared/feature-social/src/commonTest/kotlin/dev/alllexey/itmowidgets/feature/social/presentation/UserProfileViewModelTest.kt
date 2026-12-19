@@ -25,6 +25,8 @@ import dev.alllexey.itmowidgets.core.testing.teacherReviews
 import dev.alllexey.itmowidgets.core.testing.teacherSummary
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.social.domain.PersonRepository
+import dev.alllexey.itmowidgets.feature.social.domain.model.ContactKind
+import dev.alllexey.itmowidgets.feature.social.domain.model.PersonContact
 import dev.alllexey.itmowidgets.feature.social.domain.model.PersonEducation
 import dev.alllexey.itmowidgets.feature.social.domain.model.PersonPosition
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
@@ -81,6 +83,33 @@ class UserProfileViewModelTest {
         assertEquals(true, self.content().social?.isSelf)
         assertEquals(emptyList<UserProfileEvent>(), otherEvents)
         assertEquals(emptyList<UserProfileEvent>(), selfEvents)
+    }
+
+    @Test
+    fun aPullShowsTheNewPhoneWhenTheDirectoryReturnsItAndRemovesItWhenItDisappears() = runTest(main.dispatcher) {
+        val people = personRepository()
+        val viewModel = viewModel(people = people)
+        runCurrent()
+        assertTrue(viewModel.content().contactLines.all.isEmpty())
+
+        val phone = PersonContact(ContactKind.PHONE, "phone", "+7 812 000-00-00", "tel:+78120000000")
+        val gate = CompletableDeferred<Unit>()
+        people.people = mapOf(5 to AppResult.Success(samplePerson(5).copy(contacts = listOf(phone))))
+        people.gate = { gate.await() }
+        viewModel.refresh(RefreshMode.Pull)
+        runCurrent()
+        assertTrue(viewModel.refreshing.value)
+        assertTrue(viewModel.content().contactLines.all.isEmpty())
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(false, viewModel.refreshing.value)
+        assertEquals(phone.value, viewModel.content().contactLines.all.single().contact?.value)
+
+        people.people = mapOf(5 to AppResult.Success(samplePerson(5)))
+        viewModel.refresh(RefreshMode.Pull)
+        runCurrent()
+        assertTrue(viewModel.content().contactLines.all.isEmpty())
+        assertEquals(3, people.calls)
     }
 
     @Test
