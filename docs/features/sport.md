@@ -43,7 +43,7 @@ green, as in the recordbook.
 - The lesson sheet (`SportLessonSheetPresenter`): places, status, the clash, one action, conditions, teacher (with
   the tone of the reviews from `TeacherLevelsRepository`, nothing without the opt-in, demo levels in the demo),
   friends, share. Under a plain `Записаться` a line says that signing up spends an attempt and how many are left
-  (`SportStatusPresenter.signUpNote`); a queue spends one only when its push books, so it gets no such line.
+  (`SportStatusPresenter.signUpNote`); joining a queue is not a My ITMO booking, so it gets no such line.
 - `Откуда баллы` (`SportPointsViewModel`) reads My ITMO's award history, `attendances` of `/api/sport/personal/score`.
   The total is visits plus at most 40 bonus points (`SportPointsUiState.BONUS_CAP`), a UI formula, not an official
   rule. The credit day is when that total first reaches 100. There is no forecast.
@@ -126,6 +126,47 @@ free slot. Semantics are in Backend's sport automation contract (Sections).
 - Only a timetable lesson (My ITMO lesson type 2, `forecastsRepeat`) predicts a repeat. The extra lessons of a
   term's first weeks and one-off lessons do not come back two weeks later, and Backend refuses them as a prototype.
 
+## Queue timing and limits
+
+Three limits are independent: My ITMO's own sign-up attempts in `Моё`, Backend's auto-sign quota, and the number
+of times Backend will ask a phone or agent to try one queue entry.
+
+- The quota for **new auto entries**, including section occurrences, comes from
+  `GET /api/sport/auto-sign/limits` (`SportAutoSignLimits`). Backend's `sport.auto_sign_limit` defaults to 10 and
+  can be set to 0..100. Each non-cancelled waiting entry and each entry whose first reserved attempt was within
+  the last 30 days counts once. Cancelling before the first attempt frees a slot; cancelling after it does not
+  undo that usage. Retries do not consume another slot. When a positive quota is used up, `SportAutoSignFlow`
+  presents `nextAvailableAt` as an estimate. With `limit = 0` it says new auto entries are disabled and gives no
+  date. Leaving an existing queue or joining a real lesson's free queue needs no auto quota.
+- **Before [Backend PR #94](https://github.com/alllexey-dev/itmo-widgets-backend/pull/94) rolls out**, Backend
+  checks places once per minute and alternates the bound-auto and free queues. A queue entry normally has up to
+  10 attempts, at least 15 minutes apart. Updating the app alone does not change this.
+
+### After the server update
+
+Backend waits 3 seconds after each limits pass (on a My ITMO failure: 3, 6, 12, 24, 48, then 60 seconds until
+success). Both queues run on each successful pass. Each can reserve up to the number of available places per
+lesson; a committed attempt counts even if delivery fails. Limits-based reconciliation of unresolved forecasts
+runs at most once per minute. Neither a reservation nor a push guarantees a place.
+
+For a still-active entry, the latest report for its latest push attempt can shorten the wait only if Backend
+received it within 2 minutes of reservation. All intervals start at reservation, not the device timestamp.
+
+| Last attempt | Earliest retry while a place is available |
+|---|---|
+| `FULL` or `REJECTED` | Next eligible pass, if the entry was not already cancelled |
+| `FAILED` with `network`, `timeout` or `myitmo_error` | 1 minute |
+| Agent attempt, no report, late report, `auth`, `SKIPPED` or unrecognised result | 15 minutes |
+
+A push retry waits at least 5 minutes if any iPhone of the account can receive alerts, even if Android replied.
+An accepted `BOOKED` report for a push satisfies only its owner's matching queue entry and lesson, without waiting
+for booking sync. It cannot satisfy a new entry made after cancellation.
+
+New entries get a ceiling of 50 attempts. Existing entries keep their stored ceiling. After five consecutive
+push attempts with no report from any device, Backend stops once at least 2 minutes have passed since the fifth
+reservation. It checks every minute even when the lesson stays full, and before reserving another attempt.
+A report, an agent attempt or a gap in history breaks the unanswered run.
+
 ## Another user's sport
 
 `AppRoutes.UserSport` (`UserSportViewModel`): confirmed lessons plus pending queues, read-only. `Forbidden` shows the
@@ -138,7 +179,7 @@ waits for the viewer's queues and friends that only the sport tab refreshes.
   `iosApp/Extensions/NotificationService/`). Per lesson it skips malformed, unnamed, repeated or ended ones, books
   through MyItmoApi's `SportApi.signInLesson`, which classifies the answer (`SportSignResult`): booked -> report, mark
   satisfied on Backend, refresh widgets; definite rejection -> report and cancel the queue entry; no free places ->
-  stay silent, the queue keeps waiting; network, auth and other failures -> log only, Backend retries later. The demo
+  the queue keeps waiting; network, auth and other failures -> no booking decision, Backend may retry. The demo
   and a missing opt-in book nothing. MyITMO refuses with code 137 on HTTP 400 and lists the reasons; "no free places"
   as the only reason is the full lesson, anything else a rejection. It refuses a repeated sign-up the same way (the
   day's lesson, the same time), so before a rejection counts the booker reads the personal calendar
@@ -151,7 +192,8 @@ waits for the viewer's queues and friends that only the sport tab refreshes.
   they are, `RetryLater` (and an unclassified failure) as `FAILED` with the reason its cause tells, an ended or
   malformed lesson and a refused one that is booked already as `SKIPPED`. Mapping and delivery: [notifications](notifications.md#attempt-reports).
 - iOS shows a booking or a refusal as an `active` alert with a sound and leaves every other attempt at the level Backend
-  sent it ([iOS sport alert](notifications.md#ios-sport-alert)).
+  sent it ([iOS sport alert](notifications.md#ios-sport-alert)). The queue timing change does not enable passive
+  iOS attempts; those still need a device check.
 - Android adapter: `SportSignPushHandler` (free and auto instances as named `FcmPayloadHandler`s, run by
   `FcmMessageWorker`). See [notifications](notifications.md).
 

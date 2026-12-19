@@ -160,6 +160,7 @@ class SportLessonActions(
         )
         is SportAutoSignDecision.DayTaken ->
             SportPrompt.Info(UiText.Res(SportStrings.sport_auto_sign_existing_day, listOf(decision.section, decision.teacher)))
+        SportAutoSignDecision.AutoSignDisabled -> SportPrompt.Info(UiText.Res(SportStrings.sport_auto_sign_disabled))
         is SportAutoSignDecision.LimitReached ->
             SportPrompt.Info(UiText.Res(SportStrings.sport_auto_sign_limit_reached, listOf(decision.nextAvailable)))
         is SportAutoSignDecision.Failed -> null

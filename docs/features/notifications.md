@@ -66,8 +66,9 @@ type only and ignored; payloads above 4 KB (`FcmPayloadDispatcher.MAX_PAYLOAD_BY
 Each sport queue push with an `attempt` key leaves one report per pushed lesson (Backend's
 [sport automation contract](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/contracts/sport-automation.md#attempt-reports);
 `POST /api/sport/attempts/report`,
-`SportAttemptReportRequest`): diagnostics only, so Backend can tell a push that never reached the phone from one the
-phone could not book. A report never changes the booking or the queue.
+`SportAttemptReportRequest`). The report does not make a My ITMO booking. It is diagnostic only until the
+[server update](sport.md#after-the-server-update); after that, Backend also uses it to time retries and a
+`BOOKED` report can close the reporting owner's matching queue entry.
 
 - Fields: `attempt` as received, `lessonId`, `outcome`, `reason`, `receivedAt` (Firebase handed the message over, or
   the iOS extension's `didReceive`), `startedAt` (the push's work began), `finishedAt` (MyITMO's answer or the decision
@@ -88,8 +89,7 @@ phone could not book. A report never changes the booking or the queue.
 | `SKIPPED` | `malformed` | the lesson entry does not decode or has no section name, but has a positive `id` |
 | `SKIPPED` | `already_booked` | MyITMO refused and the personal calendar has the lesson: another device of the account or the student booked it first |
 
-A refusal whose calendar check fails is `FAILED` with the reason of that failure. `already_booked` is not among the
-codes Backend's contract lists; Backend stores any code of the pattern.
+A refusal whose calendar check fails is `FAILED` with the reason of that failure. The reason codes are an open set.
 
 Never sent, by design: `signed_out`, `other_account` and `opt_out` (services off), since those pushes are dropped
 before the booking with no right or no credentials to report (`FcmDeliveryGuard`, `PushHandler`); the demo; an entry
@@ -279,6 +279,6 @@ only raises ([iOS app](../ios.md#notifications)).
 | full (`FULL`), booked already, ended or malformed (`SKIPPED`) | dropped: Backend's alert as sent until the filtering entitlement |
 | the extension's time ran out | the booking or refusal if MyITMO answered, else Backend's alert at its level |
 
-A Backend that sends the attempt `time-sensitive` keeps every attempt loud; one that sends it `passive` leaves the
-attempts that decided nothing as quiet cards, one per entry by `apns-collapse-id`, and only the outcome alerts.
+Backend still sends `time-sensitive` attempts. Changing the retry intervals does not switch them to `passive`.
+That switch requires checking on an iPhone that the extension can raise a passive push to an audible outcome.
 The outcome is `active`, not Time Sensitive: a banner with a sound that respects a Focus and Scheduled Summary.

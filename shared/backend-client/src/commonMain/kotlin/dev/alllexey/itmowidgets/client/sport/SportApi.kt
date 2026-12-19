@@ -57,7 +57,8 @@ interface SportApi {
 
     /**
      * `POST /api/sport/attempts/report`: what this device did with one queue push ([SportAttemptReportRequest]).
-     * Diagnostics only, never a queue change. A repeat from the same install is 200 and keeps the first report; `404`
+     * Backend may use it to time retries and close the caller's matching queue entry on `BOOKED`.
+     * A repeat from the same install is 200 and keeps the first report; `404`
      * when the attempt is unknown, not the caller's or past Backend's retention; `400` for a key Backend never issues,
      * another lesson, a broken reason or an instant outside 2000-2100.
      */

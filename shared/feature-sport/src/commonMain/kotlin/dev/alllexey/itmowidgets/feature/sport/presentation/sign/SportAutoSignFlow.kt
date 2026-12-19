@@ -36,7 +36,10 @@ sealed interface SportAutoSignDecision {
     /** The predicted lesson's day already has an auto-sign entry, for [section] with [teacher]. */
     data class DayTaken(val section: String, val teacher: String) : SportAutoSignDecision
 
-    /** The auto-sign limit is spent until [nextAvailable], formatted for display. */
+    /** Backend is not admitting new auto entries. Its estimated date is not meaningful in this case. */
+    data object AutoSignDisabled : SportAutoSignDecision
+
+    /** A positive quota is used up; [nextAvailable] is Backend's estimate, formatted for display. */
     data class LimitReached(val nextAvailable: String) : SportAutoSignDecision
 
     data class Failed(val error: AppError) : SportAutoSignDecision
@@ -80,6 +83,7 @@ class SportAutoSignFlow(
             is AppResult.Failure -> return SportAutoSignDecision.Failed(result.error)
             is AppResult.Success -> result.value
         }
+        if (availability.limits.limit == 0) return SportAutoSignDecision.AutoSignDisabled
         val existingEntry = availability.entries
             .filterIsInstance<SportAutoSignEntry>()
             .find { it.targetLesson.start.academicDate() == lesson.start.academicDate() }
