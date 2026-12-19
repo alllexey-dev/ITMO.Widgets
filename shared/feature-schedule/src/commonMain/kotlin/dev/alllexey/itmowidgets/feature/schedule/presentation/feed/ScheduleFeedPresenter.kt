@@ -7,6 +7,8 @@ import dev.alllexey.itmowidgets.core.lesson.LessonTimelines
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.DateTexts
 import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.feature.schedule.domain.StudyBreak
+import dev.alllexey.itmowidgets.feature.schedule.domain.StudyCalendar
 import dev.alllexey.itmowidgets.shared.core.CorePlurals
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.feature.schedule.ScheduleStrings
@@ -111,24 +113,39 @@ object ScheduleFeedPresenter {
         val nextDay = nextDayWithLessons(input.days, input.now)
         fun known(date: LocalDate) = date in input.known || date in byDate
         fun lessons(date: LocalDate) = byDate[date]?.lessons.orEmpty()
+        fun breakOn(date: LocalDate) = StudyCalendar.breakOn(date)?.takeIf { !it.kind.vacation || input.owner == FeedOwner.Own }
+        var coveredThrough = monday(input.window.start).minus(1, DateTimeUnit.DAY)
         return mondays(input.window).flatMap { monday ->
-            val dates = (0..SUNDAY_OFFSET).map { monday.plus(it, DateTimeUnit.DAY) }
             val week = buildList {
-                var index = 0
-                while (index < dates.size) {
-                    val date = dates[index]
-                    val sunday = dates.getOrNull(index + 1)
-                    index++
+                for (offset in 0..SUNDAY_OFFSET) {
+                    val date = monday.plus(offset, DateTimeUnit.DAY)
                     if (!known(date)) continue
+                    val period = breakOn(date)
+                    if (period != null && date > coveredThrough) {
+                        // One label for the whole break, even across a week boundary. Scroll targets stay
+                        // within consecutive known dates; the caption gives the full published range.
+                        var end = date
+                        while (end < period.last && end < input.window.endInclusive) {
+                            val next = end.plus(1, DateTimeUnit.DAY)
+                            if (!known(next)) break
+                            end = next
+                        }
+                        val range = if (period.first == period.last) shortDay(date) else dateRange(period.first, period.last)
+                        add(FeedRow.TimeOff(date, end, period.kind.title(), range, period.kind.vacation))
+                        coveredThrough = end
+                    }
+                    val sunday = date.plus(1, DateTimeUnit.DAY)
                     val day = lessons(date)
                     when {
                         day.isNotEmpty() -> {
                             add(FeedRow.DayHeader(date, dayTitle(date), date == today, date < today, count(day)))
                             add(FeedRow.Lessons(date, timeline(day, date, input.now, nextDay), date == today))
                         }
-                        date.dayOfWeek == DayOfWeek.SATURDAY && sunday != null && known(sunday) && lessons(sunday).isEmpty() -> {
-                            add(FeedRow.Weekend(date, UiText.Res(ScheduleStrings.schedule_weekend, listOf(weekendRange(date, sunday)))))
-                            index++
+                        date <= coveredThrough -> continue
+                        date.dayOfWeek == DayOfWeek.SATURDAY && known(sunday) &&
+                            lessons(sunday).isEmpty() && breakOn(sunday) == null -> {
+                            add(FeedRow.Weekend(date, UiText.Res(ScheduleStrings.schedule_weekend, listOf(dateRange(date, sunday)))))
+                            coveredThrough = sunday
                         }
                         else -> add(FeedRow.NoLessons(date, UiText.Res(ScheduleStrings.schedule_day_free, listOf(shortDay(date)))))
                     }
@@ -184,10 +201,13 @@ object ScheduleFeedPresenter {
     private fun mondays(window: ClosedRange<LocalDate>): List<LocalDate> =
         generateSequence(monday(window.start)) { it.plus(1, DateTimeUnit.WEEK) }.takeWhile { it <= window.endInclusive }.toList()
 
-    /** MyITMO's number of [date]'s week, from any cached day of it. */
+    /** The same number for the week heading and the toolbar, based on a cached day of that week. */
     private fun weekOf(date: LocalDate, byDate: Map<LocalDate, LessonDay>): Int? {
         val monday = monday(date)
-        return (0..SUNDAY_OFFSET).firstNotNullOfOrNull { byDate[monday.plus(it, DateTimeUnit.DAY)]?.week }
+        return (0..SUNDAY_OFFSET).firstNotNullOfOrNull { offset ->
+            val day = monday.plus(offset, DateTimeUnit.DAY)
+            byDate[day]?.week?.let { StudyCalendar.displayWeek(day, it) }
+        }
     }
 
     /** A lesson that takes place: not cancelled, not only a queue, not a room booking. */
@@ -210,12 +230,26 @@ object ScheduleFeedPresenter {
     private fun shortDay(date: LocalDate) = date.format(DateTexts.SHORT_WEEKDAY_DAY_MONTH).capitalized()
 
     /** `12–13 сентября`, or `31 октября – 1 ноября` across months. */
-    private fun weekendRange(saturday: LocalDate, sunday: LocalDate): String =
-        if (saturday.month == sunday.month) {
-            "${saturday.format(DateTexts.DAY)}–${sunday.format(DateTexts.DAY_MONTH)}"
+    private fun dateRange(first: LocalDate, last: LocalDate): String =
+        if (first.month == last.month) {
+            "${first.format(DateTexts.DAY)}–${last.format(DateTexts.DAY_MONTH)}"
         } else {
-            "${saturday.format(DateTexts.DAY_MONTH)} – ${sunday.format(DateTexts.DAY_MONTH)}"
+            "${first.format(DateTexts.DAY_MONTH)} – ${last.format(DateTexts.DAY_MONTH)}"
         }
+
+    private fun StudyBreak.title() = UiText.Res(
+        when (this) {
+            StudyBreak.WINTER -> ScheduleStrings.schedule_break_winter
+            StudyBreak.SUMMER -> ScheduleStrings.schedule_break_summer
+            StudyBreak.UNITY -> ScheduleStrings.schedule_holiday_unity
+            StudyBreak.NEW_YEAR -> ScheduleStrings.schedule_holiday_new_year
+            StudyBreak.DEFENDER -> ScheduleStrings.schedule_holiday_defender
+            StudyBreak.WOMEN -> ScheduleStrings.schedule_holiday_women
+            StudyBreak.SPRING -> ScheduleStrings.schedule_holiday_spring
+            StudyBreak.VICTORY -> ScheduleStrings.schedule_holiday_victory
+            StudyBreak.RUSSIA -> ScheduleStrings.schedule_holiday_russia
+        },
+    )
 
     private fun String.capitalized() = replaceFirstChar { it.uppercaseChar() }
 

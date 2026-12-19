@@ -79,6 +79,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.schedule_today_pill
 import dev.alllexey.itmowidgets.shared.designsystem.ic_arrow_upward
 import dev.alllexey.itmowidgets.shared.designsystem.ic_event_available
 import dev.alllexey.itmowidgets.shared.designsystem.ic_group
+import dev.alllexey.itmowidgets.shared.designsystem.ic_star_shine
 import dev.alllexey.itmowidgets.shared.designsystem.ic_undo
 import dev.alllexey.itmowidgets.shared.designsystem.ic_weekend
 import kotlinx.coroutines.flow.collectLatest
@@ -354,8 +355,14 @@ private fun Feed(state: ScheduleFeedUiState, body: ScheduleFeedBody.Days, action
         callbacks.onJumped(jump.id)
     }
     val jumping by rememberUpdatedState(state.jump != null)
+    val selected by rememberUpdatedState(state.selected)
     LaunchedEffect(listState) {
-        snapshotFlow { if (jumping) null else rows.getOrNull(listState.firstVisibleItemIndex)?.date }
+        snapshotFlow {
+            if (jumping) return@snapshotFlow null
+            val row = rows.getOrNull(listState.firstVisibleItemIndex) ?: return@snapshotFlow null
+            // A tap on Sunday or the middle of a break must not snap the strip back to the first day.
+            if (selected in row.dates) selected else row.date
+        }
             .filterNotNull()
             .distinctUntilChanged()
             .collect { callbacks.onVisibleDate(it) }
@@ -398,6 +405,7 @@ private fun Feed(state: ScheduleFeedUiState, body: ScheduleFeedBody.Days, action
                         lessonTag = { index -> ScheduleFeedTestTags.lesson(row.date, index) },
                     )
                 }
+                is FeedRow.TimeOff -> stickyHeader(row.key) { TimeOffRow(row) }
                 is FeedRow.NoLessons -> stickyHeader(row.key) {
                     QuietRow(painterResource(KitRes.drawable.ic_event_available), row.text.asString(), row.key)
                 }
@@ -455,6 +463,30 @@ private fun DayHeader(row: FeedRow.DayHeader) {
             if (row.today) StatusPill(PillSpec(stringResource(Res.string.schedule_today_pill), Tone.Primary, solid = true))
         }
         Text(row.count.asString(), color = colors.onSurfaceVariant.copy(alpha = emphasis), style = ItmoTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun TimeOffRow(row: FeedRow.TimeOff) {
+    val colors = ItmoTheme.colorScheme
+    val accent = if (row.vacation) colors.primary else colors.tertiary
+    Row(
+        Modifier.fillMaxWidth().background(colors.surface)
+            .padding(horizontal = ItmoTheme.spacing.screenMargin, vertical = ItmoTheme.spacing.content)
+            .semantics(mergeDescendants = true) {}
+            .testTag(ScheduleFeedTestTags.row(row.key)),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
+    ) {
+        Icon(
+            painterResource(if (row.vacation) KitRes.drawable.ic_weekend else KitRes.drawable.ic_star_shine),
+            contentDescription = null,
+            tint = accent,
+        )
+        Column {
+            Text(row.title.asString(), color = accent, style = ItmoTheme.emphasizedTypography.titleMedium)
+            Text(row.range, color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+        }
     }
 }
 

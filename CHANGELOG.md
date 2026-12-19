@@ -29,6 +29,9 @@ publication or deployment.
   ahead and its consultation, each opening the lesson sheet. The schedule is read ten weeks ahead in one request;
   nothing is added when no exam is ahead. The demo has its three exams with consultations in the session (#590)
   ([docs](docs/features/recordbook.md#next-exam)).
+- Schedule on Android and iOS: ITMO holidays and common study breaks appear as named date ranges without
+  hiding classes, sport or room bookings. The feed corrects the one-week offset in My ITMO when it can be
+  checked against the [academic calendar](docs/features/schedule.md#the-feed).
 - Android: shared animated disclosures for requests, bookings, scholarships, housing and tuition. Offline rows
   stay legible under their update time. Empty days use compact rows in the schedule and a single empty state on
   Today. Profile, messages, contacts and update notes have clearer headings and fewer icon tiles. Subject tabs,
