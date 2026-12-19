@@ -19,8 +19,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * `Показывать друзьям день рождения?`: the one question of the birthday audience, in the bell while the owner has not
- * chosen it. Nobody sees a birthday before the owner answers (Backend keeps it unchosen), so the row leads to
+ * `Показывать друзьям день рождения?`: only for an unchosen (hidden) audience returned by Backend.
+ * New accounts already have an audience. For an older account without one the row leads to
  * `Кто видит` and goes away with the choice. Only with the connection, and only for an account whose id token has a
  * birthdate.
  */

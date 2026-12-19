@@ -124,7 +124,16 @@ class ConnectionViewModelTest {
     }
 
     @Test
-    fun theBirthdayAudienceStartsUnchosenAndIsNeverForEveryone() = runTest(main.dispatcher) {
+    fun theServerDefaultIsShownWithoutWritingItBack() = runTest(main.dispatcher) {
+        val settings = SharingSettings(birthdayVisibility = SharingVisibility.FRIENDS)
+        val fixture = fixture(sharing = SharingSettingsState.Content(settings))
+        advanceUntilIdle()
+        assertEquals(SharingVisibility.FRIENDS, (fixture.viewModel.uiState.value.privacy as ConnectionPrivacy.Audiences).birthday)
+        assertTrue(fixture.settings.birthdaySharingRequests.isEmpty())
+    }
+
+    @Test
+    fun aLegacyUnchosenBirthdayIsNeverForEveryone() = runTest(main.dispatcher) {
         val fixture = fixture()
         advanceUntilIdle()
         assertNull((fixture.viewModel.uiState.value.privacy as ConnectionPrivacy.Audiences).birthday)

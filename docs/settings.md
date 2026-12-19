@@ -232,8 +232,9 @@ Answers that end without a deletion, each a card above `Продолжить`:
 
 `Кто видит` sets three audiences, each `Все`, `Друзья` or `Никто`:
 `Расписание` and `Спорт` (default `Друзья`) and `Список друзей` (default
-`Все`), and a fourth, `День рождения`: `Друзья` or `Никто`, `Не выбрано` until
-the owner chooses, which hides it ([ADR 0041](adr/0041-birthdays.md)). Name,
+`Все`), and a fourth, `День рождения`: `Друзья` or `Никто`. New server accounts
+start with `Друзья`. An existing `Не выбрано` stays hidden until the owner
+chooses ([ADR 0048](adr/0048-birthday-default.md)). Name,
 group and ISU are always visible and have no control. Backend
 enforces the audiences; upgrading never broadens an existing audience, and
 there is no review-visibility setting. Full rules:

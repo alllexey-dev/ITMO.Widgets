@@ -124,6 +124,8 @@ publication or deployment.
   opens the photo picker and a square crop with rotate; `Сбросить изображение спойлера` brings the noise back. The
   picture stays on the phone, survives sign-out as on Android, and shows in full colour; tinted and clear home
   screens keep the noise.
+- Android and iOS: the connection step and consent sheet explain that on new server accounts accepted friends
+  see the day and month of birth. Existing accounts keep their audience, including an unchosen (hidden) one (#736).
 - Сегодня: the route button of a lesson names the building in short, `1506, Кронва`, like the lesson rows.
 - Campus map: the card of a room MyITMO lets students book shows the bookable days and the picked day from 08:00 to
   23:00 in half hours, free and busy, with the free time in words; a new place chip `Можно забронировать` lists such

@@ -59,6 +59,14 @@ class BirthdayAudienceBellSourceTest {
     }
 
     @Test
+    fun aNewAccountAlreadyHasAnAudienceAndGetsNoQuestion() = runTest {
+        val source = BirthdayAudienceBellSource(
+            settings(content(SharingVisibility.FRIENDS)), FakeCustomServicesRepository(enabled = true), User(me),
+        )
+        assertEquals(emptyList(), source.observe().first())
+    }
+
+    @Test
     fun theQuestionGoesWithEitherAnswer() = runTest {
         val repository = settings(content(null))
         val source = BirthdayAudienceBellSource(repository, FakeCustomServicesRepository(enabled = true), User(me))

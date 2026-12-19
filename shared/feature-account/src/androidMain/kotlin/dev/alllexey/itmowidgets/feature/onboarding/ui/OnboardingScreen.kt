@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -40,9 +41,12 @@ import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
 import dev.alllexey.itmowidgets.designsystem.components.services.ServicesConsentSheet
+import dev.alllexey.itmowidgets.designsystem.host.ChromeHeight
+import dev.alllexey.itmowidgets.designsystem.host.LocalWindowLayout
 import dev.alllexey.itmowidgets.designsystem.kit.IconTile
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
+import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.PersonListRow
 import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
@@ -55,8 +59,6 @@ import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_calendar_add
 import dev.alllexey.itmowidgets.shared.designsystem.ic_check
-import dev.alllexey.itmowidgets.shared.designsystem.ic_info
-import dev.alllexey.itmowidgets.shared.designsystem.ic_lock
 import dev.alllexey.itmowidgets.shared.designsystem.ic_notification
 import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
 import org.jetbrains.compose.resources.DrawableResource
@@ -95,7 +97,7 @@ data class OnboardingActions(
 
 /**
  * The first-run flow (owner, 2026-10-19): the step dots with `1 из 2`, the step's title (and line) over its scrolling
- * body, and the step's actions pinned at the bottom: `Далее` on the first (it works without any permission),
+ * body, and the step's actions pinned at the bottom when the consent fits: `Далее` on the first (it works without any permission),
  * `Подключить` (the consent itself) and `Не сейчас` on the last, which fits a 360 x 640 dp phone without scrolling.
  * [consentShown] is the consent sheet the host keeps. The [Surface] gives every text without its own colour
  * `onSurface`, so the dark theme draws none of it black.
@@ -112,6 +114,9 @@ fun OnboardingScreen(
         Surface(Modifier.fillMaxSize(), color = ItmoTheme.colorScheme.surface) {
             Column {
                 StepHeader(state)
+                // Keep the disclosure above the buttons in the same scroll when a fixed footer would crowd it out.
+                val scrollConsent = state.step == OnboardingStep.CONNECTION && !state.servicesEnabled &&
+                    (LocalDensity.current.fontScale > 1f || LocalWindowLayout.current.chromeHeight == ChromeHeight.COMPACT)
                 AnimatedContent(state.step, Modifier.weight(1f).testTag(OnboardingTestTags.STEPS), label = "onboarding step") { step ->
                     when (step) {
                         OnboardingStep.PERMISSIONS -> StepBody(
@@ -121,10 +126,13 @@ fun OnboardingScreen(
                         OnboardingStep.CONNECTION -> StepBody(
                             AccountStrings.onboarding_connection_title,
                             AccountStrings.onboarding_connection_text,
-                        ) { ConnectionStep(state, actions) }
+                        ) {
+                            ConnectionStep(state, actions)
+                            if (scrollConsent) Footer(state, actions, sidePadding = SidePadding - ItmoTheme.spacing.screenMargin)
+                        }
                     }
                 }
-                Footer(state, actions)
+                if (!scrollConsent) Footer(state, actions)
             }
         }
         ItmoSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
@@ -175,7 +183,7 @@ private fun StepBody(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = ItmoTheme.spacing.screenMargin)
-            .padding(bottom = ItmoTheme.spacing.group),
+            .padding(bottom = if (line == null) ItmoTheme.spacing.group else ItmoTheme.spacing.related),
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
         top?.invoke()
@@ -187,7 +195,7 @@ private fun StepBody(
         if (line != null) {
             Text(
                 text(line),
-                Modifier.padding(horizontal = ItmoTheme.spacing.compact).padding(bottom = ItmoTheme.spacing.content),
+                Modifier.padding(horizontal = ItmoTheme.spacing.compact),
                 color = ItmoTheme.colorScheme.onSurfaceVariant,
                 style = ItmoTheme.typography.bodyLarge,
             )
@@ -285,8 +293,8 @@ private fun PermissionRow(
 }
 
 /**
- * Step 2, the consent in short (owner, 2026-11-27): what the server keeps in one line, a row to the consent sheet for
- * the details, and, once connected (a replay), the pill that says so. The footer's `Подключить` is the agreement.
+ * Step 2, the consent in short (owner, 2026-11-27): a tappable summary of what the server keeps, then the initial
+ * audience or the connected pill on a replay. The footer's `Подключить` is the agreement.
  */
 @Composable
 private fun ConnectionStep(state: OnboardingUiState, actions: OnboardingActions) {
@@ -294,16 +302,16 @@ private fun ConnectionStep(state: OnboardingUiState, actions: OnboardingActions)
         item {
             ListRow(
                 text(CoreStrings.services_consent_stored),
-                subtitle = ServicesStoredData.items.map { it.brief.asString() }.joinToString(", "),
-                icon = painterResource(Res.drawable.ic_lock),
-            )
-        }
-        item {
-            ListRow(
-                text(AccountStrings.onboarding_connection_details),
                 Modifier.testTag(OnboardingTestTags.DETAILS),
-                icon = painterResource(Res.drawable.ic_info),
-                chevron = true,
+                subtitle = ServicesStoredData.items.map { it.brief.asString() }.joinToString(", "),
+                titleEmphasized = true,
+                below = {
+                    Text(
+                        text(AccountStrings.onboarding_connection_details),
+                        color = ItmoTheme.colorScheme.primary,
+                        style = ItmoTheme.typography.labelLarge,
+                    )
+                },
                 onClick = actions.onDetails,
             )
         }
@@ -315,6 +323,8 @@ private fun ConnectionStep(state: OnboardingUiState, actions: OnboardingActions)
             tone = Tone.Success,
             icon = painterResource(Res.drawable.ic_check),
         )
+    } else {
+        ListGroupNote(text(AccountStrings.onboarding_connection_audience))
     }
 }
 
@@ -323,9 +333,9 @@ private fun ConnectionStep(state: OnboardingUiState, actions: OnboardingActions)
  * `Не сейчас`, or only `Готово` once connected.
  */
 @Composable
-private fun Footer(state: OnboardingUiState, actions: OnboardingActions) {
+private fun Footer(state: OnboardingUiState, actions: OnboardingActions, sidePadding: Dp = SidePadding) {
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = SidePadding, vertical = ItmoTheme.spacing.content),
+        Modifier.fillMaxWidth().padding(horizontal = sidePadding, vertical = ItmoTheme.spacing.content),
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
     ) {
         val last = state.step == OnboardingStep.CONNECTION

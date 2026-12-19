@@ -1,5 +1,7 @@
 # 0041 Birthdays: day and month from ITMO.ID, shared only after the owner says so
 
+**Amended by [0048](0048-birthday-default.md)** for new accounts. Existing accounts keep their audiences.
+
 **Decision (2026-12-07).** Backend keeps the day and month of the ITMO.ID id token's `birthdate` claim and shows it to the owner and, when the owner chose so, to accepted friends. The app shows it on the person card and lists the friends' birthdays of the coming week on Сегодня.
 
 - The year is never stored or sent: Backend drops it when it reads the token, the app when it reads its own token. Day and month are enough for a profile line and a reminder, and a full date of birth next to the name and the ISU is much more sensitive; some users are under 18.
