@@ -41,6 +41,18 @@ final class ITMOWidgetsAppDelegate: NSObject, UIApplicationDelegate {
 
     func application(
         _ application: UIApplication,
+        didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+        fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+    ) {
+        guard let push = BackgroundCheckPush(userInfo) else {
+            completionHandler(.noData)
+            return
+        }
+        BackgroundCheckFetch.start(completion: completionHandler) { await push.refresh() }
+    }
+
+    func application(
+        _ application: UIApplication,
         configurationForConnecting connectingSceneSession: UISceneSession,
         options: UIScene.ConnectionOptions
     ) -> UISceneConfiguration {

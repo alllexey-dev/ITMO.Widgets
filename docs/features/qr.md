@@ -8,6 +8,9 @@ pass comes from MyItmoApi; there is no second API client. Domain, data and prese
 `commonMain`, the Compose sheet in `androidMain`; `:app` keeps the widget, bitmap rendering and cache, the worker and
 the tile.
 
+An authorised agent's [pass hint](notifications.md#requested-checks) triggers a silent refresh
+even for a cached code. The hint contains no pass. A failure keeps the last code.
+
 ## Pass sheet
 
 - Key `AppRoutes.QrPass`, a content-height sheet over Сегодня. The `Пропуск` button of Сегодня, the tile, the shortcut

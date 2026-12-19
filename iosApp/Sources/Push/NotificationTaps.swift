@@ -60,6 +60,8 @@ final class NotificationTaps: NSObject, UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        DispatchQueue.main.async { completionHandler([.banner, .list, .sound]) }
+        let aps = notification.request.content.userInfo["aps"] as? [String: Any]
+        let silent = aps?["content-available"] as? Int == 1 && aps?["alert"] == nil
+        DispatchQueue.main.async { completionHandler(silent ? [] : [.banner, .list, .sound]) }
     }
 }

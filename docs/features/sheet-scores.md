@@ -268,6 +268,10 @@ Without a paired agent, choices stay local. The last revocation clears the
 server snapshot. The phone drops only its sync metadata. A new generation
 does not reuse receipts, pending edits or attempts from the previous one.
 
+The agent can request an [early sheet check](notifications.md#requested-checks).
+The phone recomputes the total using its own current choice. The hint does not
+carry the total, select a subject or change the settings.
+
 - `SheetScoresRepositoryImpl.beginSync()` captures the owner and session.
   `applySync` accepts a complete snapshot, local subject scopes and fresh
   workbooks. A newer request, a local change or a session reset invalidates

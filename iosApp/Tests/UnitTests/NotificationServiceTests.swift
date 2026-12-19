@@ -251,6 +251,30 @@ final class NotificationServiceTests: XCTestCase {
         XCTAssertTrue(transport.requests.isEmpty)
     }
 
+    func testAnAgentRejectionIsOnlyOneAlertNotAnotherBookingOrReport() async throws {
+        let content = UNMutableNotificationContent()
+        content.userInfo = [
+            "recipient_isu": "100001", "attempt": "sport-free:42:1",
+            "data": """
+            {"type":"SPORT_AGENT_REJECTED_PAYLOAD","payload":{"sportLessons":[
+                {"id":42,"sectionName":"Плавание","start":"2026-10-07T10:00+03:00","end":"2026-10-07T11:30+03:00"}
+            ]}}
+            """
+        ]
+        let shown = await handler().handle(content)
+        XCTAssertEqual(shown.title, "Не удалось записать на спорт")
+        XCTAssertEqual(shown.body, "Плавание, 7 окт., 10:00")
+        var muted = Self.signedIn
+        muted.disabledPushes = ["sport"]
+        let expired = handler(now: Self.now.addingTimeInterval(48 * 3600))
+        let off = SessionFile(isu: Self.recipient, demo: false, alertsAllowed: true, servicesEnabled: false)
+        for ignored in [handler(session: muted, honorsDisabledPushes: true), handler(session: off), expired] {
+            let result = await ignored.handle(content)
+            XCTAssertTrue(result === PushHandler.dropped)
+        }
+        XCTAssertTrue(transport.requests.isEmpty)
+    }
+
     func testAPushForAnotherAccountIsDropped() async throws {
         let other = SessionFile(isu: 100_002, demo: false, alertsAllowed: true, servicesEnabled: true)
         let shown = await handler(session: other)

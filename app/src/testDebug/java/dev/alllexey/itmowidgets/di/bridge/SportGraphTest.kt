@@ -12,6 +12,7 @@ import dev.alllexey.itmowidgets.feature.social.data.push.FriendshipPushHandler
 import dev.alllexey.itmowidgets.feature.sport.data.debug.SportLessonTemplateProvider
 import dev.alllexey.itmowidgets.feature.sport.data.bell.SportBellSource
 import dev.alllexey.itmowidgets.feature.sport.data.push.SportAgentBookedPushHandler
+import dev.alllexey.itmowidgets.feature.sport.data.push.SportAgentRejectedPushHandler
 import dev.alllexey.itmowidgets.feature.sport.data.push.SportSignPushHandler
 import dev.alllexey.itmowidgets.feature.connections.data.push.DeviceConnectedPushHandler
 import dev.alllexey.itmowidgets.feature.sport.data.repository.SportBookingRepositoryImpl
@@ -77,8 +78,9 @@ class SportGraphTest {
         assertEquals(2, handlers.count { it is SportSignPushHandler })
         assertEquals(1, handlers.count { it is FriendshipPushHandler })
         assertEquals(1, handlers.count { it is SportAgentBookedPushHandler })
+        assertEquals(1, handlers.count { it is SportAgentRejectedPushHandler })
         assertEquals(1, handlers.count { it is DeviceConnectedPushHandler })
-        assertEquals(6, handlers.map { it.type }.toSet().size)
+        assertEquals(7, handlers.map { it.type }.toSet().size)
         assertTrue(koin.get<SportLessonTemplateProvider>() is DefaultSportLessonTemplateProvider)
     }
 

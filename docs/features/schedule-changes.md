@@ -2,8 +2,9 @@
 
 Product behaviour: [Как это работает: расписание](../how-it-works/schedule.md).
 
-The app detects changes of the own personal schedule on the device only and never talks to Backend about them
-(decision [0013](../adr/0013-schedule-changes-on-device.md)). The code is part of the schedule feature
+The phone compares the personal schedule locally. An authorised agent can request
+an [early check](notifications.md#requested-checks) without telling Backend what changed
+([0013](../adr/0013-schedule-changes-on-device.md), [0049](../adr/0049-agent-hints.md)). The code is part of the schedule feature
 ([modules](schedule.md#modules)); its switch is on «Уведомления» ([settings](../settings.md#notifications)).
 
 ## Background check

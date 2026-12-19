@@ -5,7 +5,7 @@ import SwiftUI
 /// The app refresh task of iOS: the system wakes the app in the background now and then, and each wake runs
 /// the Kotlin `BackgroundRunner` (widget snapshots, then the schedule change, marks and calendar steps) within its
 /// deadline; the runner asks for the next wake at the end. `start()` (in `App.init`, after the graph) also runs it at
-/// launch and on every return to the foreground, so Swift only starts it and hands it the system's task.
+/// foreground launch and on every return to the foreground, so Swift only starts it and hands it the system's task.
 ///
 /// The system decides when the task runs and may delay it by hours; with Background App Refresh off or in Low Power
 /// Mode it never runs. A Debug build launched with `-itmoRunRefresh` runs the entry point once more after the session
@@ -23,8 +23,9 @@ enum BackgroundRefresh {
 
     /// Builds the runner from the started graph and runs it at once, on every return to the foreground and on a
     /// check's `runOnce`.
+    @MainActor
     static func start() {
-        _ = IosBackgroundRefresh.shared.start()
+        _ = IosBackgroundRefresh.shared.start(runOnLaunch: UIApplication.shared.applicationState != .background)
     }
 
     /// One run of the Kotlin runner; a cancelled Swift task (the system ending the background time) cancels it.

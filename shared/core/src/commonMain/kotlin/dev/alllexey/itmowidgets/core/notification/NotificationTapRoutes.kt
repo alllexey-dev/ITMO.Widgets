@@ -6,6 +6,7 @@ import dev.alllexey.itmowidgets.client.push.DeviceConnectedPayload
 import dev.alllexey.itmowidgets.client.push.FcmDecoder
 import dev.alllexey.itmowidgets.client.push.FriendshipEventPayload
 import dev.alllexey.itmowidgets.client.push.SportAgentBookedPayload
+import dev.alllexey.itmowidgets.client.push.SportAgentRejectedPayload
 import dev.alllexey.itmowidgets.client.push.SportAutoSignLessonsPayload
 import dev.alllexey.itmowidgets.client.push.SportFreeSignLessonsPayload
 import dev.alllexey.itmowidgets.core.navigation.AppEntryIntents
@@ -96,7 +97,8 @@ object NotificationTapRoutes {
         }
         return when (envelope.type) {
             FriendshipEventPayload.TYPE -> envelope.payload.actorIsu()?.let(::profileRoute)
-            SportFreeSignLessonsPayload.TYPE, SportAutoSignLessonsPayload.TYPE, SportAgentBookedPayload.TYPE ->
+            SportFreeSignLessonsPayload.TYPE, SportAutoSignLessonsPayload.TYPE,
+            SportAgentBookedPayload.TYPE, SportAgentRejectedPayload.TYPE ->
                 sportRoute(envelope.payload.lessonId())
             DeviceConnectedPayload.TYPE -> EntryRouteParser.DEVICES
             ModerationNotice.TYPE -> envelope.payload.moderationRoute()

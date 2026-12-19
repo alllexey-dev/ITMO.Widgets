@@ -1,7 +1,10 @@
 package dev.alllexey.itmowidgets.ios.background
 
+import dev.alllexey.itmowidgets.client.error.BackendException
+import dev.alllexey.itmowidgets.client.push.FcmDecoder
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.diagnostics.AppLog
+import dev.alllexey.itmowidgets.core.notification.CheckPush
 import dev.alllexey.itmowidgets.core.notification.IosAppNotifier
 import dev.alllexey.itmowidgets.core.notification.LocalNotificationCenter
 import dev.alllexey.itmowidgets.core.session.SessionRepository
@@ -78,7 +81,7 @@ data class RefreshReport(val steps: List<StepRun>) {
 /**
  * The background refresh of the iOS app: [steps] in their order within [deadline], then [settle] (the
  * notifications reach the system), then [reschedule] (the next app refresh task), also when the run was cut or
- * cancelled. The app refresh task (`iosApp/Sources/Background/`), the app's launch, every return to the foreground
+ * cancelled. The app refresh task (`iosApp/Sources/Background/`), foreground launch, every return to the foreground
  * and `CheckScheduler.runOnce` run the same [run]; runs never overlap, a second one waits for the first.
  *
  * The system gives an app refresh task about 30 s and cancels the Swift task when it expires, which cancels [run];
@@ -121,6 +124,33 @@ class BackgroundRunner(
         RefreshReport(results.toList())
     }
 
+    /** A background APNs callback, not an alert. Reject stale or unknown batches before resolving the steps. */
+    internal suspend fun runCheckPush(
+        data: String,
+        recipientIsu: Int,
+        receivedAtMillis: Long,
+        sentAtMillis: Long,
+        refresh: () -> RequestedRefresh,
+    ): RefreshReport {
+        val skipped = RefreshReport(emptyList())
+        if (data.encodeToByteArray().size > 4096) return skipped
+        val envelope = try {
+            FcmDecoder.envelope(data)
+        } catch (_: BackendException.Contract) {
+            return skipped
+        }
+        val received = Instant.fromEpochMilliseconds(receivedAtMillis)
+        val push = CheckPush.decode(envelope, recipientIsu, received, sentAtMillis, CheckPush.MAX_TTL_SECONDS)
+            ?: return skipped
+        val until = minOf(push.expiresAt, received + deadline)
+        val now = clock.now()
+        if (now < received || now >= until) return skipped
+        return runRequested(
+            recipientIsu, push.schedule, push.markSources(MarkSource.MY_ITMO, MarkSource.BARS, MarkSource.SHEETS),
+            push.qr, refresh(), until,
+        )
+    }
+
     /**
      * A hint is not a periodic wake. Include time spent waiting for the current run in its budget,
      * and neither consult nor change due dates, retry counters or the next app refresh task.
@@ -131,13 +161,14 @@ class BackgroundRunner(
         markSources: Set<MarkSource>,
         qr: Boolean,
         request: RequestedRefresh,
+        until: Instant = clock.now() + deadline,
     ): RefreshReport {
         if (recipientIsu <= 0) return RefreshReport(emptyList())
         val sources = markSources.toSet()
         val selection = request.select(steps, schedule, sources, qr)
         if (selection.isEmpty()) return RefreshReport(emptyList())
         val results = mutableListOf<StepRun>()
-        val finished = withTimeoutOrNull(deadline) {
+        val finished = withTimeoutOrNull(until - clock.now()) {
             val session = request.session.first { it !is SessionState.Initializing }
             if (session !is SessionState.SignedIn || session.demo || session.user?.isu != recipientIsu) {
                 return@withTimeoutOrNull
@@ -146,7 +177,7 @@ class BackgroundRunner(
                 if (request.session.value !== session) return@withLock
                 whileCurrent(request.session, session) {
                     for (step in selection) {
-                        if (!request.allowed() || request.session.value !== session) return@whileCurrent
+                        if (!request.allowed() || request.session.value !== session || clock.now() >= until) return@whileCurrent
                         currentCoroutineContext().ensureActive()
                         results += StepRun(step.key, runStep(step, requested = true))
                     }
@@ -259,7 +290,7 @@ class BackgroundRunner(
 /**
  * The app's one [BackgroundRunner], built from the started graph by [start]: the [RefreshStep]s the feature
  * modules bind under their keys, in [RefreshStepKeys.ORDER]; `AppRefreshScheduler` for the next wake; the notifier's
- * posts to settle. It runs at once (the launch), on every return to the foreground and on `runOnce`; the app refresh
+ * posts to settle. It runs on foreground launch, on every return to the foreground and on `runOnce`; the app refresh
  * task calls [run] (`iosApp/Sources/Background/`). Koin modules live in `core.di` and the features' `di` packages, so
  * the runner is assembled here rather than defined in a module.
  */
@@ -269,7 +300,7 @@ object IosBackgroundRefresh {
     private var runner: BackgroundRunner? = null
 
     /** Builds and starts the runner after `startKoinIos`; a later call keeps the running one and returns false. */
-    fun start(): Boolean {
+    fun start(runOnLaunch: Boolean): Boolean {
         if (runner != null) return false
         val koin = IosKoin.koin()
         val scheduler = koin.get<AppRefreshScheduler>()
@@ -285,13 +316,39 @@ object IosBackgroundRefresh {
             log = koin.get(),
         )
         runner = started
-        val triggers = merge(flowOf(Unit), applicationForegrounds(), scheduler.runRequests)
+        val triggers = triggers(runOnLaunch, applicationForegrounds(), scheduler.runRequests)
         started.launchIn(CoroutineScope(SupervisorJob() + koin.get<AppDispatchers>().main), triggers)
         return true
     }
 
+    /** A cold background launch belongs to the push or system task that woke us, not a second full run. */
+    internal fun triggers(runOnLaunch: Boolean, foregrounds: Flow<Unit>, requests: Flow<Unit>): Flow<Unit> =
+        if (runOnLaunch) merge(flowOf(Unit), foregrounds, requests) else merge(foregrounds, requests)
+
     /** One run, the app refresh task's; waits for a run already going. */
     suspend fun run(): RefreshReport = checkNotNull(runner) { "IosBackgroundRefresh.start has not run" }.run()
+
+    /** The app delegate alone handles silent delivery. Never pass a failing decoder or storage exception to Swift. */
+    suspend fun runCheckPush(
+        data: String,
+        recipientIsu: Int,
+        receivedAtMillis: Long,
+        sentAtMillis: Long,
+    ): RefreshReport? {
+        val started = runner ?: return null
+        return try {
+            val koin = IosKoin.koin()
+            withContext(koin.get<AppDispatchers>().main) {
+                started.runCheckPush(data, recipientIsu, receivedAtMillis, sentAtMillis) {
+                    koin.requestedRefresh(recipientIsu)
+                }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     /** Run only the locally requested checks. No transport payload, pass or mark enters this API. */
     suspend fun runRequested(

@@ -36,7 +36,10 @@ class NotificationTapRoutesTest {
 
     @Test
     fun aSportBookingOfOneLessonOpensThatLesson() {
-        val types = listOf("SPORT_AUTO_SIGN_LESSONS_PAYLOAD", "SPORT_FREE_SIGN_LESSONS_PAYLOAD", "SPORT_AGENT_BOOKED_PAYLOAD")
+        val types = listOf(
+            "SPORT_AUTO_SIGN_LESSONS_PAYLOAD", "SPORT_FREE_SIGN_LESSONS_PAYLOAD",
+            "SPORT_AGENT_BOOKED_PAYLOAD", "SPORT_AGENT_REJECTED_PAYLOAD",
+        )
         for (type in types) {
             val data = envelope(type, """{"sportLessons":[{"id":9001,"sectionName":"Synthetic"}]}""")
 
