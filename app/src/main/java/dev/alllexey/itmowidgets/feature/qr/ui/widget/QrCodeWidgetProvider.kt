@@ -94,7 +94,7 @@ class QrCodeWidgetProvider : AppWidgetProvider(), KoinComponent {
         var state = stateStore.getState(appWidgetId)
         // A transition owns the widget while it runs; drawing over it would tear.
         if (state == QrWidgetState.REVEALING || state == QrWidgetState.HIDING) {
-            if (transitioningWidgetIds.contains(appWidgetId)) return
+            if (isTransitioning(appWidgetId)) return
 
             // HyperOS may kill the provider process between animation frames. The
             // persisted transient state then has no coroutine behind it, so recover
@@ -176,7 +176,7 @@ class QrCodeWidgetProvider : AppWidgetProvider(), KoinComponent {
             QrWidgetState.VISIBLE -> refreshVisible(context, appWidgetId)
             // A transition is already running; a second tap must not fight it.
             QrWidgetState.REVEALING, QrWidgetState.HIDING -> {
-                if (!transitioningWidgetIds.contains(appWidgetId)) {
+                if (!isTransitioning(appWidgetId)) {
                     stateStore.setState(appWidgetId, QrWidgetState.HIDDEN)
                     reveal(context, appWidgetId)
                 }
@@ -309,6 +309,9 @@ class QrCodeWidgetProvider : AppWidgetProvider(), KoinComponent {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         private val autoHideJobs = ConcurrentHashMap<Int, Job>()
         private val transitioningWidgetIds = ConcurrentHashMap.newKeySet<Int>()
+
+        /** Unlike the stored REVEALING/HIDING state, this ownership ends with the provider process. */
+        internal fun isTransitioning(appWidgetId: Int): Boolean = transitioningWidgetIds.contains(appWidgetId)
 
         fun widgetIds(context: Context): IntArray {
             return AppWidgetManager.getInstance(context).getAppWidgetIds(

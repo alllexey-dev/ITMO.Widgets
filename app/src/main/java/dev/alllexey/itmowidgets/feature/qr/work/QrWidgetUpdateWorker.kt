@@ -47,7 +47,8 @@ class QrWidgetUpdateWorker(
             val decision = decideQrWidgetRefresh(
                 currentState = stateStore.getState(appWidgetId),
                 hasQrCode = qrHex != null,
-                spoilerEnabled = spoilerEnabled
+                spoilerEnabled = spoilerEnabled,
+                transitioning = QrCodeWidgetProvider.isTransitioning(appWidgetId),
             ) ?: return@forEach
 
             if (decision.cancelAutoHide) {
@@ -81,10 +82,11 @@ internal fun decideQrWidgetRefresh(
     currentState: QrWidgetState,
     hasQrCode: Boolean,
     spoilerEnabled: Boolean,
+    transitioning: Boolean,
 ): QrWidgetRefreshDecision? {
-    if (currentState == QrWidgetState.REVEALING || currentState == QrWidgetState.HIDING) {
-        return null
-    }
+    // The launcher can start with just the initial layout after a reboot. Only a live transition
+    // will draw its final frame; an interrupted one needs a fresh bitmap and tap intent here.
+    if (transitioning) return null
     if (!hasQrCode && currentState == QrWidgetState.VISIBLE) return null
 
     if (!spoilerEnabled && hasQrCode) {

@@ -7,11 +7,13 @@
     android:gravity="center"
     android:padding="8dp">
 
+    <!-- A safe, non-scannable pass symbol until the provider or worker supplies the bitmap. -->
     <ImageView
         android:id="@+id/qr_code_image"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@android:color/transparent"
+        android:src="@drawable/ic_shortcut_qr"
         android:contentDescription="@string/widget_qr_code_description" />
 
 </RelativeLayout>

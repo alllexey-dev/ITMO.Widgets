@@ -45,6 +45,7 @@ timelines ([iOS widgets](../ios.md#widgets)).
   with the hours, gaps, lessons and the `сейчас` line placed at their minutes (`DayTimelineLayout`: a lesson keeps at
   least two lines' height, an hour at most 32 dp times the text size, so a short day stays compact at the top). The
   `сейчас` line never crosses a lesson's text (iOS draws the same). Below API 31 the lessons stack in a list.
+  When a subject has different lesson types that day, Android adds the type beside its name as well as the colour bar.
 - The classic list (`DayScheduleWidgetProvider`, `Список пар`) is 2.2's list widget on the same snapshot:
   `ScheduleListRows` turns `day` into a header, a row per lesson and the end marker, or one message row. The rows are
   inline `RemoteCollectionItems` with ids from their identity; `ScheduleWidgetRemoteViewsService` serves the same rows
@@ -129,6 +130,8 @@ Settings: the `Пропуск` sheet of the gallery ([settings](../settings.md#q
 - Widget, worker and renderer stay in `:app`; the pass, cache and per-widget reveal state
   (`qr_widget_state_<appWidgetId>`) are `QrCodeRepository` and `QrWidgetStateStore` of `:shared:feature-qr`, shared
   with the pass screen ([QR pass](qr.md#data)).
+- Android initially shows a pass icon with no code. If the launcher restores a widget after the process died
+  during an animation, the worker redraws it and restores its tap action. It leaves a running animation alone.
 - The widget draws the last cached code at any age (`currentQrHex(allowExpired = true)`), with no caption, until
   `QrWidgetUpdateWorker` or a tap fetches a new one; the one-hour freshness of the cache never blanks it. iOS draws
   the same way ([iOS app](../ios.md#widgets)).

@@ -17,7 +17,6 @@ import dev.alllexey.itmowidgets.core.ui.withAppLocale
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.DayWidgetContent
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.ScheduleWidgetSnapshot
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.WidgetContentKind
-import dev.alllexey.itmowidgets.feature.schedule.domain.widget.WidgetLesson
 import dev.alllexey.itmowidgets.feature.schedule.domain.widget.WidgetLessonState
 import kotlin.math.roundToInt
 import kotlinx.datetime.LocalDate
@@ -85,8 +84,8 @@ object DayWidgetRenderer {
         if (scaled) {
             canvas(context, views, colors, texts, day, size, scale, widgetId)
         } else {
-            day.lessons.forEachIndexed { index, lesson ->
-                views.addView(R.id.day_list, lessonRow(context, colors, texts, lesson, scale, widgetId, index, heightDp = null))
+            day.lessons.indices.forEach { index ->
+                views.addView(R.id.day_list, lessonRow(context, colors, texts, day, scale, widgetId, index, heightDp = null))
             }
         }
         return views
@@ -148,7 +147,7 @@ object DayWidgetRenderer {
         day.lessons.forEachIndexed { index, lesson ->
             val (top, blockHeight) = layout.lesson(index)
             val rowHeight = blockHeight - BLOCK_GAP_DP
-            val row = lessonRow(context, colors, texts, lesson, scale, widgetId, index, heightDp = rowHeight)
+            val row = lessonRow(context, colors, texts, day, scale, widgetId, index, heightDp = rowHeight)
             place(row, R.id.lesson_root, top, rowHeight, start = AXIS_WIDTH_DP)
             if (lesson.state == WidgetLessonState.NOW && now != null) {
                 val lineY = (layout.y(now) - top).coerceIn(0f, rowHeight)
@@ -182,19 +181,25 @@ object DayWidgetRenderer {
         context: Context,
         colors: WidgetColors,
         texts: ScheduleWidgetTexts,
-        lesson: WidgetLesson,
+        day: DayWidgetContent,
         scale: Float,
         widgetId: Int?,
         index: Int,
         heightDp: Float?,
     ): RemoteViews {
+        val lesson = day.lessons[index]
         val row = RemoteViews(context.packageName, R.layout.widget_day_lesson)
         val current = lesson.state == WidgetLessonState.NOW
         val ink = if (current) R.color.widget_on_primary_container else R.color.widget_on_surface
         val quiet = if (current) R.color.widget_on_primary_container else R.color.widget_on_surface_variant
         colors.tint(row, R.id.lesson_background, if (current) R.color.widget_primary_container else R.color.widget_surface_container_high)
         row.setInt(R.id.lesson_bar, "setColorFilter", ContextCompat.getColor(context, lessonTypeColorRes(lesson.typeId)))
-        row.setTextViewText(R.id.lesson_subject, lesson.subject)
+        // Colour alone cannot distinguish a lecture from a practical class of the same subject.
+        val mixed = !lesson.roomBooking && day.lessons.any {
+            !it.roomBooking && it.subject == lesson.subject && it.typeId != lesson.typeId
+        }
+        val title = if (mixed) context.getString(R.string.widget_cards_dot, lesson.subject, texts.type(lesson)) else lesson.subject
+        row.setTextViewText(R.id.lesson_subject, title)
         row.setTextViewText(R.id.lesson_room, if (lesson.online) texts.online() else texts.room(lesson) ?: texts.building(lesson))
         row.setViewVisibility(R.id.lesson_online_icon, if (lesson.online) View.VISIBLE else View.GONE)
         row.setTextViewText(R.id.lesson_time, listOfNotNull(texts.time(lesson), lesson.teacher).joinToString(", "))
