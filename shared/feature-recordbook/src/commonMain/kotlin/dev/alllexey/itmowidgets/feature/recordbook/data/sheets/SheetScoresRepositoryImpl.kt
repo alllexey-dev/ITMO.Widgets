@@ -144,7 +144,10 @@ class SheetScoresRepositoryImpl(
             val current = loaded()
             val score = connection(scope, url, row, total, linkId, connectedAt = clock.now())
             val next = current.scores.filterNot { it.scope.key == scope.key } + score
-            write(started, current, next, sync = current.sync?.edited(scope, current.owner, score))
+            write(
+                started, current, next, sync = current.sync?.edited(scope, current.owner, score),
+                ownerKnown = current.ownerKnown || next.size == 1,
+            )
         }
     }
 
@@ -337,11 +340,14 @@ class SheetScoresRepositoryImpl(
         next: List<SheetScore>,
         keepOnFailure: Boolean = false,
         sync: SheetSyncIndex? = current.sync,
+        // A read or an unrelated edit does not establish ownership of legacy rows.
+        ownerKnown: Boolean = current.ownerKnown || next.isEmpty(),
     ): AppResult<Unit> {
         if (!isCurrent(started, current.owner)) return AppResult.Failure(AppError.Unauthorized)
         try {
             withContext(dispatchers.io) {
-                store.write(StoredSheetScores(owner = current.owner, connections = next.map { it.toStored() }, sync = sync?.encode()))
+                val owner = current.owner.takeIf { ownerKnown }
+                store.write(StoredSheetScores(owner = owner, connections = next.map { it.toStored() }, sync = sync?.encode()))
             }
         } catch (cancellation: CancellationException) {
             throw cancellation
@@ -351,7 +357,7 @@ class SheetScoresRepositoryImpl(
         }
         if (!isCurrent(started, current.owner)) return AppResult.Failure(AppError.Unauthorized)
         ticket = null
-        state.value = Snapshot(current.owner, next, sync)
+        state.value = Snapshot(current.owner, next, sync, ownerKnown)
         return AppResult.Success(Unit)
     }
 

@@ -97,8 +97,9 @@ internal fun reconcileSheets(
     val marks = old?.marks.orEmpty().associateByTo(linkedMapOf()) { it.key }
     val local = scores.associateByTo(linkedMapOf()) { SheetSyncKey(it.scope.subjectId, it.scope.periodKey) }
     if (local.size != scores.size || marks.size != old?.marks.orEmpty().size) return null
-    val initial = remote.revision == 0L && mode != SheetSyncMode.RESTORE &&
-        (old == null || mode == SheetSyncMode.FIRST_AGENT)
+    // A restore-only pass can be the first sight of this generation. Remember
+    // import candidates now, but let only a later writable pass upload them.
+    val initial = remote.revision == 0L && (old == null || mode == SheetSyncMode.FIRST_AGENT)
     val proofs = mutableMapOf<SheetSyncKey, SheetProjection.Verified>()
     val pending = mutableListOf<PendingSheetEdit>()
     val receipts = mutableSetOf<SheetSyncReceipt>()
@@ -113,12 +114,31 @@ internal fun reconcileSheets(
 
     // Continue a batch across our own successful writes only. A different phone may have
     // removed a remaining key even if its latest snapshot is entirely empty.
-    val continuing = old == null || remote.revision == old.revision ||
-        remote.revision - old.revision == 1L && old.marks.any { marker ->
-            val score = local[marker.key]
-            marker.kind == Kind.IMPORT && marker.baseRevision == old.revision && score != null &&
-                (remote.entries[marker.key] as? RemoteSheet.Live)?.choice == SheetProjection.project(score, owner)
+    val completed = if (old != null && remote.revision - old.revision == 1L) {
+        old.marks.singleOrNull { marker ->
+            // The one change may also be our explicit save or disconnect while
+            // another initial workbook was unavailable.
+            if (marker.baseRevision != old.revision) return@singleOrNull false
+            val winner = (remote.entries[marker.key] as? RemoteSheet.Live)?.choice
+            when (marker.kind) {
+                Kind.REMOVE -> winner == null
+                Kind.IMPORT, Kind.SAVE, Kind.EDIT -> winner != null &&
+                    local[marker.key]?.let { SheetProjection.project(it, owner) } == winner
+                else -> false
+            }
         }
+    } else null
+    // At most one key could have changed. If another pending key was attempted
+    // with the same If-Match, it cannot have been applied and can no longer
+    // arrive late. It is safe to retry it once its own workbook is available.
+    if (completed != null) {
+        for ((key, marker) in marks) {
+            if (key != completed.key && marker.baseRevision == completed.baseRevision) {
+                marks[key] = marker.copy(baseRevision = null)
+            }
+        }
+    }
+    val continuing = old == null || remote.revision == old.revision || completed != null
     for ((key, score) in local) {
         val existing = marks[key]
         if (existing?.kind == Kind.IMPORT && existing.baseRevision == null && !continuing) {

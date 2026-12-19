@@ -41,6 +41,9 @@ of the whole snapshot. Send one key at a time against the version just read,
 then replan against the full response. Device clocks do not order edits.
 An offline change that has never been sent can use the current revision.
 A possibly delivered change can retry only with its original condition.
+If another key demonstrably won that exact revision, the losing request
+can no longer commit. Its edit becomes unsent again. A missing workbook
+does not block a verified choice for a different subject.
 On a stale write, read again and accept the server's choice for that
 key. Other unsent edits keep their turn. Never merge an incomplete
 snapshot or one with an unknown format.

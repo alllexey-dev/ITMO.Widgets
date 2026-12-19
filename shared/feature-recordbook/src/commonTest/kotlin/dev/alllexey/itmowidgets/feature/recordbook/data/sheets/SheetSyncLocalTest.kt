@@ -122,10 +122,13 @@ class SheetSyncLocalTest {
         revision++
     }
 
-    private suspend fun SheetScoresRepositoryImpl.sync(mode: SheetSyncMode = SheetSyncMode.REGULAR) {
+    private suspend fun SheetScoresRepositoryImpl.sync(
+        mode: SheetSyncMode = SheetSyncMode.REGULAR,
+        workbooks: Map<String, SheetWorkbook> = books,
+    ) {
         var step = assertNotNull(beginSync())
         repeat(5) {
-            step = applySync(step, snapshot(step), scopes, books, mode) ?: return
+            step = applySync(step, snapshot(step), scopes, workbooks, mode) ?: return
             send(step)
         }
         error("sync did not converge")
@@ -472,6 +475,90 @@ class SheetSyncLocalTest {
         phone().sync()
         assertTrue(entries.isEmpty())
         assertEquals("66", phone().observe().first().single().value)
+    }
+
+    @Test fun restoreAtRevisionZeroDoesNotConsumeTheFirstImport() = runTest(dispatcher) {
+        val a = phone()
+        a.save()
+        a.sync(SheetSyncMode.RESTORE)
+        assertTrue(entries.isEmpty())
+        phone().sync()
+        assertEquals(setOf(key), entries.keys)
+        assertEquals(1L, revision)
+    }
+
+    @Test fun aMissingWorkbookCannotBlockOrLoseAnotherEdit() = runTest(dispatcher) {
+        val a = phone()
+        val secondUrl = GoogleSheetUrl(url.spreadsheetId + "-other", 42)
+        val later = mapOf(secondUrl.spreadsheetId to SheetWorkbook(secondUrl, listOf(SheetTabGrid(tab, grid))))
+        val both = books + later
+        a.sync()
+        a.save()
+        assertEquals(AppResult.Success(Unit), a.connect(second, secondUrl.tabUrl(42), row, total, null))
+        val get = assertNotNull(a.beginSync())
+        val lost = assertNotNull(a.applySync(get, snapshot(get), scopes, both))
+        assertEquals(key, lost.write?.edit?.key)
+
+        // The first conditional PUT did not reach Backend. A later GET sees the
+        // same revision, but this time only the second workbook is available.
+        phone().sync(workbooks = later)
+        assertEquals(setOf(SheetSyncKey(second.subjectId, second.periodKey)), entries.keys)
+        assertEquals(1L, revision)
+        phone().sync(workbooks = both)
+        assertEquals(scopes.keys, entries.keys)
+        assertEquals(2L, revision)
+    }
+
+    @Test fun aLateFirstPutCanWinWhileTheSecondIsInFlightWithoutLosingTheSecond() = runTest(dispatcher) {
+        val a = phone()
+        val secondUrl = GoogleSheetUrl(url.spreadsheetId + "-other", 42)
+        val later = mapOf(secondUrl.spreadsheetId to SheetWorkbook(secondUrl, listOf(SheetTabGrid(tab, grid))))
+        val both = books + later
+        a.sync()
+        a.save()
+        a.connect(second, secondUrl.tabUrl(42), row, total, null)
+        val original = assertNotNull(a.beginSync())
+        val firstPut = assertNotNull(a.applySync(original, snapshot(original), scopes, both))
+        val read = assertNotNull(a.beginSync())
+        val secondPut = assertNotNull(a.applySync(read, snapshot(read), scopes, later))
+        assertEquals(firstPut.write?.ifMatch, secondPut.write?.ifMatch)
+        assertEquals(second.subjectId, secondPut.write?.edit?.key?.subjectId)
+        send(firstPut)
+        // The second write received a conflict; restart and read both subjects again.
+        phone().sync(workbooks = both)
+        assertEquals(scopes.keys, entries.keys)
+        assertEquals(2L, revision)
+    }
+
+    @Test fun anEditOfTheFirstImportedSubjectDoesNotDropAnotherDeferredSubject() = runTest(dispatcher) {
+        val a = phone()
+        val secondUrl = GoogleSheetUrl(url.spreadsheetId + "-other", 42)
+        val both = books + (secondUrl.spreadsheetId to SheetWorkbook(secondUrl, listOf(SheetTabGrid(tab, grid))))
+        a.save()
+        assertEquals(AppResult.Success(Unit), a.connect(second, secondUrl.tabUrl(42), row, total, null))
+        a.sync()
+        assertEquals(setOf(key), entries.keys)
+        assertEquals(AppResult.Success(Unit), a.changeTotal(scope, row, other, null))
+        a.sync()
+        assertEquals(2L, revision)
+
+        phone().sync(workbooks = both)
+        assertEquals(scopes.keys, entries.keys)
+        assertEquals(3L, revision)
+    }
+
+    @Test fun aBackgroundReadDoesNotGiveAnOwnerlessFileAConfirmedOwner() = runTest(dispatcher) {
+        phone().save()
+        val original = assertNotNull(store("a").read())
+        store("b").write(original.copy(owner = null))
+        val b = phone("b")
+        assertNull(b.beginSync())
+        b.refresh(scope)
+        assertNull(b.beginSync())
+        assertNull(phone("b").beginSync())
+        b.save() // An explicit replacement of the only remaining legacy row is new data.
+        phone("b").sync()
+        assertEquals(setOf(key), entries.keys)
     }
 
     @Test fun failedAtomicMoveNeverReleasesAWritableAttempt() = runTest(dispatcher) {

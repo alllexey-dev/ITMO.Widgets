@@ -134,7 +134,7 @@ internal object SheetSyncPlanner {
         val scores = local.scores.groupBy { SheetSyncKey(it.scope.subjectId, it.scope.periodKey) }
         val edits = local.pending.groupBy { it.key }
         val reads = mutableMapOf<SheetSyncKey, SheetSyncAction>()
-        // Resolve an uncertain attempt before a new write can advance the shared revision.
+        // Prefer retries. A missing workbook must not block an unrelated, verified choice.
         val attempted = local.pending.filter { it.baseRevision != null }.mapTo(linkedSetOf()) { it.key }
         for (key in attempted + edits.keys + scores.keys + remote.entries.keys) {
             if (key in local.protectedKeys || scores[key].orEmpty().size > 1 || edits[key].orEmpty().size > 1) continue

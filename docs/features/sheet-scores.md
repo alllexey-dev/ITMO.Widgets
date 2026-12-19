@@ -238,6 +238,9 @@ ITMO and BARS.
   outside demo mode. Reconnecting even with identical values in the same millisecond, changing
   the choice, publishing another reading or resetting tracking replaces that score. A discarded
   result contributes neither a mark change nor a retry error.
+- Legacy files without a known owner cannot seed a sync. A background
+  reading does not assign that file to the signed-in user. Start fresh
+  after removing those connections or explicitly reconnecting the last one.
 
 ## Sync boundary
 
@@ -265,7 +268,8 @@ does not reuse receipts, pending edits or attempts from the previous one.
   A missing workbook defers that key until a regular pass can verify it.
   Continue the batch across its own successful writes, not across another
   phone's edits. A nonzero revision blocks a new import even if every
-  server entry is gone. Restore fills missing scopes only.
+  server entry is gone. A restore-only pass records the initial candidates
+  at revision zero but sends nothing. A later writable pass can verify them.
 - The optional `sync` section in the same format 2 file records the generation,
   latest revision and per-scope progress, without a second copy of any
   choice. Editing the total of the same confirmed row preserves its receipt
@@ -278,6 +282,9 @@ does not reuse receipts, pending edits or attempts from the previous one.
   the choice, marker and original revision together through `AtomicTextFile`.
   A failed commit releases no write. A fresh offline edit uses the current
   snapshot; a lost response permits a retry only with the original condition.
+  If a workbook is missing, other choices can still sync. When the single
+  next revision contains one expected edit, a different edit with the same
+  condition could not have committed and can safely be staged again.
 - After HTTP 200 replan from its snapshot. On revision conflict (409) GET
   a fresh snapshot. If the revision advanced, accept the server's choice
   for the attempted key and leave other unsent edits pending. Restoration
