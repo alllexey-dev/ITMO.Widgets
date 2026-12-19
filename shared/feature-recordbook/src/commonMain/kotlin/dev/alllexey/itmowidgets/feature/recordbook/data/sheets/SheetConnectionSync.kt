@@ -15,10 +15,12 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 
 /** A missing answer leaves the local file alone. A conflict calls for a new read, not a second PUT. */
@@ -49,30 +51,40 @@ internal class SheetConnectionSync(
     private val exchange: SheetSyncExchange,
     private val inputs: (suspend () -> Boolean) -> SheetSyncInputs,
 ) {
-    /** [refresh] is for reconnect, foreground and changes to the paired devices. Never start a timer. */
-    suspend fun run(refresh: Flow<Unit>) {
+    private enum class Wake { LOCAL, AGENTS, REFRESH }
+
+    suspend fun run(agentChanges: Flow<Unit>, refresh: Flow<Unit> = emptyFlow()) {
+        val wakes = merge(
+            scores.syncRequests.map { Wake.LOCAL },
+            agentChanges.map { Wake.AGENTS },
+            refresh.map { Wake.REFRESH },
+        )
         sessions.collectLatest { session ->
             if (session !is SessionState.SignedIn || session.demo) return@collectLatest
             val owner = session.user?.isu ?: return@collectLatest
             combine(demo.observeActive(), backend.observeConnected()) { simulated, connected -> !simulated && connected }
                 .distinctUntilChanged().collectLatest { enabled ->
-                    if (enabled) merge(scores.syncRequests, refresh).conflate().collect {
-                        // Never cancel an in-flight write on another wake. A session or opt-out does cancel it.
-                        attempt { synchronize(owner) }
+                    // This cache lives only for the current signed-in, opted-in session. An ordinary edit can
+                    // use the last response directly: If-Match still protects against a stale write.
+                    var last: RemoteSheets? = null
+                    if (enabled) wakes.buffer(0).collect { wake ->
+                        if (wake != Wake.AGENTS && last?.context?.active == false) return@collect
+                        val known = last.takeIf { wake == Wake.LOCAL }
+                        last = attempt { synchronize(owner, known) }
                     }
                 }
         }
     }
 
-    private suspend fun synchronize(owner: Int) {
-        val session = sessions.value as? SessionState.SignedIn ?: return
-        if (session.demo || session.user?.isu != owner) return
+    private suspend fun synchronize(owner: Int, known: RemoteSheets?): RemoteSheets? {
+        val session = sessions.value as? SessionState.SignedIn ?: return null
+        if (session.demo || session.user?.isu != owner) return null
         suspend fun active(): Boolean {
             currentCoroutineContext().ensureActive()
             return !demo.isActive() && backend.mayCallBackend() && tokens.hasRefreshToken() && sessions.value === session
         }
-        if (!active()) return
-        var step = scores.beginSync(owner) ?: return
+        if (!active()) return null
+        var step = scores.beginSync(owner) ?: return null
         suspend fun allowed() = step.owner == owner && active() && scores.accepts(step) && sessions.value === session
         val reads = inputs { allowed() }
         var basedOn: RemoteSheets? = null
@@ -80,27 +92,29 @@ internal class SheetConnectionSync(
         val unavailable = mutableSetOf<SheetProjection>()
         // A non-progressing reply must not loop. A full account holds at most 128 choices.
         repeat(2 * MAX_CHOICES + 1) {
-            if (!allowed()) return
-            val reply = exchange.exchange(step) ?: return
-            if (!allowed()) return
+            if (!allowed()) return null
+            val reply = if (it == 0 && known != null && known.context.session == step.session) {
+                SheetSyncReply.Snapshot(known)
+            } else exchange.exchange(step) ?: return null
+            if (!allowed()) return null
             when (reply) {
                 SheetSyncReply.Conflict -> {
-                    if (step.write == null || rejected != null) return
+                    if (step.write == null || rejected != null) return null
                     rejected = step.write
-                    step = scores.beginSync(owner) ?: return
+                    step = scores.beginSync(owner) ?: return null
                 }
                 is SheetSyncReply.Snapshot -> {
                     val remote = reply.sheets
                     if (!remote.usable() || remote.entries.size > MAX_CHOICES ||
                         remote.context.ownerIsu != step.owner || remote.context.session != step.session
-                    ) return
+                    ) return null
                     val base = step.write?.edit?.baseRevision
-                    if (base != null && remote.revision <= base) return
+                    if (base != null && remote.revision <= base) return null
                     // A limit or format conflict can leave the revision unchanged.
                     // In that case do not release the same conditional write again.
                     if (step.write == null && rejected?.edit?.context == remote.context &&
                         rejected.edit.baseRevision == remote.revision
-                    ) return
+                    ) return null
                     val retry = if (step.write == null) rejected?.edit?.key?.takeIf { key ->
                         // A single, demonstrable change to a different subject did not
                         // supersede this explicit edit. A lost response is not a rejection.
@@ -120,11 +134,12 @@ internal class SheetConnectionSync(
                             if (book == null) unavailable += choice
                             book?.takeIf { allowed() }
                         },
-                    ) ?: return
+                    ) ?: return remote
                     basedOn = remote
                 }
             }
         }
+        return null
     }
 
     private suspend fun <T> attempt(operation: suspend () -> T): T? = try {

@@ -31,7 +31,13 @@ internal data class SheetSyncIndex(val generation: String?, val revision: Long, 
     enum class Kind { CONFIRMED, SAVE, EDIT, IMPORT, REMOVE, LOCAL }
 
     @Serializable
-    data class Mark(val subjectId: Long, val periodKey: String, val kind: Kind, val baseRevision: Long? = null) {
+    data class Mark(
+        val subjectId: Long,
+        val periodKey: String,
+        val kind: Kind,
+        val baseRevision: Long? = null,
+        val withdrawn: String? = null,
+    ) {
         val key get() = SheetSyncKey(subjectId, periodKey)
     }
 
@@ -62,7 +68,11 @@ internal data class SheetSyncIndex(val generation: String?, val revision: Long, 
                 score.tabs.all { it in previous.tabs } -> Kind.EDIT
             else -> Kind.SAVE
         }
-        return copy(marks = marks.filterNot { it.key == key } + Mark(key.subjectId, key.periodKey, kind))
+        val withdrawn = if (score == null && previous != null && old?.baseRevision != null &&
+            (old.kind == Kind.IMPORT || old.kind == Kind.SAVE)
+        ) SheetProjection.project(previous, owner)?.uploadFingerprint() else null
+        val next = Mark(key.subjectId, key.periodKey, kind, if (withdrawn != null) old?.baseRevision else null, withdrawn)
+        return copy(marks = marks.filterNot { it.key == key } + next)
     }
 }
 
@@ -124,6 +134,19 @@ internal suspend fun reconcileSheets(
     fun result(write: SheetSyncAction.Write? = null) = SheetSyncUpdate(
         local.values.toList(), SheetSyncIndex(generation.toString(), remote.revision, marks.values.toList()), write,
     )
+
+    // Disconnect can beat the first PUT response. Only the exact submitted choice at the very
+    // next revision confirms it. Never remove an unrelated replacement or act on a missing reply.
+    for (marker in indexed) {
+        val withdrawn = marker.withdrawn ?: continue
+        val base = marker.baseRevision ?: continue
+        if (marker.kind != Kind.LOCAL || marker.key in local || remote.revision <= base ||
+            mode == SheetSyncMode.RESTORE
+        ) continue
+        val winner = (remote.entries[marker.key] as? RemoteSheet.Live)?.choice
+        val confirmed = remote.revision - base == 1L && winner?.uploadFingerprint() == withdrawn
+        mark(marker.key, if (confirmed) Kind.REMOVE else Kind.LOCAL)
+    }
 
     // Continue a batch across our own successful writes only. A different phone may have
     // removed a remaining key even if its latest snapshot is entirely empty.

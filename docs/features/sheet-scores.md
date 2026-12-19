@@ -277,13 +277,12 @@ does not reuse receipts, pending edits or attempts from the previous one.
   calls `startSheetAutoSync()` after installing its crash handler. This
   starts one `SheetConnectionSync` collector after the first foreground.
   A cold silent push or worker launch alone does not start synchronization.
-  A signed-in, non-demo session with custom services enabled reads the snapshot on entry, successful
-  local saves, edits and disconnects, foreground returns and network recovery
-  (Android default network, iOS path monitor). A change in the set of connected
-  agents on the device also wakes it, without requesting the device list.
-  Only the snapshot establishes pairing. An unpaired answer needs no My ITMO
-  or spreadsheet requests.
-- Conflate wake-ups without cancelling an in-flight write. A session change
+  A signed-in, non-demo session with custom services enabled reads the snapshot once.
+  An explicit off answer skips further work until the list of agents changes
+  or a new session starts. Failures are not cached as off. With an agent, foreground
+  and network recovery refresh the snapshot. Local edits use the last full reply
+  directly with its original If-Match, without another GET.
+- Process wake-ups without cancelling an in-flight write. A session change
   or opt-out cancels the pass. Check the same signed-in owner against the
   current tokens and local file around each exchange. No timer, approval
   screen or separate setting.
@@ -307,8 +306,9 @@ does not reuse receipts, pending edits or attempts from the previous one.
   latest revision and per-scope progress, without a second copy of any
   choice. Editing the total of the same confirmed row preserves its receipt
   for an offline disconnect. A private replacement drops the receipt.
-  Disconnecting during an unconfirmed first upload cannot safely delete
-  the server choice: if that upload succeeded, it may remain on the server.
+  Disconnecting during the first upload leaves a local fingerprint of its settings.
+  Only the identical choice at the very next revision confirms that removal
+  can proceed. A different choice or generation cannot be deleted by that action.
   A routine reading, status change or tracking reset never stages a save.
 - GET and successful writes return the entire snapshot. Before releasing
   a single PUT or DELETE with `If-Match: "<generation>:<revision>"`, commit

@@ -189,9 +189,12 @@ class SheetScoresRepositoryImpl(
         if (demo.isActive()) return
         lock.withLock {
             val current = loaded()
-            if (current.scores.none { it.scope.key == scope.key }) return@withLock
+            val previous = current.scores.firstOrNull { it.scope.key == scope.key } ?: return@withLock
             val next = current.scores.filterNot { it.scope.key == scope.key }
-            write(started, current, next, keepOnFailure = current.sync == null, sync = current.edit(scope, null), userEdit = true)
+            write(
+                started, current, next, keepOnFailure = current.sync == null,
+                sync = current.edit(scope, null, previous), userEdit = true,
+            )
         }
     }
 
