@@ -25,6 +25,8 @@ import dev.alllexey.itmowidgets.core.testing.teacherReviews
 import dev.alllexey.itmowidgets.core.testing.teacherSummary
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.social.domain.PersonRepository
+import dev.alllexey.itmowidgets.feature.social.domain.model.ContactKind
+import dev.alllexey.itmowidgets.feature.social.domain.model.PersonContact
 import dev.alllexey.itmowidgets.feature.social.domain.model.PersonEducation
 import dev.alllexey.itmowidgets.feature.social.domain.model.PersonPosition
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
@@ -81,6 +83,81 @@ class UserProfileViewModelTest {
         assertEquals(true, self.content().social?.isSelf)
         assertEquals(emptyList<UserProfileEvent>(), otherEvents)
         assertEquals(emptyList<UserProfileEvent>(), selfEvents)
+    }
+
+    @Test
+    fun aPullShowsTheNewPhoneWhenTheDirectoryReturnsItAndRemovesItWhenItDisappears() = runTest(main.dispatcher) {
+        val people = personRepository()
+        val viewModel = viewModel(people = people)
+        runCurrent()
+        assertTrue(viewModel.content().contactLines.all.isEmpty())
+
+        val phone = PersonContact(ContactKind.PHONE, "phone", "+7 812 000-00-00", "tel:+78120000000")
+        val gate = CompletableDeferred<Unit>()
+        people.people = mapOf(5 to AppResult.Success(samplePerson(5).copy(contacts = listOf(phone))))
+        people.gate = { gate.await() }
+        viewModel.refresh(RefreshMode.Pull)
+        runCurrent()
+        assertTrue(viewModel.refreshing.value)
+        assertTrue(viewModel.content().contactLines.all.isEmpty())
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(false, viewModel.refreshing.value)
+        assertEquals(phone.value, viewModel.content().contactLines.all.single().contact?.value)
+
+        people.people = mapOf(5 to AppResult.Success(samplePerson(5)))
+        viewModel.refresh(RefreshMode.Pull)
+        runCurrent()
+        assertTrue(viewModel.content().contactLines.all.isEmpty())
+        assertEquals(3, people.calls)
+    }
+
+    @Test
+    fun aPullOnAPartialCardGetsContactsNowInsteadOfWaitingForOneMoreRetry() = runTest(main.dispatcher) {
+        val slow = CompletableDeferred<Unit>()
+        val social = FakeSocialRepository().apply { profiles = mapOf(5 to profile(5, RelationshipState.NONE)) }
+        val people = personRepository().apply { gate = { slow.await() } }
+        val model = viewModel(social, people)
+        val events = events(model)
+        runCurrent()
+        expireDeadline()
+        assertTrue(model.content().contactLines.all.isEmpty())
+
+        val newPhone = PersonContact(ContactKind.PHONE, "phone", "+7 812 000-00-01", "tel:+78120000001")
+        people.people = mapOf(5 to AppResult.Success(samplePerson(5).copy(contacts = listOf(newPhone))))
+        people.gate = {}
+        model.refresh(RefreshMode.Pull)
+        runCurrent()
+        slow.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(newPhone.value, model.content().contactLines.all.singleOrNull()?.contact?.value)
+        assertEquals(2, people.calls)
+        assertTrue(events.isEmpty())
+        assertEquals(false, model.isRefreshing)
+    }
+
+    @Test
+    fun repeatedPullsOnACachedCardReplaceTheEntryReadOnlyOnce() = runTest(main.dispatcher) {
+        val first = CompletableDeferred<Unit>()
+        val fresh = CompletableDeferred<Unit>()
+        val people = personRepository().apply { cached = mapOf(5 to samplePerson(5)); gate = { first.await() } }
+        val model = viewModel(people = people)
+        runCurrent()
+        assertTrue(model.content().contactLines.all.isEmpty())
+        people.gate = { fresh.await() }
+        repeat(3) {
+            model.refresh(RefreshMode.Pull)
+            runCurrent()
+        }
+        val callsBeforeReply = people.calls
+        assertTrue(model.isRefreshing)
+        first.complete(Unit)
+        fresh.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(2, callsBeforeReply)
+        assertEquals(2, people.calls)
+        assertEquals(false, model.isRefreshing)
     }
 
     @Test

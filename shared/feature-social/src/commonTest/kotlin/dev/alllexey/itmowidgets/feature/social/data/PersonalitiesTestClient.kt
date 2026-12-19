@@ -12,6 +12,8 @@ import io.ktor.client.request.HttpResponseData
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 internal const val MY_ITMO_HOST = "my.itmo.ru"
 
@@ -21,7 +23,7 @@ internal const val MY_ITMO_HOST = "my.itmo.ru"
  */
 internal fun personalitiesClient(
     requests: MutableList<HttpRequestData>,
-    answer: MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
+    answer: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
 ): MyItmoClient {
     val clock = FakeClock(Instant.parse("2026-07-24T00:00:00Z"))
     val tokens = TokenSet(
@@ -31,8 +33,11 @@ internal fun personalitiesClient(
         refreshExpiresAt = clock.now() + 30.minutes,
         idToken = "stored.id.token",
     )
+    // Spelling variants run in parallel. Serialize only the recording, not
+    // the answers: a profile test can hold one response until another arrives.
+    val recorder = Mutex()
     val engine = MockEngine { request ->
-        requests += request
+        recorder.withLock { requests += request }
         if (request.url.host != MY_ITMO_HOST) throw AssertionError("Unexpected host ${request.url.host}")
         answer(request)
     }

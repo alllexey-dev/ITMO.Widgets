@@ -79,7 +79,8 @@ class UserProfileViewModel(
     private val refreshes = RefreshTracker(viewModelScope)
 
     /** A pull's or a retry's refresh is in flight; the iOS host's pull-to-refresh reads it while its spinner shows. */
-    val isRefreshing: Boolean get() = refreshes.refreshing.value
+    internal val refreshing: StateFlow<Boolean> = refreshes.refreshing
+    val isRefreshing: Boolean get() = refreshing.value
 
     /**
      * A load of any mode is running. Unlike `refreshes.refreshing` it covers the silent load on entry too: while
@@ -130,7 +131,11 @@ class UserProfileViewModel(
      * keep the order.
      */
     fun refresh(mode: RefreshMode) {
-        refreshes.launch(mode) { load() }
+        // A visible card can still be waiting for its initial directory read.
+        // Joining that read would defer a late phone number until a second pull.
+        // Replace only the silent load; repeated pulls share the fresh request.
+        val replaceEntry = mode == RefreshMode.Pull && !isRefreshing && uiState.value is UserProfileUiState.Content
+        refreshes.launch(if (replaceEntry) RefreshMode.Force else mode) { load() }
     }
 
     private suspend fun load(): Unit = coroutineScope {

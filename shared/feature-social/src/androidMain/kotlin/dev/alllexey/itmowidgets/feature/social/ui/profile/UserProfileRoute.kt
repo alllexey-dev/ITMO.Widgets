@@ -78,6 +78,7 @@ class UserProfileExits(
 @Composable
 fun UserProfileRoute(exits: UserProfileExits, viewModel: UserProfileViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val snackbars = remember { SnackbarHostState() }
     var pendingRemoval by remember { mutableStateOf<UiText?>(null) }
     var pendingReviewDeletion by remember { mutableStateOf(false) }
@@ -117,6 +118,7 @@ fun UserProfileRoute(exits: UserProfileExits, viewModel: UserProfileViewModel = 
         onBack = exits.onBack,
         onShare = { withPage(exits.onShare) },
         onRetry = { viewModel.refresh(RefreshMode.Force) },
+        onRefresh = { viewModel.refresh(RefreshMode.Pull) },
         onCopyIsu = exits.onCopyIsu,
         onAction = { action ->
             when (action) {
@@ -150,6 +152,7 @@ fun UserProfileRoute(exits: UserProfileExits, viewModel: UserProfileViewModel = 
         state = state,
         actions = actions,
         snackbarHostState = snackbars,
+        refreshing = refreshing,
     )
 
     pendingRemoval?.let { message ->

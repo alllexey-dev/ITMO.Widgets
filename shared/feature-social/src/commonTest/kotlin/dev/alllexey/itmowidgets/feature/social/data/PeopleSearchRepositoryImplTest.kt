@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.social.data
 
+import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoPeople
 import dev.alllexey.itmowidgets.core.model.RelationshipState
 import dev.alllexey.itmowidgets.core.model.UserGroup
@@ -24,6 +25,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
@@ -121,6 +125,26 @@ class PeopleSearchRepositoryImplTest {
         assertEquals(listOf(100011, 100012, 100013), page.results.map { it.isu })
         assertEquals(23, page.total)
         assertNull(page.nextOffset)
+    }
+
+    @Test
+    fun concurrentSearchesRecordAllSevenSpellingsAndReturnEachPersonOnce() = runTest {
+        val client = personalitiesClient(requests) { respondJson(PersonalityFixtures.SEARCH) }
+        val workers = AppDispatchers(Dispatchers.Default, Dispatchers.Default, Dispatchers.Default)
+        val pages = List(12) {
+            async(Dispatchers.Default) {
+                val repository = PeopleSearchRepositoryImpl(client, FakeSocial(), noDemo(), workers)
+                (repository.search("елена ерема федотова") as AppResult.Success).value
+            }
+        }.awaitAll()
+
+        for (page in pages) {
+            assertEquals(7 * 31, page.total)
+            assertEquals(123456, page.results.single().isu)
+        }
+        val counts = requests.groupingBy { it.url.parameters["q"] }.eachCount()
+        assertEquals(7, counts.size)
+        assertEquals(setOf(pages.size), counts.values.toSet())
     }
 
     @Test
