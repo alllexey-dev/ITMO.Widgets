@@ -19,7 +19,7 @@ and keep their numbers.
 - [0011 AI summaries of teacher reviews through Gemini behind a proxy](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0011-ai-review-summaries.md) - Backend
 - [0012 BARS is renewed in the background by replaying ITMO.ID with cookies](0012-bars-background-renewal.md) - accepted
 - [0013 Schedule changes are detected on the device](0013-schedule-changes-on-device.md) - accepted
-- [0014 Own totals from public Google Sheets are read on the device](0014-sheet-scores-on-device.md) - amended by 0032 and 0038
+- [0014 Own totals from public Google Sheets are read on the device](0014-sheet-scores-on-device.md) - amended by 0032, 0038 and [0050: sync a verified sheet choice](0050-sheet-connections.md)
 - [0015 A hidden demo session gated in the repositories](0015-demo-mode.md) - accepted
 - [0016 Stable identifiers keep their values](0016-parity-rewrite.md) - historical; the stable identifier rule holds
 - [0017 Compose Multiplatform screens in `commonMain` of shared modules](0017-cmp-ui-in-common-main.md) - superseded by 0031 and 0035

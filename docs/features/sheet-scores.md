@@ -239,6 +239,22 @@ ITMO and BARS.
   the choice, publishing another reading or resetting tracking replaces that score. A discarded
   result contributes neither a mark change nor a retry error.
 
+## Sync boundary
+
+[Decision 0050](../adr/0050-sheet-connections.md) is not active transport.
+`SheetProjection.Verified.from` requires the current account and a fresh
+workbook. An upload cannot use a stored key alone. The header fingerprint
+is the lowercase SHA-256 hex of the UTF-8 bytes of `sheet-column-v1`, the
+sheet id, the tab id in decimal and `SheetText.normalize(headerPath)`,
+separated by single zero bytes. An ambiguous header or row cannot restore
+by falling back to an old index.
+
+`SheetSyncPlanner` has three modes: an explicit initial opt-in, restore
+on a new device, and a regular pass over deliberate edits. It takes only a
+complete authorised snapshot. A known sync receipt is required to propagate
+deletion. Check the owner, consent generation, local session and unchanged
+choice before each action. Nothing here issues a request or writes the file.
+
 ## iOS
 
 `Мои баллы` is the SwiftUI `SheetScoresSheetView` (`iosApp/Sources/Features/Recordbook/SheetScoresSheet.swift`)
