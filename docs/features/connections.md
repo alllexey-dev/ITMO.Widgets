@@ -11,6 +11,12 @@ generic computer icon. Agents and MCP
 servers can get their own ITMO.ID session, signed in on the phone; the web gets none. The phone never hands out its
 own session or its own ITMO.ID cookie; what a client gets of its own session is the user's choice of grants.
 
+The app still uses the QR or pairing link for renewal. [ADR 0051](../adr/0051-agent-session-renewal.md)
+describes the deferred sign-in pilot. Its optional `AgentPairingPins` decorator is not installed:
+it can retain a public key only after a verified approval and a matching registration, and cannot
+obtain a key from Backend. An HTTP 409 with `update_required` means this pairing needs an app
+update, not that the account reached the device limit.
+
 ## Entry points
 
 - Профиль: the row «Устройства» before «Настройки» with the number of installs and live clients and a warning pill
