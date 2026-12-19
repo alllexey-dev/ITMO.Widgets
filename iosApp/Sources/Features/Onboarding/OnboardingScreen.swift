@@ -119,14 +119,18 @@ struct OnboardingActions {
 
 /// The flow for one `OnboardingUiState`, without the ViewModel (snapshot tests render it directly): the step dots
 /// with `onboarding_step_progress` and the back button, the step's title (and line) over its body, and its actions
-/// pinned at the bottom.
+/// pinned at the bottom when the consent fits.
 struct OnboardingContent: View {
     let state: OnboardingUiState
     let actions: OnboardingActions
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.verticalSizeClass) private var heightClass
 
     var body: some View {
+        let scrollConsent = state.step == .connection && !state.servicesEnabled &&
+            (typeSize.isAccessibilitySize || heightClass == .compact)
         VStack(spacing: 0) {
             header
             ScrollView {
@@ -139,7 +143,8 @@ struct OnboardingContent: View {
                         .accessibilityAddTraits(.isHeader)
                     if let line {
                         Text(verbatim: AppStrings.string(line))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 4)
                             .padding(.bottom, 12)
                     }
@@ -147,13 +152,14 @@ struct OnboardingContent: View {
                 }
                 .padding(.horizontal, ItmoKit.margin)
                 .padding(.bottom, ItmoSpacing.group)
+                if scrollConsent { footer }
             }
             .id(state.step)
             .transition(.opacity)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: state.step)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("onboarding.step.\(state.step.name.lowercased())")
-            footer
+            if !scrollConsent { footer }
         }
         .background(Color(.systemGroupedBackground))
         .accessibilityElement(children: .contain)
@@ -215,7 +221,8 @@ struct OnboardingContent: View {
             if consenting {
                 Text(verbatim: AppStrings.string("onboarding_connection_consent"))
                     .font(.itmo(.bodySmall))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("onboarding.connection.consent")
@@ -347,23 +354,47 @@ struct OnboardingPermissionRow: View {
     }
 }
 
-/// Step 2, the consent in short (owner, 2026-11-27): what the server keeps in one line (`ServicesStoredData`), a row to
-/// the consent sheet for the details, and, once connected (a replay), the pill that says so. The footer's
+/// Step 2: the stored data, a button for the full consent and the initial audience before connecting.
+/// Once connected (a replay), a pill replaces the note. The footer's
 /// `onboarding_connection_connect` is the agreement.
 struct OnboardingConnectionStep: View {
     let state: OnboardingUiState
     let actions: OnboardingActions
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ItmoListGroup {
-            ItmoRow(title: AppStrings.string("services_consent_stored"), subtitle: Self.storedSummary, symbol: .lock)
-                .accessibilityIdentifier("onboarding.connection.stored")
-            ItmoRow(title: AppStrings.string("onboarding_connection_details"), symbol: .info, chevron: true, action: actions.details)
+        let heading = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: ItmoSpacing.compact))
+            : AnyLayout(HStackLayout(spacing: ItmoSpacing.content))
+        ItmoCard {
+            heading {
+                Text(verbatim: AppStrings.string("services_consent_stored"))
+                    .font(.itmo(.titleMedium, emphasized: true))
+                    .accessibilityAddTraits(.isHeader)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Button(action: actions.details) {
+                    Text(verbatim: AppStrings.string("onboarding_connection_details"))
+                        .font(.itmo(.bodyMedium))
+                        .frame(minHeight: ItmoMetrics.touchTarget)
+                }
+                .itmoTint()
                 .accessibilityIdentifier("onboarding.connection.details")
+            }
+            Text(verbatim: Self.storedSummary)
+                .font(.itmo(.bodyMedium))
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("onboarding.connection.stored")
         }
         if state.servicesEnabled {
             ItmoStatusPill(pill: ItmoPill(text: AppStrings.string("onboarding_connection_connected"), tone: .ok, symbol: .check))
                 .padding(.leading, ItmoSpacing.compact)
+        } else {
+            Text(verbatim: AppStrings.string("onboarding_connection_audience"))
+                .font(.itmo(.bodySmall))
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, ItmoSpacing.related)
         }
     }
 

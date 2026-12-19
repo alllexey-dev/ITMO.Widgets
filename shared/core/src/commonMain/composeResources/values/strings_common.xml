@@ -157,7 +157,7 @@
     <string name="services_consent_title">Подключить ITMO.Widgets?</string>
     <string name="services_consent_text">Сервер будет проверять временный токен ITMO.ID при запросах, чтобы убедиться, что это вы. Сам токен не сохраняется.</string>
     <string name="services_consent_stored">Сервер будет хранить</string>
-    <string name="services_consent_privacy">Расписание и спорт сначала видят только друзья. Выключить и удалить всё можно в настройках, «Сервер ITMO.Widgets».</string>
+    <string name="services_consent_privacy">В новом аккаунте расписание, записи на спорт и день рождения без года видят только друзья. Это можно изменить в разделе «Кто видит». Отключить сервер и удалить данные можно в настройках.</string>
     <string name="services_consent_connect">Подключить</string>
     <string name="services_consent_later">Не сейчас</string>
     <string name="services_stored_identity">ИСУ, имя, фото и день рождения из ITMO.ID</string>
@@ -166,11 +166,11 @@
     <string name="services_stored_sport">Записи и очереди на спорт, итоги попыток записи</string>
     <string name="services_stored_links">Ваши ссылки к предметам</string>
     <string name="services_stored_device">Токен уведомлений этого устройства</string>
-    <string name="services_stored_identity_short">ИСУ, имя и фото</string>
+    <string name="services_stored_identity_short">ИСУ, имя, фото, день и месяц рождения</string>
     <string name="services_stored_group_short">группа</string>
     <string name="services_stored_schedule_short">расписание</string>
     <string name="services_stored_sport_short">записи на спорт</string>
-    <string name="services_stored_links_short">ваши ссылки</string>
+    <string name="services_stored_links_short">ссылки к предметам</string>
     <string name="services_stored_device_short">токен уведомлений</string>
     <string name="services_stored_token">Токен ITMO.ID сервер проверяет один раз и не сохраняет. Пароль он не видит никогда.</string>
     <!-- The age of a stored answer after a refresh failed -->

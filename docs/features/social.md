@@ -52,8 +52,9 @@ never kept, in the app or on Backend.
 - Backend reads it from the id token the app already uploads ([identity publication](#identity-publication)) and
   sends `UserData.birthday` (`MM-DD`) only to the owner and to friends of an owner who shares it; the mapper turns
   it into `UserSummary.birthday`. The own one also comes from the local id token (`CurrentUser.birthday`).
-- `Кто видит` -> `День рождения` is `Друзья` or `Никто` (`PrivacyTopic.BIRTHDAY.options`), never `Все`. Until the
-  owner chooses, the row says `Не выбрано`, no choice is marked and nobody sees the birthday; choosing `Никто` then
+- `Кто видит` -> `День рождения` is `Друзья` or `Никто` (`PrivacyTopic.BIRTHDAY.options`), never `Все`. New accounts
+  start with `Друзья` on Backend, even when created by an old client ([ADR 0048](../adr/0048-birthday-default.md)).
+  An existing unchosen audience stays hidden with `Не выбрано` and no choice marked; choosing `Никто` then
   is saved as an answer. A `null` audience is left out of the `PUT` body, so saving another audience never chooses
   this one.
 - The question: `BirthdayAudienceBellSource` (`feature-settings`) shows `Показывать друзьям день рождения?` with the

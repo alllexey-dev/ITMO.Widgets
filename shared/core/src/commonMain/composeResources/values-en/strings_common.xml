@@ -150,7 +150,7 @@
     <string name="services_consent_title">Connect ITMO.Widgets?</string>
     <string name="services_consent_text">On each request, the server checks your temporary ITMO.ID token to make sure it’s you. The token itself isn’t stored.</string>
     <string name="services_consent_stored">The server will store</string>
-    <string name="services_consent_privacy">At first, only friends can see your schedule and sports. You can turn this off and delete everything in Settings, “ITMO.Widgets server”.</string>
+    <string name="services_consent_privacy">On a new account, only friends can see your schedule, sports bookings and birthday without the year. You can change this in “Who can see”. You can disconnect and delete your data in Settings.</string>
     <string name="services_consent_connect">Connect</string>
     <string name="services_consent_later">Not now</string>
     <string name="services_stored_identity">ISU ID, name, photo and birthday from ITMO.ID</string>
@@ -159,11 +159,11 @@
     <string name="services_stored_sport">Sports bookings, waitlists and booking attempt results</string>
     <string name="services_stored_links">Your subject links</string>
     <string name="services_stored_device">This device’s notification token</string>
-    <string name="services_stored_identity_short">ISU ID, name and photo</string>
+    <string name="services_stored_identity_short">ISU ID, name, photo, day and month of birth</string>
     <string name="services_stored_group_short">group</string>
     <string name="services_stored_schedule_short">schedule</string>
     <string name="services_stored_sport_short">sports bookings</string>
-    <string name="services_stored_links_short">your links</string>
+    <string name="services_stored_links_short">subject links</string>
     <string name="services_stored_device_short">notification token</string>
     <string name="services_stored_token">The server checks your ITMO.ID token once and doesn’t store it. It never sees your password.</string>
     <string name="common_updated_now">Just updated</string>
