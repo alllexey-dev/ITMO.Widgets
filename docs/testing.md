@@ -210,6 +210,10 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   `AppPlatform.removeWebsiteData`. UI tests launch a Debug build with
   `-itmoUITests` (`XCUIApplication.itmo`, `itmoSignedOut`), which makes that
   removal complete at once; Release builds ignore it.
+- Only the BARS cookie export test needs a WebKit store. It supplies its own
+  `WKWebsiteDataStore.nonPersistent()` to the app's export code, keeping the
+  real WebKit and Keychain round trip without reading a simulator login or
+  waiting for WebKit to flush cookies to disk on a busy runner.
 - UI tests run on a pinned academic date, this week's Wednesday
   (`XCUIApplication.academicDate`, launch argument `-itmoAcademicDate`), so the
   demo's day has lessons on any weekday; a test that needs another day passes

@@ -181,6 +181,8 @@ publication or deployment.
 - For developers: in CI `scripts/ios/test.sh` boots the simulator before the tests and, when the tests print nothing
   for 5 minutes, says the load, the heaviest processes and where the host app stands; a job stopped by its time limit
   uploads its results too ([docs](docs/testing.md#ci)).
+- The iOS BARS cookie export test uses a private WebKit store in memory. It no longer clears the simulator's
+  sign-in cookies or waits for WebKit to write them to disk (#737).
 
 ## 2.3.9 — 2026-12-13
 

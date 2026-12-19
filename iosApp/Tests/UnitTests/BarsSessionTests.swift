@@ -13,22 +13,20 @@ final class BarsSessionTests: XCTestCase {
     private let service = "dev.alllexey.itmowidgets"
     private let barsItem = "bars_tokens.enc"
     private let cookieItem = KeychainItmoIdCookies.companion.ITEM
-    /// A UI test that opened the ITMO.ID page on the same simulator leaves its real cookies in the store, and the copy
-    /// would carry them: every test starts and ends without ITMO cookies.
-    override func setUp() async throws {
-        try await super.setUp()
-        await removeItmoCookies()
-    }
 
     override func tearDown() async throws {
         IosSecureStore.shared.keychain().delete(name: cookieItem)
         IosSecureStore.shared.keychain().delete(name: barsItem)
-        await removeItmoCookies()
         try await super.tearDown()
     }
 
     func testTheWebKitCookiesReachTheKeychainAndTheReplayHeader() async throws {
-        let store = WKWebsiteDataStore.default().httpCookieStore
+        // Keep real sign-in cookies out of the test and avoid WebKit's disk flush on a busy CI simulator.
+        let websiteData = WKWebsiteDataStore.nonPersistent()
+        let previous = WebKitCookies.dataStore
+        defer { WebKitCookies.dataStore = previous }
+        WebKitCookies.dataStore = { websiteData }
+        let store = websiteData.httpCookieStore
         await store.setCookie(try cookie("KEYCLOAK_IDENTITY", "synthetic-identity", domain: "id.itmo.ru",
                                          path: "/auth/realms/itmo/"))
         await store.setCookie(try cookie("KEYCLOAK_SESSION", "synthetic-session", domain: ".id.itmo.ru",
@@ -131,13 +129,6 @@ final class BarsSessionTests: XCTestCase {
             .secure: "TRUE",
             .expires: Date().addingTimeInterval(86_400),
         ]))
-    }
-
-    private func removeItmoCookies() async {
-        let store = WKWebsiteDataStore.default().httpCookieStore
-        for cookie in await store.allCookies() where cookie.domain.hasSuffix("itmo.ru") {
-            await store.deleteCookie(cookie)
-        }
     }
 
     private func itemValue(account: String) -> String? {
