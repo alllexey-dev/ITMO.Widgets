@@ -217,6 +217,30 @@
         }
       }
     },
+    "sport_auto_sign_disabled" : {
+      "comment" : "Generated from strings_sport.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server is not accepting new auto-bookings right now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер сейчас не принимает новые автозаписи"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серверъ нынѣ не принимаетъ новыхъ самозаписей"
+          }
+        }
+      }
+    },
     "sport_auto_sign_existing_day" : {
       "comment" : "Generated from strings_sport.xml",
       "extractionState" : "manual",
@@ -248,19 +272,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You’ve used this month’s auto-booking limit.\n\nThe next attempt is available %1$@"
+            "value" : "You’ve used this month’s auto-booking limit.\n\nYou can set up another auto-booking around %1$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Месячный лимит автозаписи исчерпан.\n\nСледующая попытка будет доступна %1$@"
+            "value" : "Месячный лимит автозаписи исчерпан.\n\nНовая автозапись будет доступна примерно %1$@"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мѣсячный предѣлъ самозаписи исчерпанъ.\n\nСлѣдующая попытка будетъ доступна %1$@"
+            "value" : "Мѣсячный предѣлъ самозаписи исчерпанъ.\n\nНовая самозапись будетъ доступна примѣрно %1$@"
           }
         }
       }

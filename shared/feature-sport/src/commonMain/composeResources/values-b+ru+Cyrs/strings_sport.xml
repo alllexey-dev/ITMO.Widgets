@@ -15,7 +15,8 @@
     <string name="sport_unsign_success">Запись отмѣнена</string>
     <string name="sport_community_services_disabled">Нѣтъ подключенія къ ITMO.Widgets. Подключиться можно въ уставѣ.</string>
     <string name="sport_auto_sign_existing_day">На сей день самозапись уже есть:\n%1$s\n%2$s</string>
-    <string name="sport_auto_sign_limit_reached">Мѣсячный предѣлъ самозаписи исчерпанъ.\n\nСлѣдующая попытка будетъ доступна %1$s</string>
+    <string name="sport_auto_sign_disabled">Серверъ нынѣ не принимаетъ новыхъ самозаписей</string>
+    <string name="sport_auto_sign_limit_reached">Мѣсячный предѣлъ самозаписи исчерпанъ.\n\nНовая самозапись будетъ доступна примѣрно %1$s</string>
     <string name="sport_map_unavailable">Нѣтъ приложенія для картъ</string>
     <string name="sport_rule_time_conflict">На сіе время запись уже есть</string>
     <string name="sport_rule_daily_limit">Достигнутъ предѣлъ на день</string>

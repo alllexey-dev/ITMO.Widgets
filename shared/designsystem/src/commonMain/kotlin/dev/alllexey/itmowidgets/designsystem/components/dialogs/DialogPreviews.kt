@@ -85,7 +85,7 @@ private fun InfoDialogUntitledPreview() = ItmoPreview {
     DialogPreviewFrame {
         InfoDialogSurface(
             title = null,
-            text = "Месячный лимит автозаписи исчерпан.\n\nСледующая попытка будет доступна 1 ноября",
+            text = "Месячный лимит автозаписи исчерпан.\n\nНовая автозапись будет доступна примерно 1 ноября",
             buttonLabel = "Хорошо",
             onDismiss = {},
         )
