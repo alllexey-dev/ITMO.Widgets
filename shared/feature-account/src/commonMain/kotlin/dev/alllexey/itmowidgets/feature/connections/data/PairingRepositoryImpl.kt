@@ -28,7 +28,7 @@ import kotlin.uuid.Uuid
 /**
  * Pairing through Core 2.0. A client's key never comes from Backend: an opened pairing is shown only when Backend's
  * commitment equals the one of the scanned [PairLink]. Backend's 409 (five live connections of the type) is
- * [PairingError.TooManyDevices]; a kind or client type this version does not know is [PairingError.Unsupported], and
+ * [PairingError.TooManyDevices]; 409 update_required or an unknown kind or client type is [PairingError.Unsupported], and
  * so is a protocol-2 pairing that requires an ITMO grant this version cannot mint (ADR 0040). The registry's
  * `returnUrl` is kept only when it is https.
  */
@@ -100,13 +100,14 @@ class PairingRepositoryImpl(
     private suspend fun <T> call(request: suspend () -> T): PairingResult<T> =
         when (val result = backendCall(demo, backend, dispatchers, request)) {
             is AppResult.Success -> PairingResult.Success(result.value)
-            is AppResult.Failure -> PairingResult.Failure(
-                if (result.error.isConflict()) PairingError.TooManyDevices else PairingError.Failed(result.error),
-            )
+            is AppResult.Failure -> PairingResult.Failure(result.error.pairingError())
         }
 
-    private fun AppError.isConflict(): Boolean =
-        ((this as? AppError.Unknown)?.cause as? BackendException.Http)?.status == CONFLICT
+    private fun AppError.pairingError(): PairingError {
+        val http = (this as? AppError.Unknown)?.cause as? BackendException.Http
+        if (http?.status != CONFLICT) return PairingError.Failed(this)
+        return if (http.code == "update_required") PairingError.Unsupported else PairingError.TooManyDevices
+    }
 
     /** Backend's base64url commitment against the one of the link's key and secret; a malformed one never matches. */
     private fun String.matches(link: PairLink): Boolean {
