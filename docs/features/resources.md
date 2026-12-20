@@ -107,7 +107,11 @@ On dev only, choosing a flow or `ALL` for a Google Sheet in `SCORES` or
 file is eligible only for `SCORES`. The total for `ALL` is approximate. Hidden
 counts stay absent, never zero. The percentage is the share of the audience
 found in the sheet, not the share of the sheet in the audience. The Backend
-uses both shares for its suggestion. Without schedule flows there is no comparison.
+uses both shares for its suggestion. Both platforms color the displayed share:
+red below 40%, amber from 40%, yellow-green from 70% and green from 90%.
+The percentage stays green at 98% or 100% even if the workbook lists other
+students. Color never changes the verdict or the suggested audience. Without
+schedule flows there is no comparison.
 
 - A new draft is private, even with an address from the clipboard. No preview
   starts for `PRIVATE`. Switching back to private cancels a queued preview.

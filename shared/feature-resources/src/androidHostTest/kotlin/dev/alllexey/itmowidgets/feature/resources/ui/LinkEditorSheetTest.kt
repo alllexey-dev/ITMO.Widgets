@@ -242,7 +242,7 @@ class LinkEditorSheetTest {
         state.options.forEachIndexed { index, option ->
             val hint = state.hint(option) ?: return@forEachIndexed
             val row = rows[index]
-            listOfNotNull(hint.size, hint.count, hint.verdict, hint.coverage).forEach { label ->
+            listOfNotNull(hint.size, hint.count, hint.verdict, hint.coverage?.text).forEach { label ->
                 assertTrue(label.resolved() in row, row)
             }
             assertEquals(state.premoderation && option == state.selected, row.contains(review, ignoreCase = true))
