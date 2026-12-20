@@ -293,8 +293,11 @@ To investigate a hang:
   above the core count, while the first tests run.
 - Re-run the class alone (`--only SnapshotTests/<Class>`) to tell a test that always hangs from one that hung once.
 
-The test helpers wait only with a bound: `assertScreenAppearances` turns the run loop for a fixed `settle`, and
-swift-snapshot-testing gives up on a snapshot after 5 seconds with `Exceeded timeout of 5 seconds waiting for
+The test helpers wait only with a bound: `assertScreenAppearances` turns the run loop for a fixed `settle`.
+For a cold system control in a sheet, pass `waitForSheet: true`, as in the alternative sign-in and bell tests.
+The helper waits up to eight seconds for the presented controller to attach to a window before starting
+the layout interval. A missing presentation fails the test. There is no image retry or change of tolerance.
+The snapshot library gives up after 5 seconds with `Exceeded timeout of 5 seconds waiting for
 snapshot`. A new wait in a test needs a timeout of its own as well (`wait(for:timeout:)`, `waitForExistence`).
 
 ### iOS snapshot appearances

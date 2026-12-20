@@ -148,7 +148,8 @@ extension XCTestCase {
     /// `__Snapshots__` files as `assertAppearances`. A layer render misses system chrome and materials (the glass tab bar and buttons, the
     /// navigation bar, the system's unavailable view, sheets with their dimming); the window draws them as the screen
     /// shows them. Without a `height` the window is as tall as the content (no scroll view at the root then).
-    /// UIKit animations are off while the window is up; `settle` waits for presentations and the bars' first layout.
+    /// UIKit animations are off while the window is up. With `waitForSheet`, `settle` starts once the
+    /// presented controller is in the window, not while SwiftUI is still creating its contents.
     @MainActor
     func assertScreenAppearances<V: View>(
         of view: V,
@@ -157,6 +158,7 @@ extension XCTestCase {
         width: CGFloat = SnapshotMatrix.width,
         height: CGFloat? = SnapshotMatrix.screenHeight,
         settle: TimeInterval = 1,
+        waitForSheet: Bool = false,
         fileID: StaticString = #fileID,
         file: StaticString = #filePath,
         testName: String = #function,
@@ -164,7 +166,9 @@ extension XCTestCase {
         column: UInt = #column
     ) {
         for appearance in appearances {
-            let image = SnapshotMatrix.renderInWindow(view, appearance, width: width, height: height, settle: settle)
+            let image = SnapshotMatrix.renderInWindow(
+                view, appearance, width: width, height: height, settle: settle, waitForSheet: waitForSheet
+            )
             assertSnapshot(
                 of: image,
                 as: .image(
@@ -191,7 +195,8 @@ extension SnapshotMatrix {
     /// `view` in a window above the host app, in `appearance`, drawn with its system chrome.
     @MainActor
     static func renderInWindow<V: View>(
-        _ view: V, _ appearance: SnapshotAppearance, width: CGFloat, height: CGFloat?, settle: TimeInterval
+        _ view: V, _ appearance: SnapshotAppearance, width: CGFloat, height: CGFloat?, settle: TimeInterval,
+        waitForSheet: Bool
     ) -> UIImage {
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
             preconditionFailure("the snapshot tests run hosted in the app, which has a window scene")
@@ -226,6 +231,15 @@ extension SnapshotMatrix {
             host.safeAreaRegions = []
             let fitted = host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
             window.frame.size.height = ceil(fitted.height)
+        }
+        if waitForSheet {
+            // A cold presentation can spend the entire settle interval on its first run-loop turn.
+            // Let SwiftUI attach the sheet before timing its measured detent and system controls.
+            let deadline = Date(timeIntervalSinceNow: 8)
+            while host.presentedViewController?.viewIfLoaded?.window == nil && Date() < deadline {
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+            }
+            XCTAssertNotNil(host.presentedViewController?.viewIfLoaded?.window, "Timed out presenting the snapshot sheet")
         }
         RunLoop.main.run(until: Date(timeIntervalSinceNow: settle))
         let format = UIGraphicsImageRendererFormat()
