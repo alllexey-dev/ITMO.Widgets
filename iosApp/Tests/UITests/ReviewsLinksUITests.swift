@@ -75,7 +75,7 @@ final class ReviewsLinksUITests: XCTestCase {
         let use = element(app, "link_editor_use_suggested")
         let keep = element(app, "link_editor_keep")
         XCTAssertFalse(use.exists, "a private draft has no audience suggestion")
-        let all = labelled(app, "Все")
+        let all = labelled(app, "Все потоки предмета")
         for _ in 0..<3 where !all.isHittable { editor.swipeUp() }
         XCTAssertTrue(all.waitForExistence(timeout: stepTimeout), "audience picker")
         all.tap()
@@ -90,8 +90,16 @@ final class ReviewsLinksUITests: XCTestCase {
         XCTAssertTrue(everybody.isSelected)
         let practice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "АИСД ФИКТ 2.1")).firstMatch
         XCTAssertTrue(practice.waitForExistence(timeout: stepTimeout))
+        XCTAssertTrue(practice.label.contains("87%"))
+        let onlyMe = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Только я")).firstMatch
+        if !onlyMe.isHittable { editor.swipeUp() }
+        onlyMe.tap()
+        XCTAssertTrue(onlyMe.isSelected)
+        XCTAssertTrue(practice.label.contains("87%"))
+        XCTAssertFalse(use.exists)
         practice.tap()
         XCTAssertTrue(practice.isSelected)
+        if !everybody.isHittable { editor.swipeDown() }
         everybody.tap()
         XCTAssertTrue(use.waitForExistence(timeout: stepTimeout))
         use.tap()

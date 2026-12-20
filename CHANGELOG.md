@@ -11,8 +11,9 @@ publication or deployment.
 - iOS snapshot tests wait for the alternative sign-in and bell sheets to appear before timing layout.
   A slow first presentation could otherwise leave a control missing in the image.
 - On dev, the Android and iOS [link editor](docs/features/resources.md#audience-preview)
-  compares a shared spreadsheet with the available groups. Choosing a suggested group or
-  keeping the current one does not publish the link. Private drafts are never previewed.
+  shows the share of each group found in a spreadsheet. The comparison runs in the
+  background, explains missing results and survives switching to only me and back.
+  A private draft never starts a check. Only saving submits the link.
 - Choosing who can see a link dismisses the keyboard on Android and iOS so there is room
   for the group list and its suggestions.
 - With a paired ITMO.Widgets agent, Android and iOS sync the selected sheet and calculation automatically.

@@ -56,13 +56,13 @@ import dev.alllexey.itmowidgets.shared.compose.strings.Res
 import dev.alllexey.itmowidgets.shared.compose.strings.links_category_exam
 import dev.alllexey.itmowidgets.shared.compose.strings.links_category_scores
 import dev.alllexey.itmowidgets.shared.compose.strings.links_connection_required
+import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_all
 import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_edit
 import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_new
 import dev.alllexey.itmowidgets.shared.compose.strings.links_invalid_url
 import dev.alllexey.itmowidgets.shared.compose.strings.links_name_hint
 import dev.alllexey.itmowidgets.shared.compose.strings.links_title_too_long
 import dev.alllexey.itmowidgets.shared.compose.strings.links_url_clear
-import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_all
 import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_all_review
 import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_flow_review
 import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_private
@@ -105,10 +105,10 @@ class LinkEditorSheetTest {
         onNodeWithText(testString(Res.string.links_editor_edit)).assert(isHeading())
         assertEquals(
             listOf(
-                allAfterReview(),
-                "ФИЗ ПИИКТ 3\n${afterReview(Res.string.schedule_lesson_type_lecture)}",
+                testString(Res.string.links_editor_all),
+                "ФИЗ ПИИКТ 3\n${testString(Res.string.schedule_lesson_type_lecture)}",
                 "ФИЗ ПИИКТ 3.2\n${afterReview(Res.string.schedule_lesson_type_practice)}",
-                "ФИЗ ПИИКТ 3.2.1\n${afterReview(Res.string.schedule_lesson_type_lab)}",
+                "ФИЗ ПИИКТ 3.2.1\n${testString(Res.string.schedule_lesson_type_lab)}",
                 testString(Res.string.links_visibility_private),
             ),
             audienceRows(),
@@ -143,8 +143,8 @@ class LinkEditorSheetTest {
         onNodeWithTag(LinkEditorSheetTestTags.TITLE).assert(hasText(testString(Res.string.links_category_scores)))
         assertEquals(
             listOf(
-                allAfterReview(),
-                "ФИЗ ПИИКТ 3\n${afterReview(Res.string.schedule_lesson_type_lecture)}",
+                testString(Res.string.links_editor_all),
+                "ФИЗ ПИИКТ 3\n${testString(Res.string.schedule_lesson_type_lecture)}",
                 testString(Res.string.links_visibility_private),
             ),
             audienceRows(),
@@ -166,11 +166,11 @@ class LinkEditorSheetTest {
         show(SubjectLinksSamples.snapshot.copy(audiences = emptyList(), premoderation = false))
         waitForIdle()
         assertEquals(
-            listOf(testString(Res.string.links_visibility_all), testString(Res.string.links_visibility_private)),
+            listOf(testString(Res.string.links_editor_all), testString(Res.string.links_visibility_private)),
             audienceRows(),
         )
         audience(testString(Res.string.links_visibility_private)).assertIsSelected()
-        audience(testString(Res.string.links_visibility_all)).performClick()
+        audience(testString(Res.string.links_editor_all)).performClick()
         onNodeWithTag(LinkEditorSheetTestTags.SAVE).performClick()
         waitForIdle()
 
@@ -221,7 +221,7 @@ class LinkEditorSheetTest {
         setContent { Sheet(LinkEditorSamples.new) }
 
         url().performClick().assertIsFocused()
-        audience(testString(Res.string.links_visibility_all)).performClick()
+        audience(testString(Res.string.links_editor_all)).performClick()
         url().assertIsNotFocused()
         val title = onNodeWithTag(LinkEditorSheetTestTags.TITLE)
         title.performClick().assertIsFocused()
@@ -242,14 +242,36 @@ class LinkEditorSheetTest {
         state.options.forEachIndexed { index, option ->
             val hint = state.hint(option) ?: return@forEachIndexed
             val row = rows[index]
-            listOfNotNull(hint.size, hint.count, hint.verdict).forEach { label ->
+            listOfNotNull(hint.size, hint.count, hint.verdict, hint.coverage).forEach { label ->
                 assertTrue(label.resolved() in row, row)
             }
             assertEquals(state.premoderation && option == state.selected, row.contains(review, ignoreCase = true))
         }
         assertEquals(testString(Res.string.links_visibility_private), rows.last())
-        audience(testString(Res.string.links_visibility_all)).performClick()
+        audience(testString(Res.string.links_editor_all)).performClick()
         assertEquals(listOf("audience:null"), events)
+        assertNoTextOverflow()
+        assertTouchTargets()
+    }
+
+    @Test
+    @Config(qualifiers = "+w320dp-h568dp-night")
+    fun checkingAndRetryLeaveSaveAvailableAndNeverSubmitTheLink() = runComposeUiTest {
+        var state by mutableStateOf(LinkEditorSamples.matching)
+        setContent { Sheet(state, width = NARROW_WIDTH, fontScale = NARROW_FONT_SCALE) }
+
+        onNodeWithText(checkNotNull(state.sheetCaption).resolved()).performScrollTo().assertIsDisplayed()
+        val review = testString(Res.string.links_visibility_all_review)
+        assertEquals(1, audienceRows().count { it.contains(review, ignoreCase = true) })
+        onNodeWithTag(LinkEditorSheetTestTags.SAVE).assertIsEnabled().assertIsDisplayed()
+        audience(testString(Res.string.links_visibility_private)).performScrollTo().performClick()
+        assertEquals(listOf("audience:null"), events)
+        state = LinkEditorSamples.matchTimeout
+        onNodeWithText(checkNotNull(state.sheetCaption).resolved()).performScrollTo().assertIsDisplayed()
+        onNodeWithText(checkNotNull(state.retryLabel).resolved()).performScrollTo().assertIsEnabled().performClick()
+        assertEquals(listOf("audience:null", "retry"), events)
+        assertTrue(audienceRows().none { "%" in it })
+        onNodeWithTag(LinkEditorSheetTestTags.SAVE).assertIsEnabled().assertIsDisplayed()
         assertNoTextOverflow()
         assertTouchTargets()
     }
@@ -261,7 +283,7 @@ class LinkEditorSheetTest {
         val warning = checkNotNull(state.warning)
         setContent { Sheet(state, width = NARROW_WIDTH, fontScale = NARROW_FONT_SCALE) }
 
-        audience(testString(Res.string.links_visibility_all)).assertIsSelected()
+        audience(testString(Res.string.links_editor_all)).assertIsSelected()
         onNodeWithText(warning.text.resolved()).performScrollTo().assertIsDisplayed()
         onNodeWithText(checkNotNull(warning.switchLabel).resolved()).performScrollTo().assertIsEnabled().performClick()
         onNodeWithText(warning.keepLabel.resolved()).performScrollTo().assertIsEnabled().performClick()
@@ -366,9 +388,6 @@ class LinkEditorSheetTest {
 
     private fun UiText.resolved(): String = runBlocking { resolve() }
 
-    private fun allAfterReview() =
-        "${testString(Res.string.links_visibility_all)}\n${testString(Res.string.links_visibility_all_review)}"
-
     private fun afterReview(kind: StringResource) =
         testString(Res.string.links_visibility_flow_review, testString(kind))
 
@@ -427,6 +446,7 @@ class LinkEditorSheetTest {
                 onSave = { events += "save" },
                 onUseSuggestedAudience = { events += "suggest" },
                 onKeepAudience = { events += "keep" },
+                onRetryMatch = { events += "retry" },
             ),
         )
     }

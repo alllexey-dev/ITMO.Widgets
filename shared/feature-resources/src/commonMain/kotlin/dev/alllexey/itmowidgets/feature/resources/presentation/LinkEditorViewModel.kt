@@ -86,24 +86,34 @@ class LinkEditorViewModel(
         if (!it.saving && it.warning != null) it.copy(keptAudience = true) else it
     }
 
+    fun retryMatch() {
+        if (state.value.retryLabel != null) updateDraft(retry = true) { it }
+    }
+
     /** The default is private. A suggestion must never turn a pasted URL into a shared link. */
-    private fun updateDraft(change: (LinkEditorUiState) -> LinkEditorUiState) {
+    private fun updateDraft(retry: Boolean = false, change: (LinkEditorUiState) -> LinkEditorUiState) {
         val next = change(state.value)
-        val sheet = SharedSheet.from(next.url, next.category, next.visibility, next.options.mapNotNull { it.flowId })
-        if (sheet == target) {
+        val flows = next.options.mapNotNull { it.flowId }
+        val sheet = SharedSheet.from(next.url, next.category, next.visibility, flows)
+        // Switching to only me before the debounce expires must not send anything. Once sent,
+        // the check covers all rows; keep it even while none of those rows is selected.
+        val keepCheck = next.visibility == LinkVisibility.PRIVATE && (next.checkingAudience || next.matches.isNotEmpty()) &&
+            target?.stillApplies(next.url, next.category, flows) == true
+        if (!retry && (sheet == target || keepCheck)) {
             state.value = next
             return
         }
         matching?.cancel()
         target = sheet
-        state.value = next.copy(matches = emptyList(), keptAudience = false)
+        state.value = next.copy(matches = emptyList(), keptAudience = false, checkingAudience = false)
         if (sheet == null || next.saving) return
         matching = viewModelScope.launch {
             // One preview per settled workbook, not per keystroke, tab or audience switch.
-            delay(650)
+            if (!retry) delay(MATCH_DEBOUNCE_MS)
+            state.update { it.copy(checkingAudience = true) }
             val answer = matcher.preview(scope, sheet)
             currentCoroutineContext().ensureActive()
-            state.update { it.copy(matches = answer) }
+            state.update { it.copy(matches = answer, checkingAudience = false) }
         }
     }
 
@@ -120,7 +130,7 @@ class LinkEditorViewModel(
             return
         }
         matching?.cancel()
-        state.update { it.copy(saving = true) }
+        state.update { it.copy(saving = true, checkingAudience = false) }
         viewModelScope.launch {
             // The flows of the picker go along, so that a moderator can move a FLOW link to another of them.
             val flows = form.options.filterIsInstance<LinkAudienceOption.Flow>().map { it.audience }
@@ -159,5 +169,6 @@ class LinkEditorViewModel(
     private companion object {
         const val KEY_NEW_ID = "link_editor_new_id"
         const val MAX_TITLE_LENGTH = 120
+        const val MATCH_DEBOUNCE_MS = 240L
     }
 }

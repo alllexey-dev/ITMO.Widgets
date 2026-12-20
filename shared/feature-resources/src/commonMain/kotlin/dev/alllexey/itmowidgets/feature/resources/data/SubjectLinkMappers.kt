@@ -20,6 +20,7 @@ import dev.alllexey.itmowidgets.core.resources.SubjectLinkStatus
 import dev.alllexey.itmowidgets.core.resources.UserRestriction
 import dev.alllexey.itmowidgets.feature.resources.domain.AudienceMatch
 import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatchIssue
 import dev.alllexey.itmowidgets.feature.resources.domain.SharedSheet
 import dev.alllexey.itmowidgets.client.links.LinkAudience as WireAudience
 import dev.alllexey.itmowidgets.client.links.LinkCategory as WireCategory
@@ -43,6 +44,10 @@ internal fun List<LinkMatchOption>.forPicker(sheet: SharedSheet): List<AudienceM
             row.flowId, row.audienceSize, row.sheetPeople, row.matched, level,
             suggested = row.suggested && (level == LinkFit.STRONG || level == LinkFit.PARTIAL),
             tie = row.tie,
+            issue = if (level != LinkFit.UNKNOWN) null else when (row.reason) {
+                "NOT_GOOGLE" -> LinkMatchIssue.NOT_TABLE
+                else -> LinkMatchIssue.entries.find { it.name == row.reason } ?: LinkMatchIssue.UNAVAILABLE
+            },
         )
     }
 }

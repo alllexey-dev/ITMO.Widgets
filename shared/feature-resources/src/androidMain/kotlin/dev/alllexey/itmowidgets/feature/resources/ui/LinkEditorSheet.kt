@@ -63,6 +63,7 @@ import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ButtonRow
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
+import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoActivityIndicator
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
 import dev.alllexey.itmowidgets.designsystem.icons.drawable
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
@@ -80,6 +81,7 @@ import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEvent
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkFieldError
 import dev.alllexey.itmowidgets.shared.compose.strings.Res
 import dev.alllexey.itmowidgets.shared.compose.strings.links_connection_required
+import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_all
 import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_edit
 import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_new
 import dev.alllexey.itmowidgets.shared.compose.strings.links_invalid_url
@@ -88,7 +90,6 @@ import dev.alllexey.itmowidgets.shared.compose.strings.links_save
 import dev.alllexey.itmowidgets.shared.compose.strings.links_title_too_long
 import dev.alllexey.itmowidgets.shared.compose.strings.links_url_clear
 import dev.alllexey.itmowidgets.shared.compose.strings.links_url_hint
-import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_all
 import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_all_review
 import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_flow_review
 import dev.alllexey.itmowidgets.shared.compose.strings.links_visibility_private
@@ -109,6 +110,7 @@ class LinkEditorActions(
     val onSave: () -> Unit = {},
     val onUseSuggestedAudience: () -> Unit = {},
     val onKeepAudience: () -> Unit = {},
+    val onRetryMatch: () -> Unit = {},
 )
 
 object LinkEditorSheetTestTags {
@@ -156,6 +158,7 @@ fun LinkEditorSheetRoute(
             onSave = viewModel::save,
             onUseSuggestedAudience = viewModel::useSuggestedAudience,
             onKeepAudience = viewModel::keepAudience,
+            onRetryMatch = viewModel::retryMatch,
         )
     }
     LinkEditorSheetContent(state, actions, modifier)
@@ -164,8 +167,8 @@ fun LinkEditorSheetRoute(
 /**
  * Adds a link or edits an own one (`Новая ссылка` / `Изменить ссылку`): the address (up to four lines, a clear icon
  * while it has text), one chip per category, chats with the messenger they lead to, the guessed or chosen one scrolled
- * into view, the optional title hinted by the category (up to six lines), then `Кто видит`: everybody (after review
- * under premoderation), each schedule flow of the viewer named over its kind of classes, and only me. Without the
+ * into view, the optional title hinted by the category (up to six lines), then the audience: everybody,
+ * each schedule flow of the viewer named over its kind of classes, and only me. Without the
  * connection only `Только я` is offered and a line says why. Save stays pinned under the form, so the keyboard
  * never covers it; it waits for an address and a category and shows its progress while the link is saved.
  */
@@ -211,14 +214,7 @@ fun LinkEditorSheetContent(
                 color = ItmoTheme.colorScheme.onSurfaceVariant,
                 style = ItmoTheme.typography.labelLarge,
             )
-            state.sheetCaption?.let {
-                Text(
-                    it.asString(),
-                    Modifier.padding(horizontal = ItmoTheme.spacing.screenMargin),
-                    color = ItmoTheme.colorScheme.onSurfaceVariant,
-                    style = ItmoTheme.typography.bodyMedium,
-                )
-            }
+            AudienceStatus(state, actions)
             AudienceRows(state, actions)
             if (state.options.size == 1) {
                 Text(
@@ -231,6 +227,32 @@ fun LinkEditorSheetContent(
                     style = ItmoTheme.typography.bodySmall,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AudienceStatus(state: LinkEditorUiState, actions: LinkEditorActions) {
+    val caption = state.sheetCaption ?: return
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = ItmoTheme.spacing.screenMargin),
+        horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (state.checkingAudience) ItmoActivityIndicator()
+            Text(
+                caption.asString(),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = ItmoTheme.colorScheme.onSurfaceVariant,
+                style = ItmoTheme.typography.bodyMedium,
+            )
+        }
+        state.retryLabel?.let { label ->
+            TextButton(onClick = actions.onRetryMatch) { Text(label.asString()) }
         }
     }
 }
@@ -379,7 +401,6 @@ private fun CategoryChips(selected: LinkCategory?, url: String, onSelect: (LinkC
 private fun AudienceRows(state: LinkEditorUiState, actions: LinkEditorActions) {
     val focus = LocalFocusManager.current
     val selected = state.selected
-    val hasHints = state.options.any { state.hint(it) != null }
     Column(
         Modifier
             .fillMaxWidth()
@@ -390,7 +411,7 @@ private fun AudienceRows(state: LinkEditorUiState, actions: LinkEditorActions) {
     ) {
         state.options.forEach { option ->
             val hint = state.hint(option)
-            val (title, subtitle) = audienceTexts(option, state.premoderation && (!hasHints || option == selected))
+            val (title, subtitle) = audienceTexts(option, state.premoderation && option == selected)
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -425,6 +446,11 @@ private fun AudienceRows(state: LinkEditorUiState, actions: LinkEditorActions) {
 @Composable
 private fun MatchedAudienceText(title: String, subtitle: String?, hint: LinkAudienceHint) {
     val muted = ItmoTheme.colorScheme.onSurfaceVariant
+    val tone = when (hint.level) {
+        LinkFit.STRONG -> Tone.Success
+        LinkFit.MISMATCH -> Tone.Warning
+        LinkFit.PARTIAL, LinkFit.UNKNOWN -> Tone.Neutral
+    }
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -436,20 +462,15 @@ private fun MatchedAudienceText(title: String, subtitle: String?, hint: LinkAudi
             color = ItmoTheme.colorScheme.onSurface,
             style = ItmoTheme.typography.bodyLarge,
         )
-        hint.verdict?.let { verdict ->
-            val tone = when (hint.level) {
-                LinkFit.STRONG -> Tone.Success
-                LinkFit.MISMATCH -> Tone.Warning
-                LinkFit.PARTIAL, LinkFit.UNKNOWN -> Tone.Neutral
-            }
-            if (hint.suggested) StatusPill(verdict.asString(), tone = tone)
-            else Text(verdict.asString(), color = tone.ink(), style = ItmoTheme.typography.labelMedium)
+        hint.coverage?.let { coverage ->
+            if (hint.suggested) StatusPill(coverage.asString(), tone = tone)
+            else Text(coverage.asString(), color = tone.ink(), style = ItmoTheme.typography.labelLarge)
         }
     }
     subtitle?.let { Text(it, color = muted, style = ItmoTheme.typography.bodyMedium) }
-    val numbers = listOfNotNull(hint.size?.asString(), hint.count?.asString())
-    if (numbers.isNotEmpty()) {
-        Text(numbers.joinToString(" · "), color = muted, style = ItmoTheme.typography.bodySmall)
+    val details = listOfNotNull(hint.size?.asString(), hint.count?.asString(), hint.verdict?.asString())
+    if (details.isNotEmpty()) {
+        Text(details.joinToString(" · "), color = muted, style = ItmoTheme.typography.bodySmall)
     }
 }
 
@@ -495,14 +516,14 @@ private fun AudienceWarning(warning: LinkAudienceWarning, actions: LinkEditorAct
     }
 }
 
-/** A flow is its schedule name over the kind of classes; a flow and `Все` note the review when there is one. */
+/** Only the chosen audience notes moderation; the separate roster check never blocks saving. */
 @Composable
 private fun audienceTexts(option: LinkAudienceOption, premoderation: Boolean): Pair<String, String?> = when (option) {
     LinkAudienceOption.Private -> stringResource(Res.string.links_visibility_private) to null
     is LinkAudienceOption.Flow -> option.audience.label to lessonTypeName(option.audience.typeId).asString().let {
         if (premoderation) stringResource(Res.string.links_visibility_flow_review, it) else it
     }
-    LinkAudienceOption.All -> stringResource(Res.string.links_visibility_all) to
+    LinkAudienceOption.All -> stringResource(Res.string.links_editor_all) to
         if (premoderation) stringResource(Res.string.links_visibility_all_review) else null
 }
 

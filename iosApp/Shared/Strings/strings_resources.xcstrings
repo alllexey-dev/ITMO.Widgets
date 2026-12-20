@@ -169,6 +169,30 @@
         }
       }
     },
+    "links_editor_all" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone in the subject"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все потоки предмета"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всѣ потоки предмета"
+          }
+        }
+      }
+    },
     "links_editor_edit" : {
       "comment" : "Generated from strings_resources.xml",
       "extractionState" : "manual",
@@ -296,19 +320,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld of about %2$lld are in the sheet"
+            "value" : "In your streams: %1$lld of %2$lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В таблице %1$lld, всего около %2$lld"
+            "value" : "По вашим потокам: %1$lld из %2$lld"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Въ таблицѣ %1$lld, всего около %2$lld"
+            "value" : "По вашимъ потокамъ: %1$lld изъ %2$lld"
           }
         }
       }
@@ -357,6 +381,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Похоже, это таблица потока «%1$@»."
+          }
+        }
+      }
+    },
+    "links_match_checking" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking rosters… You can save now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сверяем списки… Можно сохранить"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свѣряемъ списки… Можно сохранить"
           }
         }
       }
@@ -457,6 +505,102 @@
         }
       }
     },
+    "links_match_no_audience" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No roster available to compare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет списка студентов для сверки."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нѣтъ списка студентовъ для свѣрки."
+          }
+        }
+      }
+    },
+    "links_match_no_names" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some student names are missing from the roster."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В списке потока не хватает имён для сверки."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Въ спискѣ потока не хватаетъ имёнъ для свѣрки."
+          }
+        }
+      }
+    },
+    "links_match_no_people" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ISU numbers or student names found in the sheet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В таблице не нашлись номера ИСУ или имена студентов."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Въ таблицѣ не нашлись номера ИСУ или имена студентовъ."
+          }
+        }
+      }
+    },
+    "links_match_not_table" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No spreadsheet found at this link."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось распознать таблицу по ссылке."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось распознать таблицу по ссылкѣ."
+          }
+        }
+      }
+    },
     "links_match_partial" : {
       "comment" : "Generated from strings_resources.xml",
       "extractionState" : "manual",
@@ -470,13 +614,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Частичное совпадение"
+            "value" : "Частично"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Частичное совпаденіе"
+            "value" : "Частично"
           }
         }
       }
@@ -565,6 +709,78 @@
         }
       }
     },
+    "links_match_private" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sheet isn’t available without signing in to Google."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица недоступна без входа в Google."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица недоступна безъ входа въ Google."
+          }
+        }
+      }
+    },
+    "links_match_rate_limited" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many checks. Try again later."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком много проверок. Попробуйте позже."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишкомъ много провѣрокъ. Попробуйте позже."
+          }
+        }
+      }
+    },
+    "links_match_retry" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить"
+          }
+        }
+      }
+    },
     "links_match_sheet_size" : {
       "comment" : "Generated from strings_resources.xml",
       "extractionState" : "manual",
@@ -572,19 +788,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the sheet: %1$@"
+            "value" : "Sheet total: %1$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В таблице: %1$@"
+            "value" : "Всего в таблице: %1$@"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Въ таблицѣ: %1$@"
+            "value" : "Всего въ таблицѣ: %1$@"
           }
         }
       }
@@ -644,19 +860,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select “Everyone”"
+            "value" : "Select all streams"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбрать «Все»"
+            "value" : "Выбрать все потоки"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбрать «Всѣ»"
+            "value" : "Выбрать всѣ потоки"
           }
         }
       }
@@ -681,6 +897,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У нѣсколькихъ потоковъ одинаковый составъ. Подойдётъ «%1$@»."
+          }
+        }
+      }
+    },
+    "links_match_timeout" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sheet took too long to load. You can still save the link."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица не успела загрузиться. Ссылку можно сохранить."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица не успѣла загрузиться. Ссылку можно сохранить."
+          }
+        }
+      }
+    },
+    "links_match_too_few" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too few students to compare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком мало студентов для сверки."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишкомъ мало студентовъ для свѣрки."
+          }
+        }
+      }
+    },
+    "links_match_too_large" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sheet is too large to compare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица слишком большая для сверки."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица слишкомъ большая для свѣрки."
+          }
+        }
+      }
+    },
+    "links_match_unavailable" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t compare rosters. You can still save the link."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сверить списки. Ссылку можно сохранить."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось свѣрить списки. Ссылку можно сохранить."
+          }
+        }
+      }
+    },
+    "links_match_wider" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also includes other students"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Есть и другие студенты"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Есть и другіе студенты"
           }
         }
       }
@@ -1220,19 +1556,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After review"
+            "value" : "After approval"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "После проверки"
+            "value" : "После модерации"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Послѣ провѣрки"
+            "value" : "Послѣ модераціи"
           }
         }
       }
@@ -1244,19 +1580,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · after review"
+            "value" : "%1$@ · after approval"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · после проверки"
+            "value" : "%1$@ · после модерации"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · послѣ провѣрки"
+            "value" : "%1$@ · послѣ модераціи"
           }
         }
       }
