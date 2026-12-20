@@ -7,9 +7,11 @@ import dev.alllexey.itmowidgets.app.ItmoWidgetsApplication
 import dev.alllexey.itmowidgets.client.device.DevicePlatform
 import dev.alllexey.itmowidgets.core.demo.DemoMode
 import dev.alllexey.itmowidgets.core.onboarding.OnboardingRepository
+import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
 import dev.alllexey.itmowidgets.core.session.SessionRepository
 import dev.alllexey.itmowidgets.feature.auth.data.DataStoreDemoMode
 import dev.alllexey.itmowidgets.feature.connections.data.DevicesRepositoryImpl
+import dev.alllexey.itmowidgets.feature.connections.data.ItmoLoginsRepositoryImpl
 import dev.alllexey.itmowidgets.feature.connections.data.PairingRepositoryImpl
 import dev.alllexey.itmowidgets.feature.connections.domain.DevicesRepository
 import dev.alllexey.itmowidgets.feature.connections.domain.PairingRepository
@@ -62,6 +64,9 @@ class AccountKoinGraphTest {
         assertSame(koin.get<AppUpdateRepositoryImpl>(), koin.get<AppUpdateRepository>())
         assertSame(koin.get<DevicesRepositoryImpl>(), koin.get<DevicesRepository>())
         assertSame(koin.get<PairingRepositoryImpl>(), koin.get<PairingRepository>())
+        val cleaners = koin.getAll<SessionDataCleaner>()
+        assertEquals(1, cleaners.count { it === koin.get<DevicesRepositoryImpl>() })
+        assertEquals(1, cleaners.count { it === koin.get<ItmoLoginsRepositoryImpl>() })
     }
 
     @Test

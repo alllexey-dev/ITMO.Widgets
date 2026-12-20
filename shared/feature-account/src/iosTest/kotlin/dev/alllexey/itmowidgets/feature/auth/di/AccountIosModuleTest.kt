@@ -46,6 +46,8 @@ import dev.alllexey.itmowidgets.feature.update.domain.AppUpdate
 import dev.alllexey.itmowidgets.feature.update.domain.AppVersionName
 import dev.alllexey.itmowidgets.feature.update.domain.PendingAppUpdate
 import dev.alllexey.itmowidgets.feature.connections.data.PairingHost
+import dev.alllexey.itmowidgets.feature.connections.domain.DevicesRepository
+import dev.alllexey.itmowidgets.feature.connections.domain.ItmoLoginsRepository
 import dev.alllexey.itmowidgets.feature.connections.di.ConnectionsIosParameters
 import dev.alllexey.itmowidgets.feature.connections.di.connectionsDataModule
 import dev.alllexey.itmowidgets.feature.connections.di.connectionsIosModule
@@ -125,10 +127,12 @@ class AccountIosModuleTest {
 
         assertIs<SessionRepositoryImpl>(koin.get<SessionRepository>())
         assertIs<DefaultBackendIdentitySync>(koin.get<BackendIdentitySync>())
-        // The Keychain, the App Group container, WebKit's data, the X-Client install id and the upload hashes; features
-        // loaded later add theirs.
-        assertEquals(5, koin.get<SessionDataCleaners>().current().size)
-        assertTrue(koin.get<SessionDataCleaners>().current().any { it === koin.get<InstallIdPreferences>() })
+        // Keychain, App Group, WebKit, install id, upload hashes and the two lists on Devices.
+        val cleaners = koin.get<SessionDataCleaners>().current()
+        assertEquals(7, cleaners.size)
+        assertTrue(cleaners.any { it === koin.get<InstallIdPreferences>() })
+        assertEquals(1, cleaners.count { it === koin.get<DevicesRepository>() })
+        assertEquals(1, cleaners.count { it === koin.get<ItmoLoginsRepository>() })
         // One push registration answers the session's token sync and device session.
         val registration = koin.get<PushDeviceRegistration>()
         assertSame<Any>(registration, koin.get<FcmTokenSync>())

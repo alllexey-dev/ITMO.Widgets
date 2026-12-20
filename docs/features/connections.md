@@ -39,6 +39,12 @@ Two sources, joined by `sid`:
 - ITMO.ID `GET /api/profile/sessions` through MyItmoApi's `ItmoIdSessions` (`ItmoLoginsRepository`) with a `profile`
   token that the phone's own SSO cookie (`ItmoIdCookies`) gets silently. No usable cookie: the section is a note.
 
+Each list has its own `DeviceSnapshot`. A successful edit takes precedence over
+reads already in flight. Between successful reads, the one started later wins.
+The bell, pairing and Devices get the same answer as observers, so an older
+list cannot undo a new pairing or restore a revoked client. The lock protects
+only publication, never the network. A session change clears both lists.
+
 | Section | Rows |
 |---|---|
 | connect | «Подключить устройство», or the server gate when the opt-in is off |
