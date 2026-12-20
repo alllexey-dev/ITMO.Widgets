@@ -229,6 +229,9 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   else resets that answer, so `FirstRunUITests`, which asserts the dialog,
   sorts before `NotificationTapUITests`, which only answers it.
 - Window snapshots (`assertScreenAppearances`) draw with UIKit animations off.
+  At cold start the window snapshots and pager tests let the main loop run
+  for up to five seconds if the host scene has not connected yet. A missing
+  scene fails the test instead of crashing the host.
   The snapshot window is visible above the app without requesting keyboard
   focus for each appearance. The host app keeps its key window.
 - `WidgetSnapshotsTests` starts the pass sheet's shared model in the app's

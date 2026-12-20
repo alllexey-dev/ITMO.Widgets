@@ -50,8 +50,9 @@ final class PagerAxesTests: XCTestCase {
 
     /// The visible scroll views of `view` once a window has laid it out.
     private func layOut<V: View>(_ view: V) -> [UIScrollView] {
-        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
-            preconditionFailure("the tests run hosted in the app, which has a window scene")
+        guard let scene = SnapshotMatrix.hostScene() else {
+            XCTFail("No window scene connected to the pager test host")
+            return []
         }
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(x: 0, y: 0, width: SnapshotMatrix.width, height: SnapshotMatrix.screenHeight)
