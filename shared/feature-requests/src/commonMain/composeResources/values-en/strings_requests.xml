@@ -5,6 +5,8 @@
     <string name="requests_filed">Filed %1$s</string>
     <string name="requests_filed_updated">Filed %1$s · updated %2$s</string>
     <string name="requests_status_unknown">No status</string>
+    <string name="requests_status_rejected">Rejected</string>
+    <string name="requests_status_processed">Processed</string>
     <string name="requests_empty_title">No requests</string>
     <string name="requests_empty_text">Requests and certificates you file in My ITMO will appear here</string>
     <string name="requests_sheet_title">Request</string>

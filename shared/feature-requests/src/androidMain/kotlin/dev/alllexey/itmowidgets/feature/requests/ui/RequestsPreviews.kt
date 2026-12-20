@@ -59,6 +59,12 @@ internal class RequestSheetShownPreview {
     fun RequestSheet() = SheetSurface { RequestSheetContent(RequestSheetSamples.shown, RequestSheetActions()) }
 }
 
+internal class RequestSheetRejectedPreview {
+    @Preview(name = "rejected", heightDp = 620)
+    @Composable
+    fun RequestSheet() = SheetSurface { RequestSheetContent(RequestSheetSamples.rejected, RequestSheetActions()) }
+}
+
 internal class RequestSheetDownloadingPreview {
     @Preview(name = "downloading", heightDp = 1500)
     @Composable

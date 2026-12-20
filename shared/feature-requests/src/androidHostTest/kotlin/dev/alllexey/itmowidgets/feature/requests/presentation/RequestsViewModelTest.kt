@@ -19,6 +19,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import okio.Path.Companion.toPath
@@ -83,6 +84,35 @@ class RequestsViewModelTest {
         assertEquals(RequestStatusTone.REJECTED, row.tone)
         assertNull(state.open)
         assertEquals(listOf(RequestsHarness.MY), harness.paths())
+    }
+
+    @Test
+    fun theListAndProfileCountOnlyTheTwoPendingRequestsOnlineAndFromDisk() = runTest(main.dispatcher) {
+        harness.answer = harness.fixture("my.json")
+            .replace("\"status\": 1,", "\"status\": 42,")
+            .replace("Справка готова: &quot;электронная копия&quot; приложена.", "Заявка отклонена, нужна подпись")
+            .replaceFirst("\"notice\": \"\"", "\"notice\": \"Заявка отклонена\u2014нет печати\"")
+        val count = UiText.Res(RequestsStrings.requests_open_count, listOf(2))
+
+        for (offline in listOf(false, true)) {
+            harness.offline = offline
+            val repository = harness.repository()
+            val list = RequestsViewModel(repository, harness.time)
+            advanceUntilIdle()
+            val state = list.uiState.value
+            val profile = RequestsProfileEntrySource(repository, harness.clock).observe().first()
+
+            assertEquals(count, state.open)
+            assertEquals(count, profile?.status)
+            assertEquals(offline, state.stale != null)
+            val rows = (state.content as RequestsContent.Shown).rows
+            assertEquals(2, rows.count { it.tone == RequestStatusTone.PENDING })
+            assertEquals(
+                listOf(5003L, 5001L),
+                rows.filter { it.tone == RequestStatusTone.REJECTED }.map { it.id },
+            )
+        }
+        assertTrue(harness.paths().all { it == RequestsHarness.MY })
     }
 
     @Test

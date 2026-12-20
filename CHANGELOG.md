@@ -7,7 +7,8 @@ publication or deployment.
 ## Unreleased
 
 - Профиль and Заявки и справки exclude rejected requests listed as `Обработана` from the count in work.
-  The list and the request sheet show rejections in red and keep the original status text.
+  The list keeps the original label and marks refusals in red, including comments with a comma or dash after
+  `Заявка отклонена`. The sheet names a confirmed refusal in the heading, even without an office comment.
 - iOS snapshot tests wait for the alternative sign-in and bell sheets to appear before timing layout.
   A slow first presentation could otherwise leave a control missing in the image.
 - On dev, the Android and iOS [link editor](docs/features/resources.md#audience-preview)

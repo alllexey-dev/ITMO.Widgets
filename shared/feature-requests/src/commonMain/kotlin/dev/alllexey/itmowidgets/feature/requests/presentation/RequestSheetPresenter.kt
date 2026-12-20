@@ -116,20 +116,14 @@ internal object RequestSheetPresenter {
     /** The key of the file attached to the [index]-th entered field. */
     fun enteredKey(index: Int): String = "entered-$index"
 
-    private fun header(request: Request?, details: RequestDetails?, time: AcademicTimeProvider): RequestHeader? = when {
-        request != null -> RequestHeader(
-            name = request.name.trim(),
-            dates = RequestsPresenter.dates(request, time),
-            status = RequestsPresenter.status(request.statusName),
+    private fun header(request: Request?, details: RequestDetails?, time: AcademicTimeProvider): RequestHeader? {
+        val name = request?.name?.trim() ?: details?.name ?: return null
+        return RequestHeader(
+            name = name,
+            dates = request?.let { RequestsPresenter.dates(it, time) },
+            status = requestSheetStatus(request, details),
             tone = requestStatusTone(request, details),
         )
-        details != null -> RequestHeader(
-            name = details.name,
-            dates = null,
-            status = RequestsPresenter.status(details.status),
-            tone = requestStatusTone(null, details),
-        )
-        else -> null
     }
 
     private fun file(
