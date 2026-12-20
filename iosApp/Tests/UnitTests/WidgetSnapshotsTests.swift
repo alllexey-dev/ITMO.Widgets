@@ -1,10 +1,9 @@
 @testable import ITMOWidgets
 import Shared
-import SwiftUI
 import XCTest
 
 /// The App Group files the widgets read, written by the app's started graph: after the demo starts and
-/// the pass screen fetches its pass, the container this process resolves holds `session-v1.json` and
+/// the pass screen's model fetches its pass, the container this process resolves holds `session-v1.json` and
 /// `qr-pass-v1.json`, the QR widget's timeline reads a signed-in entry from them, and the session cleaners leave the
 /// container itself in place. Without its metadata file the system drops the container as stale and gives the next
 /// process (the widget extension) a new, empty one. Every value is the demo session's.
@@ -39,12 +38,11 @@ final class WidgetSnapshotsTests: XCTestCase {
         XCTAssertEqual(SessionFile.read(fromContainer: container)?.demo, true)
         assertTheContainerIsKept()
 
-        // The pass sheet fetches the pass, as opening it in the app does.
-        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: QrPassSheet())
-        window.makeKeyAndVisible()
-        defer { window.isHidden = true }
+        // Use the sheet's real Koin model and lifecycle without waiting for a second key window.
+        // QrPassUITests covers presentation, refresh and dismissal in the running app.
+        let model = ObservableViewModel(QrPassViewModel.self, state: \.uiState)
+        model.viewModel.start()
+        defer { model.viewModel.stop() }
         await waitUntil(timeout: 10) { QrPassSnapshot.read(fromContainer: self.container) != nil }
         let pass = try XCTUnwrap(QrPassSnapshot.read(fromContainer: container), "no qr-pass-v1.json")
         XCTAssertTrue(pass.demo)
