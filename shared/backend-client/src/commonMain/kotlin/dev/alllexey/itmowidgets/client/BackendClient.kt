@@ -45,7 +45,7 @@ import io.ktor.client.engine.HttpClientEngine
  * checks neither `DemoMode` nor the custom-services opt-in: its holders do.
  */
 class BackendClient(
-    baseUrl: String,
+    val baseUrl: String,
     tokens: AccessTokenSource,
     engine: HttpClientEngine,
     version: ClientVersion? = null,

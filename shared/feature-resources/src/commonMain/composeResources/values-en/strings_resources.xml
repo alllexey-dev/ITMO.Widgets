@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <plurals name="links_match_people">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
+    <string name="links_match_approx">≈ %1$s</string>
+    <string name="links_match_sheet_size">In the sheet: %1$s</string>
+    <string name="links_match_counts">%1$d of %2$d are in the sheet</string>
+    <string name="links_match_all_counts">%1$d of about %2$d are in the sheet</string>
+    <string name="links_match_strong">Strong match</string>
+    <string name="links_match_partial">Partial match</string>
+    <string name="links_match_mismatch">Unlikely</string>
+    <string name="links_match_tied">Several streams have the same roster. “%1$s” is a match.</string>
+    <string name="links_match_better">This looks like a sheet for “%1$s”.</string>
+    <string name="links_match_different">The names in the sheet don’t match the selected group.</string>
+    <string name="links_match_switch">Use this stream</string>
+    <string name="links_match_switch_all">Select “Everyone”</string>
+    <string name="links_match_keep">Keep current choice</string>
     <string name="links_url_clear">Clear link</string>
     <string name="sheet_scores_action">My points</string>
     <string name="links_visibility_all_review">After review</string>

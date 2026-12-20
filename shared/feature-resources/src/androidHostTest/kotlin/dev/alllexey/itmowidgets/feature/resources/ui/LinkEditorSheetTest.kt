@@ -17,6 +17,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
@@ -29,6 +30,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -42,7 +44,10 @@ import dev.alllexey.itmowidgets.core.resources.LinkVisibility
 import dev.alllexey.itmowidgets.core.resources.SubjectLinksSnapshot
 import dev.alllexey.itmowidgets.core.resources.SubjectLinksState
 import dev.alllexey.itmowidgets.core.testing.FakeSubjectLinksRepository
+import dev.alllexey.itmowidgets.core.text.UiText
+import dev.alllexey.itmowidgets.core.text.resolve
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatcher
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorUiState
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorViewModel
 import dev.alllexey.itmowidgets.shared.compose.strings.Res
@@ -70,6 +75,7 @@ import dev.alllexey.itmowidgets.testkit.testString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.robolectric.annotation.Config
 
@@ -209,6 +215,83 @@ class LinkEditorSheetTest {
     }
 
     @Test
+    fun editorKeepsEachMatchInItsOwnRadioRowAndMentionsReviewOnce() = runComposeUiTest {
+        val state = LinkEditorSamples.matchFlow
+        setContent { Sheet(state) }
+
+        val rows = audienceRows()
+        assertEquals(state.options.size, rows.size)
+        val review = testString(Res.string.links_visibility_all_review)
+        assertTrue(state.options.any { state.hint(it)?.suggested == true })
+        state.options.forEachIndexed { index, option ->
+            val hint = state.hint(option) ?: return@forEachIndexed
+            val row = rows[index]
+            listOfNotNull(hint.size, hint.count, hint.verdict).forEach { label ->
+                assertTrue(label.resolved() in row, row)
+            }
+            assertEquals(state.premoderation && option == state.selected, row.contains(review, ignoreCase = true))
+        }
+        assertEquals(testString(Res.string.links_visibility_private), rows.last())
+        audience(testString(Res.string.links_visibility_all)).performClick()
+        assertEquals(listOf("audience:null"), events)
+        assertNoTextOverflow()
+        assertTouchTargets()
+    }
+
+    @Test
+    @Config(qualifiers = "+w320dp-h568dp-night")
+    fun warningFitsAtLargeFontAndNeitherActionPublishesTheLink() = runComposeUiTest {
+        var state by mutableStateOf(LinkEditorSamples.matchAll)
+        val warning = checkNotNull(state.warning)
+        setContent { Sheet(state, width = NARROW_WIDTH, fontScale = NARROW_FONT_SCALE) }
+
+        audience(testString(Res.string.links_visibility_all)).assertIsSelected()
+        onNodeWithText(warning.text.resolved()).performScrollTo().assertIsDisplayed()
+        onNodeWithText(checkNotNull(warning.switchLabel).resolved()).performScrollTo().assertIsEnabled().performClick()
+        onNodeWithText(warning.keepLabel.resolved()).performScrollTo().assertIsEnabled().performClick()
+        assertEquals(listOf("suggest", "keep"), events)
+        onNodeWithTag(LinkEditorSheetTestTags.SAVE).assertIsDisplayed().assertIsEnabled().performClick()
+        assertEquals(listOf("suggest", "keep", "save"), events)
+        assertNoTextOverflow()
+        assertTouchTargets()
+
+        state = LinkEditorSamples.matchFlow
+        waitForIdle()
+        onNodeWithText(warning.text.resolved()).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "+w320dp-h568dp")
+    fun aLateWarningRevealsItsActionsAboveSaveOnAShortScreen() = runComposeUiTest {
+        val mismatch = LinkEditorSamples.matchMismatch
+        var state by mutableStateOf(mismatch.copy(matches = emptyList()))
+        setContent { Sheet(state, width = NARROW_WIDTH, fontScale = NARROW_FONT_SCALE) }
+
+        audience("ФИЗ ПИИКТ 3.2.1").performScrollTo().assertIsSelected()
+        state = mismatch
+        waitForIdle()
+        val warning = checkNotNull(mismatch.warning)
+        onNodeWithText(warning.text.resolved()).assertIsDisplayed()
+        onNodeWithText(checkNotNull(warning.switchLabel).resolved()).assertIsDisplayed()
+        onNodeWithText(warning.keepLabel.resolved()).assertIsDisplayed()
+        onNodeWithTag(LinkEditorSheetTestTags.SAVE).assertIsDisplayed().assertIsEnabled()
+        assertNoTextOverflow()
+        assertTouchTargets()
+    }
+
+    @Test
+    fun mismatchDoesNotRequireConfirmationBeforeSaving() = runComposeUiTest {
+        val state = LinkEditorSamples.matchMismatch
+        val warning = checkNotNull(state.warning)
+        setContent { Sheet(state) }
+
+        onNodeWithText(warning.text.resolved()).assertExists()
+        onNodeWithText(warning.keepLabel.resolved()).assertIsEnabled()
+        onNodeWithTag(LinkEditorSheetTestTags.SAVE).assertIsEnabled().performClick()
+        assertEquals(listOf("save"), events)
+    }
+
+    @Test
     fun theFieldsReachTheHostAndTheirErrorsSayWhy() = runComposeUiTest {
         var state by mutableStateOf(LinkEditorSamples.new)
         setContent { Sheet(state) }
@@ -249,6 +332,8 @@ class LinkEditorSheetTest {
         onNodeWithTag(LinkEditorSheetTestTags.SAVE).performClick()
         assertEquals(listOf("save"), events)
     }
+
+    private fun UiText.resolved(): String = runBlocking { resolve() }
 
     private fun allAfterReview() =
         "${testString(Res.string.links_visibility_all)}\n${testString(Res.string.links_visibility_all_review)}"
@@ -291,6 +376,7 @@ class LinkEditorSheetTest {
             }
         ),
         repository,
+        LinkMatcher { _, _ -> emptyList() },
     )
 
     @Composable
@@ -308,6 +394,8 @@ class LinkEditorSheetTest {
                 onTitleChanged = { events += "title:$it" },
                 onAudienceSelected = { events += "audience:${it.flowId}" },
                 onSave = { events += "save" },
+                onUseSuggestedAudience = { events += "suggest" },
+                onKeepAudience = { events += "keep" },
             ),
         )
     }

@@ -2,12 +2,15 @@ package dev.alllexey.itmowidgets.feature.resources.data
 
 import dev.alllexey.itmowidgets.client.common.ModerationReportRequest
 import dev.alllexey.itmowidgets.client.common.ResourceVoteRequest
+import dev.alllexey.itmowidgets.client.links.LinkMatchRequest
+import dev.alllexey.itmowidgets.client.links.LinksMatchApi
 import dev.alllexey.itmowidgets.client.links.PinSubjectLinkRequest
 import dev.alllexey.itmowidgets.client.links.SaveSubjectLinkRequest
 import dev.alllexey.itmowidgets.client.links.SubjectLinksApi
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
 import dev.alllexey.itmowidgets.feature.resources.data.demo.DemoSubjectLinks
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -91,6 +94,21 @@ class SubjectLinksRepositoryImpl(
 
     private fun demoSnapshot(scope: ResourceScope) =
         DemoSubjectLinks.snapshot(scope, clock.now())
+
+    /** Shares sign-out cancellation with saves but never queues a save behind a preview. */
+    internal fun matcher(endpoint: LinksMatchApi?) = LinkMatcher { scope, sheet ->
+        if (demo.isActive()) return@LinkMatcher DemoSubjectLinks.match(sheet)
+        if (endpoint == null) return@LinkMatcher emptyList()
+        val url = "https://docs.google.com/spreadsheets/d/${sheet.sheetId}"
+        try {
+            request(epoch.load()) {
+                endpoint.matchSubjectLink(LinkMatchRequest(scope.subjectId, scope.periodKey, url))
+            }.forPicker(sheet)
+        } catch (_: Failure) {
+            // Older Backend, no opt-in, throttling or network failure: the editor works without evidence.
+            emptyList()
+        }
+    }
 
     private fun observeStored(scope: ResourceScope): Flow<SubjectLinksState> = combine(
         state, backend.observeConnected().onEach { enabled = it }, loadError, scopeErrors, refreshing,

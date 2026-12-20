@@ -29,6 +29,10 @@ import dev.alllexey.itmowidgets.core.testing.FakeBackendGate
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
 import dev.alllexey.itmowidgets.core.testing.noDemo
 import dev.alllexey.itmowidgets.feature.resources.data.LinksBackendHarness.Companion.errorEnvelope
+import dev.alllexey.itmowidgets.feature.resources.di.resourcesModule
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatcher
+import dev.alllexey.itmowidgets.feature.resources.domain.SharedSheet
 import dev.alllexey.itmowidgets.testkit.fakeFileSystemOf
 import dev.alllexey.itmowidgets.testkit.respondJson
 import io.ktor.client.request.HttpRequestData
@@ -62,6 +66,8 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import dev.alllexey.itmowidgets.client.links.LinkAudience as WireAudience
 import dev.alllexey.itmowidgets.client.links.LinkCategory as WireCategory
 import dev.alllexey.itmowidgets.client.links.LinkVisibility as WireVisibility
@@ -543,6 +549,84 @@ class SubjectLinksRepositoryImplTest {
 
         assertTrue(harness.requests.isEmpty())
         assertEquals(AppResult.Failure(AppError.CustomServicesDisabled), optedOut.vote(matan, sharedId, 1))
+    }
+
+    private val sheetId = "SyntheticSheetForAudienceTest_0123"
+    private val sheet = checkNotNull(SharedSheet.from(
+        "https://docs.google.com/spreadsheets/d/$sheetId/edit?key=private#gid=1",
+        LinkCategory.SCORES, LinkVisibility.ALL, listOf(7101, 7103),
+    ))
+
+    @Test fun onlyDevCanPreviewAndItSendsNeitherTabNorQueryOrFlowIds() = runTest {
+        val answer = """{"success":true,"data":[
+            {"flowId":null,"audienceSize":64,"sheetPeople":22,"matched":21,"level":"PARTIAL","suggested":false,"tie":false},
+            {"flowId":7101,"level":"UNKNOWN","reason":"NO_AUDIENCE","suggested":false,"tie":false},
+            {"flowId":7103,"audienceSize":23,"sheetPeople":22,"matched":20,"level":"STRONG","suggested":true,"tie":true},
+            {"flowId":9999,"level":"NONE","suggested":false,"tie":false}]}"""
+        for (origin in listOf("https://widgets.alllexey.dev", "https://dev.widgets.alllexey.dev.test",
+            "https://dev.widgets.alllexey.dev")) {
+            val harness = LinksBackendHarness(origin) { respondJson(answer) }
+            val repository = repo(folder(), harness.client.links, FakeBackendGate(true))
+            val graph = koinApplication {
+                modules(resourcesModule, module {
+                    single { harness.client }
+                    single { repository }
+                })
+            }
+            try {
+                val matches = graph.koin.get<LinkMatcher>().preview(matan, sheet)
+                if (origin != "https://dev.widgets.alllexey.dev") {
+                    assertTrue(matches.isEmpty())
+                    assertTrue(harness.requests.isEmpty())
+                    continue
+                }
+                val request = harness.requests.single()
+                assertEquals(HttpMethod.Post, request.method)
+                assertEquals("/api/links/match", request.url.encodedPath)
+                assertEquals(
+                    json("""{"subjectId":501,"periodKey":"2026-1","url":"https://docs.google.com/spreadsheets/d/$sheetId"}"""),
+                    request.bodyJson(),
+                )
+                assertEquals(listOf(null, 7101L, 7103L), matches.map { it.flowId })
+                assertEquals(LinkFit.PARTIAL, matches.first().level)
+                assertNull(matches[1].audienceSize)
+                assertNull(matches[1].matched)
+                assertTrue(matches.last().suggested && matches.last().tie)
+            } finally {
+                graph.close()
+            }
+        }
+    }
+
+    @Test fun anUnavailablePreviewNeverBlocksTheEditorOrReachesBackendInDemo() = runTest {
+        val demo = FakeDemoMode()
+        val gate = FakeBackendGate(false, demo)
+        val harness = LinksBackendHarness { respondJson(errorEnvelope("not_found"), HttpStatusCode.NotFound) }
+        val repository = repo(folder(), harness.client.links, gate, demo)
+        val matcher = repository.matcher(harness.client.linksMatch)
+        assertTrue(matcher.preview(matan, sheet).isEmpty())
+        demo.active.value = true
+        val preview = matcher.preview(matan, sheet)
+        assertEquals(7103L, preview.single { it.suggested }.flowId)
+        assertTrue(harness.requests.isEmpty())
+        demo.active.value = false
+        gate.optedIn.value = true
+        assertTrue(matcher.preview(matan, sheet).isEmpty())
+        assertEquals(1, harness.requests.size)
+    }
+
+    @Test fun aPreviewIsCancelledByTheSameSessionCleanerAsLinkReads() = runTest {
+        val entered = CompletableDeferred<Unit>()
+        val harness = LinksBackendHarness {
+            entered.complete(Unit)
+            kotlinx.coroutines.awaitCancellation()
+        }
+        val repository = repo(folder(), harness.client.links, FakeBackendGate(true))
+        val read = async { repository.matcher(harness.client.linksMatch).preview(matan, sheet) }
+        entered.await()
+        repository.clearSessionData()
+        assertTrue(read.await().isEmpty())
+        assertEquals(1, harness.requests.size)
     }
 
     private fun savedAs(id: String) = LinksRemoteFixtures.SAVE_SUBJECT_LINK.replace(ownId, id)

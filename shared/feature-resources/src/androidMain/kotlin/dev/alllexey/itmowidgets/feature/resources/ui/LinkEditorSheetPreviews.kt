@@ -25,6 +25,27 @@ internal class LinkEditorSheetNewPreview {
     fun LinkEditorSheetContent() = EditorPreview(LinkEditorSamples.new)
 }
 
+// Include every option even at 320 dp. A short-window host test exercises the scroll to the warning.
+private const val MATCH_HEIGHT = 1400
+
+internal class LinkEditorSheetMatchAllPreview {
+    @Preview(name = "match-all", heightDp = MATCH_HEIGHT)
+    @Composable
+    fun LinkEditorSheetContent() = EditorPreview(LinkEditorSamples.matchAll)
+}
+
+internal class LinkEditorSheetMatchFlowPreview {
+    @Preview(name = "match-flow", heightDp = MATCH_HEIGHT)
+    @Composable
+    fun LinkEditorSheetContent() = EditorPreview(LinkEditorSamples.matchFlow)
+}
+
+internal class LinkEditorSheetMismatchPreview {
+    @Preview(name = "match-mismatch", heightDp = MATCH_HEIGHT)
+    @Composable
+    fun LinkEditorSheetContent() = EditorPreview(LinkEditorSamples.matchMismatch)
+}
+
 /** An own link shared with one flow. */
 internal class LinkEditorSheetEditPreview {
     @Preview(name = "edit")

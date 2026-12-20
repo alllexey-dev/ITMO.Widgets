@@ -13,7 +13,13 @@ import dev.alllexey.itmowidgets.core.resources.SubjectLinksSnapshot
 import dev.alllexey.itmowidgets.core.resources.SubjectLinksState
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.url.StrictUri
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatcher
+import dev.alllexey.itmowidgets.feature.resources.domain.SharedSheet
 import dev.alllexey.itmowidgets.feature.resources.domain.guessCategory
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +32,7 @@ import kotlin.uuid.Uuid
 class LinkEditorViewModel(
     handle: SavedStateHandle,
     private val repository: SubjectLinksRepository,
+    private val matcher: LinkMatcher,
 ) : ViewModel() {
     private val scope = ResourceScope(checkNotNull(handle[SubjectLinksArgs.SUBJECT_ID]),
         checkNotNull(handle[SubjectLinksArgs.SUBJECT_NAME]), checkNotNull(handle[SubjectLinksArgs.PERIOD_KEY]))
@@ -36,6 +43,8 @@ class LinkEditorViewModel(
     private var prefilled = editedId == null
     private val state = MutableStateFlow(LinkEditorUiState(editing = editedId != null))
     private val eventQueue = EventQueue<LinkEvent>()
+    private var target: SharedSheet? = null
+    private var matching: Job? = null
 
     val uiState: StateFlow<LinkEditorUiState> = state.asStateFlow()
 
@@ -45,25 +54,57 @@ class LinkEditorViewModel(
         viewModelScope.launch {
             repository.observe(scope).collect { links ->
                 val snapshot = (links as? SubjectLinksState.Content)?.snapshot
-                state.update { it.prefilledFrom(snapshot).withOptions(snapshot) }
+                updateDraft { it.prefilledFrom(snapshot).withOptions(snapshot) }
             }
         }
     }
 
     /** The site suggests the category until the user picks one. */
-    fun onUrlChanged(url: String) = state.update {
+    fun onUrlChanged(url: String) = updateDraft {
         it.copy(url = url, urlError = null, category = if (categoryChosen) it.category else guessCategory(url))
     }
 
     fun onCategorySelected(category: LinkCategory) {
         categoryChosen = true
-        state.update { it.copy(category = category) }
+        updateDraft { it.copy(category = category) }
     }
 
     fun onTitleChanged(title: String) = state.update { it.copy(title = title, titleError = null) }
 
-    fun onAudienceSelected(option: LinkAudienceOption) = state.update {
-        if (option in it.options) it.copy(visibility = option.visibility, flowId = option.flowId) else it
+    fun onAudienceSelected(option: LinkAudienceOption) = updateDraft {
+        if (!it.saving && option in it.options && option != it.selected) {
+            it.copy(visibility = option.visibility, flowId = option.flowId, keptAudience = false)
+        } else it
+    }
+
+    fun useSuggestedAudience() {
+        val form = state.value
+        if (form.warning != null) form.suggestion?.let(::onAudienceSelected)
+    }
+
+    fun keepAudience() = state.update {
+        if (!it.saving && it.warning != null) it.copy(keptAudience = true) else it
+    }
+
+    /** The default is private. A suggestion must never turn a pasted URL into a shared link. */
+    private fun updateDraft(change: (LinkEditorUiState) -> LinkEditorUiState) {
+        val next = change(state.value)
+        val sheet = SharedSheet.from(next.url, next.category, next.visibility, next.options.mapNotNull { it.flowId })
+        if (sheet == target) {
+            state.value = next
+            return
+        }
+        matching?.cancel()
+        target = sheet
+        state.value = next.copy(matches = emptyList(), keptAudience = false)
+        if (sheet == null || next.saving) return
+        matching = viewModelScope.launch {
+            // One preview per settled workbook, not per keystroke, tab or audience switch.
+            delay(650)
+            val answer = matcher.preview(scope, sheet)
+            currentCoroutineContext().ensureActive()
+            state.update { it.copy(matches = answer) }
+        }
     }
 
     fun save() {
@@ -78,6 +119,7 @@ class LinkEditorViewModel(
             state.update { it.copy(urlError = urlError, titleError = titleError) }
             return
         }
+        matching?.cancel()
         state.update { it.copy(saving = true) }
         viewModelScope.launch {
             // The flows of the picker go along, so that a moderator can move a FLOW link to another of them.

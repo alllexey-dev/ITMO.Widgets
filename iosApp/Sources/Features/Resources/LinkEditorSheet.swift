@@ -32,7 +32,9 @@ struct LinkEditorSheetView: View {
                 url: Binding(get: { viewModel.uiState.value.url }, set: { viewModel.onUrlChanged(url: $0) }),
                 title: Binding(get: { viewModel.uiState.value.title }, set: { viewModel.onTitleChanged(title: $0) }),
                 pick: { viewModel.onCategorySelected(category: $0) },
-                audience: { viewModel.onAudienceSelected(option: $0) }
+                audience: { viewModel.onAudienceSelected(option: $0) },
+                useSuggested: { viewModel.useSuggestedAudience() },
+                keep: { viewModel.keepAudience() }
             )
             .navigationTitle(Text(verbatim: AppStrings.string(state.editing ? "links_editor_edit" : "links_editor_new")))
             .navigationBarTitleDisplayMode(.inline)
@@ -73,6 +75,8 @@ struct LinkEditorForm: View {
     @Binding var title: String
     var pick: (LinkCategory) -> Void = { _ in }
     var audience: (LinkAudienceOption) -> Void = { _ in }
+    var useSuggested: () -> Void = {}
+    var keep: () -> Void = {}
 
     var body: some View {
         Form {
@@ -114,29 +118,7 @@ struct LinkEditorForm: View {
             } footer: {
                 if let error = state.titleError { Text(verbatim: Self.text(of: error)).foregroundStyle(ItmoColor.error) }
             }
-            Section {
-                let options = state.options
-                // `selected` is one of `options` or the `Private` object, so identity finds it.
-                let selected = options.firstIndex { ($0 as AnyObject) === (state.selected as AnyObject) } ?? 0
-                Picker(selection: Binding(get: { selected }, set: { audience(options[$0]) })) {
-                    ForEach(options.indices, id: \.self) { index in
-                        let texts = Self.texts(of: options[index], premoderation: state.premoderation)
-                        ItmoRowLabel(title: texts.title, subtitle: texts.subtitle).tag(index)
-                    }
-                } label: {
-                    EmptyView()
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
-                .accessibilityIdentifier("link_editor_audiences")
-            } header: {
-                Text(verbatim: AppStrings.string("links_who_sees"))
-            } footer: {
-                if state.options.count == 1 {
-                    Text(verbatim: AppStrings.string("links_connection_required"))
-                        .accessibilityIdentifier("link_editor_connection_hint")
-                }
-            }
+            LinkEditorAudiences(state: state, audience: audience, useSuggested: useSuggested, keep: keep)
         }
         .itmoTint()
         .disabled(state.saving)
@@ -151,6 +133,156 @@ struct LinkEditorForm: View {
         switch error {
         case .urlNotHttps: AppStrings.string("links_invalid_url")
         case .titleTooLong: AppStrings.string("links_title_too_long")
+        }
+    }
+}
+
+/// Keep the native picker when there is no match. A match needs separate tap targets for the warning
+/// beside the chosen option. Neither changing nor keeping the audience submits the form.
+struct LinkEditorAudiences: View {
+    let state: LinkEditorUiState
+    let audience: (LinkAudienceOption) -> Void
+    let useSuggested: () -> Void
+    let keep: () -> Void
+
+    var body: some View {
+        let options = state.options
+        let hints = options.map { state.hint(option: $0) }
+        // `selected` is one of `options` or the `Private` object, so identity finds it.
+        let selected = options.firstIndex { ($0 as AnyObject) === (state.selected as AnyObject) } ?? 0
+        Section {
+            if hints.contains(where: { $0 != nil }) {
+                ForEach(options.indices, id: \.self) { index in
+                    VStack(alignment: .leading, spacing: ItmoSpacing.compact) {
+                        optionRow(options[index], hint: hints[index], chosen: index == selected)
+                        if index == selected, let warning = state.warning {
+                            warningRow(warning)
+                        }
+                    }
+                    .lineLimit(nil)
+                }
+            } else {
+                Picker(selection: Binding(get: { selected }, set: { audience(options[$0]) })) {
+                    ForEach(options.indices, id: \.self) { index in
+                        let texts = Self.texts(of: options[index], premoderation: state.premoderation)
+                        ItmoRowLabel(title: texts.title, subtitle: texts.subtitle).tag(index)
+                    }
+                } label: {
+                    EmptyView()
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                .accessibilityIdentifier("link_editor_audiences")
+            }
+        } header: {
+            if let caption = state.sheetCaption {
+                VStack(alignment: .leading, spacing: ItmoSpacing.related) {
+                    Text(verbatim: AppStrings.string("links_who_sees"))
+                    Text(verbatim: caption.resolved)
+                        .textCase(nil)
+                        .font(.itmo(.bodyMedium))
+                }
+            } else {
+                Text(verbatim: AppStrings.string("links_who_sees"))
+            }
+        } footer: {
+            if state.options.count == 1 {
+                Text(verbatim: AppStrings.string("links_connection_required"))
+                    .accessibilityIdentifier("link_editor_connection_hint")
+            }
+        }
+    }
+
+    private func optionRow(_ option: LinkAudienceOption, hint: LinkAudienceHint?, chosen: Bool) -> some View {
+        let texts = Self.texts(of: option, premoderation: false)
+        let detail = [texts.subtitle, hint?.count?.resolved].compactMap { $0 }.joined(separator: " · ")
+        return Button { audience(option) } label: {
+            HStack(alignment: .firstTextBaseline, spacing: ItmoSpacing.compact) {
+                VStack(alignment: .leading, spacing: ItmoSpacing.related) {
+                    adaptiveLine {
+                        Text(verbatim: texts.title)
+                            .font(.itmo(.bodyLarge, emphasized: hint?.suggested == true))
+                        if let size = hint?.size {
+                            Text(verbatim: size.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+                        }
+                    }
+                    if hint?.verdict != nil || !detail.isEmpty {
+                        adaptiveLine {
+                            if let hint, let verdict = hint.verdict {
+                                Text(verbatim: verdict.resolved)
+                                    .font(.itmo(.labelLarge, emphasized: hint.suggested))
+                                    .foregroundStyle(tone(hint.level).color)
+                            }
+                            if !detail.isEmpty {
+                                Text(verbatim: detail).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    if chosen && state.premoderation && !(option is LinkAudienceOptionPrivate) {
+                        Text(verbatim: AppStrings.string("links_visibility_all_review"))
+                            .font(.itmo(.bodySmall)).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                AppSymbol.check.image
+                    .font(.itmo(.bodyLarge, emphasized: true))
+                    .foregroundStyle(ItmoColor.primary)
+                    .opacity(chosen ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: ItmoMetrics.touchTarget)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+
+    private func warningRow(_ warning: LinkAudienceWarning) -> some View {
+        VStack(alignment: .leading, spacing: ItmoSpacing.related) {
+            Label {
+                Text(verbatim: warning.text.resolved).fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                AppSymbol.error.image.foregroundStyle(ItmoColor.warning).accessibilityHidden(true)
+            }
+            .font(.itmo(.bodyMedium))
+            .accessibilityIdentifier("link_editor_warning")
+            adaptiveLine {
+                if let label = warning.switchLabel {
+                    Button(action: useSuggested) {
+                        Text(verbatim: label.resolved).frame(minHeight: ItmoMetrics.touchTarget).contentShape(.rect)
+                    }
+                    .accessibilityIdentifier("link_editor_use_suggested")
+                }
+                Button(action: keep) {
+                    Text(verbatim: warning.keepLabel.resolved).frame(minHeight: ItmoMetrics.touchTarget).contentShape(.rect)
+                }
+                .font(.itmo(.labelLarge))
+                .accessibilityIdentifier("link_editor_keep")
+            }
+            .buttonStyle(.borderless)
+            .font(.itmo(.labelLarge, emphasized: true))
+            .multilineTextAlignment(.leading)
+        }
+    }
+
+    /// Keep a short pair together, but give each label the full width before wrapping it.
+    private func adaptiveLine<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: ItmoSpacing.content, content: content)
+                .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: ItmoSpacing.related, content: content)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func tone(_ level: LinkFit) -> ItmoTone {
+        switch level {
+        case .strong: .ok
+        case .partial: .warn
+        case .mismatch: .bad
+        case .unknown: .neutral
         }
     }
 

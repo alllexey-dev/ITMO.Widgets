@@ -11,11 +11,23 @@ import dev.alllexey.itmowidgets.core.resources.ResourceScope
 import dev.alllexey.itmowidgets.core.resources.SubjectLink
 import dev.alllexey.itmowidgets.core.resources.SubjectLinkStatus
 import dev.alllexey.itmowidgets.core.resources.SubjectLinksSnapshot
+import dev.alllexey.itmowidgets.feature.resources.domain.AudienceMatch
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
+import dev.alllexey.itmowidgets.feature.resources.domain.SharedSheet
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 /** Links of the demo subjects: the stream's shared links, one of Anna's own and the pin of the period. */
 object DemoSubjectLinks {
+
+    fun match(sheet: SharedSheet): List<AudienceMatch> = buildList {
+        add(AudienceMatch(null, 64, 22, 21, LinkFit.PARTIAL))
+        val suggested = sheet.flowIds.last()
+        sheet.flowIds.forEach { id ->
+            if (id == suggested) add(AudienceMatch(id, 23, 22, 20, LinkFit.STRONG, suggested = true))
+            else add(AudienceMatch(id, 64, 22, 21, LinkFit.PARTIAL))
+        }
+    }
 
     fun snapshot(scope: ResourceScope, now: Instant): SubjectLinksSnapshot {
         val subject = DemoStudy.CURRENT.firstOrNull { it.id == scope.subjectId }

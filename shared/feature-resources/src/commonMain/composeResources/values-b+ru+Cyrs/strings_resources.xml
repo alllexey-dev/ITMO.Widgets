@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <plurals name="links_match_people">
+        <item quantity="one">%1$d человѣкъ</item>
+        <item quantity="few">%1$d человѣка</item>
+        <item quantity="many">%1$d человѣкъ</item>
+        <item quantity="other">%1$d человѣка</item>
+    </plurals>
+    <string name="links_match_approx">≈ %1$s</string>
+    <string name="links_match_sheet_size">Въ таблицѣ: %1$s</string>
+    <string name="links_match_counts">Въ таблицѣ %1$d изъ %2$d</string>
+    <string name="links_match_all_counts">Въ таблицѣ %1$d, всего около %2$d</string>
+    <string name="links_match_strong">Подходитъ</string>
+    <string name="links_match_partial">Частичное совпаденіе</string>
+    <string name="links_match_mismatch">Не похоже</string>
+    <string name="links_match_tied">У нѣсколькихъ потоковъ одинаковый составъ. Подойдётъ «%1$s».</string>
+    <string name="links_match_better">Похоже, это таблица потока «%1$s».</string>
+    <string name="links_match_different">Списокъ въ таблицѣ не похожъ на составъ избранной группы.</string>
+    <string name="links_match_switch">Выбрать потокъ</string>
+    <string name="links_match_switch_all">Выбрать «Всѣ»</string>
+    <string name="links_match_keep">Оставить какъ есть</string>
     <string name="links_visibility_all_review">Послѣ провѣрки</string>
     <string name="links_visibility_flow_review">%1$s · послѣ провѣрки</string>
     <string name="links_status_pending">на провѣркѣ</string>

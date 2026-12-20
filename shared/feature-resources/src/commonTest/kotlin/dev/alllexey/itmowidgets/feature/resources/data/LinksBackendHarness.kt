@@ -15,6 +15,7 @@ import kotlinx.coroutines.sync.withLock
  * recording takes a lock.
  */
 internal class LinksBackendHarness(
+    origin: String = BACKEND_URL,
     private val backend: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
 ) {
     private val lock = Mutex()
@@ -26,7 +27,7 @@ internal class LinksBackendHarness(
         backend(request)
     }
 
-    val client = BackendClient(BACKEND_URL, AccessTokenSource { STORED_BACKEND_ACCESS }, engine)
+    val client = BackendClient(origin, AccessTokenSource { STORED_BACKEND_ACCESS }, engine)
 
     companion object {
         const val BACKEND_URL = "https://backend.test"
