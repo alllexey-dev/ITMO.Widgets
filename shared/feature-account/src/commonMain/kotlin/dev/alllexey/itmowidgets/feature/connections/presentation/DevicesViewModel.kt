@@ -17,6 +17,7 @@ import dev.alllexey.itmowidgets.feature.connections.domain.DevicesRepository
 import dev.alllexey.itmowidgets.feature.connections.domain.ItmoLogin
 import dev.alllexey.itmowidgets.feature.connections.domain.ItmoLogins
 import dev.alllexey.itmowidgets.feature.connections.domain.ItmoLoginsRepository
+import dev.alllexey.itmowidgets.feature.connections.domain.endRevokedLogins
 import dev.alllexey.itmowidgets.shared.feature.account.AccountPlurals
 import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
 import kotlin.time.Duration.Companion.seconds
@@ -90,7 +91,10 @@ class DevicesViewModel(
         itmo = listed.await()
         _uiState.update { it.copy(refreshing = false) }
         render()
-        reconcile()
+        val account = (itmo as? AppResult.Success)?.value as? ItmoLogins.Listed
+        if (answered is AppResult.Success && account != null) {
+            answered.value.endRevokedLogins(devices, logins, account)
+        }
     }
 
     /** A row of an install or another session opens its facts; clients are the host's to open. */
@@ -192,17 +196,6 @@ class DevicesViewModel(
             if (ended is AppResult.Failure && ended.error != AppError.Unauthorized) return ended
         }
         return devices.signOutInstall(install.instanceId)
-    }
-
-    /** Ends the open sessions of revoked clients and tells Backend; a session ITMO.ID no longer lists is ended too. */
-    private suspend fun reconcile() {
-        val listed = (itmo as? AppResult.Success)?.value as? ItmoLogins.Listed ?: return
-        val open = listed.sessions.map { it.sid }.toSet()
-        backend?.connections.orEmpty().filter { it.revokedAt != null && it.itmo != null }.forEach { connection ->
-            val sid = connection.itmo?.sid ?: return@forEach
-            val ended = if (sid in open) logins.end(listOf(sid)) is AppResult.Success else true
-            if (ended) devices.itmoEnded(connection.id)
-        }
     }
 
     private fun render() {
