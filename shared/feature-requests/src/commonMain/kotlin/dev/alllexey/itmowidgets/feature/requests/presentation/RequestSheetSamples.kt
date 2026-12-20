@@ -95,6 +95,13 @@ object RequestSheetSamples {
     val shown: RequestSheetUiState =
         RequestSheetPresenter.present(processed, details, null, null, emptyMap(), time)
 
+    /** Neither the list nor the sheet names the refusal. Only the tag gives the outcome. */
+    val rejected: RequestSheetUiState = RequestSheetPresenter.present(
+        processed.copy(notice = ""),
+        details.copy(statusTag = "rejected", files = details.files.take(1), fields = details.fields.take(3)),
+        null, null, emptyMap(), time,
+    )
+
     /** The application on its way, the ready document failed offline. */
     val downloading: RequestSheetUiState = RequestSheetPresenter.present(
         processed, details, null, downloading = ID.toString(),

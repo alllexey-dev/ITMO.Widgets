@@ -9,6 +9,9 @@
     <string name="requests_filed_updated">Подана %1$s · обновлена %2$s</string>
     <!-- my.itmo gave no status label -->
     <string name="requests_status_unknown">Статус не указан</string>
+    <!-- A final tag in the sheet without a matching label from my.itmo -->
+    <string name="requests_status_rejected">Отклонена</string>
+    <string name="requests_status_processed">Обработана</string>
 
     <!-- States -->
     <string name="requests_empty_title">Заявок нет</string>

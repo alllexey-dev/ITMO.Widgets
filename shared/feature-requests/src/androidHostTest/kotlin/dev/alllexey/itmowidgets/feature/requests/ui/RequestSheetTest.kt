@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -59,6 +60,15 @@ class RequestSheetTest {
         onNodeWithText("Файл\u00A0— в My ITMO", useUnmergedTree = true).performScrollTo().assertExists()
         onNodeWithText("Не заполнено", useUnmergedTree = true).performScrollTo().assertExists()
         assertEquals(7, onAllNodesWithTag(RequestSheetTestTags.FIELD).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun aRefusalWithoutACommentIsReadOnceWithTheHeading() = runComposeUiTest {
+        setContent { ItmoTheme { RequestSheetContent(RequestSheetSamples.rejected, RequestSheetActions()) } }
+
+        onNode(isHeading() and hasText("Справка об обучении") and hasText("Отклонена")).assertExists()
+        onNodeWithText("Отклонена", useUnmergedTree = true).assertExists()
+        onNodeWithText("Обработана", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

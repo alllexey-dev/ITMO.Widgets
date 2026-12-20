@@ -1,7 +1,9 @@
 package dev.alllexey.itmowidgets.feature.requests.presentation
 
+import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.requests.domain.Request
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
+import dev.alllexey.itmowidgets.shared.feature.requests.RequestsStrings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,14 +26,39 @@ class RequestStatusToneTest {
 
     @Test
     fun onlyALeadingRejectionStatementOnAProcessedRequestChangesTheColour() {
-        val refusal = processed.copy(notice = "  ЗАЯВКА&nbsp;ОТКЛОНЕНА: нужна подпись")
-        assertEquals(RequestStatusTone.REJECTED, requestStatusTone(refusal))
-        for (text in listOf("", "Заявка не отклонена", "Если заявка отклонена, обратитесь в офис")) {
-            assertEquals(RequestStatusTone.PROCESSED, requestStatusTone(processed.copy(notice = text)))
+        for (text in listOf(
+            "  ЗАЯВКА&nbsp;ОТКЛОНЕНА: нужна подпись",
+            "Заявка&#160;отклонена&#8211;нужна подпись",
+            "Заявка отклонена, нужна подпись",
+            "Заявка отклонена\u2014нужна подпись",
+            "Заявка отклонена-нет подписи",
+            "Заявка отклонена",
+        )) {
+            assertEquals(RequestStatusTone.REJECTED, requestStatusTone(processed.copy(notice = text)), text)
+        }
+        for (text in listOf(
+            "",
+            "Заявка не отклонена",
+            "Заявка отклонена?",
+            "Если заявка отклонена, обратитесь в офис",
+            "Заявка отклоненачерновик",
+            "Заявка отклонена2",
+            "Заявка отклонена_черновик",
+        )) {
+            assertEquals(RequestStatusTone.PROCESSED, requestStatusTone(processed.copy(notice = text)), text)
         }
         val pending = rejected.copy(statusName = "Принята в обработку")
         assertEquals(RequestStatusTone.PENDING, requestStatusTone(pending))
         assertTrue(pending.isOpen)
+    }
+
+    @Test
+    fun withoutAListOrKnownTagTheSheetsLabelStillDistinguishesTheOutcomes() {
+        val noTag = details.copy(statusTag = "")
+        assertEquals(RequestStatusTone.REJECTED, requestStatusTone(null, noTag))
+        assertEquals(RequestStatusTone.PROCESSED, requestStatusTone(null, noTag.copy(status = " оБраБоТана ")))
+        assertEquals(RequestStatusTone.PENDING, requestStatusTone(null, noTag.copy(status = "Принята в обработку")))
+        assertEquals(RequestStatusTone.PENDING, requestStatusTone(null, noTag.copy(status = "", statusTag = "other")))
     }
 
     @Test
@@ -40,5 +67,19 @@ class RequestStatusToneTest {
         assertEquals(RequestStatusTone.REJECTED, requestStatusTone(processed, details))
         val success = details.copy(status = "Обработана", statusTag = "processed")
         assertEquals(RequestStatusTone.PROCESSED, requestStatusTone(rejected, success))
+    }
+
+    @Test
+    fun aFinalTagUsesOneMatchingLabelOrALocalisedFallback() {
+        val refusal = processed.copy(statusName = "Отклонена")
+        val generic = details.copy(status = "Обработана")
+        assertEquals(UiText.Dynamic("Отклонена"), requestSheetStatus(refusal, generic))
+        assertEquals(UiText.Res(RequestsStrings.requests_status_rejected), requestSheetStatus(processed, generic))
+        val conflict = details.copy(statusTag = "processed")
+        assertEquals(UiText.Res(RequestsStrings.requests_status_processed), requestSheetStatus(refusal, conflict))
+        assertEquals(RequestStatusTone.PROCESSED, requestStatusTone(refusal, conflict))
+        val unknown = details.copy(statusTag = "other", status = "На рассмотрении")
+        assertEquals(UiText.Dynamic("На рассмотрении"), requestSheetStatus(processed, unknown))
+        assertEquals(RequestStatusTone.PENDING, requestStatusTone(processed, unknown))
     }
 }

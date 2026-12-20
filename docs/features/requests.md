@@ -18,13 +18,13 @@ The sheet can say `Отклонена` for the same request.
 case and surrounding whitespace. Otherwise the request stays open, including `Принята в обработку` and unknown
 codes with no label. The count needs only the list, including a stored answer, and never parses office comments.
 
-The status text on screen is always my.itmo's own `status_name`; the app maps no number to a word. An empty label
+The list always shows my.itmo's own `status_name`; the app maps no number to a word. An empty label
 shows `Статус не указан`.
 
 The list and sheet share `RequestStatusTone`. Open requests use the primary colour. Final requests use the success
 colour unless the label is `Отклонена` or the label is `Обработана` and the decoded office comment starts with
-`Заявка отклонена`. These rejections use the error colour (red). The sheet's `rejected` or `processed` tag takes
-precedence when available. This affects only the colour. The list makes no extra requests for details.
+`Заявка отклонена` as whole words, including before a comma or dash. These rejections use the error colour
+(red). The list makes no extra requests for details.
 
 ## Профиль row
 
@@ -56,8 +56,11 @@ fields arrive) titled `Заявка`, over `RequestSheetViewModel` (Android `ui/
 iOS `iosApp/Sources/Features/Requests/RequestSheet.swift`). `RequestSheetPresenter` builds every text. Top to bottom:
 
 1. **Header**: the request's name as a heading, the list's dates line and my.itmo's status in a pill,
-   read as one heading. It comes from the stored list at once; for a request the list lacks
-   (a deep link to an id) the name and status come from my.itmo's answer and there is no dates line.
+   read as one heading. The stored list supplies it at once. The sheet's answer then supplies the status.
+   Its `rejected` or `processed` tag wins over any label or comment. The pill uses a matching label from the
+   sheet or list, otherwise a localized outcome, so a refusal is visible and spoken even without a comment.
+   For a direct link without a list entry, the name and status come from the sheet alone, with no dates line.
+   A missing tag leaves a known label's colour intact but does not change the cancel rule.
    Under it, `Отменить заявку` ([Cancel](#cancel)) while my.itmo's answer says the request is open.
 2. **Комментарий**: the office's comment from the stored list in full, selectable. Hidden without one.
 3. **Файлы**: the request's print files (`print_files` of `GET /api/requests/my/{id}`), with their count. Hidden when
@@ -392,14 +395,16 @@ multiple-choice pickers and a status template's confirmation; the catalog also l
 
 ## Tests
 
-- `RequestStatusToneTest` (`commonTest`): explicit refusals, ambiguous comments and the sheet's final tags.
+- `RequestStatusToneTest` (`commonTest`): refusal boundaries, ambiguous comments, missing tags and conflicts
+  between a final tag and the labels from the list and sheet.
 - `RequestCountTest` (`commonTest`): rejected requests mixed with pending ones, final labels and unknown statuses.
 - `RequestsViewModelTest`, `RequestsProfileEntryTest`, `RequestsDemoGateTest` (`androidHostTest`): the real MyItmoApi
   client over a Ktor `MockEngine` for my.itmo.ru with synthetic fixtures in
   `src/androidHostTest/resources/myitmo/requests/`, a fixed clock and a fake file system. They cover the order, the
   dates, the open rule with an unknown number and an empty label, none, offline from the stored answer with its age,
   an ITMO error and an undecodable answer, a write failure, sign-out (also while a request is on its way) and another
-  account's file; the row with and without a count, before any answer, and its 3-hour refresh.
+  account's file; the row with and without a count, before any answer, and its 3-hour refresh. The list and
+  profile both count two open requests beside two refusals, including from disk offline.
 - `RequestsBellEventsTest` and `RequestsCheckTest` (`androidHostTest`): the diff (baseline, a new label, a new number
   under the same label, a new, gone or otherwise changed request, a lost label), the bell row and its route, and the
   check with the requests' part: one notification per change on the channel `requests`, its own switch (and the
@@ -437,5 +442,6 @@ multiple-choice pickers and a status template's confirmation; the catalog also l
   the list failing then `Проверить ещё раз`, and a status change after a refused cancel still recorded.
   `RequestsDemoGateTest` checks that the demo cancel and catalog send nothing and list no website row.
 - `RequestsScreenTest` (texts, touch targets, a row opening its sheet), `RequestSheetTest` (texts, touch targets,
+  a refusal without a comment read once in the heading,
   a file tap, `Повторить`, the cancel with its question, a refusal and `Проверить ещё раз`), `RequestsScreenshotTest` (baselines in `shared/feature-requests/screenshots/`),
   `RequestsModuleTest`; app `AttachmentFoldersTest` (every folder is a FileProvider path).

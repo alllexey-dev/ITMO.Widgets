@@ -5,6 +5,8 @@
     <string name="requests_filed">Подано %1$s</string>
     <string name="requests_filed_updated">Подано %1$s · обновлено %2$s</string>
     <string name="requests_status_unknown">Безъ отмѣтки</string>
+    <string name="requests_status_rejected">Отклонено</string>
+    <string name="requests_status_processed">Обработано</string>
     <string name="requests_empty_title">Прошеній нѣтъ</string>
     <string name="requests_empty_text">Здѣсь явятся прошенія и справки, поданныя вами въ My ITMO</string>
     <string name="requests_sheet_title">Прошеніе</string>

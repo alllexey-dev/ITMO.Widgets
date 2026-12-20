@@ -94,7 +94,7 @@ class RequestSheetViewModelTest {
     }
 
     @Test
-    fun aRejectedTagChangesTheHeaderColourButKeepsTheListsLabel() = runTest(main.dispatcher) {
+    fun theSheetNamesARefusalEvenWhenTheListOnlySaysProcessed() = runTest(main.dispatcher) {
         harness.details[5003L] = harness.fixture("details.json")
             .replace("processed", "rejected")
             .replace("Обработана", "Отклонена")
@@ -103,9 +103,34 @@ class RequestSheetViewModelTest {
         val state = sheet(5003).uiState.value
         val header = assertNotNull(state.header)
 
-        assertEquals(UiText.Dynamic("Обработана"), header.status)
+        assertEquals(UiText.Dynamic("Отклонена"), header.status)
         assertEquals(RequestStatusTone.REJECTED, header.tone)
         assertNull(state.cancel)
+    }
+
+    @Test
+    fun aDeepLinkWithOnlyARejectedTagNamesTheRefusalAndDoesNotOfferCancellation() = runTest(main.dispatcher) {
+        harness.details[5009L] = harness.fixture("details.json")
+            .replace("processed", "rejected")
+            .replace("Обработана", "")
+
+        val state = sheet(5009).uiState.value
+
+        assertEquals(UiText.Res(RequestsStrings.requests_status_rejected), state.header?.status)
+        assertEquals(RequestStatusTone.REJECTED, state.header?.tone)
+        assertNull(state.notice)
+        assertNull(state.cancel)
+    }
+
+    @Test
+    fun aProcessedLabelWithoutATagDoesNotChangeTheCancellationRule() = runTest(main.dispatcher) {
+        harness.details[5009L] = harness.fixture("details.json").replace("processed", "")
+
+        val state = sheet(5009).uiState.value
+
+        assertEquals(UiText.Dynamic("Обработана"), state.header?.status)
+        assertEquals(RequestStatusTone.PROCESSED, state.header?.tone)
+        assertTrue(state.cancel is RequestCancelUi.Offered)
     }
 
     @Test
