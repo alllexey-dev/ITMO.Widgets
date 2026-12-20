@@ -20,7 +20,7 @@ import kotlin.time.Instant
  * certificate also with a ready file of its own id.
  */
 internal object DemoRequests {
-    /** A made-up status number of a request in work; any number but [RequestStatus.PROCESSED] counts as open. */
+    /** A made-up status number for a request in work. */
     private const val IN_WORK = 900
 
     /** The print file id of the processed certificate's ready document: another id than any request's. */

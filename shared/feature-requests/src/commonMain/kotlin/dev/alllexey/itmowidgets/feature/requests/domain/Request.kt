@@ -20,25 +20,20 @@ data class Request(
     val updatedAt: Instant,
 ) {
     /** See [RequestStatus.isOpen]. */
-    val isOpen: Boolean get() = RequestStatus.isOpen(status)
+    val isOpen: Boolean get() = RequestStatus.isOpen(status, statusName)
 }
 
 /**
- * What the app knows of my.itmo's numeric request statuses. my.itmo publishes no dictionary: the one value seen live
- * is 1, `Обработана` (the request sheet's tag `processed`); other numbers exist and differ by request type.
- *
- * A request is open while its status is not known to be final, so an unknown number counts as open rather than being
- * guessed done. The cost of an unknown final status (a rejected request, say) is a count one too high until its
- * number is added to [FINAL]; the other way round would hide a request the office has not handled yet.
+ * my.itmo can list a rejected request as `Обработана` with a number other than [PROCESSED].
+ * Match whole labels only. Unknown statuses stay open so a pending request is never hidden.
  */
 object RequestStatus {
-    /** `Обработана`: the office has handled the request; checked live on every request of one account. */
     const val PROCESSED = 1
 
-    /** Statuses known to be final. Add a number here only after it is seen live with a final tag. */
-    private val FINAL = setOf(PROCESSED)
+    private val finalLabels = setOf("обработана", "отклонена")
 
-    fun isOpen(status: Int): Boolean = status !in FINAL
+    fun isOpen(status: Int, statusName: String): Boolean =
+        status != PROCESSED && statusName.trim().lowercase() !in finalLabels
 }
 
 /**

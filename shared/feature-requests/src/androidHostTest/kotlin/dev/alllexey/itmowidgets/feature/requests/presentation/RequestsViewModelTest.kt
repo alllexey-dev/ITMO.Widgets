@@ -72,7 +72,7 @@ class RequestsViewModelTest {
     }
 
     @Test
-    fun onlyAProcessedStatusIsFinalAndEveryOtherNumberCountsAsOpen() = runTest(main.dispatcher) {
+    fun aProcessedRequestAloneLeavesNoOpenCount() = runTest(main.dispatcher) {
         harness.answers("my-processed.json")
 
         val state = viewModel().also { advanceUntilIdle() }.uiState.value

@@ -11,15 +11,12 @@ The code is the `:shared:feature-requests` module; the spec is issue #592 (the l
 
 ## Open requests
 
-my.itmo publishes no dictionary of the numeric `status` of a request. The one value seen live is 1, `Обработана`
-(the request sheet's tag `processed`, every request of one account checked on 2026-12-14); other numbers exist and
-differ by request type.
+my.itmo can list a rejected request as `Обработана` with a different number from the usual `PROCESSED` (1).
+The sheet can say `Отклонена` for the same request.
 
-**Rule:** a request is open while its status is not known to be final (`RequestStatus.isOpen`). Known final statuses
-are `RequestStatus.FINAL`, today only `PROCESSED` (1). An unknown number counts as open rather than being guessed
-done: the cost of an unknown final status (a rejected request, say) is a count one too high until its number is
-added to `FINAL`, while guessing the other way would hide a request the office has not handled. Add a number only
-after it is seen live with a final tag (`processed` or `rejected` in `getMyRequest`).
+`RequestStatus.isOpen` treats code 1 or an exact `status_name` of `Обработана` or `Отклонена` as final, ignoring
+case and surrounding whitespace. Otherwise the request stays open, including `Принята в обработку` and unknown
+codes with no label. The count needs only the list, including a stored answer, and never parses office comments.
 
 The status text on screen is always my.itmo's own `status_name`; the app maps no number to a word. An empty label
 shows `Статус не указан`.
@@ -390,6 +387,7 @@ multiple-choice pickers and a status template's confirmation; the catalog also l
 
 ## Tests
 
+- `RequestCountTest` (`commonTest`): rejected requests mixed with pending ones, final labels and unknown statuses.
 - `RequestsViewModelTest`, `RequestsProfileEntryTest`, `RequestsDemoGateTest` (`androidHostTest`): the real MyItmoApi
   client over a Ktor `MockEngine` for my.itmo.ru with synthetic fixtures in
   `src/androidHostTest/resources/myitmo/requests/`, a fixed clock and a fake file system. They cover the order, the
