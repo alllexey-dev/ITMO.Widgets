@@ -126,6 +126,7 @@ per-user access; a Backend before the agents opened also answered 403 to a user 
    navigation goes through `isSignInCallback`; the callback is caught before it loads and goes to `onSignInCallback`,
    where `ClientSignInImpl` exchanges the code. Tokens of another ISU end at once (`logout`) and say «Это другой
    аккаунт ИТМО». The session's end comes from ITMO.ID, else the sign-in plus 90 days.
+   Without a session id the app asks ITMO.ID to end the new login and stops before approval.
 
    With `itmo:sso` on, the host reads `KEYCLOAK_IDENTITY` from the isolated store when it catches the callback,
    before the store goes (`SigningIn.readIdentity`): Android the profile's `getCookieManager().getCookie(
@@ -189,7 +190,10 @@ per-user access; a Backend before the agents opened also answered 403 to a user 
   Switching accounts does.
 
 The link, the PKCE secrets, the client's tokens and its `KEYCLOAK_IDENTITY` live only in memory, with redacted
-`toString`s, and are never logged; the saved state keeps the pasted text.
+`toString`s. The link field, including text not submitted yet, is not saved.
+Android restores the sheet without the scan or app-link return action. It ignores
+older saved links and clears the old text field. A new scan or paste is needed
+after process death, not after a recomposition.
 
 ### Why no code
 

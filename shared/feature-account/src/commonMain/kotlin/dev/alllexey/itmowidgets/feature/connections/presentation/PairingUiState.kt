@@ -5,7 +5,9 @@ import dev.alllexey.itmowidgets.core.text.UiText
 /** «Подключить устройство» (UX spec section 5). */
 sealed interface PairingUiState {
     /** Scan or paste a link; [error] says why the last one was not taken. */
-    data class Input(val text: String = "", val error: UiText? = null) : PairingUiState
+    data class Input(val text: String = "", val error: UiText? = null) : PairingUiState {
+        override fun toString() = "Input(redacted)"
+    }
 
     data object Opening : PairingUiState
 
@@ -48,7 +50,9 @@ sealed interface PairingUiState {
         val title: UiText,
         val readIdentity: Boolean = false,
         val busy: Boolean = false,
-    ) : PairingUiState
+    ) : PairingUiState {
+        override fun toString() = "SigningIn(redacted)"
+    }
 
     data object Sending : PairingUiState
 

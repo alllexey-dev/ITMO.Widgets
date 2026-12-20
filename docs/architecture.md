@@ -145,7 +145,8 @@ to detents. `AppTab` is the tab model of both platforms: the five tabs in bar or
 Спорт, Профиль; `HOME` is Сегодня and the start tab, `ME` Профиль) with each tab's label key and icons.
 `EntryRouteParser` turns widget, shortcut, notification and App Link intents
 into routes; `RouteQueue` holds one until the session and the first-run flow
-allow it.
+allow it. A [pairing](features/connections.md) route keeps its link and return
+action in memory only. Restoring a saved queue or stack opens an empty sheet.
 
 - **Android.** One activity, `MainActivity`, hosts the Navigation 3 shell in
   `app/src/main/java/dev/alllexey/itmowidgets/app/shell/`: `AppShell` (one

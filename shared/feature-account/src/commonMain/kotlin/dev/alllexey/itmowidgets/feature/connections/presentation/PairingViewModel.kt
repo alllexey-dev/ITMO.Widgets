@@ -67,7 +67,7 @@ import kotlinx.coroutines.launch
  * link that came as an App Link, the registry's https `returnUrl` opens once and the result offers it again.
  */
 class PairingViewModel(
-    private val handle: SavedStateHandle,
+    handle: SavedStateHandle,
     private val pairing: PairingRepository,
     private val signIn: ClientSignIn,
     private val sealer: PairingSealer,
@@ -77,7 +77,12 @@ class PairingViewModel(
     private val sessions: SessionRepository,
     private val appScope: CoroutineScope,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow<PairingUiState>(PairingUiState.Input(handle[KEY_TEXT] ?: ""))
+    init {
+        // Drop text saved by an older version, including partial and unsubmitted links.
+        handle.remove<String>("pairing_text")
+    }
+
+    private val _uiState = MutableStateFlow<PairingUiState>(PairingUiState.Input())
     val uiState: StateFlow<PairingUiState> = _uiState.asStateFlow()
     private var job: Job? = null
 
@@ -97,7 +102,6 @@ class PairingViewModel(
 
     fun onTextChanged(text: String) {
         if (_uiState.value !is PairingUiState.Input) return
-        handle[KEY_TEXT] = text
         _uiState.value = PairingUiState.Input(text)
     }
 
@@ -122,7 +126,6 @@ class PairingViewModel(
             _uiState.value = current.copy(error = UiText.Res(AccountStrings.pair_link_unknown))
             return
         }
-        handle[KEY_TEXT] = ""
         fromAppLink = appLink
         open(parsed)
     }
@@ -662,8 +665,4 @@ class PairingViewModel(
         ),
         next = next,
     )
-
-    private companion object {
-        const val KEY_TEXT = "pairing_text"
-    }
 }

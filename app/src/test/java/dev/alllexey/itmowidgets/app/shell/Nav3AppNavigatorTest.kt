@@ -31,6 +31,19 @@ class Nav3AppNavigatorTest {
     }
 
     @Test
+    fun theSavedStackKeepsThePairingSheetButNotTheLink() {
+        val route = AppRoutes.Pairing("https://example.org/pair#synthetic-secret", appLink = true)
+        navigator.open(route)
+        val saver = Nav3AppNavigator.saver()
+
+        val saved = checkNotNull(with(saver) { SaverScope { true }.save(navigator) })
+
+        assertEquals(route, navigator.state.floating.last())
+        assertFalse("synthetic-secret" in saved)
+        assertEquals(AppRoutes.Pairing(), saver.restore(saved)?.state?.floating?.last())
+    }
+
+    @Test
     fun anIgnoredOpenChangesNothingAndCallsNobody() {
         var refusals = 0
         navigator.guard = { OpenDecision.IGNORE }

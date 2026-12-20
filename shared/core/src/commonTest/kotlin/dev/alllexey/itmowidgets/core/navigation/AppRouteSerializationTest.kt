@@ -13,6 +13,7 @@ import kotlinx.serialization.modules.subclass
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -32,6 +33,19 @@ class AppRouteSerializationTest {
         RouteSamples.all.forEach { route ->
             assertEquals(route, json.decodeFromString(APP_ROUTE, json.encodeToString(APP_ROUTE, route)), "$route")
         }
+    }
+
+    @Test
+    fun restoringAPairingNeverReplaysTheScannedLinkOrTheReturnAction() {
+        val link = "https://example.org/pair#synthetic-secret"
+        val route = AppRoutes.Pairing(link, appLink = true)
+        val encoded = json.encodeToString(APP_ROUTE, route)
+        assertFalse("synthetic-secret" in encoded)
+        assertEquals(AppRoutes.Pairing(), json.decodeFromString(APP_ROUTE, encoded))
+        assertEquals(link, route.link)
+        val legacy = json.encodeToString(APP_ROUTE, AppRoutes.Pairing()).dropLast(1) +
+            ""","link":"$link","appLink":true}"""
+        assertEquals(AppRoutes.Pairing(), json.decodeFromString(APP_ROUTE, legacy))
     }
 
     @Test

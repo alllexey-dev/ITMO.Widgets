@@ -68,10 +68,7 @@ val connectionsDataModule = module {
     single<BellSource>(connectionsQualifier) { ConnectionsBellSource(get(), get(), get(), get()) }
 }
 
-/**
- * «Устройства», a client, the pairing sheet and the account deletion; the pairing link field survives in the
- * `SavedStateHandle`.
- */
+/** Devices, a client, the pairing sheet and the account deletion. Pairing input lives only in the ViewModel. */
 val connectionsModule = module {
     viewModelOf(::DevicesViewModel)
     viewModelOf(::ConnectedClientViewModel)

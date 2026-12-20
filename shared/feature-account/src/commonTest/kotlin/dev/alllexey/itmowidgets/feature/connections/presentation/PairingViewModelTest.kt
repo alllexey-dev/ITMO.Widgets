@@ -75,8 +75,36 @@ class PairingViewModelTest {
     @AfterTest
     fun tearDown() = main.reset()
 
-    private fun TestScope.viewModel() =
-        PairingViewModel(SavedStateHandle(), pairing, signIn, sealer, devices, logins, FixedAcademicTime(), sessions, backgroundScope)
+    private fun TestScope.viewModel(handle: SavedStateHandle = SavedStateHandle()) =
+        PairingViewModel(handle, pairing, signIn, sealer, devices, logins, FixedAcademicTime(), sessions, backgroundScope)
+
+    @Test
+    fun pastedTextLivesOnlyInTheOpenFormEvenIfItIsNotSubmittedOrIsInvalid() = runTest(main.dispatcher) {
+        val saved = SavedStateHandle()
+        val current = viewModel(saved)
+        current.onTextChanged(PairingVectors.LINK)
+        assertEquals(PairingVectors.LINK, assertIs<PairingUiState.Input>(current.uiState.value).text)
+        assertTrue(saved.keys().isEmpty())
+        current.onTextChanged("invalid:${PairingVectors.LINK}")
+        current.submit()
+        assertNotNull(assertIs<PairingUiState.Input>(current.uiState.value).error)
+        assertTrue(saved.keys().isEmpty())
+        assertEquals(PairingUiState.Input(), viewModel(saved).uiState.value)
+    }
+
+    @Test
+    fun aPastedLinkFromAnOlderSavedStateIsDropped() = runTest(main.dispatcher) {
+        val restored = SavedStateHandle(mapOf("pairing_text" to PairingVectors.LINK, "other" to true))
+        assertEquals(PairingUiState.Input(), viewModel(restored).uiState.value)
+        assertEquals(setOf("other"), restored.keys())
+    }
+
+    @Test
+    fun neitherThePastedLinkNorTheLoginPageAppearInStateDescriptions() {
+        assertFalse(PairingVectors.LINK in PairingUiState.Input(PairingVectors.LINK).toString())
+        val signingIn = PairingUiState.SigningIn("https://example.org/?state=test-state", "test-agent", UiText.Dynamic("Title"))
+        assertFalse("test-state" in signingIn.toString())
+    }
 
     @Test
     fun textThatIsNoPairingLinkStaysWithAHint() = runTest(main.dispatcher) {

@@ -151,7 +151,10 @@ class ClientSignInImpl(
                 logout(step.oidcClient, tokens)
                 return ClientSignInResult.OtherAccount
             }
-            val sid = tokens.sessionId ?: return ClientSignInResult.Failed(AppError.Unauthorized)
+            val sid = tokens.sessionId ?: run {
+                logout(step.oidcClient, tokens)
+                return ClientSignInResult.Failed(AppError.Unauthorized)
+            }
             val identity = if (withIdentity) {
                 identity(identityCookie, sid) ?: run {
                     // The user granted the cookie: a pairing without it is not what they approved.
