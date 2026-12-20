@@ -103,9 +103,9 @@ type only and ignored; payloads above 4 KB (`FcmPayloadDispatcher.MAX_PAYLOAD_BY
 Each sport queue push with an `attempt` key leaves one report per pushed lesson (Backend's
 [sport automation contract](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/contracts/sport-automation.md#attempt-reports);
 `POST /api/sport/attempts/report`,
-`SportAttemptReportRequest`). The report does not make a My ITMO booking. It is diagnostic only until the
-[server update](sport.md#after-the-server-update); after that, Backend also uses it to time retries and a
-`BOOKED` report can close the reporting owner's matching queue entry.
+`SportAttemptReportRequest`). The report does not make a My ITMO booking. Since 1.25.0 Backend
+uses reports for [retry timing](sport.md#retry-timing) and a `BOOKED` report can close the reporting
+owner's matching queue entry. A missing report does not end an entry early.
 
 - Fields: `attempt` as received, `lessonId`, `outcome`, `reason`, `receivedAt` (Firebase handed the message over, or
   the iOS extension's `didReceive`), `startedAt` (the push's work began), `finishedAt` (MyITMO's answer or the decision

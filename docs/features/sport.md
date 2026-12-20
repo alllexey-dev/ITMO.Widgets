@@ -141,13 +141,11 @@ of times Backend will ask a phone or agent to try one queue entry.
   undo that usage. Retries do not consume another slot. When a positive quota is used up, `SportAutoSignFlow`
   presents `nextAvailableAt` as an estimate. With `limit = 0` it says new auto entries are disabled and gives no
   date. Leaving an existing queue or joining a real lesson's free queue needs no auto quota.
-- **Before [Backend PR #94](https://github.com/alllexey-dev/itmo-widgets-backend/pull/94) rolls out**, Backend
-  checks places once per minute and alternates the bound-auto and free queues. A queue entry normally has up to
-  10 attempts, at least 15 minutes apart. Updating the app alone does not change this.
 
-### After the server update
+### Retry timing
 
-Backend waits 3 seconds after each limits pass (on a My ITMO failure: 3, 6, 12, 24, 48, then 60 seconds until
+Since Backend 1.25.0 the [scheduler](https://github.com/alllexey-dev/itmo-widgets-backend/pull/94)
+waits 3 seconds after each limits pass (on a My ITMO failure: 3, 6, 12, 24, 48, then 60 seconds until
 success). Both queues run on each successful pass. Each can reserve up to the number of available places per
 lesson; a committed attempt counts even if delivery fails. Limits-based reconciliation of unresolved forecasts
 runs at most once per minute. Neither a reservation nor a push guarantees a place.
@@ -165,10 +163,10 @@ A push retry waits at least 5 minutes if any iPhone of the account can receive a
 An accepted `BOOKED` report for a push satisfies only its owner's matching queue entry and lesson, without waiting
 for booking sync. It cannot satisfy a new entry made after cancellation.
 
-New entries get a ceiling of 50 attempts. Existing entries keep their stored ceiling. After five consecutive
-push attempts with no report from any device, Backend stops once at least 2 minutes have passed since the fifth
-reservation. It checks every minute even when the lesson stays full, and before reserving another attempt.
-A report, an agent attempt or a gap in history breaks the unanswered run.
+New entries allow up to 50 attempts. Existing entries keep their stored limit (normally 10).
+[Missing reports](https://github.com/alllexey-dev/itmo-widgets-backend/pull/105) do not end an entry
+early. Even if the phone is offline or runs a version without reports, it remains eligible after
+the normal interval, subject to the deadline and attempt limit. Polling alone costs no attempts.
 
 ## Another user's sport
 
