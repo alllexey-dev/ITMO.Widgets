@@ -139,6 +139,25 @@ interface ItmoLoginsRepository {
     suspend fun end(sids: List<String>): AppResult<Unit>
 }
 
+/**
+ * Use only a list read after revocation. A renewal can win between the confirmation dialog
+ * and the revoke response. ITMO.ID's list can lag, so absence is not a logout receipt.
+ */
+internal suspend fun Devices.endRevokedLogins(
+    devices: DevicesRepository,
+    logins: ItmoLoginsRepository,
+    listed: ItmoLogins.Listed,
+    only: Uuid? = null,
+) {
+    val phone = listed.ownSid?.takeIf { it.isNotBlank() } ?: return
+    for (client in connections) {
+        if (client.revokedAt == null || only != null && client.id != only) continue
+        val sid = client.itmo?.sid?.takeIf { it.isNotBlank() } ?: continue
+        if (sid == phone || installs.any { it.sid == sid } || connections.any { it.revokedAt == null && it.itmo?.sid == sid }) continue
+        if (logins.end(listOf(sid)) is AppResult.Success) devices.itmoEnded(client.id)
+    }
+}
+
 /** Why a client's ITMO sign-in needs the user: [Closed] (closed, ended or missing) or [Ending] within 7 days. */
 sealed interface SignInAlert {
     data object Closed : SignInAlert

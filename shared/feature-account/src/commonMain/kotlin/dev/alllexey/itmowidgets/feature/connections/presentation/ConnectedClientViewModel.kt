@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.feature.connections.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.result.valueOrNull
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
@@ -15,6 +16,7 @@ import dev.alllexey.itmowidgets.feature.connections.domain.ItmoGrants
 import dev.alllexey.itmowidgets.feature.connections.domain.ItmoLogins
 import dev.alllexey.itmowidgets.feature.connections.domain.ItmoLoginsRepository
 import dev.alllexey.itmowidgets.feature.connections.domain.SignInAlert
+import dev.alllexey.itmowidgets.feature.connections.domain.endRevokedLogins
 import dev.alllexey.itmowidgets.feature.connections.domain.hasItmoSignIn
 import dev.alllexey.itmowidgets.feature.connections.domain.holdsItmo
 import dev.alllexey.itmowidgets.feature.connections.domain.signInAlert
@@ -213,9 +215,10 @@ class ConnectedClientViewModel(
                     it.copy(busy = false, confirm = null, message = result.error.toUiText())
                 }
                 is AppResult.Success -> {
-                    // Best effort: a failure here leaves the session to «Устройства»' reconciliation.
-                    connection.itmo?.sid?.let { sid ->
-                        if (logins.end(listOf(sid)) is AppResult.Success) devices.itmoEnded(connection.id)
+                    // Revoke first. A failed follow-up leaves the login for Devices to reconcile.
+                    val listed = itmo as? ItmoLogins.Listed
+                    if (listed != null && connection.client != ClientType.WEB) {
+                        devices.refresh().valueOrNull()?.endRevokedLogins(devices, logins, listed, only = connection.id)
                     }
                     _uiState.update { it.copy(busy = false, confirm = null, closed = true) }
                 }
@@ -231,6 +234,7 @@ class ConnectedClientViewModel(
         val known = devices.devices.value ?: return
         val connection = known.connections.firstOrNull { it.id == uuid && it.revokedAt == null }
         if (connection == null) {
+            if (pending == Pending.REVOKE && _uiState.value.busy) return
             if (!_uiState.value.closed) _uiState.update { it.copy(loading = false, gone = true) }
             return
         }

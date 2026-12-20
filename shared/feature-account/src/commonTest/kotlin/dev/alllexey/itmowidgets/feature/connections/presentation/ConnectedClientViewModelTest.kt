@@ -106,6 +106,7 @@ class ConnectedClientViewModelTest {
         val model = viewModel()
         advanceUntilIdle()
 
+        devices.next = Devices(listOf(Samples.agent(revokedAt = Instant.parse("2026-10-08T11:00:00Z"))), emptyList())
         model.askRevoke()
         assertNotNull(model.uiState.value.confirm)
         model.revoke()
@@ -114,6 +115,65 @@ class ConnectedClientViewModelTest {
         assertTrue("revoke ${Samples.agentId}" in devices.calls)
         assertEquals(listOf(listOf("sid-agent")), logins.ended)
         assertTrue("ended ${Samples.agentId}" in devices.calls)
+        assertTrue(model.uiState.value.closed)
+    }
+
+    @Test
+    fun aLoginRenewedJustBeforeRevocationIsEndedInsteadOfTheOldCachedOne() = runTest(main.dispatcher) {
+        val model = viewModel()
+        advanceUntilIdle()
+        devices.calls.clear()
+        model.askRevoke()
+        val revoked = Samples.agent(sid = "replacement", revokedAt = Instant.parse("2026-10-08T11:00:00Z"))
+        val other = Samples.agent(id = Samples.revokedId, sid = "unrelated", revokedAt = revoked.revokedAt)
+        devices.next = Devices(listOf(revoked, other), emptyList())
+        model.confirm()
+        advanceUntilIdle()
+
+        assertEquals(listOf("revoke ${Samples.agentId}", "refresh", "ended ${Samples.agentId}"), devices.calls)
+        assertEquals(listOf(listOf("replacement")), logins.ended)
+        assertTrue(model.uiState.value.closed)
+    }
+
+    @Test
+    fun revocationDoesNotReportLogoutWithoutAFreshRevokedLogin() = runTest(main.dispatcher) {
+        val model = viewModel()
+        advanceUntilIdle()
+        devices.calls.clear()
+        devices.next = null
+        model.revoke()
+        advanceUntilIdle()
+
+        assertEquals(listOf("revoke ${Samples.agentId}", "refresh"), devices.calls)
+        assertTrue(logins.ended.isEmpty())
+        assertTrue(model.uiState.value.closed)
+    }
+
+    @Test
+    fun aWebDisconnectHasNoItmoCleanup() = runTest(main.dispatcher) {
+        val model = viewModel(Samples.webId.toString())
+        advanceUntilIdle()
+        devices.calls.clear()
+        model.revoke()
+        advanceUntilIdle()
+
+        assertEquals(listOf("revoke ${Samples.webId}"), devices.calls)
+        assertTrue(logins.ended.isEmpty())
+        assertTrue(model.uiState.value.closed)
+    }
+
+    @Test
+    fun revocationWithoutTheCookieStillTakesEffectImmediately() = runTest(main.dispatcher) {
+        logins.answer = AppResult.Success(ItmoLogins.NoCookie)
+        val model = viewModel()
+        advanceUntilIdle()
+        devices.calls.clear()
+        model.askRevoke()
+        model.confirm()
+        advanceUntilIdle()
+
+        assertEquals(listOf("revoke ${Samples.agentId}"), devices.calls)
+        assertTrue(logins.ended.isEmpty())
         assertTrue(model.uiState.value.closed)
     }
 

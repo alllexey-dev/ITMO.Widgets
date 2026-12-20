@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.feature.connections.presentation
 
 import dev.alllexey.itmowidgets.core.connections.SignInLabel
 import dev.alllexey.itmowidgets.core.connections.ThisPhone
+import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.testing.FakeBackendGate
 import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
@@ -147,6 +148,43 @@ class DevicesViewModelTest {
 
         assertTrue(listOf("sid-revoked") in logins.ended)
         assertTrue("ended ${Samples.revokedId}" in devices.calls)
+    }
+
+    @Test
+    fun aLaggingItmoListIsNotProofThatTheRevokedLoginEnded() = runTest(main.dispatcher) {
+        logins.answer = AppResult.Success(ItmoLogins.Listed(emptyList(), "sid-phone"))
+        logins.endFailure = AppError.Network
+        val model = viewModel()
+        advanceUntilIdle()
+        assertFalse("ended ${Samples.revokedId}" in devices.calls)
+
+        logins.endFailure = null
+        model.refresh()
+        advanceUntilIdle()
+        assertTrue(listOf("sid-revoked") in logins.ended)
+        assertTrue("ended ${Samples.revokedId}" in devices.calls)
+    }
+
+    @Test
+    fun anInconsistentRevokedRowCannotEndADevicesOrLiveClientsLogin() = runTest(main.dispatcher) {
+        val blocked = listOf("sid-phone", "sid-gone", "sid-agent").map { sid ->
+            Samples.agent(id = Uuid.random(), revokedAt = revoked.revokedAt, sid = sid)
+        }
+        devices.next = backend.copy(connections = backend.liveConnections + blocked)
+        viewModel()
+        advanceUntilIdle()
+        assertTrue(logins.ended.isEmpty())
+        assertFalse(devices.calls.any { it.startsWith("ended ") })
+    }
+
+    @Test
+    fun aPreviousDeviceListCannotTriggerLogoutAfterAFailedRefresh() = runTest(main.dispatcher) {
+        devices.state.value = backend
+        devices.failure = AppError.Network
+        viewModel()
+        advanceUntilIdle()
+        assertTrue(logins.ended.isEmpty())
+        assertFalse("ended ${Samples.revokedId}" in devices.calls)
     }
 
     @Test
