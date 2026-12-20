@@ -166,8 +166,12 @@ extension XCTestCase {
         column: UInt = #column
     ) {
         for appearance in appearances {
+            guard let scene = SnapshotMatrix.hostScene() else {
+                XCTFail("No window scene connected to the snapshot host", file: file, line: line)
+                return
+            }
             let image = SnapshotMatrix.renderInWindow(
-                view, appearance, width: width, height: height, settle: settle, waitForSheet: waitForSheet
+                view, appearance, scene: scene, width: width, height: height, settle: settle, waitForSheet: waitForSheet
             )
             assertSnapshot(
                 of: image,
@@ -192,15 +196,25 @@ extension SnapshotMatrix {
     /// of the same window (up to 0.03 % on the CI runner); 0.1 % of the pixels may differ, less than a short label.
     static let windowPrecision: Float = 0.999
 
+    // On a cold launch XCTest can run the first test before UIKit connects the host scene.
+    @MainActor
+    static func hostScene() -> UIWindowScene? {
+        let deadline = Date(timeIntervalSinceNow: 5)
+        repeat {
+            if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+                return scene
+            }
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+        } while deadline.timeIntervalSinceNow > 0
+        return nil
+    }
+
     /// `view` in a window above the host app, in `appearance`, drawn with its system chrome.
     @MainActor
     static func renderInWindow<V: View>(
-        _ view: V, _ appearance: SnapshotAppearance, width: CGFloat, height: CGFloat?, settle: TimeInterval,
-        waitForSheet: Bool
+        _ view: V, _ appearance: SnapshotAppearance, scene: UIWindowScene, width: CGFloat, height: CGFloat?,
+        settle: TimeInterval, waitForSheet: Bool
     ) -> UIImage {
-        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
-            preconditionFailure("the snapshot tests run hosted in the app, which has a window scene")
-        }
         let themed = view
             .environment(\.locale, Locale(identifier: "ru_RU"))
             .environment(\.dynamicTypeSize, appearance.dynamicTypeSize)

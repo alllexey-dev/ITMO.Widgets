@@ -111,7 +111,7 @@ class LinkEditorActions(
     val onSave: () -> Unit = {},
     val onUseSuggestedAudience: () -> Unit = {},
     val onKeepAudience: () -> Unit = {},
-    val onRetryMatch: () -> Unit = {},
+    val onRequestMatch: () -> Unit = {},
 )
 
 object LinkEditorSheetTestTags {
@@ -159,7 +159,7 @@ fun LinkEditorSheetRoute(
             onSave = viewModel::save,
             onUseSuggestedAudience = viewModel::useSuggestedAudience,
             onKeepAudience = viewModel::keepAudience,
-            onRetryMatch = viewModel::retryMatch,
+            onRequestMatch = viewModel::requestMatch,
         )
     }
     LinkEditorSheetContent(state, actions, modifier)
@@ -234,26 +234,30 @@ fun LinkEditorSheetContent(
 
 @Composable
 private fun AudienceStatus(state: LinkEditorUiState, actions: LinkEditorActions) {
-    val caption = state.sheetCaption ?: return
+    val caption = state.sheetCaption
+    val action = state.matchActionLabel
+    if (caption == null && action == null) return
     FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = ItmoTheme.spacing.screenMargin),
         horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (state.checkingAudience) ItmoActivityIndicator()
-            Text(
-                caption.asString(),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = ItmoTheme.colorScheme.onSurfaceVariant,
-                style = ItmoTheme.typography.bodyMedium,
-            )
+        if (caption != null) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (state.checkingAudience) ItmoActivityIndicator()
+                Text(
+                    caption.asString(),
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    color = ItmoTheme.colorScheme.onSurfaceVariant,
+                    style = ItmoTheme.typography.bodyMedium,
+                )
+            }
         }
-        state.retryLabel?.let { label ->
-            TextButton(onClick = actions.onRetryMatch) { Text(label.asString()) }
+        if (action != null) {
+            TextButton(onClick = actions.onRequestMatch) { Text(action.asString()) }
         }
     }
 }

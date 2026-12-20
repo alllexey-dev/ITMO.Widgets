@@ -1,7 +1,6 @@
 package dev.alllexey.itmowidgets.feature.resources.domain
 
 import dev.alllexey.itmowidgets.core.resources.LinkCategory
-import dev.alllexey.itmowidgets.core.resources.LinkVisibility
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -14,17 +13,16 @@ class SharedSheetTest {
     private val drive = "https://drive.google.com/open?id=$id"
     private val flows = listOf(7101L, 7102L)
 
-    @Test fun onlyPeopleSheetsWithASharedAudienceAreEligible() {
-        assertNull(SharedSheet.from(sheet, LinkCategory.SCORES, LinkVisibility.PRIVATE, flows))
-        assertNull(SharedSheet.from(sheet, LinkCategory.SCORES, LinkVisibility.ALL, emptyList()))
-        assertNull(SharedSheet.from(sheet, null, LinkVisibility.ALL, flows))
-        assertNull(SharedSheet.from(sheet, LinkCategory.NOTES, LinkVisibility.FLOW, flows))
-        assertNull(SharedSheet.from(drive, LinkCategory.QUEUE, LinkVisibility.FLOW, flows))
+    @Test fun onlyPeopleSheetsWithAvailableFlowsAreEligible() {
+        assertNull(SharedSheet.from(sheet, LinkCategory.SCORES, emptyList()))
+        assertNull(SharedSheet.from(sheet, null, flows))
+        assertNull(SharedSheet.from(sheet, LinkCategory.NOTES, flows))
+        assertNull(SharedSheet.from(drive, LinkCategory.QUEUE, flows))
 
-        val target = assertNotNull(SharedSheet.from(sheet, LinkCategory.QUEUE, LinkVisibility.FLOW, flows))
+        val target = assertNotNull(SharedSheet.from(sheet, LinkCategory.QUEUE, flows))
         assertEquals(id, target.sheetId)
         assertEquals(flows, target.flowIds)
-        assertEquals(target, SharedSheet.from(drive, LinkCategory.SCORES, LinkVisibility.ALL, flows))
+        assertEquals(target, SharedSheet.from(drive, LinkCategory.SCORES, flows))
         assertFalse(id in target.toString())
     }
 
@@ -36,7 +34,7 @@ class SharedSheetTest {
             sheet.replace("google.com", "google.com.example.org"),
             sheet.replace(id, "a".repeat(129)),
         )) {
-            assertNull(SharedSheet.from(invalid, LinkCategory.SCORES, LinkVisibility.ALL, flows))
+            assertNull(SharedSheet.from(invalid, LinkCategory.SCORES, flows))
         }
     }
 }

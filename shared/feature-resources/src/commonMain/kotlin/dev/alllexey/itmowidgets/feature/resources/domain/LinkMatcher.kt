@@ -2,22 +2,17 @@ package dev.alllexey.itmowidgets.feature.resources.domain
 
 import dev.alllexey.itmowidgets.core.resources.GoogleSheetUrl
 import dev.alllexey.itmowidgets.core.resources.LinkCategory
-import dev.alllexey.itmowidgets.core.resources.LinkVisibility
 import dev.alllexey.itmowidgets.core.resources.ResourceScope
 import dev.alllexey.itmowidgets.core.url.StrictUri
 
-/** Only shared sheets are eligible. Retain neither the pasted URL nor its query or fragment. */
+/** A public sheet to compare with the available flows, not a choice to publish the link. */
 @ConsistentCopyVisibility
 data class SharedSheet private constructor(val sheetId: String, val flowIds: List<Long>) {
     override fun toString(): String = "SharedSheet(flows=${flowIds.size})"
 
-    /** A private draft can keep an earlier check of the same workbook, but cannot start one. */
-    fun stillApplies(url: String, category: LinkCategory?, flows: List<Long>): Boolean =
-        flows == flowIds && workbookId(url, category) == sheetId
-
     companion object {
-        fun from(url: String, category: LinkCategory?, visibility: LinkVisibility, flowIds: List<Long>): SharedSheet? {
-            if (visibility == LinkVisibility.PRIVATE || flowIds.isEmpty()) return null
+        fun from(url: String, category: LinkCategory?, flowIds: List<Long>): SharedSheet? {
+            if (flowIds.isEmpty()) return null
             return SharedSheet(workbookId(url, category) ?: return null, flowIds)
         }
 

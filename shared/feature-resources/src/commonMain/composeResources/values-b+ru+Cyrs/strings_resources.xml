@@ -9,6 +9,7 @@
     <string name="links_match_approx">≈ %1$s</string>
     <string name="links_match_checking">Свѣряемъ списки… Можно сохранить</string>
     <string name="links_match_retry">Повторить</string>
+    <string name="links_match_compare">Свѣрить съ потоками</string>
     <string name="links_match_timeout">Таблица не успѣла загрузиться. Ссылку можно сохранить.</string>
     <string name="links_match_unavailable">Не удалось свѣрить списки. Ссылку можно сохранить.</string>
     <string name="links_match_private">Таблица недоступна безъ входа въ Google.</string>

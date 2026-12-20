@@ -35,5 +35,5 @@ internal fun LinkEditorViewModel.pasteClipboardLink(context: Context) {
     if (uiState.value.url.isNotEmpty()) return
     val text = context.clipboardText()?.trim() ?: return
     if (text.any(Char::isWhitespace) || !HttpsNavigationPolicy.isNavigable(text)) return
-    onUrlChanged(text)
+    prefillClipboardUrl(text)
 }

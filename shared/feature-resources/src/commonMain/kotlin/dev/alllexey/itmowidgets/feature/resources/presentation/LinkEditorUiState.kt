@@ -70,6 +70,8 @@ data class LinkEditorUiState(
     val matches: List<AudienceMatch> = emptyList(),
     val keptAudience: Boolean = false,
     val checkingAudience: Boolean = false,
+    /** A passive prefill stays local until the user asks for a comparison or picks an audience. */
+    val offerPreview: Boolean = false,
 ) {
     val canSave: Boolean get() = url.isNotBlank() && category != null && !saving
     val selected: LinkAudienceOption get() = options.firstOrNull { it.visibility == visibility && it.flowId == flowId }
@@ -78,9 +80,10 @@ data class LinkEditorUiState(
     private val issue: LinkMatchIssue?
         get() = if (matches.any { it.matched != null }) null else matches.firstNotNullOfOrNull { it.issue }
 
-    val retryLabel: UiText?
+    val matchActionLabel: UiText?
         get() {
-            if (saving || checkingAudience || visibility == LinkVisibility.PRIVATE) return null
+            if (saving || checkingAudience) return null
+            if (offerPreview) return UiText.Res(ResourcesStrings.links_match_compare)
             return when (issue) {
                 LinkMatchIssue.TIMEOUT, LinkMatchIssue.UNAVAILABLE -> UiText.Res(ResourcesStrings.links_match_retry)
                 else -> null

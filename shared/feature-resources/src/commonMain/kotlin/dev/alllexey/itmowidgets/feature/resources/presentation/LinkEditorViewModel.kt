@@ -45,6 +45,8 @@ class LinkEditorViewModel(
     private val eventQueue = EventQueue<LinkEvent>()
     private var target: SharedSheet? = null
     private var matching: Job? = null
+    // Opening the form can prefill an address without the user having pasted anything.
+    private var passiveAddress = true
 
     val uiState: StateFlow<LinkEditorUiState> = state.asStateFlow()
 
@@ -59,8 +61,18 @@ class LinkEditorViewModel(
         }
     }
 
+    /** Android prefills the clipboard on first focus. This is not a request to check that URL. */
+    fun prefillClipboardUrl(url: String) {
+        if (passiveAddress && editedId == null && state.value.url.isEmpty()) setUrl(url)
+    }
+
+    fun onUrlChanged(url: String) {
+        passiveAddress = false
+        setUrl(url)
+    }
+
     /** The site suggests the category until the user picks one. */
-    fun onUrlChanged(url: String) = updateDraft {
+    private fun setUrl(url: String) = updateDraft {
         it.copy(url = url, urlError = null, category = if (categoryChosen) it.category else guessCategory(url))
     }
 
@@ -71,10 +83,11 @@ class LinkEditorViewModel(
 
     fun onTitleChanged(title: String) = state.update { it.copy(title = title, titleError = null) }
 
-    fun onAudienceSelected(option: LinkAudienceOption) = updateDraft {
-        if (!it.saving && option in it.options && option != it.selected) {
-            it.copy(visibility = option.visibility, flowId = option.flowId, keptAudience = false)
-        } else it
+    fun onAudienceSelected(option: LinkAudienceOption) {
+        val form = state.value
+        if (form.saving || option !in form.options || option == form.selected) return
+        passiveAddress = false
+        updateDraft { it.copy(visibility = option.visibility, flowId = option.flowId, keptAudience = false) }
     }
 
     fun useSuggestedAudience() {
@@ -86,30 +99,30 @@ class LinkEditorViewModel(
         if (!it.saving && it.warning != null) it.copy(keptAudience = true) else it
     }
 
-    fun retryMatch() {
-        if (state.value.retryLabel != null) updateDraft(retry = true) { it }
+    fun requestMatch() {
+        if (state.value.matchActionLabel == null) return
+        passiveAddress = false
+        updateDraft(immediate = true) { it }
     }
 
     /** The default is private. A suggestion must never turn a pasted URL into a shared link. */
-    private fun updateDraft(retry: Boolean = false, change: (LinkEditorUiState) -> LinkEditorUiState) {
+    private fun updateDraft(immediate: Boolean = false, change: (LinkEditorUiState) -> LinkEditorUiState) {
         val next = change(state.value)
         val flows = next.options.mapNotNull { it.flowId }
-        val sheet = SharedSheet.from(next.url, next.category, next.visibility, flows)
-        // Switching to only me before the debounce expires must not send anything. Once sent,
-        // the check covers all rows; keep it even while none of those rows is selected.
-        val keepCheck = next.visibility == LinkVisibility.PRIVATE && (next.checkingAudience || next.matches.isNotEmpty()) &&
-            target?.stillApplies(next.url, next.category, flows) == true
-        if (!retry && (sheet == target || keepCheck)) {
-            state.value = next
+        val candidate = SharedSheet.from(next.url, next.category, flows)
+        val offer = candidate != null && passiveAddress && next.visibility == LinkVisibility.PRIVATE
+        val sheet = candidate.takeUnless { offer }
+        if (!immediate && sheet == target) {
+            state.value = next.copy(offerPreview = offer)
             return
         }
         matching?.cancel()
         target = sheet
-        state.value = next.copy(matches = emptyList(), keptAudience = false, checkingAudience = false)
+        state.value = next.copy(matches = emptyList(), keptAudience = false, checkingAudience = false, offerPreview = offer)
         if (sheet == null || next.saving) return
         matching = viewModelScope.launch {
             // One preview per settled workbook, not per keystroke, tab or audience switch.
-            if (!retry) delay(MATCH_DEBOUNCE_MS)
+            if (!immediate) delay(MATCH_DEBOUNCE_MS)
             state.update { it.copy(checkingAudience = true) }
             val answer = matcher.preview(scope, sheet)
             currentCoroutineContext().ensureActive()
