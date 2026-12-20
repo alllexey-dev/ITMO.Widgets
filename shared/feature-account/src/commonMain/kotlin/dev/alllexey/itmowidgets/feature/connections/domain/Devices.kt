@@ -5,6 +5,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /** A connected client's type; [OTHER] is an `app` client or one this version does not know. */
@@ -130,7 +131,7 @@ sealed interface ItmoLogins {
 /** The account's ITMO.ID sessions through the phone's own cookie; refused in the demo session. */
 interface ItmoLoginsRepository {
     /** The last successful listing, kept in memory so Профиль counts what «Устройства» showed. */
-    val lastListed: StateFlow<ItmoLogins.Listed?>
+    val lastListed: Flow<ItmoLogins.Listed?>
 
     suspend fun list(): AppResult<ItmoLogins>
 

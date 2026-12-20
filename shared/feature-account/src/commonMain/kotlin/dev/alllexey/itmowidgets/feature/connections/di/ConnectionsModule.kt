@@ -4,6 +4,7 @@ import dev.alllexey.itmoapi.itmoid.ItmoIdSessions
 import dev.alllexey.itmowidgets.core.bell.BellSource
 import dev.alllexey.itmowidgets.core.connections.AgentChanges
 import dev.alllexey.itmowidgets.core.connections.DevicesOverview
+import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
 import dev.alllexey.itmowidgets.feature.connections.data.AccountDeletionImpl
 import dev.alllexey.itmowidgets.feature.connections.data.ClientSignInImpl
 import dev.alllexey.itmowidgets.feature.connections.data.DevicesOverviewImpl
@@ -48,6 +49,7 @@ val connectionsDataModule = module {
     single { ItmoIdSessions(get(), get()) }
     singleOf(::ItmoOidcClients)
     singleOf(::DevicesRepositoryImpl) { bind<DevicesRepository>() }
+    single<SessionDataCleaner>(named("devices")) { get<DevicesRepositoryImpl>() }
     single<AgentChanges> {
         val devices = get<DevicesRepository>().devices
         AgentChanges {
@@ -58,6 +60,7 @@ val connectionsDataModule = module {
     }
     singleOf(::PairingRepositoryImpl) { bind<PairingRepository>() }
     singleOf(::ItmoLoginsRepositoryImpl) { bind<ItmoLoginsRepository>() }
+    single<SessionDataCleaner>(named("itmo-logins")) { get<ItmoLoginsRepositoryImpl>() }
     singleOf(::ClientSignInImpl) { bind<ClientSignIn>() }
     singleOf(::AccountDeletionImpl) { bind<AccountDeletion>() }
     singleOf(::PairingSealer)

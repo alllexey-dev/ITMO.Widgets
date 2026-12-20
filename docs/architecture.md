@@ -224,6 +224,8 @@ never enforces privacy on its behalf.
 
 `SharedPreferences` is not used. Every store of user-scoped data implements
 `SessionDataCleaner`; sign-out and an account change run every cleaner.
+This includes the two in-memory [Devices](features/connections.md) lists.
+Responses to reads started in an earlier session cannot repopulate them.
 Stored names (files, DataStore keys, worker names, intent actions, channel
 ids, component class names) outlive app updates: `StableIdentifiersTest`
 (Android) and `iosApp/Tests/UnitTests/StableIdentifiersTests.swift` (iOS) pin

@@ -14,6 +14,8 @@ publication or deployment.
   stay local. Disconnecting the last agent clears the server copy. See [sheet scores](docs/features/sheet-scores.md#sync-boundary).
 - The phone picks up a newly claimed agent after the pairing screen closes. Sheet edits reuse the
   last server reply. A quick disconnect also withdraws the first upload once it is confirmed.
+- On Android and iOS, a slow list request no longer undoes a pairing, permission change or
+  disconnection on the Devices screen. Signing out clears both device and login lists.
 
 - Pairing and Devices now understand optional agent checks. Existing connections keep their permissions.
   The shared client mirrors the private sheet settings, link audience preview, agent check and sport

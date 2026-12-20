@@ -7,13 +7,12 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.result.appResultOf
 import dev.alllexey.itmowidgets.core.session.ItmoIdCookies
+import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
 import dev.alllexey.itmowidgets.core.session.SessionTokenStore
 import dev.alllexey.itmowidgets.feature.connections.domain.ItmoLogin
 import dev.alllexey.itmowidgets.feature.connections.domain.ItmoLogins
 import dev.alllexey.itmowidgets.feature.connections.domain.ItmoLoginsRepository
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /**
@@ -27,11 +26,15 @@ class ItmoLoginsRepositoryImpl(
     private val tokens: SessionTokenStore,
     private val demo: DemoMode,
     private val dispatchers: AppDispatchers,
-) : ItmoLoginsRepository {
-    private val last = MutableStateFlow<ItmoLogins.Listed?>(null)
-    override val lastListed: StateFlow<ItmoLogins.Listed?> = last.asStateFlow()
+) : ItmoLoginsRepository, SessionDataCleaner {
+    private val snapshot = DeviceSnapshot<ItmoLogins>()
+    override val lastListed = snapshot.values.map { it as? ItmoLogins.Listed }
 
-    override suspend fun list(): AppResult<ItmoLogins> = call {
+    override suspend fun clearSessionData() = snapshot.clear()
+
+    override suspend fun list(): AppResult<ItmoLogins> = snapshot.read { fetch() }
+
+    private suspend fun fetch(): AppResult<ItmoLogins> = call {
         val bearer = profileToken() ?: return@call ItmoLogins.NoCookie
         val listed = sessions.list(bearer).map {
             ItmoLogin(
@@ -44,11 +47,20 @@ class ItmoLoginsRepositoryImpl(
                 mobile = it.mobile,
             )
         }
-        ItmoLogins.Listed(listed, IdTokenClaims.sid(tokens.getIdToken())).also { last.value = it }
+        ItmoLogins.Listed(listed, IdTokenClaims.sid(tokens.getIdToken()))
     }
 
     override suspend fun end(sids: List<String>): AppResult<Unit> {
         if (sids.isEmpty()) return AppResult.Success(Unit)
+        return snapshot.change({ endSessions(sids) }) {
+            when (this) {
+                ItmoLogins.NoCookie -> this
+                is ItmoLogins.Listed -> copy(sessions = sessions.filterNot { it.sid in sids })
+            }
+        }
+    }
+
+    private suspend fun endSessions(sids: List<String>): AppResult<Unit> {
         val bearer = when (val token = call { profileToken() }) {
             is AppResult.Failure -> return token
             is AppResult.Success -> token.value ?: return AppResult.Failure(AppError.Unauthorized)
