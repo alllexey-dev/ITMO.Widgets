@@ -19,6 +19,23 @@ update, not that the account reached the device limit.
 
 ## Delivery recovery
 
+`AgentDeliverySealer` is the isolated phone-side codec for
+[ADR 0051](../adr/0051-agent-session-renewal.md). It accepts a fresh,
+separate agent login, not the current phone or agent session. The
+signed payload binds the pairing and connection, owner, approval,
+new delivery id and version, issue time and the single allowed item.
+The existing HPKE sender seals it to the agent.
+
+The test path `AgentPairingPins.approveWithSender` binds a new phone
+signer to the scanned QR. Only a fresh, matching registration lets
+`pin` store the signer with that pairing in `SecureStore`. The app
+does not retry the same approval with a different key. On a subsequent
+`sealDelivery`, the owner, installation, server, registration, device
+list and current receipt must agree. A missing or invalid record cannot
+sign. Revocation and sign-out retire the local pin. These entry points
+require the dev origin and an explicit test adapter. Neither the signer
+nor the resulting request is installed in the app graph.
+
 `AgentDeliveryRecovery` is part of the disabled pilot, not the app graph. It neither signs in
 nor publishes an offer. `recover` reads the owner's delivery receipt and a fresh devices list.
 While the offer is pending it leaves both logins alone. `cancel` targets only the pending

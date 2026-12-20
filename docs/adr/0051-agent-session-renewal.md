@@ -30,6 +30,25 @@ grant set. Do not reuse the QR message context. A long-lived pairing key
 does not provide forward secrecy for stored offers; limit the lifetime
 and end unused sessions. Never log offers, keys or credentials.
 
+**Sender binding.** A new retained pairing has its own P-256 signing
+key on the phone. The encrypted protocol-2 QR bundle carries only its
+public key as `deliverySender` (DER SubjectPublicKeyInfo, unpadded
+base64url). Ordinary QR bundles omit this field. Keep the private part
+in the phone's protected store with the pairing, only after confirming
+the fresh registration. Do not recover it from the server. The agent stores the
+verified phone key and its own HPKE recipient inside the protected
+agent login record. A missing key requires a new pairing, not an
+unauthenticated offer or a key supplied by Backend.
+
+For the pilot, HPKE uses the QR suite with separate context bytes:
+UTF-8 `itmo-widgets agent delivery v1`, zero, the lowercase hyphenated
+connection UUID, zero, and the lowercase hyphenated pairing UUID.
+The plaintext is a JSON object with two unpadded base64url strings.
+`payload` holds the signed UTF-8 JSON bytes. `signature` is a DER ECDSA
+signature with SHA-256 over the context, a zero byte and those exact
+payload bytes. The agent verifies the original bytes, not a reconstruction.
+Only a single My ITMO refresh item is supported by this pilot.
+
 The [Backend slot](https://github.com/alllexey-dev/itmo-widgets-backend/pull/101)
 holds one pending offer for at most seven days, never past session expiry.
 Fetching is repeatable. Keep the old login while the agent is unavailable.

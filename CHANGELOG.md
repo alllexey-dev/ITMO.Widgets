@@ -35,7 +35,8 @@ publication or deployment.
   The shared client mirrors the private sheet settings, link audience preview, agent check and sport
   refusal messages, and the disabled session delivery pilot. No sign-in or credentials are sent by this change.
 - The [agent renewal pilot](docs/features/connections.md#delivery-recovery) now handles lost replies
-  and cancellation racing an acknowledgement in shared tests. The apps still renew by QR.
+  and cancellation racing an acknowledgement in shared tests. A paired phone can sign and seal
+  a test offer. Normal QR messages are unchanged and the apps still renew by QR.
 - Disconnecting a client ends the login that was current at revocation, not a stale one from the screen.
   A missing ITMO.ID listing alone no longer counts as confirmation of logout.
 
