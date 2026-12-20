@@ -83,7 +83,9 @@ sheet, a screen or the report closes itself first.
   A chosen flow no longer offered falls back to
   `PRIVATE`; without the connection only `PRIVATE`. A save passes the picker's
   flows to `SubjectLinksRepository.save` as `flowOptions`. The new link's UUID survives
-  process death, so a retried save reaches the same link.
+  process death, so a retried save reaches the same link. Choosing an audience
+  or either suggestion action takes focus out of the text fields on both platforms.
+  A preview arriving while the user is typing does not dismiss the keyboard.
 - `LinkActionsSheetRoute` (long press): open, author profile (ISU above 0,
   `navigator.openUserProfile`), copy, `Мои баллы` for a Google Sheet of any
   author (`GoogleSheetUrl.parse`, opens `AppRoutes.SheetScores`, see

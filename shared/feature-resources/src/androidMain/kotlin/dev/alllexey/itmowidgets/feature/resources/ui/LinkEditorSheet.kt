@@ -37,6 +37,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -376,6 +377,7 @@ private fun CategoryChips(selected: LinkCategory?, url: String, onSelect: (LinkC
  */
 @Composable
 private fun AudienceRows(state: LinkEditorUiState, actions: LinkEditorActions) {
+    val focus = LocalFocusManager.current
     val selected = state.selected
     val hasHints = state.options.any { state.hint(it) != null }
     Column(
@@ -393,7 +395,10 @@ private fun AudienceRows(state: LinkEditorUiState, actions: LinkEditorActions) {
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = ItmoTheme.spacing.touchTarget)
-                    .selectable(option == selected, role = Role.RadioButton) { actions.onAudienceSelected(option) }
+                    .selectable(option == selected, role = Role.RadioButton) {
+                        focus.clearFocus()
+                        actions.onAudienceSelected(option)
+                    }
                     .padding(horizontal = ItmoTheme.spacing.related, vertical = ItmoTheme.spacing.related),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -451,6 +456,7 @@ private fun MatchedAudienceText(title: String, subtitle: String?, hint: LinkAudi
 /** These actions only change the choice or dismiss the hint. Save remains the sole publishing action. */
 @Composable
 private fun AudienceWarning(warning: LinkAudienceWarning, actions: LinkEditorActions, enabled: Boolean) {
+    val focus = LocalFocusManager.current
     val target = remember { BringIntoViewRequester() }
     LaunchedEffect(warning) { target.bringIntoView() }
     ItmoCard(
@@ -466,11 +472,23 @@ private fun AudienceWarning(warning: LinkAudienceWarning, actions: LinkEditorAct
         )
         ButtonRow(spacing = ItmoTheme.spacing.related) {
             warning.switchLabel?.let { label ->
-                TonalButton(onClick = actions.onUseSuggestedAudience, enabled = enabled) {
+                TonalButton(
+                    onClick = {
+                        focus.clearFocus()
+                        actions.onUseSuggestedAudience()
+                    },
+                    enabled = enabled,
+                ) {
                     Text(label.asString(), textAlign = TextAlign.Center)
                 }
             }
-            TextButton(onClick = actions.onKeepAudience, enabled = enabled) {
+            TextButton(
+                onClick = {
+                    focus.clearFocus()
+                    actions.onKeepAudience()
+                },
+                enabled = enabled,
+            ) {
                 Text(warning.keepLabel.asString(), textAlign = TextAlign.Center)
             }
         }

@@ -60,6 +60,50 @@ final class ReviewsLinksUITests: XCTestCase {
         XCTAssertTrue(element(app, "recordbook.subject").exists, "the page is still under the editor")
     }
 
+    func testChooseWhoSeesASheetBeforeSaving() {
+        let app = XCUIApplication.itmo()
+        app.launch()
+        openAlgorithms(app)
+        element(app, "subject.addLink").tap()
+        let editor = element(app, "resources.linkEditor")
+        XCTAssertTrue(editor.waitForExistence(timeout: stepTimeout))
+        let url = element(app, "link_editor_url")
+        url.tap()
+        url.typeText("https://docs.google.com/spreadsheets/d/SyntheticSheetForVisibility123/edit")
+        app.buttons[Self.scoresCategory].firstMatch.tap()
+
+        let use = element(app, "link_editor_use_suggested")
+        let keep = element(app, "link_editor_keep")
+        XCTAssertFalse(use.exists, "a private draft has no audience suggestion")
+        let all = labelled(app, "Все")
+        for _ in 0..<3 where !all.isHittable { editor.swipeUp() }
+        XCTAssertTrue(all.waitForExistence(timeout: stepTimeout), "audience picker")
+        all.tap()
+        XCTAssertTrue(use.waitForExistence(timeout: stepTimeout))
+        XCTAssertTrue(waitForAbsence(app.keyboards.firstMatch), "picking an audience frees the screen for the suggestion")
+        editor.swipeUp()
+        XCTAssertTrue(keep.waitForExistence(timeout: stepTimeout))
+        attachScreenshot(named: "sheet-match-all")
+        keep.tap()
+        XCTAssertTrue(waitForAbsence(use))
+        let everybody = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Все")).firstMatch
+        XCTAssertTrue(everybody.isSelected)
+        let practice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "АИСД ФИКТ 2.1")).firstMatch
+        XCTAssertTrue(practice.waitForExistence(timeout: stepTimeout))
+        practice.tap()
+        XCTAssertTrue(practice.isSelected)
+        everybody.tap()
+        XCTAssertTrue(use.waitForExistence(timeout: stepTimeout))
+        use.tap()
+        XCTAssertTrue(waitForAbsence(use))
+        XCTAssertTrue(practice.isSelected)
+        XCTAssertTrue(editor.exists)
+        attachScreenshot(named: "sheet-match-practice")
+        element(app, "link_editor_save").tap()
+        XCTAssertTrue(message(app, Self.demoUnavailable).waitForExistence(timeout: stepTimeout))
+        XCTAssertTrue(editor.exists)
+    }
+
     func testALinksReportIsAFormOverItsActions() {
         let app = XCUIApplication.itmo()
         app.launch()

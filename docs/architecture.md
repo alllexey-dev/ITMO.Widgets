@@ -148,6 +148,11 @@ into routes; `RouteQueue` holds one until the session and the first-run flow
 allow it. A [pairing](features/connections.md) route keeps its link and return
 action in memory only. Restoring a saved queue or stack opens an empty sheet.
 
+Keyboard focus stays in the platform view. For example, the
+[link editor](features/resources.md#sheets) clears input focus on an audience
+action using Compose's focus manager or SwiftUI's `FocusState`. The shared
+model can deliver new suggestions without interrupting typing.
+
 - **Android.** One activity, `MainActivity`, hosts the Navigation 3 shell in
   `app/src/main/java/dev/alllexey/itmowidgets/app/shell/`: `AppShell` (one
   `NavDisplay` over `ShellBackStack`, a back stack per tab), `Nav3AppNavigator`
