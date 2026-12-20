@@ -217,7 +217,8 @@ extension SnapshotMatrix {
         window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(appearance.dynamicTypeSize)
         window.frame = CGRect(x: 0, y: 0, width: width, height: height ?? screenHeight)
         window.rootViewController = host
-        window.makeKeyAndVisible()
+        // A snapshot needs to be visible, not the keyboard or scene focus. Leave the host key.
+        window.isHidden = false
         defer {
             // Takes the window and its presentations down before the next test, so nothing outlives the test.
             host.dismiss(animated: false)

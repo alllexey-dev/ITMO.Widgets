@@ -228,8 +228,13 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   then deletes the app, so each run starts with notifications unasked. Nothing
   else resets that answer, so `FirstRunUITests`, which asserts the dialog,
   sorts before `NotificationTapUITests`, which only answers it.
-- Window snapshots (`assertScreenAppearances`) draw with UIKit animations off:
-  a presented sheet is already where it ends, however slow the runner.
+- Window snapshots (`assertScreenAppearances`) draw with UIKit animations off.
+  The snapshot window is visible above the app without requesting keyboard
+  focus for each appearance. The host app keeps its key window.
+- `WidgetSnapshotsTests` starts the pass sheet's shared model in the app's
+  graph to exercise the App Group files and the widget timeline. It does
+  not need a second window or a brightness change. `QrPassUITests` checks
+  that the real sheet opens, displays the demo code, refreshes and closes.
 - Snapshots draw spinners with the still `StillSpinnerStyle`, since the system
   spinner keeps turning with animations off. A sheet's content does not inherit
   the style from its presenter, so a window test of a sheet sets it inside the
