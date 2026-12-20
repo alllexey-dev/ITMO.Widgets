@@ -21,6 +21,11 @@ codes with no label. The count needs only the list, including a stored answer, a
 The status text on screen is always my.itmo's own `status_name`; the app maps no number to a word. An empty label
 shows `Статус не указан`.
 
+The list and sheet share `RequestStatusTone`. Open requests use the primary colour. Final requests use the success
+colour unless the label is `Отклонена` or the label is `Обработана` and the decoded office comment starts with
+`Заявка отклонена`. These rejections use the error colour (red). The sheet's `rejected` or `processed` tag takes
+precedence when available. This affects only the colour. The list makes no extra requests for details.
+
 ## Профиль row
 
 `RequestsProfileEntrySource` contributes `Заявки и справки` to Профиль through `core/profile/ProfileEntrySource`
@@ -37,8 +42,8 @@ my.itmo again once; a failure keeps the stored answer and its count.
 - The title carries `2 в работе` while a request is open.
 - One group of rows, **newest filed first** (`createdAt` descending, then the larger id). Each row: the request's
   name; `Подана 12 ноября`, or `Подана 1 декабря · обновлена 3 декабря` when my.itmo changed it on a later day
-  (dates in Moscow, the year only outside the current one); my.itmo's status in a pill, primary while open, success
-  when final; the office's comment, with character references decoded (`htmlText`). Android previews up to two
+  (dates in Moscow, the year only outside the current one); my.itmo's status in a pill and the office's comment
+  with character references decoded (`htmlText`). Android previews up to two
   lines and keeps the full comment in the sheet and accessibility text. iOS shows it in full.
 - A row is one element for TalkBack and VoiceOver; a tap opens the request's sheet. The row draws no chevron.
 - States: loading (no stored answer yet); `Заявок нет` for none; `Не удалось загрузить` with the error and `Повторить`
@@ -50,8 +55,8 @@ my.itmo again once; a failure keeps the stored answer and its count.
 fields arrive) titled `Заявка`, over `RequestSheetViewModel` (Android `ui/RequestSheet.kt` and `RequestSheetRoute.kt`,
 iOS `iosApp/Sources/Features/Requests/RequestSheet.swift`). `RequestSheetPresenter` builds every text. Top to bottom:
 
-1. **Header**: the request's name as a heading, the list's dates line and my.itmo's status in a pill (primary while
-   open, success when final), read as one heading. It comes from the stored list at once; for a request the list lacks
+1. **Header**: the request's name as a heading, the list's dates line and my.itmo's status in a pill,
+   read as one heading. It comes from the stored list at once; for a request the list lacks
    (a deep link to an id) the name and status come from my.itmo's answer and there is no dates line.
    Under it, `Отменить заявку` ([Cancel](#cancel)) while my.itmo's answer says the request is open.
 2. **Комментарий**: the office's comment from the stored list in full, selectable. Hidden without one.
@@ -387,6 +392,7 @@ multiple-choice pickers and a status template's confirmation; the catalog also l
 
 ## Tests
 
+- `RequestStatusToneTest` (`commonTest`): explicit refusals, ambiguous comments and the sheet's final tags.
 - `RequestCountTest` (`commonTest`): rejected requests mixed with pending ones, final labels and unknown statuses.
 - `RequestsViewModelTest`, `RequestsProfileEntryTest`, `RequestsDemoGateTest` (`androidHostTest`): the real MyItmoApi
   client over a Ktor `MockEngine` for my.itmo.ru with synthetic fixtures in

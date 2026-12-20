@@ -43,8 +43,9 @@ internal object RequestSheetPresenter {
         // what is known now instead of the stale status.
         val gone = cancelUi is RequestCancelUi.Cancelled && request == null
         return RequestSheetUiState(
-            header = header(request, details, time)
-                ?.let { if (gone) it.copy(status = UiText.Res(RequestsStrings.requests_cancelled), open = false) else it },
+            header = header(request, details, time)?.let {
+                if (gone) it.copy(status = UiText.Res(RequestsStrings.requests_cancelled), tone = RequestStatusTone.PROCESSED) else it
+            },
             cancel = if (gone) (cancelUi as RequestCancelUi.Cancelled).copy(pill = false) else cancelUi,
             notice = request?.let(RequestsPresenter::notice),
             cancelQuestion = if (asking) question(request, details) else null,
@@ -120,9 +121,14 @@ internal object RequestSheetPresenter {
             name = request.name.trim(),
             dates = RequestsPresenter.dates(request, time),
             status = RequestsPresenter.status(request.statusName),
-            open = request.isOpen,
+            tone = requestStatusTone(request, details),
         )
-        details != null -> RequestHeader(details.name, null, RequestsPresenter.status(details.status), details.isOpen)
+        details != null -> RequestHeader(
+            name = details.name,
+            dates = null,
+            status = RequestsPresenter.status(details.status),
+            tone = requestStatusTone(null, details),
+        )
         else -> null
     }
 

@@ -30,6 +30,7 @@ import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestRow
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestStatusTone
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsContent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsUiState
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
@@ -142,7 +143,7 @@ private fun Request(row: RequestRow, onClick: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                StatusPill(row.status.asString(), tone = if (row.open) Tone.Primary else Tone.Success)
+                StatusPill(row.status.asString(), tone = row.tone.pillTone())
                 Text(row.dates.asString(), style = ItmoTheme.typography.bodySmall, color = ItmoTheme.colorScheme.onSurfaceVariant)
             }
             row.notice?.let { notice ->
@@ -157,6 +158,12 @@ private fun Request(row: RequestRow, onClick: () -> Unit) {
         },
         onClick = onClick,
     )
+}
+
+internal fun RequestStatusTone.pillTone(): Tone = when (this) {
+    RequestStatusTone.PENDING -> Tone.Primary
+    RequestStatusTone.PROCESSED -> Tone.Success
+    RequestStatusTone.REJECTED -> Tone.Error
 }
 
 @Composable

@@ -51,7 +51,7 @@ class RequestSheetViewModelTest {
                 "Справка об обучении",
                 UiText.Res(RequestsStrings.requests_filed_updated, listOf("1 декабря", "3 декабря")),
                 UiText.Dynamic("Обработана"),
-                open = false,
+                tone = RequestStatusTone.PROCESSED,
             ),
             state.header,
         )
@@ -94,6 +94,21 @@ class RequestSheetViewModelTest {
     }
 
     @Test
+    fun aRejectedTagChangesTheHeaderColourButKeepsTheListsLabel() = runTest(main.dispatcher) {
+        harness.details[5003L] = harness.fixture("details.json")
+            .replace("processed", "rejected")
+            .replace("Обработана", "Отклонена")
+        repository.refresh()
+
+        val state = sheet(5003).uiState.value
+        val header = assertNotNull(state.header)
+
+        assertEquals(UiText.Dynamic("Обработана"), header.status)
+        assertEquals(RequestStatusTone.REJECTED, header.tone)
+        assertNull(state.cancel)
+    }
+
+    @Test
     fun aRequestWithoutFieldsOrFilesShowsNeither() = runTest(main.dispatcher) {
         harness.details(5004, "details-in-work.json")
         repository.refresh()
@@ -101,7 +116,7 @@ class RequestSheetViewModelTest {
         val state = sheet(5004).uiState.value
 
         assertEquals(RequestSheetContent.Shown(emptyList(), emptyList()), state.content)
-        assertTrue(state.header!!.open)
+        assertEquals(RequestStatusTone.PENDING, state.header!!.tone)
         assertNull(state.notice)
     }
 
@@ -111,7 +126,10 @@ class RequestSheetViewModelTest {
 
         val state = sheet(5009).uiState.value
 
-        assertEquals(RequestHeader("Справка об обучении", null, UiText.Dynamic("Обработана"), open = false), state.header)
+        assertEquals(
+            RequestHeader("Справка об обучении", null, UiText.Dynamic("Обработана"), tone = RequestStatusTone.PROCESSED),
+            state.header,
+        )
     }
 
     @Test

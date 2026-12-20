@@ -94,7 +94,7 @@ private struct RequestRowView: View {
             Text(verbatim: row.dates.resolved)
                 .font(.itmo(.bodyMedium))
                 .foregroundStyle(.secondary)
-            ItmoStatusPill(pill: ItmoPill(text: row.status.resolved, tone: row.open ? .primary : .ok))
+            ItmoStatusPill(pill: ItmoPill(text: row.status.resolved, tone: row.tone.kit))
                 .padding(.top, 4)
             if let notice = row.notice {
                 Text(verbatim: notice)
@@ -110,5 +110,15 @@ private struct RequestRowView: View {
         .frame(minHeight: 52)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("requests.row")
+    }
+}
+
+extension RequestStatusTone {
+    var kit: ItmoTone {
+        switch self {
+        case .pending: .primary
+        case .processed: .ok
+        case .rejected: .bad
+        }
     }
 }

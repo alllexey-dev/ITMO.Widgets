@@ -20,6 +20,7 @@ import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFormViewMod
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetContent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetEvent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetViewModel
+import dev.alllexey.itmowidgets.feature.requests.presentation.RequestStatusTone
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsContent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsProfileEntrySource
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestsViewModel
@@ -60,7 +61,8 @@ class RequestsDemoGateTest {
 
         val shown = (state.content as RequestsContent.Shown).rows
         assertEquals(4, shown.size)
-        assertEquals(listOf(true, false, false, false), shown.map { it.open })
+        assertEquals(RequestStatusTone.PENDING, shown.first().tone)
+        assertTrue(shown.drop(1).all { it.tone == RequestStatusTone.PROCESSED })
         assertEquals(UiText.Res(RequestsStrings.requests_open_count, listOf(1)), rows.last()?.status)
         assertEquals(emptyList<HttpRequestData>(), harness.requests)
     }

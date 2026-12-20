@@ -7,6 +7,7 @@ publication or deployment.
 ## Unreleased
 
 - Профиль and Заявки и справки exclude rejected requests listed as `Обработана` from the count in work.
+  The list and the request sheet show rejections in red and keep the original status text.
 - iOS snapshot tests wait for the alternative sign-in and bell sheets to appear before timing layout.
   A slow first presentation could otherwise leave a control missing in the image.
 - On dev, the Android and iOS [link editor](docs/features/resources.md#audience-preview)
