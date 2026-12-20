@@ -70,6 +70,9 @@ struct LinkEditorSheetView: View {
 
 /// The editor's form without the ViewModel. The fields take no line breaks, as Android's.
 struct LinkEditorForm: View {
+    private enum Field: Hashable { case url, title }
+    @FocusState private var focused: Field?
+
     let state: LinkEditorUiState
     @Binding var url: String
     @Binding var title: String
@@ -91,6 +94,7 @@ struct LinkEditorForm: View {
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($focused, equals: .url)
                     .accessibilityIdentifier("link_editor_url")
                     if !url.isEmpty {
                         Button { url = "" } label: { AppSymbol.close.image.foregroundStyle(.secondary) }
@@ -114,11 +118,26 @@ struct LinkEditorForm: View {
                 TextField(text: singleLine($title), prompt: Text(verbatim: hint), axis: .vertical) { Text(verbatim: hint) }
                     .lineLimit(1...6)
                     .textInputAutocapitalization(.sentences)
+                    .focused($focused, equals: .title)
                     .accessibilityIdentifier("link_editor_title")
             } footer: {
                 if let error = state.titleError { Text(verbatim: Self.text(of: error)).foregroundStyle(ItmoColor.error) }
             }
-            LinkEditorAudiences(state: state, audience: audience, useSuggested: useSuggested, keep: keep)
+            LinkEditorAudiences(
+                state: state,
+                audience: { option in
+                    focused = nil
+                    audience(option)
+                },
+                useSuggested: {
+                    focused = nil
+                    useSuggested()
+                },
+                keep: {
+                    focused = nil
+                    keep()
+                }
+            )
         }
         .itmoTint()
         .disabled(state.saving)

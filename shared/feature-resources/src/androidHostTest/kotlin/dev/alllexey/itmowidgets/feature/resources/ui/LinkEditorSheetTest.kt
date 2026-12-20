@@ -19,7 +19,9 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
@@ -215,6 +217,20 @@ class LinkEditorSheetTest {
     }
 
     @Test
+    fun pickingAnAudienceLeavesTheAddressAndTitleFields() = runComposeUiTest {
+        setContent { Sheet(LinkEditorSamples.new) }
+
+        url().performClick().assertIsFocused()
+        audience(testString(Res.string.links_visibility_all)).performClick()
+        url().assertIsNotFocused()
+        val title = onNodeWithTag(LinkEditorSheetTestTags.TITLE)
+        title.performClick().assertIsFocused()
+        audience("ФИЗ ПИИКТ 3.2").performClick()
+        title.assertIsNotFocused()
+        assertEquals(listOf("audience:null", "audience:7102"), events)
+    }
+
+    @Test
     fun editorKeepsEachMatchInItsOwnRadioRowAndMentionsReviewOnce() = runComposeUiTest {
         val state = LinkEditorSamples.matchFlow
         setContent { Sheet(state) }
@@ -289,6 +305,21 @@ class LinkEditorSheetTest {
         onNodeWithText(warning.keepLabel.resolved()).assertIsEnabled()
         onNodeWithTag(LinkEditorSheetTestTags.SAVE).assertIsEnabled().performClick()
         assertEquals(listOf("save"), events)
+    }
+
+    @Test
+    fun bothSuggestionActionsLeaveTheTitleFieldWithoutSaving() = runComposeUiTest {
+        val state = LinkEditorSamples.matchAll
+        val warning = checkNotNull(state.warning)
+        setContent { Sheet(state) }
+
+        val title = onNodeWithTag(LinkEditorSheetTestTags.TITLE)
+        for (label in listOf(checkNotNull(warning.switchLabel), warning.keepLabel)) {
+            title.performClick().assertIsFocused()
+            onNodeWithText(label.resolved()).performClick()
+            title.assertIsNotFocused()
+        }
+        assertEquals(listOf("suggest", "keep"), events)
     }
 
     @Test

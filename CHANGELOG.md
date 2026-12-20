@@ -11,6 +11,8 @@ publication or deployment.
 - On dev, the Android and iOS [link editor](docs/features/resources.md#audience-preview)
   compares a shared spreadsheet with the available groups. Choosing a suggested group or
   keeping the current one does not publish the link. Private drafts are never previewed.
+- Choosing who can see a link dismisses the keyboard on Android and iOS so there is room
+  for the group list and its suggestions.
 - With a paired ITMO.Widgets agent, Android and iOS sync the selected sheet and calculation automatically.
   Settings are shared across the account, not per agent. Scores, rows and manually selected classmates
   stay local. Disconnecting the last agent clears the server copy. See [sheet scores](docs/features/sheet-scores.md#sync-boundary).
