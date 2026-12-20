@@ -8,6 +8,7 @@ import android.os.Looper
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import dev.alllexey.itmowidgets.core.resources.LinkCategory
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatcher
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorUiState
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorViewModel
 import dev.alllexey.itmowidgets.feature.resources.ui.pasteClipboardLink
@@ -62,7 +63,7 @@ class LinkEditorPasteTest {
         val handle = LinksHostFixtures.ARGS.toArguments(linkId).let { args ->
             SavedStateHandle(args.keySet().associateWith { args.get(it) })
         }
-        val viewModel = LinkEditorViewModel(handle, repository)
+        val viewModel = LinkEditorViewModel(handle, repository, LinkMatcher { _, _ -> error("Private paste") })
         shadowOf(Looper.getMainLooper()).idle()
         viewModel.pasteClipboardLink(context)
         shadowOf(Looper.getMainLooper()).idle()

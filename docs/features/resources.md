@@ -79,7 +79,8 @@ sheet, a screen or the report closes itself first.
   single HTTPS link. `guessCategory` suggests a category by site until the user
   picks one. Audiences are ordered widest to narrowest: `ALL`, the viewer's flows
   broad to nested, `PRIVATE`; while premoderation is on `ALL` and every flow
-  carry the review hint; a chosen flow no longer offered falls back to
+  carry the review hint (only the choice when showing a preview).
+  A chosen flow no longer offered falls back to
   `PRIVATE`; without the connection only `PRIVATE`. A save passes the picker's
   flows to `SubjectLinksRepository.save` as `flowOptions`. The new link's UUID survives
   process death, so a retried save reaches the same link.
@@ -94,6 +95,28 @@ sheet, a screen or the report closes itself first.
 - `ReportLinkForm` on the kit's `ReportDialog`: a reason is required, the
   comment (up to 500) is trimmed and sent as none when blank; not dismissable
   while sending.
+
+## Audience preview
+
+On dev only, choosing a flow or `ALL` for a Google Sheet in `SCORES` or
+`QUEUE` can show how many people in each audience are on the sheet. A Drive
+file is eligible only for `SCORES`. The total for `ALL` is approximate. Hidden
+counts stay absent, never zero. Without schedule flows there is no comparison.
+
+- A new draft is private, even with an address from the clipboard. No preview
+  for `PRIVATE`. Changing to private, changing the workbook or leaving the editor
+  cancels an outstanding check. Tapping another flow or changing tabs in the same
+  workbook does not spend another check.
+- After 650 ms with the same target, `SubjectLinksRepositoryImpl` sends the
+  canonical sheet URL, subject id and period to `POST /api/links/match`. No
+  pasted query or fragment, title or class list. Results live only in the form.
+  The demo uses synthetic matches. A missing endpoint, throttling or network
+  failure leaves the normal editor usable.
+- The result can suggest only an existing option. If the chosen group does not
+  match, or a particular flow fits better than `ALL`, the user can switch or
+  dismiss the warning. The app never broadens visibility on its own. Save does
+  not wait for a preview, send its verdict or skip moderation. This is separate
+  from [personal sheet settings](sheet-scores.md#sync-boundary).
 
 ## Without the connection
 

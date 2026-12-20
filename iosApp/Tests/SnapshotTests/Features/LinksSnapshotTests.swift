@@ -57,6 +57,35 @@ final class LinksSnapshotTests: XCTestCase {
         assertSheet(editorForm(editor.urlError), named: "editor-url-error")
     }
 
+    // On the small snapshot phone this section is below the fold. Render it in the same Form,
+    // without the address and category fields pushing the choices out of the picture.
+    func testEditorMatchAll() {
+        assertScreenAppearances(of: audiences(editor.matchAll), named: "editor-match-all", height: 800)
+    }
+
+    func testEditorMatchFlow() {
+        assertScreenAppearances(of: audiences(editor.matchFlow), named: "editor-match-flow", appearances: .themed)
+    }
+
+    func testEditorMatchMismatch() {
+        assertScreenAppearances(of: audiences(editor.matchMismatch), named: "editor-match-mismatch", height: 800)
+    }
+
+    func testEditorMatchOnANarrowScreenWithLargeText() {
+        assertScreenAppearances(
+            of: audiences(editor.matchAll), named: "editor-match-narrow", appearances: [.lightAX1],
+            width: 320, height: 1400
+        )
+    }
+
+    private func audiences(_ state: LinkEditorUiState) -> some View {
+        Form {
+            LinkEditorAudiences(state: state, audience: { _ in }, useSuggested: {}, keep: {})
+        }
+        .itmoTint()
+        .disabled(state.saving)
+    }
+
     func testReport() {
         let form = NavigationStack {
             ReportLinkForm(reason: .constant(.wrongSubject), comment: .constant("Ссылка на курс другого семестра"))

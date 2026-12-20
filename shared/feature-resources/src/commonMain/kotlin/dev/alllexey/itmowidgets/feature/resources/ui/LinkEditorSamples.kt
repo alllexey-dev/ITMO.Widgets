@@ -1,6 +1,9 @@
 package dev.alllexey.itmowidgets.feature.resources.ui
 
 import dev.alllexey.itmowidgets.core.resources.LinkCategory
+import dev.alllexey.itmowidgets.core.resources.LinkVisibility
+import dev.alllexey.itmowidgets.feature.resources.domain.AudienceMatch
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkAudienceOption
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorUiState
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkFieldError
@@ -19,6 +22,18 @@ object LinkEditorSamples {
         SubjectLinksSamples.snapshot.audiences.map(LinkAudienceOption::Flow) + LinkAudienceOption.Private
 
     val new = LinkEditorUiState(url = SHEET_URL, category = LinkCategory.SCORES, options = options)
+
+    val matchAll = new.copy(
+        visibility = LinkVisibility.ALL,
+        matches = listOf(
+            AudienceMatch(null, 64, 22, 21, LinkFit.PARTIAL),
+            AudienceMatch(7101, 64, 22, 21, LinkFit.PARTIAL),
+            AudienceMatch(7102, 23, 22, 20, LinkFit.STRONG, suggested = true),
+            AudienceMatch(7103, 11, 22, 3, LinkFit.MISMATCH),
+        ),
+    )
+    val matchFlow = matchAll.copy(visibility = LinkVisibility.FLOW, flowId = 7102)
+    val matchMismatch = matchFlow.copy(flowId = 7103)
 
     val edit: LinkEditorUiState = SubjectLinksSamples.snapshot.mine.first { it.id == "own-scores" }.let { link ->
         LinkEditorUiState(

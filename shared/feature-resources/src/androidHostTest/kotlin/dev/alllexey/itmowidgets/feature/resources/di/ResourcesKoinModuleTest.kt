@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.feature.resources.di
 
 import androidx.lifecycle.SavedStateHandle
+import dev.alllexey.itmowidgets.client.BackendClient
 import dev.alllexey.itmowidgets.client.links.SubjectLinksApi
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
@@ -21,6 +22,7 @@ class ResourcesKoinModuleTest {
             extraTypes = listOf(
                 BackendGate::class,
                 SubjectLinksApi::class,
+                BackendClient::class,
                 AppDirectories::class,
                 Clock::class,
                 DemoMode::class,

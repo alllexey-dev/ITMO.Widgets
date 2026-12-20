@@ -356,6 +356,11 @@ agent sign-in delivery are separate. A sheet setting contains a calculation, not
 the student's row. An agent check message names a source, never the result. See
 [sheet sync](adr/0050-sheet-connections.md) and [agent sign-in](adr/0051-agent-session-renewal.md).
 
+The [link editor](features/resources.md#audience-preview) gets a `LinkMatcher`
+from `resourcesModule`. Only the exact dev origin of `BackendClient` supplies
+the preview API. The repository applies the usual demo and Backend gates.
+Production uses the existing editor without preview requests.
+
 The app graphs start one sheet sync collector in `:shared:feature-recordbook` on first foreground.
 The account feature publishes local agent list changes through `AgentChanges` in `:shared:core`.
 It does not start a second device poll. Backend alone decides if an agent is paired.

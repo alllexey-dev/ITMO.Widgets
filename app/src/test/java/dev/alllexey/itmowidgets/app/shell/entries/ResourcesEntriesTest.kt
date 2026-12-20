@@ -32,6 +32,7 @@ import dev.alllexey.itmowidgets.core.testing.subjectLink
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.di.bridge.StopKoinRule
 import dev.alllexey.itmowidgets.feature.debug.ui.PreviewHostApplication
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatcher
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorViewModel
 import dev.alllexey.itmowidgets.feature.resources.presentation.SubjectLinksViewModel
 import dev.alllexey.itmowidgets.feature.resources.ui.LinkAction
@@ -90,7 +91,7 @@ class ResourcesEntriesTest {
             modules(
                 module {
                     viewModel { SubjectLinksViewModel(get<SavedStateHandle>(), links) }
-                    viewModel { LinkEditorViewModel(get<SavedStateHandle>(), links) }
+                    viewModel { LinkEditorViewModel(get<SavedStateHandle>(), links, LinkMatcher { _, _ -> emptyList() }) }
                 },
                 RecordbookTestGraph().module(),
             )

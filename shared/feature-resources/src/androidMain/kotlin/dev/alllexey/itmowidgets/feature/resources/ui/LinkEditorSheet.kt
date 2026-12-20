@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.feature.resources.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -23,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,14 +38,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,11 +59,20 @@ import dev.alllexey.itmowidgets.core.resources.title
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.schedule.lessonTypeName
 import dev.alllexey.itmowidgets.core.text.asString
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ButtonRow
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
+import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
 import dev.alllexey.itmowidgets.designsystem.icons.drawable
+import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
+import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
+import dev.alllexey.itmowidgets.designsystem.kit.Tone
+import dev.alllexey.itmowidgets.designsystem.kit.ink
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
+import dev.alllexey.itmowidgets.feature.resources.presentation.LinkAudienceHint
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkAudienceOption
+import dev.alllexey.itmowidgets.feature.resources.presentation.LinkAudienceWarning
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorUiState
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorViewModel
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEvent
@@ -90,6 +106,8 @@ class LinkEditorActions(
     val onTitleChanged: (String) -> Unit = {},
     val onAudienceSelected: (LinkAudienceOption) -> Unit = {},
     val onSave: () -> Unit = {},
+    val onUseSuggestedAudience: () -> Unit = {},
+    val onKeepAudience: () -> Unit = {},
 )
 
 object LinkEditorSheetTestTags {
@@ -135,6 +153,8 @@ fun LinkEditorSheetRoute(
             onTitleChanged = viewModel::onTitleChanged,
             onAudienceSelected = viewModel::onAudienceSelected,
             onSave = viewModel::save,
+            onUseSuggestedAudience = viewModel::useSuggestedAudience,
+            onKeepAudience = viewModel::keepAudience,
         )
     }
     LinkEditorSheetContent(state, actions, modifier)
@@ -190,7 +210,15 @@ fun LinkEditorSheetContent(
                 color = ItmoTheme.colorScheme.onSurfaceVariant,
                 style = ItmoTheme.typography.labelLarge,
             )
-            AudienceRows(state, actions.onAudienceSelected)
+            state.sheetCaption?.let {
+                Text(
+                    it.asString(),
+                    Modifier.padding(horizontal = ItmoTheme.spacing.screenMargin),
+                    color = ItmoTheme.colorScheme.onSurfaceVariant,
+                    style = ItmoTheme.typography.bodyMedium,
+                )
+            }
+            AudienceRows(state, actions)
             if (state.options.size == 1) {
                 Text(
                     stringResource(Res.string.links_connection_required),
@@ -347,8 +375,9 @@ private fun CategoryChips(selected: LinkCategory?, url: String, onSelect: (LinkC
  * schedule name and the second lines do not fit a button group, so the choice stays a radio list.
  */
 @Composable
-private fun AudienceRows(state: LinkEditorUiState, onSelect: (LinkAudienceOption) -> Unit) {
+private fun AudienceRows(state: LinkEditorUiState, actions: LinkEditorActions) {
     val selected = state.selected
+    val hasHints = state.options.any { state.hint(it) != null }
     Column(
         Modifier
             .fillMaxWidth()
@@ -358,22 +387,91 @@ private fun AudienceRows(state: LinkEditorUiState, onSelect: (LinkAudienceOption
             .testTag(LinkEditorSheetTestTags.AUDIENCES),
     ) {
         state.options.forEach { option ->
-            val (title, subtitle) = audienceTexts(option, state.premoderation)
+            val hint = state.hint(option)
+            val (title, subtitle) = audienceTexts(option, state.premoderation && (!hasHints || option == selected))
             Row(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = ItmoTheme.spacing.touchTarget)
-                    .selectable(option == selected, role = Role.RadioButton) { onSelect(option) }
+                    .selectable(option == selected, role = Role.RadioButton) { actions.onAudienceSelected(option) }
                     .padding(horizontal = ItmoTheme.spacing.related, vertical = ItmoTheme.spacing.related),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(selected = option == selected, onClick = null)
                 Column(Modifier.padding(start = ItmoTheme.spacing.content)) {
-                    Text(title, color = ItmoTheme.colorScheme.onSurface, style = ItmoTheme.typography.bodyLarge)
-                    if (subtitle != null) {
-                        Text(subtitle, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+                    if (hint == null) {
+                        Text(title, color = ItmoTheme.colorScheme.onSurface, style = ItmoTheme.typography.bodyLarge)
+                        if (subtitle != null) {
+                            Text(subtitle, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+                        }
+                    } else {
+                        MatchedAudienceText(title, subtitle, hint)
                     }
                 }
+            }
+            if (option == selected) {
+                state.warning?.let { AudienceWarning(it, actions, enabled = !state.saving) }
+            }
+        }
+    }
+}
+
+/** Keep the size and verdict together with their row, wrapping whole labels at larger font scales. */
+@Composable
+private fun MatchedAudienceText(title: String, subtitle: String?, hint: LinkAudienceHint) {
+    val muted = ItmoTheme.colorScheme.onSurfaceVariant
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            title,
+            Modifier.padding(end = ItmoTheme.spacing.compact),
+            color = ItmoTheme.colorScheme.onSurface,
+            style = ItmoTheme.typography.bodyLarge,
+        )
+        hint.verdict?.let { verdict ->
+            val tone = when (hint.level) {
+                LinkFit.STRONG -> Tone.Success
+                LinkFit.MISMATCH -> Tone.Warning
+                LinkFit.PARTIAL, LinkFit.UNKNOWN -> Tone.Neutral
+            }
+            if (hint.suggested) StatusPill(verdict.asString(), tone = tone)
+            else Text(verdict.asString(), color = tone.ink(), style = ItmoTheme.typography.labelMedium)
+        }
+    }
+    subtitle?.let { Text(it, color = muted, style = ItmoTheme.typography.bodyMedium) }
+    val numbers = listOfNotNull(hint.size?.asString(), hint.count?.asString())
+    if (numbers.isNotEmpty()) {
+        Text(numbers.joinToString(" · "), color = muted, style = ItmoTheme.typography.bodySmall)
+    }
+}
+
+/** These actions only change the choice or dismiss the hint. Save remains the sole publishing action. */
+@Composable
+private fun AudienceWarning(warning: LinkAudienceWarning, actions: LinkEditorActions, enabled: Boolean) {
+    val target = remember { BringIntoViewRequester() }
+    LaunchedEffect(warning) { target.bringIntoView() }
+    ItmoCard(
+        Modifier.bringIntoViewRequester(target)
+            .padding(horizontal = ItmoTheme.spacing.compact, vertical = ItmoTheme.spacing.related),
+        tone = Tone.Warning,
+        wash = true,
+    ) {
+        Text(
+            warning.text.asString(),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = ItmoTheme.typography.bodyMedium,
+        )
+        ButtonRow(spacing = ItmoTheme.spacing.related) {
+            warning.switchLabel?.let { label ->
+                TonalButton(onClick = actions.onUseSuggestedAudience, enabled = enabled) {
+                    Text(label.asString(), textAlign = TextAlign.Center)
+                }
+            }
+            TextButton(onClick = actions.onKeepAudience, enabled = enabled) {
+                Text(warning.keepLabel.asString(), textAlign = TextAlign.Center)
             }
         }
     }

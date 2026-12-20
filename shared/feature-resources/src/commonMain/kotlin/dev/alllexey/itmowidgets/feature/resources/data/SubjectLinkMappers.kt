@@ -1,6 +1,8 @@
 package dev.alllexey.itmowidgets.feature.resources.data
 
 import dev.alllexey.itmowidgets.client.common.ReportReason
+import dev.alllexey.itmowidgets.client.links.LinkMatchLevel
+import dev.alllexey.itmowidgets.client.links.LinkMatchOption
 import dev.alllexey.itmowidgets.client.links.SaveSubjectLinkRequest
 import dev.alllexey.itmowidgets.client.links.SubjectLinksResponse
 import dev.alllexey.itmowidgets.core.model.UserGroup
@@ -16,6 +18,9 @@ import dev.alllexey.itmowidgets.core.resources.RestrictionCapability
 import dev.alllexey.itmowidgets.core.resources.SubjectLink
 import dev.alllexey.itmowidgets.core.resources.SubjectLinkStatus
 import dev.alllexey.itmowidgets.core.resources.UserRestriction
+import dev.alllexey.itmowidgets.feature.resources.domain.AudienceMatch
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
+import dev.alllexey.itmowidgets.feature.resources.domain.SharedSheet
 import dev.alllexey.itmowidgets.client.links.LinkAudience as WireAudience
 import dev.alllexey.itmowidgets.client.links.LinkCategory as WireCategory
 import dev.alllexey.itmowidgets.client.links.LinkVisibility as WireVisibility
@@ -23,6 +28,24 @@ import dev.alllexey.itmowidgets.client.links.RestrictionCapability as WireCapabi
 import dev.alllexey.itmowidgets.client.links.SubjectLink as WireLink
 import dev.alllexey.itmowidgets.client.links.SubjectLinkStatus as WireStatus
 import dev.alllexey.itmowidgets.client.links.UserRestriction as WireRestriction
+
+/** A match can annotate an existing option, never introduce a new audience. */
+internal fun List<LinkMatchOption>.forPicker(sheet: SharedSheet): List<AudienceMatch> {
+    if (map { it.flowId }.distinct().size != size || count { it.suggested } > 1) return emptyList()
+    return filter { it.flowId == null || it.flowId in sheet.flowIds }.map { row ->
+        val level = when (row.level) {
+            LinkMatchLevel.STRONG -> LinkFit.STRONG
+            LinkMatchLevel.PARTIAL -> LinkFit.PARTIAL
+            LinkMatchLevel.NONE -> LinkFit.MISMATCH
+            LinkMatchLevel.UNKNOWN -> LinkFit.UNKNOWN
+        }
+        AudienceMatch(
+            row.flowId, row.audienceSize, row.sheetPeople, row.matched, level,
+            suggested = row.suggested && (level == LinkFit.STRONG || level == LinkFit.PARTIAL),
+            tie = row.tie,
+        )
+    }
+}
 
 // Core 2.0 answers into the stored rows: the one place that changes when the wire types do.
 
