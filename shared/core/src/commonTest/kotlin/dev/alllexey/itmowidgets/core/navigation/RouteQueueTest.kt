@@ -57,6 +57,15 @@ class RouteQueueTest {
     }
 
     @Test
+    fun savingAPendingPairingDoesNotKeepTheLink() {
+        val json = Json { serializersModule = appRouteSerializersModule() }
+        val route = EntryRoute(AppTab.ME, overlay = AppRoutes.Pairing("https://example.org/pair#test", appLink = true))
+        val queue = RouteQueue().apply { offer(route) }
+        assertEquals(EntryRoute(AppTab.ME, overlay = AppRoutes.Pairing()), json.roundTrip(queue).pending)
+        assertEquals(route, queue.pending)
+    }
+
+    @Test
     fun aWaitingRouteSurvivesTheSavedState() {
         val json = Json { serializersModule = appRouteSerializersModule() }
         listOf(qrPass, today, EntryRoute(AppTab.HOME, alert = AppRoutes.LinkUnavailable)).forEach { route ->

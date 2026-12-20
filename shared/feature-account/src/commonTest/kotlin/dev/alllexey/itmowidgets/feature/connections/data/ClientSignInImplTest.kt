@@ -4,6 +4,7 @@ import dev.alllexey.itmoapi.itmoid.InMemoryTokenStorage
 import dev.alllexey.itmoapi.myitmo.MyItmoClient
 import dev.alllexey.itmoapi.myitmo.MyItmoConfiguration
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
+import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.session.CurrentUser
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.storage.SignInLabelPreferences
@@ -48,13 +49,14 @@ class ClientSignInImplTest {
 
     /** The token answer per ITMO OIDC client; the dev client's carries [devIdToken]. */
     private var devIdToken = jwt("""{"isu":100001,"sid":"sid-new"}""")
+    private var firstTokens = TOKENS
     private val engine = MockEngine { request ->
         val url = request.url.toString()
         requests += url
         val client = (request.body as? FormDataContent)?.formData?.get("client_id")
         when {
             url.startsWith(configuration.itmoId.tokenEndpoint) -> respond(
-                if (client == dev.clientId) tokens("test-dev-refresh-token", devIdToken) else TOKENS,
+                if (client == dev.clientId) tokens("test-dev-refresh-token", devIdToken) else firstTokens,
                 HttpStatusCode.OK,
                 headersOf(HttpHeaders.ContentType, "application/json"),
             )
@@ -120,6 +122,16 @@ class ClientSignInImplTest {
         assertEquals(Instant.fromEpochSeconds(EXP), session.identity?.expiresAt)
         assertFalse(cookie("sid-new") in session.identity.toString())
         assertTrue(requests.none { it.startsWith(configuration.itmoId.logoutEndpoint) })
+    }
+
+    @Test
+    fun aNewLoginWithoutASessionIdIsEndedExactlyOnce() = runTest(dispatcher) {
+        firstTokens = tokens("test-refresh-token", jwt("""{"isu":100001}"""))
+        val attempt = signIn.begin(Samples.request(), MY_ITMO, withIdentity = false)
+
+        assertEquals(ClientSignInResult.Failed(AppError.Unauthorized), attempt.finish(callback(attempt), null))
+        attempt.abandon()
+        assertEquals(listOf<String?>(configuration.itmoId.clientId), logouts)
     }
 
     @Test

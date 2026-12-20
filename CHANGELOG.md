@@ -35,6 +35,8 @@ publication or deployment.
   ([docs](docs/features/finances.md#scholarship-bell-and-notification)).
 - Pairing on Android and iOS: when a client needs a newer app, show the update message instead of
   the device limit. Renewing a sign-in still requires a QR ([pilot](docs/adr/0051-agent-session-renewal.md)).
+- Pairing links no longer enter saved navigation or input state. If ITMO.ID gives the client
+  tokens without a session id, the app requests logout instead of leaving an unusable login open.
 - For developers: route `AppRoutes.Scholarship`, entry action `ACTION_OPEN_SCHOLARSHIP`, `AppIcon.ACCOUNT_BALANCE`;
   MyItmoApi 2.8.0 (`getScholarshipPayouts`, `getScholarshipAssignments`).
 

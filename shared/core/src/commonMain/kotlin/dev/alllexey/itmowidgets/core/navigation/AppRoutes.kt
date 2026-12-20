@@ -2,7 +2,10 @@ package dev.alllexey.itmowidgets.core.navigation
 
 import dev.alllexey.itmowidgets.core.text.AppIcon
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import kotlinx.serialization.json.JsonIgnoreUnknownKeys
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -205,10 +208,13 @@ object AppRoutes {
      * «Подключить устройство»: pairs an agent, an MCP server or a browser; refused in the demo session. [link] is what
      * the sheet reads as a scan (a pairing App Link, `PairLink`), whose fragment holds the client's key, so [toString]
      * hides it. [appLink] is a link that came as an App Link (the client opened it on this phone), not a scan: after
-     * the approval the client's registry `returnUrl` opens (ADR 0040).
+     * the approval the client's registry `returnUrl` opens (ADR 0040). Neither argument belongs in
+     * a saved stack or a pending route. Ignore the fields in state written by older versions.
      */
+    @OptIn(ExperimentalSerializationApi::class)
+    @JsonIgnoreUnknownKeys
     @Serializable
-    data class Pairing(val link: String? = null, val appLink: Boolean = false) : AppRoute {
+    data class Pairing(@Transient val link: String? = null, @Transient val appLink: Boolean = false) : AppRoute {
         override val kind get() = RouteKind.SHEET
         override val sheetPolicy get() = SheetPolicy(textInput = true)
 
