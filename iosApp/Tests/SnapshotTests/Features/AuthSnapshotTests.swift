@@ -18,7 +18,7 @@ final class AuthSnapshotTests: XCTestCase {
         let screen = content(AuthFixtures.state()).sheet(isPresented: .constant(true)) {
             AuthOtherWaysSheet(signIn: { _ in })
         }
-        assertScreenAppearances(of: screen, named: "other-ways", settle: 2.5)
+        assertScreenAppearances(of: screen, named: "other-ways", settle: 2.5, waitForSheet: true)
     }
 
     func testReauthenticationWithError() {

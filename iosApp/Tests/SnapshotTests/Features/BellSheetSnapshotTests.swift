@@ -48,7 +48,8 @@ final class BellSheetSnapshotTests: XCTestCase {
             }
         }
         assertScreenAppearances(
-            of: screen, named: name, appearances: appearances, settle: 2.5, file: file, testName: testName, line: line
+            of: screen, named: name, appearances: appearances, settle: 2.5, waitForSheet: true,
+            file: file, testName: testName, line: line
         )
     }
 }
