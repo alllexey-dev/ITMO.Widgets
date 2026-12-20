@@ -67,6 +67,18 @@ final class LinksSnapshotTests: XCTestCase {
         assertScreenAppearances(of: audiences(editor.matchFlow), named: "editor-match-flow", appearances: .themed)
     }
 
+    func testEditorMatching() {
+        assertScreenAppearances(of: audiences(editor.matching), named: "editor-matching")
+    }
+
+    func testEditorMatchTimeout() {
+        assertScreenAppearances(of: audiences(editor.matchTimeout), named: "editor-match-timeout", height: 800)
+        assertScreenAppearances(
+            of: audiences(editor.matchTimeout), named: "editor-match-timeout", appearances: [.lightAX1],
+            width: 320, height: 1200
+        )
+    }
+
     func testEditorMatchMismatch() {
         assertScreenAppearances(of: audiences(editor.matchMismatch), named: "editor-match-mismatch", height: 800)
     }
@@ -82,6 +94,7 @@ final class LinksSnapshotTests: XCTestCase {
         Form {
             LinkEditorAudiences(state: state, audience: { _ in }, useSuggested: {}, keep: {})
         }
+        .progressViewStyle(StillSpinnerStyle())
         .itmoTint()
         .disabled(state.saving)
     }

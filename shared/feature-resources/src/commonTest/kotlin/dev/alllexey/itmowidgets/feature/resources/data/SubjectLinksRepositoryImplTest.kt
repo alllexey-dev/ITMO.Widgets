@@ -31,6 +31,7 @@ import dev.alllexey.itmowidgets.core.testing.noDemo
 import dev.alllexey.itmowidgets.feature.resources.data.LinksBackendHarness.Companion.errorEnvelope
 import dev.alllexey.itmowidgets.feature.resources.di.resourcesModule
 import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatchIssue
 import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatcher
 import dev.alllexey.itmowidgets.feature.resources.domain.SharedSheet
 import dev.alllexey.itmowidgets.testkit.fakeFileSystemOf
@@ -591,11 +592,34 @@ class SubjectLinksRepositoryImplTest {
                 assertEquals(LinkFit.PARTIAL, matches.first().level)
                 assertNull(matches[1].audienceSize)
                 assertNull(matches[1].matched)
+                assertEquals(LinkMatchIssue.NO_AUDIENCE, matches[1].issue)
                 assertTrue(matches.last().suggested && matches.last().tie)
             } finally {
                 graph.close()
             }
         }
+    }
+
+    @Test fun previewFailuresKeepWithheldCountsAbsentAndExposeOnlyKnownReasons() = runTest {
+        val answers = listOf(
+            HttpStatusCode.OK to """{"success":true,"data":[
+                {"flowId":null,"audienceSize":75,"level":"UNKNOWN","reason":"TIMEOUT","suggested":false,"tie":false},
+                {"flowId":7101,"level":"UNKNOWN","reason":"opaque","suggested":false,"tie":false}]}""",
+            HttpStatusCode.TooManyRequests to errorEnvelope("limit"),
+            HttpStatusCode.BadGateway to errorEnvelope("upstream"),
+        ).iterator()
+        val harness = LinksBackendHarness {
+            val (status, body) = answers.next()
+            respondJson(body, status)
+        }
+        val matcher = repo(folder(), harness.client.links, FakeBackendGate(true)).matcher(harness.client.linksMatch)
+        val results = matcher.preview(matan, sheet)
+        assertEquals(75, results.first().audienceSize)
+        assertNull(results.first().matched)
+        assertEquals(LinkMatchIssue.TIMEOUT, results.first().issue)
+        assertEquals(LinkMatchIssue.UNAVAILABLE, results.last().issue)
+        assertEquals(LinkMatchIssue.RATE_LIMITED, matcher.preview(matan, sheet).single().issue)
+        assertEquals(LinkMatchIssue.UNAVAILABLE, matcher.preview(matan, sheet).single().issue)
     }
 
     @Test fun anUnavailablePreviewNeverBlocksTheEditorOrReachesBackendInDemo() = runTest {

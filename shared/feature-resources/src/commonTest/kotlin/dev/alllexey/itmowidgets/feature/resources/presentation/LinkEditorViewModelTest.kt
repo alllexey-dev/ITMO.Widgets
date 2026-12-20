@@ -15,6 +15,7 @@ import dev.alllexey.itmowidgets.core.testing.subjectLink
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.resources.domain.AudienceMatch
 import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatchIssue
 import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatcher
 import dev.alllexey.itmowidgets.feature.resources.domain.SharedSheet
 import dev.alllexey.itmowidgets.shared.feature.resources.ResourcesPlurals
@@ -126,9 +127,9 @@ class LinkEditorViewModelTest {
         vm.onAudienceSelected(LinkAudienceOption.All)
         testScheduler.advanceTimeBy(200)
         vm.onUrlChanged(sheet)
-        testScheduler.advanceTimeBy(500)
+        testScheduler.advanceTimeBy(200)
         assertTrue(requests.isEmpty())
-        testScheduler.advanceTimeBy(500)
+        testScheduler.advanceTimeBy(100)
         assertEquals(sheetId, requests.single().sheetId)
         assertEquals(LinkAudienceOption.All, vm.uiState.value.selected)
         assertNotNull(vm.uiState.value.warning?.switchLabel)
@@ -181,8 +182,121 @@ class LinkEditorViewModelTest {
             state.hint(LinkAudienceOption.All)?.count)
         assertEquals(UiText.Res(ResourcesStrings.links_match_counts, listOf(20, 23)),
             state.hint(LinkAudienceOption.Flow(practice))?.count)
+        assertEquals(UiText.Dynamic("87%"), state.hint(LinkAudienceOption.Flow(practice))?.coverage)
+        assertEquals(UiText.Res(ResourcesStrings.links_match_approx, listOf(UiText.Dynamic("33%"))),
+            state.hint(LinkAudienceOption.All)?.coverage)
         vm.onAudienceSelected(LinkAudienceOption.Private)
+        assertEquals(state.sheetCaption, vm.uiState.value.sheetCaption)
+        assertNull(vm.uiState.value.warning)
+    }
+
+    @Test fun onlyMeKeepsTheInFlightCheckAndItsAnswerWithoutStartingANewOne() = runTest(main.dispatcher) {
+        show(linksSnapshot(audiences = listOf(practice, lab)))
+        val reply = CompletableDeferred<List<AudienceMatch>>()
+        var calls = 0
+        val vm = model(matcher = LinkMatcher { _, _ -> calls++; reply.await() })
+        vm.onUrlChanged(sheet)
+        vm.onAudienceSelected(LinkAudienceOption.All)
+        testScheduler.advanceTimeBy(300)
+        assertTrue(vm.uiState.value.checkingAudience)
+        assertTrue(vm.uiState.value.canSave)
+        vm.onAudienceSelected(LinkAudienceOption.Private)
+        vm.onUrlChanged("$sheet#gid=17")
+        vm.onAudienceSelected(LinkAudienceOption.Flow(lab))
+        testScheduler.advanceTimeBy(1_000)
+        vm.onAudienceSelected(LinkAudienceOption.Private)
+        assertTrue(vm.uiState.value.checkingAudience)
+        reply.complete(result)
+        runCurrent()
+        assertFalse(vm.uiState.value.checkingAudience)
+        assertNull(vm.uiState.value.warning)
+        assertNull(vm.uiState.value.hint(LinkAudienceOption.Private))
+        assertEquals(UiText.Dynamic("87%"), vm.uiState.value.hint(LinkAudienceOption.Flow(practice))?.coverage)
+        vm.useSuggestedAudience()
+        assertEquals(LinkAudienceOption.Private, vm.uiState.value.selected)
+        vm.onAudienceSelected(LinkAudienceOption.All)
+        assertNotNull(vm.uiState.value.warning)
+        testScheduler.advanceTimeBy(1_000)
+        assertEquals(1, calls)
+    }
+
+    @Test fun privateEditsInvalidateEvidenceAndNeverStartAnotherCheck() = runTest(main.dispatcher) {
+        show(linksSnapshot(audiences = listOf(practice, lab)))
+        val reply = CompletableDeferred<List<AudienceMatch>>()
+        var calls = 0
+        val vm = model(matcher = LinkMatcher { _, _ -> calls++; withContext(NonCancellable) { reply.await() } })
+        vm.onUrlChanged(sheet)
+        vm.onAudienceSelected(LinkAudienceOption.All)
+        testScheduler.advanceTimeBy(300)
+        vm.onAudienceSelected(LinkAudienceOption.Private)
+        vm.onUrlChanged(sheet.replace(sheetId, sheetId + "other"))
+        reply.complete(result)
+        testScheduler.advanceTimeBy(1_000)
+        assertFalse(vm.uiState.value.checkingAudience)
         assertNull(vm.uiState.value.sheetCaption)
+        assertTrue(vm.uiState.value.matches.isEmpty())
+        assertEquals(1, calls)
+    }
+
+    @Test fun aTimeoutExplainsMissingCountsAndOnlyAnExplicitSharedRetryRepeatsTheCheck() = runTest(main.dispatcher) {
+        show(linksSnapshot(audiences = listOf(practice, lab)))
+        val reply = CompletableDeferred<List<AudienceMatch>>()
+        var calls = 0
+        val vm = model(matcher = LinkMatcher { _, _ ->
+            if (++calls == 1) listOf(AudienceMatch(null, 64, null, null, LinkFit.UNKNOWN, issue = LinkMatchIssue.TIMEOUT))
+            else reply.await()
+        })
+        vm.onUrlChanged(sheet)
+        vm.onAudienceSelected(LinkAudienceOption.All)
+        testScheduler.advanceTimeBy(300)
+        val timeout = vm.uiState.value
+        assertEquals(UiText.Res(ResourcesStrings.links_match_timeout), timeout.sheetCaption)
+        assertNotNull(timeout.retryLabel)
+        assertNull(timeout.hint(LinkAudienceOption.All)?.coverage)
+        assertNotNull(timeout.hint(LinkAudienceOption.All)?.size)
+        assertTrue(timeout.canSave)
+        vm.onAudienceSelected(LinkAudienceOption.Private)
+        assertNull(vm.uiState.value.retryLabel)
+        vm.retryMatch()
+        vm.onAudienceSelected(LinkAudienceOption.Flow(practice))
+        testScheduler.advanceTimeBy(1_000)
+        assertEquals(1, calls)
+        vm.retryMatch()
+        runCurrent()
+        vm.retryMatch()
+        runCurrent()
+        assertTrue(vm.uiState.value.checkingAudience)
+        assertNull(vm.uiState.value.retryLabel)
+        reply.complete(result)
+        runCurrent()
+        assertEquals(2, calls)
+        assertEquals(result, vm.uiState.value.matches)
+        assertEquals(LinkAudienceOption.Flow(practice), vm.uiState.value.selected)
+        assertTrue(repository.actions.isEmpty())
+    }
+
+    @Test fun coverageUsesTheGroupSizeAndNeverRoundsPartialEvidenceToZeroOrFullCoverage() {
+        val option = LinkAudienceOption.Flow(practice)
+        fun coverage(matched: Int?, size: Int?) = LinkEditorUiState(matches = listOf(
+            AudienceMatch(practice.flowId, size, 1_000, matched, LinkFit.PARTIAL),
+        )).hint(option)?.coverage
+        assertEquals(UiText.Dynamic("0%"), coverage(0, 23))
+        assertEquals(UiText.Dynamic("100%"), coverage(23, 23))
+        assertEquals(UiText.Dynamic("<1%"), coverage(1, 1_000))
+        assertEquals(UiText.Dynamic(">99%"), coverage(999, 1_000))
+        assertNull(coverage(null, 23))
+        assertNull(coverage(0, null))
+        assertNull(coverage(0, 0))
+        assertNull(coverage(24, 23))
+    }
+
+    @Test fun everyStudentCanBeInTheWorkbookWithoutBeingItsOnlyAudience() {
+        val state = LinkEditorUiState(matches = listOf(
+            AudienceMatch(practice.flowId, 23, 100, 23, LinkFit.PARTIAL, suggested = true),
+        ))
+        val hint = assertNotNull(state.hint(LinkAudienceOption.Flow(practice)))
+        assertEquals(UiText.Dynamic("100%"), hint.coverage)
+        assertEquals(UiText.Res(ResourcesStrings.links_match_wider), hint.verdict)
     }
 
     @Test fun aCancelledPreviewCannotReappearAfterAFailedSave() = runTest(main.dispatcher) {
@@ -196,12 +310,13 @@ class LinkEditorViewModelTest {
         vm.save()
         runCurrent()
         assertEquals(LinkEvent.Failed(AppError.Network), vm.events.first())
+        assertFalse(vm.uiState.value.checkingAudience)
         reply.complete(result)
         runCurrent()
         assertTrue(vm.uiState.value.matches.isEmpty())
     }
 
-    @Test fun aLateAnswerCannotChangeAnotherSheetOrAPrivateDraft() = runTest(main.dispatcher) {
+    @Test fun aLateAnswerCannotChangeAnotherSheet() = runTest(main.dispatcher) {
         show(linksSnapshot(audiences = listOf(practice, lab)))
         val first = CompletableDeferred<Unit>()
         val vm = model(matcher = LinkMatcher { _, target ->
@@ -223,7 +338,7 @@ class LinkEditorViewModelTest {
         assertNull(info.verdict)
         assertNull(vm.uiState.value.warning)
         vm.onAudienceSelected(LinkAudienceOption.Private)
-        assertTrue(vm.uiState.value.matches.isEmpty())
+        assertEquals(info, vm.uiState.value.hint(LinkAudienceOption.All))
         vm.useSuggestedAudience()
         assertEquals(LinkAudienceOption.Private, vm.uiState.value.selected)
     }

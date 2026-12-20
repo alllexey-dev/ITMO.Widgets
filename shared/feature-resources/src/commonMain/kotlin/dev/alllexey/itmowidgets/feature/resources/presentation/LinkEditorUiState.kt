@@ -6,6 +6,7 @@ import dev.alllexey.itmowidgets.core.resources.LinkVisibility
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.resources.domain.AudienceMatch
 import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatchIssue
 import dev.alllexey.itmowidgets.shared.feature.resources.ResourcesPlurals
 import dev.alllexey.itmowidgets.shared.feature.resources.ResourcesStrings
 
@@ -38,6 +39,7 @@ enum class LinkFieldError {
 data class LinkAudienceHint(
     val size: UiText?,
     val count: UiText?,
+    val coverage: UiText?,
     val verdict: UiText?,
     val level: LinkFit,
     val suggested: Boolean,
@@ -62,14 +64,28 @@ data class LinkEditorUiState(
     val editing: Boolean = false,
     val matches: List<AudienceMatch> = emptyList(),
     val keptAudience: Boolean = false,
+    val checkingAudience: Boolean = false,
 ) {
     val canSave: Boolean get() = url.isNotBlank() && category != null && !saving
     val selected: LinkAudienceOption get() = options.firstOrNull { it.visibility == visibility && it.flowId == flowId }
         ?: LinkAudienceOption.Private
 
+    private val issue: LinkMatchIssue?
+        get() = if (matches.any { it.matched != null }) null else matches.firstNotNullOfOrNull { it.issue }
+
+    val retryLabel: UiText?
+        get() {
+            if (saving || checkingAudience || visibility == LinkVisibility.PRIVATE) return null
+            return when (issue) {
+                LinkMatchIssue.TIMEOUT, LinkMatchIssue.UNAVAILABLE -> UiText.Res(ResourcesStrings.links_match_retry)
+                else -> null
+            }
+        }
+
     val sheetCaption: UiText?
         get() {
-            if (visibility == LinkVisibility.PRIVATE) return null
+            if (checkingAudience) return UiText.Res(ResourcesStrings.links_match_checking)
+            issue?.let { return it.explanation() }
             val people = matches.mapNotNull { it.sheetPeople }.distinct().singleOrNull() ?: return null
             return UiText.Res(ResourcesStrings.links_match_sheet_size, listOf(peopleText(people)))
         }
@@ -77,29 +93,41 @@ data class LinkEditorUiState(
     private fun peopleText(count: Int) = UiText.Plural(ResourcesPlurals.links_match_people, count, listOf(count))
 
     fun hint(option: LinkAudienceOption): LinkAudienceHint? {
-        if (visibility == LinkVisibility.PRIVATE || option == LinkAudienceOption.Private) return null
+        if (option == LinkAudienceOption.Private) return null
         val result = matches.firstOrNull { it.flowId == option.flowId } ?: return null
         // Compare the people who would see the link with the sheet. A large lecture group can
         // include more students from the sheet but still be a worse fit than a small practice group.
-        val count = if (result.matched != null && result.audienceSize != null) {
+        val total = result.audienceSize?.takeIf { it > 0 }
+        val found = result.matched?.takeIf { total != null && it in 0..total }
+        val count = if (found != null && total != null) {
             val key = if (option == LinkAudienceOption.All) ResourcesStrings.links_match_all_counts
                 else ResourcesStrings.links_match_counts
-            UiText.Res(key, listOf(result.matched, result.audienceSize))
+            UiText.Res(key, listOf(found, total))
         } else null
-        val size = result.audienceSize?.takeIf { count == null }?.let {
-            val people = peopleText(it)
-            if (option == LinkAudienceOption.All) UiText.Res(ResourcesStrings.links_match_approx, listOf(people))
-            else people
-        }
+        val coverage = if (found != null && total != null) {
+            val percent = (found * 100L + total / 2) / total
+            val text = when {
+                percent == 0L && found > 0 -> "<1%"
+                percent == 100L && found < total -> ">99%"
+                else -> "$percent%"
+            }
+            option.estimate(UiText.Dynamic(text))
+        } else null
+        val size = total?.takeIf { count == null }?.let { option.estimate(peopleText(it)) }
         val verdict = when (result.level) {
             LinkFit.STRONG -> ResourcesStrings.links_match_strong
-            LinkFit.PARTIAL -> ResourcesStrings.links_match_partial
+            LinkFit.PARTIAL -> if (found != null && found == total && (result.sheetPeople ?: 0) > found) {
+                ResourcesStrings.links_match_wider
+            } else ResourcesStrings.links_match_partial
             LinkFit.MISMATCH -> ResourcesStrings.links_match_mismatch
             LinkFit.UNKNOWN -> null
-        }?.let { UiText.Res(it) }
+        }?.let { UiText.Res(it) } ?: result.issue?.takeIf { issue == null }?.explanation()
         if (size == null && count == null && verdict == null) return null
-        return LinkAudienceHint(size, count, verdict, result.level, result.suggested)
+        return LinkAudienceHint(size, count, coverage, verdict, result.level, result.suggested)
     }
+
+    private fun LinkAudienceOption.estimate(text: UiText): UiText =
+        if (this == LinkAudienceOption.All) UiText.Res(ResourcesStrings.links_match_approx, listOf(text)) else text
 
     internal val suggestion: LinkAudienceOption?
         get() {
@@ -128,3 +156,16 @@ data class LinkEditorUiState(
             return LinkAudienceWarning(text, action, UiText.Res(ResourcesStrings.links_match_keep))
         }
 }
+
+private fun LinkMatchIssue.explanation() = UiText.Res(when (this) {
+    LinkMatchIssue.TIMEOUT -> ResourcesStrings.links_match_timeout
+    LinkMatchIssue.UNAVAILABLE -> ResourcesStrings.links_match_unavailable
+    LinkMatchIssue.PRIVATE -> ResourcesStrings.links_match_private
+    LinkMatchIssue.TOO_LARGE -> ResourcesStrings.links_match_too_large
+    LinkMatchIssue.NOT_TABLE -> ResourcesStrings.links_match_not_table
+    LinkMatchIssue.NO_PEOPLE -> ResourcesStrings.links_match_no_people
+    LinkMatchIssue.TOO_FEW_PEOPLE -> ResourcesStrings.links_match_too_few
+    LinkMatchIssue.NO_NAMES -> ResourcesStrings.links_match_no_names
+    LinkMatchIssue.NO_AUDIENCE -> ResourcesStrings.links_match_no_audience
+    LinkMatchIssue.RATE_LIMITED -> ResourcesStrings.links_match_rate_limited
+})

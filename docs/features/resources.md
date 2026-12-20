@@ -25,9 +25,10 @@ moderation model: decision
   records flows from the uploaded schedule and offers the viewer's current ones
   as `SubjectLinksSnapshot.audiences` (`LinkAudience`, sorted by depth, then
   name). While `premoderation` is true both wait for review: an `ALL` link for
-  a moderator; a `FLOW` link is approved by Backend's ISU check when ISU
+  a moderator; a `FLOW` link is eligible for Backend's ISU check when ISU
   confirms the author is in the flow and the flow has at most 50 members
-  (configurable on Backend), otherwise a moderator decides. Moderation has no app UI;
+  (configurable on Backend). Shared sheets also need a positive server-side
+  match for that flow; otherwise a moderator decides. Moderation has no app UI;
   operators use the Backend moderation API
   (`../itmo-widgets-backend/docs/ops/moderation.md`).
 - A `FLOW` or `ALL` save also sends the flows the editor offered (the
@@ -42,7 +43,8 @@ moderation model: decision
   `MATERIALS`, `TASKS`, `RECORDINGS`, `NOTES` and `EXAM` from earlier periods.
 - Votes are +1/-1, tapping the selected thumb takes it back. One pin per viewer
   and period. Any HTTPS host is accepted: the app checks scheme, host and no
-  user info, Backend never fetches a URL. Links open only through
+  user info. Matching reads only public spreadsheets at server-constructed
+  Google URLs, never an arbitrary submitted address. Links open only through
   `core/util/HttpsNavigationPolicy` (`app/shell/entries/ResourcesEntries.kt`).
 
 ## Subject page
@@ -78,8 +80,8 @@ sheet, a screen or the report closes itself first.
 - `LinkEditorSheetRoute`: pastes the clipboard on first focus when it holds a
   single HTTPS link. `guessCategory` suggests a category by site until the user
   picks one. Audiences are ordered widest to narrowest: `ALL`, the viewer's flows
-  broad to nested, `PRIVATE`; while premoderation is on `ALL` and every flow
-  carry the review hint (only the choice when showing a preview).
+  broad to nested, `PRIVATE`. Only the selected shared audience mentions
+  moderation when it applies.
   A chosen flow no longer offered falls back to
   `PRIVATE`; without the connection only `PRIVATE`. A save passes the picker's
   flows to `SubjectLinksRepository.save` as `flowOptions`. The new link's UUID survives
@@ -103,21 +105,28 @@ sheet, a screen or the report closes itself first.
 On dev only, choosing a flow or `ALL` for a Google Sheet in `SCORES` or
 `QUEUE` can show how many people in each audience are on the sheet. A Drive
 file is eligible only for `SCORES`. The total for `ALL` is approximate. Hidden
-counts stay absent, never zero. Without schedule flows there is no comparison.
+counts stay absent, never zero. The percentage is the share of the audience
+found in the sheet, not the share of the sheet in the audience. The Backend
+uses both shares for its suggestion. Without schedule flows there is no comparison.
 
 - A new draft is private, even with an address from the clipboard. No preview
-  for `PRIVATE`. Changing to private, changing the workbook or leaving the editor
-  cancels an outstanding check. Tapping another flow or changing tabs in the same
-  workbook does not spend another check.
-- After 650 ms with the same target, `SubjectLinksRepositoryImpl` sends the
+  starts for `PRIVATE`. Switching back to private cancels a queued preview.
+  Once sent, the check and its result stay with that workbook and flow list
+  in this editor, even while only the author is selected. No recommendation
+  changes a private choice. Editing to a different workbook, leaving eligible
+  categories, losing the connection or leaving the editor discards the check.
+- After 240 ms with the same target, `SubjectLinksRepositoryImpl` sends the
   canonical sheet URL, subject id and period to `POST /api/links/match`. No
   pasted query or fragment, title or class list. Results live only in the form.
-  The demo uses synthetic matches. A missing endpoint, throttling or network
-  failure leaves the normal editor usable.
+  The demo uses synthetic matches. A missing endpoint quietly leaves the
+  original editor. During the check the form stays usable; a missing result
+  shows a local explanation. A shared draft can retry a timeout or temporary
+  failure without being saved. A rate limit does not trigger retries.
 - The result can suggest only an existing option. If the chosen group does not
   match, or a particular flow fits better than `ALL`, the user can switch or
   dismiss the warning. The app never broadens visibility on its own. Save does
-  not wait for a preview, send its verdict or skip moderation. This is separate
+  not wait for a preview, send its verdict or skip moderation. Backend checks
+  a new shared revision independently after it has been stored. This is separate
   from [personal sheet settings](sheet-scores.md#sync-boundary).
 
 ## Without the connection

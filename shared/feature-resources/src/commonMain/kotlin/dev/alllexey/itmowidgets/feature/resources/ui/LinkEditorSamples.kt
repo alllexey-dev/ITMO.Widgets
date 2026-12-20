@@ -4,6 +4,7 @@ import dev.alllexey.itmowidgets.core.resources.LinkCategory
 import dev.alllexey.itmowidgets.core.resources.LinkVisibility
 import dev.alllexey.itmowidgets.feature.resources.domain.AudienceMatch
 import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatchIssue
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkAudienceOption
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorUiState
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkFieldError
@@ -34,6 +35,10 @@ object LinkEditorSamples {
     )
     val matchFlow = matchAll.copy(visibility = LinkVisibility.FLOW, flowId = 7102)
     val matchMismatch = matchFlow.copy(flowId = 7103)
+    val matching = matchFlow.copy(matches = emptyList(), checkingAudience = true)
+    val matchTimeout = matchFlow.copy(matches = matchFlow.matches.map {
+        AudienceMatch(it.flowId, it.audienceSize, null, null, LinkFit.UNKNOWN, issue = LinkMatchIssue.TIMEOUT)
+    })
 
     val edit: LinkEditorUiState = SubjectLinksSamples.snapshot.mine.first { it.id == "own-scores" }.let { link ->
         LinkEditorUiState(

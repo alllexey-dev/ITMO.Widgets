@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.feature.resources.data
 
 import dev.alllexey.itmowidgets.client.common.ModerationReportRequest
 import dev.alllexey.itmowidgets.client.common.ResourceVoteRequest
+import dev.alllexey.itmowidgets.client.error.BackendException
 import dev.alllexey.itmowidgets.client.links.LinkMatchRequest
 import dev.alllexey.itmowidgets.client.links.LinksMatchApi
 import dev.alllexey.itmowidgets.client.links.PinSubjectLinkRequest
@@ -10,6 +11,9 @@ import dev.alllexey.itmowidgets.client.links.SubjectLinksApi
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
 import dev.alllexey.itmowidgets.feature.resources.data.demo.DemoSubjectLinks
+import dev.alllexey.itmowidgets.feature.resources.domain.AudienceMatch
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
+import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatchIssue
 import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
@@ -104,9 +108,16 @@ class SubjectLinksRepositoryImpl(
             request(epoch.load()) {
                 endpoint.matchSubjectLink(LinkMatchRequest(scope.subjectId, scope.periodKey, url))
             }.forPicker(sheet)
-        } catch (_: Failure) {
-            // Older Backend, no opt-in, throttling or network failure: the editor works without evidence.
-            emptyList()
+        } catch (failure: Failure) {
+            val issue = when (val error = failure.error) {
+                AppError.Network -> LinkMatchIssue.UNAVAILABLE
+                is AppError.Unknown -> if ((error.cause as? BackendException.Http)?.status == 429) {
+                    LinkMatchIssue.RATE_LIMITED
+                } else LinkMatchIssue.UNAVAILABLE
+                // No session, services off or an older Backend: leave the ordinary editor in place.
+                else -> return@LinkMatcher emptyList()
+            }
+            listOf(AudienceMatch(null, null, null, null, LinkFit.UNKNOWN, issue = issue))
         }
     }
 
