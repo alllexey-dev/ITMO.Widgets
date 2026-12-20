@@ -30,13 +30,13 @@ sealed interface RequestsContent {
 
 /**
  * One request: [name], [dates] (`Подана 12 ноября · обновлена 14 ноября`), [status] my.itmo's own label in a pill,
- * toned by [open], and the office's [notice] in full, null without one. [id] names the request for the request sheet.
+ * toned by [tone], and the office's [notice] in full, null without one. [id] names the request for the request sheet.
  */
 data class RequestRow(
     val id: Long,
     val name: String,
     val dates: UiText,
     val status: UiText,
-    val open: Boolean,
+    val tone: RequestStatusTone,
     val notice: String?,
 )

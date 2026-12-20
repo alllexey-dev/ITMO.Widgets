@@ -48,20 +48,21 @@ class RequestsViewModelTest {
             listOf(
                 RequestRow(
                     5004, "Справка для военкомата", filed("13 декабря"), UiText.Dynamic("На рассмотрении"),
-                    open = true, notice = null,
+                    tone = RequestStatusTone.PENDING, notice = null,
                 ),
                 RequestRow(
                     5003, "Справка об обучении",
                     UiText.Res(RequestsStrings.requests_filed_updated, listOf("1 декабря", "3 декабря")),
-                    UiText.Dynamic("Обработана"), open = false, notice = "Справка готова: \"электронная копия\" приложена.",
+                    UiText.Dynamic("Обработана"), tone = RequestStatusTone.PROCESSED,
+                    notice = "Справка готова: \"электронная копия\" приложена.",
                 ),
                 RequestRow(
                     5002, "Заявление", filed("20 ноября"), UiText.Res(RequestsStrings.requests_status_unknown),
-                    open = true, notice = null,
+                    tone = RequestStatusTone.PENDING, notice = null,
                 ),
                 RequestRow(
                     5001, "Академическая справка", filed("20 октября 2025"), UiText.Dynamic("Обработана"),
-                    open = false, notice = null,
+                    tone = RequestStatusTone.PROCESSED, notice = null,
                 ),
             ),
             (state.content as RequestsContent.Shown).rows,
@@ -72,12 +73,25 @@ class RequestsViewModelTest {
     }
 
     @Test
-    fun onlyAProcessedStatusIsFinalAndEveryOtherNumberCountsAsOpen() = runTest(main.dispatcher) {
+    fun aRefusalKeepsTheListsLabelAndRequiresNoDetailsCall() = runTest(main.dispatcher) {
+        harness.answer = harness.fixture("my-processed.json").replace("Готово", "Заявка отклонена: нужна подпись")
+
+        val state = viewModel().also { advanceUntilIdle() }.uiState.value
+        val row = (state.content as RequestsContent.Shown).rows.single()
+
+        assertEquals(UiText.Dynamic("Обработана"), row.status)
+        assertEquals(RequestStatusTone.REJECTED, row.tone)
+        assertNull(state.open)
+        assertEquals(listOf(RequestsHarness.MY), harness.paths())
+    }
+
+    @Test
+    fun aProcessedRequestAloneLeavesNoOpenCount() = runTest(main.dispatcher) {
         harness.answers("my-processed.json")
 
         val state = viewModel().also { advanceUntilIdle() }.uiState.value
 
-        assertEquals(listOf(false), (state.content as RequestsContent.Shown).rows.map { it.open })
+        assertEquals(RequestStatusTone.PROCESSED, (state.content as RequestsContent.Shown).rows.single().tone)
         assertNull(state.open)
     }
 

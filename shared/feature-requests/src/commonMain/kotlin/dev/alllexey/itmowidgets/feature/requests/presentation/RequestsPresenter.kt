@@ -48,7 +48,7 @@ internal object RequestsPresenter {
         name = request.name.trim(),
         dates = dates(request, time),
         status = status(request.statusName),
-        open = request.isOpen,
+        tone = requestStatusTone(request),
         notice = notice(request),
     )
 

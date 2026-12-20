@@ -42,7 +42,7 @@ sealed interface RequestCancelUi {
 data class RequestCancelQuestion(val text: UiText)
 
 /** [dates] is `Подана 12 ноября · обновлена 3 декабря`, null for a request the stored list lacks. */
-data class RequestHeader(val name: String, val dates: UiText?, val status: UiText, val open: Boolean)
+data class RequestHeader(val name: String, val dates: UiText?, val status: UiText, val tone: RequestStatusTone)
 
 sealed interface RequestSheetContent {
     /** my.itmo has not answered yet and no answer of this process is kept. */

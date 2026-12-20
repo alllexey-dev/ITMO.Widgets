@@ -90,7 +90,8 @@ A certificate the university issues on a Заявка: a document confirming stu
 _Avoid_: certificate (in Russian UI text), документ
 
 **Заявка в работе**:
-A Заявка whose status is not known to be final; the count Профиль shows. Only `Обработана` is known final today.
+A Заявка whose status is not known to be final; the count Профиль shows.
+Both `Обработана` and `Отклонена` are final.
 _Avoid_: открытая, активная, незакрытая
 
 **Заявление**:

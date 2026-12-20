@@ -210,7 +210,7 @@ private fun Header(header: RequestHeader) {
         header.dates?.let {
             Text(it.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
         }
-        StatusPill(header.status.asString(), tone = if (header.open) Tone.Primary else Tone.Success)
+        StatusPill(header.status.asString(), tone = header.tone.pillTone())
     }
 }
 

@@ -43,7 +43,7 @@ strings from `:shared:compose-strings` only, so its iOS klib has no Compose
 | `:shared:feature-dormitory` | The dormitory from my.itmo: Этап общежития, assigned dormitory, settlement documents, the Договор найма and its Платежи (over `core/payments`), the stored answer, the Профиль row |
 | `:shared:feature-finances` | Finances from my.itmo: the Договоры об обучении and their Платежи (over `core/payments`), the scholarship's Выплаты and assigned scholarships, the stored answers, the Профиль rows |
 | `:shared:feature-booking` | Room booking from my.itmo: the own room bookings, upcoming and past, the stored answer, the Профиль row, booking and cancelling (`RoomBookingGateway`) |
-| `:shared:feature-requests` | The own Заявки from my.itmo with their statuses, the stored answer, the Профиль row with the open count, a request's sheet with its fields and print files |
+| `:shared:feature-requests` | The own Заявки from my.itmo with their statuses, the stored answer, the [open count](features/requests.md#open-requests) shared by Профиль and the list, a request's sheet with its fields and print files |
 | `:shared:feature-home` | Сегодня and the bell over every feature's `DayLessonsGateway`, `TodayTodoSource`s and `BellSource`s |
 | `:shared:feature-qr` | QR pass, its cache and widget state |
 | `:shared:feature-recordbook` | Record book, BARS overlay, subject page, marks tracking, sheet scores |

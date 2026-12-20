@@ -126,7 +126,7 @@ private struct RequestSheetHeader: View {
                     .font(.itmo(.bodyMedium))
                     .foregroundStyle(.secondary)
             }
-            ItmoStatusPill(pill: ItmoPill(text: header.status.resolved, tone: header.open ? .primary : .ok))
+            ItmoStatusPill(pill: ItmoPill(text: header.status.resolved, tone: header.tone.kit))
                 .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
