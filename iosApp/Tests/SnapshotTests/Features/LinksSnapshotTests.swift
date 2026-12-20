@@ -67,6 +67,14 @@ final class LinksSnapshotTests: XCTestCase {
         assertScreenAppearances(of: audiences(editor.matchFlow), named: "editor-match-flow", appearances: .themed)
     }
 
+    func testEditorMatchScale() {
+        assertScreenAppearances(of: audiences(editor.matchScale), named: "editor-match-scale", appearances: .themed)
+    }
+
+    func testEditorMatchFull() {
+        assertScreenAppearances(of: audiences(editor.matchFull), named: "editor-match-full", appearances: .themed)
+    }
+
     func testEditorMatching() {
         assertScreenAppearances(of: audiences(editor.matching), named: "editor-matching")
     }

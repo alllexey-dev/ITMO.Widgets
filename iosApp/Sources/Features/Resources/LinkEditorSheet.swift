@@ -243,10 +243,10 @@ struct LinkEditorAudiences: View {
                     adaptiveLine {
                         Text(verbatim: texts.title)
                             .font(.itmo(.bodyLarge, emphasized: hint?.suggested == true))
-                        if let hint, let coverage = hint.coverage {
-                            Text(verbatim: coverage.resolved)
+                        if let coverage = hint?.coverage {
+                            Text(verbatim: coverage.text.resolved)
                                 .font(.itmo(.bodyLarge, emphasized: true))
-                                .foregroundStyle(tone(hint.level).color)
+                                .foregroundStyle(coverageColor(coverage.band))
                         }
                         if let size = hint?.size {
                             Text(verbatim: size.resolved).font(.itmo(.bodyMedium)).foregroundStyle(.secondary)
@@ -320,6 +320,15 @@ struct LinkEditorAudiences: View {
                 .fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading, spacing: ItmoSpacing.related, content: content)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func coverageColor(_ band: LinkCoverageBand) -> Color {
+        switch band {
+        case .veryHigh: ItmoColor.success
+        case .high: ItmoColor.success.mix(with: ItmoColor.warning, by: 0.45)
+        case .moderate: ItmoColor.warning
+        case .low: ItmoColor.error
         }
     }
 

@@ -182,9 +182,11 @@ class LinkEditorViewModelTest {
             state.hint(LinkAudienceOption.All)?.count)
         assertEquals(UiText.Res(ResourcesStrings.links_match_counts, listOf(20, 23)),
             state.hint(LinkAudienceOption.Flow(practice))?.count)
-        assertEquals(UiText.Dynamic("87%"), state.hint(LinkAudienceOption.Flow(practice))?.coverage)
+        assertEquals(LinkCoverage(UiText.Dynamic("87%"), LinkCoverageBand.HIGH),
+            state.hint(LinkAudienceOption.Flow(practice))?.coverage)
         assertEquals(UiText.Res(ResourcesStrings.links_match_approx, listOf(UiText.Dynamic("33%"))),
-            state.hint(LinkAudienceOption.All)?.coverage)
+            state.hint(LinkAudienceOption.All)?.coverage?.text)
+        assertEquals(LinkCoverageBand.LOW, state.hint(LinkAudienceOption.All)?.coverage?.band)
         vm.onAudienceSelected(LinkAudienceOption.Private)
         assertEquals(state.sheetCaption, vm.uiState.value.sheetCaption)
         assertNull(vm.uiState.value.warning)
@@ -211,7 +213,7 @@ class LinkEditorViewModelTest {
         assertFalse(vm.uiState.value.checkingAudience)
         assertNull(vm.uiState.value.warning)
         assertNull(vm.uiState.value.hint(LinkAudienceOption.Private))
-        assertEquals(UiText.Dynamic("87%"), vm.uiState.value.hint(LinkAudienceOption.Flow(practice))?.coverage)
+        assertEquals(UiText.Dynamic("87%"), vm.uiState.value.hint(LinkAudienceOption.Flow(practice))?.coverage?.text)
         vm.useSuggestedAudience()
         assertEquals(LinkAudienceOption.Private, vm.uiState.value.selected)
         vm.onAudienceSelected(LinkAudienceOption.All)
@@ -275,28 +277,61 @@ class LinkEditorViewModelTest {
         assertTrue(repository.actions.isEmpty())
     }
 
-    @Test fun coverageUsesTheGroupSizeAndNeverRoundsPartialEvidenceToZeroOrFullCoverage() {
+    @Test fun coverageBandsFollowTheDisplayedPercentageEvenForAPartialFit() {
         val option = LinkAudienceOption.Flow(practice)
+        fun checkCoverage(matched: Int, size: Int, text: String, band: LinkCoverageBand) {
+            val match = AudienceMatch(practice.flowId, size, 1_000, matched, LinkFit.PARTIAL)
+            val hint = assertNotNull(LinkEditorUiState(matches = listOf(match)).hint(option))
+            assertEquals(LinkCoverage(UiText.Dynamic(text), band), hint.coverage)
+        }
+        checkCoverage(0, 23, "0%", LinkCoverageBand.LOW)
+        checkCoverage(1, 1_000, "<1%", LinkCoverageBand.LOW)
+        checkCoverage(394, 1_000, "39%", LinkCoverageBand.LOW)
+        checkCoverage(395, 1_000, "40%", LinkCoverageBand.MODERATE)
+        checkCoverage(694, 1_000, "69%", LinkCoverageBand.MODERATE)
+        checkCoverage(695, 1_000, "70%", LinkCoverageBand.HIGH)
+        checkCoverage(894, 1_000, "89%", LinkCoverageBand.HIGH)
+        checkCoverage(895, 1_000, "90%", LinkCoverageBand.VERY_HIGH)
+        checkCoverage(49, 50, "98%", LinkCoverageBand.VERY_HIGH)
+        checkCoverage(99, 100, "99%", LinkCoverageBand.VERY_HIGH)
+        checkCoverage(999, 1_000, ">99%", LinkCoverageBand.VERY_HIGH)
+        checkCoverage(23, 23, "100%", LinkCoverageBand.VERY_HIGH)
+    }
+
+    @Test fun hiddenOrInvalidCountsHaveNeitherAPercentageNorABand() {
         fun coverage(matched: Int?, size: Int?) = LinkEditorUiState(matches = listOf(
             AudienceMatch(practice.flowId, size, 1_000, matched, LinkFit.PARTIAL),
-        )).hint(option)?.coverage
-        assertEquals(UiText.Dynamic("0%"), coverage(0, 23))
-        assertEquals(UiText.Dynamic("100%"), coverage(23, 23))
-        assertEquals(UiText.Dynamic("<1%"), coverage(1, 1_000))
-        assertEquals(UiText.Dynamic(">99%"), coverage(999, 1_000))
+        )).hint(LinkAudienceOption.Flow(practice))?.coverage
         assertNull(coverage(null, 23))
         assertNull(coverage(0, null))
         assertNull(coverage(0, 0))
         assertNull(coverage(24, 23))
+        assertNull(coverage(null, null))
     }
 
     @Test fun everyStudentCanBeInTheWorkbookWithoutBeingItsOnlyAudience() {
-        val state = LinkEditorUiState(matches = listOf(
-            AudienceMatch(practice.flowId, 23, 100, 23, LinkFit.PARTIAL, suggested = true),
-        ))
-        val hint = assertNotNull(state.hint(LinkAudienceOption.Flow(practice)))
-        assertEquals(UiText.Dynamic("100%"), hint.coverage)
+        val flow = LinkAudienceOption.Flow(practice)
+        val state = LinkEditorUiState(
+            visibility = LinkVisibility.ALL,
+            options = listOf(LinkAudienceOption.All, flow, LinkAudienceOption.Private),
+            matches = listOf(
+                AudienceMatch(null, 64, 100, 64, LinkFit.PARTIAL),
+                AudienceMatch(practice.flowId, 23, 100, 23, LinkFit.PARTIAL, suggested = true),
+            ),
+        )
+        val hint = assertNotNull(state.hint(flow))
+        assertEquals(LinkCoverage(UiText.Dynamic("100%"), LinkCoverageBand.VERY_HIGH), hint.coverage)
+        assertTrue(hint.suggested)
+        assertEquals(LinkFit.PARTIAL, hint.level)
         assertEquals(UiText.Res(ResourcesStrings.links_match_wider), hint.verdict)
+        val all = assertNotNull(state.hint(LinkAudienceOption.All))
+        val estimate = UiText.Res(ResourcesStrings.links_match_approx, listOf(UiText.Dynamic("100%")))
+        assertEquals(LinkCoverage(estimate, LinkCoverageBand.VERY_HIGH), all.coverage)
+        assertFalse(all.suggested)
+        assertEquals(LinkFit.PARTIAL, all.level)
+        assertEquals(UiText.Res(ResourcesStrings.links_match_wider), all.verdict)
+        assertEquals(LinkAudienceOption.All, state.selected)
+        assertNull(state.warning)
     }
 
     @Test fun aCancelledPreviewCannotReappearAfterAFailedSave() = runTest(main.dispatcher) {

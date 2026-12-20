@@ -18,6 +18,7 @@ publication or deployment.
 - On dev, the Android and iOS [link editor](docs/features/resources.md#audience-preview)
   shows the share of each group found in a spreadsheet. The comparison runs in the
   background, explains missing results and survives switching to only me and back.
+  Percentages run from red to green by coverage, independently of the suggestion.
   A private draft never starts a check. Only saving submits the link.
 - Choosing who can see a link dismisses the keyboard on Android and iOS so there is room
   for the group list and its suggestions.

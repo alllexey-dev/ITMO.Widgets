@@ -34,6 +34,22 @@ object LinkEditorSamples {
         ),
     )
     val matchFlow = matchAll.copy(visibility = LinkVisibility.FLOW, flowId = 7102)
+    val matchScale = matchFlow.copy(
+        matches = listOf(
+            AudienceMatch(null, 200, 150, 70, LinkFit.PARTIAL),
+            AudienceMatch(7101, 130, 150, 65, LinkFit.PARTIAL),
+            AudienceMatch(7102, 80, 150, 64, LinkFit.PARTIAL, suggested = true),
+            AudienceMatch(7103, 50, 150, 49, LinkFit.PARTIAL),
+        ),
+    )
+    val matchFull = matchAll.copy(
+        matches = listOf(
+            AudienceMatch(null, 64, 150, 64, LinkFit.PARTIAL),
+            AudienceMatch(7101, 64, 150, 64, LinkFit.PARTIAL, suggested = true),
+            AudienceMatch(7102, 23, 150, 23, LinkFit.PARTIAL),
+            AudienceMatch(7103, 11, 150, 11, LinkFit.PARTIAL),
+        ),
+    )
     val matchMismatch = matchFlow.copy(flowId = 7103)
     val matching = matchFlow.copy(matches = emptyList(), checkingAudience = true)
     val matchTimeout = matchFlow.copy(matches = matchFlow.matches.map {

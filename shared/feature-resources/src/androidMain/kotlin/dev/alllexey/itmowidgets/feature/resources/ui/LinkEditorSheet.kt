@@ -37,6 +37,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -61,20 +62,20 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.schedule.lessonTypeName
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ButtonRow
+import dev.alllexey.itmowidgets.designsystem.components.buttons.Pill
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
 import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoActivityIndicator
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
 import dev.alllexey.itmowidgets.designsystem.icons.drawable
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
-import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.kit.ink
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
-import dev.alllexey.itmowidgets.feature.resources.domain.LinkFit
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkAudienceHint
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkAudienceOption
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkAudienceWarning
+import dev.alllexey.itmowidgets.feature.resources.presentation.LinkCoverageBand
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorUiState
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorViewModel
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEvent
@@ -446,11 +447,6 @@ private fun AudienceRows(state: LinkEditorUiState, actions: LinkEditorActions) {
 @Composable
 private fun MatchedAudienceText(title: String, subtitle: String?, hint: LinkAudienceHint) {
     val muted = ItmoTheme.colorScheme.onSurfaceVariant
-    val tone = when (hint.level) {
-        LinkFit.STRONG -> Tone.Success
-        LinkFit.MISMATCH -> Tone.Warning
-        LinkFit.PARTIAL, LinkFit.UNKNOWN -> Tone.Neutral
-    }
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -463,8 +459,17 @@ private fun MatchedAudienceText(title: String, subtitle: String?, hint: LinkAudi
             style = ItmoTheme.typography.bodyLarge,
         )
         hint.coverage?.let { coverage ->
-            if (hint.suggested) StatusPill(coverage.asString(), tone = tone)
-            else Text(coverage.asString(), color = tone.ink(), style = ItmoTheme.typography.labelLarge)
+            val color = when (coverage.band) {
+                LinkCoverageBand.VERY_HIGH -> Tone.Success.ink()
+                LinkCoverageBand.HIGH -> lerp(Tone.Success.ink(), Tone.Warning.ink(), 0.45f)
+                LinkCoverageBand.MODERATE -> Tone.Warning.ink()
+                LinkCoverageBand.LOW -> Tone.Error.ink()
+            }
+            val text = coverage.text.asString()
+            if (hint.suggested) {
+                // Keep the small label legible on the pill's wash of the same colour.
+                Pill(text, tone = lerp(color, ItmoTheme.colorScheme.onSurface, 0.18f))
+            } else Text(text, color = color, style = ItmoTheme.typography.labelLarge)
         }
     }
     subtitle?.let { Text(it, color = muted, style = ItmoTheme.typography.bodyMedium) }
