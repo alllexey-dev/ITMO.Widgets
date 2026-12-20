@@ -50,6 +50,8 @@ object LinkEditorSamples {
             AudienceMatch(7103, 11, 150, 11, LinkFit.PARTIAL),
         ),
     )
+    val matchPrivate = matchScale.copy(visibility = LinkVisibility.PRIVATE, flowId = null)
+    val matchOffer = new.copy(offerPreview = true)
     val matchMismatch = matchFlow.copy(flowId = 7103)
     val matching = matchFlow.copy(matches = emptyList(), checkingAudience = true)
     val matchTimeout = matchFlow.copy(matches = matchFlow.matches.map {

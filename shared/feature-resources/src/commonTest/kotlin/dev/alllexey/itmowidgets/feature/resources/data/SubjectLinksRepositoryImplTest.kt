@@ -555,17 +555,17 @@ class SubjectLinksRepositoryImplTest {
     private val sheetId = "SyntheticSheetForAudienceTest_0123"
     private val sheet = checkNotNull(SharedSheet.from(
         "https://docs.google.com/spreadsheets/d/$sheetId/edit?key=private#gid=1",
-        LinkCategory.SCORES, LinkVisibility.ALL, listOf(7101, 7103),
+        LinkCategory.SCORES, listOf(7101, 7103),
     ))
 
-    @Test fun onlyDevCanPreviewAndItSendsNeitherTabNorQueryOrFlowIds() = runTest {
+    @Test fun onlyOfficialOriginsCanPreviewAndTheySendNoTabQueryOrFlowIds() = runTest {
         val answer = """{"success":true,"data":[
             {"flowId":null,"audienceSize":64,"sheetPeople":22,"matched":21,"level":"PARTIAL","suggested":false,"tie":false},
             {"flowId":7101,"level":"UNKNOWN","reason":"NO_AUDIENCE","suggested":false,"tie":false},
             {"flowId":7103,"audienceSize":23,"sheetPeople":22,"matched":20,"level":"STRONG","suggested":true,"tie":true},
             {"flowId":9999,"level":"NONE","suggested":false,"tie":false}]}"""
-        for (origin in listOf("https://widgets.alllexey.dev", "https://dev.widgets.alllexey.dev.test",
-            "https://dev.widgets.alllexey.dev")) {
+        val official = listOf("https://widgets.alllexey.dev", "https://dev.widgets.alllexey.dev")
+        for (origin in official + listOf("https://widgets.alllexey.dev.test", "https://dev.widgets.alllexey.dev.test")) {
             val harness = LinksBackendHarness(origin) { respondJson(answer) }
             val repository = repo(folder(), harness.client.links, FakeBackendGate(true))
             val graph = koinApplication {
@@ -576,7 +576,7 @@ class SubjectLinksRepositoryImplTest {
             }
             try {
                 val matches = graph.koin.get<LinkMatcher>().preview(matan, sheet)
-                if (origin != "https://dev.widgets.alllexey.dev") {
+                if (origin !in official) {
                     assertTrue(matches.isEmpty())
                     assertTrue(harness.requests.isEmpty())
                     continue

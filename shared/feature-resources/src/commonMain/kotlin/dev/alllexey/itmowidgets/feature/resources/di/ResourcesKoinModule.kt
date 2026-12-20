@@ -29,8 +29,9 @@ val resourcesModule = module {
     singleOf(::SubjectLinksRepositoryImpl) { bind<SubjectLinksRepository>() }
     single<LinkMatcher> {
         val client = get<BackendClient>()
-        // The preview endpoint is on dev only. No extra production traffic.
-        val matches = client.linksMatch.takeIf { client.baseUrl == "https://${AppLinks.DEV_HOST}" }
+        val matches = client.linksMatch.takeIf {
+            client.baseUrl == "https://${AppLinks.PROD_HOST}" || client.baseUrl == "https://${AppLinks.DEV_HOST}"
+        }
         get<SubjectLinksRepositoryImpl>().matcher(matches)
     }
     single<SessionDataCleaner>(named("links")) { get<SubjectLinksRepositoryImpl>() }

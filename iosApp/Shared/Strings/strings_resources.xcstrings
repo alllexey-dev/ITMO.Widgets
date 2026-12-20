@@ -409,6 +409,30 @@
         }
       }
     },
+    "links_match_compare" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare with groups"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сверить с потоками"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свѣрить съ потоками"
+          }
+        }
+      }
+    },
     "links_match_counts" : {
       "comment" : "Generated from strings_resources.xml",
       "extractionState" : "manual",

@@ -58,6 +58,18 @@ internal class LinkEditorSheetMatchScalePreview {
     fun LinkEditorSheetContent() = EditorPreview(LinkEditorSamples.matchScale)
 }
 
+internal class LinkEditorSheetMatchPrivatePreview {
+    @Preview(name = "match-private", heightDp = MATCH_HEIGHT)
+    @Composable
+    fun LinkEditorSheetContent() = EditorPreview(LinkEditorSamples.matchPrivate)
+}
+
+internal class LinkEditorSheetMatchOfferPreview {
+    @Preview(name = "match-offer", heightDp = MATCH_HEIGHT)
+    @Composable
+    fun LinkEditorSheetContent() = EditorPreview(LinkEditorSamples.matchOffer)
+}
+
 internal class LinkEditorSheetMatchFullPreview {
     @Preview(name = "match-full", heightDp = MATCH_HEIGHT)
     @Composable

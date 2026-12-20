@@ -102,8 +102,8 @@ sheet, a screen or the report closes itself first.
 
 ## Audience preview
 
-On dev only, choosing a flow or `ALL` for a Google Sheet in `SCORES` or
-`QUEUE` can show how many people in each audience are on the sheet. A Drive
+On the production and development services, entering a Google Sheet in
+`SCORES` or `QUEUE` shows how many people in each audience are on the sheet. A Drive
 file is eligible only for `SCORES`. The total for `ALL` is approximate. Hidden
 counts stay absent, never zero. The percentage is the share of the audience
 found in the sheet, not the share of the sheet in the audience. The Backend
@@ -113,18 +113,21 @@ The percentage stays green at 98% or 100% even if the workbook lists other
 students. Color never changes the verdict or the suggested audience. Without
 schedule flows there is no comparison.
 
-- A new draft is private, even with an address from the clipboard. No preview
-  starts for `PRIVATE`. Switching back to private cancels a queued preview.
-  Once sent, the check and its result stay with that workbook and flow list
-  in this editor, even while only the author is selected. No recommendation
-  changes a private choice. Editing to a different workbook, leaving eligible
-  categories, losing the connection or leaving the editor discards the check.
+- A new draft is private. With the service connected, typing or pasting an
+  address starts a comparison even when only the author is selected. Simply
+  opening a saved private sheet or letting Android prefill the clipboard does
+  not send anything. The user can compare it without sharing, edit the address
+  or choose a wider audience.
+- The target is the workbook and list of flows, not the current visibility.
+  Changing the audience, even during the delay, neither cancels nor restarts
+  the comparison. Changing workbook, leaving eligible categories, losing the
+  connection or leaving the editor discards the check.
 - After 240 ms with the same target, `SubjectLinksRepositoryImpl` sends the
   canonical sheet URL, subject id and period to `POST /api/links/match`. No
   pasted query or fragment, title or class list. Results live only in the form.
   The demo uses synthetic matches. A missing endpoint quietly leaves the
   original editor. During the check the form stays usable; a missing result
-  shows a local explanation. A shared draft can retry a timeout or temporary
+  shows a local explanation. Any audience can retry a timeout or temporary
   failure without being saved. A rate limit does not trigger retries.
 - The result can suggest only an existing option. If the chosen group does not
   match, or a particular flow fits better than `ALL`, the user can switch or
