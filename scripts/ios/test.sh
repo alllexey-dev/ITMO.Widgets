@@ -32,8 +32,8 @@
 # - kn: Gradle on the same simulator, with --continue: a failing module does not hide the rest.
 # - sim: the simulator scripts/ios/screenshots.sh drives between runs; prints only the UDID on stdout.
 # - --ci: CI=true; deletes the simulator at the end; links the Kotlin framework with Gradle before xcodebuild and
-#   stops the daemon (the runner has 7 GB); during build-for-testing prints the load, the swap and the heaviest
-#   processes every 5 minutes; boots the simulator before test-without-building and, when the tests print nothing
+#   stops the daemon (the runner has 7 GB); limits Xcode to two build jobs and reports load, swap and the heaviest
+#   processes every 5 minutes; boots the simulator and runs the built xctestrun file. When the tests print nothing
 #   for 5 minutes, prints the same plus a call graph of the host app.
 # - The last line of a finished run is `test.sh: ios[-only|-ui|-kn|-build] PASS|FAIL <secs>s <sha7>[+dirty]`.
 # - Exit code: 0 pass, 1 fail, 2 refused (usage).
@@ -260,11 +260,12 @@ run_xcode() { # label
   mkdir -p "$results"
   bundle="$results/$label.xcresult"
   rm -rf "$bundle"
+  local destination="platform=iOS Simulator,id=$udid"
   local -a xcode_args=(
     -project iosApp/ITMOWidgets.xcodeproj
     -scheme ITMOWidgets
     -configuration Debug
-    -destination "platform=iOS Simulator,id=$udid"
+    -destination "$destination"
     -derivedDataPath iosApp/build/DerivedData
     ITMO_BUILD_CHANNEL=custom
   )
@@ -276,6 +277,7 @@ run_xcode() { # label
     note "./gradlew :shared:ios:linkDebugFrameworkIosSimulatorArm64"
     ./gradlew :shared:ios:linkDebugFrameworkIosSimulatorArm64 || return 1
     ./gradlew --stop > /dev/null
+    xcode_args+=(-jobs 2)
   fi
   note "xcodebuild build-for-testing for $sim_name"
   local heartbeat="" build_rc
@@ -287,6 +289,19 @@ run_xcode() { # label
   build_rc=$?
   [ -z "$heartbeat" ] || kill "$heartbeat" 2> /dev/null
   [ "$build_rc" -eq 0 ] || return 1
+  if [ "$ci" -eq 1 ]; then
+    # Xcode's embed phase can restart Gradle even when the Kotlin framework is up to date.
+    ./gradlew --stop > /dev/null || return 1
+    # Do not resolve the project and its packages a second time on a cold simulator boot.
+    # A clean CI build must produce exactly one run file, including on build-only PRs.
+    local -a runs=(iosApp/build/DerivedData/Build/Products/ITMOWidgets_iphonesimulator*.xctestrun)
+    if [ "${#runs[@]}" -ne 1 ] || [ ! -f "${runs[0]}" ]; then
+      note "expected one ITMOWidgets simulator xctestrun after build-for-testing"
+      return 1
+    fi
+    note "test run: ${runs[0]}"
+    xcode_args=(-xctestrun "${runs[0]}" -destination "$destination")
+  fi
   [ "$mode" != build ] || return 0
   if [ "$mode" = ui ] || [ "$ci" -eq 1 ]; then
     note "xcrun simctl bootstatus $sim_name -b"

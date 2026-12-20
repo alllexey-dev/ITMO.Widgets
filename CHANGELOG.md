@@ -13,6 +13,8 @@ publication or deployment.
   A slow first presentation could otherwise leave a control missing in the image.
 - On iOS, the QR widget integration test starts the pass model without presenting an extra window.
   The separate UI tests still exercise the sheet. Snapshot windows no longer request keyboard focus.
+- The iOS CI job limits Xcode build concurrency, stops the embed phase's Gradle daemon before
+  booting the simulator and runs the built test plan without resolving Swift packages again.
 - On dev, the Android and iOS [link editor](docs/features/resources.md#audience-preview)
   shows the share of each group found in a spreadsheet. The comparison runs in the
   background, explains missing results and survives switching to only me and back.
