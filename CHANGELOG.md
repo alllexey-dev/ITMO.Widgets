@@ -28,6 +28,8 @@ publication or deployment.
 - Pairing and Devices now understand optional agent checks. Existing connections keep their permissions.
   The shared client mirrors the private sheet settings, link audience preview, agent check and sport
   refusal messages, and the disabled session delivery pilot. No sign-in or credentials are sent by this change.
+- The [agent renewal pilot](docs/features/connections.md#delivery-recovery) now handles lost replies
+  and cancellation racing an acknowledgement in shared tests. The apps still renew by QR.
 
 - For developers: `scripts/sync-backend-contract.sh` reads Backend's contract from either layout of the commit it is
   given: `contract/` at the root since Backend's Go port, with the version taken from the nearest release tag, and
