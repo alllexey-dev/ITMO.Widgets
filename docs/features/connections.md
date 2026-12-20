@@ -17,6 +17,19 @@ it can retain a public key only after a verified approval and a matching registr
 obtain a key from Backend. An HTTP 409 with `update_required` means this pairing needs an app
 update, not that the account reached the device limit.
 
+## Delivery recovery
+
+`AgentDeliveryRecovery` is part of the disabled pilot, not the app graph. It neither signs in
+nor publishes an offer. `recover` reads the owner's delivery receipt and a fresh devices list.
+While the offer is pending it leaves both logins alone. `cancel` targets only the pending
+delivery the owner saw, then reads both sources again: the agent may have acknowledged it first.
+
+Only Backend's `cleanup` selects a login to end: the old one after acknowledgement or the proposed
+one after cancellation, rejection or expiry. It must not belong to an install, a connection or the
+phone itself. After ITMO.ID confirms logout, the phone reports that exact session to
+`itmo-delivery/closed`. A lost reply requires fresh reads, not another write. A change of owner
+stops recovery. A receipt alone never proves that a login is still active.
+
 ## Entry points
 
 - Профиль: the row «Устройства» before «Настройки» with the number of installs and live clients and a warning pill
@@ -234,6 +247,8 @@ texts included, is in `strings_connections.xml`.
 
 - Core 2: `ConnectionsRequestTest`, `ConnectionsContractTest`, `ConnectionsVendoredFixturesTest`,
   `AcceptLanguageHeaderTest`, conformance.
+- Pilot: `AgentPairingPinsTest` and `AgentDeliveryRecoveryTest` use synthetic data for registration,
+  acknowledgement, cancellation, lost replies, logout and account changes.
 - Shared: `PairingViewModelTest` (grant card, `itmo:sso` confirmation, bundle v2 items, no sign-in without ITMO
   grants, renewal cards, the verified header, `identity`, the dev refresh grant with a second step, a session
   mismatch, the return page only after an App Link), `DevicesViewModelTest`, `ConnectedClientViewModelTest`

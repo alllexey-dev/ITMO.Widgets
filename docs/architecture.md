@@ -364,6 +364,9 @@ agent sign-in delivery are separate. A sheet setting contains a calculation, not
 the student's row. An agent check message names a source, never the result. See
 [sheet sync](adr/0050-sheet-connections.md) and [agent sign-in](adr/0051-agent-session-renewal.md).
 
+The account feature's [delivery recovery](features/connections.md#delivery-recovery) reads the owner's
+receipt and the current connections directly, not the Devices cache. Neither app installs it in Koin.
+
 The [link editor](features/resources.md#audience-preview) gets a `LinkMatcher`
 from `resourcesModule`. Only the exact dev origin of `BackendClient` supplies
 the preview API. The repository applies the usual demo and Backend gates.
