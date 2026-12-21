@@ -216,6 +216,11 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   `WKWebsiteDataStore.nonPersistent()` to the app's export code, keeping the
   real WebKit and Keychain round trip without reading a simulator login or
   waiting for WebKit to flush cookies to disk on a busy runner.
+- The first WebKit page on a cold CI simulator can take more than a minute.
+  `AuthTests` waits up to 105 seconds for the local page's own message after
+  its scripts run. A missing or malformed report, a wrong URL or an unexpected
+  navigation fails the test before the next JavaScript call. The model and
+  gate checks keep their 60-second limit.
 - UI tests run on a pinned academic date, this week's Wednesday
   (`XCUIApplication.academicDate`, launch argument `-itmoAcademicDate`), so the
   demo's day has lessons on any weekday; a test that needs another day passes

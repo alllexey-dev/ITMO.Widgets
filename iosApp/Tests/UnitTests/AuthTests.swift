@@ -237,13 +237,14 @@ final class AuthTests: XCTestCase {
         "window.webkit.messageHandlers.\(ItmoTokenBridge.handlerName).postMessage('\(tokenResponse)');"
     }
 
-    /// Loads local HTML as `page` (its origin and URL) that runs `script`, then reports the load through a test
-    /// handler, and waits for that report. The wait is the page's own message, so it ends as soon as WebKit has run
-    /// the page's scripts, however long a cold web content process takes to start on a loaded CI simulator;
-    /// `safetyNet` only bounds a page that never reports.
+    private enum PageLoadFailure: Error {
+        case missingReport, malformedReport, unexpectedReportURL, unexpectedNavigation
+    }
+
+    /// The local page posts its URL after running `script`. Do not evaluate JavaScript or check the model
+    /// until that message and the web view agree on the expected page.
     private func load(page: String, script: String) async throws {
-        let loaded = expectation(description: "\(page) reported its load")
-        let reporter = PageLoadReporter(page: page) { loaded.fulfill() }
+        let reporter = PageLoadReporter()
         let controller = browser.webView.configuration.userContentController
         controller.add(reporter, name: PageLoadReporter.name)
         defer { controller.removeScriptMessageHandler(forName: PageLoadReporter.name) }
@@ -255,14 +256,16 @@ final class AuthTests: XCTestCase {
         </body></html>
         """
         browser.webView.loadHTMLString(html, baseURL: URL(string: page))
-        await fulfillment(of: [loaded], timeout: Self.safetyNet)
-        XCTAssertEqual(browser.webView.url?.absoluteString, page)
+        // Cold WebKit startup on CI can outlast the 60 s model wait. Leave 15 s of Xcode's 120 s
+        // test allowance for the checks after the report, or for teardown if it never comes.
+        let result = await XCTWaiter.fulfillment(of: [reporter.received], timeout: 105)
+        guard result == .completed else { throw PageLoadFailure.missingReport }
+        guard let reported = reporter.page else { throw PageLoadFailure.malformedReport }
+        guard reported == page else { throw PageLoadFailure.unexpectedReportURL }
+        guard browser.webView.url?.absoluteString == page else { throw PageLoadFailure.unexpectedNavigation }
     }
 
-    /// The upper bound of a wait that ends on its event or condition: never reached by a passing test.
-    private static let safetyNet: TimeInterval = 60
-
-    private func waitUntil(timeout: TimeInterval = safetyNet, _ condition: () -> Bool) async {
+    private func waitUntil(timeout: TimeInterval = 60, _ condition: () -> Bool) async {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition(), Date() < deadline {
             try? await Task.sleep(for: .milliseconds(10))
@@ -305,22 +308,19 @@ private final class FakeSessionGateway: SessionGateway {
     }
 }
 
-/// Reports, once, that `page` posted its load.
+/// Inspect the first report, even a malformed one. Do not log its contents.
 @MainActor
 private final class PageLoadReporter: NSObject, WKScriptMessageHandler {
     static let name = "itmoTestPageLoaded"
-    private let page: String
-    private var onLoad: (() -> Void)?
-
-    init(page: String, onLoad: @escaping () -> Void) {
-        self.page = page
-        self.onLoad = onLoad
-    }
+    let received = XCTestExpectation(description: "Local sign-in page reported its load")
+    private(set) var page: String?
+    private var didReport = false
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.body as? String == page else { return }
-        onLoad?()
-        onLoad = nil
+        guard !didReport else { return }
+        didReport = true
+        page = message.body as? String
+        received.fulfill()
     }
 }
 
