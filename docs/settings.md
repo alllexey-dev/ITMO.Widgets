@@ -485,3 +485,6 @@ scores, sport lesson templates, development-service diagnostics,
 read-only probe of the BARS cookie renewal that only writes its outcome to
 logcat. These controls never appear in release builds and never change release
 behavior.
+
+The [coach booking check](features/debug.md#one-day-coach-booking-check)
+is a debug preview, not a setting or a live action.

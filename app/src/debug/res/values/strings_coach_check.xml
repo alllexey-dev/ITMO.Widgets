@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coach_check_title">Проверка брони</string>
+    <string name="coach_check_intro">Сверим запись к тренеру с календарём ИТМО за один прошедший день.</string>
+    <string name="coach_check_coach">Номер ИСУ тренера</string>
+    <string name="coach_check_day">День занятия</string>
+    <string name="coach_check_change">Изменить дату</string>
+    <string name="coach_check_access">Что увидит тестовый сервер</string>
+    <string name="coach_check_disclosure">Данные профиля, включая номер ИСУ и почту, а также все записи на спорт за этот день, в том числе у других тренеров.</string>
+    <string name="coach_check_limit">Разрешение действует один раз. Календарь не сохраняется, отзыв не публикуется.</string>
+    <string name="coach_check_submit">Разрешить и проверить</string>
+    <string name="coach_check_running">Проверяем бронь…</string>
+    <string name="coach_check_confirmed">Бронь подтверждена</string>
+    <string name="coach_check_no_match">Бронь не подтверждена</string>
+    <string name="coach_check_failed">Проверка не завершена</string>
+    <string name="coach_check_confirmed_note">В календаре есть запись к этому тренеру. Она не подтверждает посещение.</string>
+    <string name="coach_check_no_match_note">Не удалось подтвердить запись. Проверьте дату и номер ИСУ тренера.</string>
+    <string name="coach_check_failed_note">Не удалось получить результат. Повторить проверку можно вручную.</string>
+    <string name="coach_check_timeout_note">Сервер не ответил за 30 секунд. Проверьте соединение и попробуйте ещё раз.</string>
+    <string name="coach_check_details">Тренер · ИСУ %1$s</string>
+    <string name="coach_check_elapsed">Время проверки: %1$d мс</string>
+    <string name="coach_check_reset">К параметрам проверки</string>
+</resources>
