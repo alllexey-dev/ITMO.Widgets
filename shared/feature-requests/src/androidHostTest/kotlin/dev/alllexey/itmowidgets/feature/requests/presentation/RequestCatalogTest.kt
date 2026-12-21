@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.requests.presentation
 
+import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.text.UiText
@@ -26,6 +27,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
 /** The catalog's search, its folding and its view model (docs/features/requests.md#new-request). */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class RequestCatalogTest {
 
     private val main = TestMainDispatcher()
@@ -38,6 +40,36 @@ class RequestCatalogTest {
 
     private fun matches(query: String, name: String, category: String = "Заказ документов") =
         RequestCatalogMatcher.matches(RequestCatalogMatcher.words(query), name, category)
+
+    @Test
+    fun onlyEnrollmentChangesAndV2UseTheWebsite() {
+        val entries = listOf(
+            RequestCatalogEntry(1, "Отчисление по собственному желанию", "Учеба"),
+            RequestCatalogEntry(2, "Предоставление академического отпуска", "Учеба"),
+            RequestCatalogEntry(3, "По уходу за ребёнком", "АКАДЕМИЧЕСКИЙ  ОТПУСК"),
+            RequestCatalogEntry(4, "Персональная анкета", "Переводы и восстановления"),
+            RequestCatalogEntry(5, "Перевод на другую образовательную программу", "Учеба"),
+            RequestCatalogEntry(6, "Восстановление в числе студентов", "Учеба"),
+            RequestCatalogEntry(7, "Academic leave", "Education"),
+            RequestCatalogEntry(8, "Академическая справка", "Заказ документов"),
+            RequestCatalogEntry(9, "Восстановление пароля", "Учеба"),
+            RequestCatalogEntry(10, "Перевод справки на английский", "Заказ документов"),
+            RequestCatalogEntry(11, "Академическая мобильность", "Учеба"),
+            RequestCatalogEntry(0, "Отчисление", "Отчисление", v2Alias = "p503"),
+        )
+        val rows = RequestCatalogPresenter.categories(entries).flatMap { it.rows }.associateBy { it.key }
+        for (id in 1L..7L) {
+            val row = rows.getValue("v1:$id")
+            assertTrue(row.website)
+            assertEquals(AppRoutes.ItmoWeb.myItmo("/requests/new/$id"), row.route)
+        }
+        for (id in 8L..11L) {
+            val row = rows.getValue("v1:$id")
+            assertFalse(row.website)
+            assertEquals(AppRoutes.RequestForm(id), row.route)
+        }
+        assertEquals(AppRoutes.ItmoWeb.myItmo("/requests/new/p503"), rows.getValue("v2:p503").route)
+    }
 
     @Test
     fun everyWordOfTheQueryStartsAWordOfTheNameInAnyOrder() {

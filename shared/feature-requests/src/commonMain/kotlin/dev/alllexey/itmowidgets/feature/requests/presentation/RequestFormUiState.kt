@@ -44,8 +44,8 @@ data class RequestCatalogGroup(
 
 /**
  * A template: [key] names it among the rows (`v1:2706`, `v2:p100`), [name] as My ITMO writes it, [category] its
- * group's name (the supporting text of a search result), [route] what a tap opens: the native form, or for a v2 form,
- * which the app does not file itself ([website]), its page on my.itmo.ru in the app's browser.
+ * group's name (the supporting text of a search result), [route] what a tap opens: the native form or
+ * the My ITMO website ([website]) for enrollment changes and v2 forms.
  */
 data class RequestCatalogRow(
     val key: String,
@@ -88,8 +88,8 @@ sealed interface RequestFormContent {
     ) : RequestFormContent
 
     /**
-     * The request as it will be sent: the template's name, prominent so that nobody files one form for another (an
-     * expulsion for a certificate), and the visible fields' values; [banner] a refusal or an error.
+     * The request as it will be sent: the template's full name and the visible fields' values;
+     * [banner] a refusal or an error.
      */
     data class Confirming(
         val header: RequestFormHeader,

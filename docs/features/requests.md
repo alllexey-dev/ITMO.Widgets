@@ -2,8 +2,8 @@
 
 `Заявки и справки` lists the student's own Заявки from my.itmo (certificates, applications) with their status and the
 handling office's comment; a request opens its sheet with the fields as entered and the application PDF. A status
-change goes to the bell and, from the background check, to a notification. Every template of my.itmo's catalog is
-filed from a native form (`Новая заявка`); only the separate v2 forms open my.itmo.ru. A request in work can be
+change goes to the bell and, from the background check, to a notification. The catalog (`Новая заявка`) offers
+native forms except for enrollment changes, v2 forms and unsupported fields. A request in work can be
 cancelled from its sheet.
 The code is the `:shared:feature-requests` module; the spec is issue #592 (the list #708, the sheet #709, the bell
 #710, the form #712, the cancel and the website templates #713). Vocabulary:
@@ -215,8 +215,11 @@ unfolded categories while the screen lives (a rotation, a fold, a form opened an
   (the demo's) opens with every category unfolded.
 - A template's name takes at most three lines and then ends in an ellipsis.
 
-- a **template** of the catalog has a chevron and opens the form (`AppRoutes.RequestForm(id)`); a template whose
+- an ordinary **template** has a chevron and opens the form (`AppRoutes.RequestForm(id)`); a template whose
   fields the app cannot fill says so there ([Form](#form)), so a deep link by id follows the same rule;
+- an **enrollment change** (academic leave, expulsion, transfer or reinstatement) has the website icon in both
+  the catalog and search. It opens `/requests/new/<id>` on My ITMO. The category matters: a transfer questionnaire
+  need not mention a transfer in its name;
 - a **v2 form** (`RequestCatalogRow.website`) is filed on my.itmo.ru. My ITMO keeps these in a separate catalog
   (`requests.getRequestFormsV2()`), which the app reads after the v1 one and merges as the site does: a v2 category
   joins the v1 category of the same name (letter case and spaces aside) after its templates, one the v1 catalog
@@ -229,9 +232,7 @@ unfolded categories while the screen lives (a rotation, a fold, a form opened an
 - In the demo the catalog is `DemoRequestForms`' and there are no v2 rows (`RequestFormRepositoryImpl.catalog`):
   `ShellGate` refuses my.itmo.ru pages there. The search works there too.
 
-When the catalog lists nothing the screen says `Заявок пока нет`. Templates about the student's status (leave,
-expulsion, transfer) are native as well: their confirmation leads with the template's full name, without the
-description, so that nobody files one form for another.
+When the catalog lists nothing the screen says `Заявок пока нет`.
 
 Read live on 2026-12-17 (reads only, nothing was filed): the 84 v1 templates use only the kinds `text`, `number`,
 `date`, `date_time`, `dictionary`, `file` and `multiple_field`, all of which the form fills.
@@ -239,8 +240,10 @@ Read live on 2026-12-17 (reads only, nothing was filed): the 84 v1 templates use
 ## Form
 
 `AppRoutes.RequestForm(templateId)`, a screen pushed over the catalog, over `RequestFormViewModel` (Android
-`ui/RequestFormScreen.kt`, iOS `RequestFormScreen.swift`; `RequestFormPresenter` builds every text). It loads the live
-template (`requests.getRequestTemplate`) and goes one step at a time.
+`ui/RequestFormScreen.kt`, iOS `RequestFormScreen.swift`; `RequestFormPresenter` builds every text). It checks
+the template against the v1 catalog, reading it on a cold direct open. A website-only entry never loads its
+fields. For other entries `requests.getRequestTemplate` supplies the live form. The detailed name can also
+identify an enrollment change, in which case the app shows only the website action and loads no dictionaries.
 
 **Before the form.**
 
@@ -318,7 +321,9 @@ update but is never sent.
 then shows `Проверьте заявку`: the name and every visible field with its value (`Не заполнено` when empty), with
 `Изменить` and `Отправить`. Back on this step returns to the fields.
 
-**3. Result.** `Отправить` sends once (`requests.submitRequest`, only the visible fields, an empty one as `""`); a
+**3. Result.** `Отправить` checks the v1 catalog again before writing. If a form moved to a website-only
+category while the confirmation was open, the app offers its website instead. If the check fails, nothing
+is submitted. Otherwise it sends once (`requests.submitRequest`, only the visible fields, an empty one as `""`); a
 second tap while it runs does nothing, and so does Back. Then:
 
 - **Filed** (my.itmo answered with the id): `Заявка отправлена`, the list is read again; `К заявкам` closes the form
@@ -390,7 +395,7 @@ closes the catalog with `AppRouter.close`. Snapshot tests:
 `iosApp/Tests/SnapshotTests/Features/RequestsSnapshotTests.swift` over `RequestsSamples` and `RequestSheetSamples`,
 the list and the sheet also at AX1, the sheet with a refused cancel, a withdrawn request and a lost answer; `RequestFormSnapshotTests.swift` over `RequestFormSamples`, every step and
 result, the catalog and the form also at AX1, file fields in each state, two blocks with errors, the search and
-multiple-choice pickers and a status template's confirmation; the catalog also long (`RequestCatalogFixture`, made up: 16 categories,
+multiple-choice pickers and the website action for an enrollment change; the catalog also long (`RequestCatalogFixture`, made up: 16 categories,
 86 templates) as it opens (folded), its first screen at AX1, with a middle category unfolded, searched and with nothing found.
 
 ## Tests
@@ -414,7 +419,8 @@ multiple-choice pickers and a status template's confirmation; the catalog also l
   failed download and its retry, no viewer, bytes that are no PDF, sign-out and another account removing the files.
   `RequestsDemoGateTest` also opens every demo file.
 - `RequestFormViewModelTest`: the real client over the `MockEngine` with synthetic catalog, template, dictionary,
-  `form_update` and `send` fixtures in `myitmo/requests/form/`: the catalog's order with every template native, the
+  `form_update` and `send` fixtures in `myitmo/requests/form/`: the catalog's order, website-only enrollment changes,
+  direct and restored routes, reclassification before submission, the
   v2 forms merged and searched, a failed v2 read leaving v1, prefilled values,
   the `form_update` body with every field, the typing pause, a dependent dictionary, a field of an unknown kind that
   shows or is required, a closed template, the checks, one send of the visible

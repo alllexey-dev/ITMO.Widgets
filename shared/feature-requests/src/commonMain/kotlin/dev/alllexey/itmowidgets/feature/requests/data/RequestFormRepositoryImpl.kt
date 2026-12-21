@@ -18,6 +18,7 @@ import dev.alllexey.itmowidgets.feature.requests.domain.RequestDictionaryRef
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFieldProblem
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFiledCheck
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestForm
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormAvailability
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormOption
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormRepository
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFileLimits
@@ -56,7 +57,10 @@ class RequestFormRepositoryImpl internal constructor(
     private val dispatchers: AppDispatchers,
 ) : RequestFormRepository {
 
-    /** The templates loaded in this process by id: the fields the values are encoded for. */
+    /** A restored route has only the template id. The category is in the v1 catalog, not in the detailed form. */
+    private val catalogEntries = MutableStateFlow<Map<Long, RequestCatalogEntry>>(emptyMap())
+
+    /** Only open, native templates are allowed to supply field definitions for a write. */
     private val templates = MutableStateFlow<Map<Long, RequestTemplate>>(emptyMap())
 
     /** The request ids read right before the last submit of each template. */
@@ -65,7 +69,7 @@ class RequestFormRepositoryImpl internal constructor(
     override suspend fun catalog(): AppResult<List<RequestCatalogEntry>> {
         // The demo has no v2 forms: they open my.itmo.ru, which the demo refuses.
         if (demo.isActive()) return AppResult.Success(DemoRequestForms.catalog.toEntries())
-        val v1 = read { client.requests.getRequestCatalog().toEntries() }
+        val v1 = liveCatalog()
         if (v1 is AppResult.Failure) return v1
         // The v2 list is extra: when it fails, the v1 catalog stands alone.
         val v2 = read { client.requests.getRequestFormsV2() }
@@ -73,17 +77,35 @@ class RequestFormRepositoryImpl internal constructor(
         return AppResult.Success(if (v2 is AppResult.Success) mergeV2(entries, v2.value) else entries)
     }
 
+    private suspend fun liveCatalog(): AppResult<List<RequestCatalogEntry>> = read {
+        client.requests.getRequestCatalog().toEntries().also { entries ->
+            val index = entries.associateBy { it.id }
+            catalogEntries.value = index
+            templates.update { cached -> cached.filterKeys { index[it]?.websiteOnly == false } }
+        }
+    }
+
     override suspend fun form(templateId: Long): AppResult<RequestForm> {
         val template = if (demo.isActive()) {
             DemoRequestForms.template(templateId)?.let { AppResult.Success(it) } ?: AppResult.Failure(AppError.NotFound)
         } else {
+            if (templateId !in catalogEntries.value) {
+                val catalog = liveCatalog()
+                if (catalog is AppResult.Failure) return catalog
+            }
+            val entry = catalogEntries.value[templateId] ?: return AppResult.Failure(AppError.NotFound)
+            if (entry.websiteOnly) return AppResult.Success(websiteForm(templateId, entry.name))
             read { client.requests.getRequestTemplate(templateId) }
         }
         return when (template) {
             is AppResult.Failure -> template
             is AppResult.Success -> {
-                templates.update { it + (templateId to template.value) }
-                AppResult.Success(template.value.toForm(templateId))
+                val form = template.value.toForm(templateId)
+                templates.update {
+                    if (form.availability == RequestFormAvailability.Open) it + (templateId to template.value)
+                    else it - templateId
+                }
+                AppResult.Success(form)
             }
         }
     }
@@ -170,7 +192,11 @@ class RequestFormRepositoryImpl internal constructor(
 
     private suspend fun send(templateId: Long, values: Map<Long, RequestFormValue>, visible: Set<Long>): RequestSubmitOutcome {
         if (demo.isActive()) return RequestSubmitOutcome.Failed(AppError.DemoUnavailable)
-        val template = templates.value[templateId] ?: return RequestSubmitOutcome.Failed(AppError.NotFound)
+        if (templateId !in templates.value) return RequestSubmitOutcome.Failed(AppError.NotFound)
+        // A category can change while the confirmation is open. Never submit an unverified template.
+        val catalog = liveCatalog()
+        if (catalog is AppResult.Failure) return RequestSubmitOutcome.Failed(catalog.error)
+        val template = templates.value[templateId] ?: return RequestSubmitOutcome.OnWebsite
         val before = requests.refresh()
         if (before is AppResult.Failure) return RequestSubmitOutcome.Failed(before.error)
         val known = (before as AppResult.Success).value.requests.map { it.id }.toSet()

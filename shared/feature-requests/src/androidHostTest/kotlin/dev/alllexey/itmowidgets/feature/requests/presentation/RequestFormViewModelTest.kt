@@ -2,9 +2,11 @@ package dev.alllexey.itmowidgets.feature.requests.presentation
 
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.result.AppError
+import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.feature.requests.RequestsHarness
+import dev.alllexey.itmowidgets.feature.requests.domain.RequestSubmitOutcome
 import dev.alllexey.itmowidgets.shared.feature.requests.RequestsStrings
 import dev.alllexey.itmowidgets.testkit.TestMainDispatcher
 import dev.alllexey.itmowidgets.testkit.respondJson
@@ -16,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.TestScope
@@ -33,6 +36,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * The catalog and the native form over the real MyItmoApi client on a `MockEngine` with synthetic fixtures
  * (`resources/myitmo/requests/form/`). Every `send` answer is set by the test; an unexpected one fails it.
  */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class RequestFormViewModelTest {
 
     private val main = TestMainDispatcher()
@@ -99,6 +103,110 @@ class RequestFormViewModelTest {
         assertTrue(rows.none { it.website })
         // Listing asks the catalog and the v2 forms, nothing else.
         assertEquals(listOf(RequestsHarness.CATALOG, RequestsHarness.FORMS_V2), harness.paths())
+    }
+
+    @Test
+    fun enrollmentChangesUseTheWebsiteFromTheCatalogAndSearch() = runTest(main.dispatcher) {
+        val harness = harness().apply {
+            catalog = fixture("form/catalog.json")
+                .replace("Синтетические заявления", "Переводы и восстановления")
+                .replace("Синтетическое заявление", "Персональная анкета")
+        }
+        val vm = RequestCatalogViewModel(harness.formRepository(harness.repository()))
+        advanceUntilIdle()
+        val rows = assertIs<RequestCatalogContent.Shown>(vm.uiState.value.content).groups.flatMap { it.rows }
+        val status = rows.single { it.name == "Персональная анкета" }
+        assertTrue(status.website)
+        assertEquals(AppRoutes.ItmoWeb.myItmo("/requests/new/9002"), status.route)
+        assertFalse(rows.single { it.key == "v1:2706" }.website)
+
+        vm.onQueryChange("персон анк")
+        advanceUntilIdle()
+        assertEquals(listOf(status), assertIs<RequestCatalogContent.Shown>(vm.uiState.value.content).results)
+        assertEquals(listOf(RequestsHarness.CATALOG, RequestsHarness.FORMS_V2), harness.paths())
+    }
+
+    @Test
+    fun aDuplicateInTheOrdinaryCatalogCannotHideAnEnrollmentCategory() = runTest(main.dispatcher) {
+        val harness = harness().apply {
+            catalog = fixture("form/catalog.json")
+                .replace("Синтетические заявления", "Отчисление")
+                .replace("9002", "2706")
+        }
+        val repo = harness.formRepository(harness.repository())
+        val vm = RequestCatalogViewModel(repo)
+        advanceUntilIdle()
+        val rows = assertIs<RequestCatalogContent.Shown>(vm.uiState.value.content).groups.flatMap { it.rows }
+        assertTrue(rows.single { it.key == "v1:2706" }.website)
+        val restored = RequestFormViewModel(repo, harness.time).also { it.start(2706) }
+        advanceUntilIdle()
+        assertIs<RequestFormContent.OnWebsite>(restored.uiState.value.content)
+        assertEquals(listOf(RequestsHarness.CATALOG, RequestsHarness.FORMS_V2), harness.paths())
+    }
+
+    @Test
+    fun aRestoredStatusFormCannotReadItsFieldsOrSubmitThroughAStaleAction() = runTest(main.dispatcher) {
+        val harness = harness().apply {
+            catalog = fixture("form/catalog.json").replace("Заказ документов", "Академический отпуск")
+        }
+        val repo = harness.formRepository(harness.repository())
+        val vm = RequestFormViewModel(repo, harness.time)
+        vm.start(2706)
+        advanceUntilIdle()
+        assertEquals(
+            RequestFormContent.OnWebsite("Справка с места учебы", AppRoutes.ItmoWeb.myItmo("/requests/new/2706")),
+            vm.uiState.value.content,
+        )
+        vm.next()
+        vm.send()
+        advanceUntilIdle()
+        assertIs<RequestSubmitOutcome.Failed>(repo.submit(2706, emptyMap(), emptySet()))
+        assertEquals(listOf(RequestsHarness.CATALOG), harness.paths())
+    }
+
+    @Test
+    fun theTemplateNameCanRequireTheWebsiteEvenInAnUnrelatedCategory() = runTest(main.dispatcher) {
+        val harness = harness().apply {
+            templates[2706] = fixture("form/template.json").replace("Справка с места учебы", "Отчисление по собственному желанию")
+        }
+        val form = harness.form()
+        advanceUntilIdle()
+        val result = assertIs<RequestFormContent.OnWebsite>(form.uiState.value.content)
+        assertEquals(RequestFormContent.OnWebsite("Отчисление по собственному желанию", AppRoutes.ItmoWeb.myItmo("/requests/new/2706")), result)
+        assertEquals(listOf(RequestsHarness.CATALOG, "/api/requests/2706"), harness.paths())
+    }
+
+    @Test
+    fun aFailedCatalogRecheckDoesNotWriteOrRetryTheRequest() = runTest(main.dispatcher) {
+        val harness = harness()
+        val form = harness.form()
+        advanceUntilIdle()
+        confirmed(form)
+        harness.offline = true
+        form.send()
+        advanceUntilIdle()
+        assertNotNull(assertIs<RequestFormContent.Confirming>(form.uiState.value.content).banner)
+        harness.offline = false
+        advanceUntilIdle()
+        assertEquals(0, harness.sends())
+        assertEquals(0, harness.paths().count { it == RequestsHarness.MY })
+    }
+
+    @Test
+    fun aCatalogChangeBeforeConfirmationCannotSubmitAnOldNativeForm() = runTest(main.dispatcher) {
+        val harness = harness()
+        val repo = harness.formRepository(harness.repository())
+        assertIs<AppResult.Success<*>>(repo.catalog())
+        val vm = RequestFormViewModel(repo, harness.time).also { it.start(2706) }
+        advanceUntilIdle()
+        confirmed(vm)
+        assertEquals(1, harness.paths().count { it == RequestsHarness.CATALOG })
+        harness.catalog = harness.fixture("form/catalog.json").replace("Заказ документов", "Отчисление")
+        vm.send()
+        advanceUntilIdle()
+        assertEquals(0, harness.sends())
+        assertEquals(0, harness.paths().count { it == RequestsHarness.MY })
+        assertIs<RequestFormContent.OnWebsite>(vm.uiState.value.content)
     }
 
     @Test
@@ -253,7 +361,7 @@ class RequestFormViewModelTest {
         val form = harness.form().also { advanceUntilIdle() }
 
         assertEquals(RequestFormContent.OnWebsite("Справка с места учебы", AppRoutes.ItmoWeb.myItmo("/requests/new/2706")), form.uiState.value.content)
-        assertEquals(listOf("/api/requests/2706"), harness.paths())
+        assertEquals(listOf(RequestsHarness.CATALOG, "/api/requests/2706"), harness.paths())
     }
 
     @Test
@@ -465,7 +573,7 @@ class RequestFormViewModelTest {
         val repository = harness.formRepository(harness.repository())
         val form = RequestFormViewModel(repository, harness.time).also { it.start(2706); advanceUntilIdle() }
 
-        val loaded = (repository.form(2706) as dev.alllexey.itmowidgets.core.result.AppResult.Success).value
+        val loaded = (repository.form(2706) as AppResult.Success).value
         listOf(loaded.toString(), loaded.fields.toString(), form.uiState.value.toString()).forEach {
             assertFalse("synthetic@example.com" in it, it)
             assertFalse("Русский" in it, it)

@@ -7,10 +7,12 @@ import kotlinx.datetime.LocalDateTime
 
 /**
  * A template of My ITMO's catalog: [name] as My ITMO writes it, [category] its group (`Заказ документов`). A v1
- * template ([v2Alias] null) opens the app's form by [id]; a v2 form (`GET /api/requests/v2/forms`, a SurveyJS schema
+ * template ([v2Alias] null) opens by [id], on the website for enrollment changes; a v2 form (a SurveyJS schema
  * the app does not render) has its [v2Alias] and opens its page on my.itmo.ru.
  */
-data class RequestCatalogEntry(val id: Long, val name: String, val category: String, val v2Alias: String? = null)
+data class RequestCatalogEntry(val id: Long, val name: String, val category: String, val v2Alias: String? = null) {
+    internal val websiteOnly: Boolean get() = v2Alias != null || EnrollmentChanges.matches(name, category)
+}
 
 /**
  * The live form of a template: [name], [description] (My ITMO's HTML), the [units] that handle it, the files My ITMO
@@ -45,7 +47,7 @@ sealed interface RequestFormAvailability {
     }
 
     /**
-     * Filed on my.itmo.ru only: a visible or required field of a kind the app does not render (a kind My ITMO's
+     * Filed on my.itmo.ru only: an enrollment change or a visible or required field the app does not render (a kind My ITMO's
      * templates never had when this was written, or a `multiple_field` with such a sub-field).
      */
     data object OnWebsite : RequestFormAvailability
@@ -233,6 +235,9 @@ data class RequestBlockProblem(val block: Int?, val subField: Int?, val text: St
 
 /** The one submit of a form and what is known after it. */
 sealed interface RequestSubmitOutcome {
+    /** The current catalog no longer allows native submission. No write took place. */
+    data object OnWebsite : RequestSubmitOutcome
+
     /** My ITMO filed it as [requestId]; the list is read again. */
     data class Filed(val requestId: Long) : RequestSubmitOutcome
 

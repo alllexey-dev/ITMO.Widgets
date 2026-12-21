@@ -38,6 +38,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * required file (32), a `multiple_field` of at most two blocks (33) and a people dictionary that answers a full page
  * (34).
  */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class RequestFormFilesBlocksTest {
 
     private val main = TestMainDispatcher()
@@ -49,6 +50,7 @@ class RequestFormFilesBlocksTest {
     fun tearDown() = main.reset()
 
     private fun harness() = RequestsHarness(main.dispatcher).apply {
+        catalog = fixture("form/catalog.json").replace("9002", TEMPLATE.toString())
         templates[TEMPLATE] = fixture("form/template-blocks.json")
         dictionaries[403L to null] = fixture("form/dict-bases.json")
         dictionaries[402L to null] = fixture("form/dict-grades.json")

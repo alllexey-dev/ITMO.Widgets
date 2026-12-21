@@ -30,8 +30,7 @@ internal object RequestCatalogPresenter {
 
     /**
      * Every template of [entries] under its category, in My ITMO's order except that the documents category
-     * ([documents]) comes first: a v1 template opens the app's form (which falls back to the website itself for a
-     * field kind it does not render), a v2 form its page on my.itmo.ru.
+     * ([documents]) comes first. Enrollment changes and v2 forms go directly to my.itmo.ru.
      */
     fun categories(entries: List<RequestCatalogEntry>): List<RequestCatalogCategory> {
         val categories = entries
@@ -83,9 +82,15 @@ internal object RequestCatalogPresenter {
         return RequestCatalogContent.Shown(groups, results)
     }
 
-    private fun row(entry: RequestCatalogEntry): RequestCatalogRow = when (val alias = entry.v2Alias) {
-        null -> RequestCatalogRow("v1:${entry.id}", entry.name, entry.category, AppRoutes.RequestForm(entry.id))
-        else -> RequestCatalogRow("v2:$alias", entry.name, entry.category, RequestFormPresenter.websiteV2(alias), website = true)
+    private fun row(entry: RequestCatalogEntry): RequestCatalogRow {
+        val alias = entry.v2Alias
+        val route = when {
+            alias != null -> RequestFormPresenter.websiteV2(alias)
+            entry.websiteOnly -> RequestFormPresenter.website(entry.id)
+            else -> AppRoutes.RequestForm(entry.id)
+        }
+        val key = if (alias == null) "v1:${entry.id}" else "v2:$alias"
+        return RequestCatalogRow(key, entry.name, entry.category, route, website = entry.websiteOnly)
     }
 }
 
