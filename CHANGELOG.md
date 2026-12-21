@@ -6,6 +6,8 @@ publication or deployment.
 
 ## Unreleased
 
+- Added an isolated [Android debug screen](docs/features/debug.md#one-day-coach-booking-check)
+  to test consent and outcomes for a single coach booking. It is not connected to a live calendar.
 - Профиль and Заявки и справки exclude rejected requests listed as `Обработана` from the count in work.
   The list keeps the original label and marks refusals in red, including comments with a comma or dash after
   `Заявка отклонена`. The sheet names a confirmed refusal in the heading, even without an office comment.

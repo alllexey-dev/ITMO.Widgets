@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coach_check_title">Booking check</string>
+    <string name="coach_check_intro">Check a past booking with a coach against your ITMO calendar for one day.</string>
+    <string name="coach_check_coach">Coach\'s ISU number</string>
+    <string name="coach_check_day">Lesson date</string>
+    <string name="coach_check_change">Change date</string>
+    <string name="coach_check_access">What the test server sees</string>
+    <string name="coach_check_disclosure">Your profile details, including your ISU number and email, and all sports bookings for this day, including those with other coaches.</string>
+    <string name="coach_check_limit">One check only. The service does not save your calendar or publish a review.</string>
+    <string name="coach_check_submit">Allow and check</string>
+    <string name="coach_check_running">Checking your booking…</string>
+    <string name="coach_check_confirmed">Booking confirmed</string>
+    <string name="coach_check_no_match">Booking not confirmed</string>
+    <string name="coach_check_failed">Check incomplete</string>
+    <string name="coach_check_confirmed_note">Your calendar shows a booking with this coach. This does not confirm attendance.</string>
+    <string name="coach_check_no_match_note">The service could not confirm a booking. Check the date and the coach\'s ISU number.</string>
+    <string name="coach_check_failed_note">No result was available. You can start a new check manually.</string>
+    <string name="coach_check_timeout_note">The server did not respond within 30 seconds. Check your connection and try again.</string>
+    <string name="coach_check_details">Coach · ISU %1$s</string>
+    <string name="coach_check_elapsed">Check time: %1$d ms</string>
+    <string name="coach_check_reset">Back to details</string>
+</resources>

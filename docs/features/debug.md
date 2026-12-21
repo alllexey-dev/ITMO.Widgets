@@ -36,6 +36,19 @@ and reads none of its overrides. User-facing counterparts: [Settings](../setting
 - Every override change recreates the activity, so every screen reads the new value from the start.
   The open dialog survives recreation; typed text does not.
 
+## One-day coach booking check
+
+The [experiment](https://github.com/alllexey-dev/ITMO.Widgets/issues/735) is available in Android
+Studio previews and host tests, not in the debug menu. `CoachCheckScreen` takes a date before today
+and a coach's ISU number. The form explains that verification would expose profile details and
+the whole day's sports calendar, including bookings with other coaches. Only the confirmation
+button starts a check. A booking is not proof of attendance.
+
+`CoachCheckViewModel` takes the current Moscow date and a `CoachBookingCheck`. No consent or result
+is saved. Leaving cancels an active check. Another attempt requires another tap after returning to
+the form. The 30-second timeout, an unconfirmed booking and a transport failure do not imply absence.
+The screen receives only a verdict and elapsed time, not credentials or a calendar.
+
 ## iOS
 
 No debug tools screen (`showDebugTools` is false). A Debug build takes launch arguments instead

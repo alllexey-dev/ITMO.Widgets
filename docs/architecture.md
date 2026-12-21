@@ -186,6 +186,10 @@ injected `kotlin.time.Clock`; no direct `now()` in feature or storage code
 (`TimeRulesTest`). The zone is `Europe/Moscow`. Debug builds can override the
 academic date from the debug tools. Tests use fixed clocks.
 
+The isolated [coach booking check](features/debug.md#one-day-coach-booking-check) is in
+`app/src/debug` only. Its screen accepts a ViewModel with an injected check. No network
+adapter or navigation entry is registered, and the component is absent from release sources.
+
 ## Demo mode
 
 A hidden demo session lets reviewers use the app without an ITMO account.
