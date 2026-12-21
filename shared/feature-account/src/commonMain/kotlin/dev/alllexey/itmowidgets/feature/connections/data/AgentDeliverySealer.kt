@@ -69,8 +69,8 @@ internal class AgentDeliverySealer(private val hpke: HpkeSender, private val sig
 
         val key = recipientPublicKey.copyOf()
         val pairing = Pairing(connectionId, pairingId, isu, BASE64.encode(key))
-        val first = bound.compareAndExchange(null, pairing)
-        require(first == null || first == pairing)
+        // The binding is write-once. A failed CAS can only observe the original pairing.
+        require(bound.compareAndSet(null, pairing) || bound.load() == pairing)
         val info = "itmo-widgets agent delivery v1\u0000$connectionId\u0000$pairingId".encodeToByteArray()
         val item = BundleItem(ItmoGrants.REFRESH, session.refreshToken, refreshExpires)
         val payload = Payload(

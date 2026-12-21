@@ -57,6 +57,12 @@ acknowledge the exact version. Only that acknowledgement changes the
 active session. After an uncertain response, read the receipt and live
 connection before using either session. Never infer success from a timeout.
 
+For an interrupted publication, keep only the sealed request and its
+retry deadline alongside the pin in SecureStore. Do not retain the
+unsealed login. Resume with fresh owner, pairing, approval and version
+checks. Retry only the original bytes, never a new login. Retire this
+record on a matching receipt, supersession, expiry or loss of the pin.
+
 **Cleanup.** The phone ends the old login after acknowledgement, or the
 unused new one on rejection, cancellation or expiry. Report only the
 exact session that ended. When narrowing ITMO access, end the broader

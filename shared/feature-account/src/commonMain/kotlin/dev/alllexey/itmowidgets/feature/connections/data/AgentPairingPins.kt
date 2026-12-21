@@ -86,6 +86,8 @@ internal class AgentPairingPins(
 
         fun versionFor(sid: String): Long? = version?.takeUnless { sid in occupied }
 
+        fun allowsRenewal(phoneSid: String): Boolean = pairingId != null && version != null && activeSid != phoneSid
+
         companion object {
             /** A registration alone cannot authorize an offer. Check every client and install in the fresh list. */
             fun forDelivery(id: Uuid, devices: UserDevices, slot: OwnerDelivery): Registration? {
@@ -112,7 +114,14 @@ internal class AgentPairingPins(
         val pairingId: Uuid,
         val publicKey: String,
         val sender: StoredSender? = null,
+        val attempt: Attempt? = null,
     )
+
+    /** The exact sealed request, never the isolated login. Forget it with the pin or on reading its receipt. */
+    @Serializable
+    data class Attempt(val offer: DeliveryOffer, val retryUntil: Instant) {
+        override fun toString() = "Attempt(redacted)"
+    }
 
     /** A local SecureStore field only. It is absent from old pins and from every wire model. */
     @Serializable
@@ -131,7 +140,7 @@ internal class AgentPairingPins(
 
     private class Pending(val owner: Owner, val entry: Entry, val sender: PendingSender?)
 
-    private class PendingSender(private val signer: StorableAgentDeliverySigner) {
+    private class PendingSender(private val signer: StorableAgentDeliverySigner, val approvedSid: String) {
         val spki = BASE64.encode(signer.publicKeySpki.also { check(it.isNotEmpty()) })
 
         fun stored(): StoredSender {
@@ -153,7 +162,7 @@ internal class AgentPairingPins(
             invalidate()
             epoch to owner()
         }
-        val result = pairing.open(scanned)
+        val result = pairing.open(scanned, requireSelfHosted = delivery != null)
         val opened = (result as? PairingResult.Success)?.value ?: return result
         val initialOwner = start.second ?: return result
         if (opened.protocol != 2 || opened.client != ClientType.AGENT || opened.clientId != AGENT || opened.verified ||
@@ -200,7 +209,7 @@ internal class AgentPairingPins(
             request.grants.any { it.required && it.id !in selected }
         ) return unsupported
         val (sender, sealed) = local {
-            val sender = PendingSender(pilot.signers.create())
+            val sender = PendingSender(pilot.signers.create(), session.sid)
             val item = BundleItem(ItmoGrants.REFRESH, session.refreshToken, session.refreshExpiresAt)
             val bundle = PairingBundleV2(
                 challengeId = request.challengeId, kind = request.kind, clientId = AGENT, isu = captured.owner.isu,
@@ -256,6 +265,7 @@ internal class AgentPairingPins(
             if (pending !== candidate || owner() != candidate.owner) return false
             invalidate()
             if (registration.connectionId != entry.connectionId || registration.pairingId != entry.pairingId) return false
+            if (candidate.sender != null && candidate.sender.approvedSid != registration.activeSid) return false
             val entries = read(candidate.owner) ?: return false
             if (entries.any { it.connectionId == entry.connectionId || it.pairingId == entry.pairingId }) return false
             val stored = candidate.sender?.let { local(it::stored) ?: return false }
@@ -269,6 +279,24 @@ internal class AgentPairingPins(
     suspend fun key(connectionId: Uuid, confirm: suspend (Uuid) -> Registration?): ByteArray? =
         registered(connectionId, confirm) { entry, _, _ -> BASE64.decode(entry.publicKey) }
 
+    /** Before asking for a login, check that this installation can still restore the paired signer. */
+    suspend fun ready(connectionId: Uuid, confirm: suspend (Uuid) -> Registration?): Boolean =
+        registered(connectionId, confirm) { entry, _, _ -> sealer(entry) != null } == true
+
+    private suspend fun sealer(entry: Entry): AgentDeliverySealer? {
+        val pilot = delivery?.takeIf { host == AppLinks.DEV_HOST && entry.attempt == null } ?: return null
+        val stored = entry.sender?.takeIf { it.version == 1 } ?: return null
+        return local {
+            val encoded = BASE64.decode(stored.record)
+            val signer = try {
+                pilot.signers.restore(encoded, BASE64.decode(stored.spki))
+            } finally {
+                encoded.fill(0)
+            }
+            AgentDeliverySealer(pilot.hpke, signer).also { require(it.deliverySender == stored.spki) }
+        }
+    }
+
     /** Never return a signing capability. Every offer requires the current registration, login and approval. */
     suspend fun sealDelivery(
         connectionId: Uuid,
@@ -278,26 +306,36 @@ internal class AgentPairingPins(
         issuedAt: Instant,
         confirm: suspend (Uuid) -> Registration?,
     ): DeliveryOffer? {
-        val pilot = delivery?.takeIf { host == AppLinks.DEV_HOST } ?: return null
+        if (delivery == null || host != AppLinks.DEV_HOST) return null
         return registered(connectionId, confirm) { entry, owner, registration ->
-            val stored = entry.sender?.takeIf { it.version == 1 } ?: return@registered null
             val version = registration.versionFor(session.sid) ?: return@registered null
             if (!session.isIsolatedAgentLogin(owner.isu, phoneSid, registration.activeSid)) return@registered null
+            val sealer = sealer(entry) ?: return@registered null
             local {
-                val encoded = BASE64.decode(stored.record)
-                val signer = try {
-                    pilot.signers.restore(encoded, BASE64.decode(stored.spki))
-                } finally {
-                    encoded.fill(0)
-                }
-                val sealer = AgentDeliverySealer(pilot.hpke, signer)
-                require(sealer.deliverySender == stored.spki)
                 sealer.seal(
                     entry.connectionId, entry.pairingId, BASE64.decode(entry.publicKey), deliveryId, version,
                     registration.approvedAt, owner.isu, issuedAt, phoneSid, registration.activeSid, session,
                 )
             }
         }
+    }
+
+    suspend fun attempt(id: Uuid): Attempt? = lock.withLock {
+        if (delivery == null || host != AppLinks.DEV_HOST) return null
+        val account = owner() ?: return null
+        read(account)?.singleOrNull { it.connectionId == id }?.attempt?.takeIf { owner() == account }
+    }
+
+    /** Compare and replace only this pairing's attempt. A stale reply cannot remove a newer request. */
+    suspend fun replaceAttempt(id: Uuid, before: Attempt?, after: Attempt?): Boolean = lock.withLock {
+        if (delivery == null || host != AppLinks.DEV_HOST || before != null && after != null) return false
+        val candidate = after ?: before ?: return false
+        val account = owner() ?: return false
+        val entries = read(account) ?: return false
+        val entry = entries.singleOrNull { it.connectionId == id } ?: return false
+        if (entry.attempt != before || entry.sender == null || entry.pairingId != candidate.offer.pairingId) return false
+        val next = Entry(id, entry.pairingId, entry.publicKey, entry.sender, after)
+        owner() == account && save(account, entries - entry + next) && owner() == account
     }
 
     private suspend fun <T> registered(
@@ -414,7 +452,10 @@ internal class AgentPairingPins(
     private fun valid(entries: List<Entry>): Boolean = try {
         entries.size <= 5 && entries.distinctBy { it.connectionId }.size == entries.size &&
             entries.distinctBy { it.pairingId }.size == entries.size && entries.all {
-                it.connectionId != Uuid.NIL && it.pairingId != Uuid.NIL && BASE64.decode(it.publicKey).size == 32
+                val offer = it.attempt?.offer
+                it.connectionId != Uuid.NIL && it.pairingId != Uuid.NIL && BASE64.decode(it.publicKey).size == 32 &&
+                    (offer == null || it.sender != null && offer.pairingId == it.pairingId &&
+                        offer.itmoGrants == listOf(ItmoGrants.REFRESH) && offer.expectedVersion < Long.MAX_VALUE)
             }
     } catch (_: IllegalArgumentException) {
         false

@@ -36,6 +36,21 @@ sign. Revocation and sign-out retire the local pin. These entry points
 require the dev origin and an explicit test adapter. Neither the signer
 nor the resulting request is installed in the app graph.
 
+`AgentDeliveryPilot.create` connects these steps for synthetic tests. It defaults to off and
+requires the exact dev origin on the same Backend client for pairing and delivery. A new
+self-hosted agent can use `open`, `approve` and `pin` for a protocol-2 CONNECT with a My ITMO
+refresh grant only. The phone must still approve the Widgets grants. Neither a QR renewal,
+an agent with full ITMO.ID access nor an older pairing silently changes modes.
+
+- Use one instance per signed-in installation. Check `ready` before an isolated sign-in;
+  `publish` verifies the current devices and slot again. The pilot never opens a login page.
+- Before the POST, save the exact sealed request with its pin in `SecureStore`. Read the receipt
+  on a lost response. Only an explicit `resume` can repeat the identical POST, after fresh reads
+  confirm the same registration, approval, unused session and version. Do not retry beyond seven
+  days or either expiry. A matching receipt retires the retry record, not the old login.
+- No timeout or newer receipt authorizes logout. Call `forget` after a confirmed revocation,
+  `clearSessionData` on sign-out. No setting, production path or automatic retry is enabled.
+
 `AgentDeliveryRecovery` is part of the disabled pilot, not the app graph. It neither signs in
 nor publishes an offer. `recover` reads the owner's delivery receipt and a fresh devices list.
 While the offer is pending it leaves both logins alone. `cancel` targets only the pending
@@ -266,8 +281,9 @@ texts included, is in `strings_connections.xml`.
 
 - Core 2: `ConnectionsRequestTest`, `ConnectionsContractTest`, `ConnectionsVendoredFixturesTest`,
   `AcceptLanguageHeaderTest`, conformance.
-- Pilot: `AgentPairingPinsTest` and `AgentDeliveryRecoveryTest` use synthetic data for registration,
-  acknowledgement, cancellation, lost replies, logout and account changes.
+- Pilot: `AgentPairingPinsTest`, `AgentDeliveryPilotTest` and `AgentDeliveryRecoveryTest` use synthetic
+  data for registration, publication, restarts, acknowledgement, cancellation, lost replies,
+  logout and account changes.
 - Shared: `PairingViewModelTest` (grant card, `itmo:sso` confirmation, bundle v2 items, no sign-in without ITMO
   grants, renewal cards, the verified header, `identity`, the dev refresh grant with a second step, a session
   mismatch, the return page only after an App Link), `DevicesViewModelTest`, `ConnectedClientViewModelTest`
