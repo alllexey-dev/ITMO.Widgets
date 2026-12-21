@@ -30,6 +30,10 @@ kotlin {
             // HTML from ITMO (ISU messages, settlement instructions) is parsed into plain blocks, never rendered.
             implementation(libs.ksoup)
         }
+        androidMain.dependencies {
+            // Dedicated anonymous health probes, never the app's shared transport.
+            implementation(libs.ktor.client.okhttp)
+        }
         // The Darwin engine of every iOS Ktor client; the clients take the engine.
         iosMain.dependencies {
             api(libs.ktor.client.darwin)
