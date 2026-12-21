@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.feature.connections.data
 
 import dev.alllexey.itmowidgets.client.connections.ApprovePairingRequest
+import dev.alllexey.itmowidgets.client.connections.ClientDeployment
 import dev.alllexey.itmowidgets.client.connections.ConnectionsApi
 import dev.alllexey.itmowidgets.client.connections.ItmoSession
 import dev.alllexey.itmowidgets.client.connections.PairingKind as WireKind
@@ -39,12 +40,17 @@ class PairingRepositoryImpl(
     private val dispatchers: AppDispatchers,
 ) : PairingRepository {
 
-    override suspend fun open(link: PairLink): PairingResult<PairingRequest> {
+    override suspend fun open(link: PairLink): PairingResult<PairingRequest> = open(link, requireSelfHosted = false)
+
+    internal suspend fun open(link: PairLink, requireSelfHosted: Boolean): PairingResult<PairingRequest> {
         val preview = when (val opened = call { api.openPairing(link.code) }) {
             is PairingResult.Success -> opened.value
             is PairingResult.Failure -> return opened
         }
         if (!preview.keyCommitment.matches(link)) return PairingResult.Failure(PairingError.LinkMismatch)
+        if (requireSelfHosted && preview.app?.deployment != ClientDeployment.SELF_HOSTED) {
+            return PairingResult.Failure(PairingError.Unsupported)
+        }
         val kind = when (preview.kind) {
             WireKind.CONNECT -> PairingKind.CONNECT
             WireKind.RENEW -> PairingKind.RENEW

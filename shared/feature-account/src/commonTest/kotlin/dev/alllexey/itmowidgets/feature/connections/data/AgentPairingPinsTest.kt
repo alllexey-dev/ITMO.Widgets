@@ -101,7 +101,7 @@ class AgentPairingPinsTest {
         gate, demo, dispatchers, delivery,
     )
     private val pins = pins()
-    private fun confirmed() = AgentPairingPins.Registration(device, challenge)
+    private fun confirmed() = AgentPairingPins.Registration(active, challenge)
     private suspend fun open() = assertIs<PairingResult.Success<PairingRequest>>(pins.open(link)).value
     private suspend fun approved() = assertEquals(PairingResult.Success(id), pins.approve(open(), approval))
     private suspend fun pin() {
