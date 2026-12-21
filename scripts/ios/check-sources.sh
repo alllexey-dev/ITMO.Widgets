@@ -6,7 +6,7 @@
 # - No App Group or team ID literal in that Swift or in shared/**/src/iosMain Kotlin: every process reads
 #   `AppGroupID` and `KeychainGroup` from its own Info.plist (docs/ios.md, Identifiers).
 # - The generated iosApp/Shared files are fresh: each table has the keys its catalog files give it, AppSymbol.swift
-#   the cases of docs/design/icons.tsv. Texts are compared byte for byte by `checkStringCatalog` in every Android
+#   the cases of docs/design/icons.tsv. Except for Xcode's optional final LF, `checkStringCatalog` compares bytes in every Android
 #   build; this check is the cheap part that needs no Gradle. Fix: ./gradlew :app:exportAppleStrings
 # - Exit code: 0 clean, 1 violations (one line each on stderr).
 
