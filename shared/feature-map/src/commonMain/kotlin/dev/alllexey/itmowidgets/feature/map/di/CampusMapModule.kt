@@ -19,7 +19,8 @@ import org.koin.dsl.module
  * The campus map. The platform modules provide the mirror's [CampusMapEndpoint] and the core types (`AppDirectories`,
  * `DemoMode`, `AppDispatchers`, `BuildingDirectory`, the schedule's `DayLessonsGateway`, `MyItmoClient` and
  * `AcademicTimeProvider` for the booking service), and `:shared:feature-booking` the `RoomBookingGateway` that writes
- * bookings; the `SavedStateHandle` carries the route's `CampusMapArgs` or `RoomBookingFormArgs`.
+ * bookings. The form reads the optional `FriendRepository` list behind `BackendGate` for the
+ * current `SessionRepository` account. The `SavedStateHandle` carries the route arguments, never the friends.
  */
 val campusMapModule = module {
     // Two constructors each (the internal ones are the tests' seams), so the public ones' types are named.

@@ -7,9 +7,15 @@ import dev.alllexey.itmowidgets.core.booking.RoomBookingGateway
 import dev.alllexey.itmowidgets.core.booking.RoomBookingPhone
 import dev.alllexey.itmowidgets.core.booking.RoomBookingRequest
 import dev.alllexey.itmowidgets.core.booking.RoomBookingWrite
+import dev.alllexey.itmowidgets.core.friend.FriendRepository
 import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.result.LoadState
+import dev.alllexey.itmowidgets.core.services.BackendGate
+import dev.alllexey.itmowidgets.core.session.SessionRepository
+import dev.alllexey.itmowidgets.core.session.SessionState
+import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingDraft
@@ -19,10 +25,13 @@ import dev.alllexey.itmowidgets.feature.map.domain.booking.DaySlot
 import dev.alllexey.itmowidgets.feature.map.domain.booking.DaySlots
 import dev.alllexey.itmowidgets.feature.map.domain.booking.RoomAvailabilityRepository
 import dev.alllexey.itmowidgets.feature.map.domain.booking.SlotState
+import dev.alllexey.itmowidgets.shared.feature.map.MapStrings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -42,15 +51,20 @@ import kotlinx.serialization.json.Json
  * [gateway]) and may be changed. `Далее` checks [BookingRules] and shows what will be sent; `Забронировать` there sends
  * it once through [gateway], which never retries: a lost answer is looked for in `bookings/my`
  * ([FormOutcome.UNCONFIRMED], [check]). The picked day, the times, the name and the participants survive process
- * death in [savedStateHandle]; the phone is personal data and stays in memory only.
+ * death in [savedStateHandle]; the phone and co-bookers stay in memory only.
  */
 class RoomBookingFormViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val availability: RoomAvailabilityRepository,
     private val gateway: RoomBookingGateway,
     private val time: AcademicTimeProvider,
+    private val friends: FriendRepository,
+    private val backend: BackendGate,
+    private val sessions: SessionRepository,
 ) : ViewModel() {
 
+    private val session = sessions.state.value
+    private val owner = (session as? SessionState.SignedIn)?.takeUnless { it.demo }?.user?.isu?.takeIf { it > 0 }
     private val args: RoomBookingFormArgs = requireNotNull(savedStateHandle.get<String>(ARG)?.let(::decode)) { "No form arguments" }
     private val model = MutableStateFlow(
         Model(
@@ -62,16 +76,80 @@ class RoomBookingFormViewModel(
         ),
     )
     private var busyWork: Job? = null
+    private var friendWork: Job? = null
 
     val uiState: StateFlow<RoomBookingFormUiState> = model.map(::present)
         .stateIn(viewModelScope, SharingStarted.Eagerly, present(model.value))
 
     init {
+        viewModelScope.launch {
+            sessions.state.collectLatest { current ->
+                if (current !== session) {
+                    friendWork?.cancel()
+                    model.update { Model(date = it.date, expired = true) }
+                } else if (owner != null) {
+                    observeCoBookers(owner)
+                }
+            }
+        }
         load()
         viewModelScope.launch {
             val phone = (gateway.contactPhone() as? AppResult.Success)?.value ?: return@launch
-            model.update { if (it.phoneEdited) it else it.copy(phone = phone) }
+            model.update { if (it.phoneEdited || it.expired) it else it.copy(phone = phone) }
         }
+    }
+
+    /** Observe the existing friend list. Opening a booking and searching it must not trigger a social request. */
+    private suspend fun observeCoBookers(isu: Int) {
+        backend.observeConnected().distinctUntilChanged().collectLatest { connected ->
+            if (!connected) {
+                friendWork?.cancel()
+                model.update { it.withCoBookers(null) }
+                return@collectLatest
+            }
+            friends.observeFriendList().collect { state ->
+                val field = when (state) {
+                    LoadState.Disabled -> null
+                    LoadState.Loading -> BookingCoBookers(loading = true)
+                    is LoadState.Error -> BookingCoBookers(failed = true)
+                    is LoadState.Content -> BookingCoBookers.from(state.value, isu)
+                }
+                model.update { it.withCoBookers(field) }
+            }
+        }
+    }
+
+    /** The user opened the picker before the list had loaded, or asked to retry. No room details leave the form. */
+    fun loadCoBookers() {
+        val state = model.value
+        val picker = state.coBookers ?: return
+        if (state.step != Step.EDIT || (!picker.loading && !picker.failed) || friendWork?.isActive == true) return
+        friendWork = viewModelScope.launch {
+            if (backend.isConnected() && sessions.state.value === session) friends.refreshFriendList()
+        }
+    }
+
+    /** Only the current list can supply a co-booker. The participant count is a separate, manual field. */
+    fun setCoBookers(keys: List<String>) {
+        val requested = keys.toSet()
+        model.update { state ->
+            val field = state.coBookers ?: return@update state
+            if (state.step != Step.EDIT || field.loading || field.failed || sessions.state.value !== session) return@update state
+            val chosen = field.choices.filter { it.key in requested }
+            state.copy(coBookers = field.copy(selected = chosen), coBookersChanged = chosen.size != requested.size)
+        }
+    }
+
+    private fun Model.withCoBookers(field: BookingCoBookers?): Model {
+        if (expired) return this
+        val keys = coBookers?.selectedKeys.orEmpty().toSet()
+        val retained = field?.choices.orEmpty().filter { it.key in keys }
+        val changed = retained != chosen
+        return copy(
+            coBookers = field?.copy(selected = retained),
+            coBookersChanged = coBookersChanged || changed,
+            step = if (changed && step == Step.CONFIRM && !sending) Step.EDIT else step,
+        )
     }
 
     /** `Повторить` after the room's rules failed to load. */
@@ -104,15 +182,16 @@ class RoomBookingFormViewModel(
     /** Whether closing the form would drop something the student typed or picked. */
     fun hasChanges(): Boolean {
         val state = model.value
-        return state.step != Step.RESULT && (state.name.isNotBlank() || state.participantsEdited || state.phoneEdited)
+        return !state.expired && state.step != Step.RESULT &&
+            (state.name.isNotBlank() || state.participantsEdited || state.phoneEdited || state.chosen.isNotEmpty())
     }
 
     /** `Далее`: the rules, then the confirmation; with a broken rule the errors show. */
     fun next() {
         val state = model.value
-        if (state.step != Step.EDIT || state.busy == null) return
+        if (state.step != Step.EDIT || state.busy == null || state.expired || sessions.state.value !== session) return
         val problems = problems(state) ?: return
-        model.update { if (problems.isEmpty()) it.copy(step = Step.CONFIRM) else it.copy(attempted = true) }
+        model.update { if (problems.isEmpty()) it.copy(step = Step.CONFIRM, coBookersChanged = false) else it.copy(attempted = true) }
     }
 
     /** The back arrow of the confirmation, and `К форме` after a refusal or a failure. */
@@ -132,10 +211,23 @@ class RoomBookingFormViewModel(
     fun send() {
         val state = model.value
         val room = state.room ?: return
-        if (state.step != Step.CONFIRM || state.sending) return
+        if (state.step != Step.CONFIRM || state.sending || sessions.state.value !== session) return
+        val confirmed = request(state) ?: return
         model.update { it.copy(sending = true) }
         viewModelScope.launch {
             val busy = availability.busy(room, state.date)
+            // Read only the local cache after the busy-time check, including changes not yet observed by this form.
+            if (state.chosen.isNotEmpty() && owner != null && sessions.state.value === session) {
+                val latest = if (backend.isConnected()) {
+                    friends.currentFriends?.let { BookingCoBookers.from(it, owner) } ?: BookingCoBookers(failed = true)
+                } else null
+                model.update { it.withCoBookers(latest) }
+            }
+            if (sessions.state.value !== session || model.value.expired) return@launch
+            if (model.value.chosen != state.chosen) {
+                model.update { it.copy(sending = false, step = Step.EDIT, coBookersChanged = true) }
+                return@launch
+            }
             if (busy is AppResult.Failure) {
                 model.update { it.copy(sending = false, step = Step.RESULT, write = RoomBookingWrite.Failed(busy.error)) }
                 return@launch
@@ -143,13 +235,13 @@ class RoomBookingFormViewModel(
             val fresh = (busy as AppResult.Success).value
             model.update { it.copy(busy = fresh) }
             val problems = problems(model.value).orEmpty()
-            val request = request(model.value)
-            if (problems.isNotEmpty() || request == null) {
+            if (problems.isNotEmpty() || request(model.value) != confirmed) {
                 model.update { it.copy(sending = false, step = Step.EDIT, attempted = true) }
                 return@launch
             }
-            val write = gateway.book(request)
-            model.update { it.copy(sending = false, step = Step.RESULT, write = write, sent = request) }
+            val write = gateway.book(confirmed)
+            if (sessions.state.value !== session) return@launch
+            model.update { it.copy(sending = false, step = Step.RESULT, write = write, sent = confirmed) }
         }
     }
 
@@ -248,6 +340,7 @@ class RoomBookingFormViewModel(
             title = draft.title,
             participants = participants,
             phone = phone,
+            coBookers = state.chosen.map { it.key.toLong() },
         )
     }
 
@@ -258,6 +351,7 @@ class RoomBookingFormViewModel(
         val header = RoomBookingFormUiState(texts.title(args.title), texts.place(args))
         val room = state.room
         val content = when {
+            state.expired -> RoomBookingFormContent.Unavailable(UiText.Res(MapStrings.map_book_session_changed))
             state.loading && room == null -> RoomBookingFormContent.Loading
             state.loadError != null && room == null -> RoomBookingFormContent.Failed(texts.error(state.loadError))
             room == null || room.window(time.today()) == null -> RoomBookingFormContent.Unavailable(texts.unavailable())
@@ -300,12 +394,18 @@ class RoomBookingFormViewModel(
             participantsError = RoomBookingFormTexts.participantsError(shown),
             phoneError = RoomBookingFormTexts.phoneError(shown),
             canContinue = slots != null && state.start != null && state.end != null,
+            coBookers = state.coBookers,
+            coBookersNotice = when {
+                !state.coBookersChanged -> null
+                state.coBookers == null -> UiText.Res(MapStrings.map_book_co_bookers_cleared)
+                else -> UiText.Res(MapStrings.map_book_co_bookers_changed)
+            },
         )
     }
 
     private fun confirmRows(state: Model): List<ConfirmRow> {
         val draft = draft(state) ?: return emptyList()
-        return RoomBookingFormTexts.confirmRows(args, draft, RoomBookingPhone.format(draft.phone).orEmpty())
+        return RoomBookingFormTexts.confirmRows(args, draft, RoomBookingPhone.format(draft.phone).orEmpty(), state.chosen)
     }
 
     private fun result(state: Model): RoomBookingFormContent.Result {
@@ -343,6 +443,9 @@ class RoomBookingFormViewModel(
         val phone: String = "",
         val phoneEdited: Boolean = false,
         val participantsEdited: Boolean = false,
+        val coBookers: BookingCoBookers? = null,
+        val coBookersChanged: Boolean = false,
+        val expired: Boolean = false,
         val loading: Boolean = false,
         val loadError: AppError? = null,
         val room: BookableRoom? = null,
@@ -357,6 +460,7 @@ class RoomBookingFormViewModel(
         val sent: RoomBookingRequest? = null,
     ) {
         val outcome: FormOutcome? get() = write?.let(RoomBookingFormTexts::outcome)
+        val chosen: List<BookingCoBooker> get() = coBookers?.selected.orEmpty()
 
         /** The phone and the name stay out of logs. */
         override fun toString(): String = "Model(date=$date, start=$start, end=$end, step=$step)"

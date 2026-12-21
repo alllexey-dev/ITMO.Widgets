@@ -36,7 +36,9 @@ object AppleExport {
         outputs.forEach { (path, text) ->
             val file = File(sharedDir, path)
             file.parentFile.mkdirs()
-            if (!file.isFile || file.readText() != text) file.writeText(text)
+            if (!file.isFile || !file.matchesExport(text)) {
+                file.writeText(if (file.extension == "xcstrings") "$text\n" else text)
+            }
         }
     }
 
@@ -48,11 +50,17 @@ object AppleExport {
             val file = File(sharedDir, path)
             when {
                 !file.isFile -> "$prefix/$path is missing"
-                file.readText() != text -> "$prefix/$path differs from a fresh export"
+                !file.matchesExport(text) -> "$prefix/$path differs from a fresh export"
                 else -> null
             }
         }
         return changed + extra
+    }
+
+    // Xcode omits the terminal LF. Keep unchanged catalogs intact in either spelling.
+    private fun File.matchesExport(expected: String): Boolean {
+        val text = readText()
+        return text == expected || (extension == "xcstrings" && text.removeSuffix("\n") == expected)
     }
 
     private fun committedTables(sharedDir: File): List<String> =

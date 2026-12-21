@@ -47,6 +47,13 @@ class RoomBookingRepositoryImpl internal constructor(
     private val lock = Mutex()
     private val generation = AtomicLong(0L)
 
+    /** Recheck the organizer at the write boundary: MyITMO accepts an owner among their own co-bookers. */
+    internal suspend fun acceptsCoBookers(isus: List<Long>): Boolean {
+        if (isus.isEmpty()) return true
+        val owner = currentUser.getCurrentUser()?.isu?.takeIf { it > 0 }?.toLong() ?: return false
+        return isus.all { it > 0 && it != owner }
+    }
+
     override fun observe(): Flow<RoomBookingsAnswer?> = state
         .onStart { loaded() }
         .filterNotNull()

@@ -26,6 +26,9 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 
 /**
  * The booking writes over MyItmoApi on a `MockEngine` (nothing reaches my.itmo.ru). Now is Tuesday 15 December 2026,
@@ -42,13 +45,14 @@ class RoomBookingGatewayImplTest {
     @AfterTest
     fun tearDown() = main.reset()
 
-    private fun request(day: Int = 18, from: Int = 12, to: Int = 14, room: Long = 9301) = RoomBookingRequest(
+    private fun request(day: Int = 18, from: Int = 12, to: Int = 14, room: Long = 9301, coBookers: List<Long> = emptyList()) = RoomBookingRequest(
         roomId = room,
         start = LocalDateTime(2026, 12, day, from, 0),
         end = LocalDateTime(2026, 12, day, to, 0),
         title = "Семинар",
         participants = 4,
         phone = "+7 (912) 345-67-89",
+        coBookers = coBookers,
     )
 
     private fun TestScope.gateway() = harness.gateway(harness.repository(), backgroundScope)
@@ -69,6 +73,7 @@ class RoomBookingGatewayImplTest {
         assertEquals(RoomBookingWrite.Booked(9702, OwnRoomBooking.SENT), write)
         val post = harness.requests.single { it.method == HttpMethod.Post }
         val body = post.bodyText()
+        assertTrue("\"co_bookers\":[]" in body)
         listOf("\"room_id\":9301", "\"start_datetime\":\"2026-12-17 12:00\"", "\"end_datetime\":\"2026-12-17 14:00\"",
             "\"participants\":4", "\"contact_phone\":\"+7 (912) 345-67-89\"").forEach { assertTrue(it in body, it) }
         runCurrent()
@@ -83,6 +88,34 @@ class RoomBookingGatewayImplTest {
         assertEquals(2, ticks)
         assertEquals(2, harness.widgetRefreshes)
         assertEquals(1, posts())
+    }
+
+    @Test
+    fun sendsOnlyTheSelectedIsuNumbersOnceAndKeepsTheParticipantCount() = runTest(main.dispatcher) {
+        val write = gateway().book(request(coBookers = listOf(100003L, 100004L, 100003L)))
+        assertTrue(write is RoomBookingWrite.Booked)
+        val body = harness.requests.single { it.method == HttpMethod.Post }.bodyText()
+        val booking = Json.parseToJsonElement(body).jsonArray.single().jsonObject
+        assertEquals(
+            setOf(
+                "name", "additional_info", "participants", "contact_phone", "event_id", "co_bookers",
+                "start_datetime", "end_datetime", "room_id", "equipment", "tech_support",
+            ),
+            booking.keys,
+        )
+        assertEquals(Json.parseToJsonElement("[100003,100004]"), booking["co_bookers"])
+        assertEquals(Json.parseToJsonElement("4"), booking["participants"])
+    }
+
+    @Test
+    fun cannotAddTheOwnerOrSubmitUnknownCoBookers() = runTest(main.dispatcher) {
+        val gateway = gateway()
+        for (invalid in listOf(BookingHarness.OWNER.toLong(), 0L, -1L)) {
+            assertTrue(gateway.book(request(coBookers = listOf(invalid))) is RoomBookingWrite.Failed)
+        }
+        harness.isu = null
+        assertTrue(gateway.book(request(coBookers = listOf(100003L))) is RoomBookingWrite.Failed)
+        assertTrue(harness.requests.isEmpty())
     }
 
     @Test

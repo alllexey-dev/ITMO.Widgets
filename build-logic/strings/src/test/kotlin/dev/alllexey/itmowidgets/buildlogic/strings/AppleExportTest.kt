@@ -144,6 +144,25 @@ class AppleExportTest {
     }
 
     @Test
+    fun `a generated table ends in LF but an unchanged Xcode table is not rewritten`() {
+        val shared = temp.newFolder("Shared")
+        val outputs = mapOf("Strings/test.xcstrings" to "{}", "Symbols/AppSymbol.swift" to "// symbol\n")
+        val table = File(shared, "Strings/test.xcstrings")
+        AppleExport.write(outputs, shared)
+        assertEquals("{}\n", table.readText())
+        assertEquals(emptyList<String>(), AppleExport.staleOutputs(outputs, shared, "Shared"))
+
+        table.writeText("{}")
+        AppleExport.write(outputs, shared)
+        assertEquals("{}", table.readText())
+        assertEquals(emptyList<String>(), AppleExport.staleOutputs(outputs, shared, "Shared"))
+
+        table.writeText("{}\n\n")
+        File(shared, "Symbols/AppSymbol.swift").writeText("// symbol")
+        assertEquals(2, AppleExport.staleOutputs(outputs, shared, "Shared").size)
+    }
+
+    @Test
     fun `write deletes a table the export no longer produces and keeps other files`() {
         val shared = temp.newFolder("Shared")
         File(shared, "Strings").mkdirs()

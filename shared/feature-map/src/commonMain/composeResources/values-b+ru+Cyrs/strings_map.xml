@@ -72,6 +72,16 @@
     <string name="map_book_name">Названіе</string>
     <string name="map_book_participants_range">Отъ %1$d до %2$d</string>
     <string name="map_book_participants_min">Не менѣе %1$d</string>
+    <string name="map_book_co_bookers">Соустроители</string>
+    <string name="map_book_co_bookers_choose">Выбрать сотоварищей</string>
+    <string name="map_book_co_bookers_search">Имя, группа или нумеръ ИСУ</string>
+    <string name="map_book_co_bookers_clear">Очистить поискъ</string>
+    <string name="map_book_co_bookers_empty">Нѣтъ сотоварищей для выбора</string>
+    <string name="map_book_co_bookers_failed">Не удалось получить списокъ сотоварищей. Нажмите, дабы повторить</string>
+    <string name="map_book_co_bookers_more">%1$s и ещё %2$d</string>
+    <string name="map_book_co_bookers_changed">Списокъ соустроителей измѣнился. Провѣрьте его передъ отправкой</string>
+    <string name="map_book_co_bookers_cleared">Списокъ сотоварищей недоступенъ. Соустроители исключены изъ заказа</string>
+    <string name="map_book_session_changed">Вы смѣнили учётную запись. Откройте форму заново</string>
     <string name="map_book_phone">Телефонный аппаратъ</string>
     <string name="map_book_next">Далѣе</string>
     <string name="map_book_error_horizon">Сей день заказать нельзя</string>

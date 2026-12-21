@@ -6,10 +6,19 @@ import dev.alllexey.itmowidgets.core.booking.RoomBookingRefusal
 import dev.alllexey.itmowidgets.core.booking.RoomBookingRequest
 import dev.alllexey.itmowidgets.core.booking.RoomBookingTexts
 import dev.alllexey.itmowidgets.core.booking.RoomBookingWrite
+import dev.alllexey.itmowidgets.core.friend.FriendRepository
+import dev.alllexey.itmowidgets.core.model.UserGroup
+import dev.alllexey.itmowidgets.core.model.UserSharing
+import dev.alllexey.itmowidgets.core.model.UserSummary
 import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.result.LoadState
+import dev.alllexey.itmowidgets.core.session.CurrentUser
+import dev.alllexey.itmowidgets.core.session.SessionState
+import dev.alllexey.itmowidgets.core.testing.FakeBackendGate
 import dev.alllexey.itmowidgets.core.testing.FakeRoomBookingGateway
+import dev.alllexey.itmowidgets.core.testing.FakeSessionRepository
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
@@ -25,10 +34,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -43,6 +55,12 @@ class RoomBookingFormViewModelTest {
     private val main = TestMainDispatcher()
     private val gateway = FakeRoomBookingGateway()
     private val availability = FakeAvailability(mapOf(262L to COWORKING))
+    private val backend = FakeBackendGate(false)
+    private val user = CurrentUser(100001, "Owner", null)
+    private val sessions = FakeSessionRepository(SessionState.SignedIn(user))
+    private val friends = Friends()
+    private val anna = friend(100002, "Анна Петрова", "P3110")
+    private val semyon = friend(100003, "Семён Иванов", "M3100")
 
     @BeforeTest
     fun setUp() = main.install()
@@ -167,6 +185,201 @@ class RoomBookingFormViewModelTest {
         val form = edit(vm)
         assertEquals(UiText.Res(MapStrings.map_book_error_overlap, listOf("09:30", "11:00")), form.timeError)
         assertEquals(emptyList(), gateway.booked)
+    }
+
+    @Test
+    fun coBookersNeedTheServiceAndAKnownOwnerButAnOrdinaryBookingDoesNot() = runTest(main.dispatcher) {
+        friends.list.value = LoadState.Content(listOf(anna))
+        val vm = viewModel()
+        assertNull(edit(vm).coBookers)
+        vm.loadCoBookers()
+        vm.setCoBookers(listOf("100002"))
+        assertEquals(FormOutcome.BOOKED, book(vm).outcome)
+        assertTrue(gateway.booked.single().coBookers.isEmpty())
+        assertEquals(0, friends.refreshes)
+
+        sessions.mutableState.value = SessionState.SignedIn(null)
+        backend.optedIn.value = true
+        assertNull(edit(viewModel()).coBookers)
+        sessions.mutableState.value = SessionState.SignedIn(user, demo = true)
+        assertNull(edit(viewModel()).coBookers)
+        assertEquals(0, friends.observers)
+    }
+
+    @Test
+    fun onlyOpeningAnUnloadedPickerOrRetryingAsksForFriends() = runTest(main.dispatcher) {
+        backend.optedIn.value = true
+        val vm = viewModel()
+        assertTrue(assertNotNull(edit(vm).coBookers).loading)
+        assertEquals(0, friends.refreshes)
+        friends.answer = LoadState.Error(AppError.Network)
+        vm.loadCoBookers()
+        vm.loadCoBookers()
+        assertTrue(assertNotNull(edit(vm).coBookers).failed)
+        assertEquals(1, friends.refreshes)
+        friends.answer = LoadState.Content(listOf(anna))
+        vm.loadCoBookers()
+        assertEquals("100002", assertNotNull(edit(vm).coBookers).choices.single().key)
+        vm.loadCoBookers()
+        vm.setCoBookers(listOf("100002"))
+        collect(vm)
+        assertEquals(2, friends.refreshes)
+        assertTrue(vm.hasChanges())
+        vm.setCoBookers(emptyList())
+        assertFalse(vm.hasChanges())
+    }
+
+    @Test
+    fun searchAndConfirmationUseOnlyUniqueFriendsAndSendTheirIsusWithoutChangingTheHeadcount() = runTest(main.dispatcher) {
+        backend.optedIn.value = true
+        friends.list.value = LoadState.Content(
+            listOf(semyon, anna, anna, friend(0, "Invalid"), friend(-1, "Invalid"), friend(100001, "Owner")),
+        )
+        val vm = viewModel()
+        fill(vm)
+        val picker = assertNotNull(edit(vm).coBookers)
+        assertEquals(listOf("100002", "100003"), picker.choices.map { it.key })
+        assertEquals("100003", picker.search("  СЕМЕН m310 ").single().key)
+        assertEquals("100002", picker.search("100002").single().key)
+        assertTrue(picker.search("owner").isEmpty())
+        vm.setCoBookers(listOf("100003", "100002", "100003"))
+        assertEquals("4", edit(vm).participants)
+        assertEquals(listOf("100002", "100003"), assertNotNull(edit(vm).coBookers).selectedKeys)
+        assertFalse("Анна" in vm.uiState.value.toString() || "100003" in vm.uiState.value.toString())
+        vm.next()
+        val confirm = assertIs<RoomBookingFormContent.Confirm>(content(vm))
+        val row = confirm.rows.single { it.label == UiText.Res(MapStrings.map_book_co_bookers) }
+        assertEquals(UiText.Joined(picker.choices.map { it.label }, "\n"), row.value)
+        assertFalse("Анна" in confirm.toString() || "912" in confirm.toString())
+        vm.setCoBookers(emptyList())
+        vm.send()
+        vm.send()
+        collect(vm)
+        assertEquals(listOf(100002L, 100003L), gateway.booked.single().coBookers)
+        assertEquals(4, gateway.booked.single().participants)
+        assertEquals(0, friends.refreshes)
+    }
+
+    @Test
+    fun theSelectionNeverGoesIntoSavedStateAndAStalePickerCannotAddAnOutsider() = runTest(main.dispatcher) {
+        val handle = handle()
+        backend.optedIn.value = true
+        friends.list.value = LoadState.Content(listOf(anna))
+        val vm = viewModel(handle)
+        fill(vm)
+        vm.setCoBookers(listOf("100001", "100002", "100999", "malformed"))
+        assertEquals(listOf("100002"), assertNotNull(edit(vm).coBookers).selectedKeys)
+        assertNotNull(edit(vm).coBookersNotice)
+        val stored = handle.keys().map { handle.get<Any>(it).toString() }
+        assertTrue(stored.none { "100002" in it || "Анна" in it })
+        val restored = viewModel(handle)
+        assertTrue(assertNotNull(edit(restored).coBookers).selected.isEmpty())
+        assertEquals("Семинар", edit(restored).name)
+    }
+
+    @Test
+    fun namesakesRemainDistinguishableAndALongSelectionIsSummarizedOnlyInTheField() = runTest(main.dispatcher) {
+        backend.optedIn.value = true
+        friends.list.value = LoadState.Content(listOf(anna, anna.copy(isu = 100004), semyon))
+        val vm = viewModel()
+        fill(vm)
+        val matches = assertNotNull(edit(vm).coBookers).search("петрова")
+        assertEquals(2, matches.map { it.label }.distinct().size)
+        vm.setCoBookers(listOf("100002", "100003", "100004"))
+        val field = assertNotNull(edit(vm).coBookers)
+        assertEquals(MapStrings.map_book_co_bookers_more, assertIs<UiText.Res>(field.summary).key)
+        vm.next()
+        val confirm = assertIs<RoomBookingFormContent.Confirm>(content(vm))
+        val row = confirm.rows.single { it.label == UiText.Res(MapStrings.map_book_co_bookers) }
+        assertEquals(3, assertIs<UiText.Joined>(row.value).parts.size)
+    }
+
+    @Test
+    fun aRemovedFriendSendsNothingAndTheRemainingSelectionNeedsAnotherConfirmation() = runTest(main.dispatcher) {
+        val vm = withCoBookers()
+        friends.list.value = LoadState.Content(listOf(anna))
+        val edit = edit(vm)
+        assertNotNull(edit.coBookersNotice)
+        assertEquals(listOf("100002"), assertNotNull(edit.coBookers).selectedKeys)
+        vm.send()
+        collect(vm)
+        assertTrue(gateway.booked.isEmpty())
+        vm.next()
+        vm.send()
+        collect(vm)
+        assertEquals(listOf(100002L), gateway.booked.single().coBookers)
+    }
+
+    @Test
+    fun aLostReplyWithCoBookersIsOnlyCheckedAndNeverResent() = runTest(main.dispatcher) {
+        gateway.bookAnswer = RoomBookingWrite.Unconfirmed
+        val vm = withCoBookers()
+        vm.send()
+        assertEquals(FormOutcome.UNCONFIRMED, assertIs<RoomBookingFormContent.Result>(content(vm)).outcome)
+        friends.list.value = LoadState.Content(emptyList())
+        vm.send()
+        vm.check()
+        collect(vm)
+        assertEquals(listOf(100002L, 100003L), gateway.booked.single().coBookers)
+        assertEquals(gateway.booked.single(), gateway.checked.single())
+    }
+
+    @Test
+    fun aCacheChangeNotYetObservedDuringTheBusyCheckDoesNotSilentlyAlterThePost() = runTest(main.dispatcher) {
+        val vm = withCoBookers()
+        availability.beforeReply = { friends.latest = listOf(semyon) }
+        vm.send()
+        val edit = edit(vm)
+        assertNotNull(edit.coBookersNotice)
+        assertEquals(listOf("100003"), assertNotNull(edit.coBookers).selectedKeys)
+        assertTrue(gateway.booked.isEmpty())
+    }
+
+    @Test
+    fun aChangedNameRequiresReviewButPreservesTheFriendByIsu() = runTest(main.dispatcher) {
+        val vm = withCoBookers()
+        friends.list.value = LoadState.Content(listOf(anna.copy(name = "Анна Смирнова"), semyon))
+        val edit = edit(vm)
+        assertNotNull(edit.coBookersNotice)
+        val picker = assertNotNull(edit.coBookers)
+        assertEquals(listOf("100002", "100003"), picker.selectedKeys)
+        assertEquals("100002", picker.search("смирн").single().key)
+        vm.send()
+        collect(vm)
+        assertTrue(gateway.booked.isEmpty())
+    }
+
+    @Test
+    fun disconnectingWhileLookingForAnOverlapDoesNotBookWithoutTheSelectedFriends() = runTest(main.dispatcher) {
+        val vm = withCoBookers()
+        availability.beforeReply = { backend.optedIn.value = false }
+        vm.send()
+        val edit = edit(vm)
+        assertNotNull(edit.coBookersNotice)
+        assertNull(edit.coBookers)
+        assertTrue(gateway.booked.isEmpty())
+    }
+
+    @Test
+    fun switchingAccountsWhileLookingForAnOverlapRetiresTheForm() = runTest(main.dispatcher) {
+        val vm = withCoBookers()
+        availability.beforeReply = { sessions.mutableState.value = SessionState.SignedIn(user.copy(isu = 100002)) }
+        vm.send()
+        assertIs<RoomBookingFormContent.Unavailable>(content(vm))
+        assertFalse(vm.hasChanges())
+        assertTrue(gateway.booked.isEmpty())
+        assertTrue(vm.uiState.value.canClose)
+    }
+
+    private fun TestScope.withCoBookers(): RoomBookingFormViewModel {
+        backend.optedIn.value = true
+        friends.list.value = LoadState.Content(listOf(anna, semyon))
+        val vm = viewModel()
+        fill(vm)
+        vm.setCoBookers(listOf("100002", "100003"))
+        vm.next()
+        assertIs<RoomBookingFormContent.Confirm>(content(vm))
+        return vm
     }
 
     @Test
@@ -345,12 +558,34 @@ class RoomBookingFormViewModelTest {
 
     private fun viewModel(date: LocalDate = TOMORROW) = viewModel(handle(date))
 
-    private fun viewModel(handle: SavedStateHandle) = RoomBookingFormViewModel(handle, availability, gateway, TIME)
+    private fun viewModel(handle: SavedStateHandle) =
+        RoomBookingFormViewModel(handle, availability, gateway, TIME, friends, backend, sessions)
+
+    private fun friend(isu: Int, name: String, group: String = "G") = UserSummary(
+        isu, name, null, listOf(UserGroup(group, 1, "X")), UserSharing(sport = false, schedule = false),
+    )
+
+    private class Friends : FriendRepository {
+        val list = MutableStateFlow<LoadState<List<UserSummary>>>(LoadState.Loading)
+        var refreshes = 0
+        var observers = 0
+        var answer: LoadState<List<UserSummary>> = LoadState.Loading
+        var latest: List<UserSummary>? = null
+        override val currentFriends: List<UserSummary>?
+            get() = latest ?: (list.value as? LoadState.Content)?.value
+        override fun observeFriendList() = list.also { observers++ }
+        override fun observeCurrentUser() = flowOf(null)
+        override suspend fun refreshFriendList() {
+            refreshes++
+            list.value = answer
+        }
+    }
 
     private class FakeAvailability(rooms: Map<Long, BookableRoom>) : RoomAvailabilityRepository {
         val rooms = rooms.toMutableMap()
         val busy = mutableMapOf<LocalDate, List<BusyInterval>>()
         val days = mutableListOf<LocalDate>()
+        var beforeReply: () -> Unit = {}
         var fail = false
 
         override suspend fun bookable(rooms: List<MapRoom>): AppResult<Map<Long, BookableRoom>> = AppResult.Success(this.rooms)
@@ -360,6 +595,7 @@ class RoomBookingFormViewModelTest {
 
         override suspend fun busy(room: BookableRoom, date: LocalDate): AppResult<List<BusyInterval>> {
             days += date
+            beforeReply()
             return AppResult.Success(busy[date].orEmpty())
         }
     }

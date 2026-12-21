@@ -89,11 +89,19 @@ internal object RoomBookingFormTexts {
     )
 
     /** The lines of the confirmation, the [phone] in MyITMO's form. */
-    fun confirmRows(args: RoomBookingFormArgs, draft: BookingDraft, phone: String): List<ConfirmRow> = listOf(
+    fun confirmRows(
+        args: RoomBookingFormArgs,
+        draft: BookingDraft,
+        phone: String,
+        coBookers: List<BookingCoBooker> = emptyList(),
+    ): List<ConfirmRow> = listOfNotNull(
         ConfirmRow(UiText.Res(MapStrings.map_book_room), UiText.Joined(listOf(UiText.Dynamic(args.title), place(args)), " · ")),
         ConfirmRow(UiText.Res(MapStrings.map_book_when_label), period(draft.date, draft.start, draft.end)),
         ConfirmRow(UiText.Res(MapStrings.map_book_name), UiText.Dynamic(draft.title)),
         ConfirmRow(UiText.Res(MapStrings.map_book_participants), UiText.Dynamic(draft.participants?.toString().orEmpty())),
+        if (coBookers.isEmpty()) null else ConfirmRow(
+            UiText.Res(MapStrings.map_book_co_bookers), UiText.Joined(coBookers.map { it.label }, "\n"),
+        ),
         ConfirmRow(UiText.Res(MapStrings.map_book_phone), UiText.Dynamic(phone)),
     )
 
