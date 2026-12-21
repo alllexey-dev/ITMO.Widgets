@@ -320,10 +320,11 @@ Release lines and version codes: [releases](product/releases.md).
 
 ### Backend entry selection (not enabled)
 
-`BackendSlotsApi(engine)` in `:shared:backend-client` is an optional,
-standalone probe for a future multi-host deployment. Neither app constructs
-it. `BackendClient` still uses its fixed base URL. Development, single-host
-installs and the public web URL do not use slots.
+`BackendSlotsApi(engine)` in `:shared:backend-client` probes the fixed
+entries for a future multi-host deployment. Its optional owner in
+`:shared:core`, `BackendEntryRuntime`, is off by default and neither app
+installs it. `BackendClient` still uses its fixed base URL. Development,
+single-host installs and the public web URL do not use slots.
 
 `currentOrigin` starts at `https://widgets.alllexey.dev`. Only an explicit
 `refresh()` probes that host and its five fixed HTTPS entries `n1` through
@@ -335,11 +336,19 @@ the client to the fastest healthy entry. If all fail, keep the current
 choice until one works. Otherwise a challenger must be at least 50 ms
 and 25 percent faster for three consecutive rounds.
 
-There is no timer, persistence or replay of a user's request. Before
-enabling this, a holder must check demo mode and `BackendGate`, supply a
-separate engine without cookies, credentials or native redirects, and use
-the selected origin only for subsequent requests. Close the selector and
-its caller-owned engine when done.
+An explicit `run` is inert unless enabled for the exact main origin.
+After a non-demo sign-in and opt-in, the owner waits for the app to be
+active, then checks on that first activation and on foreground returns.
+`DemoMode` and `BackendGate.mayCallBackend()` guard each round and its
+result. Opt-out, demo mode, a session change or cancellation stops the
+probes, closes the selector and its dedicated engine, and forgets the
+selection and its history. Neither OkHttp nor Darwin uses a cookie jar,
+credential store, response cache or native redirects for these probes.
+
+There is no timer, persistence or replay of a user's request. The
+selection is only a hint for future calls, not authorization. Routing
+ordinary requests still requires provisioned entries and a separate
+change to the transport.
 
 ## Enforced rules
 

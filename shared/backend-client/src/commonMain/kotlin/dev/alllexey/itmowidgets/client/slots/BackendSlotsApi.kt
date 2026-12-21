@@ -92,7 +92,10 @@ class BackendSlotsApi internal constructor(engine: HttpClientEngine, private val
     @Serializable
     private data class Health(val status: String, val node: String)
 
-    private companion object {
-        const val MAX_BODY = 1024
+    companion object {
+        /** The only configured origin eligible for this fixed set of entries. */
+        val mainOrigin: String get() = BackendSlot.MAIN.origin
+
+        private const val MAX_BODY = 1024
     }
 }
