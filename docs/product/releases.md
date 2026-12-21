@@ -115,9 +115,8 @@ tracker; what is already merged is in `CHANGELOG.md` under `Unreleased`.
   sheet, the list of own bookings, their rows in the schedule, the seats of the
   quiet coworking, friends as co-bookers.
 - Requests and certificates (#592): the list, the request sheet, a bell event,
-  a native form for every template of My ITMO's catalog (files, repeatable
-  blocks, searched dictionaries, #781), cancelling; only the separate v2 forms
-  open my.itmo.ru.
+  native forms with files, repeatable blocks and searched dictionaries (#781),
+  cancelling. Enrollment changes (#871) and v2 forms open my.itmo.ru.
 - iOS: the QR widget works like the Android one (#715).
 - Foldables: adaptive layout on Android and a check on iOS (#721).
 - Subject links: matching a sheet against the flow's members, the audience and

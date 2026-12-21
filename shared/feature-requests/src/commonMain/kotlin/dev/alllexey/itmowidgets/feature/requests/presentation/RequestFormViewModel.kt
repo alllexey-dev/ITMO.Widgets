@@ -303,7 +303,7 @@ class RequestFormViewModel(
     /** `Далее`: waits for the visibility updates and uploads, checks the fields and shows the confirmation. */
     fun next() {
         val state = model.value
-        if (state.step != Step.FORM || state.form == null) return
+        if (state.step != Step.FORM || state.form?.availability != RequestFormAvailability.Open || state.website) return
         when {
             state.pendingText.isNotEmpty() -> {
                 model.update { it.copy(continueRequested = true) }
@@ -337,12 +337,13 @@ class RequestFormViewModel(
     fun send() {
         val state = model.value
         val templateId = state.templateId ?: return
-        if (state.step != Step.CONFIRM || state.sending) return
+        if (state.step != Step.CONFIRM || state.sending || state.form?.availability != RequestFormAvailability.Open || state.website) return
         model.update { it.copy(sending = true, confirmBanner = null) }
         viewModelScope.launch {
             val outcome = repository.submit(templateId, state.values.filterKeys { it in state.visible }, state.visible)
             model.update { it.copy(sending = false) }
             when (outcome) {
+                RequestSubmitOutcome.OnWebsite -> model.update { it.copy(step = Step.FORM, website = true) }
                 is RequestSubmitOutcome.Filed -> done(RequestFormResult.Filed(afterLostAnswer = false))
                 is RequestSubmitOutcome.Unconfirmed -> done(result(outcome.check))
                 is RequestSubmitOutcome.Invalid -> rejected(outcome)
@@ -401,8 +402,8 @@ class RequestFormViewModel(
     /** A field or sub-field the student may change, while the form is the step: its field, sub-field and kind. */
     private fun editable(key: RequestFieldKey): Slot? {
         val state = model.value
-        if (state.step != Step.FORM) return null
-        val field = state.form?.fields?.firstOrNull { it.id == key.fieldId && !it.readOnly && it.kind.supported } ?: return null
+        if (state.step != Step.FORM || state.form?.availability != RequestFormAvailability.Open || state.website) return null
+        val field = state.form.fields.firstOrNull { it.id == key.fieldId && !it.readOnly && it.kind.supported } ?: return null
         if (!key.inBlock) return Slot(field, null)
         if (field.kind != RequestFormFieldKind.BLOCKS) return null
         val sub = field.subFields.getOrNull(key.sub) ?: return null
@@ -607,7 +608,7 @@ class RequestFormViewModel(
     private fun proceed() {
         val state = model.value
         val form = state.form ?: return
-        if (state.step != Step.FORM) return
+        if (state.step != Step.FORM || form.availability != RequestFormAvailability.Open || state.website) return
         val errors = mutableMapOf<RequestFieldKey, UiText>()
         form.fields.filter { it.id in state.visible && it.kind.supported }.forEach { field ->
             val value = state.values[field.id]

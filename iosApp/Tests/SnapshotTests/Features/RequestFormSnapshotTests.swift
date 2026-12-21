@@ -10,8 +10,8 @@ import XCTest
 /// (a required field, a refusal without a field, options that failed, an update running); the confirmation, sending
 /// and refused; the results (filed, filed after a lost answer, not in the list, nobody can tell); a template that
 /// does not take requests now and one that is filed only on my.itmo; file fields in each state with the template's
-/// attachments, two blocks with errors, the search and the multiple-choice pickers, and the confirmation of a status
-/// template. Drawn without the ViewModel, 375 pt wide.
+/// attachments, two blocks with errors, the search and the multiple-choice pickers, and the website action for an
+/// enrollment change. Drawn without the ViewModel, 375 pt wide.
 @MainActor
 final class RequestFormSnapshotTests: XCTestCase {
     private let samples = RequestFormSamples.shared
@@ -104,9 +104,9 @@ final class RequestFormSnapshotTests: XCTestCase {
         assertForm(samples.editingBlocks, named: "blocks", height: 2000)
     }
 
-    /// The confirmation of a status template: its full name stands out.
-    func testConfirmingStatus() {
-        assertForm(samples.confirmingStatus, named: "confirming-status", appearances: .largeText)
+    /// A restored enrollment request opens only the website.
+    func testStatusOnWebsite() {
+        assertForm(samples.statusOnWebsite, named: "status-website", appearances: .largeText)
     }
 
     /// The search of a long dictionary with my.itmo's results, one chosen, and with nothing found.

@@ -9,6 +9,7 @@ import dev.alllexey.itmoapi.myitmo.requests.RequestSubFieldKind
 import dev.alllexey.itmoapi.myitmo.requests.RequestTemplate
 import dev.alllexey.itmoapi.myitmo.requests.RequestV2Category
 import dev.alllexey.itmoapi.myitmo.requests.RequestFormValue as ApiValue
+import dev.alllexey.itmowidgets.feature.requests.domain.EnrollmentChanges
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestCatalogEntry
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestForm
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestFormAvailability
@@ -24,9 +25,20 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 
 /** The catalog flattened in My ITMO's order: categories as listed, templates as listed in each. */
-internal fun List<RequestCategory>.toEntries(): List<RequestCatalogEntry> = flatMap { category ->
-    category.requests.map { RequestCatalogEntry(it.id, it.name.trim(), category.name.trim()) }
+internal fun List<RequestCategory>.toEntries(): List<RequestCatalogEntry> {
+    val byId = linkedMapOf<Long, RequestCatalogEntry>()
+    for (category in this) {
+        for (request in category.requests) {
+            val entry = RequestCatalogEntry(request.id, request.name.trim(), category.name.trim())
+            // A duplicate in a generic category cannot override a website-only entry.
+            if (request.id !in byId || entry.websiteOnly) byId[request.id] = entry
+        }
+    }
+    return byId.values.toList()
 }
+
+internal fun websiteForm(id: Long, name: String) =
+    RequestForm(id, name.trim(), "", emptyList(), RequestFormAvailability.OnWebsite, emptyList())
 
 /**
  * The v2 forms after the v1 [entries], as the site's catalog merges them: a v2 category takes the name of the v1
@@ -55,6 +67,7 @@ internal fun mergeV2(entries: List<RequestCatalogEntry>, v2: List<RequestV2Categ
  * a kind the app does not render ([RequestFormFieldKind.UNSUPPORTED]).
  */
 internal fun RequestTemplate.toForm(templateId: Long): RequestForm {
+    if (EnrollmentChanges.matches(templateName)) return websiteForm(templateId, templateName)
     val fields = fieldsData.map { it.toField() }
     val availability = when {
         userCanApplyNow == false -> RequestFormAvailability.Closed(userCannotApplyNowReason?.trim()?.takeIf { it.isNotEmpty() })

@@ -49,7 +49,7 @@ class RequestFormScreenTest {
             RequestFormSamples.refused, RequestFormSamples.filed, RequestFormSamples.notInList, RequestFormSamples.unknown,
             RequestFormSamples.closed, RequestFormSamples.onWebsite, RequestFormSamples.loading,
             RequestFormSamples.editingFiles, RequestFormSamples.editingBlocks, RequestFormSamples.searchPicker,
-            RequestFormSamples.confirmingStatus,
+            RequestFormSamples.statusOnWebsite,
         )) {
             state = value
             waitForIdle()
@@ -107,6 +107,16 @@ class RequestFormScreenTest {
     }
 
     @Test
+    fun aRestoredEnrollmentChangeOffersOnlyTheOfficialPage() = runComposeUiTest {
+        val opened = mutableListOf<AppRoute>()
+        setContent { ItmoTheme { RequestFormScreen(RequestFormSamples.statusOnWebsite, RequestFormActions(onOpen = { opened += it })) } }
+        onNodeWithText("Отправить").assertDoesNotExist()
+        onNodeWithText("Далее").assertDoesNotExist()
+        onNodeWithText("Открыть My ITMO").performClick()
+        assertEquals(listOf<AppRoute>(AppRoutes.ItmoWeb.myItmo("/requests/new/2626")), opened)
+    }
+
+    @Test
     fun theListOffersANewRequestInTheHeaderAndWhenEmpty() = runComposeUiTest {
         var news = 0
         var state by mutableStateOf(RequestsSamples.list)
@@ -129,7 +139,7 @@ class RequestFormScreenTest {
         onNodeWithText("Материальная помощь").performScrollTo().performClick()
         onNodeWithText("Доступ к облачному хранилищу университета").performScrollTo().performClick()
 
-        // Every v1 template opens the form; only the v2 forms open the website.
+        // This fixture has seven ordinary v1 forms and two website-only v2 forms.
         assertEquals(7, onAllNodesWithTag(RequestCatalogTestTags.ROW).fetchSemanticsNodes().size)
         assertEquals(2, onAllNodesWithTag(RequestCatalogTestTags.WEBSITE_ROW).fetchSemanticsNodes().size)
         assertEquals(

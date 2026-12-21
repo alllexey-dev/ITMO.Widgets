@@ -332,26 +332,9 @@ object RequestFormSamples {
     val multipleChoice: RequestFormFieldRow =
         RequestFormPresenter.field(basis, RequestFormValue.Choice(bases.take(2)), OptionsState.Ready("", bases), null)!!
 
-    private val leave = RequestForm(
-        templateId = 2626,
-        name = "Отчисление по собственному желанию",
-        description = "<p>После отчисления восстановиться можно только на свободное место.</p>",
-        units = listOf("Дирекция образовательных программ"),
-        availability = RequestFormAvailability.Open,
-        fields = emptyList(),
-    )
-
-    /** The confirmation of a status template: its full name stands out above the values. */
-    val confirmingStatus: RequestFormUiState = RequestFormUiState(
-        RequestFormContent.Confirming(
-            RequestFormPresenter.header(leave, description = false),
-            listOf(
-                RequestConfirmRow("Причина", UiText.Dynamic("Перевод в другой университет")),
-                RequestConfirmRow("Дата отчисления", UiText.Dynamic("1 февраля 2027")),
-            ),
-            sending = false,
-            banner = null,
-        ),
+    /** A restored route for an enrollment change offers the website, never a native confirmation. */
+    val statusOnWebsite: RequestFormUiState = RequestFormUiState(
+        RequestFormContent.OnWebsite("Отчисление по собственному желанию", RequestFormPresenter.website(2626)),
     )
 
     val confirming: RequestFormUiState =

@@ -247,10 +247,10 @@ internal class RequestFormBlocksPreview {
     fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.editingBlocks, RequestFormActions()) }
 }
 
-internal class RequestFormConfirmingStatusPreview {
-    @Preview(name = "confirming-status", heightDp = 900)
+internal class RequestFormStatusOnWebsitePreview {
+    @Preview(name = "status-website", heightDp = 900)
     @Composable
-    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.confirmingStatus, RequestFormActions()) }
+    fun RequestForm() = ItmoPreview { RequestFormScreen(RequestFormSamples.statusOnWebsite, RequestFormActions()) }
 }
 
 // The pickers of the form as their dialogs draw them; the names are `RequestFormPicker_<state>`.

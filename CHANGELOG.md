@@ -87,11 +87,11 @@ publication or deployment.
   stay legible under their update time. Empty days use compact rows in the schedule and a single empty state on
   Today. Profile, messages, contacts and update notes have clearer headings and fewer icon tiles. Subject tabs,
   friend actions and dialog buttons adapt to narrow screens and larger fonts.
-- Every request of My ITMO's catalog is filed in the app on Android and iOS, not only the simple certificates:
+- Native request forms on Android and iOS now go beyond the simple certificates:
   file fields (a document or a photo, uploaded at once, with progress, retry, replace and remove, up to 25 MB),
   repeatable blocks with their own errors, dictionaries searched as one types, several options, and the template's
-  own samples to download. Status requests (leave, expulsion, transfer) are native too, and their confirmation
-  leads with the full name. The separate v2 forms join the catalog by category and open my.itmo.ru. A request's
+  own samples to download. Academic leave, expulsion, transfers and reinstatement open only on my.itmo.ru,
+  including from search or a restored form. The separate v2 forms also open on the website. A request's
   sheet opens an attached file and shows entered blocks. The upload, the blocks and the two downloads follow
   the site's code and were not yet sent live ([docs](docs/features/requests.md#files)).
 - `Новая заявка` on Android and iOS is readable with My ITMO's long catalog: `Поиск заявки` on top finds a request

@@ -5,7 +5,7 @@ import dev.alllexey.itmowidgets.feature.requests.domain.RequestCatalogEntry
 /**
  * A made-up catalog as long as My ITMO's live one (16 categories, 86 templates with long names, the order of the
  * categories as My ITMO lists them on 2026-12-17) for the previews and the iOS snapshots. The certificates keep their
- * real ids in `Заказ документов`; every other id is made up. Every template opens the native form.
+ * real ids in `Заказ документов`; every other id is made up. Enrollment changes use the website.
  */
 internal object RequestCatalogFixture {
 
