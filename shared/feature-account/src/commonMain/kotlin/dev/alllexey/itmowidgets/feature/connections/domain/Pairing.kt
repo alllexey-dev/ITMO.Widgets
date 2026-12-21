@@ -4,6 +4,8 @@ import dev.alllexey.itmowidgets.core.connections.PairLink
 import dev.alllexey.itmowidgets.core.result.AppError
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /** What a pairing does: a new connection, or a new ITMO session (a fresh approval for the web) of an existing one. */
@@ -43,6 +45,10 @@ class PairingBundleV2(
     val isu: Int,
     val issuedAt: Instant,
     val itmo: BundleItmo,
+    /** Optional per-pair sender of deferred offers. Ordinary QR bundles must not even encode a null field. */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val deliverySender: String? = null,
 ) {
     override fun toString(): String = "PairingBundleV2(redacted)"
 
