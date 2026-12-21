@@ -111,9 +111,9 @@ The work of the release is the
 [2.4 milestone](https://github.com/alllexey-dev/ITMO.Widgets/milestone/1) of the
 tracker; what is already merged is in `CHANGELOG.md` under `Unreleased`.
 
-- Room and seat booking on the campus map (#597): booking a room from its
-  sheet, the list of own bookings, their rows in the schedule, the seats of the
-  quiet coworking, friends as co-bookers.
+- Room booking on the campus map (#597): book from a room's sheet, invite
+  friends as co-bookers (#706), and see bookings in the list and schedule.
+  Seat positions in room 1302 (#705) belong to the separate map project (#814).
 - Requests and certificates (#592): the list, the request sheet, a bell event,
   a native form for every template of My ITMO's catalog (files, repeatable
   blocks, searched dictionaries, #781), cancelling; only the separate v2 forms

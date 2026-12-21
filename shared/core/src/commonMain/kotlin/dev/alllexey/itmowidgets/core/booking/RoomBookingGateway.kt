@@ -100,7 +100,8 @@ data class OwnRoomBooking(
 
 /**
  * A new booking as the map's form sends it: [start] and [end] in Moscow time, [phone] already in the form
- * `+7 (XXX) XXX-XX-XX`. The phone is personal data: [toString] leaves it and the title out.
+ * `+7 (XXX) XXX-XX-XX`. The optional [coBookers] are ISU numbers, never names. Leave them, the phone
+ * and the title out of [toString].
  */
 class RoomBookingRequest(
     val roomId: Long,
@@ -109,12 +110,15 @@ class RoomBookingRequest(
     val title: String,
     val participants: Int,
     val phone: String,
+    coBookers: List<Long> = emptyList(),
 ) {
+    val coBookers: List<Long> = coBookers.distinct()
+
     override fun equals(other: Any?): Boolean = other is RoomBookingRequest && roomId == other.roomId &&
         start == other.start && end == other.end && title == other.title && participants == other.participants &&
-        phone == other.phone
+        phone == other.phone && coBookers == other.coBookers
 
-    override fun hashCode(): Int = listOf(roomId, start, end, title, participants, phone).hashCode()
+    override fun hashCode(): Int = listOf(roomId, start, end, title, participants, phone, coBookers).hashCode()
 
     override fun toString(): String = "RoomBookingRequest(roomId=$roomId, start=$start, end=$end, details=[redacted])"
 }

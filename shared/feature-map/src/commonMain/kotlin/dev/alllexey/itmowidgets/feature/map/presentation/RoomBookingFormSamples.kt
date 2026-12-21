@@ -3,6 +3,9 @@ package dev.alllexey.itmowidgets.feature.map.presentation
 import dev.alllexey.itmowidgets.core.booking.OwnRoomBooking
 import dev.alllexey.itmowidgets.core.booking.RoomBookingRefusal
 import dev.alllexey.itmowidgets.core.booking.RoomBookingWrite
+import dev.alllexey.itmowidgets.core.model.UserGroup
+import dev.alllexey.itmowidgets.core.model.UserSharing
+import dev.alllexey.itmowidgets.core.model.UserSummary
 import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookingDraft
@@ -67,6 +70,31 @@ object RoomBookingFormSamples {
 
     /** The form filled in, tomorrow 14:00-16:00. */
     val Edit: RoomBookingFormUiState get() = header.copy(content = edit())
+
+    private val friends: BookingCoBookers
+        get() {
+            fun friend(isu: Int, name: String, group: String) = UserSummary(
+                isu, name, null, listOf(UserGroup(group, 1, "X")), UserSharing(sport = false, schedule = false),
+            )
+            val list = BookingCoBookers.from(
+                listOf(
+                    friend(100002, "Ильин Максим", "P3110"),
+                    friend(100003, "Соколова Анна", "M3100"),
+                    friend(100004, "Фёдоров Олег", "P3110"),
+                ),
+                owner = 100001,
+            )
+            return list.copy(selected = list.choices.take(2))
+        }
+
+    val CoBookers: RoomBookingFormUiState get() = header.copy(content = edit().copy(coBookers = friends))
+
+    val ConfirmCoBookers: RoomBookingFormUiState
+        get() = header.copy(
+            content = RoomBookingFormContent.Confirm(
+                RoomBookingFormTexts.confirmRows(args, draft, draft.phone, friends.selected), RoomBookingFormTexts.approval(),
+            ),
+        )
 
     /** `Далее` with broken rules: an overlap, no name, too many participants, a short phone. */
     val Errors: RoomBookingFormUiState

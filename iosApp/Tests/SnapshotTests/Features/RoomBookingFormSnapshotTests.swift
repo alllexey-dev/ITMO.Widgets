@@ -16,6 +16,10 @@ final class RoomBookingFormSnapshotTests: XCTestCase {
 
     func testEdit() { assertForm(samples.Edit, named: "edit", appearances: .largeText, height: longHeight) }
 
+    func testCoBookers() { assertForm(samples.CoBookers, named: "co-bookers", height: 1140) }
+
+    func testConfirmCoBookers() { assertForm(samples.ConfirmCoBookers, named: "confirm-co-bookers", height: 920) }
+
     func testErrors() { assertForm(samples.Errors, named: "errors", height: longHeight) }
 
     func testConfirm() { assertForm(samples.Confirm, named: "confirm", appearances: .largeText) }

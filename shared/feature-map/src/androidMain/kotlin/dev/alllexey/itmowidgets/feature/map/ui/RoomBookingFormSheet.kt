@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,6 +39,9 @@ import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
 import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.SearchChoiceContent
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.SearchChoiceDialog
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.SearchChoiceItem
 import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenu
 import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenuGroup
 import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenuItem
@@ -47,6 +51,7 @@ import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoadin
 import dev.alllexey.itmowidgets.designsystem.kit.ChipSpec
 import dev.alllexey.itmowidgets.designsystem.kit.FilterChips
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
+import dev.alllexey.itmowidgets.feature.map.presentation.BookingCoBookers
 import dev.alllexey.itmowidgets.feature.map.presentation.FormOutcome
 import dev.alllexey.itmowidgets.feature.map.presentation.RoomBookingFormContent
 import dev.alllexey.itmowidgets.feature.map.presentation.RoomBookingFormUiState
@@ -58,6 +63,12 @@ import dev.alllexey.itmowidgets.shared.compose.strings.common_close
 import dev.alllexey.itmowidgets.shared.compose.strings.common_retry
 import dev.alllexey.itmowidgets.shared.compose.strings.map_book_back
 import dev.alllexey.itmowidgets.shared.compose.strings.map_book_check
+import dev.alllexey.itmowidgets.shared.compose.strings.map_book_co_bookers
+import dev.alllexey.itmowidgets.shared.compose.strings.map_book_co_bookers_choose
+import dev.alllexey.itmowidgets.shared.compose.strings.map_book_co_bookers_clear
+import dev.alllexey.itmowidgets.shared.compose.strings.map_book_co_bookers_empty
+import dev.alllexey.itmowidgets.shared.compose.strings.map_book_co_bookers_failed
+import dev.alllexey.itmowidgets.shared.compose.strings.map_book_co_bookers_search
 import dev.alllexey.itmowidgets.shared.compose.strings.map_book_confirm_title
 import dev.alllexey.itmowidgets.shared.compose.strings.map_book_day
 import dev.alllexey.itmowidgets.shared.compose.strings.map_book_discard
@@ -71,7 +82,9 @@ import dev.alllexey.itmowidgets.shared.compose.strings.map_book_phone
 import dev.alllexey.itmowidgets.shared.compose.strings.map_book_phone_hint
 import dev.alllexey.itmowidgets.shared.compose.strings.map_book_start
 import dev.alllexey.itmowidgets.shared.compose.strings.map_booking_book
+import dev.alllexey.itmowidgets.shared.compose.strings.map_search_empty
 import dev.alllexey.itmowidgets.shared.designsystem.ic_expand_more
+import dev.alllexey.itmowidgets.shared.designsystem.ic_search
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.painterResource
@@ -88,6 +101,8 @@ class RoomBookingFormActions(
     val onEnd: (LocalTime) -> Unit = {},
     val onName: (String) -> Unit = {},
     val onParticipants: (String) -> Unit = {},
+    val onLoadCoBookers: () -> Unit = {},
+    val onCoBookers: (List<String>) -> Unit = {},
     val onPhone: (String) -> Unit = {},
     val onNext: () -> Unit = {},
     val onBack: () -> Unit = {},
@@ -102,6 +117,7 @@ class RoomBookingFormActions(
 object RoomBookingFormTestTags {
     const val NAME = "map.book.name"
     const val PARTICIPANTS = "map.book.participants"
+    const val CO_BOOKERS = "map.book.coBookers"
     const val PHONE = "map.book.phone"
     const val NEXT = "map.book.next"
     const val SEND = "map.book.send"
@@ -192,6 +208,10 @@ private fun ColumnScope.Edit(form: RoomBookingFormContent.Edit, actions: RoomBoo
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
     )
+    form.coBookers?.let { CoBookersField(it, actions, margin) }
+    form.coBookersNotice?.let {
+        Text(it.asString(), margin, color = colors.error, style = ItmoTheme.typography.bodyMedium)
+    }
     OutlinedTextField(
         value = form.phone,
         onValueChange = actions.onPhone,
@@ -204,6 +224,64 @@ private fun ColumnScope.Edit(form: RoomBookingFormContent.Edit, actions: RoomBoo
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
     )
     Text(form.approval.asString(), margin, color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
+}
+
+@Composable
+private fun CoBookersField(field: BookingCoBookers, actions: RoomBookingFormActions, modifier: Modifier) {
+    val title = stringResource(Res.string.map_book_co_bookers)
+    val shown = field.summary?.asString() ?: stringResource(Res.string.map_book_co_bookers_choose)
+    val focus = LocalFocusManager.current
+    var open by remember { mutableStateOf(false) }
+    Box(modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = shown,
+            onValueChange = {},
+            modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
+            readOnly = true,
+            label = { Text(title) },
+            trailingIcon = { Icon(painterResource(KitRes.drawable.ic_search), null) },
+            textStyle = ItmoTheme.typography.bodyLarge.copy(
+                color = if (field.selected.isEmpty()) ItmoTheme.colorScheme.primary else ItmoTheme.colorScheme.onSurface,
+            ),
+        )
+        Box(
+            Modifier.matchParentSize().clip(ItmoTheme.shapes.extraSmall)
+                .testTag(RoomBookingFormTestTags.CO_BOOKERS)
+                .semantics { contentDescription = "$title: $shown" }
+                .clickable(role = Role.Button) {
+                    focus.clearFocus()
+                    open = true
+                    actions.onLoadCoBookers()
+                },
+        )
+    }
+    if (!open) return
+    var query by remember { mutableStateOf("") }
+    val selected = field.selectedKeys.toSet()
+    val content = when {
+        field.loading -> SearchChoiceContent.Loading
+        field.failed -> SearchChoiceContent.Message(stringResource(Res.string.map_book_co_bookers_failed), actions.onLoadCoBookers)
+        else -> SearchChoiceContent.Items(
+            field.search(query).map { SearchChoiceItem(it.key, it.label.asString(), it.key in selected) },
+            stringResource(if (field.choices.isEmpty()) Res.string.map_book_co_bookers_empty else Res.string.map_search_empty),
+        )
+    }
+    SearchChoiceDialog(
+        title = title,
+        query = query,
+        onQueryChange = { query = it },
+        searchPlaceholder = stringResource(Res.string.map_book_co_bookers_search),
+        clearLabel = stringResource(Res.string.map_book_co_bookers_clear),
+        content = content,
+        multiple = true,
+        initialSelected = selected,
+        confirmLabel = stringResource(Res.string.map_book_finish),
+        dismissLabel = stringResource(Res.string.common_cancel),
+        onSelect = {},
+        onConfirm = { actions.onCoBookers(it); open = false },
+        onDismiss = { open = false },
+        saveSelection = false,
+    )
 }
 
 /** A time picked from the day's half hours; a busy or past one, or an end before the start, cannot be picked. */

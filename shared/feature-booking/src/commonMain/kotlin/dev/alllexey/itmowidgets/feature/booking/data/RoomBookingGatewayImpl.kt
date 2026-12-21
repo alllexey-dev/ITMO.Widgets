@@ -92,7 +92,9 @@ class RoomBookingGatewayImpl internal constructor(
     override suspend fun book(request: RoomBookingRequest): RoomBookingWrite {
         if (demo.isActive()) return RoomBookingWrite.Failed(AppError.DemoUnavailable)
         val answer = try {
-            withContext(dispatchers.io) { client.booking.createBooking(request.toNewRoomBooking()) }
+            withContext(dispatchers.io) {
+                if (repository.acceptsCoBookers(request.coBookers)) client.booking.createBooking(request.toNewRoomBooking()) else null
+            } ?: return RoomBookingWrite.Failed(AppError.Forbidden)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (failure: Exception) {
@@ -210,12 +212,13 @@ class RoomBookingGatewayImpl internal constructor(
     }
 }
 
-/** The request as MyItmoApi sends it: no comment, co-bookers or equipment. */
+/** The request as MyItmoApi sends it: only the selected ISU numbers, no names, comment or equipment. */
 internal fun RoomBookingRequest.toNewRoomBooking() = NewRoomBooking(
     roomId = roomId,
     name = title,
     participants = participants,
     contactPhone = phone,
+    coBookers = coBookers,
     start = start,
     end = end,
 )

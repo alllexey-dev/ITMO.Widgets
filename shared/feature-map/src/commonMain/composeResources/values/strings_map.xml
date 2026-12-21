@@ -117,6 +117,16 @@
     <string name="map_book_participants">Участники</string>
     <string name="map_book_participants_range">От %1$d до %2$d</string>
     <string name="map_book_participants_min">Не меньше %1$d</string>
+    <string name="map_book_co_bookers">Соорганизаторы</string>
+    <string name="map_book_co_bookers_choose">Выбрать друзей</string>
+    <string name="map_book_co_bookers_search">Имя, группа или ИСУ</string>
+    <string name="map_book_co_bookers_clear">Очистить поиск</string>
+    <string name="map_book_co_bookers_empty">Нет друзей для выбора</string>
+    <string name="map_book_co_bookers_failed">Не удалось загрузить друзей. Нажмите, чтобы повторить</string>
+    <string name="map_book_co_bookers_more">%1$s и ещё %2$d</string>
+    <string name="map_book_co_bookers_changed">Список соорганизаторов изменился. Проверьте его перед отправкой</string>
+    <string name="map_book_co_bookers_cleared">Нет доступа к друзьям. Соорганизаторы убраны из брони</string>
+    <string name="map_book_session_changed">Вы сменили аккаунт. Откройте форму ещё раз</string>
     <string name="map_book_phone">Телефон</string>
     <string name="map_book_phone_hint">+7 (XXX) XXX-XX-XX</string>
     <string name="map_book_next">Далее</string>

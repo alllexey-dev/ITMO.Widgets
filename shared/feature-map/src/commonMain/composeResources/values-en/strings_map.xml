@@ -111,6 +111,16 @@
     <string name="map_book_participants">Participants</string>
     <string name="map_book_participants_range">%1$d to %2$d</string>
     <string name="map_book_participants_min">At least %1$d</string>
+    <string name="map_book_co_bookers">Co-bookers</string>
+    <string name="map_book_co_bookers_choose">Choose friends</string>
+    <string name="map_book_co_bookers_search">Name, group or ISU number</string>
+    <string name="map_book_co_bookers_clear">Clear search</string>
+    <string name="map_book_co_bookers_empty">No friends to choose from</string>
+    <string name="map_book_co_bookers_failed">Couldn’t load friends. Tap to try again</string>
+    <string name="map_book_co_bookers_more">%1$s and %2$d more</string>
+    <string name="map_book_co_bookers_changed">The co-bookers changed. Check the list before submitting</string>
+    <string name="map_book_co_bookers_cleared">Your friends list is unavailable. Co-bookers were removed from the form</string>
+    <string name="map_book_session_changed">You switched accounts. Open the form again</string>
     <string name="map_book_phone">Phone</string>
     <string name="map_book_phone_hint">+7 (XXX) XXX-XX-XX</string>
     <string name="map_book_next">Next</string>

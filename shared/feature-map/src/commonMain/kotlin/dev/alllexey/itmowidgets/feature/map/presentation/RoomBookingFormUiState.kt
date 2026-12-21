@@ -54,7 +54,11 @@ sealed interface RoomBookingFormContent {
         val participantsError: UiText? = null,
         val phoneError: UiText? = null,
         val canContinue: Boolean = true,
-    ) : RoomBookingFormContent
+        val coBookers: BookingCoBookers? = null,
+        val coBookersNotice: UiText? = null,
+    ) : RoomBookingFormContent {
+        override fun toString() = "RoomBookingFormContent.Edit(redacted)"
+    }
 
     /**
      * What will be sent, before anything is: the room, the day and hours, the name, the participants and the phone
@@ -76,7 +80,9 @@ sealed interface RoomBookingFormContent {
 data class TimeChoice(val time: LocalTime, val label: String, val enabled: Boolean)
 
 /** A line of the confirmation: `Когда` and `ср, 16 дек., 12:00–14:00`. */
-data class ConfirmRow(val label: UiText, val value: UiText)
+data class ConfirmRow(val label: UiText, val value: UiText) {
+    override fun toString() = "ConfirmRow(redacted)"
+}
 
 /**
  * [BOOKED]: `Готово`. [REFUSED] (MyITMO said no) and [FAILED] (nothing was sent, or it failed before MyITMO answered

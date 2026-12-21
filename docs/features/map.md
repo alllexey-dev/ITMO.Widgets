@@ -104,6 +104,13 @@ building, floor and the picked day), a form sheet over the map (Android `ui/Room
 `iosApp/Sources/Features/Map/RoomBookingFormSheet.swift`). Its title is `Бронь 1419`, under it the floor and the
 building.
 
+With ITMO.Widgets connected and the organizer known, `Соорганизаторы` offers a multiple choice from the
+existing friend list. Only opening it without a loaded list or retrying requests the friends. Search by
+name, group or ISU stays on the phone. Tapping `Готово` applies the selection, not the booking.
+The field never changes the participant count. A disconnect or removal of a selected friend requires a
+new confirmation; the form rechecks the local friend list after the final availability read. A changed
+account retires the form.
+
 1. **Edit.** The bookable days as chips, the picked day's strip, `Начало` and `Конец` as half-hour pickers (busy and
    past half hours disabled), `Название`, `Участники` with `От 1 до 6` (the room's `min_cap..max_cap`, at least 1),
    `Телефон` prefilled from `users/status` as `+7 (XXX) XXX-XX-XX` and editable. The first free half hour that has not
@@ -119,7 +126,8 @@ building.
    - the participants: `Участников: от 1 до 6` (`не меньше 1` without a maximum);
    - the phone: `Номер в виде +7 (XXX) XXX-XX-XX` (10 digits, or 11 starting with 7 or 8, with `+`, `(`, `)`, `-` and spaces, are sent in that form).
 2. **Confirm.** `Проверьте бронь`: `Аудитория`, `Когда` (`ср, 16 дек., 14:00–16:00`), the name, the participants and
-   the phone, with the note that staff decide the booking; `Забронировать` or `Назад`. Nothing is sent before this step.
+   the selected co-bookers and phone, with the note that staff decide the booking; `Забронировать` or `Назад`.
+   Nothing is sent before this step.
 3. **Send.** The day's busy time is read once more and the rules checked again (a new problem goes back to the form
    with it shown); then one `createBooking`. The sheet cannot be closed while it is on its way.
 4. **Result.**
@@ -135,7 +143,7 @@ building.
      бронь...`, with `Проверить ещё раз` (reads `bookings/my` again, never resends) or `Закрыть`.
 
 Closing the form with something typed asks `Не отправлять бронь?`. The day, hours, name and participants survive
-process death in `SavedStateHandle`; the phone stays in the view model's memory only and is read from `users/status`
+process death in `SavedStateHandle`; the selected friends and search do not. The phone stays in memory and is read from `users/status`
 again.
 
 ### Own bookings and cancelling

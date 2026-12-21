@@ -28,6 +28,18 @@ internal class RoomBookingFormEditPreview {
     fun RoomBookingForm() = FormPreview(RoomBookingFormSamples.Edit)
 }
 
+internal class RoomBookingFormCoBookersPreview {
+    @Preview(name = "co-bookers", heightDp = SHEET_HEIGHT)
+    @Composable
+    fun RoomBookingForm() = FormPreview(RoomBookingFormSamples.CoBookers)
+}
+
+internal class RoomBookingFormConfirmCoBookersPreview {
+    @Preview(name = "confirm-co-bookers")
+    @Composable
+    fun RoomBookingForm() = FormPreview(RoomBookingFormSamples.ConfirmCoBookers)
+}
+
 internal class RoomBookingFormErrorsPreview {
     @Preview(name = "errors", heightDp = SHEET_HEIGHT)
     @Composable

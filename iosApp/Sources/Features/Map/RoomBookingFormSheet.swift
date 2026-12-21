@@ -37,6 +37,8 @@ struct RoomBookingFormSheet: View {
                     date: { viewModel.pickDate(date: $0) },
                     start: { viewModel.pickStart(start: $0) },
                     end: { viewModel.pickEnd(end: $0) },
+                    loadCoBookers: { viewModel.loadCoBookers() },
+                    coBookers: { viewModel.setCoBookers(keys: $0) },
                     next: { viewModel.next() },
                     back: { viewModel.back() },
                     send: { viewModel.send() },
@@ -87,6 +89,8 @@ struct RoomBookingFormContentActions {
     var date: (Kotlinx_datetimeLocalDate) -> Void = { _ in }
     var start: (Kotlinx_datetimeLocalTime) -> Void = { _ in }
     var end: (Kotlinx_datetimeLocalTime) -> Void = { _ in }
+    var loadCoBookers: () -> Void = {}
+    var coBookers: ([String]) -> Void = { _ in }
     var next: () -> Void = {}
     var back: () -> Void = {}
     var send: () -> Void = {}
@@ -166,6 +170,17 @@ struct RoomBookingFormContentView: View {
             } footer: {
                 Text(verbatim: (edit.participantsError ?? edit.participantsHint).resolved)
                     .foregroundStyle(edit.participantsError == nil ? Color.secondary : ItmoColor.error)
+            }
+            if let friends = edit.coBookers {
+                Section {
+                    BookingCoBookersField(field: friends, actions: actions)
+                } header: {
+                    Text(verbatim: AppStrings.string("map_book_co_bookers"))
+                } footer: {
+                    if let notice = edit.coBookersNotice { Text(verbatim: notice.resolved).foregroundStyle(ItmoColor.error) }
+                }
+            } else if let notice = edit.coBookersNotice {
+                Text(verbatim: notice.resolved).foregroundStyle(ItmoColor.error)
             }
             Section {
                 TextField(text: $phone, prompt: Text(verbatim: AppStrings.string("map_book_phone_hint"))) {
@@ -311,5 +326,103 @@ struct RoomBookingFormContentView: View {
         .buttonStyle(.bordered)
         .buttonBorderShape(.roundedRectangle(radius: ItmoCorner.large))
         .accessibilityIdentifier(identifier)
+    }
+}
+
+/// Search and draft checkmarks belong to this picker, not navigation or scene storage.
+private struct BookingCoBookersField: View {
+    let field: BookingCoBookers
+    let actions: RoomBookingFormContentActions
+    @State private var open = false
+
+    var body: some View {
+        let value = field.summary?.resolved ?? AppStrings.string("map_book_co_bookers_choose")
+        Button {
+            open = true
+            actions.loadCoBookers()
+        } label: {
+            HStack {
+                Text(verbatim: value)
+                    .foregroundStyle(field.selected.isEmpty ? ItmoColor.primary : Color.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                AppSymbol.search.image.accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .accessibilityLabel(Text(verbatim: AppStrings.string("map_book_co_bookers")))
+        .accessibilityValue(Text(verbatim: value))
+        .accessibilityIdentifier("map.book.coBookers")
+        .sheet(isPresented: $open) {
+            BookingCoBookerPicker(field: field, actions: actions)
+        }
+    }
+}
+
+private struct BookingCoBookerPicker: View {
+    let field: BookingCoBookers
+    let actions: RoomBookingFormContentActions
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var chosen = Set<String>()
+
+    var body: some View {
+        NavigationStack {
+            choices
+                .searchable(
+                    text: $query,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: Text(verbatim: AppStrings.string("map_book_co_bookers_search"))
+                )
+                .navigationTitle(Text(verbatim: AppStrings.string("map_book_co_bookers")))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .cancel) { dismiss() } label: { Text(verbatim: AppStrings.string("common_cancel")) }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            actions.coBookers(Array(chosen))
+                            dismiss()
+                        } label: { Text(verbatim: AppStrings.string("map_book_finish")) }
+                        .disabled(field.loading || field.failed)
+                    }
+                }
+        }
+        .itmoTint()
+        .onAppear { chosen = Set(field.selectedKeys) }
+        .accessibilityIdentifier("map.book.coBookers.picker")
+    }
+
+    @ViewBuilder private var choices: some View {
+        if field.loading {
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if field.failed {
+            Button(action: actions.loadCoBookers) {
+                Text(verbatim: AppStrings.string("map_book_co_bookers_failed"))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            let results = field.search(query: query)
+            if results.isEmpty {
+                ContentUnavailableView {
+                    Text(verbatim: AppStrings.string(field.choices.isEmpty ? "map_book_co_bookers_empty" : "map_search_empty"))
+                }
+            } else {
+                List(results, id: \.key) { friend in
+                    let selected = chosen.contains(friend.key)
+                    Button {
+                        if selected { chosen.remove(friend.key) } else { chosen.insert(friend.key) }
+                    } label: {
+                        HStack {
+                            Text(verbatim: friend.label.resolved).frame(maxWidth: .infinity, alignment: .leading)
+                            if selected { AppSymbol.check.image.foregroundStyle(ItmoColor.primary) }
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+        }
     }
 }

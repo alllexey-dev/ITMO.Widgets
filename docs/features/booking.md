@@ -112,6 +112,10 @@ contract through which the campus map books and both screens cancel; the map doe
 - **Every room group.** The map books rooms of every MyITMO group through the same call and body
   ([Which rooms the app books](map.md#which-rooms-the-app-books)); this module has nothing per group. Only a room of
   group 4 has been booked live so far.
+- **Co-bookers.** The [form](map.md#form) can include friends (#706). `RoomBookingRequest.coBookers` is a
+  snapshot of their distinct ISU numbers. MyItmoApi sends these as `co_bookers` (an empty array if none).
+  The gateway refuses invalid numbers, a missing organizer or the organizer's own ISU when adding co-bookers.
+  The number of participants is independent. Backend receives no booking details.
 - **No retry.** A network failure or a 5xx after sending is uncertain: the booking is looked for in `bookings/my`
   (an own active booking of the same room, day and hours, `check`) and the cancel is confirmed only by status 7;
   nothing is sent again. A booking still not found is `Unconfirmed`; the form offers `Проверить ещё раз`.
@@ -122,7 +126,7 @@ contract through which the campus map books and both screens cancel; the map doe
   bookings as rows.
 - **Schedule rows.** `observeOwn()` (the own bookings with their room and address) and `refreshOwn()` feed the
   [room booking rows](schedule.md#room-booking-rows) of the schedule, Сегодня and the schedule widgets.
-- **Personal data.** `RoomBookingRequest` and the form's state hide the phone and the event name in `toString`;
+- **Personal data.** `RoomBookingRequest` and the form's state hide the phone, title and co-bookers in `toString`;
   nothing here logs. The phone is not stored: the form keeps it in memory and sends it; `users/status` is read for
   every form and not cached.
 
@@ -141,6 +145,7 @@ the Профиль row comes from the same `ProfileEntrySource` through `MeViewM
   start, an unknown status, none and a null list, offline with the age, an ITMO error, an undecodable answer, what
   the stored file keeps, sign-out (also while a request is on its way), another account's and a corrupt file.
 - `RoomBookingGatewayImplTest` (`androidHostTest`, the same `MockEngine` with MyItmoApi's synthetic write answers):
+  the ISU-only co-booker list and rejection of the organizer,
   a booking and its follow-up read, the refusals, MyITMO's own text, a 4xx, a lost answer found in `bookings/my` or
   not (never resent), a 5xx, a booking of another room or someone else not matched, a cancel, an already cancelled
   one, a lost cancel, the phone, the demo without requests. `RoomBookingsViewModelTest` covers which bookings can be

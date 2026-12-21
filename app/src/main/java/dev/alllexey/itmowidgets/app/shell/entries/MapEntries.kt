@@ -72,6 +72,8 @@ private fun RoomBookingFormEntry(onClose: () -> Unit) {
             onEnd = viewModel::pickEnd,
             onName = viewModel::setName,
             onParticipants = viewModel::setParticipants,
+            onLoadCoBookers = viewModel::loadCoBookers,
+            onCoBookers = viewModel::setCoBookers,
             onPhone = viewModel::setPhone,
             onNext = viewModel::next,
             onBack = viewModel::back,

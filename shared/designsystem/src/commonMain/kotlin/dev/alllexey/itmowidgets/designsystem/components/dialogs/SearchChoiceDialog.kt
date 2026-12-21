@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,6 +56,7 @@ sealed interface SearchChoiceContent {
  * does not jump. One choice ([multiple] false) reports [onSelect] on a tap and the caller stops showing the dialog;
  * several are checked inside the dialog, starting at [initialSelected] and kept across queries, and [confirmLabel]
  * reports them through [onConfirm]. [dismissLabel], Back and a tap outside call [onDismiss].
+ * Set [saveSelection] to false for personal choices that must never enter saved instance state.
  */
 @Composable
 fun SearchChoiceDialog(
@@ -72,11 +74,12 @@ fun SearchChoiceDialog(
     onConfirm: (List<String>) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    saveSelection: Boolean = true,
 ) {
     DialogWindow(onDismissRequest = onDismiss) {
         SearchChoiceDialogSurface(
             title, query, onQueryChange, searchPlaceholder, clearLabel, content, multiple, initialSelected,
-            confirmLabel, dismissLabel, onSelect, onConfirm, onDismiss, modifier,
+            confirmLabel, dismissLabel, onSelect, onConfirm, onDismiss, modifier, saveSelection,
         )
     }
 }
@@ -98,9 +101,14 @@ fun SearchChoiceDialogSurface(
     onConfirm: (List<String>) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    saveSelection: Boolean = true,
 ) {
     // The keys checked in this dialog, in the order checked; a query that hides one keeps it checked.
-    var checked by rememberSaveable { mutableStateOf(initialSelected.toList()) }
+    var checked by if (saveSelection) {
+        rememberSaveable { mutableStateOf(initialSelected.toList()) }
+    } else {
+        remember { mutableStateOf(initialSelected.toList()) }
+    }
     DialogSurface(
         title = title,
         modifier = modifier,

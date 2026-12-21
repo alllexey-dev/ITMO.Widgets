@@ -3,6 +3,7 @@ package dev.alllexey.itmowidgets.core.booking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDateTime
@@ -41,6 +42,21 @@ class RoomBookingGatewayContractTest {
     }
 
     @Test
+    fun coBookersAreAnIndependentSnapshotAndNeverAppearInText() {
+        val ids = mutableListOf(100003L, 100005L, 100003L)
+        val request = RoomBookingRequest(
+            262, LocalDateTime(2026, 12, 16, 12, 0), LocalDateTime(2026, 12, 16, 14, 0),
+            "Meeting", 4, "+7 (912) 345-67-89", ids,
+        )
+        ids.clear()
+        assertEquals(listOf(100003L, 100005L), request.coBookers)
+        assertEquals(request, request.copyOf())
+        assertEquals(request.hashCode(), request.copyOf().hashCode())
+        assertNotEquals(request, request.copyOf(emptyList()))
+        assertFalse("100003" in request.toString() || "100005" in request.toString())
+    }
+
+    @Test
     fun onlyAnOwnBookingBeforeItsStartInAnOpenStatusCanBeCancelled() {
         val now = Instant.parse("2026-12-15T09:00:00Z")
         fun booking(status: Int, start: String = "2026-12-15T10:00:00Z") =
@@ -53,5 +69,6 @@ class RoomBookingGatewayContractTest {
         assertFalse(booking(7).isUpcoming(now))
     }
 
-    private fun RoomBookingRequest.copyOf() = RoomBookingRequest(roomId, start, end, title, participants, phone)
+    private fun RoomBookingRequest.copyOf(ids: List<Long> = coBookers) =
+        RoomBookingRequest(roomId, start, end, title, participants, phone, ids)
 }
