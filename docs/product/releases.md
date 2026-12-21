@@ -122,6 +122,10 @@ tracker; what is already merged is in `CHANGELOG.md` under `Unreleased`.
 - Foldables: adaptive layout on Android and a check on iOS (#721).
 - Subject links: matching a sheet against the flow's members, the audience and
   the fit when choosing the scope (#695).
+- Self-hosted agent: publish the first stable release, 1.0.0, alongside the
+  2.4 app ([#851](https://github.com/alllexey-dev/ITMO.Widgets/issues/851)).
+  Optional background checks cover the schedule, grades, connected sheets
+  and the QR pass (#790, #791).
 - Coach reviews: a tls-attest pilot that verifies a past booking (#696).
 - Session: the next exam and consultation in the record book and on the
   subject page (#590).
