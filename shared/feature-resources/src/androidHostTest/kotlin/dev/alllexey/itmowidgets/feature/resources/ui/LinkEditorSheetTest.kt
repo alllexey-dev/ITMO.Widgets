@@ -27,6 +27,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -53,9 +54,12 @@ import dev.alllexey.itmowidgets.feature.resources.domain.LinkMatcher
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorUiState
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorViewModel
 import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_cancel
 import dev.alllexey.itmowidgets.shared.compose.strings.links_category_exam
 import dev.alllexey.itmowidgets.shared.compose.strings.links_category_scores
 import dev.alllexey.itmowidgets.shared.compose.strings.links_connection_required
+import dev.alllexey.itmowidgets.shared.compose.strings.links_delete
+import dev.alllexey.itmowidgets.shared.compose.strings.links_delete_confirm
 import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_all
 import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_edit
 import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_new
@@ -255,6 +259,39 @@ class LinkEditorSheetTest {
     }
 
     @Test
+    fun onlyAnOwnLinkHasDeleteBesideSave() = runComposeUiTest {
+        var state by mutableStateOf(LinkEditorSamples.new)
+        setContent { Sheet(state, width = NARROW_WIDTH, fontScale = NARROW_FONT_SCALE) }
+
+        onNodeWithTag(LinkEditorSheetTestTags.DELETE).assertDoesNotExist()
+        state = LinkEditorSamples.edit
+        onNodeWithTag(LinkEditorSheetTestTags.DELETE).assertIsDisplayed().assertIsEnabled().performClick()
+        assertEquals(listOf("delete"), events)
+        assertNoTextOverflow()
+        assertTouchTargets()
+        state = LinkEditorSamples.deleting
+        onNodeWithTag(LinkEditorSheetTestTags.DELETE).assertIsNotEnabled()
+        onNodeWithTag(LinkEditorSheetTestTags.SAVE).assertIsNotEnabled()
+    }
+
+    @Test
+    fun deletingAsksFirst() = runComposeUiTest {
+        show(SubjectLinksSamples.snapshot)
+        setContent { Route(model("own-scores")) }
+
+        onNodeWithTag(LinkEditorSheetTestTags.DELETE).performClick()
+        onNodeWithText(testString(Res.string.links_delete_confirm)).assertIsDisplayed()
+        onNodeWithText(testString(Res.string.common_cancel)).performClick()
+        waitForIdle()
+        assertTrue(repository.actions.isEmpty())
+        onNodeWithTag(LinkEditorSheetTestTags.DELETE).performClick()
+        onNode(hasText(testString(Res.string.links_delete)) and hasAnyAncestor(isDialog())).performClick()
+        waitForIdle()
+        assertEquals(1, repository.actions.size)
+        assertEquals(listOf("done"), events)
+    }
+
+    @Test
     @Config(qualifiers = "+w320dp-h568dp-night")
     fun checkingAndRetryLeaveSaveAvailableAndNeverSubmitTheLink() = runComposeUiTest {
         var state by mutableStateOf(LinkEditorSamples.matching)
@@ -270,9 +307,6 @@ class LinkEditorSheetTest {
         onNodeWithText(checkNotNull(state.sheetCaption).resolved()).performScrollTo().assertIsDisplayed()
         onNodeWithText(checkNotNull(state.matchActionLabel).resolved()).performScrollTo().assertIsEnabled().performClick()
         assertEquals(listOf("audience:null", "retry"), events)
-        state = state.copy(matches = emptyList(), visibility = LinkVisibility.PRIVATE, flowId = null, offerPreview = true)
-        onNodeWithText(checkNotNull(state.matchActionLabel).resolved()).performScrollTo().assertIsEnabled().performClick()
-        assertEquals(listOf("audience:null", "retry", "retry"), events)
         assertTrue(audienceRows().none { "%" in it })
         onNodeWithTag(LinkEditorSheetTestTags.SAVE).assertIsEnabled().assertIsDisplayed()
         assertNoTextOverflow()
@@ -447,6 +481,7 @@ class LinkEditorSheetTest {
                 onTitleChanged = { events += "title:$it" },
                 onAudienceSelected = { events += "audience:${it.flowId}" },
                 onSave = { events += "save" },
+                onDelete = { events += "delete" },
                 onUseSuggestedAudience = { events += "suggest" },
                 onKeepAudience = { events += "keep" },
                 onRequestMatch = { events += "retry" },

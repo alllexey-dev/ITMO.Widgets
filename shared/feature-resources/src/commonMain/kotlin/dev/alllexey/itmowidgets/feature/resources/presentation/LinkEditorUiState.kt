@@ -66,24 +66,26 @@ data class LinkEditorUiState(
     val urlError: LinkFieldError? = null,
     val titleError: LinkFieldError? = null,
     val saving: Boolean = false,
+    val deleting: Boolean = false,
     val editing: Boolean = false,
     val matches: List<AudienceMatch> = emptyList(),
     val keptAudience: Boolean = false,
     val checkingAudience: Boolean = false,
-    /** A passive prefill stays local until the user asks for a comparison or picks an audience. */
-    val offerPreview: Boolean = false,
 ) {
-    val canSave: Boolean get() = url.isNotBlank() && category != null && !saving
+    /** The link is on its way to the server or out of it; nothing else starts. */
+    val busy: Boolean get() = saving || deleting
+    val canSave: Boolean get() = url.isNotBlank() && category != null && !busy
     val selected: LinkAudienceOption get() = options.firstOrNull { it.visibility == visibility && it.flowId == flowId }
         ?: LinkAudienceOption.Private
 
+    /** Why nothing was compared; a flow says it better than everybody, whose estimate may only lack students. */
     private val issue: LinkMatchIssue?
-        get() = if (matches.any { it.matched != null }) null else matches.firstNotNullOfOrNull { it.issue }
+        get() = if (matches.any { it.matched != null }) null
+        else matches.sortedBy { it.flowId == null }.firstNotNullOfOrNull { it.issue }
 
     val matchActionLabel: UiText?
         get() {
-            if (saving || checkingAudience) return null
-            if (offerPreview) return UiText.Res(ResourcesStrings.links_match_compare)
+            if (busy || checkingAudience) return null
             return when (issue) {
                 LinkMatchIssue.TIMEOUT, LinkMatchIssue.UNAVAILABLE -> UiText.Res(ResourcesStrings.links_match_retry)
                 else -> null
@@ -135,7 +137,12 @@ data class LinkEditorUiState(
             } else ResourcesStrings.links_match_partial
             LinkFit.MISMATCH -> ResourcesStrings.links_match_mismatch
             LinkFit.UNKNOWN -> null
-        }?.let { UiText.Res(it) } ?: result.issue?.takeIf { issue == null }?.explanation()
+        }?.let { UiText.Res(it) } ?: result.issue?.takeIf { issue == null }?.let {
+            // The flows are known from ISU, the rest of the subject only from the students of ITMO.Widgets.
+            if (option == LinkAudienceOption.All && it == LinkMatchIssue.NO_AUDIENCE) {
+                UiText.Res(ResourcesStrings.links_match_all_unknown)
+            } else it.explanation()
+        }
         if (size == null && count == null && verdict == null) return null
         return LinkAudienceHint(size, count, coverage, verdict, result.level, result.suggested)
     }

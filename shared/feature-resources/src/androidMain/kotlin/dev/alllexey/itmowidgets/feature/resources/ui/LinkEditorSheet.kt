@@ -19,10 +19,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -34,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,6 +69,7 @@ import dev.alllexey.itmowidgets.designsystem.components.buttons.Pill
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
 import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoActivityIndicator
+import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
 import dev.alllexey.itmowidgets.designsystem.icons.drawable
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
@@ -81,7 +85,10 @@ import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEditorViewMod
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEvent
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkFieldError
 import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_cancel
 import dev.alllexey.itmowidgets.shared.compose.strings.links_connection_required
+import dev.alllexey.itmowidgets.shared.compose.strings.links_delete
+import dev.alllexey.itmowidgets.shared.compose.strings.links_delete_confirm
 import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_all
 import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_edit
 import dev.alllexey.itmowidgets.shared.compose.strings.links_editor_new
@@ -109,6 +116,8 @@ class LinkEditorActions(
     val onTitleChanged: (String) -> Unit = {},
     val onAudienceSelected: (LinkAudienceOption) -> Unit = {},
     val onSave: () -> Unit = {},
+    /** `Удалить` was tapped; [LinkEditorSheetRoute] asks before it deletes. */
+    val onDelete: () -> Unit = {},
     val onUseSuggestedAudience: () -> Unit = {},
     val onKeepAudience: () -> Unit = {},
     val onRequestMatch: () -> Unit = {},
@@ -121,12 +130,13 @@ object LinkEditorSheetTestTags {
     const val AUDIENCES = "link_editor_audiences"
     const val CONNECTION_HINT = "link_editor_connection_hint"
     const val SAVE = "link_editor_save"
+    const val DELETE = "link_editor_delete"
 
     fun category(category: LinkCategory): String = "link_editor_category_${category.name}"
 }
 
 /**
- * The link editor over its view model. A saved link reaches [onDone] (the host closes the sheet); a failed save
+ * The link editor over its view model. A saved or deleted link reaches [onDone] (the host closes the sheet); a failure
  * reaches [onFailure] while the sheet is started (the host's snackbar), and the form stays as it was.
  */
 @Composable
@@ -150,6 +160,7 @@ fun LinkEditorSheetRoute(
             }
         }
     }
+    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     val actions = remember(viewModel) {
         LinkEditorActions(
             onUrlChanged = viewModel::onUrlChanged,
@@ -157,12 +168,25 @@ fun LinkEditorSheetRoute(
             onTitleChanged = viewModel::onTitleChanged,
             onAudienceSelected = viewModel::onAudienceSelected,
             onSave = viewModel::save,
+            onDelete = { confirmingDelete = true },
             onUseSuggestedAudience = viewModel::useSuggestedAudience,
             onKeepAudience = viewModel::keepAudience,
             onRequestMatch = viewModel::requestMatch,
         )
     }
     LinkEditorSheetContent(state, actions, modifier)
+    if (confirmingDelete) {
+        ConfirmDialog(
+            title = stringResource(Res.string.links_delete_confirm),
+            confirmLabel = stringResource(Res.string.links_delete),
+            dismissLabel = stringResource(Res.string.common_cancel),
+            onConfirm = {
+                confirmingDelete = false
+                viewModel.delete()
+            },
+            onDismiss = { confirmingDelete = false },
+        )
+    }
 }
 
 /**
@@ -171,7 +195,8 @@ fun LinkEditorSheetRoute(
  * into view, the optional title hinted by the category (up to six lines), then the audience: everybody,
  * each schedule flow of the viewer named over its kind of classes, and only me. Without the
  * connection only `Только я` is offered and a line says why. Save stays pinned under the form, so the keyboard
- * never covers it; it waits for an address and a category and shows its progress while the link is saved.
+ * never covers it; it waits for an address and a category and shows its progress while the link is saved. An own
+ * link has `Удалить` beside it.
  */
 @Composable
 fun LinkEditorSheetContent(
@@ -183,18 +208,29 @@ fun LinkEditorSheetContent(
         title = stringResource(if (state.editing) Res.string.links_editor_edit else Res.string.links_editor_new),
         modifier = modifier,
         footer = {
-            ProgressButton(
-                stringResource(Res.string.links_save),
-                actions.onSave,
+            ButtonRow(
                 Modifier
                     .padding(horizontal = ItmoTheme.spacing.screenMargin)
                     .padding(top = ItmoTheme.spacing.compact)
-                    .fillMaxWidth()
-                    .testTag(LinkEditorSheetTestTags.SAVE),
-                inProgress = state.saving,
-                // While saving the button stays enabled to show its progress; the button itself ignores taps then.
-                enabled = state.canSave || state.saving,
-            )
+                    .fillMaxWidth(),
+            ) {
+                ProgressButton(
+                    stringResource(Res.string.links_save),
+                    actions.onSave,
+                    Modifier.testTag(LinkEditorSheetTestTags.SAVE),
+                    inProgress = state.saving,
+                    // While saving the button stays enabled to show its progress; the button itself ignores taps then.
+                    enabled = state.canSave || state.saving,
+                )
+                if (state.editing) {
+                    OutlinedButton(
+                        actions.onDelete,
+                        Modifier.testTag(LinkEditorSheetTestTags.DELETE),
+                        enabled = !state.busy,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ItmoTheme.colorScheme.error),
+                    ) { Text(stringResource(Res.string.links_delete)) }
+                }
+            }
         },
     ) {
         Column(

@@ -104,7 +104,10 @@ sheet, a screen or the report closes itself first.
 
 On the production and development services, entering a Google Sheet in
 `SCORES` or `QUEUE` shows how many people in each audience are on the sheet. A Drive
-file is eligible only for `SCORES`. The total for `ALL` is approximate. Hidden
+file is eligible only for `SCORES`. `ALL` is an estimate over the students of the
+subject the Backend knows (its users with an uploaded schedule), not over the
+author's own groups; with fewer than five of them outside those groups the row
+says there is not enough data and has no percentage. Hidden
 counts stay absent, never zero. The percentage is the share of the audience
 found in the sheet, not the share of the sheet in the audience. The Backend
 uses both shares for its suggestion. Both platforms color the displayed share:
@@ -113,11 +116,9 @@ The percentage stays green at 98% or 100% even if the workbook lists other
 students. Color never changes the verdict or the suggested audience. Without
 schedule flows there is no comparison.
 
-- A new draft is private. With the service connected, typing or pasting an
-  address starts a comparison even when only the author is selected. Simply
-  opening a saved private sheet or letting Android prefill the clipboard does
-  not send anything. The user can compare it without sharing, edit the address
-  or choose a wider audience.
+- A new draft is private. With the service connected, any sheet in the form is
+  compared at once, whoever sees it: a typed or pasted address, the clipboard
+  link Android prefills when the form opens, a saved link opened for editing.
 - The target is the workbook and list of flows, not the current visibility.
   Changing the audience, even during the delay, neither cancels nor restarts
   the comparison. Changing workbook, leaving eligible categories, losing the
@@ -126,7 +127,8 @@ schedule flows there is no comparison.
   canonical sheet URL, subject id and period to `POST /api/links/match`. No
   pasted query or fragment, title or class list. Results live only in the form.
   The demo uses synthetic matches. A missing endpoint quietly leaves the
-  original editor. During the check the form stays usable; a missing result
+  original editor. The request waits up to 40 seconds (`BackendRoute.patience`),
+  since Backend reads the workbook first. During the check the form stays usable; a missing result
   shows a local explanation. Any audience can retry a timeout or temporary
   failure without being saved. A rate limit does not trigger retries.
 - The result can suggest only an existing option. If the chosen group does not

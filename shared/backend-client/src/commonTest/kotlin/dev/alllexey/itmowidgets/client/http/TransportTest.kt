@@ -5,6 +5,8 @@ import dev.alllexey.itmowidgets.client.support.MockBackend
 import dev.alllexey.itmowidgets.client.support.Probe
 import dev.alllexey.itmowidgets.client.support.probeRoute
 import dev.alllexey.itmowidgets.client.support.runSuspend
+import io.ktor.client.plugins.HttpTimeoutCapability
+import io.ktor.http.HttpMethod
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
@@ -15,7 +17,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 class TransportTest {
 
@@ -35,6 +39,19 @@ class TransportTest {
         val backend = MockBackend { throw CancellationException("engine stopped") }
 
         assertFailsWith<CancellationException> { backend.http.callUnit(probeRoute()) }
+    }
+
+    @Test
+    fun onlyARouteWithPatienceSetsTimeouts() = runSuspend {
+        val backend = MockBackend()
+
+        backend.http.callUnit(probeRoute())
+        backend.http.callUnit(BackendRoute(HttpMethod.Get, listOf("api", "slow"), patience = 40.seconds))
+
+        val (plain, patient) = backend.requests.map { it.getCapabilityOrNull(HttpTimeoutCapability) }
+        assertNull(plain)
+        assertEquals(40_000L, patient?.requestTimeoutMillis)
+        assertEquals(40_000L, patient?.socketTimeoutMillis)
     }
 
     @Test

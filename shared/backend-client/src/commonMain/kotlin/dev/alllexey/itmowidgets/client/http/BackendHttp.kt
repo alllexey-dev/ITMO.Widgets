@@ -7,7 +7,9 @@ import dev.alllexey.itmowidgets.client.error.BackendException
 import dev.alllexey.itmowidgets.client.json.BackendJson
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
@@ -45,6 +47,7 @@ internal class BackendHttp(
     private val client = HttpClient(engine) {
         expectSuccess = false
         install(ContentNegotiation) { json(BackendJson) }
+        install(HttpTimeout) // no limits of its own; see BackendRoute.patience
     }
 
     /** Calls [route] and returns its non-null `data`; a missing or `null` `data` is a [BackendException.Contract]. */
@@ -86,6 +89,12 @@ internal class BackendHttp(
                 if (version != null) header(ClientVersion.HEADER, version.headerValue)
                 if (clientValue != null) header(ClientHeader.HEADER, clientValue)
                 if (languageValue != null) header(HttpHeaders.AcceptLanguage, languageValue)
+                route.patience?.let {
+                    timeout {
+                        requestTimeoutMillis = it.inWholeMilliseconds
+                        socketTimeoutMillis = it.inWholeMilliseconds
+                    }
+                }
                 if (route.ifMatch != null) header(HttpHeaders.IfMatch, route.ifMatch)
                 route.body?.let {
                     contentType(ContentType.Application.Json)

@@ -105,7 +105,8 @@
             "expiresAt": "2026-10-08T09:00:00Z"
           }
         ]
-      }
+      },
+      "published": []
     },
     "decisions": [
       {

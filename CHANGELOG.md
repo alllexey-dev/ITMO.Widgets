@@ -20,9 +20,14 @@ publication or deployment.
 - On Android and iOS the [link editor](docs/features/resources.md#audience-preview)
   shows the share of each group found in a spreadsheet. The comparison runs in the
   background when you enter a sheet, even with only me selected. Changing who sees
-  the link never restarts it. A passive clipboard prefill or a reopened private
-  link can be compared on request. Only saving submits the link.
+  the link never restarts it. It starts as soon as the form holds a sheet, also for
+  a prefilled clipboard link or a reopened one. Only saving submits the link. `Все потоки предмета`
+  is an estimate over all students of the subject who use ITMO.Widgets, not over your
+  own groups, and has no percentage when too few of them are known.
   Percentages run from red to green by coverage, independently of the suggestion.
+- `Удалить` for an own link is also in the link editor on Android and iOS, not only in the long-press menu.
+- The subject page keeps its teachers after the last lesson of the semester: they come from the whole half-year
+  of the own schedule, not only from the lessons ahead ([docs](docs/features/subject-page.md#teachers)).
 - Choosing who can see a link dismisses the keyboard on Android and iOS so there is room
   for the group list and its suggestions.
 - With a paired ITMO.Widgets agent, Android and iOS sync the selected sheet and calculation automatically.

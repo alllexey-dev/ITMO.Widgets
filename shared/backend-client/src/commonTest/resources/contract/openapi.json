@@ -14462,6 +14462,12 @@
           "link": {
             "$ref": "#/components/schemas/SubjectLink"
           },
+          "published": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishedSubjectLink"
+            }
+          },
           "reports": {
             "type": "array",
             "items": {
@@ -14481,6 +14487,7 @@
         "required": [
           "author",
           "link",
+          "published",
           "reports",
           "revision",
           "submitterHistory",
@@ -15397,6 +15404,29 @@
         "required": [
           "attempt",
           "lessonId"
+        ]
+      },
+      "PublishedSubjectLink": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "$ref": "#/components/schemas/SubjectLink"
+          },
+          "sameUrl": {
+            "type": "boolean"
+          },
+          "caseId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "caseId",
+          "link",
+          "sameUrl"
         ]
       }
     }

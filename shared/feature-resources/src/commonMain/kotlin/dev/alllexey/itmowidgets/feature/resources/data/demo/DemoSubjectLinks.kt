@@ -21,7 +21,7 @@ import kotlin.time.Instant
 object DemoSubjectLinks {
 
     fun match(sheet: SharedSheet): List<AudienceMatch> = buildList {
-        add(AudienceMatch(null, 64, 22, 21, LinkFit.PARTIAL))
+        add(AudienceMatch(null, 180, 22, 21, LinkFit.MISMATCH))
         val suggested = sheet.flowIds.last()
         sheet.flowIds.forEach { id ->
             if (id == suggested) add(AudienceMatch(id, 23, 22, 20, LinkFit.STRONG, suggested = true))

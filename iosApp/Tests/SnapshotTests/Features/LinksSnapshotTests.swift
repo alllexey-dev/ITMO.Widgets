@@ -73,7 +73,7 @@ final class LinksSnapshotTests: XCTestCase {
 
     func testEditorMatchPrivate() {
         assertScreenAppearances(of: audiences(editor.matchPrivate), named: "editor-match-private", appearances: .themed)
-        assertScreenAppearances(of: audiences(editor.matchOffer), named: "editor-match-offer")
+        assertScreenAppearances(of: audiences(editor.matchAllUnknown), named: "editor-match-all-unknown")
     }
 
     func testEditorMatchFull() {

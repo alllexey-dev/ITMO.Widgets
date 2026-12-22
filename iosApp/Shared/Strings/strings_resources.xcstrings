@@ -320,19 +320,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In your streams: %1$lld of %2$lld"
+            "value" : "Among ITMO.Widgets students: %1$lld of %2$lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По вашим потокам: %1$lld из %2$lld"
+            "value" : "Среди студентов ITMO.Widgets: %1$lld из %2$lld"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По вашимъ потокамъ: %1$lld изъ %2$lld"
+            "value" : "Среди студентовъ ITMO.Widgets: %1$lld изъ %2$lld"
+          }
+        }
+      }
+    },
+    "links_match_all_unknown" : {
+      "comment" : "Generated from strings_resources.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough data about students in other groups."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мало данных о студентах других потоков."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О студентахъ иныхъ потоковъ свѣдѣній мало."
           }
         }
       }
@@ -405,30 +429,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Свѣряемъ списки… Можно сохранить"
-          }
-        }
-      }
-    },
-    "links_match_compare" : {
-      "comment" : "Generated from strings_resources.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare with groups"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сверить с потоками"
-          }
-        },
-        "ru-Cyrs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Свѣрить съ потоками"
           }
         }
       }

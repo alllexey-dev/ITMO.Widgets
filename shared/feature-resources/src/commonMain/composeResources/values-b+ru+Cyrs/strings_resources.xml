@@ -9,7 +9,6 @@
     <string name="links_match_approx">≈ %1$s</string>
     <string name="links_match_checking">Свѣряемъ списки… Можно сохранить</string>
     <string name="links_match_retry">Повторить</string>
-    <string name="links_match_compare">Свѣрить съ потоками</string>
     <string name="links_match_timeout">Таблица не успѣла загрузиться. Ссылку можно сохранить.</string>
     <string name="links_match_unavailable">Не удалось свѣрить списки. Ссылку можно сохранить.</string>
     <string name="links_match_private">Таблица недоступна безъ входа въ Google.</string>
@@ -22,7 +21,8 @@
     <string name="links_match_rate_limited">Слишкомъ много провѣрокъ. Попробуйте позже.</string>
     <string name="links_match_sheet_size">Всего въ таблицѣ: %1$s</string>
     <string name="links_match_counts">Въ таблицѣ %1$d изъ %2$d</string>
-    <string name="links_match_all_counts">По вашимъ потокамъ: %1$d изъ %2$d</string>
+    <string name="links_match_all_counts">Среди студентовъ ITMO.Widgets: %1$d изъ %2$d</string>
+    <string name="links_match_all_unknown">О студентахъ иныхъ потоковъ свѣдѣній мало.</string>
     <string name="links_match_strong">Подходитъ</string>
     <string name="links_match_partial">Частично</string>
     <string name="links_match_wider">Есть и другіе студенты</string>

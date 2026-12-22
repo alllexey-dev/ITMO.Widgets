@@ -11,6 +11,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.SessionExams
 import dev.alllexey.itmowidgets.feature.recordbook.domain.SubjectBindingStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.SubjectContext
 import dev.alllexey.itmowidgets.feature.recordbook.domain.SubjectContextResolver
+import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.StudyHalf
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookSubject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,12 +19,15 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
 /**
- * The lessons section of the subject page; [teachers] are `null` when the page keeps the ones it shows. [session] are
+ * The lessons section of the subject page; [teachers] are everyone who has run the subject in this half-year, `null`
+ * when the page keeps the ones it shows. [session] are
  * the bound subject's exams, credits and consultations ahead, for `Баллы`.
  */
 data class SubjectLessonsUpdate(
@@ -36,7 +40,7 @@ data class SubjectLessonsUpdate(
  * The subject's lessons in the next [WINDOW_DAYS] of the own schedule and the schedule subject they belong to: a
  * stored binding, an exact match, or a proposal the viewer confirms or rejects. One instance serves one page. The
  * schedule is read [SessionExams.WINDOW_DAYS] ahead, so the binding and the exam also see the session past the list's
- * four weeks.
+ * four weeks, and back to the start of the half-year, so the binding and the teachers outlive the last lesson.
  */
 class SubjectLessonsLoader(
     private val lessonsGateway: SubjectLessonsGateway,
@@ -49,7 +53,8 @@ class SubjectLessonsLoader(
     private val bindingVersion = MutableStateFlow(0)
 
     /**
-     * Refreshes the own schedule of the window once, then follows its lessons. A binding written through [bind] and
+     * Refreshes the own schedule ahead once, then follows its lessons; the days behind are refreshed meanwhile, and a
+     * failure there only leaves what is stored. A binding written through [bind] and
      * a change of [proposalRejected] match them again; [fallbackTeachers] stand in while no own lesson names one.
      */
     fun observe(
@@ -60,14 +65,18 @@ class SubjectLessonsLoader(
         val today = time.today()
         val end = today.plus(SessionExams.WINDOW_DAYS, DateTimeUnit.DAY)
         val refresh = scheduleRefresh.refreshOwnSchedule(today, end)
-        combine(lessonsGateway.observeOwnLessons(today, end), bindingVersion, proposalRejected) { lessons, _, rejected ->
+        val start = StudyHalf.of(today).firstDay
+        if (start < today) launch { scheduleRefresh.refreshOwnSchedule(start, today.minus(1, DateTimeUnit.DAY)) }
+        combine(lessonsGateway.observeOwnLessons(start, end), bindingVersion, proposalRejected) { lessons, _, rejected ->
             lessons to rejected
         }.collectLatest { (lessons, rejected) ->
-            if (lessons.isEmpty() && refresh is AppResult.Failure) {
-                send(SubjectLessonsUpdate(SubjectLessonsState.Error(refresh.error), teachers = null))
-                return@collectLatest
+            val matched = match(subject, lessons, today, rejected)
+            val shown = if (refresh is AppResult.Failure && lessons.none { it.date >= today }) {
+                matched.copy(lessons = SubjectLessonsState.Error(refresh.error))
+            } else {
+                matched.copy(teachers = matched.teachers ?: fallbackTeachers)
             }
-            send(match(subject, lessons, today.plus(WINDOW_DAYS, DateTimeUnit.DAY), rejected, fallbackTeachers))
+            send(shown)
         }
     }
 
@@ -77,21 +86,23 @@ class SubjectLessonsLoader(
         bindingVersion.update { it + 1 }
     }
 
-    /** Binds over the whole read window; the list shows the bound lessons up to [listEnd]. */
+    /** Binds over the whole read window; the list shows the bound lessons of [WINDOW_DAYS] from [today]. */
     private suspend fun match(
         subject: RecordbookSubject,
         lessons: List<SubjectLesson>,
-        listEnd: LocalDate,
+        today: LocalDate,
         rejected: Boolean,
-        fallbackTeachers: List<SubjectTeacher>,
     ): SubjectLessonsUpdate {
         val context = contextResolver.resolve(subject, subjectsIn(lessons), bindings.get(subject.disciplineId))
         val own = (context as? SubjectContext.Bound)?.let { bound -> lessons.filter { it.subjectId == bound.subjectId } }
-        val listed = own?.filter { it.date <= listEnd }
-        val teachers = own?.let(::teachersOf)?.takeIf { it.isNotEmpty() } ?: fallbackTeachers
+        val (past, ahead) = own.orEmpty().partition { it.date < today }
+        val listEnd = today.plus(WINDOW_DAYS, DateTimeUnit.DAY)
+        val listed = ahead.filter { it.date <= listEnd }
+        // Whoever comes next goes first, then the latest seen.
+        val teachers = teachersOf(ahead + past.asReversed()).ifEmpty { null }
         val state = when (context) {
             is SubjectContext.Bound ->
-                if (listed.isNullOrEmpty()) SubjectLessonsState.Unmatched
+                if (listed.isEmpty()) SubjectLessonsState.Unmatched
                 else SubjectLessonsState.Content(listed, context.source)
             is SubjectContext.Proposed ->
                 if (rejected) SubjectLessonsState.Unmatched else SubjectLessonsState.Proposed(context.candidate)
@@ -100,7 +111,7 @@ class SubjectLessonsLoader(
             SubjectContext.Unmatched -> SubjectLessonsState.Unmatched
             SubjectContext.NotApplicable -> SubjectLessonsState.Hidden
         }
-        return SubjectLessonsUpdate(state, teachers, own.orEmpty().filter { SessionWork.of(it.typeId) != null })
+        return SubjectLessonsUpdate(state, teachers, ahead.filter { SessionWork.of(it.typeId) != null })
     }
 
     /** Distinct people by ISU (or name without one), each with the lesson types they run. */

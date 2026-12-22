@@ -63,7 +63,7 @@ class LinkEditorPasteTest {
         val handle = LinksHostFixtures.ARGS.toArguments(linkId).let { args ->
             SavedStateHandle(args.keySet().associateWith { args.get(it) })
         }
-        val viewModel = LinkEditorViewModel(handle, repository, LinkMatcher { _, _ -> error("Private paste") })
+        val viewModel = LinkEditorViewModel(handle, repository, LinkMatcher { _, _ -> emptyList() })
         shadowOf(Looper.getMainLooper()).idle()
         viewModel.pasteClipboardLink(context)
         shadowOf(Looper.getMainLooper()).idle()

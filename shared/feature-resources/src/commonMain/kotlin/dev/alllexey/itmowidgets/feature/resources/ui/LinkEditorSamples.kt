@@ -27,7 +27,7 @@ object LinkEditorSamples {
     val matchAll = new.copy(
         visibility = LinkVisibility.ALL,
         matches = listOf(
-            AudienceMatch(null, 64, 22, 21, LinkFit.PARTIAL),
+            AudienceMatch(null, 180, 22, 21, LinkFit.MISMATCH),
             AudienceMatch(7101, 64, 22, 21, LinkFit.PARTIAL),
             AudienceMatch(7102, 23, 22, 20, LinkFit.STRONG, suggested = true),
             AudienceMatch(7103, 11, 22, 3, LinkFit.MISMATCH),
@@ -44,14 +44,17 @@ object LinkEditorSamples {
     )
     val matchFull = matchAll.copy(
         matches = listOf(
-            AudienceMatch(null, 64, 150, 64, LinkFit.PARTIAL),
+            AudienceMatch(null, 180, 150, 112, LinkFit.STRONG),
             AudienceMatch(7101, 64, 150, 64, LinkFit.PARTIAL, suggested = true),
             AudienceMatch(7102, 23, 150, 23, LinkFit.PARTIAL),
             AudienceMatch(7103, 11, 150, 11, LinkFit.PARTIAL),
         ),
     )
     val matchPrivate = matchScale.copy(visibility = LinkVisibility.PRIVATE, flowId = null)
-    val matchOffer = new.copy(offerPreview = true)
+    /** Too few students of other flows are known to estimate everybody. */
+    val matchAllUnknown = matchFlow.copy(matches = matchFlow.matches.map {
+        if (it.flowId == null) AudienceMatch(null, null, null, null, LinkFit.UNKNOWN, issue = LinkMatchIssue.NO_AUDIENCE) else it
+    })
     val matchMismatch = matchFlow.copy(flowId = 7103)
     val matching = matchFlow.copy(matches = emptyList(), checkingAudience = true)
     val matchTimeout = matchFlow.copy(matches = matchFlow.matches.map {
@@ -89,4 +92,6 @@ object LinkEditorSamples {
     )
 
     val saving = edit.copy(saving = true)
+
+    val deleting = edit.copy(deleting = true)
 }

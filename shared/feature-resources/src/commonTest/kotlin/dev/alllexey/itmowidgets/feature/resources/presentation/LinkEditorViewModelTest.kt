@@ -97,41 +97,82 @@ class LinkEditorViewModelTest {
         assertEquals(listOf(LinkAudienceOption.All, LinkAudienceOption.Private), vm.uiState.value.options)
     }
 
-    @Test fun passiveClipboardNeedsAnActionAndNeverChangesWhoCanSeeTheLink() = runTest(main.dispatcher) {
+    @Test fun aPrefilledClipboardLinkIsComparedAtOnceAndNeverChangesWhoCanSeeIt() = runTest(main.dispatcher) {
         show(linksSnapshot(audiences = listOf(practice)))
         val requests = mutableListOf<SharedSheet>()
         val vm = model(matcher = LinkMatcher { _, target -> requests += target; result })
         vm.prefillClipboardUrl(sheet)
         testScheduler.advanceTimeBy(1_000)
-        assertEquals(LinkAudienceOption.Private, vm.uiState.value.selected)
-        assertEquals(UiText.Res(ResourcesStrings.links_match_compare), vm.uiState.value.matchActionLabel)
-        assertTrue(requests.isEmpty())
-        vm.requestMatch()
-        runCurrent()
         assertEquals(sheetId, requests.single().sheetId)
-        assertNull(vm.uiState.value.warning)
+        assertEquals(result, vm.uiState.value.matches)
         assertNull(vm.uiState.value.matchActionLabel)
+        assertNull(vm.uiState.value.warning)
         assertEquals(LinkAudienceOption.Private, vm.uiState.value.selected)
+        vm.prefillClipboardUrl("https://example.org")
+        assertEquals(sheet, vm.uiState.value.url)
         assertTrue(repository.actions.isEmpty())
     }
 
-    @Test fun openingASavedPrivateSheetDoesNotFetchIt() = runTest(main.dispatcher) {
-        val saved = subjectLink("own", LinkCategory.SCORES).copy(url = sheet)
-        show(linksSnapshot(mine = listOf(saved), audiences = listOf(practice)))
-        var calls = 0
-        val vm = model(linkId = "own", matcher = LinkMatcher { _, _ -> calls++; result })
-        vm.onTitleChanged("Notes")
-        testScheduler.advanceTimeBy(1_000)
-        assertEquals(0, calls)
-        assertTrue(vm.uiState.value.offerPreview)
-        vm.onAudienceSelected(LinkAudienceOption.All)
-        testScheduler.advanceTimeBy(200)
-        vm.onAudienceSelected(LinkAudienceOption.Private)
-        testScheduler.advanceTimeBy(50)
-        assertEquals(1, calls)
-        assertEquals(result, vm.uiState.value.matches)
-        assertNull(vm.uiState.value.warning)
-        assertEquals(LinkAudienceOption.Private, vm.uiState.value.selected)
+    @Test fun openingASavedSheetComparesItAtOnceWhoeverSeesIt() = runTest(main.dispatcher) {
+        val private = subjectLink("own", LinkCategory.SCORES).copy(url = sheet, visibility = LinkVisibility.PRIVATE)
+        val shared = private.copy(id = "shared", visibility = LinkVisibility.FLOW, flowId = practice.flowId)
+        show(linksSnapshot(mine = listOf(private, shared), audiences = listOf(practice)))
+        listOf("own" to LinkAudienceOption.Private, "shared" to LinkAudienceOption.Flow(practice)).forEach { (id, selected) ->
+            var calls = 0
+            val vm = model(linkId = id, matcher = LinkMatcher { _, _ -> calls++; result })
+            testScheduler.advanceTimeBy(300)
+            assertEquals(1, calls)
+            assertEquals(result, vm.uiState.value.matches)
+            vm.onTitleChanged("Notes")
+            vm.onAudienceSelected(LinkAudienceOption.All)
+            vm.onAudienceSelected(selected)
+            testScheduler.advanceTimeBy(1_000)
+            assertEquals(1, calls)
+            assertEquals(selected, vm.uiState.value.selected)
+        }
+    }
+
+    @Test fun deletingTheEditedLinkClosesTheFormAndAFailureKeepsIt() = runTest(main.dispatcher) {
+        val saved = subjectLink("own", LinkCategory.NOTES)
+        show(linksSnapshot(mine = listOf(saved)))
+        val vm = model(linkId = "own")
+        repository.result = AppResult.Failure(AppError.Network)
+        vm.delete()
+        assertTrue(vm.uiState.value.deleting)
+        assertFalse(vm.uiState.value.canSave)
+        vm.save(); vm.delete()
+        runCurrent()
+        assertEquals(LinkEvent.Failed(AppError.Network), vm.events.first())
+        assertFalse(vm.uiState.value.busy)
+        assertEquals(1, repository.actions.size)
+
+        repository.result = AppResult.Success(Unit)
+        vm.delete(); runCurrent()
+        assertEquals(LinkEvent.Done, vm.events.first())
+        assertEquals(2, repository.actions.size)
+
+        val fresh = model()
+        fresh.delete(); runCurrent()
+        assertFalse(fresh.uiState.value.deleting)
+        assertEquals(2, repository.actions.size)
+    }
+
+    @Test fun withoutAnEstimateForEverybodyTheFlowsStillHaveTheirs() {
+        val state = LinkEditorUiState(matches = listOf(
+            AudienceMatch(null, null, null, null, LinkFit.UNKNOWN, issue = LinkMatchIssue.NO_AUDIENCE),
+            AudienceMatch(practice.flowId, 23, 22, 20, LinkFit.STRONG, suggested = true),
+        ))
+        val all = assertNotNull(state.hint(LinkAudienceOption.All))
+        assertNull(all.coverage)
+        assertNull(all.count)
+        assertEquals(UiText.Res(ResourcesStrings.links_match_all_unknown), all.verdict)
+        assertNotNull(state.hint(LinkAudienceOption.Flow(practice))?.coverage)
+        // With nothing compared the flow gives the reason, not the missing estimate.
+        val none = LinkEditorUiState(matches = listOf(
+            AudienceMatch(null, null, null, null, LinkFit.UNKNOWN, issue = LinkMatchIssue.NO_AUDIENCE),
+            AudienceMatch(practice.flowId, null, null, null, LinkFit.UNKNOWN, issue = LinkMatchIssue.TOO_FEW_PEOPLE),
+        ))
+        assertEquals(UiText.Res(ResourcesStrings.links_match_too_few), none.sheetCaption)
     }
 
     @Test fun enteredPrivateSheetMatchesOnceWithoutPublishingOrWaitingForAnAudience() = runTest(main.dispatcher) {
@@ -186,7 +227,6 @@ class LinkEditorViewModelTest {
         testScheduler.advanceTimeBy(1_000)
         show(linksSnapshot(audiences = emptyList()))
         testScheduler.advanceTimeBy(1_000)
-        assertFalse(vm.uiState.value.offerPreview)
         assertNull(vm.uiState.value.warning)
     }
 
