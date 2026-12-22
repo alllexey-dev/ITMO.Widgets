@@ -3,11 +3,13 @@ package dev.alllexey.itmowidgets.client.http
 import io.ktor.http.HttpMethod
 import io.ktor.util.reflect.TypeInfo
 import io.ktor.util.reflect.typeInfo
+import kotlin.time.Duration
 
 /**
  * One Backend call. [segments] are the absolute path's raw segments, each percent-encoded on its own like a
  * Retrofit `@Path` (a `/` inside a segment stays inside it). [query] pairs with a `null` value are omitted.
- * [bearer] replaces the client's token source for this call only (the account deletion's fresh sign-in).
+ * [bearer] replaces the client's token source for this call only (the account deletion's fresh sign-in). [patience] is
+ * how long an answer Backend takes its time over may be waited for; without it the engine's own timeouts apply.
  */
 internal class BackendRoute(
     val method: HttpMethod,
@@ -16,6 +18,7 @@ internal class BackendRoute(
     val body: BackendBody? = null,
     val bearer: String? = null,
     val ifMatch: String? = null,
+    val patience: Duration? = null,
 ) {
     override fun toString(): String = "BackendRoute($method /${segments.joinToString("/")})"
 }

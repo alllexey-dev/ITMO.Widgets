@@ -40,10 +40,35 @@ class SubjectLessonsLoaderTest {
         }
     }
 
-    @Test fun `the own schedule is refreshed once for the session's ten weeks from today`() = runTest {
+    @Test fun `the own schedule is refreshed for ten weeks from today and then back to the start of the half-year`() = runTest {
         observe(); advanceUntilIdle()
-        assertEquals(listOf(LocalDate(2026, 9, 7) to LocalDate(2026, 11, 16)), scheduleRefresh.requests)
-        assertEquals(scheduleRefresh.requests, lessons.observedWindows)
+        assertEquals(listOf(LocalDate(2026, 9, 7) to LocalDate(2026, 11, 16), LocalDate(2026, 9, 1) to LocalDate(2026, 9, 6)),
+            scheduleRefresh.requests)
+        assertEquals(listOf(LocalDate(2026, 9, 1) to LocalDate(2026, 11, 16)), lessons.observedWindows)
+    }
+
+    @Test fun `the teachers stay after the last lesson and those with lessons ahead go first`() = runTest {
+        val lecture = subjectLesson(1, "2026-09-02", subjectId = 1L, typeId = 1, teacherIsu = 1, teacherFio = "Лектор Л. Л.")
+        val lab = subjectLesson(2, "2026-09-04", subjectId = 1L, typeId = 2, teacherIsu = 2, teacherFio = "Лаборант Л. Л.")
+        val exam = subjectLesson(3, "2026-09-03", subjectId = 1L, typeId = 5, teacherIsu = 1, teacherFio = "Лектор Л. Л.")
+        lessons.lessons.value = listOf(lecture, exam, lab)
+        val updates = observe(); advanceUntilIdle()
+        assertEquals(listOf("Лаборант Л. Л.", "Лектор Л. Л."), updates.last().teachers?.map { it.name })
+        assertEquals(SubjectLessonsState.Unmatched, updates.last().lessons)
+        assertTrue(updates.last().session.isEmpty())
+
+        val next = subjectLesson(4, "2026-09-08", subjectId = 1L, typeId = 1, teacherIsu = 1, teacherFio = "Лектор Л. Л.")
+        lessons.lessons.value = listOf(lecture, exam, lab, next); advanceUntilIdle()
+        assertEquals(listOf("Лектор Л. Л.", "Лаборант Л. Л."), updates.last().teachers?.map { it.name })
+        assertEquals(SubjectLessonsState.Content(listOf(next), SubjectContext.Source.EXACT), updates.last().lessons)
+    }
+
+    @Test fun `without the network the teachers of the stored lessons behind still show`() = runTest {
+        scheduleRefresh.result = AppResult.Failure(AppError.Network)
+        lessons.lessons.value = listOf(subjectLesson(1, "2026-09-02", subjectId = 1L, teacherFio = "Лектор Л. Л."))
+        val updates = observe(); advanceUntilIdle()
+        assertEquals(SubjectLessonsState.Error(AppError.Network), updates.last().lessons)
+        assertEquals(listOf("Лектор Л. Л."), updates.last().teachers?.map { it.name })
     }
 
     @Test fun `the list keeps to four weeks while the exam and its consultation come from the whole window`() = runTest {

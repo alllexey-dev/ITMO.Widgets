@@ -4,12 +4,13 @@ import SwiftUI
 /// The link editor (`AppRoutes.LinkEditor`, a new link or an own one) over the shared `LinkEditorViewModel`, a form
 /// sheet at full height, since its fields bring the keyboard up: the address, the category (guessed from the site
 /// until one is picked), the optional title hinted by the category, then `links_who_sees`. Save waits for an address and a
-/// category; a saved link closes the sheet, a failed save says why over it and the form stays. The address starts
+/// category; a saved or deleted link closes the sheet, a failure says why over it and the form stays. The address starts
 /// empty: iOS asks before an app reads the clipboard, so the editor does not read it unasked as Android's does.
 struct LinkEditorSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model: ObservableViewModel<LinkEditorViewModel, LinkEditorUiState>
     @State private var messages = ScheduleMessages()
+    @State private var confirmingDelete = false
 
     init(key: AppRoutes.LinkEditor) {
         _model = State(initialValue: ObservableViewModel(state: \.uiState) { store in
@@ -35,7 +36,8 @@ struct LinkEditorSheetView: View {
                 audience: { viewModel.onAudienceSelected(option: $0) },
                 useSuggested: { viewModel.useSuggestedAudience() },
                 keep: { viewModel.keepAudience() },
-                requestMatch: { viewModel.requestMatch() }
+                requestMatch: { viewModel.requestMatch() },
+                delete: { confirmingDelete = true }
             )
             .navigationTitle(Text(verbatim: AppStrings.string(state.editing ? "links_editor_edit" : "links_editor_new")))
             .navigationBarTitleDisplayMode(.inline)
@@ -54,7 +56,13 @@ struct LinkEditorSheetView: View {
             }
         }
         .presentationDetents([.large])
-        .interactiveDismissDisabled(state.saving)
+        .interactiveDismissDisabled(state.busy)
+        .alert(Text(verbatim: AppStrings.string("links_delete_confirm")), isPresented: $confirmingDelete) {
+            Button(role: .destructive) { viewModel.delete() } label: {
+                Text(verbatim: AppStrings.string("links_delete"))
+            }
+            Button(role: .cancel) {} label: { Text(verbatim: AppStrings.string("common_cancel")) }
+        }
         .observing(model)
         .onEvents(of: model, \.events) { event in
             if let failed = event as? LinkEventFailed {
@@ -82,6 +90,7 @@ struct LinkEditorForm: View {
     var useSuggested: () -> Void = {}
     var keep: () -> Void = {}
     var requestMatch: () -> Void = {}
+    var delete: () -> Void = {}
 
     var body: some View {
         Form {
@@ -141,9 +150,21 @@ struct LinkEditorForm: View {
                 },
                 requestMatch: requestMatch
             )
+            if state.editing {
+                Section {
+                    Button(role: .destructive, action: delete) {
+                        HStack(spacing: ItmoSpacing.compact) {
+                            Text(verbatim: AppStrings.string("links_delete"))
+                            if state.deleting { ProgressView().controlSize(.small) }
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .accessibilityIdentifier("link_editor_delete")
+                }
+            }
         }
         .itmoTint()
-        .disabled(state.saving)
+        .disabled(state.busy)
     }
 
     /// A pasted line break turns into a space.

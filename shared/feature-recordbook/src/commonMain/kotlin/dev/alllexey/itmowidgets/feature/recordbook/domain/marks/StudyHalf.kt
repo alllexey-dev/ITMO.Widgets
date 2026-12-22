@@ -15,6 +15,9 @@ data class StudyHalf(val yearStart: Int, val half: Int) {
     /** The half as `ResourceScope.periodKey` writes it: `2026-1`. */
     val periodKey: String get() = "$yearStart-$half"
 
+    /** The first day [of] gives this half for: 1 September or 1 February. */
+    val firstDay: LocalDate get() = if (half == 1) LocalDate(yearStart, 9, 1) else LocalDate(yearStart + 1, 2, 1)
+
     companion object {
         private val KEY = Regex("""(\d{4})/(\d{4})-([12])""")
         private val PERIOD_KEY = Regex("""(\d{4})-([12])""")

@@ -64,10 +64,10 @@ internal class LinkEditorSheetMatchPrivatePreview {
     fun LinkEditorSheetContent() = EditorPreview(LinkEditorSamples.matchPrivate)
 }
 
-internal class LinkEditorSheetMatchOfferPreview {
-    @Preview(name = "match-offer", heightDp = MATCH_HEIGHT)
+internal class LinkEditorSheetMatchAllUnknownPreview {
+    @Preview(name = "match-all-unknown", heightDp = MATCH_HEIGHT)
     @Composable
-    fun LinkEditorSheetContent() = EditorPreview(LinkEditorSamples.matchOffer)
+    fun LinkEditorSheetContent() = EditorPreview(LinkEditorSamples.matchAllUnknown)
 }
 
 internal class LinkEditorSheetMatchFullPreview {

@@ -7,7 +7,6 @@
     <string name="links_match_approx">≈ %1$s</string>
     <string name="links_match_checking">Checking rosters… You can save now</string>
     <string name="links_match_retry">Retry</string>
-    <string name="links_match_compare">Compare with groups</string>
     <string name="links_match_timeout">The sheet took too long to load. You can still save the link.</string>
     <string name="links_match_unavailable">Couldn’t compare rosters. You can still save the link.</string>
     <string name="links_match_private">The sheet isn’t available without signing in to Google.</string>
@@ -20,7 +19,8 @@
     <string name="links_match_rate_limited">Too many checks. Try again later.</string>
     <string name="links_match_sheet_size">Sheet total: %1$s</string>
     <string name="links_match_counts">%1$d of %2$d are in the sheet</string>
-    <string name="links_match_all_counts">In your streams: %1$d of %2$d</string>
+    <string name="links_match_all_counts">Among ITMO.Widgets students: %1$d of %2$d</string>
+    <string name="links_match_all_unknown">Not enough data about students in other groups.</string>
     <string name="links_match_strong">Strong match</string>
     <string name="links_match_partial">Partial match</string>
     <string name="links_match_wider">Also includes other students</string>

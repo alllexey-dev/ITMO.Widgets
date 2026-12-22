@@ -46,7 +46,9 @@ controls or a `ControlGroup` in the place of its first control:
 
 ## Teachers
 
-- Distinct people from the subject's lessons; without lessons the recordbook teacher stands in.
+- Distinct people from the subject's lessons since the start of the half-year (`StudyHalf.firstDay`), so they stay
+  after the last lesson: those with lessons ahead first, then the latest seen. Without lessons the recordbook teacher
+  stands in.
 - Only a usable teacher ISU opens the person profile; no identifier is guessed by name.
 - `RecordbookSubjectViewModel` resolves directory photos through `core/social/PersonPhotosRepository` when the
   set of known ISUs changes, seeds cached URLs and publishes each answer in `SubjectTeacherRow.pictureUrl`.
@@ -61,9 +63,10 @@ controls or a `ControlGroup` in the place of its first control:
 
 - The schedule side is `core/schedule/SubjectLessonsGateway`, implemented in
   `feature/schedule/data` (features never import each other). `SubjectLessonsLoader` refreshes today to +70 days
-  (`SessionExams.WINDOW_DAYS`) once through `ScheduleRefreshGateway` and binds over that range; `Пары` lists the
-  bound lessons of the first 28 days, so a subject bound with none there is unmatched. A failed refresh with an
-  empty cache is an error, with a cache the cache is shown.
+  (`SessionExams.WINDOW_DAYS`) once through `ScheduleRefreshGateway`, then the half-year behind today without
+  holding the list, and binds over the whole range; `Пары` lists the bound lessons of the first 28 days, so a subject
+  bound with none there is unmatched. A failed refresh with no stored lesson ahead is an error, with one the cache is
+  shown; a failed refresh of the days behind is silent.
 - `SubjectContextResolver` binds a discipline to a schedule subject: `discipline_id == subject_id`
   binds silently (true on live data for every discipline except PE); a confirmed binding from
   `SubjectBindingStore` (DataStore, cleared on sign-out) wins; otherwise a single normalised-name

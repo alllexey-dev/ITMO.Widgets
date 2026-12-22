@@ -45,8 +45,6 @@ class LinkEditorViewModel(
     private val eventQueue = EventQueue<LinkEvent>()
     private var target: SharedSheet? = null
     private var matching: Job? = null
-    // Opening the form can prefill an address without the user having pasted anything.
-    private var passiveAddress = true
 
     val uiState: StateFlow<LinkEditorUiState> = state.asStateFlow()
 
@@ -61,18 +59,13 @@ class LinkEditorViewModel(
         }
     }
 
-    /** Android prefills the clipboard on first focus. This is not a request to check that URL. */
+    /** Android prefills the copied link of a new form that has none yet. */
     fun prefillClipboardUrl(url: String) {
-        if (passiveAddress && editedId == null && state.value.url.isEmpty()) setUrl(url)
-    }
-
-    fun onUrlChanged(url: String) {
-        passiveAddress = false
-        setUrl(url)
+        if (editedId == null && state.value.url.isEmpty()) onUrlChanged(url)
     }
 
     /** The site suggests the category until the user picks one. */
-    private fun setUrl(url: String) = updateDraft {
+    fun onUrlChanged(url: String) = updateDraft {
         it.copy(url = url, urlError = null, category = if (categoryChosen) it.category else guessCategory(url))
     }
 
@@ -85,8 +78,7 @@ class LinkEditorViewModel(
 
     fun onAudienceSelected(option: LinkAudienceOption) {
         val form = state.value
-        if (form.saving || option !in form.options || option == form.selected) return
-        passiveAddress = false
+        if (form.busy || option !in form.options || option == form.selected) return
         updateDraft { it.copy(visibility = option.visibility, flowId = option.flowId, keptAudience = false) }
     }
 
@@ -96,30 +88,30 @@ class LinkEditorViewModel(
     }
 
     fun keepAudience() = state.update {
-        if (!it.saving && it.warning != null) it.copy(keptAudience = true) else it
+        if (!it.busy && it.warning != null) it.copy(keptAudience = true) else it
     }
 
     fun requestMatch() {
         if (state.value.matchActionLabel == null) return
-        passiveAddress = false
         updateDraft(immediate = true) { it }
     }
 
-    /** The default is private. A suggestion must never turn a pasted URL into a shared link. */
+    /**
+     * Any sheet in the form is compared at once: typed, prefilled or of an opened link, whoever sees it. The default
+     * is private. A suggestion must never turn a pasted URL into a shared link.
+     */
     private fun updateDraft(immediate: Boolean = false, change: (LinkEditorUiState) -> LinkEditorUiState) {
         val next = change(state.value)
         val flows = next.options.mapNotNull { it.flowId }
-        val candidate = SharedSheet.from(next.url, next.category, flows)
-        val offer = candidate != null && passiveAddress && next.visibility == LinkVisibility.PRIVATE
-        val sheet = candidate.takeUnless { offer }
+        val sheet = SharedSheet.from(next.url, next.category, flows)
         if (!immediate && sheet == target) {
-            state.value = next.copy(offerPreview = offer)
+            state.value = next
             return
         }
         matching?.cancel()
         target = sheet
-        state.value = next.copy(matches = emptyList(), keptAudience = false, checkingAudience = false, offerPreview = offer)
-        if (sheet == null || next.saving) return
+        state.value = next.copy(matches = emptyList(), keptAudience = false, checkingAudience = false)
+        if (sheet == null || next.busy) return
         matching = viewModelScope.launch {
             // One preview per settled workbook, not per keystroke, tab or audience switch.
             if (!immediate) delay(MATCH_DEBOUNCE_MS)
@@ -132,7 +124,7 @@ class LinkEditorViewModel(
 
     fun save() {
         val form = state.value
-        if (form.saving) return
+        if (form.busy) return
         val url = form.url.trim()
         val title = form.title.trim()
         val urlError = if (isHttpsLink(url)) null else LinkFieldError.URL_NOT_HTTPS
@@ -151,6 +143,22 @@ class LinkEditorViewModel(
             state.update { it.copy(saving = false) }
             eventQueue.send(when (result) {
                 is AppResult.Success -> LinkEvent.Saved
+                is AppResult.Failure -> LinkEvent.Failed(result.error)
+            })
+        }
+    }
+
+    /** Deletes the edited link; a new one has nothing to delete. */
+    fun delete() {
+        val edited = editedId ?: return
+        if (state.value.busy) return
+        matching?.cancel()
+        state.update { it.copy(deleting = true, checkingAudience = false) }
+        viewModelScope.launch {
+            val result = repository.delete(scope, edited)
+            state.update { it.copy(deleting = false) }
+            eventQueue.send(when (result) {
+                is AppResult.Success -> LinkEvent.Done
                 is AppResult.Failure -> LinkEvent.Failed(result.error)
             })
         }
