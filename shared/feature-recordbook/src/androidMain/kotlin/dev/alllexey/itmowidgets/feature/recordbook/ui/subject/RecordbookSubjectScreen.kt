@@ -35,7 +35,8 @@ import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
@@ -56,6 +57,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.subject_scores_title
 import dev.alllexey.itmowidgets.shared.compose.strings.subject_tab_lessons
 import dev.alllexey.itmowidgets.shared.compose.strings.subject_tab_materials
 import dev.alllexey.itmowidgets.shared.designsystem.ic_add
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
@@ -140,12 +142,13 @@ fun RecordbookSubjectScreen(
         // The pager swipes from either edge; the tabs over it, each page and the other states are capped.
         Box(Modifier.fillMaxSize().padding(padding.fullBleed())) {
             when (state) {
-                RecordbookSubjectUiState.Loading -> ContentStateLoading(Modifier.testTag(SubjectTestTags.LOADING))
+                RecordbookSubjectUiState.Loading -> Skeleton(SkeletonStyle.Cards, Modifier.contentColumn().testTag(SubjectTestTags.LOADING))
                 is RecordbookSubjectUiState.Failed -> AppRefreshBox(state.retrying, actions.onRetry, Modifier.fillMaxSize().contentColumn()) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         ContentState(
                             title = stringResource(Res.string.common_load_error_title),
                             modifier = Modifier.testTag(SubjectTestTags.ERROR),
+                            icon = painterResource(KitRes.drawable.ic_error),
                             description = state.error.toUiText().asString(),
                             action = ContentStateAction(stringResource(Res.string.common_retry), actions.onRetry),
                         )

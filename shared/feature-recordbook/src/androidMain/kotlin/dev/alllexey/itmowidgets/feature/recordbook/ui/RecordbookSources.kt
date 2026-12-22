@@ -86,7 +86,7 @@ fun RecordbookSourcesSheetContent(
         close = SheetClose(stringResource(Res.string.common_close), onClose),
     ) {
         Column(
-            Modifier.padding(horizontal = ItmoTheme.spacing.section),
+            Modifier.padding(horizontal = ItmoTheme.spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             Text(

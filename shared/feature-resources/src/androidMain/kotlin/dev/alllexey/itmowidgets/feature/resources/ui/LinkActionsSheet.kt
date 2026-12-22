@@ -162,6 +162,7 @@ fun LinkActionsSheetRoute(
                 viewModel.delete(linkId)
             },
             onDismiss = { confirmingDelete = false },
+            danger = true,
         )
     }
 }
@@ -235,7 +236,8 @@ private fun Heading(model: LinkActionsModel, actions: LinkActionsActions) {
             )
         }
         if (model.showsScore) {
-            VotePill(                score = link.score,
+            VotePill(
+                score = link.score,
                 myVote = voteOf(link.myVote),
                 scoreDescription = stringResource(Res.string.links_score, link.score),
                 onVote = if (model.canVote) { vote -> actions.onVote(link, vote == Vote.Up) } else null,
@@ -274,18 +276,22 @@ private fun ActionRow(action: LinkAction, model: LinkActionsModel, actions: Link
         LinkAction.EDIT -> ActionRow(action, KitRes.drawable.ic_edit.painter(), stringResource(Res.string.links_edit)) {
             actions.onEdit(link)
         }
-        LinkAction.DELETE -> ActionRow(action, KitRes.drawable.ic_delete.painter(), stringResource(Res.string.links_delete)) {
-            actions.onDelete(link)
-        }
+        LinkAction.DELETE -> ActionRow(
+            action,
+            KitRes.drawable.ic_delete.painter(),
+            stringResource(Res.string.links_delete),
+            danger = true,
+        ) { actions.onDelete(link) }
         LinkAction.REPORT -> ActionRow(action, KitRes.drawable.ic_flag.painter(), stringResource(Res.string.links_report)) {
             actions.onReport(link)
         }
     }
 }
 
-/** `Widget.ItmoWidgets.SheetAction`: a row of at least 48 dp on the margin, the icon in `onSurfaceVariant`. */
+/** A row of at least 48 dp on the margin, the icon in `onSurfaceVariant`; [danger] draws both in the error colour. */
 @Composable
-private fun ActionRow(action: LinkAction, icon: Painter, text: String, onClick: () -> Unit) {
+private fun ActionRow(action: LinkAction, icon: Painter, text: String, danger: Boolean = false, onClick: () -> Unit) {
+    val colors = ItmoTheme.colorScheme
     Row(
         Modifier
             .fillMaxWidth()
@@ -295,11 +301,11 @@ private fun ActionRow(action: LinkAction, icon: Painter, text: String, onClick: 
             .testTag(LinkActionsSheetTestTags.row(action)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, Modifier.size(ActionIconSize), tint = ItmoTheme.colorScheme.onSurfaceVariant)
+        Icon(icon, contentDescription = null, Modifier.size(ActionIconSize), tint = if (danger) colors.error else colors.onSurfaceVariant)
         Text(
             text,
             Modifier.padding(start = ItmoTheme.spacing.group),
-            color = ItmoTheme.colorScheme.onSurface,
+            color = if (danger) colors.error else colors.onSurface,
             style = ItmoTheme.typography.bodyLarge,
         )
     }

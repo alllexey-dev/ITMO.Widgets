@@ -33,5 +33,5 @@
 
     <!-- States -->
     <string name="booking_none_title">Броней нет</string>
-    <string name="booking_none_text">Здесь появятся аудитории и коворкинги, которые вы забронировали в my.itmo, и брони, куда вас добавили соорганизатором</string>
+    <string name="booking_none_text">Здесь появятся аудитории и коворкинги, которые вы забронировали в My ITMO, и брони, куда вас добавили соорганизатором</string>
 </resources>

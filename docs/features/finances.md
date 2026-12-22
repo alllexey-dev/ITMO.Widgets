@@ -115,8 +115,8 @@ owed.
   one line each: `1 сентября 2026 – 31 января 2027`, `с 1 февраля 2027` for an open end, `по 31 января 2027` without a
   start. No section when my.itmo names none; under a scholarship without any Выплата yet, `Выплат пока не было`.
 - The Выплаты by month, newest first: a header `Ноябрь 2026` with the month's total, then each Выплата with its date
-  and amount. On Android the current year is one list; only a month with multiple payments needs a separate
-  heading and sum. A tap unfolds its Начисления (my.itmo's name and amount of each accrual kind) under it, and folds them
+  and amount. On Android each year is one list; only a month with several payments has a heading
+  with its sum, in the past years too. A tap unfolds its Начисления (my.itmo's name and amount of each accrual kind) under it, and folds them
   again (`ScholarshipViewModel.togglePayout`); the row is read out as `развёрнуто` or `свёрнуто`.
 - The shown academic year is the current one, or the latest with a Выплата while the current has none yet; earlier
   years fold into `Прошлые годы` (`togglePastYears`), each under `2025/2026 учебный год`, read out as the tuition's are.

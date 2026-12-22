@@ -9,7 +9,7 @@
     <string name="se_account_copied">Переписано</string>
     <string name="se_account_services">Работаетъ на %1$s и на вычислительной машинѣ helios: ssh, портъ %2$s</string>
     <string name="se_account_none_title">Учетной записи нѣтъ</string>
-    <string name="se_account_none_description">Ее выдаютъ студентамъ ВТ.</string>
+    <string name="se_account_none_description">Ее выдаютъ студентамъ ВТ</string>
     <string name="se_account_sign_in_title">Сайтъ se.ifmo.ru не открылся</string>
     <string name="se_account_sign_in_description">Войдите въ ITMO.ID на семъ телефонномъ аппаратѣ, и пароль явится здѣсь.</string>
 </resources>

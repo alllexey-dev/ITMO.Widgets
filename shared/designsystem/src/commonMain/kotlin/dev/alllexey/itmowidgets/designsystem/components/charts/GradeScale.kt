@@ -37,7 +37,7 @@ fun GradeScale(
     modifier: Modifier = Modifier,
 ) {
     val trackColor = ItmoTheme.progressTrack
-    val inkColor = ItmoTheme.colorScheme.onSurfaceVariant
+    val inkColor = ItmoTheme.quietContent
     val labelStyle = ItmoTheme.typography.labelSmall.copy(
         color = inkColor,
         fontWeight = FontWeight.Normal,

@@ -25,8 +25,9 @@ import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ChipSpec
 import dev.alllexey.itmowidgets.designsystem.kit.FilterChips
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
@@ -44,6 +45,7 @@ import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_check
 import dev.alllexey.itmowidgets.shared.designsystem.ic_emoji_events
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.designsystem.ic_sprint
 import dev.alllexey.itmowidgets.shared.feature.sport.SportStrings
 import org.jetbrains.compose.resources.painterResource
@@ -79,9 +81,10 @@ fun SportPointsScreen(state: SportPointsUiState, actions: SportPointsActions, mo
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (state) {
-                SportPointsUiState.Loading -> ContentStateLoading()
+                SportPointsUiState.Loading -> Skeleton(SkeletonStyle.Cards)
                 is SportPointsUiState.Failed -> ContentState(
                     title = text(CoreStrings.common_load_error_title),
+                    icon = painterResource(Res.drawable.ic_error),
                     description = state.error.toUiText().asString(),
                     action = ContentStateAction(text(CoreStrings.common_retry), actions.onRetry),
                 )
@@ -142,6 +145,7 @@ private fun Content(state: SportPointsUiState.Content, actions: SportPointsActio
                     title = text(SportStrings.sport_points_empty),
                     modifier = Modifier.testTag(SportPointsTags.EMPTY),
                     size = ContentStateSize.Compact,
+                    icon = painterResource(Res.drawable.ic_sprint),
                 )
             }
         }

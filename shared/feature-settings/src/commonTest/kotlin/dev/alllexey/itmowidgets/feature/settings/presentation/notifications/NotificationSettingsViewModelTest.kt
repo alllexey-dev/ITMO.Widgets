@@ -3,11 +3,13 @@ package dev.alllexey.itmowidgets.feature.settings.presentation.notifications
 import dev.alllexey.itmowidgets.core.platform.PlatformCapabilities
 import dev.alllexey.itmowidgets.core.testing.FakeMarkTracking
 import dev.alllexey.itmowidgets.core.testing.FakeScheduleChangeTracking
+import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.settings.domain.LocalSettings
 import dev.alllexey.itmowidgets.feature.settings.domain.SharingSettingsState
 import dev.alllexey.itmowidgets.feature.settings.presentation.EveryPlatformCapability
 import dev.alllexey.itmowidgets.feature.settings.presentation.FakeBackgroundWorkAccess
 import dev.alllexey.itmowidgets.feature.settings.presentation.FakeSettingsRepository
+import dev.alllexey.itmowidgets.shared.feature.settings.SettingsStrings
 import dev.alllexey.itmowidgets.testkit.TestMainDispatcher
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -104,10 +106,7 @@ class NotificationSettingsViewModelTest {
         val state = ios.viewModel.uiState.value
         assertEquals(emptyList(), state.pushes)
         assertEquals(
-            dev.alllexey.itmowidgets.core.text.UiText.Res(
-                dev.alllexey.itmowidgets.shared.feature.settings.SettingsStrings.notifications_subtitle_count,
-                listOf(4, 4),
-            ),
+            UiText.LowercaseFirst(UiText.Res(SettingsStrings.notifications_subtitle_count, listOf(4, 4))),
             state.subtitle,
         )
         assertEquals(setOf("friends"), ios.settings.local.value.disabledPushes)
@@ -277,10 +276,7 @@ class NotificationSettingsViewModelTest {
         val fixture = fixture(LocalSettings(myItmoMarksEnabled = false, sheetMarksEnabled = false))
         advanceUntilIdle()
         assertEquals(
-            dev.alllexey.itmowidgets.core.text.UiText.Res(
-                dev.alllexey.itmowidgets.shared.feature.settings.SettingsStrings.notifications_subtitle_count,
-                listOf(3, 4),
-            ),
+            UiText.LowercaseFirst(UiText.Res(SettingsStrings.notifications_subtitle_count, listOf(3, 4))),
             fixture.viewModel.uiState.value.subtitle,
         )
         val connected = fixture(
@@ -288,19 +284,14 @@ class NotificationSettingsViewModelTest {
         )
         advanceUntilIdle()
         assertEquals(
-            dev.alllexey.itmowidgets.core.text.UiText.Res(
-                dev.alllexey.itmowidgets.shared.feature.settings.SettingsStrings.notifications_subtitle_count,
-                listOf(6, 8),
-            ),
+            UiText.LowercaseFirst(UiText.Res(SettingsStrings.notifications_subtitle_count, listOf(6, 8))),
             connected.viewModel.uiState.value.subtitle,
         )
 
         fixture.viewModel.onPermissionChanged(granted = false)
         advanceUntilIdle()
         assertEquals(
-            dev.alllexey.itmowidgets.core.text.UiText.Res(
-                dev.alllexey.itmowidgets.shared.feature.settings.SettingsStrings.notifications_subtitle_denied,
-            ),
+            UiText.LowercaseFirst(UiText.Res(SettingsStrings.notifications_subtitle_denied)),
             fixture.viewModel.uiState.value.subtitle,
         )
     }

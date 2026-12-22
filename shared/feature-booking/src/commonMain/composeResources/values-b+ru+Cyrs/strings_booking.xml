@@ -25,5 +25,5 @@
     <string name="booking_status_done">состоялся</string>
     <string name="booking_status_unknown">положеніе невѣдомо</string>
     <string name="booking_none_title">Заказовъ нѣтъ</string>
-    <string name="booking_none_text">Здѣсь явятся аудиторіи и коворкинги, заказанные вами въ my.itmo, и заказы, куда васъ вписали соустроителемъ</string>
+    <string name="booking_none_text">Здѣсь явятся аудиторіи и коворкинги, заказанные вами въ My ITMO, и заказы, куда васъ вписали соустроителемъ</string>
 </resources>

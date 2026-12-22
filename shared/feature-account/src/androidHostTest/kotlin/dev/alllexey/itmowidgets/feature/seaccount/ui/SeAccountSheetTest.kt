@@ -69,7 +69,7 @@ class SeAccountSheetTest {
         }
 
         onNodeWithText("Учётной записи нет").assertExists()
-        onNodeWithText("Её выдают студентам ВТ.").assertExists()
+        onNodeWithText("Её выдают студентам ВТ").assertExists()
 
         state = SeAccountUiState(status = SeAccountStatus.SignInRequired)
         waitForIdle()

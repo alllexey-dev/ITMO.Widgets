@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.toUiText
@@ -21,8 +22,9 @@ import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetClose
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.GateCard
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
@@ -44,6 +46,8 @@ import dev.alllexey.itmowidgets.shared.compose.strings.schedule_picker_gate_titl
 import dev.alllexey.itmowidgets.shared.compose.strings.schedule_picker_note
 import dev.alllexey.itmowidgets.shared.compose.strings.schedule_picker_title
 import dev.alllexey.itmowidgets.shared.designsystem.ic_check_circle
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
+import dev.alllexey.itmowidgets.shared.designsystem.ic_group
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
@@ -94,7 +98,7 @@ fun FriendPickerSheetContent(state: FriendPickerUiState, actions: FriendPickerAc
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             val friends = state.friends
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related)) {
                 ListGroup {
                     item { Person(state.own, actions, Modifier.testTag(FriendPickerTestTags.OWN)) }
                     if (friends is PickerFriends.Content) {
@@ -108,7 +112,7 @@ fun FriendPickerSheetContent(state: FriendPickerUiState, actions: FriendPickerAc
                 }
             }
             when (friends) {
-                PickerFriends.Loading -> ContentStateLoading(size = ContentStateSize.Compact)
+                PickerFriends.Loading -> Skeleton(SkeletonStyle.List, rows = LOADING_ROWS, padding = 0.dp)
                 PickerFriends.Disabled -> GateCard(
                     title = stringResource(Res.string.schedule_picker_gate_title),
                     reason = stringResource(Res.string.schedule_picker_gate_reason),
@@ -119,6 +123,7 @@ fun FriendPickerSheetContent(state: FriendPickerUiState, actions: FriendPickerAc
                 is PickerFriends.Failed -> ContentState(
                     title = stringResource(Res.string.common_load_error_title),
                     size = ContentStateSize.Compact,
+                    icon = painterResource(KitRes.drawable.ic_error),
                     description = friends.error.toUiText().asString(),
                     action = ContentStateAction(stringResource(Res.string.common_retry), actions.onRetry),
                 )
@@ -127,6 +132,7 @@ fun FriendPickerSheetContent(state: FriendPickerUiState, actions: FriendPickerAc
                         title = stringResource(Res.string.schedule_picker_empty),
                         modifier = Modifier.testTag(FriendPickerTestTags.EMPTY),
                         size = ContentStateSize.Compact,
+                        icon = painterResource(KitRes.drawable.ic_group),
                         description = stringResource(Res.string.schedule_picker_note),
                     )
                 }
@@ -162,3 +168,6 @@ private fun Person(row: PickerRow, actions: FriendPickerActions, modifier: Modif
 }
 
 private const val HIDDEN_ALPHA = 0.5f
+
+/** The rows the skeleton of the friends draws. */
+private const val LOADING_ROWS = 3

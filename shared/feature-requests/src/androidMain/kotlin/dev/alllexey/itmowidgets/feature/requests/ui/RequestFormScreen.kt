@@ -77,7 +77,8 @@ import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenuItem
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateActionStyle
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.RowIconButton
@@ -268,10 +269,10 @@ fun RequestFormScreen(state: RequestFormUiState, actions: RequestFormActions, mo
                     top = ItmoTheme.spacing.related,
                     bottom = ItmoTheme.spacing.section,
                 ),
-                verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
+                verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
             ) {
                 when (val content = state.content) {
-                    RequestFormContent.Loading -> ContentStateLoading()
+                    RequestFormContent.Loading -> Skeleton(SkeletonStyle.Cards, padding = 0.dp)
                     is RequestFormContent.Failed -> ContentState(
                         text(CoreStrings.common_load_error_title),
                         icon = painterResource(Res.drawable.ic_error),

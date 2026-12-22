@@ -1,6 +1,6 @@
 <resources>
     <string name="settings_home_pass_title">Показывать кнопку пропуска</string>
-    <string name="settings_home_pass_description">Виджет и быстрые команды пропуска останутся доступны.</string>
+    <string name="settings_home_pass_description">Виджет и быстрые команды пропуска останутся доступны</string>
     <string name="settings_group_accounts">Аккаунты</string>
     <string name="settings_group_widgets">Виджеты</string>
     <string name="settings_sections_title">Разделы</string>
@@ -31,10 +31,10 @@
     <string name="settings_group_schedule">Расписание</string>
     <string name="settings_home_card_schedule_changes_title">Изменения в расписании</string>
     <string name="settings_schedule_sport_auto_sign_title">Автозапись на спорт</string>
-    <string name="settings_schedule_sport_auto_sign_description">Показывать ожидание записи в своём расписании и виджетах.</string>
+    <string name="settings_schedule_sport_auto_sign_description">Показывать ожидание записи в своём расписании и виджетах</string>
     <string name="settings_schedule_room_bookings_title">Брони аудиторий</string>
-    <string name="settings_schedule_room_bookings_description">Показывать свои брони в расписании и виджетах.</string>
-    <string name="settings_schedule_footer">Для автозаписи нужно подключение к ITMO.Widgets.</string>
+    <string name="settings_schedule_room_bookings_description">Показывать свои брони в расписании и виджетах</string>
+    <string name="settings_schedule_footer">Для автозаписи нужно подключение к ITMO.Widgets</string>
     <string name="settings_version_title">Версия</string>
     <string name="settings_version_own_build">своя сборка</string>
     <string name="settings_version_copied">Версия скопирована</string>
@@ -50,7 +50,7 @@
     <string name="settings_diagnostics_title">Журнал ошибок</string>
     <string name="settings_diagnostics_count">Записей: %1$d</string>
     <string name="diagnostics_title">Журнал ошибок</string>
-    <string name="diagnostics_description">Хранится только на устройстве.</string>
+    <string name="diagnostics_description">Хранится только на устройстве</string>
     <string name="diagnostics_copy">Копировать</string>
     <string name="diagnostics_copied">Журнал скопирован</string>
     <string name="diagnostics_clear">Очистить</string>
@@ -61,7 +61,7 @@
     <string name="diagnostics_level_error">Ошибка</string>
     <string name="diagnostics_level_crash">Падение</string>
     <string name="settings_background_work_title">Работа в фоне</string>
-    <string name="background_work_hint">Разрешите работу без ограничений.</string>
+    <string name="background_work_hint">Разрешите работу без ограничений</string>
     <string name="background_work_dialog_message">Чтобы проверки приходили вовремя, разрешите приложению работу без ограничений.</string>
     <string name="background_work_allow">Разрешить</string>
     <string name="background_work_later">Не сейчас</string>
@@ -72,9 +72,9 @@
     <string name="settings_restart_onboarding_title">Повторить первоначальную настройку</string>
     <string name="settings_restart_onboarding_description">Возможности, разрешения и подключение</string>
     <string name="settings_calendar_sync_title">Синхронизация с календарём</string>
-    <string name="settings_calendar_sync_description">Пары на 4 недели вперёд в системном календаре телефона.</string>
-    <string name="settings_calendar_sync_no_permission">Выключена: нет доступа к календарю.</string>
-    <string name="settings_calendar_sync_calendar_missing">Выключена: календарь удалён.</string>
+    <string name="settings_calendar_sync_description">Пары на 4 недели вперёд в системном календаре телефона</string>
+    <string name="settings_calendar_sync_no_permission">Выключена: нет доступа к календарю</string>
+    <string name="settings_calendar_sync_calendar_missing">Выключена: календарь удалён</string>
     <string name="settings_ics_export_title">Выгрузить в .ics</string>
     <string name="settings_ics_export_description">Файл с парами за выбранный период</string>
     <string name="calendar_access_title">Доступ к календарю</string>
@@ -183,8 +183,8 @@
     <string name="connection_delete_text">С сервера, без возврата</string>
     <string name="connection_delete_note">Удаление подтверждается входом в ИТМО. Данные ИТМО это не затронет.</string>
     <string name="notifications_title">Уведомления</string>
-    <string name="notifications_subtitle_denied">запрещены в системе</string>
-    <string name="notifications_subtitle_count">включено %1$d из %2$d</string>
+    <string name="notifications_subtitle_denied">Запрещены в системе</string>
+    <string name="notifications_subtitle_count">Включено %1$d из %2$d</string>
     <string name="notifications_gate_title">Уведомления запрещены</string>
     <string name="notifications_gate_text">Система не даёт их показывать.</string>
     <string name="notifications_channels_title">Часть уведомлений выключена</string>
@@ -223,7 +223,7 @@
     <string name="settings_widget_list_title">Список пар</string>
     <string name="settings_widget_list_description">Пары дня по порядку, как раньше</string>
     <string name="settings_widget_list_note">Эти настройки общие с «Расписанием на день».</string>
-    <string name="settings_widget_beta">Бета</string>
+    <string name="settings_widget_beta">бета</string>
     <string name="settings_widget_sport_title">Спорт</string>
     <string name="settings_widget_sport_description">Баллы и запись</string>
     <string name="settings_widget_pass_title">Пропуск</string>

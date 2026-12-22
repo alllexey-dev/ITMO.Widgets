@@ -67,6 +67,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.schedule_sheet_password
 import dev.alllexey.itmowidgets.shared.designsystem.ic_arrow_forward
 import dev.alllexey.itmowidgets.shared.designsystem.ic_edit_note
 import dev.alllexey.itmowidgets.shared.designsystem.ic_group
+import dev.alllexey.itmowidgets.shared.designsystem.ic_key
 import dev.alllexey.itmowidgets.shared.designsystem.ic_link
 import dev.alllexey.itmowidgets.shared.designsystem.ic_menu_book
 import dev.alllexey.itmowidgets.shared.designsystem.ic_sprint
@@ -274,7 +275,7 @@ private fun LessonActionKind.icon(): Painter = painterResource(
 /** `было` struck through, then `стало` in the warning colour, per changed field; when it changed under them. */
 @Composable
 private fun Changes(changes: LessonSheetChanges) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content)) {
         SectionHeader(stringResource(Res.string.schedule_sheet_changes))
         ListGroup {
             changes.summary?.let { summary -> item { ListRow(summary.asString()) } }
@@ -325,7 +326,7 @@ private fun Details(state: LessonSheetUiState, actions: LessonSheetActions) {
             }
         }
         state.password?.let { password ->
-            item { ListRow(stringResource(Res.string.schedule_sheet_password, password), icon = painterResource(KitRes.drawable.ic_videocam)) }
+            item { ListRow(stringResource(Res.string.schedule_sheet_password, password), icon = painterResource(KitRes.drawable.ic_key)) }
         }
         state.teacher?.let { teacher ->
             item {

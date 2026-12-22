@@ -18,14 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ExpandableGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
@@ -134,7 +136,7 @@ fun RequestCatalogScreen(state: RequestCatalogUiState, actions: RequestCatalogAc
                 verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
             ) {
                 when (content) {
-                    RequestCatalogContent.Loading -> ContentStateLoading()
+                    RequestCatalogContent.Loading -> Skeleton(SkeletonStyle.Cards, padding = 0.dp)
                     is RequestCatalogContent.Failed -> ContentState(
                         text(CoreStrings.common_load_error_title),
                         icon = painterResource(Res.drawable.ic_error),

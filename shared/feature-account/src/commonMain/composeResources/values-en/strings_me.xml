@@ -36,7 +36,7 @@
     <string name="my_contacts_empty_title">No contacts</string>
     <string name="my_contacts_social_unavailable">Social networks aren’t shown here because their ISU page couldn’t be read. Change them in ISU.</string>
     <string name="my_contacts_unreadable_title">ISU showed an unrecognized page</string>
-    <string name="my_contacts_unreadable_description">You can change contacts on the ISU website.</string>
+    <string name="my_contacts_unreadable_description">You can change contacts on the ISU website</string>
     <string name="my_contacts_sign_in_title">ISU didn’t open</string>
     <string name="my_contacts_sign_in_description">Sign in to ITMO.ID on this phone to see your contacts here.</string>
     <string name="my_contacts_kind_email">Email</string>

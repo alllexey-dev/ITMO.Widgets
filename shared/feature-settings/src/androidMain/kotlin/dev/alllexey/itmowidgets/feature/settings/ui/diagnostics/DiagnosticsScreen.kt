@@ -41,7 +41,6 @@ import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.settings.presentation.DiagnosticsUiState
 import dev.alllexey.itmowidgets.shared.compose.strings.common_back
 import dev.alllexey.itmowidgets.shared.compose.strings.common_cancel
-import dev.alllexey.itmowidgets.shared.designsystem.ic_check
 import dev.alllexey.itmowidgets.shared.compose.strings.Res
 import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_clear
 import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_clear_confirm_message
@@ -53,6 +52,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_level_crash
 import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_level_error
 import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_level_warning
 import dev.alllexey.itmowidgets.shared.compose.strings.diagnostics_title
+import dev.alllexey.itmowidgets.shared.designsystem.ic_check_circle
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
@@ -135,7 +135,7 @@ fun DiagnosticsScreen(
                         entries.isEmpty() -> ContentState(
                             title = stringResource(Res.string.diagnostics_empty_title),
                             modifier = Modifier.testTag(DiagnosticsTestTags.EMPTY),
-                            icon = painterResource(KitRes.drawable.ic_check),
+                            icon = painterResource(KitRes.drawable.ic_check_circle),
                         )
                         else -> DiagnosticsList(entries, timeLabel)
                     }
@@ -163,9 +163,9 @@ internal fun DiagnosticsClearDialog(onConfirm: () -> Unit, onDismiss: () -> Unit
     val dismiss = stringResource(Res.string.common_cancel)
     val text = stringResource(Res.string.diagnostics_clear_confirm_message)
     if (windowed) {
-        ConfirmDialog(title, confirm, dismiss, onConfirm, onDismiss, text = text)
+        ConfirmDialog(title, confirm, dismiss, onConfirm, onDismiss, text = text, danger = true)
     } else {
-        ConfirmDialogSurface(title, confirm, dismiss, onConfirm, onDismiss, text = text)
+        ConfirmDialogSurface(title, confirm, dismiss, onConfirm, onDismiss, text = text, danger = true)
     }
 }
 

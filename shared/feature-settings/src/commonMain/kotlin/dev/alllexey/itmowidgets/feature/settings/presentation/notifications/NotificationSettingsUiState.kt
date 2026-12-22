@@ -30,19 +30,21 @@ data class NotificationSettingsUiState(
     /** Android restricts the app in the background (iOS: Background App Refresh is off) while a check is on. */
     val backgroundWorkRestricted: Boolean = false,
 ) {
-    /** `запрещены в системе`, or how many of the types that can arrive are on. */
+    /** `запрещены в системе`, or how many of the types that can arrive are on; it follows the title on its line. */
     val subtitle: UiText?
         get() = when {
             !loaded -> null
-            else -> notificationsSummary(
-                denied = permission == NotificationPermission.DENIED,
-                switches = listOfNotNull(marks?.enabled, scheduleChanges, dormitoryPayments, requests) +
-                    if (connected) pushes.map { it.enabled } else emptyList(),
+            else -> UiText.LowercaseFirst(
+                notificationsSummary(
+                    denied = permission == NotificationPermission.DENIED,
+                    switches = listOfNotNull(marks?.enabled, scheduleChanges, dormitoryPayments, requests) +
+                        if (connected) pushes.map { it.enabled } else emptyList(),
+                ),
             )
         }
 }
 
-/** `запрещены в системе`, or how many of [switches] (the types that can arrive) are on; the settings root says it too. */
+/** `Запрещены в системе`, or how many of [switches] (the types that can arrive) are on; the settings root says it too. */
 internal fun notificationsSummary(denied: Boolean, switches: List<Boolean>): UiText =
     if (denied) {
         UiText.Res(SettingsStrings.notifications_subtitle_denied)

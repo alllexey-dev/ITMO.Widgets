@@ -138,7 +138,7 @@ fun ConnectionScreen(state: ConnectedClientUiState, actions: ConnectionActions, 
         }
     }
     state.renew?.let { renew -> ConnectionsSheet(actions.onCloseRenew) { RenewContent(renew, state.title.asString(), actions) } }
-    state.confirm?.let { ConfirmAskDialog(it, actions.onConfirm, actions.onDismissConfirm) }
+    state.confirm?.let { ConfirmAskDialog(it, actions.onConfirm, actions.onDismissConfirm, danger = true) }
 }
 
 @Composable
@@ -258,7 +258,7 @@ internal fun RenewContent(renew: RenewSheet, name: String, actions: ConnectionAc
         },
     ) {
         Column(
-            Modifier.padding(horizontal = ItmoTheme.spacing.screenMargin),
+            Modifier.padding(horizontal = ItmoTheme.spacing.screenMargin).padding(bottom = ItmoTheme.spacing.group),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             Text(

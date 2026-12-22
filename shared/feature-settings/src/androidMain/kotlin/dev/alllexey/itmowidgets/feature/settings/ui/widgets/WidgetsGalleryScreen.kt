@@ -231,7 +231,7 @@ fun WidgetSettingsSheetContent(
         close = SheetClose(UiText.Res(CoreStrings.common_close).asString(), onDismiss),
     ) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.section).padding(bottom = ItmoTheme.spacing.group),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.screenMargin).padding(bottom = ItmoTheme.spacing.group),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             Wallpaper { widgetPreview(card.preview, Modifier.fillMaxWidth()) }

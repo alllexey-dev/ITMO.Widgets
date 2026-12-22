@@ -119,6 +119,7 @@ extension RequestStatusTone {
         case .pending: .primary
         case .processed: .ok
         case .rejected: .bad
+        case .withdrawn: .neutral
         }
     }
 }

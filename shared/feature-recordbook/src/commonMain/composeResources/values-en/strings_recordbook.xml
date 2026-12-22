@@ -6,11 +6,11 @@
     <string name="recordbook_rate_credit">Pass</string>
     <string name="recordbook_rate_in_progress">No grade</string>
     <string name="recordbook_empty_title">No subjects</string>
-    <string name="recordbook_empty_description">My ITMO shows nothing for this period.</string>
+    <string name="recordbook_empty_description">My ITMO shows nothing for this period</string>
     <string name="recordbook_back">Back to the record book</string>
     <string name="recordbook_control_score">%1$s / %2$s</string>
     <string name="recordbook_control_minimum">minimum %1$s</string>
-    <string name="recordbook_details_empty_description">My ITMO doesn’t send details for this subject.</string>
+    <string name="recordbook_details_empty_description">My ITMO doesn’t send details for this subject</string>
     <string name="recordbook_attention_section">Need attention</string>
     <string name="recordbook_disciplines_section">Subjects</string>
     <string name="recordbook_summary_closed">Passed %1$d of %2$d</string>
@@ -26,7 +26,7 @@
     <string name="recordbook_sport_unavailable">Sports: periods don’t match</string>
     <string name="recordbook_sport_error">Sports points didn’t load</string>
     <string name="recordbook_sport_no_period">The academic and sports semesters don’t match.</string>
-    <string name="recordbook_sport_retry_description">Sports points didn’t load.</string>
+    <string name="recordbook_sport_retry_description">Sports points didn’t load</string>
     <string name="subject_lessons_title">Upcoming classes</string>
     <string name="subject_lessons_unmatched">This subject isn’t on the schedule for the next four weeks.</string>
     <string name="subject_lessons_loading">Checking the schedule…</string>

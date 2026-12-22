@@ -128,19 +128,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Issued to CS students."
+            "value" : "Issued to CS students"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Её выдают студентам ВТ."
+            "value" : "Её выдают студентам ВТ"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ее выдаютъ студентамъ ВТ."
+            "value" : "Ее выдаютъ студентамъ ВТ"
           }
         }
       }

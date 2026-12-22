@@ -40,7 +40,7 @@
     <string name="my_contacts_empty_title">Контактов нет</string>
     <string name="my_contacts_social_unavailable">Соцсети здесь не показаны: их страница в ИСУ не прочиталась. Они меняются в ИСУ.</string>
     <string name="my_contacts_unreadable_title">ИСУ показала незнакомую страницу</string>
-    <string name="my_contacts_unreadable_description">Контакты можно изменить на сайте ИСУ.</string>
+    <string name="my_contacts_unreadable_description">Контакты можно изменить на сайте ИСУ</string>
     <string name="my_contacts_sign_in_title">ИСУ не открылась</string>
     <string name="my_contacts_sign_in_description">Войдите в ITMO.ID на этом телефоне, и контакты появятся здесь.</string>
     <string name="my_contacts_kind_email">Почта</string>

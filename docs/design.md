@@ -158,9 +158,9 @@ A list section of a contextual page (the subject page, the links sheet) is a
 heading over one connected group, not a card per row and not rows on the bare
 background:
 
-- The heading (the kit's `SectionHeading`): `titleSmall` in `primary`, 16 dp
-  in from the group's edge, 24 dp above (16 dp in a sheet, 8 dp for the first
-  one), 8 dp below; a heading for TalkBack.
+- The heading (the kit's `SectionHeader`): `titleMedium` in `onSurface`, 4 dp
+  in from the group's edge, 8 dp above on top of the list's own spacing, an
+  optional neutral count at the end; a heading for TalkBack.
 - The rows: one surface, `surfaceContainerLow` (the surface of schedule days;
   `surfaceContainerHigh` inside a sheet, which is itself `surfaceContainerLow`),
   2 dp apart; the first and the last row round 20 dp outside, every corner
@@ -169,10 +169,7 @@ background:
   `GroupPosition` (single, first, middle, last) on its `GroupSurface` and clips
   it, so a `clickable` after it ripples in the same shape. A row is at least
   56 dp high with 16 dp of content padding.
-- A sub-heading inside a section (a control group, the kit's
-  `SectionSubheading`) is `titleSmall` in `onSurface` with its value at the end
-  and starts a group of its own; a group right after another group without a
-  heading keeps 12 dp to it.
+- A group right after another group without a heading keeps 12 dp to it.
 - Own and others' items share the row style; an own one is told by a small
   `моя` badge (`secondaryContainer`), never by a different surface or
   outline. Others' links and reviews carry the one vote pill, like and dislike
@@ -230,7 +227,9 @@ through constraints, wrapping, font metrics and insets, never with a fixed heigh
 - A button may look smaller than 48 dp through insets; its touch area stays 48 dp.
 - Filled button for the strong primary action, tonal (`TonalButton`, the
   primary family) for an ordinary prominent action, outlined or text for
-  secondary and contextual ones.
+  secondary and contextual ones. An action that deletes, cancels or signs out is
+  outlined in the error colour (`ProgressButtonStyle.Danger`). At the foot of a
+  form the strong action stands last.
 - Every actionable icon has a localized `contentDescription`; decorative ones `@null`.
 - Selection is shown by a check or a container surface plus `selected` or
   `checkable` state for TalkBack, and the whole row is the target. A closed or
@@ -279,7 +278,7 @@ description and optional action: the kit's `ContentState` and
 `ContentStateLoading` (`ContentStateSize.Full` and `.Compact`).
 
 - Loading, content, empty and error occupy the same bounded area.
-- Empty has a title; a description only when the reason or the next step is
+- Empty has an icon and a title, an error the error icon; a description only when the reason or the next step is
   not obvious from it. An error is never shown as
   "nothing found"; an unknown value is never shown as zero.
 - Retry is a tonal action; a primary action leading out of an empty screen may be
@@ -378,23 +377,22 @@ drawing its own variant.
 | `ItmoNavigationBar`, `ItmoNavigationBarItem` | Root tabs: M3E's `ShortNavigationBar`, a label on every tab, the FILL 1 icon on the selected one; `compact` (a short window) 48 dp with the icons alone, each read with its label |
 | `ItmoNavigationRail`, `ItmoNavigationRailItem` | Root tabs on an expanded window (ADR 0045): M3E's collapsed `WideNavigationRail` on `surface`, the items centred along it, labelled as on the bar |
 | `ContentState`, `ContentStateLoading` | Full and compact loading, empty and error states with an optional action |
-| `Skeleton` | First load without a cache, list or cards |
+| `Skeleton` | First load without a cache: `List` for rows with an avatar or an icon, `Cards` for the rest; `padding = 0.dp` where the caller already pads its content |
 | `LoadingPulse` | A shown value that a slower source is about to replace |
 | `AppRefreshBox` | Pull-to-refresh that the user asked for |
 | `ProgressButton` | A button with its own progress, same size, second tap ignored |
 | `ItmoSwitch` | The shared switch for rows, permissions and standalone controls. The checked thumb uses a contrasting primary check. With no callback the row carries the toggle. |
 | `ItmoActivityIndicator` | A small inline wait that must not change its slot (a switch's slot, a row) |
-| `ButtonRow` | Two buttons side by side, stacked at full width when the labels do not fit |
-| `Pill` | The `моя` badge, a count, a status in its tone over a 12 % wash |
+| `ButtonRow` | Two buttons side by side in equal halves, stacked at full width when a label does not fit its half |
+| `Pill` | The `моя` badge, a count, a status in its tone over a 12 % wash; a neutral one keeps the full pill shape. The app's own statuses are lower-case (`моя`, `бета`, `на модерации`), a server's status is shown as the server wrote it |
 | `ToneDot` | The review tone dot, an empty slot until the tone arrives |
 | `Avatar` | A photo from the given URL through the host's image loader, initials otherwise: surname and given name by `personInitials`, from ITMO.ID's name parts when the caller passes `initials`; M3 Expressive's nine-sided cookie with the expressive switch, a circle otherwise |
 | `Modifier.connectedGroupItem`, `GroupPosition`, `GroupSurface` | A row of a connected group, drawn by its position, on a screen or in a sheet |
-| `SectionHeading`, `SectionSubheading` | The heading over a group; a sub-heading with its value |
 | `GroupActionRow` | The last row of a group that leads further |
 | `LinkRow`, `VotePill` | A link with its own badge; the one vote pill of links and reviews: like and dislike thumbs around the score, the own vote filled and in `primary`, only the score when voting is not allowed |
 | `DetailsHeader` | The head of every details sheet |
-| `SheetScaffold`, `SheetHandle` | A bottom sheet body: handle, header, one bounded content area (288 dp minimum where states switch), footer; `SheetClose(back = true)` draws a back arrow for a step inside the sheet |
-| `ConfirmDialog`, `ChoiceDialog`, `MultiChoiceDialog`, `ReportDialog` | A confirmation, a single choice, several choices with `Готово`, reporting a review or a link |
+| `SheetScaffold`, `SheetHandle` | A bottom sheet body: handle, header (the title centred on the line of the close button), one bounded content area (288 dp minimum where states switch), footer; `SheetClose(back = true)` draws a back arrow for a step inside the sheet |
+| `ConfirmDialog`, `ChoiceDialog`, `MultiChoiceDialog`, `ReportDialog` | A confirmation (`danger` puts the confirming action in the error colour: deleting, signing out, cancelling), a single choice, several choices with `Готово`, reporting a review or a link |
 | `InfoDialog` | A message with one button |
 | `ItmoMenu`, `ItmoMenuGroup`, `ItmoMenuItem` | The one Android menu anchored to its parent, for actions and pickers: groups with separators and an optional label, two-line items with supporting text and Material's 12 dp around them, the current choice checked, destructive items in the error colour; no screen draws `DropdownMenu` itself |
 | `ScoreRing` | The sport score ring |
@@ -533,7 +531,7 @@ one, otherwise from [Shared components](#shared-components).
 
 | Component | Use |
 |---|---|
-| `Tone`, `container()`, `onContainer()` | The semantic colour of a pill, tile or card: `Neutral`, `Primary`, `Tertiary`, `Success`, `Warning`, `Error`. The word carries the meaning |
+| `Tone`, `container()`, `onContainer()` | The semantic colour of a pill, tile or card: `Neutral`, `Primary`, `Tertiary`, `Success`, `Warning`, `Error`; a neutral fill inside a sheet is a tint of the text colour, so a tile or a pill stays visible on the sheet's cards. The word carries the meaning |
 | `LocalOnSheet`, `cardSurface()` | True inside a `SheetScaffold`: cards and groups step one surface up |
 | `ItmoRootScreen`, `HeaderAction` | A tab root with the static root header (optionally a title menu, `Сентябрь ▾`) and an optional FAB; the body is clipped at the header's edge, so nothing scrolled shows above it; the content capped on a wide window ([Wide windows](#wide-windows)); on a short window a 48 dp header that scrolls away ([Short windows](#short-windows)); an icon action with an optional badge |
 | `ItmoDetailScreen` | A pushed screen: back, the title (`titleMedium`) and its quiet subtitle as one paragraph that wraps in full, actions; static; the content capped as on a root |
@@ -544,10 +542,11 @@ one, otherwise from [Shared components](#shared-components).
 | `CompactButton`, `CompactButtonRow`, `IconTileButton` (`kit/CompactActions.kt`; iOS `ItmoCompactButtonStyle`, `ItmoCompactButtonRow`, `ItmoIconTileButton`) | The dense actions of the person card only. A button that is 36 dp to the eye inside a 48 dp target, filled for the one strong action, else tonal, one line of `labelLarge` with an optional 18 dp icon; the row gives one or two of them equal halves and stacks them at full width when a label does not fit its half, so no label is cut at 320 dp with a large font. An icon-only link: a 40 dp neutral `IconTile` inside a 48 dp target, named for a screen reader, with an optional long press action. This bends two rules on purpose: the button is lower than Material's 40 dp and a link has no caption. The owner accepted the denser card (design lab `profile-2026-12`, take 3); it stays an exception, so other screens keep `ButtonRow`, `TonalButton` and captioned rows. A third rule bends on the same card only: a contact line of its facts copies on a tap and is as dense as a plain fact, so its target is the line and half of the 8 dp gap on each side (28 dp for one line) instead of 48 dp, since a 48 dp row made the contacts twice as tall as the facts beside them; each line still is one button named with its value for a screen reader. The row `Ещё 2 контакта` that opens the contacts beyond the first is such a line too. The card's screenshot previews that show such lines run ATF without `TouchTargetSizeCheck` (`denseTouchTargetExemptions` in `SocialScreenshotTest`), its screen tests skip the lines by their tag (`assertTouchTargets(except = ...)`); every other target of the card stays 48 dp |
 | `RowIconButton`, `AdaptiveListRow` (`kit/RowActions.kt`; iOS `ItmoRowIconButton`, `ItmoActionsRow`, `ItmoRowButton`, `ItmoStatusRow` in `ItmoRowActions.swift`) | The rows of Профиль that act without being opened. `RowIconButton`: a 36 dp circle (`surfaceContainerHighest`, an 18 dp icon, `primary` with `accent`) inside a 48 dp target, a separate element with its own name for a screen reader; the circles stand 12 dp apart because the targets do not overlap. `AdaptiveListRow`: a `ListRow` whose end holds a badge, a status (`bodyMedium`, up to 160 dp), a row of such buttons or a `SmallButton`, and a chevron; they stay beside the title while its longest word fits, otherwise the status becomes a line under the title and the buttons a line under that, so nothing is cut at 320 dp with font scale 1.3 (iOS decides by whether the title, and in `ItmoStatusRow` the status too, fits on one line). The row itself stays one target beside its buttons. This bends three rules on purpose: several targets in one row, buttons lower than 40 dp, and a screen of groups without section headings or subtitles. The owner accepted the denser Профиль (design lab `profile-2026-12`, take 3); it stays an exception, so other screens keep `ListRow` with one target and headed sections |
 | `ItmoTheme.progressTrack` | The track of every progress bar, meter, scale and ring (`ItmoWavyProgress`, `GradeScale`, `ScoreRing`, `PointsMeter`, the score rows): the surrounding content colour (the card's "on" colour, `onBackground` on the screen) at alpha 0.16, a groove in the container's hue in light and dark |
+| `ItmoTheme.quietContent` | The quiet text of a component that stands on a plain surface and on a tonal card alike (`GradeScale`, the caption of the sport ring, `SwitchListRow`): `onSurfaceVariant` on a surface, the container's own "on" colour on a tone |
 | `ItmoCard`, `IconTile` | One topic per card (`cardContent`), a tonal card (`wash` for a 12 % wash of the tone over the card's surface: marked among its neighbours, not louder than them, as the AI card of the sheet's total), the one hero (`cardHero`), with `onClick` (and its `onClickLabel` for TalkBack) a target as a whole; an icon in a tone's tile |
 | `StatusPill`, `PillSpec` | `идёт`, `далее`, `изменена`, `отменена`, `очередь 2 из 5`, `записаны`, `онлайн`; `solid` for `идёт` |
 | `SegmentedChoice` | The one choice pattern for two to four options and in-screen tabs: connected toggle buttons, a check on the chosen one up to three options. With `fitLabels`, drop the check and share width by label length before scrolling |
-| `ExpandableGroup`, `ExpandableRow` | Connected rows or inline details under one heading. Show the count or value before the rotating chevron, announce the expanded state, and snap when motion is reduced |
+| `ExpandableGroup`, `ExpandableRow` | Connected rows or inline details under one heading. Show the count or value before the rotating chevron, announce the expanded state, and snap when motion is reduced. In an `ExpandableRow` the value leads (`titleMedium`), as in a payment row |
 | `ListGroup`, `ListRow`, `SwitchListRow`, `PersonListRow`, `ListGroupNote` | Connected groups of rows: icon tile or avatar, title (cut after a few lines when asked; in `titleMedium` for a row that heads the rows under it, a folding category of `Новая заявка`), subtitle, lines below it, count, value, accessory, chevron, destructive, an optional long press action (`onLongClick`, named by `onLongClickLabel`); a switch row; a person with a 40 dp avatar, the one row for people in every list; a caption |
 | `ValueRow`, `ValueRowButton`, `HiddenValue` | A row of a group that shows a value to read or copy (the logins and passwords of the Wi-Fi and VT account sheets): the label over the value, icon buttons at the end (show, hide, copy); a hidden value is the same eight dots and is not read out |
 | `GateCard`, `ActionCard`, `LockNote`, `StaleContent` | Gated (what, why, one fix), worth doing (its button can show its own progress), locked without a fix, cached data at full contrast under a history icon and its date; empty and error stay `ContentState` |
@@ -556,7 +555,7 @@ one, otherwise from [Shared components](#shared-components).
 | `toLessonView`, `toTimelineRows`, `lessonTypeAccent` | The shared lesson presentation (`core/lesson`) drawn by the kit: texts resolved, pills toned (`идёт` and `через 15 мин` solid `Primary`, `далее` `Neutral`, `изменена` and `очередь` `Warning`, `отменена` `Error`, `записаны` `Success`, `онлайн` `Neutral` with the camera), lesson types coloured |
 | `SectionHeader`, `TextTile` | A section's title with a neutral count at the end; a short text (`+9`) in a tone's tile, the size of an `IconTile` |
 | `ValueWithSource`, `PointsMeter`, `SportRing`, `Tone.ink()` | A row's number over its quiet source (`БАРС`, `My ITMO`, `таблица`; a warning colour when stale, tappable to its sources); points over a 0-100 bar in a tone; the sport points in a small ring of visits and bonus; text in a tone on a plain surface |
-| `SearchField`, `FilterChips`, `ChipSpec`, `OccupancyBar` | The search of a list as a pill with a clear button and a trailing action with a badge (more filters); filter chips in a sideways row or wrapped; places taken as a bar (88 dp, down to 44 dp in a tight row; the text never wraps) and `22 из 24` in a tone |
+| `SearchField`, `FilterChips`, `ItmoFilterChip`, `ChipSpec`, `OccupancyBar` | The search of a list as a pill with a clear button and a trailing action with a badge (more filters); filter chips in a sideways row or wrapped, a chosen one a check on `primaryContainer` (`ItmoFilterChip`, also the one chip of the editors); places taken as a bar (88 dp, down to 44 dp in a tight row; the text never wraps) and `22 из 24` in a tone |
 | `WeekStrip`, `WeekStripDay` | Past weekday/date labels are dimmed on both platforms; today and the selected day (including a past selection) keep full emphasis. One week as seven targets: weekday, date, up to five dots per day in lesson start order (with the lesson type colours in Schedule), today in `primary`, the chosen day on a `primary` indicator that slides on the scheme's default spatial spring while the colours crossfade (a week gaining or losing the choice fades it in place; snaps under reduced motion); a pager of these pages by weeks |
 
 ## Expressive components

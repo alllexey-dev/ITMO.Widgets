@@ -47,7 +47,8 @@ import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.HeaderAction
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoRootScreen
@@ -77,6 +78,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.schedule_return_to_mine
 import dev.alllexey.itmowidgets.shared.compose.strings.schedule_today
 import dev.alllexey.itmowidgets.shared.compose.strings.schedule_today_pill
 import dev.alllexey.itmowidgets.shared.designsystem.ic_arrow_upward
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.designsystem.ic_event_available
 import dev.alllexey.itmowidgets.shared.designsystem.ic_group
 import dev.alllexey.itmowidgets.shared.designsystem.ic_star_shine
@@ -230,12 +232,13 @@ private fun Body(
         HorizontalDivider(color = ItmoTheme.colorScheme.outlineVariant)
         Box(Modifier.weight(1f).contentColumn()) {
             when (val body = state.body) {
-                ScheduleFeedBody.Loading -> ContentStateLoading(Modifier.testTag(ScheduleFeedTestTags.LOADING))
+                ScheduleFeedBody.Loading -> Skeleton(SkeletonStyle.Cards, Modifier.testTag(ScheduleFeedTestTags.LOADING))
                 is ScheduleFeedBody.Failed -> AppRefreshBox(state.refreshing, actions.onRetry, Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         ContentState(
                             title = stringResource(Res.string.common_load_error_title),
                             modifier = Modifier.testTag(ScheduleFeedTestTags.ERROR),
+                            icon = painterResource(KitRes.drawable.ic_error),
                             description = body.error.toUiText().asString(),
                             action = ContentStateAction(stringResource(Res.string.common_retry), actions.onRetry),
                         )

@@ -37,6 +37,7 @@ import dev.alllexey.itmowidgets.feature.seaccount.presentation.SeAccountUiState
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_content_copy
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.designsystem.ic_key
 import dev.alllexey.itmowidgets.shared.designsystem.ic_visibility
 import dev.alllexey.itmowidgets.shared.designsystem.ic_visibility_off
@@ -175,6 +176,7 @@ private fun Status(status: SeAccountStatus, actions: SeAccountActions) {
             text(CoreStrings.common_load_error_title),
             modifier,
             ContentStateSize.Compact,
+            icon = painterResource(Res.drawable.ic_error),
             description = status.error.toUiText().asString(),
             action = ContentStateAction(text(CoreStrings.common_retry), actions.onRetry),
         )

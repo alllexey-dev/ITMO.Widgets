@@ -34,6 +34,8 @@ import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import dev.alllexey.itmowidgets.core.text.personInitials
+import dev.alllexey.itmowidgets.designsystem.kit.LocalOnSheet
+import dev.alllexey.itmowidgets.designsystem.kit.neutralContainer
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 
 /**
@@ -67,7 +69,7 @@ fun Avatar(
         modifier
             .size(size)
             .clip(if (ItmoTheme.expressive) MaterialShapes.Cookie9Sided.toShape() else CircleShape)
-            .background(ItmoTheme.colorScheme.surfaceVariant)
+            .background(if (LocalOnSheet.current) neutralContainer() else ItmoTheme.colorScheme.surfaceVariant)
             .then(described),
         contentAlignment = Alignment.Center,
     ) {

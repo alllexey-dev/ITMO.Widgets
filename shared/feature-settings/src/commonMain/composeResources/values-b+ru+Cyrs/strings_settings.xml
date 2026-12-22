@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_home_pass_title">Показывать кнопку подорожной</string>
-    <string name="settings_home_pass_description">Окошечко и быстрыя команды подорожной останутся доступны.</string>
+    <string name="settings_home_pass_description">Окошечко и быстрыя команды подорожной останутся доступны</string>
     <string name="settings_group_accounts">Учетныя записи</string>
     <string name="settings_group_widgets">Окошечки</string>
     <string name="settings_sections_title">Отдѣлы</string>
@@ -28,10 +28,10 @@
     <string name="settings_group_schedule">Росписаніе</string>
     <string name="settings_home_card_schedule_changes_title">Измѣненія въ росписаніи</string>
     <string name="settings_schedule_sport_auto_sign_title">Самозапись на гимнастику</string>
-    <string name="settings_schedule_sport_auto_sign_description">Показывать ожиданіе записи въ своемъ росписаніи и окошечкахъ.</string>
+    <string name="settings_schedule_sport_auto_sign_description">Показывать ожиданіе записи въ своемъ росписаніи и окошечкахъ</string>
     <string name="settings_schedule_room_bookings_title">Заказы аудиторій</string>
-    <string name="settings_schedule_room_bookings_description">Показывать свои заказы въ своемъ росписаніи и окошечкахъ.</string>
-    <string name="settings_schedule_footer">Для самозаписи потребно подключеніе къ ITMO.Widgets.</string>
+    <string name="settings_schedule_room_bookings_description">Показывать свои заказы въ своемъ росписаніи и окошечкахъ</string>
+    <string name="settings_schedule_footer">Для самозаписи потребно подключеніе къ ITMO.Widgets</string>
     <string name="settings_version_title">Изданіе</string>
     <string name="settings_version_own_build">самодѣльное изданіе</string>
     <string name="settings_version_copied">Изданіе переписано</string>
@@ -44,7 +44,7 @@
     <string name="settings_licenses_license">Лицензія</string>
     <string name="settings_diagnostics_title">Журналъ оплошностей</string>
     <string name="diagnostics_title">Журналъ оплошностей</string>
-    <string name="diagnostics_description">Хранится лишь на аппаратѣ.</string>
+    <string name="diagnostics_description">Хранится лишь на аппаратѣ</string>
     <string name="diagnostics_copy">Переписать</string>
     <string name="diagnostics_copied">Журналъ переписанъ</string>
     <string name="diagnostics_clear_confirm_title">Очистить журналъ?</string>
@@ -54,7 +54,7 @@
     <string name="diagnostics_level_error">Оплошность</string>
     <string name="diagnostics_level_crash">Паденіе</string>
     <string name="settings_background_work_title">Работа въ фонѣ</string>
-    <string name="background_work_hint">Разрѣшите работу безъ ограниченій.</string>
+    <string name="background_work_hint">Разрѣшите работу безъ ограниченій</string>
     <string name="background_work_dialog_message">Дабы провѣрки поспѣвали вовремя, разрѣшите приложенію работу безъ ограниченій.</string>
     <string name="background_work_allow">Разрѣшить</string>
     <string name="background_work_later">Не нынѣ</string>
@@ -65,9 +65,9 @@
     <string name="settings_restart_onboarding_title">Паки пройти первоначальную настройку</string>
     <string name="settings_restart_onboarding_description">Возможности, разрѣшенія и подключеніе</string>
     <string name="settings_calendar_sync_title">Синхронизація съ календаремъ</string>
-    <string name="settings_calendar_sync_description">Пары на 4 седмицы впередъ въ системномъ календарѣ телефоннаго аппарата.</string>
-    <string name="settings_calendar_sync_no_permission">Выключена: нѣтъ доступа къ календарю.</string>
-    <string name="settings_calendar_sync_calendar_missing">Выключена: календарь изничтоженъ.</string>
+    <string name="settings_calendar_sync_description">Пары на 4 седмицы впередъ въ системномъ календарѣ телефоннаго аппарата</string>
+    <string name="settings_calendar_sync_no_permission">Выключена: нѣтъ доступа къ календарю</string>
+    <string name="settings_calendar_sync_calendar_missing">Выключена: календарь изничтоженъ</string>
     <string name="settings_ics_export_title">Выгрузить въ .ics</string>
     <string name="settings_ics_export_description">Файлъ съ парами за избранный срокъ</string>
     <string name="calendar_access_title">Доступъ къ календарю</string>
@@ -155,8 +155,8 @@
     <string name="connection_delete_text">Съ вычислительной машины, безвозвратно</string>
     <string name="connection_delete_note">Изничтоженіе подтверждается входомъ въ ИТМО. Свѣдѣній ИТМО сіе не затронетъ.</string>
     <string name="notifications_title">Извѣщенія</string>
-    <string name="notifications_subtitle_denied">воспрещены въ аппаратѣ</string>
-    <string name="notifications_subtitle_count">включено %1$d изъ %2$d</string>
+    <string name="notifications_subtitle_denied">Воспрещены въ аппаратѣ</string>
+    <string name="notifications_subtitle_count">Включено %1$d изъ %2$d</string>
     <string name="notifications_gate_title">Извѣщенія воспрещены</string>
     <string name="notifications_gate_text">Система не даетъ ихъ показывать.</string>
     <string name="notifications_channels_title">Часть извѣщеній выключена</string>
@@ -188,7 +188,7 @@
     <string name="settings_widget_list_title">Списокъ паръ</string>
     <string name="settings_widget_list_description">Пары дня по порядку, какъ встарь</string>
     <string name="settings_widget_list_note">Сей уставъ общій съ «Росписаніемъ на день».</string>
-    <string name="settings_widget_beta">Проба</string>
+    <string name="settings_widget_beta">проба</string>
     <string name="settings_widget_sport_title">Гимнастика</string>
     <string name="settings_widget_pass_title">Подорожная</string>
     <string name="settings_widget_pass_description">Подъ завѣсой</string>

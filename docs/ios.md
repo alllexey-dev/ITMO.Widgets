@@ -405,7 +405,7 @@ The widget extension reads App Group files on each timeline request and makes no
   turns back) and adds an entry at `until`. Each tap reloads the timeline, a small part of the daily budget.
 - Sport widget (`Extensions/Widgets/Sport/`, medium and small): the score ring, the remaining points and the nearest
   bookings or queues from sport-widget-v1.json.
-- The picker names of the next-lesson, day, cards and sport widgets end in `(бета)` (`widget_*_name`), as the gallery's `Бета`
+- The picker names of the next-lesson, day, cards and sport widgets end in `(бета)` (`widget_*_name`), as the gallery's `бета`
   pills.
 - The pass widget and the pass Control (`Extensions/Widgets/Controls/`) are titled `settings_widget_pass_title`; the
   Control opens the pass sheet through `OpenRouteIntent`.

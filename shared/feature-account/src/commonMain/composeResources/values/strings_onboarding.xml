@@ -22,5 +22,5 @@
     <string name="onboarding_connection_consent">Нажимая «Подключить», вы соглашаетесь на хранение этих данных. Удалить их можно в настройках.</string>
     <string name="onboarding_connection_connect">Подключить</string>
     <string name="onboarding_connection_not_now">Не сейчас</string>
-    <string name="onboarding_connection_connected">Подключено</string>
+    <string name="onboarding_connection_connected">подключено</string>
 </resources>

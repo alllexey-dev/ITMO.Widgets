@@ -87,6 +87,7 @@ struct ConnectionDataContent: View {
                     ItmoRow(
                         title: AppStrings.string(state.connected ? "connection_stored_on" : "connection_stored_off"),
                         symbol: .folder,
+                        tone: .neutral,
                         chevron: true,
                         action: actions.storedData
                     )
@@ -145,17 +146,20 @@ struct ConnectionDataContent: View {
                 ItmoRow(
                     title: AppStrings.string("connection_friends"),
                     subtitle: AppStrings.string("connection_friends_text"),
-                    symbol: .group
+                    symbol: .group,
+                    tone: .neutral
                 )
                 ItmoRow(
                     title: AppStrings.string("connection_queue"),
                     subtitle: AppStrings.string("connection_queue_text"),
-                    symbol: .sprint
+                    symbol: .sprint,
+                    tone: .neutral
                 )
                 ItmoRow(
                     title: AppStrings.string("connection_links"),
                     subtitle: AppStrings.string("connection_links_off"),
-                    symbol: .link
+                    symbol: .link,
+                    tone: .neutral
                 )
             }
         }
@@ -205,7 +209,7 @@ struct ConnectionDataContent: View {
         case .birthday: (.cake, "connection_audience_birthday")
         }
         return HStack(spacing: ItmoSpacing.content) {
-            ItmoRowIcon(symbol: symbol)
+            ItmoRowIcon(symbol: symbol, tone: .neutral)
             Text(verbatim: AppStrings.string(key)).font(.itmo(.bodyLarge))
             Spacer(minLength: ItmoSpacing.compact)
             Menu {

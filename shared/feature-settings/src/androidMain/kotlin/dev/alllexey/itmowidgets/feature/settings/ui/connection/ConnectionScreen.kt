@@ -124,6 +124,7 @@ fun ConnectionScreen(
                             text(if (state.connected) SettingsStrings.connection_stored_on else SettingsStrings.connection_stored_off),
                             Modifier.testTag(ConnectionTags.STORED),
                             icon = painterResource(Res.drawable.ic_folder),
+                            iconTone = Tone.Neutral,
                             chevron = true,
                             onClick = { stored = true },
                         )
@@ -205,6 +206,7 @@ private fun Gives() {
                 text(SettingsStrings.connection_friends),
                 subtitle = text(SettingsStrings.connection_friends_text),
                 icon = painterResource(Res.drawable.ic_group),
+                iconTone = Tone.Neutral,
             )
         }
         item {
@@ -212,6 +214,7 @@ private fun Gives() {
                 text(SettingsStrings.connection_queue),
                 subtitle = text(SettingsStrings.connection_queue_text),
                 icon = painterResource(Res.drawable.ic_sprint),
+                iconTone = Tone.Neutral,
             )
         }
         item {
@@ -219,6 +222,7 @@ private fun Gives() {
                 text(SettingsStrings.connection_links),
                 subtitle = text(SettingsStrings.connection_links_off),
                 icon = painterResource(Res.drawable.ic_link),
+                iconTone = Tone.Neutral,
             )
         }
     }
@@ -273,6 +277,7 @@ private fun AudienceRow(topic: PrivacyTopic, value: SharingVisibility?, enabled:
             text(title),
             Modifier.testTag("${ConnectionTags.AUDIENCES}_${topic.name.lowercase()}"),
             icon = painterResource(icon),
+            iconTone = Tone.Neutral,
             trailing = value?.label() ?: text(SettingsStrings.connection_audience_unset),
             chevron = true,
             onClick = { if (enabled) menu = true },
@@ -326,7 +331,7 @@ internal fun StoredDataContent(connected: Boolean, onSource: () -> Unit, onDismi
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = ItmoTheme.spacing.section)
+                .padding(horizontal = ItmoTheme.spacing.screenMargin)
                 .padding(bottom = ItmoTheme.spacing.section),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {

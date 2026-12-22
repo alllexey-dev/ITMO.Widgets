@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.finances.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,13 +12,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.text.ContractList
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ContractSections
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
@@ -71,7 +74,7 @@ fun TuitionScreen(
                     ),
                 ) {
                     when (val content = state.content) {
-                        TuitionContent.Loading -> ContentStateLoading()
+                        TuitionContent.Loading -> Skeleton(SkeletonStyle.Cards, padding = 0.dp)
                         is TuitionContent.Failed -> ContentState(
                             text(CoreStrings.common_load_error_title),
                             icon = painterResource(Res.drawable.ic_error),
@@ -101,7 +104,7 @@ fun TuitionScreen(
 
 @Composable
 private fun Contracts(contracts: ContractList, actions: TuitionActions) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content)) {
         ContractSections(contracts, onPay = actions.onPay, onTogglePastYears = actions.onTogglePastYears)
     }
 }

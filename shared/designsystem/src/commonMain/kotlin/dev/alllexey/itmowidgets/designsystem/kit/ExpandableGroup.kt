@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -39,7 +40,10 @@ fun ExpandableGroup(
     }
 }
 
-/** A disclosure inside a connected group, for details that belong to one row, not separate list items. */
+/**
+ * A disclosure inside a connected group, for details that belong to one row, not separate list items. The value leads,
+ * as in a payment's row: [trailing] is emphasized and the title is not.
+ */
 @Composable
 fun ExpandableRow(
     title: String,
@@ -51,7 +55,7 @@ fun ExpandableRow(
     content: @Composable () -> Unit,
 ) {
     Column(Modifier.animateExpansion()) {
-        ExpansionHeader(title, expanded, stateDescription, onToggle, modifier, trailing, Int.MAX_VALUE)
+        ExpansionHeader(title, expanded, stateDescription, onToggle, modifier, trailing, Int.MAX_VALUE, valueLeads = true)
         if (expanded) content()
     }
 }
@@ -69,6 +73,7 @@ private fun ExpansionHeader(
     modifier: Modifier,
     trailing: String?,
     titleMaxLines: Int,
+    valueLeads: Boolean = false,
 ) {
     val turn by animateFloatAsState(
         if (expanded) 180f else 0f,
@@ -81,8 +86,11 @@ private fun ExpansionHeader(
             heading()
             stateDescription = state
         },
-        trailing = trailing,
+        trailing = trailing.takeUnless { valueLeads },
         accessory = {
+            if (valueLeads && trailing != null) {
+                Text(trailing, color = ItmoTheme.colorScheme.onSurface, style = ItmoTheme.typography.titleMedium)
+            }
             Icon(
                 painterResource(Res.drawable.ic_expand_more),
                 contentDescription = null,
@@ -92,6 +100,6 @@ private fun ExpansionHeader(
         },
         onClick = onToggle,
         titleMaxLines = titleMaxLines,
-        titleEmphasized = true,
+        titleEmphasized = !valueLeads,
     )
 }

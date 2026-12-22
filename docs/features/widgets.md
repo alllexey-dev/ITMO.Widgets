@@ -5,7 +5,7 @@ gallery](../settings.md#widgets-gallery).
 
 Six home-screen widgets: the next lesson (`Пара`, small and medium), the day (`Расписание на день`, large), the
 cards (`Карточки`, Android 4 x 2 to 4 x 4, iOS medium and large) and sport (`Спорт`, small and medium), labelled beta (`(бета)` in the
-picker names, a `Бета` pill in the gallery); the classic list `Список пар` of 2.2; and the QR pass (Android resizable from 100 x 100 dp, iOS small, medium and large). From Android 12 each declares its default cells (`targetCellWidth`/`Height`: the cards and the day 4 x 4, the next lesson, the list and sport 4 x 2, the QR pass 2 x 2) and, so a wide launcher grid does not stretch it, a largest width (`maxResizeWidth`, 640 dp, the content column's). Android draws them as RemoteViews (ADR 0027) from
+picker names, a `бета` pill in the gallery); the classic list `Список пар` of 2.2; and the QR pass (Android resizable from 100 x 100 dp, iOS small, medium and large). From Android 12 each declares its default cells (`targetCellWidth`/`Height`: the cards and the day 4 x 4, the next lesson, the list and sport 4 x 2, the QR pass 2 x 2) and, so a wide launcher grid does not stretch it, a largest width (`maxResizeWidth`, 640 dp, the content column's). Android draws them as RemoteViews (ADR 0027) from
 WorkManager workers and alarms; the app never registers a widget host. iOS draws them in WidgetKit from App Group
 timelines ([iOS widgets](../ios.md#widgets)).
 

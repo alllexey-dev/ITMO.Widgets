@@ -44,7 +44,7 @@ object ContractTestTags {
 /**
  * The current Договоры, each with its balance, `Оплатить` ([onPay]) while something is left to pay and its Платежи,
  * then `Прошлые годы`, unfolded by [onTogglePastYears], which tells a screen reader whether it is unfolded. Laid out in
- * the caller's column.
+ * the caller's column, whose items stand 12 dp apart (`ItmoTheme.spacing.content`).
  */
 @Composable
 fun ContractSections(list: ContractList, onPay: () -> Unit, onTogglePastYears: () -> Unit) {

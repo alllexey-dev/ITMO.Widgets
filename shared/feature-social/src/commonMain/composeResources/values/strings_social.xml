@@ -108,9 +108,9 @@
     <string name="teacher_review_write">Написать</string>
     <string name="teacher_review_mine_badge">мой</string>
     <string name="teacher_review_anonymous">Анонимный отзыв</string>
-    <string name="teacher_review_status_pending">На проверке</string>
-    <string name="teacher_review_status_rejected">Отклонён</string>
-    <string name="teacher_review_status_hidden">Скрыт</string>
+    <string name="teacher_review_status_pending">на проверке</string>
+    <string name="teacher_review_status_rejected">отклонён</string>
+    <string name="teacher_review_status_hidden">скрыт</string>
     <string name="teacher_review_reason">Причина: %1$s</string>
     <string name="teacher_review_verified">Вёл у автора</string>
     <string name="teacher_review_verified_mine">Вёл у вас</string>

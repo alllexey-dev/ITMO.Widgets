@@ -45,7 +45,6 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_person
 import dev.alllexey.itmowidgets.shared.designsystem.ic_school
 import dev.alllexey.itmowidgets.shared.designsystem.ic_smartphone
 import dev.alllexey.itmowidgets.shared.designsystem.ic_star
-import dev.alllexey.itmowidgets.shared.designsystem.ic_thumb_up
 import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
 import org.jetbrains.compose.resources.painterResource
 
@@ -150,6 +149,7 @@ fun AccountDeletionScreen(state: AccountDeletionUiState, actions: AccountDeletio
             onConfirm = actions.onConfirm,
             onDismiss = actions.onDismissConfirm,
             text = text(AccountStrings.delete_confirm_text),
+            danger = true,
         )
         AccountDeletionStep.About, AccountDeletionStep.Deleted -> Unit
     }
@@ -173,7 +173,7 @@ private fun About(state: AccountDeletionUiState, actions: AccountDeletionActions
     SectionHeader(text(AccountStrings.delete_section_kept))
     Facts(
         Fact(AccountStrings.delete_reviews, AccountStrings.delete_reviews_text, painterResource(Res.drawable.ic_star)),
-        Fact(AccountStrings.delete_links, AccountStrings.delete_links_text, painterResource(Res.drawable.ic_thumb_up)),
+        Fact(AccountStrings.delete_links, AccountStrings.delete_links_text, painterResource(Res.drawable.ic_link)),
         Fact(AccountStrings.delete_moderation, AccountStrings.delete_moderation_text, painterResource(Res.drawable.ic_flag)),
     )
     ListGroupNote(text(AccountStrings.delete_kept_note))

@@ -6,6 +6,18 @@ publication or deployment.
 
 ## Unreleased
 
+- Android design clean-up after a pass over every screen: sheet titles sit on the line of the close button, sheets share
+  16 dp sides, two buttons in a row are equal halves, the chosen filter chip is in the app's accent everywhere, neutral
+  tiles, avatars and pills stay visible on a sheet's cards, quiet text on a coloured card is readable, sections have one
+  kind of heading. Screens that opened with a spinner show the skeleton; empty and failed states have their icon.
+  An action that deletes, signs out or cancels is red, and so is its confirmation; at the foot of a form the main button
+  is the last one. A request's sheet is titled with the request's name.
+  The warning of `Устройства` in Профиль has the warning colour, `Принять` is the filled button in people search too,
+  payout amounts are as strong as in `Оплата обучения`, and past years of `Стипендия` no longer repeat each month above
+  its only payout ([docs](docs/design.md)).
+- On Android and iOS: a withdrawn request's pill is neutral, not green; the app's own statuses are lower-case (`оплачен`,
+  `на проверке`, `бета`); one-sentence hints have no full stop; the site is `My ITMO` in the booking texts too. On iOS
+  the icons of the `Сервер ITMO.Widgets` settings are on neutral tiles, as in the other settings.
 - Added an isolated [Android debug screen](docs/features/debug.md#one-day-coach-booking-check)
   to test consent and outcomes for a single coach booking. It is not connected to a live calendar.
 - Профиль and Заявки и справки exclude rejected requests listed as `Обработана` from the count in work.

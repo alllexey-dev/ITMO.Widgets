@@ -9,7 +9,7 @@
     <string name="dormitory_queue_place">Мѣсто въ очереди: %1$d</string>
     <string name="dormitory_queue_text">Когда подойдетъ очередь, ИТМО предоставитъ мѣсто</string>
     <string name="dormitory_place_offered_text">Изберите число заселенія въ My ITMO: время на выборъ ограничено</string>
-    <string name="dormitory_date_chosen_text">Число избрано. Предъ заселеніемъ ИТМО долженъ подтвердить документы</string>
+    <string name="dormitory_date_chosen_text">Предъ заселеніемъ ИТМО долженъ подтвердить документы</string>
     <string name="dormitory_settled_text">Вы живете въ общежитіи ИТМО</string>
     <string name="dormitory_unknown_text">Подробности — въ My ITMO</string>
     <string name="dormitory_place_offered_seen">Приложеніе видитъ сей этапъ съ %1$s</string>

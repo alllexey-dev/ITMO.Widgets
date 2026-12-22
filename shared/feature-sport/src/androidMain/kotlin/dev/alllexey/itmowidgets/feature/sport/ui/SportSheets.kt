@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -37,6 +36,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import dev.alllexey.itmowidgets.core.reviews.TeacherLevel
 import dev.alllexey.itmowidgets.core.text.asString
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
 import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
 import dev.alllexey.itmowidgets.designsystem.components.dialogs.InfoDialog
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetClose
@@ -151,7 +152,7 @@ fun SportFiltersSheetContent(filters: SportFiltersUi, actions: SportFiltersActio
         close = SheetClose(text(CoreStrings.common_close), actions.onClose),
     ) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.section),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             SectionHeader(text(SportStrings.sport_filter_type))
@@ -216,6 +217,7 @@ internal fun SportPromptSheet(prompt: SportPrompt, actions: SportPromptActions) 
             onConfirm = { actions.onConfirm(false) },
             onDismiss = actions.onDismiss,
             text = prompt.message.asString(),
+            danger = true,
         )
         is SportPrompt.Info -> InfoDialog(null, prompt.message.asString(), text(SportStrings.common_ok), actions.onDismiss)
     }
@@ -234,7 +236,7 @@ fun SportJoinSheetContent(prompt: SportPrompt.Join, actions: SportPromptActions,
         close = SheetClose(text(CoreStrings.common_close), actions.onDismiss),
     ) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.section),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             Column {
@@ -295,7 +297,7 @@ fun SportDebtSheetContent(sheet: SportDebtSheetUi, onClose: () -> Unit, modifier
         close = SheetClose(text(CoreStrings.common_close), onClose),
     ) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.section),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             Text(sheet.points.asString(), color = Tone.Error.ink(), style = ItmoTheme.typography.titleMedium)
@@ -314,6 +316,7 @@ internal fun SportCancelDialog(prompt: SportCancelPrompt, onConfirm: () -> Unit,
         onConfirm = onConfirm,
         onDismiss = onDismiss,
         text = prompt.message.asString(),
+        danger = true,
     )
 }
 
@@ -377,7 +380,7 @@ fun SportLessonSheetContent(
         close = SheetClose(text(CoreStrings.common_close), actions.onClose),
     ) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.section),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related)) {
@@ -391,12 +394,13 @@ fun SportLessonSheetContent(
             sheet.clash?.let { ClashWarning(it.asString()) }
             sheet.action?.let { button ->
                 if (button.destructive) {
-                    OutlinedButton(
+                    ProgressButton(
+                        button.label.asString(),
                         onClick = { actions.onAction(button.action) },
                         modifier = Modifier.fillMaxWidth().testTag(SportSheetTags.LESSON_ACTION),
+                        style = ProgressButtonStyle.Danger,
                         enabled = button.enabled,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ItmoTheme.colorScheme.error),
-                    ) { Text(button.label.asString()) }
+                    )
                 } else {
                     Button(onClick = { actions.onAction(button.action) }, modifier = Modifier.fillMaxWidth().testTag(SportSheetTags.LESSON_ACTION), enabled = button.enabled) {
                         Text(button.label.asString())

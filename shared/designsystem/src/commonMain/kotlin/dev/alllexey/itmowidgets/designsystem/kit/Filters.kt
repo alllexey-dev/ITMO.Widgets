@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -45,6 +46,40 @@ import org.jetbrains.compose.resources.painterResource
 data class ChipSpec(val label: String, val selected: Boolean, val count: Int? = null)
 
 /**
+ * One chip of a set: [label], an optional [count] after it and, before it, the chip's own [icon] or a check while
+ * [selected]. The chosen one is on `primaryContainer`, as the kit's tonal buttons: Material's `secondaryContainer`
+ * is a grey that reads as disabled under the app's schemes. A long label ends in an ellipsis.
+ */
+@Composable
+fun ItmoFilterChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: Painter? = null,
+    count: Int? = null,
+) {
+    val content = if (selected) ItmoTheme.colorScheme.onPrimaryContainer else ItmoTheme.colorScheme.onSurfaceVariant
+    val leading = icon ?: if (selected) painterResource(Res.drawable.ic_check) else null
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = {
+            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (count != null) Text("$count", Modifier.padding(start = ItmoTheme.spacing.compact), color = content, maxLines = 1)
+        },
+        modifier = modifier,
+        leadingIcon = leading?.let { { Icon(it, contentDescription = null, Modifier.size(ChipIconSize)) } },
+        colors = FilterChipDefaults.filterChipColors(
+            iconColor = content,
+            selectedContainerColor = ItmoTheme.colorScheme.primaryContainer,
+            selectedLabelColor = content,
+            selectedLeadingIconColor = content,
+        ),
+    )
+}
+
+/**
  * Filter chips (the one pattern for filters): a row that scrolls sideways before the tab swipe takes over, or, with [wrap],
  * lines that wrap within the margins (a filter set in a sheet). [onClick] gets the chip's index.
  */
@@ -53,25 +88,7 @@ data class ChipSpec(val label: String, val selected: Boolean, val count: Int? = 
 fun FilterChips(chips: List<ChipSpec>, onClick: (Int) -> Unit, modifier: Modifier = Modifier, wrap: Boolean = false) {
     val content: @Composable () -> Unit = {
         chips.forEachIndexed { index, chip ->
-            FilterChip(
-                selected = chip.selected,
-                onClick = { onClick(index) },
-                label = {
-                    Text(chip.label, maxLines = 1)
-                    if (chip.count != null) {
-                        Text(
-                            "${chip.count}",
-                            Modifier.padding(start = ItmoTheme.spacing.compact),
-                            color = ItmoTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                leadingIcon = if (chip.selected) {
-                    { Icon(painterResource(Res.drawable.ic_check), contentDescription = null, Modifier.size(ChipIconSize)) }
-                } else {
-                    null
-                },
-            )
+            ItmoFilterChip(chip.label, chip.selected, { onClick(index) }, count = chip.count)
         }
     }
     if (wrap) {

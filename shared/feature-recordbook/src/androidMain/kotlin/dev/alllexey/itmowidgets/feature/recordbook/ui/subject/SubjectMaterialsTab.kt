@@ -57,6 +57,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.subject_materials_empty_t
 import dev.alllexey.itmowidgets.shared.compose.strings.subject_materials_off_text
 import dev.alllexey.itmowidgets.shared.compose.strings.subject_materials_off_title
 import dev.alllexey.itmowidgets.shared.designsystem.ic_cloud_off
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.designsystem.ic_link
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -80,6 +81,7 @@ internal fun LazyListScope.materialsTab(materials: SubjectMaterials, actions: Re
             ContentState(
                 title = stringResource(Res.string.common_load_error_title),
                 size = ContentStateSize.Compact,
+                icon = painterResource(KitRes.drawable.ic_error),
                 description = materials.error.toUiText().asString(),
                 action = ContentStateAction(stringResource(Res.string.common_retry), actions.onRefresh),
             )

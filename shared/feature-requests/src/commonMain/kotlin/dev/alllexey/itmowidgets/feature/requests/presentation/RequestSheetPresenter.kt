@@ -44,7 +44,7 @@ internal object RequestSheetPresenter {
         val gone = cancelUi is RequestCancelUi.Cancelled && request == null
         return RequestSheetUiState(
             header = header(request, details, time)?.let {
-                if (gone) it.copy(status = UiText.Res(RequestsStrings.requests_cancelled), tone = RequestStatusTone.PROCESSED) else it
+                if (gone) it.copy(status = UiText.Res(RequestsStrings.requests_cancelled), tone = RequestStatusTone.WITHDRAWN) else it
             },
             cancel = if (gone) (cancelUi as RequestCancelUi.Cancelled).copy(pill = false) else cancelUi,
             notice = request?.let(RequestsPresenter::notice),

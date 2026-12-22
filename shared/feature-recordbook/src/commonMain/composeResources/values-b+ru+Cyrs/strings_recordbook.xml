@@ -6,10 +6,10 @@
     <string name="recordbook_rate_credit">Зачетъ</string>
     <string name="recordbook_rate_in_progress">Безъ отмѣтки</string>
     <string name="recordbook_empty_title">Дисциплинъ нѣтъ</string>
-    <string name="recordbook_empty_description">За сей срокъ My ITMO ничего не показываетъ.</string>
+    <string name="recordbook_empty_description">За сей срокъ My ITMO ничего не показываетъ</string>
     <string name="recordbook_back">Къ книжицѣ</string>
     <string name="recordbook_control_minimum">минимумъ %1$s</string>
-    <string name="recordbook_details_empty_description">My ITMO не присылаетъ подробностей по сему предмету.</string>
+    <string name="recordbook_details_empty_description">My ITMO не присылаетъ подробностей по сему предмету</string>
     <string name="recordbook_attention_section">Требуютъ вниманія</string>
     <string name="recordbook_summary_closed">Сдано %1$d изъ %2$d</string>
     <string name="recordbook_points_out_of">%1$s изъ %2$s балловъ</string>
@@ -22,7 +22,7 @@
     <string name="recordbook_sport_unavailable">Гимнастика: срокъ не совпалъ</string>
     <string name="recordbook_sport_error">Гимнастическіе баллы не загрузились</string>
     <string name="recordbook_sport_no_period">Учебный и гимнастическій семестры не совпали.</string>
-    <string name="recordbook_sport_retry_description">Гимнастическіе баллы не загрузились.</string>
+    <string name="recordbook_sport_retry_description">Гимнастическіе баллы не загрузились</string>
     <string name="subject_lessons_title">Ближайшія пары</string>
     <string name="subject_lessons_unmatched">Въ росписаніи на ближайшія четыре седмицы сей предметъ не сыскался.</string>
     <string name="subject_lessons_loading">Смотримъ росписаніе…</string>

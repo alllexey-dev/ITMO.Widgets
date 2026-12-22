@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,13 +13,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.bars.AppTopBar
 import dev.alllexey.itmowidgets.designsystem.components.bars.AppTopBarAction
-import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
-import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
+import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
+import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.auth.presentation.InteractiveLoginUiState
 import dev.alllexey.itmowidgets.shared.compose.strings.Res
@@ -29,9 +25,11 @@ import dev.alllexey.itmowidgets.shared.compose.strings.auth_signing_in
 import dev.alllexey.itmowidgets.shared.compose.strings.auth_web_error
 import dev.alllexey.itmowidgets.shared.compose.strings.auth_web_title
 import dev.alllexey.itmowidgets.shared.compose.strings.common_close
+import dev.alllexey.itmowidgets.shared.compose.strings.common_load_error_title
 import dev.alllexey.itmowidgets.shared.compose.strings.common_retry
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
 import dev.alllexey.itmowidgets.shared.designsystem.ic_close
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -88,7 +86,7 @@ fun LoginScreen(
     }
 }
 
-/** `login_error_container`: the error in `bodyLarge` and a text «Повторить», centred over the hidden page. */
+/** The error with its retry over the hidden page, as on every screen that did not load. */
 @Composable
 private fun LoginError(state: InteractiveLoginUiState, onRetry: () -> Unit) {
     Box(
@@ -98,28 +96,13 @@ private fun LoginError(state: InteractiveLoginUiState, onRetry: () -> Unit) {
             // Taps on the empty part of the error stay here instead of reaching the page.
             .pointerInput(Unit) {}
             .testTag(LoginTestTags.ERROR_CONTAINER),
-        contentAlignment = Alignment.Center,
     ) {
-        Column(
-            Modifier.padding(horizontal = ErrorHorizontalMargin),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                state.error?.asString() ?: stringResource(Res.string.auth_web_error),
-                Modifier.fillMaxWidth(),
-                color = ItmoTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                style = ItmoTheme.typography.bodyLarge,
-            )
-            ProgressButton(
-                label = stringResource(Res.string.common_retry),
-                onClick = onRetry,
-                modifier = Modifier
-                    .padding(top = ItmoTheme.spacing.content)
-                    .testTag(LoginTestTags.RETRY),
-                style = ProgressButtonStyle.Text,
-            )
-        }
+        ContentState(
+            title = stringResource(Res.string.common_load_error_title),
+            icon = painterResource(KitRes.drawable.ic_error),
+            description = state.error?.asString() ?: stringResource(Res.string.auth_web_error),
+            action = ContentStateAction(stringResource(Res.string.common_retry), onRetry, modifier = Modifier.testTag(LoginTestTags.RETRY)),
+        )
     }
 }
 
@@ -130,6 +113,3 @@ object LoginTestTags {
     const val RETRY = "login_retry_button"
     const val COMPLETING_PROGRESS = "login_completing_progress"
 }
-
-/** The XML error container's `layout_marginHorizontal`. */
-private val ErrorHorizontalMargin = 32.dp

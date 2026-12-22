@@ -166,6 +166,7 @@ fun UserProfileRoute(exits: UserProfileExits, viewModel: UserProfileViewModel = 
             },
             onDismiss = { pendingRemoval = null },
             text = message.asString(),
+            danger = true,
         )
     }
     if (pendingReviewDeletion) {
@@ -178,6 +179,7 @@ fun UserProfileRoute(exits: UserProfileExits, viewModel: UserProfileViewModel = 
                 viewModel.deleteOwnReview()
             },
             onDismiss = { pendingReviewDeletion = false },
+            danger = true,
         )
     }
 }

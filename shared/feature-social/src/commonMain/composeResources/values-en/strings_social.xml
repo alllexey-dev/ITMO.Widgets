@@ -77,9 +77,9 @@
     <string name="teacher_review_write">Write</string>
     <string name="teacher_review_mine_badge">my</string>
     <string name="teacher_review_anonymous">Anonymous review</string>
-    <string name="teacher_review_status_pending">Under review</string>
-    <string name="teacher_review_status_rejected">Rejected</string>
-    <string name="teacher_review_status_hidden">Hidden</string>
+    <string name="teacher_review_status_pending">under review</string>
+    <string name="teacher_review_status_rejected">rejected</string>
+    <string name="teacher_review_status_hidden">hidden</string>
     <string name="teacher_review_reason">Reason: %1$s</string>
     <string name="teacher_review_verified">Taught the author</string>
     <string name="teacher_review_verified_mine">Taught you</string>

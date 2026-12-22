@@ -5,11 +5,11 @@
     <string name="recordbook_rate_credit">Зачёт</string>
     <string name="recordbook_rate_in_progress">Без оценки</string>
     <string name="recordbook_empty_title">Дисциплин нет</string>
-    <string name="recordbook_empty_description">За этот период My ITMO ничего не показывает.</string>
+    <string name="recordbook_empty_description">За этот период My ITMO ничего не показывает</string>
     <string name="recordbook_back">К зачётке</string>
     <string name="recordbook_control_score">%1$s / %2$s</string>
     <string name="recordbook_control_minimum">минимум %1$s</string>
-    <string name="recordbook_details_empty_description">My ITMO не присылает детализацию по этому предмету.</string>
+    <string name="recordbook_details_empty_description">My ITMO не присылает детализацию по этому предмету</string>
     <string name="recordbook_attention_section">Требуют внимания</string>
     <string name="recordbook_disciplines_section">Дисциплины</string>
     <string name="recordbook_summary_closed">Сдано %1$d из %2$d</string>
@@ -25,7 +25,7 @@
     <string name="recordbook_sport_unavailable">Спорт: период не совпал</string>
     <string name="recordbook_sport_error">Спортивные баллы не загрузились</string>
     <string name="recordbook_sport_no_period">Учебный и спортивный семестры не совпали.</string>
-    <string name="recordbook_sport_retry_description">Спортивные баллы не загрузились.</string>
+    <string name="recordbook_sport_retry_description">Спортивные баллы не загрузились</string>
     <string name="subject_lessons_title">Ближайшие пары</string>
     <string name="subject_lessons_unmatched">В расписании на ближайшие четыре недели этот предмет не нашёлся.</string>
     <string name="subject_lessons_loading">Смотрим расписание…</string>

@@ -176,6 +176,7 @@ fun SwitchListRow(
     inset: Boolean = false,
 ) {
     val sides = if (inset) 0.dp else ItmoTheme.spacing.cardPadding
+    val quiet = if (inset) ItmoTheme.quietContent else ItmoTheme.colorScheme.onSurfaceVariant
     Row(
         modifier
             .fillMaxWidth()
@@ -197,9 +198,7 @@ fun SwitchListRow(
                 },
                 style = ItmoTheme.typography.bodyLarge,
             )
-            if (subtitle != null) {
-                Text(subtitle, color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
-            }
+            if (subtitle != null) Text(subtitle, color = quiet, style = ItmoTheme.typography.bodyMedium)
         }
         ItmoSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
