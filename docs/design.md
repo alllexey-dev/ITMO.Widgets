@@ -480,9 +480,9 @@ phone in portrait) is the column, so nothing changes there.
 - A pager swipes from either edge: its screen takes the frame's padding without the gutters (`fullBleed()`) and caps
   what it shows with `Modifier.contentColumn()`: the tabs over it and each page (Спорт, a Зачётка subject), the week
   strip's weeks and the feed under it (Расписание). The divider under the week strip spans the width.
-- The campus map is full width: the plan, the chips over it, the floors at the edge. The back button with the search
-  and the card at the bottom (the results, a room, the route) are capped and centred (`contentColumn()`), so the
-  results sit under their search.
+- The campus map is full width, under the status bar too: the plan, the chips over it, the floors at the edge. The back
+  button with the search and the panel at the bottom (the results, a room, the route) are capped and centred
+  (`contentColumn()`), so the results sit under their search.
 - Sheets and dialogs keep their own widths: M3's bottom sheet stops at 640 dp and is centred, a dialog at 560 dp.
 - On iOS `ItmoScreenStack`, the scrolling column most screens are built on, caps the same way at 640 pt; the screens
   with a list or a pager of their own are not capped yet.

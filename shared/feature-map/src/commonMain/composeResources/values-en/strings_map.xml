@@ -6,6 +6,8 @@
     <string name="map_floors">Floors</string>
     <string name="map_fit_building">Show the whole building</string>
     <string name="map_room_fallback">Room</string>
+    <string name="map_seat">Seat %1$s</string>
+    <string name="map_north">Straighten the plan</string>
     <string name="map_room_missing">Room %1$s isn’t on the plan</string>
     <string name="map_room_approximate">%1$s isn’t on the plan, showing %2$s</string>
     <string name="map_route_here">Here</string>
@@ -34,6 +36,11 @@
     <string name="map_kind_atm">ATM</string>
     <string name="map_kind_water">Drinking water</string>
     <string name="map_kind_bike">Bike parking</string>
+    <string name="map_kind_lift">Lift</string>
+    <string name="map_kind_stairs">Stairs</string>
+    <string name="map_kind_printer">Printer</string>
+    <string name="map_kind_socket">Power outlet</string>
+    <string name="map_kind_lounge">Lounge</string>
     <string name="map_search_hint">Room or place</string>
     <string name="map_search_other_buildings">In other buildings</string>
     <string name="map_search_empty">Nothing found</string>
@@ -54,6 +61,7 @@
     <string name="map_route_pick_from">From</string>
     <string name="map_route_pick_to">To</string>
     <string name="map_route_pick_hint">Search for a place or tap it on the plan</string>
+    <string name="map_route_pick_on_plan">Choose on the plan</string>
     <string name="map_route_swap">Swap</string>
     <string name="map_route_not_found">No route found on the plan</string>
     <string name="map_route_step">Step %1$d of %2$d</string>
@@ -62,15 +70,18 @@
     <string name="map_step_floor_title">Floor %1$d</string>
     <string name="map_step_up_title">Up</string>
     <string name="map_step_down_title">Down</string>
+    <string name="map_step_lift_title">Lift</string>
     <string name="map_step_yard_title">Yard</string>
     <string name="map_step_city_title">Around the city</string>
     <string name="map_step_floor">Along floor %1$d</string>
     <string name="map_step_floor_to_stairs">Along floor %1$d to the stairs</string>
+    <string name="map_step_floor_to_lift">Along floor %1$d to the lift</string>
     <string name="map_step_floor_to_exit">Along floor %1$d to the courtyard exit</string>
     <string name="map_step_floor_to_target">Along floor %1$d to %2$s</string>
     <string name="map_step_floor_to_entrance">Along floor %1$d to the exit</string>
     <string name="map_step_up">Take the stairs up to floor %1$d</string>
     <string name="map_step_down">Take the stairs down to floor %1$d</string>
+    <string name="map_step_lift">Take the lift to floor %1$d</string>
     <string name="map_step_yard">Across the yard</string>
     <string name="map_step_yard_to_entrance">Across the yard to the entrance</string>
     <string name="map_step_city">To the %1$s building</string>

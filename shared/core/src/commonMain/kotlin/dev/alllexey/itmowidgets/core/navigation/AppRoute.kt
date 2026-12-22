@@ -29,6 +29,9 @@ interface AppRoute {
             RouteKind.GATE, RouteKind.SHEET, RouteKind.DIALOG -> null
         }
 
+    /** A screen that draws up to the window's top edge and pads the status bar itself, as the map does; Android only. */
+    val underStatusBar: Boolean get() = false
+
     /**
      * What the empty second pane says beside a [PaneRole.LIST] until something opens from it; null for the generic
      * [PanePlaceholder.Generic]. Only a list declares one.

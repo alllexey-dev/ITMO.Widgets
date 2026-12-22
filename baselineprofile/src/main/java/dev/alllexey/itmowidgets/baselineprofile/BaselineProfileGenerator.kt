@@ -9,7 +9,7 @@ import org.junit.runner.RunWith
 /**
  * Generates `app/src/main/generated/baselineProfiles` with `./gradlew :app:generateBaselineProfile` on an emulator
  * (docs/testing.md "Baseline profiles"). The startup profile covers the start into the demo session only; the
- * baseline profile also covers the tabs, a push and pop and the pass sheet.
+ * baseline profile also covers the tabs, a push and pop, the campus map and the pass sheet.
  */
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {
@@ -29,6 +29,7 @@ class BaselineProfileGenerator {
         openAndClosePass()
         selectTab("ME")
         pushAndPopFriends()
+        openAndCloseMap()
         selectTab("HOME")
     }
 }

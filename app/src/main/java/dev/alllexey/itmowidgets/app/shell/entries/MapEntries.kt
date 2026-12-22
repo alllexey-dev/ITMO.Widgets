@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.app.shell.entries
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.alllexey.itmowidgets.app.shell.EntryRegistry
+import dev.alllexey.itmowidgets.app.shell.shellInsets
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.di.KoinStarter
 import dev.alllexey.itmowidgets.feature.map.presentation.CampusMapViewModel
@@ -34,6 +36,7 @@ internal fun EntryRegistry.Builder.mapEntries() {
             entryViewModel(),
             onBack = { navigator.close(key) },
             onBook = { navigator.open(AppRoutes.RoomBookingForm(it)) },
+            statusBar = shellInsets.asPaddingValues().calculateTopPadding(),
         )
     }
     entry<AppRoutes.RoomBookingForm>(

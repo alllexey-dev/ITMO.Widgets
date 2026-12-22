@@ -8,7 +8,7 @@ One list holds own reviews of ITMO.Widgets users and anonymous copies from the
 Reviews project, in Backend's order, under Backend's AI summary. The summary's
 tone also appears as a dot next to the teacher in the lesson sheet and on the
 subject page. The
-[Backend contract](../../../itmo-widgets-backend/docs/contracts/teacher-reviews.md)
+[Backend contract](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/contracts/teacher-reviews.md)
 defines the routes, limits, premoderation and the ISU check.
 
 The editor and the report are `AppRoutes.ReviewEditor` (a form sheet) and
@@ -68,7 +68,7 @@ each other. Own lessons with a teacher come from `core/schedule/TeacherLessonsGa
 
 Backend builds the summary from active Reviews copies and published own reviews
 that passed the ISU check, once a teacher has at least three
-([Backend](../../../itmo-widgets-backend/docs/ops/ai-summaries.md)). The app
+([Backend](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/ops/ai-summaries.md)). The app
 decides nothing: a hidden summary is `null`, and until Backend rebuilds it the
 previous one is shown with its own count, which may differ from the section's.
 `TeacherSummaryCard` comes right under the section heading; its texts have
@@ -158,7 +158,7 @@ both survive recreation. Not dismissable while sending.
 
 Backend decides "taught the author" through ISU flows, and trusts every review
 of a coach of its sport catalog
-([Backend ADR 0037](../../../itmo-widgets-backend/docs/adr/0037-sport-teacher-reviews.md));
+([Backend ADR 0037](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/decisions/0037-sport-teacher-reviews.md));
 the app only sends candidate flows and shows `verified`. `PENDING` and `UNVERIFIED` look the same,
 a review is never rejected because of the ISU check, and the check does not
 affect the order.

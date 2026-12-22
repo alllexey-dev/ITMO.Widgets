@@ -26,5 +26,5 @@ class RoomTextsTest {
     private fun floor(number: Int) = UiText.Res(MapStrings.map_floor, listOf(number))
 
     private fun room(number: String?, name: String?, kind: String, level: Int = 3) =
-        MapRoom(1, 13, level, "room", kind, name, number, null, 30.0, 59.0)
+        MapRoom("1", 13, level, "room", kind, name, number, null, 30.0, 59.0)
 }

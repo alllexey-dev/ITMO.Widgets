@@ -1,12 +1,13 @@
 package dev.alllexey.itmowidgets.feature.map.domain.rooms
 
 /**
- * A room or point of a building plan: [id] is the plan's id (the graph's `area_id`), [level] the floor (`0` is the
- * first), [number] the room number (`ref`), [isuRoomId] its ISU id, [category] ITMO's `class` (`room`, `corridor`,
- * `stairs`, `poi`, ...) and [kind] its `subclass` (`education`, `restroom.male`, `entrance`, ...).
+ * A place of a building plan: [id] is its permanent id in the published plan, [level] the floor (`0` is the first),
+ * [number] the room or seat number, [isuRoomId] the ISU id of the room (of the bookable seat for a seat), [category]
+ * ITMO's `class` (`room`, `corridor`, `stairs`, `poi`, ...) and [kind] what it is for (`education`, `restroom.male`,
+ * `entrance`, `seat`, ...). [typeName] is the editor's name of a kind of its own, [aliases] what else people call it.
  */
 data class MapRoom(
-    val id: Long,
+    val id: String,
     val buildingId: Int,
     val level: Int,
     val category: String,
@@ -16,10 +17,14 @@ data class MapRoom(
     val isuRoomId: Long?,
     val longitude: Double,
     val latitude: Double,
+    val typeName: String? = null,
+    val aliases: List<String> = emptyList(),
 ) {
     val isEntrance: Boolean get() = kind == ENTRANCE
 
-    private companion object {
-        const val ENTRANCE = "entrance"
+    companion object {
+        const val POINT = "poi"
+        const val SEAT = "seat"
+        private const val ENTRANCE = "entrance"
     }
 }

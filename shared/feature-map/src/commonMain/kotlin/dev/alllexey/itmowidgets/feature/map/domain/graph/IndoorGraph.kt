@@ -1,34 +1,53 @@
 package dev.alllexey.itmowidgets.feature.map.domain.graph
 
+import kotlin.time.Instant
+
 /**
- * A building's routing graph (ITMO's `transition.json`): points on floors linked to their neighbours. [nodes] keep
- * the file order, which decides ties the same way as the campus app and itmo-map-web.
+ * A building's routing graph: points on floors linked to their neighbours. [nodes] keep the file order, which decides
+ * ties the same way as the campus app.
  */
 class IndoorGraph(val nodes: List<GraphNode>) {
-    private val byId: Map<Long, GraphNode> = nodes.associateBy { it.id }
+    private val indexes: Map<String, Int> = HashMap<String, Int>(nodes.size * 2).also { map -> nodes.forEachIndexed { i, node -> map[node.id] = i } }
 
-    operator fun get(id: Long): GraphNode? = byId[id]
+    /** The first node of every place, as the campus app picks it. */
+    private val byArea: Map<String, GraphNode> = HashMap<String, GraphNode>().also { map ->
+        for (node in nodes) if (node.areaId != null && node.areaId !in map) map[node.areaId] = node
+    }
 
-    /** The first node of a room (plan room id), as the campus app picks it. */
-    fun nodeForRoom(roomId: Long): GraphNode? = nodes.firstOrNull { it.areaId == roomId }
+    operator fun get(id: String): GraphNode? = indexes[id]?.let(nodes::get)
+
+    internal fun indexOf(id: String): Int = indexes[id] ?: -1
+
+    /** The node a route to or from a place (its plan id) starts at. */
+    fun nodeForRoom(roomId: String): GraphNode? = byArea[roomId]
 }
 
 /**
- * A point of the graph: [areaId] is the plan room it lies in, [level] the floor (`0` is the first), [outdoor] a yard
- * point, [private] a point routes never pass.
+ * A point of the graph: [areaId] is the place it lies in, [level] the floor (`0` is the first), [private] a point
+ * routes never pass.
  */
 data class GraphNode(
-    val id: Long,
-    val areaId: Long,
+    val id: String,
+    val areaId: String?,
     val level: Int,
     val longitude: Double,
     val latitude: Double,
-    val outdoor: Boolean,
     val private: Boolean,
     val transitions: List<Transition>,
 )
 
-/** A link to the node [to]: [distance] in metres, [weight] the cost per metre (stairs up cost more than down). */
-data class Transition(val to: Long, val distance: Double, val type: TransitionType, val weight: Double)
+/**
+ * A link to the node [to]: [distance] in metres, [weight] the cost per metre (stairs up cost more than down). Nobody
+ * passes it before [closedUntil].
+ */
+data class Transition(
+    val to: String,
+    val distance: Double,
+    val type: TransitionType,
+    val weight: Double,
+    val closedUntil: Instant? = null,
+) {
+    fun isOpen(now: Instant): Boolean = closedUntil == null || closedUntil <= now
+}
 
-enum class TransitionType { STRAIGHT, STAIRS }
+enum class TransitionType { STRAIGHT, STAIRS, LIFT, YARD }

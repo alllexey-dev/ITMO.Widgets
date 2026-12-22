@@ -31,14 +31,22 @@ import dev.alllexey.itmowidgets.feature.map.domain.booking.RoomAvailabilityRepos
 import dev.alllexey.itmowidgets.feature.map.domain.catalog.LoadedPlan
 import dev.alllexey.itmowidgets.feature.map.domain.catalog.MapCatalog
 import dev.alllexey.itmowidgets.feature.map.domain.catalog.MapPoint
+import dev.alllexey.itmowidgets.feature.map.domain.plan.PlanBox
 import dev.alllexey.itmowidgets.feature.map.domain.rooms.MapRoom
 import dev.alllexey.itmowidgets.feature.map.domain.rooms.PlanBuildingResolver
 import dev.alllexey.itmowidgets.feature.map.domain.rooms.RoomMatch
 import dev.alllexey.itmowidgets.feature.map.domain.rooms.RoomMatcher
-import dev.alllexey.itmowidgets.feature.map.presentation.RoomTexts.label
 import dev.alllexey.itmowidgets.feature.map.domain.trip.PlanPlace
 import dev.alllexey.itmowidgets.feature.map.domain.trip.TripPlanner
 import dev.alllexey.itmowidgets.feature.map.domain.trip.TripStart
+import dev.alllexey.itmowidgets.feature.map.presentation.RoomTexts.label
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.CameraMove
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.FloorDrawer
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.FloorDrawing
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.OverlayDrawer
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.PlanCameras
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.PlanTap
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.floorNumber
 import dev.alllexey.itmowidgets.shared.feature.map.MapStrings
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -46,6 +54,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
@@ -57,6 +66,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.format
@@ -102,6 +112,7 @@ class CampusMapViewModel(
     private var busyWork: Job? = null
     private val askingBookable = HashSet<Int>()
     private var ownAsked = false
+    private val views = MutableStateFlow<Map<String, PlanView>>(emptyMap())
     private val effects = EventQueue<CampusMapEvent>()
 
     /** How a cancellation from the card ended. */
@@ -112,6 +123,7 @@ class CampusMapViewModel(
 
     init {
         start()
+        refreshPlans()
         model.map { state -> state.plan?.let { ShownView(it.building.id, state.level, state.selected) } }
             .filterNotNull()
             .distinctUntilChanged()
@@ -137,6 +149,19 @@ class CampusMapViewModel(
             .distinctUntilChanged()
             .onEach { shown -> if (shown && !ownAsked) refreshOwn() }
             .launchIn(viewModelScope)
+        // The shown floor is drawn off the main thread, then the others, so the next switch finds its floor ready.
+        viewModelScope.launch {
+            model.map { state -> state.plan?.let { it to state.level } }.filterNotNull().distinctUntilChanged().collectLatest { (plan, level) ->
+                val drawing = withContext(dispatchers.default) { view(plan).drawer.draw(level) }
+                model.update { state -> if (state.plan === plan) state.copy(floor = DrawnFloor(plan, level, drawing)) else state }
+                withContext(dispatchers.default) {
+                    plan.levels.sortedBy { abs(it - level) }.forEach { other ->
+                        view(plan).drawer.draw(other)
+                        yield()
+                    }
+                }
+            }
+        }
         gateway.observeOwn().onEach { own -> model.update { it.copy(own = own) } }.launchIn(viewModelScope)
         // A booking or a cancellation, from the form or anywhere else, changes the shown day's busy time.
         gateway.changes.onEach { bookingTarget(model.value)?.let(::loadBusy) }.launchIn(viewModelScope)
@@ -149,17 +174,28 @@ class CampusMapViewModel(
         launchLoad { show(buildingId, room = null) }
     }
 
-    fun selectLevel(level: Int) = model.update { it.copy(level = level, focus = null) }
+    /** Another floor: the camera stays, the same point of the building is under the same finger. */
+    fun selectLevel(level: Int) = model.update { it.copy(level = level) }
 
-    /** A tap on the plan: the room under it, or nothing to clear the card; while picking a route end, that end. */
-    fun selectRoom(roomId: Long?) {
+    /**
+     * A tap on the plan at [point] with the map at [zoom]: the place there, or nothing to clear the card. The plan does
+     * not move under the finger, only the panel may push it up. While a route end is picked, the tap picks it; over a
+     * route it does nothing, so a stray touch does not lose the way.
+     */
+    fun tap(point: MapPoint, zoom: Double) {
         val state = model.value
-        val room = roomId?.let { id -> state.plan?.plan?.room(id) }
+        val plan = state.plan ?: return
+        val room = PlanTap(plan).roomAt(state.level, point, zoom)
         val end = state.picking
-        if (end != null && room != null) return launchLoad { assign(end, PlanPlace(room.buildingId, room)) }
-        model.update { current ->
-            current.copy(selected = room?.id, approximate = current.approximate.takeIf { room?.id == current.target?.room?.id }, focus = null)
+        when {
+            end != null -> if (room != null) launchLoad { assign(end, PlanPlace(room.buildingId, room)) }
+            state.trip == null -> choose(room)
         }
+    }
+
+    private fun choose(room: MapRoom?) = model.update { state ->
+        state.copy(selected = room?.id, approximate = state.approximate.takeIf { room?.id == state.target?.room?.id })
+            .moved(CameraMove.Kind.TAPPED, room)
     }
 
     fun search(query: String) {
@@ -176,8 +212,8 @@ class CampusMapViewModel(
     }
 
     /**
-     * A place chip, again to clear it. The plan goes to the closest floor that has the place and to its first room
-     * there, so the floor shown is never one without it. A chosen place closes the room card (not a route end being
+     * A place chip, again to clear it. The plan goes to the closest floor that has the
+     * place, so the floor shown is never one without it, and the camera takes in every one of them. A chosen place closes the room card (not a route end being
      * picked), so its list shows.
      */
     fun selectPlace(place: Place?) = model.update { state ->
@@ -190,12 +226,11 @@ class CampusMapViewModel(
             query = "",
             trip = state.trip.takeIf { state.picking != null },
             level = nearest?.level ?: state.level,
-            focus = nearest?.point ?: state.focus,
-        )
+        ).let { if (nearest != null) it.movedToBuilding() else it }
     }
 
     /** «Показать корпус целиком»: the camera back to the whole building. */
-    fun fitBuilding() = model.update { it.copy(focus = null, fit = it.fit + 1) }
+    fun fitBuilding() = model.update { it.movedToBuilding() }
 
     fun openResult(result: SearchResult) = launchLoad {
         model.value.picking?.let { end ->
@@ -205,7 +240,7 @@ class CampusMapViewModel(
         if (model.value.plan?.building?.id != result.buildingId) show(result.buildingId, room = null)
         val room = model.value.plan?.plan?.room(result.roomId) ?: return@launchLoad
         // The place stays: the room covers its list, and Back or closing the room shows the list again.
-        model.update { it.copy(selected = room.id, level = room.level, focus = room.point, query = "") }
+        model.update { it.copy(selected = room.id, level = room.level, query = "").moved(CameraMove.Kind.PLACE, room) }
     }
 
     /** «Сюда» to the selected room: from the previous lesson for the lesson's own room, else from the entrance. */
@@ -262,15 +297,16 @@ class CampusMapViewModel(
         val plans = HashMap<Int, LoadedPlan>()
         loadPlan(to.buildingId)?.let { plans[to.buildingId] = it }
         (from as? TripStart.Room)?.let { start -> loadPlan(start.buildingId)?.let { plans[start.buildingId] = it } }
+        val now = time.now()
         // Dijkstra over a building's thousands of points, up to nine times for a room without a way in.
-        val legs = withContext(dispatchers.default) { TripPlanner.plan(from, to) { id -> plans[id]?.plan } }
+        val legs = withContext(dispatchers.default) { TripPlanner.plan(from, to, now) { id -> plans[id]?.plan } }
         val steps = TripSteps.of(legs, ::label, ::destination)
         model.update { it.copy(trip = Trip(from, to, steps, plans), picking = null, query = "", place = null) }
         stepNow(0)
     }
 
     private suspend fun entrance(buildingId: Int): PlanPlace? =
-        loadPlan(buildingId)?.plan?.entrance?.let { PlanPlace(buildingId, it) }
+        loadPlan(buildingId)?.plan?.let { plan -> withContext(dispatchers.default) { plan.entrance } }?.let { PlanPlace(buildingId, it) }
 
     private suspend fun stepNow(index: Int) {
         val trip = model.value.trip ?: return
@@ -280,15 +316,19 @@ class CampusMapViewModel(
             val plan = trip.plans[building] ?: loadPlan(building) ?: return
             model.update { it.copy(plan = plan) }
         }
-        val focus = step.part?.edges?.firstOrNull()?.from?.let { MapPoint(it.longitude, it.latitude) }
-            ?: step.leg?.to?.point
         model.update { state ->
             state.copy(
                 trip = state.trip?.copy(current = index),
                 level = step.level ?: state.level,
                 selected = step.leg?.to?.id ?: state.selected,
-                focus = focus,
-            )
+            ).let { shown ->
+                val frame = shown.plan?.building?.frame
+                when {
+                    frame != null && step.part != null ->
+                        shown.moved(CameraMove.Kind.ROUTE, PlanBox.of(step.part.nodes.map { frame.upright(frame.toPlan(MapPoint(it.longitude, it.latitude))) }))
+                    else -> shown.moved(CameraMove.Kind.PLACE, step.leg?.to)
+                }
+            }
         }
     }
 
@@ -459,8 +499,27 @@ class CampusMapViewModel(
         else -> null
     }
 
+    /**
+     * The map opens from the plans on the device; newer ones take their place while it is open, the camera, the floor
+     * and the card staying (ids of places are permanent). A route keeps the plan it was found on.
+     */
+    private fun refreshPlans() {
+        viewModelScope.launch {
+            if ((repository.refresh() as? AppResult.Success)?.value != true) return@launch
+            val catalog = (repository.catalog() as? AppResult.Success)?.value ?: return@launch
+            model.update { it.copy(catalog = catalog, allRooms = null) }
+            val id = model.value.plan?.building?.id ?: return@launch
+            val plan = (repository.plan(id) as? AppResult.Success)?.value ?: return@launch
+            model.update { state ->
+                if (state.plan?.building?.id != id || state.trip != null) return@update state
+                state.copy(plan = plan, level = state.level.takeIf { it in plan.levels } ?: 0, selected = state.selected?.takeIf { plan.plan.room(it) != null })
+            }
+        }
+    }
+
     private fun start() = launchLoad {
-        model.value = Model()
+        // The drawn floor outlives a retry: the same plan is not drawn again.
+        model.value = Model(floor = model.value.floor)
         val catalog = when (val result = repository.catalog()) {
             is AppResult.Failure -> return@launchLoad model.update { it.copy(failure = result.error) }
             is AppResult.Success -> result.value
@@ -495,18 +554,18 @@ class CampusMapViewModel(
     /** The view [savedStateHandle] kept from before process death, or from before a retry. */
     private fun savedView(): ShownView? {
         val building = savedStateHandle.get<Int>(KEY_BUILDING) ?: return null
-        return ShownView(building, savedStateHandle.get<Int>(KEY_LEVEL) ?: 0, savedStateHandle.get<Long>(KEY_ROOM))
+        return ShownView(building, savedStateHandle.get<Int>(KEY_LEVEL) ?: 0, savedStateHandle.get<String>(KEY_ROOM))
     }
 
-    /** The floor and the room of [view] over its shown plan, with no focus: the map view restores its own camera. */
+    /** The floor and the room of [view] over its shown plan, with no move: the map view restores its own camera. */
     private fun reopen(view: ShownView) = model.update { state ->
         val plan = state.plan ?: return@update state
         val room = view.roomId?.let(plan.plan::room)
         state.copy(
-            level = view.level.takeIf { it in plan.building.levels } ?: state.level,
+            level = view.level.takeIf { it in plan.levels } ?: state.level,
             selected = room?.id,
             approximate = state.approximate?.takeIf { it.room.id == room?.id },
-            focus = null,
+            move = null,
         )
     }
 
@@ -514,7 +573,7 @@ class CampusMapViewModel(
     private suspend fun show(buildingId: Int, room: String?) {
         val plan = loadPlan(buildingId) ?: return
         val match = room?.trim()?.takeIf(String::isNotEmpty)?.let { RoomMatcher.match(it, plan.rooms) }
-        val level = match?.room?.level ?: plan.plan.entrance?.level ?: plan.building.levels.firstOrNull { it >= 0 } ?: 0
+        val level = match?.room?.level ?: plan.rooms.firstOrNull { it.isEntrance }?.level ?: plan.levels.firstOrNull { it >= 0 } ?: 0
         model.update { state ->
             state.copy(
                 plan = plan,
@@ -522,10 +581,9 @@ class CampusMapViewModel(
                 selected = match?.room?.id,
                 target = if (room != null) Target(room, match?.room) else state.target,
                 approximate = match?.takeIf(RoomMatch::approximate),
-                focus = match?.room?.point,
                 // Picking a route end may look for it in another building; anything else leaves the route.
                 trip = state.trip.takeIf { state.picking != null },
-            )
+            ).let { shown -> if (match != null) shown.moved(CameraMove.Kind.PLACE, match.room) else shown.movedToBuilding() }
         }
     }
 
@@ -598,34 +656,20 @@ class CampusMapViewModel(
         state.noPlan?.let { return it }
         val plan = state.plan ?: return state.failure?.let(CampusMapUiState::Failed) ?: CampusMapUiState.Loading
         val catalog = state.catalog ?: return CampusMapUiState.Loading
+        // The switchers follow the finger at once, the plan as soon as its floor is drawn.
+        val floor = state.floor ?: return CampusMapUiState.Loading
         val building = plan.building
         val selected = state.selected?.let(plan.plan::room)
         val step = state.trip?.steps?.getOrNull(state.trip.current)
-        val leg = step?.leg?.takeIf { it.buildingId == building.id }
+        val found = state.place?.let { place -> plan.rooms.filter { matches(place, it, state) } }.orEmpty()
         return CampusMapUiState.Plan(
-            map = MapScene(
-                buildingId = building.id,
-                tilesPath = plan.tilesPath,
-                glyphsUrl = catalog.glyphsUrl,
-                bounds = building.bounds,
-                bearing = building.bearing,
-                level = state.level,
-                route = CampusMapGeoJson.route(leg?.route, state.level, step?.part),
-                selection = CampusMapGeoJson.selection(selected),
-                selectedRoomId = selected?.id,
-                focus = state.focus,
-                fit = state.fit,
-                frame = step?.part?.let { part ->
-                    val nodes = listOf(part.edges.first().from) + part.edges.map { it.to }
-                    listOf(nodes.minOf { it.longitude }, nodes.minOf { it.latitude }, nodes.maxOf { it.longitude }, nodes.maxOf { it.latitude })
-                },
-            ),
+            map = scene(state, floor, selected, found, step),
             // The directory's order (Кронверкский first), not the mirror's ids.
             buildings = catalog.buildings
                 .sortedBy { b -> directory.all.indexOfFirst { it.planBuildingId == b.id }.takeIf { it >= 0 } ?: Int.MAX_VALUE }
                 .map { BuildingChip(it.id, label(it.id), it.id == building.id) },
-            levels = building.levels.map { level ->
-                LevelChip(level, UiText.Res(MapStrings.map_floor_short, listOf(level + 1)), level == state.level, level in routeLevels(state, building.id))
+            levels = (routeLevels(state, building.id) + found.map { it.level }).let { marked ->
+                plan.levels.map { LevelChip(it, UiText.Res(MapStrings.map_floor_short, listOf(floorNumber(it))), it == state.level, it in marked) }
             },
             room = selected?.takeIf { state.trip == null }?.let { room -> roomCard(room, state) },
             trip = state.trip?.let { trip ->
@@ -648,7 +692,25 @@ class CampusMapViewModel(
         )
     }
 
-    /** The floors the trip's parts in [buildingId] arrive at, as itmo-map-web marks them (stairs skip the floors between). */
+    /** The drawn [floor] with what lies over it; nothing does while another floor or building is still being drawn. */
+    private fun scene(state: Model, floor: DrawnFloor, selected: MapRoom?, found: List<MapRoom>, step: PlannedStep?): MapScene {
+        val plan = floor.plan
+        val isCurrent = plan === state.plan
+        val leg = step?.leg?.takeIf { it.buildingId == plan.building.id }
+        return MapScene(
+            buildingId = plan.building.id,
+            drawing = floor.drawing,
+            matches = OverlayDrawer.matches(plan, found.takeIf { isCurrent }.orEmpty(), floor.level),
+            route = OverlayDrawer.route(leg?.route, floor.level, step?.part),
+            // The route has a flag of its own at the target.
+            selection = OverlayDrawer.selection(plan, selected?.takeIf { isCurrent && leg?.route == null }, floor.level),
+            selectedRoomId = selected?.id,
+            cameras = view(plan).cameras,
+            move = state.move.takeIf { isCurrent },
+        )
+    }
+
+    /** The floors the trip's parts in [buildingId] arrive at, (stairs skip the floors between). */
     private fun routeLevels(state: Model, buildingId: Int): Set<Int> = state.trip?.steps.orEmpty()
         .mapNotNull { step -> step.leg?.takeIf { it.buildingId == buildingId }?.route }
         .distinct()
@@ -670,7 +732,7 @@ class CampusMapViewModel(
         val chips = present.map { PlaceChip(it, it.text, it == state.place) }
         val results = when {
             state.place != null -> RoomSearch.of(plan.rooms) { matches(state.place, it, state) }
-            // Picking a route end before typing: the building's entrances, as itmo-map-web offers them.
+            // Picking a route end before typing: the building's entrances.
             state.picking != null && state.query.isBlank() -> RoomSearch.ofPlace(Place.ENTRANCES, plan.rooms)
             else -> RoomSearch.search(state.query, plan.rooms)
         }.take(MAX_RESULTS).map { SearchResult(it.buildingId, it.id, RoomTexts.title(it), RoomTexts.subtitle(it), RoomTexts.icon(it)) }
@@ -683,10 +745,8 @@ class CampusMapViewModel(
         return SearchView(state.query, chips, results, elsewhere, state.picking, covered)
     }
 
-    private val MapRoom.point: MapPoint get() = MapPoint(longitude, latitude)
-
     /** What the saved state keeps of the shown plan: the building, the floor and the selected room. */
-    private data class ShownView(val buildingId: Int, val level: Int, val roomId: Long?)
+    private data class ShownView(val buildingId: Int, val level: Int, val roomId: String?)
 
     /** A bookable room with its bookable days from today and the [date] its card shows. */
     private data class BookingTarget(val mapRoom: MapRoom, val room: BookableRoom, val window: BookingWindow, val date: LocalDate)
@@ -696,6 +756,17 @@ class CampusMapViewModel(
 
     /** The busy time of [key]: on its way while neither [intervals] nor [failed]. */
     private data class Busy(val key: BusyKey, val intervals: List<BusyInterval>? = null, val failed: Boolean = false)
+
+    private fun view(plan: LoadedPlan): PlanView = views.value[plan.key] ?: PlanView(plan).also { created -> views.update { it + (plan.key to created) } }
+
+    /** What is drawn from a plan. */
+    private class PlanView(plan: LoadedPlan) {
+        val drawer = FloorDrawer(plan)
+        val cameras = PlanCameras(plan.building.frame, plan.extent)
+    }
+
+    /** A floor of [plan] ready to show. */
+    private class DrawnFloor(val plan: LoadedPlan, val level: Int, val drawing: FloorDrawing)
 
     /** The lesson room as typed in the timetable and the plan room it matched, if any. */
     private data class Target(val text: String, val room: MapRoom?)
@@ -713,7 +784,7 @@ class CampusMapViewModel(
         val catalog: MapCatalog? = null,
         val plan: LoadedPlan? = null,
         val level: Int = 0,
-        val selected: Long? = null,
+        val selected: String? = null,
         val target: Target? = null,
         val approximate: RoomMatch? = null,
         val trip: Trip? = null,
@@ -722,8 +793,9 @@ class CampusMapViewModel(
         val query: String = "",
         val place: Place? = null,
         val allRooms: Map<Int, List<MapRoom>>? = null,
-        val focus: MapPoint? = null,
-        val fit: Int = 0,
+        val move: CameraMove? = null,
+        /** The floor last drawn: a new one takes its place when it is ready, so the plan never goes blank. */
+        val floor: DrawnFloor? = null,
         val failure: AppError? = null,
         val noPlan: CampusMapUiState.NoPlan? = null,
         val bookable: Map<Long, BookableRoom> = emptyMap(),
@@ -733,7 +805,13 @@ class CampusMapViewModel(
         val own: List<OwnRoomBooking> = emptyList(),
         val cancelling: Set<Long> = emptySet(),
         val cancelQuestion: BookingCancelQuestion? = null,
-    )
+    ) {
+        fun moved(kind: CameraMove.Kind, box: PlanBox) = copy(move = CameraMove((move?.id ?: 0) + 1, kind, box))
+
+        fun moved(kind: CameraMove.Kind, room: MapRoom?): Model = room?.let { plan?.box(it.id) }?.let { moved(kind, it) } ?: this
+
+        fun movedToBuilding(): Model = plan?.let { moved(CameraMove.Kind.BUILDING, it.extent) } ?: this
+    }
 
     companion object {
         /** The saved-state key of the [CampusMapArgs] JSON ([argsOf]). */

@@ -469,7 +469,8 @@ URI (`MapDestination`) and the system picks the installed map app.
   ([onboarding](features/onboarding.md)).
 - `Политика конфиденциальности` opens `<WIDGETS_BASE_URL>/privacy.html`.
 - `Лицензии`: the source of the campus plans (ITMO Campus app) and the licences
-  of MapLibre Native (BSD 2-Clause) and the map's Noto Sans labels (SIL OFL 1.1).
+  of MapLibre Native (BSD 2-Clause), the map's Noto Sans labels (SIL OFL 1.1) and
+  its Lucide icons (ISC).
 - `Версия` shows the version and build number, the short commit when known
   and, for a custom build, its source; a tap copies the full details
   ([build identity](building.md#build-identity)).

@@ -1,6 +1,7 @@
 # 0033 Campus plans come from a static mirror, outside the Backend opt-in
 
-**Status.** Accepted (2026-10-17).
+**Status.** Accepted (2026-10-17), amended by [ADR 0053](0053-published-plans-native-map.md): the source and the look of
+the plans changed; that they are static files outside `BackendGate` did not.
 
 **Decision.** The campus map reads ITMO's floor plans from a static mirror on alllexey.dev
 (`https://map.alllexey.dev/app/v1/`, srvscripts `stacks/itmomap/mirror`), never from ITMO's map

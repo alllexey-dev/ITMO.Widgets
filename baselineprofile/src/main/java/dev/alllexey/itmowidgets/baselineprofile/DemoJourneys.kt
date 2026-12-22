@@ -20,6 +20,8 @@ private const val TIMEOUT_MS = 20_000L
 private const val LOGO = "auth_logo"
 private const val PASS_FAB = "shell:pass_fab"
 private const val FRIENDS_ROW = "friends_row"
+private const val MAP_ROW = "map_row"
+private const val MAP_VIEW = "map.view"
 private val OVERLAY: BySelector = By.res(Pattern.compile("shell:overlay:.*"))
 
 private fun tab(name: String): BySelector = By.res("shell:tab:$name")
@@ -55,6 +57,18 @@ internal fun MacrobenchmarkScope.pushAndPopFriends() {
     device.waitForIdle()
     device.pressBack()
     check(device.wait(Until.gone(OVERLAY), TIMEOUT_MS)) { "Друзья was not popped" }
+    device.waitForIdle()
+}
+
+/** On Профиль: opens the campus map, waits for its plan, zooms in and pops it with Back. */
+internal fun MacrobenchmarkScope.openAndCloseMap() {
+    checkNotNull(device.wait(Until.findObject(By.res(MAP_ROW)), TIMEOUT_MS)) { "No Карта row" }.click()
+    val plan = checkNotNull(device.wait(Until.findObject(By.res(MAP_VIEW)), TIMEOUT_MS)) { "The map did not open" }
+    device.waitForIdle()
+    plan.pinchOpen(0.5f)
+    device.waitForIdle()
+    device.pressBack()
+    check(device.wait(Until.gone(OVERLAY), TIMEOUT_MS)) { "The map was not popped" }
     device.waitForIdle()
 }
 

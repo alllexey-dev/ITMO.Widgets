@@ -5,6 +5,7 @@ import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.map.domain.graph.RoutePart
 import dev.alllexey.itmowidgets.feature.map.domain.graph.RoutePartType
 import dev.alllexey.itmowidgets.feature.map.domain.trip.TripLeg
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.floorNumber
 import dev.alllexey.itmowidgets.shared.feature.map.MapStrings
 
 /** A step with what the map shows for it: the [buildingId] and [level] of the plan, the [leg] and [part] drawn. */
@@ -52,7 +53,7 @@ internal object TripSteps {
         }
         return parts.mapIndexed { index, part ->
             val next = parts.getOrNull(index + 1)
-            val floor = part.level + 1
+            val floor = floorNumber(part.level)
             val (kind, title, text) = when (part.type) {
                 RoutePartType.FLOOR -> Triple(
                     TripStepKind.FLOOR,
@@ -69,6 +70,11 @@ internal object TripSteps {
                     UiText.Res(MapStrings.map_step_down_title),
                     UiText.Res(MapStrings.map_step_down, listOf(floor)),
                 )
+                RoutePartType.LIFT -> Triple(
+                    TripStepKind.LIFT,
+                    UiText.Res(MapStrings.map_step_lift_title),
+                    UiText.Res(MapStrings.map_step_lift, listOf(floor)),
+                )
                 RoutePartType.OUTDOOR -> Triple(
                     TripStepKind.YARD,
                     UiText.Res(MapStrings.map_step_yard_title),
@@ -82,6 +88,7 @@ internal object TripSteps {
     private fun floorText(floor: Int, next: RoutePart?, leg: TripLeg.Indoor, last: Boolean): UiText = when {
         next?.type == RoutePartType.STAIRS_UP || next?.type == RoutePartType.STAIRS_DOWN ->
             UiText.Res(MapStrings.map_step_floor_to_stairs, listOf(floor))
+        next?.type == RoutePartType.LIFT -> UiText.Res(MapStrings.map_step_floor_to_lift, listOf(floor))
         next?.type == RoutePartType.OUTDOOR -> UiText.Res(MapStrings.map_step_floor_to_exit, listOf(floor))
         next != null -> UiText.Res(MapStrings.map_step_floor, listOf(floor))
         last && leg.nearTarget -> UiText.Res(MapStrings.map_step_floor_near_target, listOf(floor, RoomTexts.title(leg.to)))

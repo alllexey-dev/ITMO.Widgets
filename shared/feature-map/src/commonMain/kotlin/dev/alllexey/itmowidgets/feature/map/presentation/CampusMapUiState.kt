@@ -5,7 +5,9 @@ import dev.alllexey.itmowidgets.core.navigation.RoomBookingFormArgs
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.map.domain.booking.DaySlot
-import dev.alllexey.itmowidgets.feature.map.domain.catalog.MapPoint
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.CameraMove
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.FloorDrawing
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.PlanCameras
 import kotlinx.datetime.LocalDate
 
 /** The campus map (`Карта`, docs/features/map.md): a building's plan with a room, a route or search over it. */
@@ -39,37 +41,33 @@ sealed interface CampusMapUiState {
 }
 
 /**
- * What the platform map view draws: the [tilesPath] of the building's MBTiles on [level] with [selectedRoomId]
- * highlighted, the [route] and [selection] GeoJSON (`CampusMapLayers`), and where the camera goes: the route step's [frame] (west, south, east, north), else
- * the [focus] point, else the building's [bounds]; each new [fit] (`Показать корпус целиком`) frames the bounds again.
+ * What the platform map view draws: one floor of a building ([drawing]) with what lies over it, each a GeoJSON text for
+ * the source of [CampusMapStyle] of the same name, and where the camera goes. [cameras] answers where that is for the
+ * view's size; a [move] is served once. [selectedRoomId] is null when nothing is chosen on the shown building.
  */
 data class MapScene(
     val buildingId: Int,
-    val tilesPath: String,
-    val glyphsUrl: String,
-    val bounds: List<Double>,
-    val bearing: Double,
-    val level: Int,
+    val drawing: FloorDrawing,
+    val matches: String,
     val route: String,
     val selection: String,
-    val selectedRoomId: Long?,
-    val focus: MapPoint?,
-    val frame: List<Double>? = null,
-    val fit: Int = 0,
+    val selectedRoomId: String?,
+    val cameras: PlanCameras,
+    val move: CameraMove? = null,
 )
 
 /** A building of the switcher: the directory's short [label]. */
 data class BuildingChip(val id: Int, val label: String, val selected: Boolean)
 
-/** A floor of the switcher: «1» for level 0; [onRoute] marks a floor the shown route passes, as itmo-map-web does. */
-data class LevelChip(val level: Int, val label: UiText, val selected: Boolean, val onRoute: Boolean = false)
+/** A floor of the switcher: "1" for level 0; [marked] when the shown route passes it or a chosen kind of place is there. */
+data class LevelChip(val level: Int, val label: UiText, val selected: Boolean, val marked: Boolean = false)
 
 /**
  * The selected room: «2403», «4 этаж, Кронверкский пр., 49», a [note] when the lesson room only nearly matched; [icon]
- * is the map sprite of its kind (`CampusMapStyle.SPRITES`). [booking] when MyITMO lets the student book the room.
+ * is the mark of its kind (`CampusMapStyle.IMAGES`). [booking] when MyITMO lets the student book the room.
  */
 data class RoomCard(
-    val roomId: Long,
+    val roomId: String,
     val title: UiText,
     val subtitle: UiText,
     val note: UiText?,
@@ -145,11 +143,12 @@ data class TripView(
 /** One step: a floor, a stair, the yard, or «По городу» with the system Maps [destination]. */
 data class TripStep(val kind: TripStepKind, val title: UiText, val text: UiText, val counter: UiText, val destination: MapDestination?)
 
-/** What a step is, with its map sprite (itmo-map-web's step icons). */
+/** What a step is, with its mark. */
 enum class TripStepKind(val icon: String) {
-    FLOOR("walkway"),
-    STAIRS_UP("stairs.up"),
-    STAIRS_DOWN("stairs.down"),
+    FLOOR("walk"),
+    STAIRS_UP("stairs_up"),
+    STAIRS_DOWN("stairs_down"),
+    LIFT("lift"),
     YARD("yard"),
     CITY("entrance"),
     ARRIVED("default"),
@@ -178,6 +177,6 @@ data class PlaceChip(val place: Place, val label: UiText, val selected: Boolean)
 
 /**
  * A room found: «1124», «1 этаж, Ломоносова» (the building only in [CampusMapUiState.Plan.search]'s elsewhere), with
- * the map sprite of its kind.
+ * the mark of its kind.
  */
-data class SearchResult(val buildingId: Int, val roomId: Long, val title: UiText, val subtitle: UiText, val icon: String = "default")
+data class SearchResult(val buildingId: Int, val roomId: String, val title: UiText, val subtitle: UiText, val icon: String = "default")

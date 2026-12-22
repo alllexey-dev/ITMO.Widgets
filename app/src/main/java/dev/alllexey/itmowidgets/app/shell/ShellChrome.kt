@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -32,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import dev.alllexey.itmowidgets.BuildConfig
@@ -97,11 +100,13 @@ internal val LocalTabChromeWidth = staticCompositionLocalOf { 0.dp }
  * navigation bar itself; a pushed screen sits on an opaque full-window surface that takes every touch, so the chrome
  * under it is never reached. Sheets, dialogs and gates are their own windows or surfaces.
  */
-internal fun NavEntry<AppRoute>.inShellLayer(kind: RouteKind): NavEntry<AppRoute> {
+internal fun NavEntry<AppRoute>.inShellLayer(route: AppRoute): NavEntry<AppRoute> {
     val entry = this
-    return when (kind) {
+    return when (route.kind) {
         RouteKind.TAB_ROOT -> NavEntry<AppRoute>(navEntry = entry) { TabRootLayer { entry.Content() } }
-        RouteKind.SCREEN -> NavEntry<AppRoute>(navEntry = entry) { ScreenLayer(entry.contentKey) { entry.Content() } }
+        RouteKind.SCREEN -> NavEntry<AppRoute>(navEntry = entry) {
+            ScreenLayer(entry.contentKey, route.underStatusBar) { entry.Content() }
+        }
         RouteKind.GATE, RouteKind.SHEET, RouteKind.DIALOG -> entry
     }
 }
@@ -119,11 +124,19 @@ private fun TabRootLayer(content: @Composable () -> Unit) {
 
 /** A pushed screen: an opaque full-window surface that previews the Back under the finger ([backPreview]). */
 @Composable
-private fun ScreenLayer(contentKey: Any, content: @Composable () -> Unit) {
+private fun ScreenLayer(contentKey: Any, underStatusBar: Boolean, content: @Composable () -> Unit) {
+    val layer = if (underStatusBar) Modifier.underStatusBar(shellInsets.asPaddingValues().calculateTopPadding()) else Modifier
     Surface(
-        Modifier.fillMaxSize().backPreview().testTag(ShellTags.overlay(contentKey)),
+        layer.fillMaxSize().backPreview().testTag(ShellTags.overlay(contentKey)),
         color = ItmoTheme.colorScheme.surface,
     ) { content() }
+}
+
+/** Out of the shell's padding at the top ([shellInsets]) and up to the window's edge. */
+private fun Modifier.underStatusBar(height: Dp): Modifier = layout { measurable, constraints ->
+    val top = height.roundToPx()
+    val placeable = measurable.measure(constraints.copy(minHeight = constraints.minHeight + top, maxHeight = constraints.maxHeight + top))
+    layout(placeable.width, placeable.height - top) { placeable.place(0, -top) }
 }
 
 /**

@@ -63,8 +63,8 @@ android {
         // close; observed transitions on the emulator stay under 2 s.
         testInstrumentationRunnerArguments["activityLifecycleChangeTimeoutMillis"] = "5000"
         if (orchestrated) testInstrumentationRunnerArguments["clearPackageData"] = "true"
-        // The campus-map mirror (srvscripts stacks/itmomap); `-PcampusMapUrl=<url>` for a local one.
-        val campusMapUrl = providers.gradleProperty("campusMapUrl").orElse("https://map.alllexey.dev/app/v1/").get()
+        // The published campus plans (itmo-map); `-PcampusMapUrl=<url>` for a local one.
+        val campusMapUrl = providers.gradleProperty("campusMapUrl").orElse("https://widgets.alllexey.dev/map/app/v2/").get()
         buildConfigField("String", "CAMPUS_MAP_URL", "\"$campusMapUrl\"")
     }
 

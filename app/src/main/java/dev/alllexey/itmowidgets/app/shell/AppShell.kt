@@ -249,7 +249,7 @@ private class EntryCache(private val registry: EntryRegistry, private val naviga
         val entries = routes.map { route ->
             val occurrence = seen.merge(route, 1, Int::plus)!! - 1
             val contentKey = if (occurrence == 0) route.toString() else "$route#$occurrence"
-            cached[contentKey] ?: registry.entry(route, contentKey, navigator).inShellLayer(route.kind)
+            cached[contentKey] ?: registry.entry(route, contentKey, navigator).inShellLayer(route)
         }
         cached = entries.associateBy { it.contentKey }
         return entries

@@ -34,6 +34,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.settings_ics_export_title
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_privacy_policy_title
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_data_title
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_license
+import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_lucide_text
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_maplibre_text
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_noto_text
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_plans_note
@@ -258,6 +259,11 @@ object SettingsPreviewData {
             title = UiText.Dynamic("Noto Sans"),
             items = listOf(SettingItem.Info(SettingRowId.LICENSE_NOTO, res(Res.string.settings_licenses_license), UiText.Dynamic("SIL OFL 1.1"))),
             footer = res(Res.string.settings_licenses_noto_text)
+        ),
+        SettingSection(
+            title = UiText.Dynamic("Lucide"),
+            items = listOf(SettingItem.Info(SettingRowId.LICENSE_LUCIDE, res(Res.string.settings_licenses_license), UiText.Dynamic("ISC"))),
+            footer = res(Res.string.settings_licenses_lucide_text)
         )
     )
 

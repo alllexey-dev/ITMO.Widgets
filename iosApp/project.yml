@@ -54,8 +54,12 @@ targets:
       # The known ITMO buildings of the lesson sheet's map: Android's raw resource by path, never a copy.
       - path: ../app/src/main/res/raw/itmo_buildings.json
         buildPhase: resources
-      # The campus app's map icons: the map module's Android assets folder by path, never a copy (bundle `map_sprites/`).
-      - path: ../shared/feature-map/src/androidMain/assets/map_sprites
+      # The map's marks and glyphs: the map module's Android assets folders by path, never a copy (bundle `map_marks/`
+      # and `map_glyphs/`).
+      - path: ../shared/feature-map/src/androidMain/assets/map_marks
+        type: folder
+        buildPhase: resources
+      - path: ../shared/feature-map/src/androidMain/assets/map_glyphs
         type: folder
         buildPhase: resources
       # The widget sources without their @main bundle, so the hosted tests reach the timelines and entry views

@@ -40,7 +40,7 @@
     <string name="settings_licenses_data_title">Свѣдѣнія</string>
     <string name="settings_licenses_plans_title">Планы корпусовъ</string>
     <string name="settings_licenses_plans_value">Университетъ ИТМО</string>
-    <string name="settings_licenses_plans_note">Планы этажей, маршруты, убранство и значки карты взяты изъ приложенія ITMO Campus Университета ИТМО.</string>
+    <string name="settings_licenses_plans_note">Планы этажей и маршруты взяты изъ приложенія ITMO Campus Университета ИТМО и дополняются въ редакторѣ ITMO.Widgets.</string>
     <string name="settings_licenses_license">Лицензія</string>
     <string name="settings_diagnostics_title">Журналъ оплошностей</string>
     <string name="diagnostics_title">Журналъ оплошностей</string>

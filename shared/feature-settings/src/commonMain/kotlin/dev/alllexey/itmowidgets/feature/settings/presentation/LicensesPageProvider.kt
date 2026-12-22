@@ -11,7 +11,7 @@ class LicensesPageProvider : SettingsPageProvider {
 
     override val pages = setOf(SettingsPage.LICENSES)
 
-    override val rows = setOf(SettingRowId.LICENSE_PLANS, SettingRowId.LICENSE_MAPLIBRE, SettingRowId.LICENSE_NOTO)
+    override val rows = setOf(SettingRowId.LICENSE_PLANS, SettingRowId.LICENSE_MAPLIBRE, SettingRowId.LICENSE_NOTO, SettingRowId.LICENSE_LUCIDE)
 
     override fun sections(page: SettingsPage, state: SettingsPageState) = listOf(
         SettingSection(
@@ -47,6 +47,17 @@ class LicensesPageProvider : SettingsPageProvider {
             ),
             footer = UiText.Res(SettingsStrings.settings_licenses_noto_text),
         ),
+        SettingSection(
+            title = UiText.Dynamic(LUCIDE),
+            items = listOf(
+                SettingItem.Info(
+                    id = SettingRowId.LICENSE_LUCIDE,
+                    title = UiText.Res(SettingsStrings.settings_licenses_license),
+                    value = UiText.Dynamic(ISC),
+                ),
+            ),
+            footer = UiText.Res(SettingsStrings.settings_licenses_lucide_text),
+        ),
     )
 
     override fun onAction(scope: SettingsPageScope, id: SettingRowId) = Unit
@@ -56,5 +67,7 @@ class LicensesPageProvider : SettingsPageProvider {
         const val BSD_2 = "BSD 2-Clause"
         const val NOTO = "Noto Sans"
         const val OFL = "SIL OFL 1.1"
+        const val LUCIDE = "Lucide"
+        const val ISC = "ISC"
     }
 }

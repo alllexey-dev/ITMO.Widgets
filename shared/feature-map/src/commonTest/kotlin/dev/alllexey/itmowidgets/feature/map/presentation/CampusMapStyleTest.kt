@@ -4,75 +4,68 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 class CampusMapStyleTest {
-    private val scene = MapScene(
-        buildingId = 13, tilesPath = "/data/files/abc.mbtiles", glyphsUrl = "https://map.example/glyphs/{fontstack}/{range}.pbf",
-        bounds = listOf(30.0, 59.0, 30.1, 59.1), bearing = 160.0, level = 2,
-        route = CampusMapGeoJson.EMPTY, selection = CampusMapGeoJson.EMPTY, selectedRoomId = 71, focus = null,
-    )
-    private val style = Json.parseToJsonElement(CampusMapStyle.json(scene)).jsonObject
-    private val layers = style.getValue("layers").jsonArray.map { it.jsonObject }
+    private fun style(dark: Boolean) = Json.parseToJsonElement(CampusMapStyle.json(dark, GLYPHS)).jsonObject
+
+    private fun layers(dark: Boolean) = style(dark).getValue("layers").jsonArray.map { it.jsonObject }
+
+    private fun JsonObject.text(key: String) = get(key)?.jsonPrimitive?.content
 
     @Test
-    fun theCampusAppStyleReadsTheLocalTilesWithTheMirrorsFont() {
-        val plan = style.getValue("sources").jsonObject.getValue("openmaptiles").jsonObject
-        assertEquals("mbtiles:///data/files/abc.mbtiles", plan.getValue("url").jsonPrimitive.content)
-        assertEquals(scene.glyphsUrl, style.getValue("glyphs").jsonPrimitive.content)
-        val fonts = layers.mapNotNull { it["layout"]?.jsonObject?.get("text-font") }.flatMap { it.jsonArray }.map { it.jsonPrimitive.content }.toSet()
-        assertEquals(setOf("Noto Sans Bold"), fonts)
-        val ids = layers.map { it.getValue("id").jsonPrimitive.content }
-        assertTrue(ids.containsAll(CampusMapStyle.TAP_LAYERS + listOf("selected_fill", "selected_line", "route_line_current", "area_name_active")))
-        assertTrue(ids.indexOf("selected_fill") < ids.indexOf("borders"))
+    fun theStyleKnowsNoBuildingAndReadsTheBundledFont() {
+        val style = style(dark = false)
+        val sources = style.getValue("sources").jsonObject
+
+        assertEquals(GLYPHS, style.text("glyphs"))
+        assertTrue(sources.values.all { it.jsonObject.getValue("data").jsonObject.getValue("features").jsonArray.isEmpty() })
+        assertTrue(layers(dark = false).mapNotNull { it.text("source") }.all { it in sources })
+        val fonts = layers(dark = false).mapNotNull { it["layout"]?.jsonObject?.get("text-font") }.map(JsonElement::toString).toSet()
+        assertEquals(1, fonts.size)
     }
 
     @Test
-    fun legacyFiltersBecomeExpressionsOnTheLevelAndTheSelectedRoom() {
-        val filters = CampusMapStyle.filters(level = 2, selectedRoomId = 71)
+    fun bothThemesDrawTheSameLayers() {
+        assertEquals(layers(dark = false).map { it["id"] to it["filter"] }, layers(dark = true).map { it["id"] to it["filter"] })
+        val ids = layers(dark = false).map { it.text("id") }
+        assertEquals(ids.distinct(), ids)
+        assertTrue(CampusMapStyle.background(dark = false) != CampusMapStyle.background(dark = true))
+    }
 
-        assertEquals("""["all",["==",["get","level"],"2"],["==",["get","id"],"71"]]""", filters.getValue("selected_fill"))
-        assertEquals("""["all",["==",["get","class"],"footway"],["==",["get","level"],"2"]]""", filters.getValue("outside_footway"))
-        val auditory = Json.parseToJsonElement(filters.getValue("area_name_auditory")).jsonArray
-        assertEquals("match", auditory[1].jsonArray[0].jsonPrimitive.content)
-        // MapLibre rejects a match with repeated labels, and the template repeats `stairs`.
-        val labels = auditory[1].jsonArray[2].jsonArray.map { it.jsonPrimitive.content }
-        assertEquals(labels.distinct(), labels)
-        assertEquals("""["!=",["get","id"],"71"]""", auditory[3].toString())
-        layers.forEach { layer ->
-            val id = layer.getValue("id").jsonPrimitive.content
-            filters[id]?.let { assertEquals(Json.parseToJsonElement(it), layer["filter"], id) }
+    @Test
+    fun wallsStandUpOnlyCloseBy() {
+        val side = layers(dark = false).single { it.text("id") == "wall_side" }
+        val height = side.getValue("paint").jsonObject.getValue("fill-extrusion-height").jsonArray
+
+        assertEquals("fill-extrusion", side.text("type"))
+        assertEquals(side.text("minzoom"), height[3].jsonPrimitive.content, "they start to rise where they start to be drawn")
+        assertEquals("0", height[4].jsonPrimitive.content)
+    }
+
+    @Test
+    fun theRouteLiesOverTheWallsAndUnderTheChosenPlace() {
+        val ids = layers(dark = false).mapNotNull { it.text("id") }
+
+        assertTrue(ids.indexOf("wall_top") < ids.indexOf("route_casing"))
+        assertTrue(ids.indexOf("route_casing") < ids.indexOf("route_line"))
+        assertTrue(ids.indexOf("route_line") < ids.indexOf("chosen_mark"))
+    }
+
+    @Test
+    fun everyImageTheStyleNamesIsBundled() {
+        listOf(false, true).forEach { dark ->
+            val named = layers(dark).mapNotNull { it["layout"]?.jsonObject?.get("icon-image") }
+                .mapNotNull { runCatching { it.jsonPrimitive.content }.getOrNull() }
+            assertTrue(CampusMapStyle.IMAGES.containsAll(named), "$named")
         }
-        assertEquals("""["all",["==",["get","level"],"0"],["==",["get","id"],"-1"]]""", CampusMapStyle.filters(0, null).getValue("selected_line"))
     }
 
-    @Test
-    fun foodIsApartFromStudyPlacesAndTheRouteHasACasing() {
-        val ids = layers.map { it.getValue("id").jsonPrimitive.content }
-        assertTrue(ids.indexOf("route_casing") < ids.indexOf("route_line_dashed"))
-        assertTrue(ids.indexOf("route_casing") < ids.indexOf("route_line_current"))
-        val study = layers.single { it.getValue("id").jsonPrimitive.content == "room_student_places" }
-        val fill = study.getValue("paint").jsonObject.getValue("fill-color").jsonArray
-        assertEquals("""["match",["get","subclass"],["canteen","food"],"rgba(255, 240, 229, 1)","rgba(214, 241, 236, 1)"]""", fill.toString())
-    }
-
-    @Test
-    fun theDarkStyleKeepsNoLightColourAndChangesNothingElse() {
-        val dark = Json.parseToJsonElement(CampusMapStyle.json(scene, dark = true)).jsonObject
-        val text = dark.toString()
-
-        CampusMapStyle.DARK_COLORS.keys.forEach { light -> assertTrue("\"$light\"" !in text, light) }
-        val darkLayers = dark.getValue("layers").jsonArray.map { it.jsonObject }
-        assertEquals(layers.map { it["id"] to it["filter"] }, darkLayers.map { it["id"] to it["filter"] })
-        val background = darkLayers.first().getValue("paint").jsonObject.getValue("background-color").jsonPrimitive.content
-        assertEquals("rgba(22, 24, 27, 1)", background)
-    }
-
-    @Test
-    fun noRouteAndNoSelectionAreEmptyCollections() {
-        assertEquals(0, Json.parseToJsonElement(CampusMapGeoJson.selection(null)).jsonObject.getValue("features").jsonArray.size)
-        assertEquals(CampusMapGeoJson.EMPTY, CampusMapGeoJson.route(null, 0, null))
+    private companion object {
+        const val GLYPHS = "asset://map_glyphs/{fontstack}/{range}.pbf"
     }
 }
