@@ -15,11 +15,11 @@
     <string name="links_match_no_people">No ISU numbers or student names found in the sheet.</string>
     <string name="links_match_too_few">Too few students to compare.</string>
     <string name="links_match_no_names">Some student names are missing from the roster.</string>
-    <string name="links_match_no_audience">No roster available to compare.</string>
+    <string name="links_match_no_audience">Couldn’t get this stream’s roster from ISU.</string>
     <string name="links_match_rate_limited">Too many checks. Try again later.</string>
     <string name="links_match_sheet_size">Sheet total: %1$s</string>
     <string name="links_match_counts">%1$d of %2$d are in the sheet</string>
-    <string name="links_match_all_counts">Among ITMO.Widgets students: %1$d of %2$d</string>
+    <string name="links_match_all_counts">From other streams: %1$d of %2$d</string>
     <string name="links_match_all_unknown">Not enough data about students in other groups.</string>
     <string name="links_match_strong">Strong match</string>
     <string name="links_match_partial">Partial match</string>

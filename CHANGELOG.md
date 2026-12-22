@@ -22,8 +22,9 @@ publication or deployment.
   background when you enter a sheet, even with only me selected. Changing who sees
   the link never restarts it. It starts as soon as the form holds a sheet, also for
   a prefilled clipboard link or a reopened one. Only saving submits the link. `Все потоки предмета`
-  is an estimate over all students of the subject who use ITMO.Widgets, not over your
-  own groups, and has no percentage when too few of them are known.
+  is an estimate over the students of other flows who use ITMO.Widgets (`Из других потоков: N из M`),
+  and has no percentage when too few of them are known. A flow that is nearly whole in a wider sheet says
+  `Есть и другие студенты` instead of `Частично`, and a missing roster says that it did not come from ISU.
   Percentages run from red to green by coverage, independently of the suggestion.
 - `Удалить` for an own link is also in the link editor on Android and iOS, not only in the long-press menu.
 - The subject page keeps its teachers after the last lesson of the semester: they come from the whole half-year

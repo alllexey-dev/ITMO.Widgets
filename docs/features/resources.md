@@ -105,9 +105,10 @@ sheet, a screen or the report closes itself first.
 On the production and development services, entering a Google Sheet in
 `SCORES` or `QUEUE` shows how many people in each audience are on the sheet. A Drive
 file is eligible only for `SCORES`. `ALL` is an estimate over the students of the
-subject the Backend knows (its users with an uploaded schedule), not over the
-author's own groups; with fewer than five of them outside those groups the row
-says there is not enough data and has no percentage. Hidden
+subject the Backend knows (its users with an uploaded schedule) who are outside
+the author's own flows: `Из других потоков: N из M`. With fewer than five of them the row
+says there is not enough data and has no percentage. When a flow has 90% or more of its
+people in the sheet but the sheet is wider, the row says `Есть и другие студенты`, not `Частично`. Hidden
 counts stay absent, never zero. The percentage is the share of the audience
 found in the sheet, not the share of the sheet in the audience. The Backend
 uses both shares for its suggestion. Both platforms color the displayed share:

@@ -451,6 +451,16 @@ class LinkEditorViewModelTest {
         assertNull(state.warning)
     }
 
+    @Test fun aPartialFitNamesTheOtherStudentsOnceNearlyTheWholeFlowIsInTheSheet() {
+        fun verdict(matched: Int, size: Int, sheet: Int) = LinkEditorUiState(matches = listOf(
+            AudienceMatch(practice.flowId, size, sheet, matched, LinkFit.PARTIAL),
+        )).hint(LinkAudienceOption.Flow(practice))?.verdict
+        assertEquals(UiText.Res(ResourcesStrings.links_match_wider), verdict(230, 234, 302))
+        assertEquals(UiText.Res(ResourcesStrings.links_match_wider), verdict(18, 20, 40))
+        assertEquals(UiText.Res(ResourcesStrings.links_match_partial), verdict(17, 20, 40))
+        assertEquals(UiText.Res(ResourcesStrings.links_match_partial), verdict(8, 20, 8))
+    }
+
     @Test fun aCancelledPreviewCannotReappearAfterAFailedSave() = runTest(main.dispatcher) {
         repository.result = AppResult.Failure(AppError.Network)
         show(linksSnapshot(audiences = listOf(practice)))

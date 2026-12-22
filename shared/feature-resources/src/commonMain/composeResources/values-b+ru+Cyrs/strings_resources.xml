@@ -17,11 +17,11 @@
     <string name="links_match_no_people">Въ таблицѣ не нашлись номера ИСУ или имена студентовъ.</string>
     <string name="links_match_too_few">Слишкомъ мало студентовъ для свѣрки.</string>
     <string name="links_match_no_names">Въ спискѣ потока не хватаетъ имёнъ для свѣрки.</string>
-    <string name="links_match_no_audience">Нѣтъ списка студентовъ для свѣрки.</string>
+    <string name="links_match_no_audience">Не удалось получить списокъ потока изъ ИСУ.</string>
     <string name="links_match_rate_limited">Слишкомъ много провѣрокъ. Попробуйте позже.</string>
     <string name="links_match_sheet_size">Всего въ таблицѣ: %1$s</string>
     <string name="links_match_counts">Въ таблицѣ %1$d изъ %2$d</string>
-    <string name="links_match_all_counts">Среди студентовъ ITMO.Widgets: %1$d изъ %2$d</string>
+    <string name="links_match_all_counts">Изъ иныхъ потоковъ: %1$d изъ %2$d</string>
     <string name="links_match_all_unknown">О студентахъ иныхъ потоковъ свѣдѣній мало.</string>
     <string name="links_match_strong">Подходитъ</string>
     <string name="links_match_partial">Частично</string>

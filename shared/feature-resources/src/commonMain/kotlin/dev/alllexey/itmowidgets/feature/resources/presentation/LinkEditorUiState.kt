@@ -36,6 +36,9 @@ enum class LinkFieldError {
     TITLE_TOO_LONG,
 }
 
+/** From this share on, nearly the whole group is in the sheet. */
+private const val NEARLY_ALL_PERCENT = 90
+
 /** The displayed share of the audience, independent of the sheet's fit and the suggested visibility. */
 data class LinkCoverage(val text: UiText, val band: LinkCoverageBand)
 
@@ -114,15 +117,15 @@ data class LinkEditorUiState(
                 else ResourcesStrings.links_match_counts
             UiText.Res(key, listOf(found, total))
         } else null
-        val coverage = if (found != null && total != null) {
-            val percent = (found * 100L + total / 2) / total
+        val percent = if (found != null && total != null) (found * 100L + total / 2) / total else null
+        val coverage = if (percent != null && found != null && total != null) {
             val text = when {
                 percent == 0L && found > 0 -> "<1%"
                 percent == 100L && found < total -> ">99%"
                 else -> "$percent%"
             }
             val band = when {
-                percent >= 90 -> LinkCoverageBand.VERY_HIGH
+                percent >= NEARLY_ALL_PERCENT -> LinkCoverageBand.VERY_HIGH
                 percent >= 70 -> LinkCoverageBand.HIGH
                 percent >= 40 -> LinkCoverageBand.MODERATE
                 else -> LinkCoverageBand.LOW
@@ -132,7 +135,9 @@ data class LinkEditorUiState(
         val size = total?.takeIf { count == null }?.let { option.estimate(peopleText(it)) }
         val verdict = when (result.level) {
             LinkFit.STRONG -> ResourcesStrings.links_match_strong
-            LinkFit.PARTIAL -> if (found != null && found == total && (result.sheetPeople ?: 0) > found) {
+            // Nearly the whole group is in the sheet: only the other people in it keep the match from a full one.
+            LinkFit.PARTIAL -> if (percent != null && percent >= NEARLY_ALL_PERCENT &&
+                (result.sheetPeople ?: 0) > (found ?: 0)) {
                 ResourcesStrings.links_match_wider
             } else ResourcesStrings.links_match_partial
             LinkFit.MISMATCH -> ResourcesStrings.links_match_mismatch

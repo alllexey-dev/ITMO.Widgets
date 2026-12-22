@@ -320,19 +320,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Among ITMO.Widgets students: %1$lld of %2$lld"
+            "value" : "From other streams: %1$lld of %2$lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Среди студентов ITMO.Widgets: %1$lld из %2$lld"
+            "value" : "Из других потоков: %1$lld из %2$lld"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Среди студентовъ ITMO.Widgets: %1$lld изъ %2$lld"
+            "value" : "Изъ иныхъ потоковъ: %1$lld изъ %2$lld"
           }
         }
       }
@@ -536,19 +536,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No roster available to compare."
+            "value" : "Couldn’t get this stream’s roster from ISU."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет списка студентов для сверки."
+            "value" : "Не удалось получить список потока из ИСУ."
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нѣтъ списка студентовъ для свѣрки."
+            "value" : "Не удалось получить списокъ потока изъ ИСУ."
           }
         }
       }
