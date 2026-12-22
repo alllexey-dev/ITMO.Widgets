@@ -37,8 +37,15 @@ struct ItmoSheet<Content: View>: View {
                     if height != measured { measured = height }
                 }
             }
-            .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { new in
-                if new != insets { insets = new }
+            // The bars, measured without the keyboard: a detent that counts the keyboard changes what the sheet
+            // measures next, and the sheet under a page that raised the keyboard re-laid out without end (#613).
+            // The modifier works only here: outside the NavigationStack it does not reach this measurement.
+            .background {
+                Color.clear
+                    .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { new in
+                        if new != insets { insets = new }
+                    }
+                    .ignoresSafeArea(.keyboard)
             }
             .scrollBounceBehavior(.basedOnSize)
             .navigationTitle(Text(verbatim: title))
@@ -53,10 +60,6 @@ struct ItmoSheet<Content: View>: View {
             .environment(\.itmoOnSheet, true)
             .background(Color(.systemGroupedBackground))
         }
-        // The detent is the content plus the bars, never the keyboard: with the keyboard inset in `insets` the sheet
-        // re-laid out for the keyboard without end, and a page over the sheet that focused a field froze the app
-        // (#613). UIKit lifts the sheet above the keyboard on its own.
-        .ignoresSafeArea(.keyboard)
         .presentationDetents(detents)
         .presentationDragIndicator(.visible)
         .presentationBackground(Color(.systemGroupedBackground))
