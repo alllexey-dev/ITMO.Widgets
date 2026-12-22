@@ -165,8 +165,9 @@ per-user access; a Backend before the agents opened also answered 403 to a user 
 3. Screen lock (`DeviceUnlock`: `BiometricPrompt`, LocalAuthentication). iOS answers once the app is active again: a
    WKWebView that comes up while the Face ID UI still holds the app inactive never loads or takes a touch. The page
    focuses its e-mail field at once; the pairing sheet stays under it, so its `.content` height must not count the
-   keyboard (`ItmoSheet` ignores the keyboard safe area, #613), else the sheet re-lays out without end and the app
-   hangs.
+   keyboard, else the sheet re-lays out without end and iOS kills the frozen app (#613). `ItmoSheet` measures its bars
+   without the keyboard inside its `NavigationStack`: `ignoresSafeArea(.keyboard)` outside it does not reach the
+   measurement. `ItmoSheetKeyboardTests` freezes when the height counts the keyboard again.
 4. Agents and MCP (protocol 2: only when an ITMO grant is on): the official page (`ItmoIdClient.loginUrl`, PKCE) in an
    isolated browser: Android an `androidx.webkit` profile `itmo-client-sign-in` deleted afterwards (`MULTI_PROFILE`
    required, else «Обновите Android System WebView»), iOS `WKWebsiteDataStore.nonPersistent()`. Every main-frame

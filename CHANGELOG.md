@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS: the sign-in page of connecting an agent or an MCP server no longer freezes the app when the keyboard appears.
+  The fix of 2.3.0 did not reach the place where the sheet under the page measured itself: its height still counted
+  the keyboard and it re-laid out without end until iOS killed the app
+  ([#613](https://github.com/alllexey-dev/ITMO.Widgets/issues/613)).
 - Android design clean-up after a pass over every screen: sheet titles sit on the line of the close button, sheets share
   16 dp sides, two buttons in a row are equal halves, the chosen filter chip is in the app's accent everywhere, neutral
   tiles, avatars and pills stay visible on a sheet's cards, quiet text on a coloured card is readable, sections have one
