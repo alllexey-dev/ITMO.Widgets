@@ -536,19 +536,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My ITMO doesn’t send details for this subject."
+            "value" : "My ITMO doesn’t send details for this subject"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My ITMO не присылает детализацию по этому предмету."
+            "value" : "My ITMO не присылает детализацию по этому предмету"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My ITMO не присылаетъ подробностей по сему предмету."
+            "value" : "My ITMO не присылаетъ подробностей по сему предмету"
           }
         }
       }
@@ -584,19 +584,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My ITMO shows nothing for this period."
+            "value" : "My ITMO shows nothing for this period"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За этот период My ITMO ничего не показывает."
+            "value" : "За этот период My ITMO ничего не показывает"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За сей срокъ My ITMO ничего не показываетъ."
+            "value" : "За сей срокъ My ITMO ничего не показываетъ"
           }
         }
       }
@@ -2348,19 +2348,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sports points didn’t load."
+            "value" : "Sports points didn’t load"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спортивные баллы не загрузились."
+            "value" : "Спортивные баллы не загрузились"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Гимнастическіе баллы не загрузились."
+            "value" : "Гимнастическіе баллы не загрузились"
           }
         }
       }

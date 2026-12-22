@@ -56,19 +56,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow unrestricted background activity."
+            "value" : "Allow unrestricted background activity"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешите работу без ограничений."
+            "value" : "Разрешите работу без ограничений"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрѣшите работу безъ ограниченій."
+            "value" : "Разрѣшите работу безъ ограниченій"
           }
         }
       }
@@ -1088,19 +1088,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stored on this device only."
+            "value" : "Stored on this device only"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хранится только на устройстве."
+            "value" : "Хранится только на устройстве"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хранится лишь на аппаратѣ."
+            "value" : "Хранится лишь на аппаратѣ"
           }
         }
       }
@@ -2150,13 +2150,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "включено %1$lld из %2$lld"
+            "value" : "Включено %1$lld из %2$lld"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "включено %1$lld изъ %2$lld"
+            "value" : "Включено %1$lld изъ %2$lld"
           }
         }
       }
@@ -2168,19 +2168,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "blocked by the system"
+            "value" : "Blocked by the system"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "запрещены в системе"
+            "value" : "Запрещены в системе"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "воспрещены въ аппаратѣ"
+            "value" : "Воспрещены въ аппаратѣ"
           }
         }
       }
@@ -2936,19 +2936,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off: the calendar was deleted."
+            "value" : "Off: the calendar was deleted"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выключена: календарь удалён."
+            "value" : "Выключена: календарь удалён"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выключена: календарь изничтоженъ."
+            "value" : "Выключена: календарь изничтоженъ"
           }
         }
       }
@@ -2960,19 +2960,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds the next four weeks of classes to your phone calendar."
+            "value" : "Adds the next four weeks of classes to your phone calendar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пары на 4 недели вперёд в системном календаре телефона."
+            "value" : "Пары на 4 недели вперёд в системном календаре телефона"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пары на 4 седмицы впередъ въ системномъ календарѣ телефоннаго аппарата."
+            "value" : "Пары на 4 седмицы впередъ въ системномъ календарѣ телефоннаго аппарата"
           }
         }
       }
@@ -2984,19 +2984,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off: no calendar access."
+            "value" : "Off: no calendar access"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выключена: нет доступа к календарю."
+            "value" : "Выключена: нет доступа к календарю"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выключена: нѣтъ доступа къ календарю."
+            "value" : "Выключена: нѣтъ доступа къ календарю"
           }
         }
       }
@@ -3416,19 +3416,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The widget and pass shortcuts stay available."
+            "value" : "The widget and pass shortcuts stay available"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виджет и быстрые команды пропуска останутся доступны."
+            "value" : "Виджет и быстрые команды пропуска останутся доступны"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Окошечко и быстрыя команды подорожной останутся доступны."
+            "value" : "Окошечко и быстрыя команды подорожной останутся доступны"
           }
         }
       }
@@ -4328,19 +4328,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto-booking requires a connection to ITMO.Widgets."
+            "value" : "Auto-booking requires a connection to ITMO.Widgets"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для автозаписи нужно подключение к ITMO.Widgets."
+            "value" : "Для автозаписи нужно подключение к ITMO.Widgets"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для самозаписи потребно подключеніе къ ITMO.Widgets."
+            "value" : "Для самозаписи потребно подключеніе къ ITMO.Widgets"
           }
         }
       }
@@ -4352,19 +4352,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show your room bookings in your schedule and widgets."
+            "value" : "Show your room bookings in your schedule and widgets"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывать свои брони в расписании и виджетах."
+            "value" : "Показывать свои брони в расписании и виджетах"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывать свои заказы въ своемъ росписаніи и окошечкахъ."
+            "value" : "Показывать свои заказы въ своемъ росписаніи и окошечкахъ"
           }
         }
       }
@@ -4400,19 +4400,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show pending bookings in your schedule and widgets."
+            "value" : "Show pending bookings in your schedule and widgets"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывать ожидание записи в своём расписании и виджетах."
+            "value" : "Показывать ожидание записи в своём расписании и виджетах"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывать ожиданіе записи въ своемъ росписаніи и окошечкахъ."
+            "value" : "Показывать ожиданіе записи въ своемъ росписаніи и окошечкахъ"
           }
         }
       }
@@ -5216,19 +5216,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "beta"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бета"
+            "value" : "бета"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проба"
+            "value" : "проба"
           }
         }
       }

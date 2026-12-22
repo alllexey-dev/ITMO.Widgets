@@ -145,7 +145,7 @@ class TeacherReviewRowTest {
             }
         }
 
-        onNodeWithText("Отклонён", useUnmergedTree = true).assertExists()
+        onNodeWithText("отклонён", useUnmergedTree = true).assertExists()
         onNodeWithText("Причина: В отзыве есть личные данные", useUnmergedTree = true).assertExists()
         onNodeWithContentDescription("Рейтинг 0").assertDoesNotExist()
         onNodeWithContentDescription(ACTIONS).performClick()

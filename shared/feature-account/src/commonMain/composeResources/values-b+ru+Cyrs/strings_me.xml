@@ -31,7 +31,7 @@
     <string name="my_contacts_open_isu">Открыть въ ИСУ</string>
     <string name="my_contacts_empty_title">Адресовъ нѣтъ</string>
     <string name="my_contacts_social_unavailable">Общественныя сѣти здѣсь не показаны: ихъ страница въ ИСУ не прочлась. Онѣ мѣняются въ ИСУ.</string>
-    <string name="my_contacts_unreadable_description">Адреса можно измѣнить на сайтѣ ИСУ.</string>
+    <string name="my_contacts_unreadable_description">Адреса можно измѣнить на сайтѣ ИСУ</string>
     <string name="my_contacts_sign_in_description">Войдите въ ITMO.ID на семъ телефонномъ аппаратѣ, и адреса явятся здѣсь.</string>
     <string name="my_contacts_kind_phone">Телефонъ</string>
     <string name="my_contacts_kind_site">Сайтъ</string>

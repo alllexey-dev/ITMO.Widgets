@@ -68,7 +68,7 @@ class TuitionScreenTest {
 
         onNodeWithText("Договор об обучении").assertExists()
         onNodeWithText("Долг").performScrollTo().assertExists()
-        onNodeWithText("Просрочен").performScrollTo().assertExists()
+        onNodeWithText("просрочен").performScrollTo().assertExists()
         onNodeWithTag(ContractTestTags.PAY).performScrollTo().performClick()
 
         assertEquals(1, pays)

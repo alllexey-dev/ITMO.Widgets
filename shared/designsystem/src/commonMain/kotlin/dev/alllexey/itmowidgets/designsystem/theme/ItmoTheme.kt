@@ -149,6 +149,23 @@ object ItmoTheme {
         @ReadOnlyComposable
         get() = LocalContentColor.current.copy(alpha = PROGRESS_TRACK_ALPHA)
 
+    /**
+     * The quiet text of a component that stands on a plain surface as well as on a card in a tone (a scale's labels, a
+     * ring's caption, a switch row): `onSurfaceVariant` on a surface; on a tone's container the container's own "on"
+     * colour, since the surface's grey is unreadable there.
+     */
+    val quietContent: Color
+        @Composable
+        @ReadOnlyComposable
+        get() {
+            val content = LocalContentColor.current
+            val scheme = MaterialTheme.colorScheme
+            val extended = LocalItmoExtendedColors.current
+            val onTone = content == scheme.onPrimaryContainer || content == scheme.onTertiaryContainer ||
+                content == scheme.onErrorContainer || content == extended.onSuccessContainer || content == extended.onWarningContainer
+            return if (onTone) content else scheme.onSurfaceVariant
+        }
+
     /** True when the kit's expressive variants are on: the default of [ItmoTheme]. */
     val expressive: Boolean
         @Composable

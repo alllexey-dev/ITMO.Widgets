@@ -23,5 +23,5 @@
     <string name="booking_status_done">took place</string>
     <string name="booking_status_unknown">unknown status</string>
     <string name="booking_none_title">No bookings</string>
-    <string name="booking_none_text">Rooms and coworking spaces you book in my.itmo will appear here, along with bookings you’ve been added to as a co-booker</string>
+    <string name="booking_none_text">Rooms and coworking spaces you book in My ITMO will appear here, along with bookings you’ve been added to as a co-booker</string>
 </resources>

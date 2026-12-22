@@ -78,7 +78,8 @@ leaves ([Wi-Fi](wifi.md)).
 - Two equal cards, `My ITMO` and `ИСУ`, then the group `Ещё` with `ItmoServicesUiState.more`: БАРС, Helpdesk and
   Физика for everyone, then se.ifmo.ru and LMS кафедры ВТ for a VT student ([VT entries](#vt-entries)). The `ИСУ`
   card opens the ISU screen (`AppRoutes.Isu`: messages, Wi-Fi and the site, [Profile](me.md#isu)); every other
-  entry opens its start page in the browser (`ItmoSite.route`).
+  entry opens its start page in the browser (`ItmoSite.route`). On Android the rows of `Ещё` have bare icons, as on
+  the ISU screen and Профиль.
 - Right under `se.ifmo.ru`, so only for a VT student, the group has one row that is not a site: `Учётная запись ВТ`
   opens the sheet `AppRoutes.SeAccount` with the login and the password that site's `/passwd` page shows
   ([VT account](se-account.md)). The sheet reads the page itself, without the browser.

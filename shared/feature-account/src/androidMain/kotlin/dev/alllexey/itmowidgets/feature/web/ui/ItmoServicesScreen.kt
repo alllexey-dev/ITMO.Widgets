@@ -123,7 +123,6 @@ fun ItmoServicesScreen(state: ItmoServicesUiState, actions: ItmoServicesActions,
                                 Modifier.testTag(ItmoServicesTestTags.row(site)),
                                 subtitle = site.subtitleKey?.let { text(it) },
                                 icon = painterResource(site.icon.drawable),
-                                iconTone = Tone.Neutral,
                                 chevron = true,
                                 onClick = { actions.onOpenSite(site) },
                             )
@@ -144,7 +143,6 @@ private fun SeAccountRow(onClick: () -> Unit) {
         Modifier.testTag(ItmoServicesTestTags.SE_ACCOUNT),
         subtitle = text(AccountStrings.se_account_subtitle),
         icon = painterResource(Res.drawable.ic_key),
-        iconTone = Tone.Neutral,
         chevron = true,
         onClick = onClick,
     )

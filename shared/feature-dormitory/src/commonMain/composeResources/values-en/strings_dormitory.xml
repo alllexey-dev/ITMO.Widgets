@@ -9,7 +9,7 @@
     <string name="dormitory_queue_place">Position on the waiting list: %1$d</string>
     <string name="dormitory_queue_text">ITMO will offer you a place when it’s your turn</string>
     <string name="dormitory_place_offered_text">Choose a check-in date in My ITMO before the offer expires</string>
-    <string name="dormitory_date_chosen_text">Date selected. ITMO must confirm your documents before check-in</string>
+    <string name="dormitory_date_chosen_text">ITMO must confirm your documents before check-in</string>
     <string name="dormitory_settled_text">You live in an ITMO dormitory</string>
     <string name="dormitory_unknown_text">See details in My ITMO</string>
     <string name="dormitory_place_offered_seen">Offer first seen on %1$s</string>

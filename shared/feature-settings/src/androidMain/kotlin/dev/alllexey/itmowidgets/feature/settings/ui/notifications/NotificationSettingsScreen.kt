@@ -219,6 +219,7 @@ fun NotificationSettingsScreen(
                             text(SettingsStrings.settings_background_work_title),
                             subtitle = text(SettingsStrings.background_work_hint),
                             icon = painterResource(Res.drawable.ic_open_in_new),
+                            iconTone = Tone.Neutral,
                             onClick = actions.onBackgroundWork,
                         )
                     }
@@ -229,6 +230,7 @@ fun NotificationSettingsScreen(
                     ListRow(
                         text(SettingsStrings.notifications_sound),
                         icon = painterResource(Res.drawable.ic_volume_up),
+                        iconTone = Tone.Neutral,
                         chevron = true,
                         onClick = actions.onSystemSettings,
                     )

@@ -24,12 +24,11 @@ import dev.alllexey.itmowidgets.core.location.MapDestination
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
-import dev.alllexey.itmowidgets.designsystem.components.groups.SectionHeading
-import dev.alllexey.itmowidgets.designsystem.components.groups.SectionHeadingSpacing
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ContractSections
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
@@ -38,6 +37,7 @@ import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.RichTextParagraph
+import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.kit.StaleContent
 import dev.alllexey.itmowidgets.designsystem.kit.StatusPill
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
@@ -112,7 +112,7 @@ fun DormitoryScreen(
                     ),
                 ) {
                     when (val content = state.content) {
-                        DormitoryContent.Loading -> ContentStateLoading()
+                        DormitoryContent.Loading -> Skeleton(SkeletonStyle.Cards, padding = 0.dp)
                         is DormitoryContent.Failed -> ContentState(
                             text(CoreStrings.common_load_error_title),
                             icon = painterResource(Res.drawable.ic_error),
@@ -171,7 +171,7 @@ private fun Stage(stage: DormitoryStageCard, actions: DormitoryActions) {
 /** Each document with ITMO's status, then `Загрузить` while one is not confirmed. */
 @Composable
 private fun Documents(documents: DormitoryDocuments, actions: DormitoryActions) {
-    SectionHeading(text(DormitoryStrings.dormitory_documents_section), spacing = SectionHeadingSpacing.First)
+    SectionHeader(text(DormitoryStrings.dormitory_documents_section))
     if (documents.rows.isEmpty()) {
         ListGroupNote(text(DormitoryStrings.dormitory_documents_none))
         return
@@ -198,7 +198,6 @@ private fun Documents(documents: DormitoryDocuments, actions: DormitoryActions) 
                     Modifier.testTag(DormitoryTestTags.UPLOAD),
                     subtitle = text(DormitoryStrings.dormitory_upload_subtitle),
                     icon = painterResource(Res.drawable.ic_upload),
-                    iconTone = Tone.Primary,
                     chevron = true,
                     onClick = actions.onOpenMyItmo,
                 )
@@ -210,7 +209,7 @@ private fun Documents(documents: DormitoryDocuments, actions: DormitoryActions) 
 /** The dormitory, `На карте` in the system map app, and how to settle in. */
 @Composable
 private fun Place(place: DormitoryPlace, actions: DormitoryActions) {
-    SectionHeading(text(DormitoryStrings.dormitory_place_section), spacing = SectionHeadingSpacing.First)
+    SectionHeader(text(DormitoryStrings.dormitory_place_section))
     ListGroup {
         item {
             ListRow(place.name, subtitle = place.address, titleEmphasized = true)
@@ -228,9 +227,9 @@ private fun Place(place: DormitoryPlace, actions: DormitoryActions) {
         }
     }
     if (place.instructions.blocks.isNotEmpty()) {
-        SectionHeading(text(DormitoryStrings.dormitory_instructions_section))
+        SectionHeader(text(DormitoryStrings.dormitory_instructions_section))
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = ItmoTheme.spacing.cardPadding),
+            Modifier.fillMaxWidth().padding(horizontal = ItmoTheme.spacing.related),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
         ) {
             place.instructions.blocks.forEach { RichTextParagraph(it, actions.onLink) }

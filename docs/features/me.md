@@ -50,7 +50,7 @@ Four groups of rows without headings and without subtitles: what a row has to sa
   assigned scholarship, and `Оплата обучения` ([Finances](finances.md)) while the student has a Договор об обучении;
   these two have nothing at the end, so no amount shows on Профиль.
 - `Виджеты` (the gallery), `Устройства` (installs, connected clients and ITMO.ID sessions, with the count and a
-  warning (a wrapping line on Android, a pill on iOS), [connected clients](connections.md)), `Настройки` (every setting, the connection, privacy and
+  warning (a wrapping line in the warning colour on Android, a pill on iOS), [connected clients](connections.md)), `Настройки` (every setting, the connection, privacy and
   notifications included), developer tools only in Android debug builds ([Debug tools](debug.md)), and
   `О проекте`: the row opens «О приложении» (`AppRoutes.Settings(ABOUT)`) and carries three round icon buttons,
   the Telegram channel, GitHub and `Написать нам`.

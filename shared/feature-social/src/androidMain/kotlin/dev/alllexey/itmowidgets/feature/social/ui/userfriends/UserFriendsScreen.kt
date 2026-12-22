@@ -18,7 +18,8 @@ import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
@@ -68,7 +69,7 @@ fun UserFriendsScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (state) {
-                UserFriendsUiState.Loading -> ContentStateLoading(Modifier.testTag(UserFriendsTestTags.LOADING))
+                UserFriendsUiState.Loading -> Skeleton(SkeletonStyle.List, Modifier.testTag(UserFriendsTestTags.LOADING))
                 UserFriendsUiState.Hidden -> Empty(painterResource(Res.drawable.ic_group), text(SocialStrings.user_friends_empty_title))
                 UserFriendsUiState.Disabled -> Empty(
                     painterResource(Res.drawable.ic_group),

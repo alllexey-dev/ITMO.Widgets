@@ -19,12 +19,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -67,12 +63,14 @@ import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ButtonRow
 import dev.alllexey.itmowidgets.designsystem.components.buttons.Pill
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
+import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
 import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoActivityIndicator
 import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
 import dev.alllexey.itmowidgets.designsystem.icons.drawable
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
+import dev.alllexey.itmowidgets.designsystem.kit.ItmoFilterChip
 import dev.alllexey.itmowidgets.designsystem.kit.Tone
 import dev.alllexey.itmowidgets.designsystem.kit.ink
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
@@ -185,6 +183,7 @@ fun LinkEditorSheetRoute(
                 viewModel.delete()
             },
             onDismiss = { confirmingDelete = false },
+            danger = true,
         )
     }
 }
@@ -214,6 +213,15 @@ fun LinkEditorSheetContent(
                     .padding(top = ItmoTheme.spacing.compact)
                     .fillMaxWidth(),
             ) {
+                if (state.editing) {
+                    ProgressButton(
+                        stringResource(Res.string.links_delete),
+                        actions.onDelete,
+                        Modifier.testTag(LinkEditorSheetTestTags.DELETE),
+                        style = ProgressButtonStyle.Danger,
+                        enabled = !state.busy,
+                    )
+                }
                 ProgressButton(
                     stringResource(Res.string.links_save),
                     actions.onSave,
@@ -222,14 +230,6 @@ fun LinkEditorSheetContent(
                     // While saving the button stays enabled to show its progress; the button itself ignores taps then.
                     enabled = state.canSave || state.saving,
                 )
-                if (state.editing) {
-                    OutlinedButton(
-                        actions.onDelete,
-                        Modifier.testTag(LinkEditorSheetTestTags.DELETE),
-                        enabled = !state.busy,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ItmoTheme.colorScheme.error),
-                    ) { Text(stringResource(Res.string.links_delete)) }
-                }
             }
         },
     ) {
@@ -412,23 +412,12 @@ private fun CategoryChips(selected: LinkCategory?, url: String, onSelect: (LinkC
     ) {
         itemsIndexed(LinkCategory.entries, key = { _, category -> category.name }) { _, category ->
             val icon = linkIcon(category, url)
-            FilterChip(
+            ItmoFilterChip(
+                category.title().asString(),
                 selected = category == selected,
                 onClick = { onSelect(category) },
-                label = { Text(category.title().asString()) },
                 modifier = Modifier.testTag(LinkEditorSheetTestTags.category(category)),
-                leadingIcon = {
-                    Icon(
-                        painterResource(icon.drawable),
-                        contentDescription = null,
-                        modifier = Modifier.size(FilterChipDefaults.IconSize),
-                    )
-                },
-                // The chips tint their symbol onSurfaceVariant whether checked or not.
-                colors = FilterChipDefaults.filterChipColors(
-                    iconColor = ItmoTheme.colorScheme.onSurfaceVariant,
-                    selectedLeadingIconColor = ItmoTheme.colorScheme.onSurfaceVariant,
-                ),
+                icon = painterResource(icon.drawable),
             )
         }
     }

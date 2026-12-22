@@ -1,6 +1,7 @@
 package dev.alllexey.itmowidgets.designsystem.components.sheets
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -118,7 +119,8 @@ private fun EndCloseHeader(title: String, subtitle: String?, close: SheetClose?,
                 end = if (close == null) ItmoTheme.spacing.screenMargin else ItmoTheme.spacing.related,
                 top = if (handle) ItmoTheme.spacing.group else ItmoTheme.spacing.compact,
             ),
-        // Under a handle the close button lines up with the title's top; without one it centres on the text.
+        // Under a handle the close button stands at the top, its cross in line with a one-line title; without a
+        // handle it centres on the text.
         verticalAlignment = if (handle) Alignment.Top else Alignment.CenterVertically,
     ) {
         HeaderTexts(
@@ -126,6 +128,7 @@ private fun EndCloseHeader(title: String, subtitle: String?, close: SheetClose?,
             subtitle,
             Modifier
                 .weight(1f)
+                .heightIn(min = if (handle && close != null) ItmoTheme.spacing.touchTarget else 0.dp)
                 .padding(vertical = if (handle) 0.dp else ItmoTheme.spacing.compact),
         )
         if (close != null) CloseButton(close, ItmoTheme.colorScheme.onSurfaceVariant)
@@ -155,7 +158,7 @@ private fun StartCloseHeader(title: String, subtitle: String?, close: SheetClose
 
 @Composable
 private fun HeaderTexts(title: String, subtitle: String?, modifier: Modifier) {
-    Column(modifier) {
+    Column(modifier, verticalArrangement = Arrangement.Center) {
         Text(
             title,
             Modifier.semantics { heading() },

@@ -34,8 +34,9 @@ import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateActionStyle
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.icons.drawable
 import dev.alllexey.itmowidgets.designsystem.kit.HeaderAction
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
@@ -49,7 +50,10 @@ import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactsViewMo
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
 import dev.alllexey.itmowidgets.shared.designsystem.Res
 import dev.alllexey.itmowidgets.shared.designsystem.ic_add
+import dev.alllexey.itmowidgets.shared.designsystem.ic_badge
 import dev.alllexey.itmowidgets.shared.designsystem.ic_chevron_right
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
+import dev.alllexey.itmowidgets.shared.designsystem.ic_lock
 import dev.alllexey.itmowidgets.shared.designsystem.ic_visibility
 import dev.alllexey.itmowidgets.shared.feature.account.AccountStrings
 import org.jetbrains.compose.resources.painterResource
@@ -124,23 +128,26 @@ fun MyContactsScreen(state: MyContactsUiState, actions: MyContactsActions, modif
     ) { padding ->
         val body = Modifier.fillMaxSize().padding(padding)
         when (val status = state.status) {
-            MyContactsStatus.Loading -> ContentStateLoading(body)
+            MyContactsStatus.Loading -> Skeleton(SkeletonStyle.List, Modifier.padding(padding))
             is MyContactsStatus.Ready -> ContactList(status, state, actions, body)
             MyContactsStatus.SignInRequired -> ContentState(
                 text(AccountStrings.my_contacts_sign_in_title),
                 body,
+                icon = painterResource(Res.drawable.ic_lock),
                 description = text(AccountStrings.my_contacts_sign_in_description),
                 action = stateAction(text(CoreStrings.auth_login_itmo_id), actions.onSignIn, ContentStateActionStyle.Filled),
             )
             MyContactsStatus.Unreadable -> ContentState(
                 text(AccountStrings.my_contacts_unreadable_title),
                 body,
+                icon = painterResource(Res.drawable.ic_error),
                 description = text(AccountStrings.my_contacts_unreadable_description),
                 action = stateAction(text(AccountStrings.my_contacts_open_isu), { actions.onOpenRoute(state.isuRoute) }),
             )
             is MyContactsStatus.Failed -> ContentState(
                 text(CoreStrings.common_load_error_title),
                 body,
+                icon = painterResource(Res.drawable.ic_error),
                 description = status.error.toUiText().asString(),
                 action = stateAction(text(CoreStrings.common_retry), actions.onRetry),
             )
@@ -156,6 +163,7 @@ private fun ContactList(status: MyContactsStatus.Ready, state: MyContactsUiState
             ContentState(
                 text(AccountStrings.my_contacts_empty_title),
                 size = ContentStateSize.Compact,
+                icon = painterResource(Res.drawable.ic_badge),
                 description = text(AccountStrings.my_contacts_subtitle),
                 action = add?.let { stateAction(text(AccountStrings.my_contacts_add), { actions.onOpenRoute(it) }, ContentStateActionStyle.Filled) },
             )
@@ -194,7 +202,7 @@ private fun ContactList(status: MyContactsStatus.Ready, state: MyContactsUiState
         }
         if (!status.socialEditable) {
             item(key = "social") {
-                ListGroupNote(text(AccountStrings.my_contacts_social_unavailable), Modifier.testTag(MyContactsTestTags.SOCIAL_NOTE))
+                ListGroupNote(text(AccountStrings.my_contacts_social_unavailable), Modifier.padding(top = ItmoTheme.spacing.compact).testTag(MyContactsTestTags.SOCIAL_NOTE))
             }
         }
         item(key = "isu") {

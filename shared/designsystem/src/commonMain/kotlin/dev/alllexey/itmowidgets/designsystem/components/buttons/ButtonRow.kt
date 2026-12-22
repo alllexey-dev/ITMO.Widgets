@@ -12,9 +12,9 @@ import androidx.compose.ui.unit.Dp
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 
 /**
- * Buttons side by side across the full width, the first one taking the room the others leave, or stacked at full
- * width when their labels do not fit in one row (a large font scale on a narrow screen), so no label breaks inside a
- * word. [spacing] is the gap between them either way. Port of `core/ui/ButtonRow.kt`; the choice depends on the width
+ * Buttons side by side across the full width in equal shares; when a label does not fit its share, the first one takes
+ * the room the others leave, and when the labels do not fit in one row at all (a large font scale on a narrow screen)
+ * the buttons stack at full width, so no label breaks inside a word. [spacing] is the gap between them either way. Port of `core/ui/ButtonRow.kt`; the choice depends on the width
  * alone, so it never flips back and forth while measuring.
  */
 @Composable
@@ -39,7 +39,14 @@ private fun MeasureScope.row(
 ): MeasureResult {
     val width = if (constraints.hasBoundedWidth) constraints.maxWidth else natural.sum() + gaps(natural.size, gap)
     val rest = natural.drop(1).sum() + gaps(natural.size, gap)
-    val widths = natural.mapIndexed { index, own -> if (index == 0) (width - rest).coerceAtLeast(own) else own }
+    val share = if (natural.isEmpty()) 0 else (width - gaps(natural.size, gap)) / natural.size
+    val widths = natural.mapIndexed { index, own ->
+        when {
+            constraints.hasBoundedWidth && natural.all { it <= share } -> share
+            index == 0 -> (width - rest).coerceAtLeast(own)
+            else -> own
+        }
+    }
     val placeables = measurables.mapIndexed { index, measurable ->
         measurable.measure(Constraints.fixedWidth(widths[index]).copy(maxHeight = constraints.maxHeight))
     }

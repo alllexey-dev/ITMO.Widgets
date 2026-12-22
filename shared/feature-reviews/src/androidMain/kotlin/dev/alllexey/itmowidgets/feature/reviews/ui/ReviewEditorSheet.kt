@@ -9,15 +9,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +30,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.reviews.TeacherReviewLimits
@@ -44,6 +39,7 @@ import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoSwitch
 import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetClose
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
+import dev.alllexey.itmowidgets.designsystem.kit.ItmoFilterChip
 import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.reviews.presentation.ReviewEditorUiState
@@ -64,8 +60,6 @@ import dev.alllexey.itmowidgets.shared.compose.strings.review_subject_too_long
 import dev.alllexey.itmowidgets.shared.compose.strings.review_text_hint
 import dev.alllexey.itmowidgets.shared.compose.strings.review_text_too_long
 import dev.alllexey.itmowidgets.shared.compose.strings.review_text_too_short
-import dev.alllexey.itmowidgets.shared.designsystem.ic_check
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
 
@@ -163,6 +157,7 @@ fun ReviewEditorSheet(
             dismissLabel = stringResource(Res.string.common_cancel),
             onConfirm = actions.onDiscard,
             onDismiss = actions.onKeepEditing,
+            danger = true,
         )
     }
 }
@@ -269,23 +264,7 @@ private fun Suggestions(suggestions: List<String>, current: String, onPick: (Str
     ) {
         suggestions.forEach { name ->
             val picked = name == current
-            FilterChip(
-                selected = picked,
-                onClick = { onPick(if (picked) "" else name) },
-                label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                modifier = Modifier.widthIn(max = ChipMaxWidth),
-                leadingIcon = if (picked) {
-                    {
-                        Icon(
-                            painterResource(KitRes.drawable.ic_check),
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize),
-                        )
-                    }
-                } else {
-                    null
-                },
-            )
+            ItmoFilterChip(name, picked, { onPick(if (picked) "" else name) }, Modifier.widthIn(max = ChipMaxWidth))
         }
     }
 }

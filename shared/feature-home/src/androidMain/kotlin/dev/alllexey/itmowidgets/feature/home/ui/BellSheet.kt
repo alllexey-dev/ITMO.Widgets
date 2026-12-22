@@ -34,11 +34,12 @@ import dev.alllexey.itmowidgets.designsystem.components.buttons.ButtonRow
 import dev.alllexey.itmowidgets.designsystem.components.buttons.TonalButton
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetClose
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.IconTile
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
-import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
 import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.PersonAvatarSize
 import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
@@ -62,6 +63,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_assignment
 import dev.alllexey.itmowidgets.shared.designsystem.ic_check_circle
 import dev.alllexey.itmowidgets.shared.designsystem.ic_edit_calendar
 import dev.alllexey.itmowidgets.shared.designsystem.ic_menu_book
+import dev.alllexey.itmowidgets.shared.designsystem.ic_notification
 import dev.alllexey.itmowidgets.shared.designsystem.ic_settings
 import dev.alllexey.itmowidgets.shared.designsystem.ic_key
 import dev.alllexey.itmowidgets.shared.designsystem.ic_payments
@@ -115,7 +117,7 @@ fun BellSheetContent(state: BellUiState, actions: BellActions, modifier: Modifie
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             when {
-                state.loading -> ContentStateLoading(Modifier.testTag(BellTestTags.LOADING), ContentStateSize.Compact)
+                state.loading -> Skeleton(SkeletonStyle.List, Modifier.testTag(BellTestTags.LOADING), rows = LOADING_ROWS, padding = 0.dp)
                 state.fresh.isNotEmpty() -> {
                     SectionHeader(stringResource(Res.string.bell_new), count = state.fresh.size.toString())
                     Events(state.fresh, actions)
@@ -124,10 +126,16 @@ fun BellSheetContent(state: BellUiState, actions: BellActions, modifier: Modifie
                         Events(state.earlier, actions)
                     }
                 }
+                state.empty -> ContentState(
+                    stringResource(Res.string.bell_nothing_new),
+                    Modifier.testTag(BellTestTags.NOTHING_NEW),
+                    ContentStateSize.Compact,
+                    icon = painterResource(KitRes.drawable.ic_notification),
+                    description = stringResource(Res.string.bell_empty_text),
+                )
                 else -> {
                     NothingNew()
                     if (state.earlier.isNotEmpty()) Events(state.earlier, actions)
-                    if (state.empty) ListGroupNote(stringResource(Res.string.bell_empty_text))
                 }
             }
             ListGroup(Modifier.padding(top = ItmoTheme.spacing.compact)) {
@@ -279,3 +287,6 @@ private fun Lead(item: BellItem) {
 private val DotSize = 8.dp
 private val NothingNewIconSize = 20.dp
 private val LineGap = 2.dp
+
+/** The rows the skeleton of the events draws. */
+private const val LOADING_ROWS = 3

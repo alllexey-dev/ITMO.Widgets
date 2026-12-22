@@ -4,7 +4,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -51,40 +50,23 @@ fun PersonRow(row: UserRowUi, onOpen: (UserRowUi) -> Unit, onAction: (UserRowUi,
     )
 }
 
+/** Accepting is the one filled button, the same in a request and in a search result; every other action is tonal. */
 @Composable
 private fun PersonActions(row: UserRowUi, actions: List<UserAction>, onAction: (UserRowUi, UserAction) -> Unit) {
-    if (actions.size == 1) {
-        val action = actions.single()
-        TextButton(
-            onClick = { onAction(row, action) },
-            enabled = !row.busy,
-            modifier = Modifier.testTag(UserListTestTags.action(row.isu, action)),
-        ) { Text(action.label().asString()) }
-        return
-    }
-    ButtonRow {
-        actions.forEachIndexed { index, action ->
-            val tagged = Modifier.testTag(UserListTestTags.action(row.isu, action))
-            val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-                Text(action.label().asString())
-            }
-            if (index == 0) {
-                Button(
-                    onClick = { onAction(row, action) },
-                    modifier = tagged,
-                    enabled = !row.busy,
-                    contentPadding = ButtonDefaults.SmallContentPadding,
-                    content = content,
-                )
-            } else {
-                TonalButton(
-                    onClick = { onAction(row, action) },
-                    modifier = tagged,
-                    enabled = !row.busy,
-                    contentPadding = ButtonDefaults.SmallContentPadding,
-                    content = content,
-                )
-            }
+    if (actions.size == 1) return PersonAction(row, actions.single(), onAction)
+    ButtonRow { actions.forEach { PersonAction(row, it, onAction) } }
+}
+
+@Composable
+private fun PersonAction(row: UserRowUi, action: UserAction, onAction: (UserRowUi, UserAction) -> Unit) {
+    val modifier = Modifier.testTag(UserListTestTags.action(row.isu, action))
+    if (action == UserAction.ACCEPT) {
+        Button({ onAction(row, action) }, modifier, enabled = !row.busy, contentPadding = ButtonDefaults.SmallContentPadding) {
+            Text(action.label().asString())
+        }
+    } else {
+        TonalButton({ onAction(row, action) }, modifier, enabled = !row.busy, contentPadding = ButtonDefaults.SmallContentPadding) {
+            Text(action.label().asString())
         }
     }
 }

@@ -1,6 +1,8 @@
 package dev.alllexey.itmowidgets.designsystem.components.buttons
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -50,7 +52,7 @@ class ProgressButtonTest {
         var busy by mutableStateOf(false)
         setContent {
             ItmoTheme {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     ProgressButtonStyle.entries.forEach { style ->
                         ProgressButton(LABEL, {}, Modifier.testTag("$style"), style, inProgress = busy)
                         ProgressButton(LABEL, {}, Modifier.testTag("$style+icon"), style, inProgress = busy, icon = Icon)

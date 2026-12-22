@@ -27,7 +27,8 @@ import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.icons.drawable
 import dev.alllexey.itmowidgets.designsystem.kit.LessonTimeline
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
@@ -61,6 +62,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.today_join
 import dev.alllexey.itmowidgets.shared.compose.strings.today_todo_title
 import dev.alllexey.itmowidgets.shared.designsystem.ic_calendar_month
 import dev.alllexey.itmowidgets.shared.designsystem.ic_directions
+import dev.alllexey.itmowidgets.shared.designsystem.ic_error
 import dev.alllexey.itmowidgets.shared.designsystem.ic_videocam
 import dev.alllexey.itmowidgets.shared.designsystem.ic_weekend
 import org.jetbrains.compose.resources.painterResource
@@ -113,12 +115,13 @@ fun TodayScreen(
     listState: LazyListState = rememberLazyListState(),
 ) {
     when (state) {
-        TodayUiState.Loading -> ContentStateLoading(modifier.testTag(TodayTestTags.LOADING))
+        TodayUiState.Loading -> Skeleton(SkeletonStyle.Cards, modifier.testTag(TodayTestTags.LOADING))
         is TodayUiState.Failed -> AppRefreshBox(state.retrying, actions.onRetry, modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 ContentState(
                     title = stringResource(Res.string.common_load_error_title),
                     modifier = Modifier.testTag(TodayTestTags.ERROR),
+                    icon = painterResource(KitRes.drawable.ic_error),
                     description = state.error.toUiText().asString(),
                     action = ContentStateAction(stringResource(Res.string.common_retry), actions.onRetry),
                 )

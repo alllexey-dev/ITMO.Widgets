@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.charts.ScoreRing
@@ -49,8 +50,9 @@ import dev.alllexey.itmowidgets.designsystem.components.controls.ItmoActivityInd
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ChipSpec
 import dev.alllexey.itmowidgets.designsystem.kit.FilterChips
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
@@ -253,12 +255,13 @@ private fun MyPart(state: SportMyUiState, actions: SportMyActions) {
             state.score?.let { score -> item(key = "score") { ScoreCard(score, actions.onOpenPoints) } }
             if (state.status.isNotEmpty()) item(key = "status") { SportStatusGroup(state.status, actions.onOpenDebt) }
             when (body) {
-                SportMyBody.Loading -> item(key = "loading") { ContentStateLoading(Modifier.testTag(SportTestTags.LOADING), ContentStateSize.Compact) }
+                SportMyBody.Loading -> item(key = "loading") { Skeleton(SkeletonStyle.Cards, Modifier.testTag(SportTestTags.LOADING), padding = 0.dp) }
                 is SportMyBody.Failed -> item(key = "error") {
                     ContentState(
                         title = text(CoreStrings.common_load_error_title),
                         modifier = Modifier.testTag(SportTestTags.ERROR),
                         size = ContentStateSize.Compact,
+                        icon = painterResource(Res.drawable.ic_error),
                         description = body.error.toUiText().asString(),
                         action = ContentStateAction(text(CoreStrings.common_retry), actions.onRetry),
                     )
@@ -365,7 +368,7 @@ internal fun SportScoreRing(score: SportScoreUi, modifier: Modifier = Modifier, 
                 style = (if (large) ItmoTheme.typography.headlineLarge else ItmoTheme.typography.titleLarge).tabular(),
                 fontWeight = FontWeight.SemiBold,
             )
-            Text(text(SportStrings.sport_score_of), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.labelMedium)
+            Text(text(SportStrings.sport_score_of), color = ItmoTheme.quietContent, style = ItmoTheme.typography.labelMedium)
         }
     }
 }
@@ -407,12 +410,13 @@ private fun SignPart(state: SportSignUiState, actions: SportSignActions) {
             }
             item(key = "strip") { WeekPager(state, actions) }
             when (body) {
-                SportSignBody.Loading -> item(key = "loading") { ContentStateLoading(Modifier.testTag(SportTestTags.LOADING), ContentStateSize.Compact) }
+                SportSignBody.Loading -> item(key = "loading") { Skeleton(SkeletonStyle.Cards, Modifier.testTag(SportTestTags.LOADING), padding = 0.dp) }
                 is SportSignBody.Failed -> item(key = "error") {
                     ContentState(
                         title = text(CoreStrings.common_load_error_title),
                         modifier = Modifier.testTag(SportTestTags.ERROR),
                         size = ContentStateSize.Compact,
+                        icon = painterResource(Res.drawable.ic_error),
                         description = body.error.toUiText().asString(),
                         action = ContentStateAction(text(CoreStrings.common_retry), actions.onRetry),
                     )

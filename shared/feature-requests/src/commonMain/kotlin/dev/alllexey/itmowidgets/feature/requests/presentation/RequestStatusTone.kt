@@ -6,8 +6,8 @@ import dev.alllexey.itmowidgets.feature.requests.domain.Request
 import dev.alllexey.itmowidgets.feature.requests.domain.RequestDetails
 import dev.alllexey.itmowidgets.shared.feature.requests.RequestsStrings
 
-/** The pill's colour. Counts and cancellation use the domain rules, never a colour or office comment. */
-enum class RequestStatusTone { PENDING, PROCESSED, REJECTED }
+/** The pill's colour; [WITHDRAWN] is the student's own cancel, neither handled nor refused. Counts and cancellation use the domain rules, never a colour or office comment. */
+enum class RequestStatusTone { PENDING, PROCESSED, REJECTED, WITHDRAWN }
 
 // The list can say Обработана for both outcomes. Only a leading rejection statement is evidence of refusal.
 private val rejection = Regex("""^Заявка[\s\p{Zs}]+отклонена(?:$|[\s\p{Zs}\p{Pd}.,:;!])""", RegexOption.IGNORE_CASE)

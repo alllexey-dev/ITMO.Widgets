@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -271,7 +272,12 @@ private fun GroupTitle(title: String, sum: String?, below: Boolean) {
         Modifier.fillMaxWidth().padding(start = ItmoTheme.spacing.related, end = ItmoTheme.spacing.related, top = ItmoTheme.spacing.compact),
         horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
     ) {
-        Text(title, Modifier.weight(1f), color = ItmoTheme.colorScheme.primary, style = ItmoTheme.typography.titleSmall)
+        Text(
+            title,
+            Modifier.weight(1f).semantics { heading() },
+            color = ItmoTheme.colorScheme.onSurface,
+            style = ItmoTheme.typography.titleMedium,
+        )
         if (sum != null) {
             Text(
                 sum,

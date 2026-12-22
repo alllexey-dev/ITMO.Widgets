@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_home_pass_title">Show the pass button</string>
-    <string name="settings_home_pass_description">The widget and pass shortcuts stay available.</string>
+    <string name="settings_home_pass_description">The widget and pass shortcuts stay available</string>
     <string name="settings_group_accounts">Accounts</string>
     <string name="settings_group_widgets">Widgets</string>
     <string name="settings_sections_title">Sections</string>
@@ -32,10 +32,10 @@
     <string name="settings_group_schedule">Schedule</string>
     <string name="settings_home_card_schedule_changes_title">Schedule changes</string>
     <string name="settings_schedule_sport_auto_sign_title">Sports auto-booking</string>
-    <string name="settings_schedule_sport_auto_sign_description">Show pending bookings in your schedule and widgets.</string>
+    <string name="settings_schedule_sport_auto_sign_description">Show pending bookings in your schedule and widgets</string>
     <string name="settings_schedule_room_bookings_title">Room bookings</string>
-    <string name="settings_schedule_room_bookings_description">Show your room bookings in your schedule and widgets.</string>
-    <string name="settings_schedule_footer">Auto-booking requires a connection to ITMO.Widgets.</string>
+    <string name="settings_schedule_room_bookings_description">Show your room bookings in your schedule and widgets</string>
+    <string name="settings_schedule_footer">Auto-booking requires a connection to ITMO.Widgets</string>
     <string name="settings_version_title">Version</string>
     <string name="settings_version_own_build">custom build</string>
     <string name="settings_version_copied">Version copied</string>
@@ -51,7 +51,7 @@
     <string name="settings_diagnostics_title">Error log</string>
     <string name="settings_diagnostics_count">Entries: %1$d</string>
     <string name="diagnostics_title">Error log</string>
-    <string name="diagnostics_description">Stored on this device only.</string>
+    <string name="diagnostics_description">Stored on this device only</string>
     <string name="diagnostics_copy">Copy</string>
     <string name="diagnostics_copied">Log copied</string>
     <string name="diagnostics_clear">Clear</string>
@@ -62,7 +62,7 @@
     <string name="diagnostics_level_error">Error</string>
     <string name="diagnostics_level_crash">Crash</string>
     <string name="settings_background_work_title">Background activity</string>
-    <string name="background_work_hint">Allow unrestricted background activity.</string>
+    <string name="background_work_hint">Allow unrestricted background activity</string>
     <string name="background_work_dialog_message">For checks to arrive on time, allow the app unrestricted background activity.</string>
     <string name="background_work_allow">Allow</string>
     <string name="background_work_later">Not now</string>
@@ -73,9 +73,9 @@
     <string name="settings_restart_onboarding_title">Run initial setup again</string>
     <string name="settings_restart_onboarding_description">Features, permissions and connection</string>
     <string name="settings_calendar_sync_title">Calendar sync</string>
-    <string name="settings_calendar_sync_description">Adds the next four weeks of classes to your phone calendar.</string>
-    <string name="settings_calendar_sync_no_permission">Off: no calendar access.</string>
-    <string name="settings_calendar_sync_calendar_missing">Off: the calendar was deleted.</string>
+    <string name="settings_calendar_sync_description">Adds the next four weeks of classes to your phone calendar</string>
+    <string name="settings_calendar_sync_no_permission">Off: no calendar access</string>
+    <string name="settings_calendar_sync_calendar_missing">Off: the calendar was deleted</string>
     <string name="settings_ics_export_title">Export to .ics</string>
     <string name="settings_ics_export_description">Export classes for the selected dates</string>
     <string name="calendar_access_title">Calendar access</string>
@@ -184,7 +184,7 @@
     <string name="connection_delete_text">From the server, permanently</string>
     <string name="connection_delete_note">You confirm the deletion by signing in to ITMO. It doesn’t affect your ITMO data.</string>
     <string name="notifications_title">Notifications</string>
-    <string name="notifications_subtitle_denied">blocked by the system</string>
+    <string name="notifications_subtitle_denied">Blocked by the system</string>
     <string name="notifications_subtitle_count">%1$d of %2$d on</string>
     <string name="notifications_gate_title">Notifications are blocked</string>
     <string name="notifications_gate_text">The system doesn’t allow them.</string>
@@ -223,7 +223,7 @@
     <string name="settings_widget_list_title">Class list</string>
     <string name="settings_widget_list_description">The day’s classes in order, the classic way</string>
     <string name="settings_widget_list_note">These settings are shared with “Daily schedule”.</string>
-    <string name="settings_widget_beta">Beta</string>
+    <string name="settings_widget_beta">beta</string>
     <string name="settings_widget_sport_title">Sports</string>
     <string name="settings_widget_sport_description">Points and bookings</string>
     <string name="settings_widget_pass_title">Pass</string>

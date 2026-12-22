@@ -48,8 +48,9 @@ import dev.alllexey.itmowidgets.designsystem.components.menus.ItmoMenuItem
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.components.state.LoadingPulse
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoCard
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoRootScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
@@ -94,6 +95,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.recordbook_sources_action
 import dev.alllexey.itmowidgets.shared.compose.strings.recordbook_subject_new
 import dev.alllexey.itmowidgets.shared.designsystem.ic_arrow_drop_down
 import dev.alllexey.itmowidgets.shared.designsystem.ic_assignment
+import dev.alllexey.itmowidgets.shared.designsystem.ic_book_2
 import dev.alllexey.itmowidgets.shared.designsystem.ic_chevron_right
 import dev.alllexey.itmowidgets.shared.designsystem.ic_close
 import dev.alllexey.itmowidgets.shared.designsystem.ic_error
@@ -202,12 +204,13 @@ private fun PeriodAction(periods: RecordbookPeriods, onSelect: (Long, Int) -> Un
 @Composable
 private fun Body(body: RecordbookBody, actions: RecordbookActions, listState: LazyListState) {
     when (body) {
-        RecordbookBody.Loading -> ContentStateLoading(Modifier.testTag(RecordbookTestTags.LOADING))
+        RecordbookBody.Loading -> Skeleton(SkeletonStyle.Cards, Modifier.testTag(RecordbookTestTags.LOADING))
         is RecordbookBody.Failed -> AppRefreshBox(body.retrying, actions.onRetry, Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 ContentState(
                     title = stringResource(Res.string.common_load_error_title),
                     modifier = Modifier.testTag(RecordbookTestTags.ERROR),
+                    icon = painterResource(KitRes.drawable.ic_error),
                     description = body.error.toUiText().asString(),
                     action = ContentStateAction(stringResource(Res.string.common_retry), actions.onRetry),
                 )
@@ -216,6 +219,7 @@ private fun Body(body: RecordbookBody, actions: RecordbookActions, listState: La
         RecordbookBody.Empty -> ContentState(
             title = stringResource(Res.string.recordbook_empty_title),
             modifier = Modifier.testTag(RecordbookTestTags.EMPTY),
+            icon = painterResource(KitRes.drawable.ic_book_2),
             description = stringResource(Res.string.recordbook_empty_description),
         )
         is RecordbookBody.Content -> AppRefreshBox(body.refreshing, actions.onRefresh, Modifier.fillMaxSize()) {

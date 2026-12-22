@@ -28,8 +28,6 @@ import dev.alllexey.itmowidgets.core.text.toUiText
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButton
 import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonStyle
 import dev.alllexey.itmowidgets.designsystem.components.groups.GroupSurface
-import dev.alllexey.itmowidgets.designsystem.components.groups.SectionHeading
-import dev.alllexey.itmowidgets.designsystem.components.groups.SectionHeadingSpacing
 import dev.alllexey.itmowidgets.designsystem.components.groups.connectedGroupItem
 import dev.alllexey.itmowidgets.designsystem.components.rows.LinkRow
 import dev.alllexey.itmowidgets.designsystem.components.rows.Vote
@@ -43,6 +41,7 @@ import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
 import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
 import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
+import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.resources.presentation.LinkEvent
 import dev.alllexey.itmowidgets.feature.resources.presentation.SubjectLinksUiState
@@ -207,9 +206,9 @@ private fun LinkList(rows: List<LinkListRow>, actions: SubjectLinksActions) {
     ) {
         items(rows, key = { it.key }, contentType = { if (it is LinkListRow.Header) HEADER else LINK }) { row ->
             when (row) {
-                is LinkListRow.Header -> SectionHeading(
+                is LinkListRow.Header -> SectionHeader(
                     row.title.asString(),
-                    spacing = if (row.first) SectionHeadingSpacing.First else SectionHeadingSpacing.Sheet,
+                    Modifier.padding(top = if (row.first) 0.dp else ItmoTheme.spacing.content, bottom = ItmoTheme.spacing.content),
                 )
                 is LinkListRow.Item -> LinkItem(row, actions)
             }

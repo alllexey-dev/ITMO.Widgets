@@ -80,19 +80,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Date selected. ITMO must confirm your documents before check-in"
+            "value" : "ITMO must confirm your documents before check-in"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дата выбрана. Перед заселением ИТМО должен подтвердить документы"
+            "value" : "Перед заселением ИТМО должен подтвердить документы"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Число избрано. Предъ заселеніемъ ИТМО долженъ подтвердить документы"
+            "value" : "Предъ заселеніемъ ИТМО долженъ подтвердить документы"
           }
         }
       }

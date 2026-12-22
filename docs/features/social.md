@@ -152,7 +152,8 @@ screens through the shared framework) are the first letters of the two parts whe
   query is blank the lists show: `Заявки` (incoming and sent), `Друзья` (rows open the card; removing a friend lives
   in the card) and `Поделиться профилем`. Without the connection the screen is a gate with `Подключить`. A row in
   flight keeps its buttons inert. A request's status line says when it was sent from `UserProfile.requestedAt`
-  through the shared `eventMoment`, the bell's wording; without the time it is the status alone.
+  through the shared `eventMoment`, the bell's wording; without the time it is the status alone. On Android `Принять`
+  is the filled button in the list and in the search, every other action of a row is tonal.
 - People search, in Друзья: a query searches 300 ms after the last keystroke through `PeopleSearchRepository` and
   stands in place of the lists (`PeopleSearchResults`: `В ITMO.Widgets` first, then `Остальные`, `Показать ещё`);
   clearing the field returns to the lists at once. Actions update the found row from the returned profile without a

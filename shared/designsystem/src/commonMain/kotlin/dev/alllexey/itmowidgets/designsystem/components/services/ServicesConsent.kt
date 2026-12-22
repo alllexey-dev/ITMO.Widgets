@@ -72,7 +72,7 @@ fun ServicesConsentContent(onConnect: () -> Unit, onDismiss: () -> Unit, modifie
         close = SheetClose(close, onDismiss),
     ) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.section),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             Text(

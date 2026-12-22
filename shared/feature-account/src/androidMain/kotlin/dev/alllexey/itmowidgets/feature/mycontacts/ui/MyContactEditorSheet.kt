@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import dev.alllexey.itmowidgets.designsystem.components.buttons.ProgressButtonSt
 import dev.alllexey.itmowidgets.designsystem.components.dialogs.ConfirmDialog
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetClose
 import dev.alllexey.itmowidgets.designsystem.components.sheets.SheetScaffold
+import dev.alllexey.itmowidgets.designsystem.kit.ItmoFilterChip
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.mycontacts.domain.MyContactKind
 import dev.alllexey.itmowidgets.feature.mycontacts.presentation.MyContactEditorEvent
@@ -158,6 +158,7 @@ fun MyContactEditorSheetContent(state: MyContactEditorUiState, actions: MyContac
             onConfirm = actions.onConfirmDelete,
             onDismiss = actions.onDismissDelete,
             text = text(AccountStrings.my_contacts_delete_text, state.original),
+            danger = true,
         )
     }
 }
@@ -179,18 +180,18 @@ private fun Form(state: MyContactEditorUiState, actions: MyContactEditorActions)
 private fun KindChips(state: MyContactEditorUiState, actions: MyContactEditorActions) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact)) {
         state.shownKinds.forEach { kind ->
-            FilterChip(
+            ItmoFilterChip(
+                kind.label.asString(),
                 selected = kind == state.kind,
                 onClick = { actions.onSelectKind(kind) },
-                label = { Text(kind.label.asString()) },
                 modifier = Modifier.testTag(MyContactEditorTestTags.kind(kind)),
             )
         }
         if (state.hasMoreKinds) {
-            FilterChip(
+            ItmoFilterChip(
+                text(AccountStrings.my_contacts_more),
                 selected = false,
                 onClick = actions.onMoreKinds,
-                label = { Text(text(AccountStrings.my_contacts_more)) },
                 modifier = Modifier.testTag(MyContactEditorTestTags.MORE),
             )
         }
@@ -248,7 +249,7 @@ private fun Footer(state: MyContactEditorUiState, actions: MyContactEditorAction
                     text(AccountStrings.my_contacts_delete),
                     actions.onDelete,
                     Modifier.weight(1f).testTag(MyContactEditorTestTags.DELETE),
-                    style = ProgressButtonStyle.Outlined,
+                    style = ProgressButtonStyle.Danger,
                     inProgress = state.deleting,
                     enabled = !state.saving,
                 )

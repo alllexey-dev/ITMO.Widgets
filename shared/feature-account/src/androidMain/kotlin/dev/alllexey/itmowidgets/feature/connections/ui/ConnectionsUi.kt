@@ -85,13 +85,14 @@ internal fun FactsGroup(facts: List<Fact>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun ConfirmAskDialog(ask: ConfirmAsk, onConfirm: () -> Unit, onDismiss: () -> Unit) = ConfirmDialog(
+internal fun ConfirmAskDialog(ask: ConfirmAsk, onConfirm: () -> Unit, onDismiss: () -> Unit, danger: Boolean = false) = ConfirmDialog(
     ask.title.asString(),
     ask.confirm.asString(),
     text(CoreStrings.common_cancel),
     onConfirm,
     onDismiss,
     text = ask.text.asString(),
+    danger = danger,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)

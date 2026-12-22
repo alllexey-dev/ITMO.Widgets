@@ -2519,13 +2519,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "In %1$lld day"
+                  "value" : "in %1$lld day"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "In %1$lld days"
+                  "value" : "in %1$lld days"
                 }
               }
             }
@@ -2537,25 +2537,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Через %1$lld дня"
+                  "value" : "через %1$lld дня"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Через %1$lld дней"
+                  "value" : "через %1$lld дней"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Через %1$lld день"
+                  "value" : "через %1$lld день"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Через %1$lld дня"
+                  "value" : "через %1$lld дня"
                 }
               }
             }
@@ -2567,25 +2567,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Черезъ %1$lld дня"
+                  "value" : "черезъ %1$lld дня"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Черезъ %1$lld дней"
+                  "value" : "черезъ %1$lld дней"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Черезъ %1$lld день"
+                  "value" : "черезъ %1$lld день"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Черезъ %1$lld дня"
+                  "value" : "черезъ %1$lld дня"
                 }
               }
             }
@@ -2600,19 +2600,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today"
+            "value" : "today"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сегодня"
+            "value" : "сегодня"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нынѣ"
+            "value" : "нынѣ"
           }
         }
       }
@@ -2648,19 +2648,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Overdue"
+            "value" : "overdue"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Просрочен"
+            "value" : "просрочен"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Просроченъ"
+            "value" : "просроченъ"
           }
         }
       }
@@ -2672,19 +2672,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paid"
+            "value" : "paid"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оплачен"
+            "value" : "оплачен"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уплаченъ"
+            "value" : "уплаченъ"
           }
         }
       }
@@ -2996,19 +2996,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MyITMO didn’t accept the booking: this day can’t be booked yet"
+            "value" : "My ITMO didn’t accept the booking: this day can’t be booked yet"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MyITMO не принял бронь: на этот день бронировать ещё нельзя"
+            "value" : "My ITMO не принял бронь: на этот день бронировать ещё нельзя"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MyITMO не принялъ брони: на сей день бронировать ещё нельзя"
+            "value" : "My ITMO не принялъ брони: на сей день бронировать ещё нельзя"
           }
         }
       }
@@ -3020,19 +3020,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MyITMO didn’t accept the booking: the start time has passed"
+            "value" : "My ITMO didn’t accept the booking: the start time has passed"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MyITMO не принял бронь: время начала уже прошло"
+            "value" : "My ITMO не принял бронь: время начала уже прошло"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MyITMO не принялъ брони: время начала уже истекло"
+            "value" : "My ITMO не принялъ брони: время начала уже истекло"
           }
         }
       }
@@ -3044,19 +3044,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MyITMO said: “%1$@”"
+            "value" : "My ITMO said: “%1$@”"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ответ MyITMO: «%1$@»"
+            "value" : "Ответ My ITMO: «%1$@»"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отвѣтъ MyITMO: «%1$@»"
+            "value" : "Отвѣтъ My ITMO: «%1$@»"
           }
         }
       }
@@ -3800,19 +3800,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The widget shows the code when tapped."
+            "value" : "The widget shows the code when tapped"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виджет покажет код по касанию."
+            "value" : "Виджет покажет код по касанию"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Окошечко покажетъ кодъ по касанію."
+            "value" : "Окошечко покажетъ кодъ по касанію"
           }
         }
       }
@@ -3920,19 +3920,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 minutes before the current class ends."
+            "value" : "15 minutes before the current class ends"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За 15 минут до конца текущей пары."
+            "value" : "За 15 минут до конца текущей пары"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За 15 минутъ до конца текущей пары."
+            "value" : "За 15 минутъ до конца текущей пары"
           }
         }
       }
@@ -4472,19 +4472,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll book you if the class is published with the same details."
+            "value" : "We’ll book you if the class is published with the same details"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запишем, если занятие выйдет с теми же условиями."
+            "value" : "Запишем, если занятие выйдет с теми же условиями"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запишемъ, ежели занятіе выйдетъ съ тѣми же условіями."
+            "value" : "Запишемъ, ежели занятіе выйдетъ съ тѣми же условіями"
           }
         }
       }
@@ -4520,19 +4520,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll try to book you when a spot opens."
+            "value" : "We’ll try to book you when a spot opens"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Попробуем записать, когда освободится место."
+            "value" : "Попробуем записать, когда освободится место"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Попробуемъ записать, когда освободится мѣсто."
+            "value" : "Попробуемъ записать, когда освободится мѣсто"
           }
         }
       }
@@ -4544,19 +4544,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We’ll try to book you when the class appears in My ITMO."
+            "value" : "We’ll try to book you when the class appears in My ITMO"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Попробуем записать, когда занятие появится в My ITMO."
+            "value" : "Попробуем записать, когда занятие появится в My ITMO"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Попробуемъ записать, когда занятіе явится въ My ITMO."
+            "value" : "Попробуемъ записать, когда занятіе явится въ My ITMO"
           }
         }
       }

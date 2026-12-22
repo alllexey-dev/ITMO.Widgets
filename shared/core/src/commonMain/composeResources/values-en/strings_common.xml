@@ -20,7 +20,7 @@
     <string name="settings_qr_custom_image_selected">Your image</string>
     <string name="settings_qr_custom_image_default">Standard</string>
     <string name="settings_widget_next_early_title">Show the next class early</string>
-    <string name="settings_widget_next_early_description">15 minutes before the current class ends.</string>
+    <string name="settings_widget_next_early_description">15 minutes before the current class ends</string>
     <string name="settings_widget_hide_teacher_title">Hide teacher</string>
     <string name="settings_widget_hide_past_title">Hide past classes</string>
     <string name="settings_widget_tomorrow_title">Show tomorrow’s classes in the evening</string>
@@ -31,7 +31,7 @@
     <string name="settings_widget_text_size_extra_large">Very large</string>
     <string name="settings_qr_dynamic_colors_title">Dynamic colors</string>
     <string name="settings_qr_spoiler_title">Hide the QR code behind a spoiler</string>
-    <string name="settings_qr_spoiler_description">The widget shows the code when tapped.</string>
+    <string name="settings_qr_spoiler_description">The widget shows the code when tapped</string>
     <string name="settings_qr_custom_image_title">Spoiler image</string>
     <string name="app_unofficial_notice">Unofficial app. Not affiliated with ITMO University.</string>
     <string name="common_cancel">Cancel</string>
@@ -112,9 +112,9 @@
     <string name="sport_details_title">Class</string>
     <string name="sport_open_map">Open on map</string>
     <string name="sport_registration_waiting">On the waitlist</string>
-    <string name="sport_queue_future_hint">We’ll try to book you when the class appears in My ITMO.</string>
-    <string name="sport_queue_free_hint">We’ll try to book you when a spot opens.</string>
-    <string name="sport_prediction_hint">We’ll book you if the class is published with the same details.</string>
+    <string name="sport_queue_future_hint">We’ll try to book you when the class appears in My ITMO</string>
+    <string name="sport_queue_free_hint">We’ll try to book you when a spot opens</string>
+    <string name="sport_prediction_hint">We’ll book you if the class is published with the same details</string>
     <string name="sport_booking_conditions">Booking conditions</string>
     <string name="sport_prediction_waiting">Waiting for the schedule</string>
     <string name="user_profile_schedule_title">Schedule</string>
@@ -190,12 +190,12 @@
     <string name="payment_money">%1$s\u00A0₽</string>
     <string name="payment_due">due %1$s</string>
     <string name="payment_paid_part">%1$s paid</string>
-    <string name="payment_paid">Paid</string>
-    <string name="payment_due_today">Today</string>
-    <string name="payment_overdue">Overdue</string>
+    <string name="payment_paid">paid</string>
+    <string name="payment_due_today">today</string>
+    <string name="payment_overdue">overdue</string>
     <plurals name="payment_due_in_days">
-        <item quantity="one">In %1$d day</item>
-        <item quantity="other">In %1$d days</item>
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
     </plurals>
     <string name="payment_todo_pay_title">Pay by %1$s, %2$s</string>
     <string name="payment_todo_debt_title">Pay off debt, %1$s</string>
@@ -207,9 +207,9 @@
     </plurals>
     <string name="payment_reminder_today">Today is the last day to pay</string>
     <string name="payment_bell_paid">Payment credited</string>
-    <string name="room_booking_refused_too_late">MyITMO didn’t accept the booking: the start time has passed</string>
-    <string name="room_booking_refused_too_early">MyITMO didn’t accept the booking: this day can’t be booked yet</string>
-    <string name="room_booking_said">MyITMO said: “%1$s”</string>
+    <string name="room_booking_refused_too_late">My ITMO didn’t accept the booking: the start time has passed</string>
+    <string name="room_booking_refused_too_early">My ITMO didn’t accept the booking: this day can’t be booked yet</string>
+    <string name="room_booking_said">My ITMO said: “%1$s”</string>
     <string name="room_booking_cancel_question">Cancel the booking?</string>
     <string name="room_booking_cancel_action">Cancel booking</string>
     <string name="room_booking_cancelled">Booking cancelled</string>

@@ -20,7 +20,7 @@
     <string name="settings_qr_custom_image_selected">Свое изображеніе</string>
     <string name="settings_qr_custom_image_default">Обыкновенное</string>
     <string name="settings_widget_next_early_title">Слѣдующая пара заблаговременно</string>
-    <string name="settings_widget_next_early_description">За 15 минутъ до конца текущей пары.</string>
+    <string name="settings_widget_next_early_description">За 15 минутъ до конца текущей пары</string>
     <string name="settings_widget_hide_teacher_title">Скрывать наставника</string>
     <string name="settings_widget_hide_past_title">Скрывать минувшія пары</string>
     <string name="settings_widget_tomorrow_title">Завтрашнія пары ввечеру</string>
@@ -31,7 +31,7 @@
     <string name="settings_widget_text_size_extra_large">Весьма крупная</string>
     <string name="settings_qr_dynamic_colors_title">Динамическіе цвѣта</string>
     <string name="settings_qr_spoiler_title">Скрывать QR-кодъ за завѣсой</string>
-    <string name="settings_qr_spoiler_description">Окошечко покажетъ кодъ по касанію.</string>
+    <string name="settings_qr_spoiler_description">Окошечко покажетъ кодъ по касанію</string>
     <string name="settings_qr_custom_image_title">Изображеніе завѣсы</string>
     <string name="app_unofficial_notice">Приложеніе неофиціальное. Съ Университетомъ ИТМО не связано.</string>
     <string name="common_cancel">Отставить</string>
@@ -110,9 +110,9 @@
     <string name="sport_details_title">Занятіе</string>
     <string name="sport_open_map">Открыть на картѣ</string>
     <string name="sport_registration_waiting">Ждемъ очереди</string>
-    <string name="sport_queue_future_hint">Попробуемъ записать, когда занятіе явится въ My ITMO.</string>
-    <string name="sport_queue_free_hint">Попробуемъ записать, когда освободится мѣсто.</string>
-    <string name="sport_prediction_hint">Запишемъ, ежели занятіе выйдетъ съ тѣми же условіями.</string>
+    <string name="sport_queue_future_hint">Попробуемъ записать, когда занятіе явится въ My ITMO</string>
+    <string name="sport_queue_free_hint">Попробуемъ записать, когда освободится мѣсто</string>
+    <string name="sport_prediction_hint">Запишемъ, ежели занятіе выйдетъ съ тѣми же условіями</string>
     <string name="sport_booking_conditions">Условія записи</string>
     <string name="sport_prediction_waiting">Ждемъ росписанія</string>
     <string name="user_profile_schedule_title">Росписаніе</string>
@@ -178,14 +178,14 @@
     <string name="contract_pay_unavailable">Не удалось открыть обозрѣватель</string>
     <string name="payment_money">%1$s\u00A0руб.</string>
     <string name="payment_paid_part">уплачено %1$s</string>
-    <string name="payment_paid">Уплаченъ</string>
-    <string name="payment_due_today">Нынѣ</string>
-    <string name="payment_overdue">Просроченъ</string>
+    <string name="payment_paid">уплаченъ</string>
+    <string name="payment_due_today">нынѣ</string>
+    <string name="payment_overdue">просроченъ</string>
     <plurals name="payment_due_in_days">
-        <item quantity="one">Черезъ %1$d день</item>
-        <item quantity="few">Черезъ %1$d дня</item>
-        <item quantity="many">Черезъ %1$d дней</item>
-        <item quantity="other">Черезъ %1$d дня</item>
+        <item quantity="one">черезъ %1$d день</item>
+        <item quantity="few">черезъ %1$d дня</item>
+        <item quantity="many">черезъ %1$d дней</item>
+        <item quantity="other">черезъ %1$d дня</item>
     </plurals>
     <string name="payment_todo_pay_title">Уплатить до %1$s, %2$s</string>
     <string name="payment_todo_debt_title">Погасить долгъ, %1$s</string>
@@ -197,9 +197,9 @@
     </plurals>
     <string name="payment_reminder_today">Нынѣ послѣдній день платежа</string>
     <string name="payment_bell_paid">Платежъ зачисленъ</string>
-    <string name="room_booking_refused_too_late">MyITMO не принялъ брони: время начала уже истекло</string>
-    <string name="room_booking_refused_too_early">MyITMO не принялъ брони: на сей день бронировать ещё нельзя</string>
-    <string name="room_booking_said">Отвѣтъ MyITMO: «%1$s»</string>
+    <string name="room_booking_refused_too_late">My ITMO не принялъ брони: время начала уже истекло</string>
+    <string name="room_booking_refused_too_early">My ITMO не принялъ брони: на сей день бронировать ещё нельзя</string>
+    <string name="room_booking_said">Отвѣтъ My ITMO: «%1$s»</string>
     <string name="room_booking_cancel_question">Отмѣнить бронь?</string>
     <string name="room_booking_cancel_action">Отмѣнить бронь</string>
     <string name="room_booking_cancelled">Бронь отмѣнена</string>

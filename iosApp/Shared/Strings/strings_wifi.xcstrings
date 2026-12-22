@@ -200,19 +200,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get it in ISU with the “Get or change Wi-Fi password” button, then come back."
+            "value" : "Get it in ISU with the “Get or change Wi-Fi password” button, then come back"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Получите его в ИСУ кнопкой «Получить или изменить пароль Wi-Fi» и вернитесь сюда."
+            "value" : "Получите его в ИСУ кнопкой «Получить или изменить пароль Wi-Fi» и вернитесь сюда"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Получите его въ ИСУ кнопкой «Получить или изменить пароль Wi-Fi» и вернитесь сюда."
+            "value" : "Получите его въ ИСУ кнопкой «Получить или изменить пароль Wi-Fi» и вернитесь сюда"
           }
         }
       }

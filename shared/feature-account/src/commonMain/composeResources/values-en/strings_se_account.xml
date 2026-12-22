@@ -11,7 +11,7 @@
     <string name="se_account_copied">Copied</string>
     <string name="se_account_services">Works on %1$s and on the helios server: SSH, port %2$s</string>
     <string name="se_account_none_title">No CS account</string>
-    <string name="se_account_none_description">Issued to CS students.</string>
+    <string name="se_account_none_description">Issued to CS students</string>
     <string name="se_account_sign_in_title">se.ifmo.ru didn’t open</string>
     <string name="se_account_sign_in_description">Sign in to ITMO.ID on this phone to see your password here.</string>
 </resources>

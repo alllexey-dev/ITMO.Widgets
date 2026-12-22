@@ -63,10 +63,10 @@ class RequestSheetTest {
     }
 
     @Test
-    fun aRefusalWithoutACommentIsReadOnceWithTheHeading() = runComposeUiTest {
+    fun aRefusalWithoutACommentIsReadOnceUnderTheHeading() = runComposeUiTest {
         setContent { ItmoTheme { RequestSheetContent(RequestSheetSamples.rejected, RequestSheetActions()) } }
 
-        onNode(isHeading() and hasText("Справка об обучении") and hasText("Отклонена")).assertExists()
+        onNode(isHeading() and hasText("Справка об обучении")).assertExists()
         onNodeWithText("Отклонена", useUnmergedTree = true).assertExists()
         onNodeWithText("Обработана", useUnmergedTree = true).assertDoesNotExist()
     }

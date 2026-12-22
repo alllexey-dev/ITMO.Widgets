@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -19,8 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
+import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 
-/** The four Material button emphases of `docs/design.md` § Icons, actions and selection. */
+/** The Material button emphases of `docs/design.md` § Icons, actions and selection. */
 enum class ProgressButtonStyle {
     /** The strong primary action. */
     Filled,
@@ -30,6 +32,9 @@ enum class ProgressButtonStyle {
 
     /** A secondary or contextual action with an outline. */
     Outlined,
+
+    /** An outlined action that deletes, cancels or signs out, in the error colour. */
+    Danger,
 
     /** A secondary or contextual action without a container. */
     Text,
@@ -58,6 +63,13 @@ fun ProgressButton(
         ProgressButtonStyle.Filled -> Button(click, modifier, enabled, contentPadding = padding) { content() }
         ProgressButtonStyle.Tonal -> TonalButton(click, modifier, enabled, contentPadding = padding) { content() }
         ProgressButtonStyle.Outlined -> OutlinedButton(click, modifier, enabled, contentPadding = padding) { content() }
+        ProgressButtonStyle.Danger -> OutlinedButton(
+            click,
+            modifier,
+            enabled,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = ItmoTheme.colorScheme.error),
+            contentPadding = padding,
+        ) { content() }
         ProgressButtonStyle.Text -> TextButton(click, modifier, enabled, contentPadding = padding) { content() }
     }
 }

@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.core.text.toUiText
@@ -24,8 +25,9 @@ import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateActionStyle
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateSize
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.GateCard
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoSnackbarHost
@@ -151,7 +153,7 @@ private fun Body(state: FriendsUiState, actions: FriendsActions) {
 
 private fun LazyListScope.searchResults(search: PeopleSearchResults, actions: FriendsActions, open: (UserRowUi) -> Unit) {
     when (search) {
-        PeopleSearchResults.Loading -> item(key = "search:loading") { ContentStateLoading(size = ContentStateSize.Compact) }
+        PeopleSearchResults.Loading -> item(key = "search:loading") { Skeleton(SkeletonStyle.List, padding = 0.dp) }
         PeopleSearchResults.Empty -> item(key = "search:empty") {
             ContentState(
                 title = text(SocialStrings.user_search_empty_title),
@@ -190,7 +192,7 @@ private fun LazyListScope.searchResults(search: PeopleSearchResults, actions: Fr
 
 private fun LazyListScope.lists(state: FriendsUiState, actions: FriendsActions, open: (UserRowUi) -> Unit) {
     when (val lists = state.lists) {
-        FriendLists.Loading, FriendLists.Disabled -> item(key = "loading") { ContentStateLoading(size = ContentStateSize.Compact) }
+        FriendLists.Loading, FriendLists.Disabled -> item(key = "loading") { Skeleton(SkeletonStyle.List, padding = 0.dp) }
         is FriendLists.Error -> item(key = "error") {
             ContentState(
                 title = text(CoreStrings.common_load_error_title),

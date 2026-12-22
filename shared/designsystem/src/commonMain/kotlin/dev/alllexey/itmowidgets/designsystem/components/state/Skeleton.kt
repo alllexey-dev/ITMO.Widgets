@@ -47,7 +47,8 @@ enum class SkeletonStyle(internal val defaultRows: Int, internal val defaultRowH
  * Placeholder rows for a first load without a cache (`core/ui/SkeletonView`): the shape of the coming content in
  * the area it will take, pulsing between `pulseMinAlpha` and opaque every `pulseMillis`, static under reduced
  * motion. Rows that do not fit the bounds are not drawn; TalkBack skips it. The avatar takes `Avatar`'s shape: the
- * cookie with [ItmoTheme.expressive], a circle otherwise.
+ * cookie with [ItmoTheme.expressive], a circle otherwise. [padding] is the margin around the rows: 0 where the caller
+ * already pads its content.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -56,8 +57,8 @@ fun Skeleton(
     modifier: Modifier = Modifier,
     rows: Int = style.defaultRows,
     rowHeight: Dp = style.defaultRowHeight,
+    padding: Dp = ItmoTheme.spacing.screenMargin,
 ) {
-    val padding = ItmoTheme.spacing.screenMargin
     val surface = ItmoTheme.colorScheme.surfaceVariant
     val bar = ItmoTheme.colorScheme.onSurfaceVariant.copy(alpha = BAR_ALPHA)
     val avatarShape = if (ItmoTheme.expressive) MaterialShapes.Cookie9Sided.toShape() else CircleShape

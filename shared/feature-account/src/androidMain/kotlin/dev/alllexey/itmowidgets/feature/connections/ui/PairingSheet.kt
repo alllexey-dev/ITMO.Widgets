@@ -156,7 +156,11 @@ internal fun PairingInput(
     OutlinedTextField(
         value = state.text,
         onValueChange = onText,
-        modifier = Modifier.padding(horizontal = ItmoTheme.spacing.screenMargin).fillMaxWidth().testTag(PairingTestTags.FIELD),
+        modifier = Modifier
+            .padding(horizontal = ItmoTheme.spacing.screenMargin)
+            .padding(bottom = ItmoTheme.spacing.group)
+            .fillMaxWidth()
+            .testTag(PairingTestTags.FIELD),
         label = { Text(text(AccountStrings.pair_paste_hint)) },
         isError = state.error != null,
         supportingText = state.error?.let { error -> { Text(error.asString()) } },
@@ -195,7 +199,10 @@ internal fun PairingConfirm(
     },
 ) {
     Column(
-        Modifier.verticalScroll(rememberScrollState()).padding(horizontal = ItmoTheme.spacing.screenMargin),
+        Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = ItmoTheme.spacing.screenMargin)
+            .padding(bottom = ItmoTheme.spacing.group),
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
         ItmoCard {

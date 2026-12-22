@@ -39,7 +39,6 @@ import dev.alllexey.itmowidgets.feature.requests.presentation.RequestCancelUi
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFieldRow
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFileRow
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestFileStatus
-import dev.alllexey.itmowidgets.feature.requests.presentation.RequestHeader
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetContent
 import dev.alllexey.itmowidgets.feature.requests.presentation.RequestSheetUiState
 import dev.alllexey.itmowidgets.shared.core.CoreStrings
@@ -85,8 +84,9 @@ object RequestSheetTestTags {
 @Composable
 fun RequestSheetContent(state: RequestSheetUiState, actions: RequestSheetActions, modifier: Modifier = Modifier) {
     SheetScaffold(
-        title = text(RequestsStrings.requests_sheet_title),
+        title = state.header?.name ?: text(RequestsStrings.requests_sheet_title),
         modifier = modifier,
+        subtitle = state.header?.dates?.asString(),
         close = SheetClose(text(CoreStrings.common_close), actions.onClose),
     ) {
         Column(
@@ -95,9 +95,9 @@ fun RequestSheetContent(state: RequestSheetUiState, actions: RequestSheetActions
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ItmoTheme.spacing.screenMargin)
                 .padding(bottom = ItmoTheme.spacing.section),
-            verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.compact),
+            verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
-            state.header?.let { Header(it) }
+            state.header?.let { StatusPill(it.status.asString(), tone = it.tone.pillTone()) }
             state.cancel?.let { Cancel(it, actions) }
             state.notice?.let { notice ->
                 SectionHeader(text(RequestsStrings.requests_sheet_comment))
@@ -138,6 +138,7 @@ fun RequestSheetContent(state: RequestSheetUiState, actions: RequestSheetActions
             onConfirm = actions.onConfirmCancel,
             onDismiss = actions.onDismissCancel,
             text = question.text.asString(),
+            danger = true,
         )
     }
 }
@@ -152,6 +153,7 @@ internal fun RequestCancelQuestionSurface(question: RequestCancelQuestion, actio
         onConfirm = actions.onConfirmCancel,
         onDismiss = actions.onDismissCancel,
         text = question.text.asString(),
+        danger = true,
     )
 }
 
@@ -161,17 +163,14 @@ internal fun RequestCancelQuestionSurface(question: RequestCancelQuestion, actio
  */
 @Composable
 private fun Cancel(cancel: RequestCancelUi, actions: RequestSheetActions) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = ItmoTheme.spacing.related),
-        verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
-    ) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related)) {
         when (cancel) {
             is RequestCancelUi.Offered -> {
                 ProgressButton(
                     label = text(RequestsStrings.requests_cancel),
                     onClick = actions.onCancel,
                     modifier = Modifier.testTag(RequestSheetTestTags.CANCEL),
-                    style = ProgressButtonStyle.Outlined,
+                    style = ProgressButtonStyle.Danger,
                     inProgress = cancel.inProgress,
                 )
                 cancel.problem?.let { CancelNote(it.asString(), ItmoTheme.colorScheme.error) }
@@ -197,21 +196,6 @@ private fun Cancel(cancel: RequestCancelUi, actions: RequestSheetActions) {
 @Composable
 private fun CancelNote(note: String, color: Color) {
     Text(note, Modifier.testTag(RequestSheetTestTags.CANCEL_NOTE), color = color, style = ItmoTheme.typography.bodyMedium)
-}
-
-/** The name, the dates and the status pill, read as one heading. */
-@Composable
-private fun Header(header: RequestHeader) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = ItmoTheme.spacing.related).semantics(mergeDescendants = true) { heading() },
-        verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
-    ) {
-        Text(header.name, color = ItmoTheme.colorScheme.onSurface, style = ItmoTheme.typography.titleLarge)
-        header.dates?.let {
-            Text(it.asString(), color = ItmoTheme.colorScheme.onSurfaceVariant, style = ItmoTheme.typography.bodyMedium)
-        }
-        StatusPill(header.status.asString(), tone = header.tone.pillTone())
-    }
 }
 
 @Composable

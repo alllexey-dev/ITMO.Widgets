@@ -1520,19 +1520,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can change contacts on the ISU website."
+            "value" : "You can change contacts on the ISU website"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Контакты можно изменить на сайте ИСУ."
+            "value" : "Контакты можно изменить на сайте ИСУ"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Адреса можно измѣнить на сайтѣ ИСУ."
+            "value" : "Адреса можно измѣнить на сайтѣ ИСУ"
           }
         }
       }

@@ -15,19 +15,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
-import dev.alllexey.itmowidgets.designsystem.components.groups.SectionHeading
-import dev.alllexey.itmowidgets.designsystem.components.groups.SectionHeadingSpacing
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.ExpandableGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ExpandableRow
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroupNote
+import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.kit.StaleContent
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.finances.presentation.PayoutMonth
@@ -83,7 +84,7 @@ fun ScholarshipScreen(state: ScholarshipUiState, actions: ScholarshipActions, mo
                 ),
             ) {
                 when (val content = state.content) {
-                    ScholarshipContent.Loading -> ContentStateLoading()
+                    ScholarshipContent.Loading -> Skeleton(SkeletonStyle.Cards, padding = 0.dp)
                     is ScholarshipContent.Failed -> ContentState(
                         text(CoreStrings.common_load_error_title),
                         icon = painterResource(Res.drawable.ic_error),
@@ -138,9 +139,17 @@ private fun Shown(content: ScholarshipContent.Shown, actions: ScholarshipActions
                     item {
                         Column {
                             if (index == 0) {
-                                SectionHeading(year.title.asString(), spacing = SectionHeadingSpacing.First)
+                                Text(
+                                    year.title.asString(),
+                                    Modifier
+                                        .padding(horizontal = ItmoTheme.spacing.cardPadding)
+                                        .padding(top = ItmoTheme.spacing.cardPadding)
+                                        .semantics { heading() },
+                                    color = ItmoTheme.colorScheme.primary,
+                                    style = ItmoTheme.typography.titleSmall,
+                                )
                             }
-                            MonthHeading(month, archived = true)
+                            if (month.payouts.size > 1) MonthHeading(month, archived = true)
                             month.payouts.forEach { Payout(it, actions) }
                         }
                     }
@@ -152,8 +161,8 @@ private fun Shown(content: ScholarshipContent.Shown, actions: ScholarshipActions
 
 @Composable
 private fun Assignments(content: ScholarshipContent.Shown) {
-    Column {
-        SectionHeading(text(FinancesStrings.scholarship_assigned), spacing = SectionHeadingSpacing.First)
+    Column(verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content)) {
+        SectionHeader(text(FinancesStrings.scholarship_assigned))
         ListGroup {
             content.assigned.forEach { card ->
                 item {

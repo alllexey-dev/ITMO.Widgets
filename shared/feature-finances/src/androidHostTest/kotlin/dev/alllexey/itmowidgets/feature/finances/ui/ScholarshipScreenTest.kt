@@ -78,10 +78,12 @@ class ScholarshipScreenTest {
         onNodeWithTag(ScholarshipTestTags.PAST_YEARS)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "развёрнуто"))
         onNodeWithText("2025/2026 учебный год").performScrollTo().assertExists()
-        onNodeWithText("Июнь 2026").performScrollTo().assertExists()
+        onNodeWithText("25 июня").performScrollTo().assertExists()
+        // The only payout of its month needs no heading with the same month.
+        onNodeWithText("Июнь 2026").assertDoesNotExist()
 
         state = ScholarshipSamples.shown
-        onNodeWithText("Июнь 2026").assertDoesNotExist()
+        onNodeWithText("25 июня").assertDoesNotExist()
     }
 
     @Test

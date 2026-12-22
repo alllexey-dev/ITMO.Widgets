@@ -50,6 +50,8 @@ import dev.alllexey.itmowidgets.designsystem.kit.ListRow
 import dev.alllexey.itmowidgets.designsystem.kit.RowIconButton
 import dev.alllexey.itmowidgets.designsystem.kit.RowIconButtonInset
 import dev.alllexey.itmowidgets.designsystem.kit.SmallButton
+import dev.alllexey.itmowidgets.designsystem.kit.Tone
+import dev.alllexey.itmowidgets.designsystem.kit.ink
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.me.presentation.MeContacts
 import dev.alllexey.itmowidgets.feature.me.presentation.MeHeader
@@ -223,6 +225,7 @@ fun MeScreen(
                 actions.onSignOut()
             },
             onDismiss = { confirmingSignOut = false },
+            danger = true,
         )
     }
 }
@@ -473,7 +476,7 @@ private fun App(devices: DevicesSummary, showDebugTools: Boolean, actions: MeAct
                 trailing = devices.count?.toString(),
                 chevron = true,
                 below = devices.warning?.let { warning ->
-                    { Text(warning.asString(), color = ItmoTheme.colorScheme.primary, style = ItmoTheme.typography.labelLarge) }
+                    { Text(warning.asString(), color = Tone.Warning.ink(), style = ItmoTheme.typography.labelLarge) }
                 },
                 onClick = actions.onOpenDevices,
             )

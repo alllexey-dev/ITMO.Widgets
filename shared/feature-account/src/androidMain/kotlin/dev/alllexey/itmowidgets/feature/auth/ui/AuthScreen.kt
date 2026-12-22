@@ -271,7 +271,7 @@ internal fun OtherWaysSheetContent(onSignIn: (String) -> Unit, onDismiss: () -> 
         },
     ) {
         Column(
-            Modifier.padding(horizontal = ItmoTheme.spacing.section),
+            Modifier.padding(horizontal = ItmoTheme.spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             Text(stringResource(Res.string.auth_other_text), color = colors.onSurfaceVariant, style = ItmoTheme.typography.bodyLarge)

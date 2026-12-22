@@ -52,7 +52,7 @@ my.itmo again once; a failure keeps the stored answer and its count.
 ## Sheet
 
 `AppRoutes.RequestDetails(requestId)`, a sheet at the tall height (`SheetPolicy.TALL`, so it does not jump when the
-fields arrive) titled `Заявка`, over `RequestSheetViewModel` (Android `ui/RequestSheet.kt` and `RequestSheetRoute.kt`,
+fields arrive) over `RequestSheetViewModel` (Android `ui/RequestSheet.kt` and `RequestSheetRoute.kt`,
 iOS `iosApp/Sources/Features/Requests/RequestSheet.swift`). `RequestSheetPresenter` builds every text. Top to bottom:
 
 1. **Header**: the request's name as a heading, the list's dates line and my.itmo's status in a pill,
@@ -61,6 +61,8 @@ iOS `iosApp/Sources/Features/Requests/RequestSheet.swift`). `RequestSheetPresent
    sheet or list, otherwise a localized outcome, so a refusal is visible and spoken even without a comment.
    For a direct link without a list entry, the name and status come from the sheet alone, with no dates line.
    A missing tag leaves a known label's colour intact but does not change the cancel rule.
+   A request the student withdrew here gets a neutral pill. On Android the name and the dates are the sheet's own
+   title (`Заявка` until the name is known); on iOS the bar says `Заявка` and the header stands under it.
    Under it, `Отменить заявку` ([Cancel](#cancel)) while my.itmo's answer says the request is open.
 2. **Комментарий**: the office's comment from the stored list in full, selectable. Hidden without one.
 3. **Файлы**: the request's print files (`print_files` of `GET /api/requests/my/{id}`), with their count. Hidden when

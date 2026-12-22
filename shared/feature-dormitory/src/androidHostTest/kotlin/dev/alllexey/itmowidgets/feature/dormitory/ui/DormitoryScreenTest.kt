@@ -61,8 +61,8 @@ class DormitoryScreenTest {
         setContent { ItmoTheme { DormitoryScreen(DormitorySamples.debt, DormitoryActions(onPay = { pays++ })) } }
 
         onNodeWithText("Долг").performScrollTo().assertExists()
-        onNodeWithText("Просрочен").performScrollTo().assertExists()
-        onNodeWithText("Сегодня").performScrollTo().assertExists()
+        onNodeWithText("просрочен").performScrollTo().assertExists()
+        onNodeWithText("сегодня").performScrollTo().assertExists()
         onNodeWithTag(ContractTestTags.PAY).performScrollTo().performClick()
 
         assertEquals(1, pays)

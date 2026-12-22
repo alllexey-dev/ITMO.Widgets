@@ -73,9 +73,9 @@
     <string name="person_service_profile">Страница въ %1$s</string>
     <string name="teacher_review_source">Источникъ: Reviews, %1$s</string>
     <string name="teacher_review_anonymous">Безымянный отзывъ</string>
-    <string name="teacher_review_status_pending">На провѣркѣ</string>
-    <string name="teacher_review_status_rejected">Отклоненъ</string>
-    <string name="teacher_review_status_hidden">Скрытъ</string>
+    <string name="teacher_review_status_pending">на провѣркѣ</string>
+    <string name="teacher_review_status_rejected">отклоненъ</string>
+    <string name="teacher_review_status_hidden">скрытъ</string>
     <string name="teacher_review_verified">Велъ у сочинителя</string>
     <string name="teacher_review_verified_mine">Велъ у васъ</string>
     <string name="teacher_review_unverified">Не подтвержденъ</string>

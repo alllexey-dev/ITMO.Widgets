@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.getBoundsInRoot
@@ -55,23 +54,6 @@ class ConnectedGroupTest {
     }
 
     @Test
-    fun headingsAreHeadingsAndASubheadingIsReadOnce() = runComposeUiTest {
-        setContent {
-            ItmoTheme {
-                Column {
-                    SectionHeading(SECTION)
-                    SectionSubheading(GROUP, value = SCORE)
-                }
-            }
-        }
-
-        onNodeWithText(SECTION).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
-        onNodeWithText(GROUP).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
-        onNodeWithText(SCORE).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
-        onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).assertCountEquals(2)
-    }
-
-    @Test
     fun theActionRowIsOneTargetWithSilentIcons() = runComposeUiTest {
         var clicks = 0
         setContent {
@@ -93,9 +75,6 @@ class ConnectedGroupTest {
     }
 
     private companion object {
-        const val SECTION = "Ссылки"
-        const val GROUP = "Лабораторные"
-        const val SCORE = "30 / 48"
         const val ALL_LINKS = "Все ссылки, 5"
         val ROW_HEIGHT = 56.dp
     }

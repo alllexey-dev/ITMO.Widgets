@@ -1496,19 +1496,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hidden"
+            "value" : "hidden"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скрыт"
+            "value" : "скрыт"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скрытъ"
+            "value" : "скрытъ"
           }
         }
       }
@@ -1520,19 +1520,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Under review"
+            "value" : "under review"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На проверке"
+            "value" : "на проверке"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На провѣркѣ"
+            "value" : "на провѣркѣ"
           }
         }
       }
@@ -1544,19 +1544,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejected"
+            "value" : "rejected"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отклонён"
+            "value" : "отклонён"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отклоненъ"
+            "value" : "отклоненъ"
           }
         }
       }

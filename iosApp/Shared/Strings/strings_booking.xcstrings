@@ -32,19 +32,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rooms and coworking spaces you book in my.itmo will appear here, along with bookings you’ve been added to as a co-booker"
+            "value" : "Rooms and coworking spaces you book in My ITMO will appear here, along with bookings you’ve been added to as a co-booker"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Здесь появятся аудитории и коворкинги, которые вы забронировали в my.itmo, и брони, куда вас добавили соорганизатором"
+            "value" : "Здесь появятся аудитории и коворкинги, которые вы забронировали в My ITMO, и брони, куда вас добавили соорганизатором"
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Здѣсь явятся аудиторіи и коворкинги, заказанные вами въ my.itmo, и заказы, куда васъ вписали соустроителемъ"
+            "value" : "Здѣсь явятся аудиторіи и коворкинги, заказанные вами въ My ITMO, и заказы, куда васъ вписали соустроителемъ"
           }
         }
       }

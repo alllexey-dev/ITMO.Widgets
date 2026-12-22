@@ -15,12 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.core.text.asString
 import dev.alllexey.itmowidgets.designsystem.components.state.AppRefreshBox
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentState
 import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateAction
-import dev.alllexey.itmowidgets.designsystem.components.state.ContentStateLoading
+import dev.alllexey.itmowidgets.designsystem.components.state.Skeleton
+import dev.alllexey.itmowidgets.designsystem.components.state.SkeletonStyle
 import dev.alllexey.itmowidgets.designsystem.kit.HeaderAction
 import dev.alllexey.itmowidgets.designsystem.kit.ItmoDetailScreen
 import dev.alllexey.itmowidgets.designsystem.kit.ListGroup
@@ -92,7 +94,7 @@ fun RequestsScreen(state: RequestsUiState, actions: RequestsActions, modifier: M
                     ),
                 ) {
                     when (val content = state.content) {
-                        RequestsContent.Loading -> ContentStateLoading()
+                        RequestsContent.Loading -> Skeleton(SkeletonStyle.Cards, padding = 0.dp)
                         is RequestsContent.Failed -> ContentState(
                             text(CoreStrings.common_load_error_title),
                             icon = painterResource(Res.drawable.ic_error),
@@ -164,6 +166,7 @@ internal fun RequestStatusTone.pillTone(): Tone = when (this) {
     RequestStatusTone.PENDING -> Tone.Primary
     RequestStatusTone.PROCESSED -> Tone.Success
     RequestStatusTone.REJECTED -> Tone.Error
+    RequestStatusTone.WITHDRAWN -> Tone.Neutral
 }
 
 @Composable

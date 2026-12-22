@@ -227,6 +227,7 @@ fun CampusMapScreen(
             onConfirm = actions.onConfirmCancel,
             onDismiss = actions.onDismissCancel,
             text = question.text.asString(),
+            danger = true,
         )
     }
 }

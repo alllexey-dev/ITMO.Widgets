@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.alllexey.itmowidgets.core.presentation.GroupPosition
+import dev.alllexey.itmowidgets.designsystem.kit.SectionHeader
 import dev.alllexey.itmowidgets.designsystem.preview.ItmoPreview
 import dev.alllexey.itmowidgets.core.preview.PreviewFixtures
 import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
@@ -27,7 +28,7 @@ private fun ConnectedGroupPreview() = ItmoPreview {
             .padding(horizontal = ItmoTheme.spacing.screenMargin)
             .padding(bottom = ItmoTheme.spacing.group),
     ) {
-        SectionHeading("Ссылки", spacing = SectionHeadingSpacing.First)
+        SectionHeader("Ссылки", Modifier.padding(bottom = ItmoTheme.spacing.compact))
         PreviewLinks(GroupSurface.Screen)
     }
 }
@@ -41,7 +42,7 @@ private fun ConnectedGroupSheetPreview() = ItmoPreview {
             .padding(horizontal = ItmoTheme.spacing.screenMargin)
             .padding(bottom = ItmoTheme.spacing.group),
     ) {
-        SectionHeading("Ссылки", spacing = SectionHeadingSpacing.Sheet)
+        SectionHeader("Ссылки", Modifier.padding(bottom = ItmoTheme.spacing.compact))
         PreviewLinks(GroupSurface.Sheet)
     }
 }

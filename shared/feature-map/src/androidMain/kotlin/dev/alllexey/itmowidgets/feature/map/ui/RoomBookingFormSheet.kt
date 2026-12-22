@@ -148,7 +148,7 @@ fun RoomBookingFormSheet(
     ) {
         Column(
             Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = ItmoTheme.spacing.related),
-            verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.related),
+            verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
         ) {
             when (content) {
                 RoomBookingFormContent.Loading -> ContentStateLoading(Modifier.fillMaxWidth().heightIn(min = 160.dp))
@@ -167,6 +167,7 @@ fun RoomBookingFormSheet(
             dismissLabel = stringResource(Res.string.common_cancel),
             onConfirm = actions.onDiscard,
             onDismiss = actions.onKeepEditing,
+            danger = true,
         )
     }
 }
@@ -353,7 +354,7 @@ private fun Message(text: String) {
 private fun ColumnScope.Footer(content: RoomBookingFormContent, actions: RoomBookingFormActions) {
     val spacing = ItmoTheme.spacing
     val wide = Modifier.padding(horizontal = spacing.screenMargin).fillMaxWidth()
-    Column(Modifier.padding(top = spacing.related), verticalArrangement = Arrangement.spacedBy(spacing.compact)) {
+    Column(Modifier.padding(top = spacing.group), verticalArrangement = Arrangement.spacedBy(spacing.compact)) {
         when (content) {
             RoomBookingFormContent.Loading, is RoomBookingFormContent.Unavailable -> Unit
             is RoomBookingFormContent.Failed ->

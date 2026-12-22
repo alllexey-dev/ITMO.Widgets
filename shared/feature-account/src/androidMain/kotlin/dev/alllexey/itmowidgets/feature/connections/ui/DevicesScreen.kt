@@ -1,5 +1,6 @@
 package dev.alllexey.itmowidgets.feature.connections.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -129,7 +130,7 @@ fun DevicesScreen(state: DevicesUiState, actions: DevicesActions, modifier: Modi
     state.sheet?.let { sheet ->
         ConnectionsSheet(actions.onCloseSheet) { FactsSheetContent(sheet, state.busy, actions) }
     }
-    state.confirm?.let { ConfirmAskDialog(it, actions.onConfirm, actions.onDismissConfirm) }
+    state.confirm?.let { ConfirmAskDialog(it, actions.onConfirm, actions.onDismissConfirm, danger = true) }
 }
 
 @Composable
@@ -259,14 +260,17 @@ internal fun FactsSheetContent(sheet: FactsSheet, busy: Boolean, actions: Device
                         .padding(horizontal = ItmoTheme.spacing.screenMargin)
                         .fillMaxWidth()
                         .testTag(DevicesTestTags.SHEET_ACTION),
-                    style = ProgressButtonStyle.Outlined,
+                    style = ProgressButtonStyle.Danger,
                     inProgress = busy,
                     icon = painterResource(Res.drawable.ic_logout),
                 )
             }
         },
     ) {
-        Column(Modifier.padding(horizontal = ItmoTheme.spacing.screenMargin)) {
+        Column(
+            Modifier.padding(horizontal = ItmoTheme.spacing.screenMargin).padding(bottom = ItmoTheme.spacing.group),
+            verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
+        ) {
             FactsGroup(sheet.facts)
             sheet.note?.let { ListGroupNote(it.asString()) }
         }
