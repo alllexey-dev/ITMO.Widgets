@@ -52,3 +52,4 @@ and keep their numbers.
 - [0044 The ITMO browser's own page scripts](0044-browser-page-scripts.md) - accepted
 - [0045 Adaptive layout: window size classes in the shell, the rail on an expanded window](0045-adaptive-layout.md) - accepted
 - [0048 New accounts start with the birthday visible to friends](0048-birthday-default.md) - accepted
+- [0052 Web services on one origin, access granted in the cabinet](0052-web-services-one-origin.md) - accepted
