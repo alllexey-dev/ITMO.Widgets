@@ -127,7 +127,7 @@ scripts/ios/test.sh        # сборка и тесты iOS (Mac с Xcode)
 
 ## Обратная связь
 
-Ошибки и идеи: [форма обратной связи](https://fb.widgets.alllexey.dev) (её же открывает «Обратная связь» в приложении), [Issues](https://github.com/alllexey-dev/ITMO.Widgets/issues) или [@itmowidgets](https://t.me/itmowidgets). К отчёту можно приложить «Журнал ошибок» из «Настройки → О приложении»: в нём нет токенов и личных данных.
+Ошибки и идеи: [форма обратной связи](https://widgets.alllexey.dev/ideas/) (её же открывает «Обратная связь» в приложении), [Issues](https://github.com/alllexey-dev/ITMO.Widgets/issues) или [@itmowidgets](https://t.me/itmowidgets). К отчёту можно приложить «Журнал ошибок» из «Настройки → О приложении»: в нём нет токенов и личных данных.
 
 ## Лицензия
 
