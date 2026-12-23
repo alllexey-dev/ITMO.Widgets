@@ -7,8 +7,8 @@ object ProjectLinks {
     const val GITHUB_URL = "https://github.com/alllexey-dev/ITMO.Widgets"
     const val TELEGRAM_URL = "https://t.me/itmowidgets"
 
-    /** The feedback site: ideas and bug reports, linked from Профиль through [feedbackUrl]. */
-    const val FEEDBACK_URL = "https://fb.widgets.alllexey.dev"
+    /** The ideas board of the site: ideas and bug reports, linked from Профиль through [feedbackUrl]. */
+    const val FEEDBACK_URL = "https://widgets.alllexey.dev/ideas"
 
     /** Opens the channel in the native Telegram client; [TELEGRAM_URL] is the web fallback. */
     const val TELEGRAM_DEEPLINK = "tg://resolve?domain=itmowidgets"

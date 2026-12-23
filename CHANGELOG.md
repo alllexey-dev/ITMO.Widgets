@@ -290,6 +290,9 @@ publication or deployment.
   uploads its results too ([docs](docs/testing.md#ci)).
 - The iOS BARS cookie export test uses a private WebKit store in memory. It no longer clears the simulator's
   sign-in cookies or waits for WebKit to write them to disk (#737).
+- `Обратная связь` opens the ideas board at its new address, `widgets.alllexey.dev/ideas/`. Released versions keep the
+  old one, which redirects there with the same prefilled form
+  ([#890](https://github.com/alllexey-dev/ITMO.Widgets/issues/890)).
 
 ## 2.3.9 — 2026-12-13
 
