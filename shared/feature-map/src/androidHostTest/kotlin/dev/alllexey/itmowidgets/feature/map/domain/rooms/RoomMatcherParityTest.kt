@@ -1,7 +1,7 @@
 package dev.alllexey.itmowidgets.feature.map.domain.rooms
 
-import dev.alllexey.itmowidgets.feature.map.data.rooms.RoomsJson
 import java.io.File
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -23,14 +23,19 @@ class RoomMatcherParityTest {
         assumeTrue("CAMPUS_MAP_ROOMS is not set", rooms != null)
         val cases = Json.decodeFromString<List<Case>>(resource("timetable-rooms.json"))
         assertTrue("no cases", cases.isNotEmpty())
-        val plans = cases.map { it.building }.distinct().associateWith { RoomsJson.decode(it, File(rooms, "$it.json").readText()) }
+        val plans = cases.map { it.building }.distinct().associateWith { rooms(it, File(rooms, "$it.json").readText()) }
 
         val mismatches = cases.mapNotNull { case ->
             val match = RoomMatcher.match(case.room, plans.getValue(case.building))
-            val agrees = if (case.ids.isEmpty()) match == null else match?.room?.id in case.ids && match?.approximate == case.approximate
+            val agrees = if (case.ids.isEmpty()) match == null else match?.room?.id?.toLong() in case.ids && match?.approximate == case.approximate
             "${case.building} ${case.room}: expected ${case.ids} approximate=${case.approximate}, got $match".takeUnless { agrees }
         }
         assertEquals("", mismatches.joinToString("\n"))
+    }
+
+    /** The rooms in the campus app's format, the one the cases were made from. */
+    private fun rooms(building: Int, text: String): List<MapRoom> = json.decodeFromString<List<Room>>(text).map {
+        MapRoom(it.id, building, it.level.toInt(), it.category, it.kind, it.name, it.number, null, it.lngLat[0], it.lngLat[1])
     }
 
     private fun resource(name: String): String =
@@ -38,4 +43,19 @@ class RoomMatcherParityTest {
 
     @Serializable
     private data class Case(val building: Int, val room: String, val ids: List<Long>, val approximate: Boolean)
+
+    @Serializable
+    private data class Room(
+        val id: String,
+        val level: String,
+        @SerialName("class") val category: String,
+        @SerialName("subclass") val kind: String? = null,
+        val name: String? = null,
+        @SerialName("ref") val number: String? = null,
+        val lngLat: List<Double>,
+    )
+
+    private companion object {
+        val json = Json { ignoreUnknownKeys = true }
+    }
 }

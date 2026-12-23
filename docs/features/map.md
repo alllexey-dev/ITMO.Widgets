@@ -1,7 +1,8 @@
 # Campus map
 
 The campus map shows ITMO's indoor floor plans and plans «Маршрут» to a lesson's room. Its code is the
-`:shared:feature-map` module; the data decision is [ADR 0033](../adr/0033-campus-map-mirror.md).
+`:shared:feature-map` module; it reads the plans the owner edits and publishes in itmo-map and draws them natively
+([ADR 0053](../adr/0053-published-plans-native-map.md), [ADR 0033](../adr/0033-campus-map-mirror.md)).
 
 ## Screen
 
@@ -11,11 +12,14 @@ The campus map shows ITMO's indoor floor plans and plans «Маршрут» to a
 - Opened from `Маршрут` in the lesson sheet and on the Сегодня hero (`CampusMapArgs(lesson, route = true)`): the
   lesson's building on the floor of its room, the room selected and the route shown at once.
 - Opened from Профиль -> `Карта` (no lesson): Кронверкский пр., 49 (plan building 13), or the catalog's first
-  building when the mirror has no such plan.
-- The chrome follows itmo-map-web at phone width and stays opaque over the plan: back and search on top, the
-  building menu and the place chips, the floors on the right edge, one compact card at the bottom (the room, the
-  route or the results). No compass: the plan turns with the building's bearing. On iOS the map is a full-screen
-  route (`RouteTarget.fullScreen`) without the tab bar, pass accessory or demo banner.
+  building when that plan is not published.
+- The plan fills the whole window, under the status bar too (`AppRoute.underStatusBar`), and the controls float over
+  it: back and search on top, the building pill and the place chips under them, the floors at the thumb, the panel at
+  the bottom. On Android the controls are opaque with a shadow, on iOS they are system glass. On iOS the map is a
+  full-screen route (`RouteTarget.fullScreen`) without the tab bar, pass accessory or demo banner.
+- The panel holds one thing: the room, the route, the places of a chip or a notice. It follows the finger: up for the
+  rest of it (the booking), down to close. A route closes only with its `X`, not by a swipe on the way. Typing opens
+  the results over the plan at full height; picking one closes the keyboard.
 - A near match says `1224в нет на плане, показана 1224`; a room not on the plan opens the plan on the entrance floor.
 - Route: `А` and `Б` with the swap, then the steps; each step switches the building and the floor. No lengths, no
   times. `Сюда` routes to the room from the day's previous in-person lesson (from `DayLessonsGateway`) when that
@@ -23,21 +27,35 @@ The campus map shows ITMO's indoor floor plans and plans «Маршрут» to a
   `Куда`. The ends may be in two buildings: the walk to the exit, `По городу` (the system map app), the walk from
   the target entrance.
 - Browse: the search over the shown building, then the other buildings; the place chips show only what the building
-  has; a tap on the plan selects the room under it.
-- A room opened from a place's list covers it and the chip stays selected; closing the room shows the list again.
-  The system Back (Android) closes one layer at a time, as a back stack: picking a route end, the route, the typed
+  has. A tap on the plan selects the mark, the seat or the room under it, whichever is drawn at that zoom
+  (`presentation/drawing/PlanTap.kt`).
+- The system Back (Android) closes one layer at a time, as a back stack: picking a route end, the route, the typed
   search, the room, the place; then it leaves the map (`CampusMapViewModel.back`, `Plan.canGoBack`).
-- Decoding, hashing, the style JSON, the icons and the router run off the main thread.
+- Decoding, hashing, drawing the sources, the marks and the router run off the main thread.
+
+### Gestures and the camera
+
+- MapLibre's own gestures on both platforms: a pan with inertia, pinch, double tap, a one-finger zoom (double tap and
+  drag), turning and tilting with two fingers. A plan left almost upright settles upright.
+- The compass is on the screen only while the plan is turned or tilted; a tap puts it upright, which is the building's
+  bearing (`PlanFrame.bearing`), not north.
+- The camera moves only when it has to (`PlanCameras` in `presentation/drawing/MapCamera.kt`, the same on both
+  platforms). Another floor keeps it where it is. A tapped room moves the plan only as far as the panel would cover
+  it. A room from the search or a lesson is framed when it is out of sight or too small to read. A step of a route is
+  framed whole.
+- The floors take a tap or a finger sliding along them, with a haptic tick for each.
+- The plan cannot be dragged away from the building, nor pinched much smaller than it.
+
+### Coming back
+
 - Recreation (a fold or unfold, a resize, process death) keeps the view. The building, the floor and the selected
   room live in the view model and its `SavedStateHandle` (`campus_map_building`, `campus_map_level`,
-  `campus_map_room`), so after process death the map opens them instead of the lesson's room and route; a route in
-  progress is not kept. On Android the camera (target, zoom, bearing, tilt) is kept by `IndoorMapView` in
-  `rememberSaveable` (`MapCameraMemory`) when it comes to rest; a recreated view opens the same plan there instead of
-  framing the building, and does not repeat a focus, a route step's frame or `Показать корпус целиком` it has
-  already moved for.
-- A building without a plan (Вяземский, Чайковского today): `У корпуса нет плана` with `Открыть в Картах`. No mirror
-  and no stored copy: the error state with `Повторить`. The attribution `План: Университет ИТМО` comes from the
-  manifest.
+  `campus_map_room`, the plan object's id), so after process death the map opens them instead of the lesson's room
+  and route; a route in progress is not kept. On Android the camera (target, zoom, bearing, tilt) is kept by `IndoorMapView` in
+  `rememberSaveable` (`MapCameraMemory`, one per building) when it comes to rest; a recreated view opens the plan
+  there instead of framing the building, and does not repeat a `CameraMove` it has already served.
+- A building without a plan (Вяземский, Чайковского today): `У корпуса нет плана` with `Открыть в Картах`. No server
+  and no stored copy: the error state with `Повторить`.
 
 ## Booking
 
@@ -46,8 +64,8 @@ the student's own bookings of it (#703). Code: `domain/booking`, `data/booking/R
 demo's `data/demo/DemoRoomAvailability`; the form is `presentation/RoomBookingFormViewModel`; the writes go through
 core's `RoomBookingGateway` to `:shared:feature-booking` ([Room booking](booking.md#writes)).
 
-- Join: a plan room's `isu:room_id` (`MapRoom.isuRoomId`) is the booking `room_id`. A room without one, or one the
-  service does not list, shows nothing new.
+- Join: a plan room's or seat's confirmed booking target (`MapRoom.isuRoomId`) is the booking `room_id`. A room
+  without one, or one the service does not list, shows nothing new.
 - Catalog: `getRoomGroups` -> `getRoomCategories` per group -> `getRoomsInCategory` per category (four at a time),
   every group, read once a building is shown and kept in memory for the process (a session change forgets it). A
   group or category that still fails is left out and asked again next time; nothing loaded at all is a failure, and
@@ -78,8 +96,8 @@ core's `RoomBookingGateway` to `:shared:feature-booking` ([Room booking](booking
   those rooms. It means "the service lists the room", not "free now".
 - The picked day (`CampusMapViewModel.pickBookingDate`, `RoomBookingView.date`) stays picked for the next bookable
   room that has it; the form opens on it.
-- Demo: the plan's coworkings, meeting rooms and conference halls that have an ISU id can be booked a week ahead, and
-  every third classroom (by ISU id) three days ahead, today included, with made-up busy hours per room and day; the
+- Demo: the plan's coworkings, their seats, meeting rooms and conference halls that have an ISU id can be booked a
+  week ahead, and every third classroom (by ISU id) three days ahead, today included, with made-up busy hours per room and day; the
   form opens with the demo phone for each of them, and `Забронировать` and `Отменить бронь` end in the demo's
   `DemoUnavailable` text: nothing is sent.
 
@@ -101,8 +119,8 @@ comes back as MyITMO's answer to the booking.
 
 `Забронировать` on the card opens `AppRoutes.RoomBookingForm` (`RoomBookingFormArgs`: the ISU room id, its title,
 building, floor and the picked day), a form sheet over the map (Android `ui/RoomBookingFormSheet.kt`, iOS
-`iosApp/Sources/Features/Map/RoomBookingFormSheet.swift`). Its title is `Бронь 1419`, under it the floor and the
-building.
+`iosApp/Sources/Features/Map/RoomBookingFormSheet.swift`). Its title is `Бронь 1419` (`Бронь 1302, место 7` for
+a seat), under it the floor and the building.
 
 With ITMO.Widgets connected and the organizer known, `Соорганизаторы` offers a multiple choice from the
 existing friend list. Only opening it without a loaded list or retrying requests the friends. Search by
@@ -159,46 +177,66 @@ After a booking or a cancel, `bookings/my` is read at once and once more about a
 the first read with the old state); each read ticks `RoomBookingGateway.changes`, on which the card reads the room's
 busy time again. `Брони аудиторий` observes the same stored answer, so it changes too.
 
-## Mirror and offline
+## Plans and offline
 
-The mirror is a static tree on `https://map.alllexey.dev/app/v1/` (srvscripts `stacks/itmomap/mirror/sync.py`, a
-daily run): the manifest and content-addressed `files/<sha256>.{mbtiles,json}`, plus the label glyphs
-(`Noto Sans`). `CampusMapRepositoryImpl` fetches the manifest once per process, keeps the last valid one in
-the cache directory `campus_map`, downloads a building's tiles, graph and rooms once, checks each against its
-sha256 and deletes files no manifest names. MapLibre reads the tiles from the local file (`mbtiles://`); the glyphs
-stay in MapLibre's own cache. Without network the stored manifest and files serve.
+The plans are published by the editor of itmo-map (its schema's README describes the format) as a static tree on
+`https://widgets.alllexey.dev/map/app/v2/`: a manifest (schema 2) and content-addressed `files/<sha256>.json`. `CampusMapRepositoryImpl` keeps the last manifest and its files in the cache directory
+`campus_plans`:
 
-The address is `CAMPUS_MAP_URL`: Android `BuildConfig` (`-PcampusMapUrl=<url>` for another mirror), iOS
-`Base.xcconfig` through the bundle's `CampusMapURL`. A local mirror for development:
-`python3 srvscripts/stacks/itmomap/mirror/sync.py --out /tmp/mirror --once` writes the same tree; serve
-`/tmp/mirror/app/v1` over HTTPS, or copy it into the app's `cache/campus_map` (the stored copy serves when the
-mirror cannot be reached).
+- The stored manifest serves at once, so the map opens without waiting for the network. Once per process
+  `refresh()` asks for a newer one, and a building that has changed is drawn again in place.
+- A file is downloaded once, checked against its sha256 and never asked for again; files the manifest no longer names
+  are deleted, and so is `campus_map`, where versions up to 2.3 kept ITMO's tiles.
+- A manifest of another schema, or no answer, leaves the stored one in use. Without network everything stored works.
+- `withdrawn` names buildings that must not be shown, whatever else the manifest says.
 
-The style is ITMO's own: the campus app's style JSON (as itmo-map-web serves it) is embedded unchanged in
-`presentation/ItmoStyle.kt`, so the plan looks like the official app. Changes to it: canteens and food keep the orange
-while coworkings, the library and the student office turn teal (the template fills them all orange); the route is 3 px
-over a casing on the shown floor; the dark theme takes dark twins of every colour (`CampusMapStyle.DARK_COLORS`).
-`CampusMapStyle` points it at the local MBTiles file, turns its legacy filters into expressions (the SDKs'
-`setFilter` takes only those) and replaces SF Pro Text Semibold with Noto Sans Bold: SF Pro may not be redistributed,
-and MapLibre draws Latin and Cyrillic only from glyph files (`localIdeographFontFamily` covers CJK only), so iOS
-cannot use the system font either. The 36 icons are bundled (`src/androidMain/assets/map_sprites`, iOS references the
-same folder) at a pixel ratio of 3. The map shows no MapLibre logo or attribution button; the plans' source and the
-licences are in Settings, `Лицензии`. Until the first style has loaded the view shows the theme's background, never
-MapLibre's default map or a white frame.
+The address is `CAMPUS_MAP_URL`: Android `BuildConfig` (`-PcampusMapUrl=<url>` for another server), iOS
+`Base.xcconfig` through the bundle's `CampusMapURL`. A local editor of itmo-map serves the same tree.
+
+Released versions up to 2.3 read ITMO's MBTiles from `https://map.alllexey.dev/app/v1/` (srvscripts
+`stacks/itmomap/mirror`), which has to stay up while they are in use.
 
 ## Data
 
-ITMO publishes six buildings with plans through the API of its «ITMO Campus» app: 13 Кронверкский 49,
-273 Ломоносова 9, 275 Биржевая 14-16, 279 Гривцова 14-16, 15 Песочная 14, 6 Гастелло 12. A building is a vector
-MBTiles file and a routing graph (ITMO's transition file). The app reads them from a mirror on alllexey.dev, never
-from ITMO directly; the plans are not committed to this repository.
+Six buildings have plans: 13 Кронверкский 49 (`kron`), 273 Ломоносова 9 (`lomo`), 275 Биржевая 14-16 (`birzh`),
+279 Гривцова 14-16 (`griv`), 15 Песочная 14 (`peso`), 6 Гастелло 12 (`gast`). They began as ITMO's own plans and are
+corrected in the editor since; they are not committed to this repository. `planBuildingId` maps an editor's building to
+My ITMO's number; a building added later opens from the list at once, and lessons find it once
+`itmo_buildings.json` knows it.
 
-| Data | Format | Code |
+| File | Holds | Code |
 |---|---|---|
-| Routing graph | GeoJSON points `[lon, lat, level]` with `id`, `area_id` (the plan room), `transitions[{id, distance, type, weight}]`, `outdoor`, `access` | `data/graph/TransitionJson.kt` -> `domain/graph/IndoorGraph` |
-| Rooms | the plan's label points: `id, level, class, subclass, name, ref, isu:room_id, lngLat`, every value a string | `data/rooms/RoomsJson.kt` -> `domain/rooms/MapRoom` |
+| `plan` | rooms, corridors, walls, doors | `data/plan/PlanReader.kt` -> `domain/plan/PlanObject.kt` |
+| `objects` | lifts, stairs, printers, food, desks, seats and other things | the same |
+| `types` | the name of every kind of object | the same |
+| `graph` | the routing graph: nodes, and edges by type | `data/plan/PlanReader.kt` -> `domain/graph/IndoorGraph.kt` |
 
-Levels are numbers from 0: level 0 is the first floor.
+Coordinates are metres, x east and y south from the building's origin; `Geometry.kt` turns them into longitude and
+latitude and back. Levels are numbers from 0: level 0 is the first floor.
+
+## Drawing
+
+`presentation/drawing` turns a floor into GeoJSON off the main thread (`FloorDrawing`, one per floor, theme-free), and
+`CampusMapStyle` is one generated MapLibre style per theme that knows no building. Changing the floor, the building,
+the selection or the route only replaces the data of its sources (`areas`, `walls`, `things`, `labels`, `matches`,
+`route`, `selection`), so the plan never goes blank and the camera is not touched.
+
+- Walls are the outlines ITMO drew, joined and filled (`WallOutlines.kt`). Far away they are flat; from 11 points a
+  metre they rise, up to 1.2 m at 22.
+- Names appear once they fit their room (`LabelText`): the number, then the name under it. Marks of places come
+  before names; desks, chairs and seats appear close up.
+- The colours of a kind of place are its mark's (`PlaceLook`); classrooms are the lightest floor, corridors the
+  background's neighbour.
+- The glyphs are Noto Sans Bold from the app (`src/androidMain/assets/map_glyphs`): MapLibre draws Latin and Cyrillic
+  only from glyph files, so a system font is not an option.
+- Until the first full frame the view shows the plan's background, never MapLibre's default map or a white frame. The
+  map shows no MapLibre logo or attribution button; the plans' source and the licences are in Settings, `Лицензии`.
+
+### Marks
+
+`src/androidMain/assets/map_marks` holds a coloured tile with a white glyph for every kind of place and the points of a
+route, at 4 pixels a point; the iOS bundle references the same folder. `node scripts/map/marks.mjs` draws them (needs
+`rsvg-convert`). The glyphs are Lucide's (ISC) as on the web map, except the stairs and the toilets.
 
 ## Room mapping
 
@@ -218,19 +256,18 @@ A My ITMO lesson has `room` (text), `building` (text), `bld_id` and `main_bld_id
 
 ## Router
 
-`IndoorRouter` is a port of itmo-map-web's `router.js`, itself a port of the campus app:
+`IndoorRouter` follows the campus app's router (`scripts/map/reference-router.mjs`):
 
-- Dijkstra as `dijkstrajs` (a sorted open list with stable insertion), so ties resolve as in the original.
-- Edge cost `round(weight * distance)`; edges at the start and end node cost 0; `access=private` points are never
-  passed.
-- Two candidates, the plain route and one without yard points; equal ones are merged, the cheapest is recommended.
-- The walk inside the start and the target room is trimmed (the intended `shrinkPath`, without the original's
-  index bug).
-- Parts: stairs with weight above 1 go up, the others down; a yard part ends at a yard point; the rest is a floor.
-  Distances exist for parity only: the app shows no lengths or walking times.
+- Dijkstra with stable insertion, so ties resolve as in the original.
+- Edge cost `round(weight * distance)`; edges at the start and end node cost 0; private points are never passed.
+- An edge has a type (`TransitionType`): a floor, stairs, a lift, the yard. A passage closed in the editor for a time is
+  left out while it is closed.
+- Two candidates, the plain route and one without the yard; equal ones are merged, the cheapest is recommended.
+- The walk inside the start and the target room is trimmed.
+- Steps say the stairs or the lift and the floor it leads to. The app shows no lengths or walking times.
 
-ITMO's graphs have no way into about 7% of the rooms (checked 2026-10-17: 12 of 379 in 13, 56 of 494 in 273, 28
-of 338 in 275, 14 of 297 in 279, 2 in 15 and 2 in 6; 1206 in 273 among them). For such a room the trip goes to the
+ITMO's graphs have no way into about 7% of the rooms (checked 2026-12-22 on the published plans: 12 of 397 in 13, 57 of
+520 in 273, 31 of 365 in 275, 14 of 309 in 279, 2 in 15 and 2 in 6). For such a room the trip goes to the
 closest place on its floor that has a way and the last step says `По 2 этажу к 1206: вход на плане не отмечен`.
 
 `TripPlanner` turns a lesson into legs: from the previous lesson's room in the same building, or from the
@@ -239,10 +276,14 @@ walk from the target entrance.
 
 ## Verification
 
-- `RouterParityTest` (host) checks the Kotlin router against `router.js` on a synthetic graph
+- `PlanReaderTest`, `CampusMapRepositoryImplTest` (common): reading the published files, the stored copy, a new
+  manifest, a withdrawn building, a broken file. The plans in tests are made up (`MapFixtures.kt`).
+- `WallOutlinesTest`, `FloorDrawingTest`, `PlanCamerasTest`, `CampusMapStyleTest` (common): what is drawn, and where the
+  camera goes or stays.
+- `RouterParityTest` (host) checks the Kotlin router against `reference-router.mjs` on a synthetic graph
   (`scripts/map/router-fixtures.mjs`). With `CAMPUS_MAP_GRAPHS=<dir of <id>.json>` and
   `CAMPUS_MAP_EXPECTED=<file from router-fixtures.mjs --graphs>` it also checks ITMO's real graphs.
-- `RoomMatcherParityTest` (host) checks `RoomMatcher` against itmo-map-web's `rooms.js` on every timetable room of
+- `RoomMatcherParityTest` (host) checks `RoomMatcher` against `reference-rooms.mjs` on every timetable room of
   Backend's synced lessons: `scripts/map/room-fixtures.mjs <lessons.tsv> <rooms dir>` writes the cases (no plans)
   into the test resources; run with `CAMPUS_MAP_ROOMS=<the same rooms dir>`.
 - Screenshot tests use a placeholder instead of the GL view, which renders nothing in tests; the native view is

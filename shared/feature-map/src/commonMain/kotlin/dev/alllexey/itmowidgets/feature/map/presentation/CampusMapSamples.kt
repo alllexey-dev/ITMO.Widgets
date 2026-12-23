@@ -8,6 +8,9 @@ import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BusyInterval
 import dev.alllexey.itmowidgets.feature.map.domain.booking.DaySlots
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.FloorDrawer
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.GeoJson
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.PlanCameras
 import dev.alllexey.itmowidgets.shared.feature.map.MapStrings
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -20,11 +23,18 @@ import kotlinx.datetime.toInstant
 object CampusMapSamples {
     private val kronva = MapDestination("Кронверкский пр., 49", "Кронверкский проспект, 49, Санкт-Петербург", 59.9567751, 30.308711)
 
-    private val scene = MapScene(
-        buildingId = 13, tilesPath = "/sample/13.mbtiles", glyphsUrl = "",
-        bounds = listOf(30.30767, 59.95599, 30.31108, 59.95753), bearing = 160.0, level = 3,
-        route = CampusMapGeoJson.EMPTY, selection = CampusMapGeoJson.EMPTY, selectedRoomId = null, focus = null,
-    )
+    private val scene: MapScene by lazy {
+        val plan = PlanSamples.plan
+        MapScene(
+            buildingId = 13,
+            drawing = FloorDrawer(plan).draw(3),
+            matches = GeoJson.EMPTY,
+            route = GeoJson.EMPTY,
+            selection = GeoJson.EMPTY,
+            selectedRoomId = null,
+            cameras = PlanCameras(plan.building.frame, plan.extent),
+        )
+    }
 
     private val buildings = listOf(
         BuildingChip(13, "Кронверкский пр., 49", selected = true),
@@ -44,11 +54,11 @@ object CampusMapSamples {
         buildings = buildings,
         levels = levels,
         room = RoomCard(
-            roomId = 71,
+            roomId = "71",
             title = UiText.Dynamic("2403"),
             subtitle = UiText.Joined(listOf(UiText.Res(MapStrings.map_kind_education), UiText.Res(MapStrings.map_floor, listOf(4))), " · "),
             note = null,
-            icon = "auditory",
+            icon = "room",
         ),
         trip = null,
         search = idle,
@@ -64,7 +74,7 @@ object CampusMapSamples {
 
     val Route = Room.copy(
         room = null,
-        levels = levels.map { it.copy(onRoute = it.level == 0 || it.level == 3) },
+        levels = levels.map { it.copy(marked = it.level == 0 || it.level == 3) },
         trip = TripView(
             from = UiText.Dynamic("1124"),
             to = UiText.Dynamic("2403"),
@@ -91,7 +101,7 @@ object CampusMapSamples {
         trip = TripView(from = UiText.Dynamic("2403"), to = null, steps = emptyList(), current = 0, picking = RouteEnd.TO),
         search = idle.copy(
             picking = RouteEnd.TO,
-            results = listOf(SearchResult(13, 469, UiText.Res(MapStrings.map_kind_entrance), UiText.Res(MapStrings.map_floor, listOf(1)), "entrance")),
+            results = listOf(SearchResult(13, "469", UiText.Res(MapStrings.map_kind_entrance), UiText.Res(MapStrings.map_floor, listOf(1)), "entrance")),
         ),
     )
 
@@ -104,14 +114,14 @@ object CampusMapSamples {
             query = "14",
             places = places,
             results = listOf(
-                SearchResult(13, 18, UiText.Dynamic("1404"), subtitle(UiText.Res(MapStrings.map_kind_education), UiText.Res(MapStrings.map_floor, listOf(4))), "auditory"),
-                SearchResult(13, 262, UiText.Dynamic("1419"), subtitle(UiText.Dynamic("Lemon Classroom"), UiText.Res(MapStrings.map_floor, listOf(4))), "coworking"),
+                SearchResult(13, "18", UiText.Dynamic("1404"), subtitle(UiText.Res(MapStrings.map_kind_education), UiText.Res(MapStrings.map_floor, listOf(4))), "room"),
+                SearchResult(13, "262", UiText.Dynamic("1419"), subtitle(UiText.Dynamic("Lemon Classroom"), UiText.Res(MapStrings.map_floor, listOf(4))), "coworking"),
             ) + (1405..1410).map { number ->
                 // More rows than the sheet holds: it stops at its height and scrolls.
-                SearchResult(13, number.toLong(), UiText.Dynamic("$number"), subtitle(UiText.Res(MapStrings.map_kind_education), UiText.Res(MapStrings.map_floor, listOf(4))), "auditory")
+                SearchResult(13, "$number", UiText.Dynamic("$number"), subtitle(UiText.Res(MapStrings.map_kind_education), UiText.Res(MapStrings.map_floor, listOf(4))), "room")
             },
             elsewhere = listOf(
-                SearchResult(273, 1, UiText.Dynamic("1410"), subtitle(UiText.Res(MapStrings.map_kind_education), UiText.Res(MapStrings.map_floor, listOf(1)), UiText.Dynamic("ул. Ломоносова, 9")), "auditory"),
+                SearchResult(273, "1", UiText.Dynamic("1410"), subtitle(UiText.Res(MapStrings.map_kind_education), UiText.Res(MapStrings.map_floor, listOf(1)), UiText.Dynamic("ул. Ломоносова, 9")), "room"),
             ),
         ),
     )
@@ -134,7 +144,7 @@ object CampusMapSamples {
     private val bookablePlaces = listOf(PlaceChip(Place.BOOKABLE, Place.BOOKABLE.text, selected = false)) + places
 
     private val coworkingCard = RoomCard(
-        roomId = 262,
+        roomId = "262",
         title = UiText.Dynamic("1419"),
         subtitle = subtitle(UiText.Dynamic("Lemon Classroom"), UiText.Res(MapStrings.map_floor, listOf(4))),
         note = null,
@@ -142,19 +152,19 @@ object CampusMapSamples {
     )
 
     private val classroomCard = RoomCard(
-        roomId = 59,
+        roomId = "59",
         title = UiText.Dynamic("2403"),
         subtitle = subtitle(UiText.Res(MapStrings.map_kind_education), UiText.Res(MapStrings.map_floor, listOf(4))),
         note = null,
-        icon = "auditory",
+        icon = "room",
     )
 
     private val hallCard = RoomCard(
-        roomId = 77,
+        roomId = "77",
         title = UiText.Dynamic("1216"),
         subtitle = subtitle(UiText.Dynamic("Актовый зал"), UiText.Res(MapStrings.map_floor, listOf(2))),
         note = null,
-        icon = "conferenceroom",
+        icon = "hall",
     )
 
     private fun bookable(
@@ -244,8 +254,8 @@ object CampusMapSamples {
         search = idle.copy(
             places = bookablePlaces.map { it.copy(selected = it.place == Place.BOOKABLE) },
             results = listOf(
-                SearchResult(13, 262, UiText.Dynamic("1419"), subtitle(UiText.Dynamic("Lemon Classroom"), UiText.Res(MapStrings.map_floor, listOf(4))), "coworking"),
-                SearchResult(13, 301, UiText.Dynamic("2202"), subtitle(UiText.Res(MapStrings.map_kind_meetingroom), UiText.Res(MapStrings.map_floor, listOf(2))), "meetingroom"),
+                SearchResult(13, "262", UiText.Dynamic("1419"), subtitle(UiText.Dynamic("Lemon Classroom"), UiText.Res(MapStrings.map_floor, listOf(4))), "coworking"),
+                SearchResult(13, "301", UiText.Dynamic("2202"), subtitle(UiText.Res(MapStrings.map_kind_meetingroom), UiText.Res(MapStrings.map_floor, listOf(2))), "meeting"),
             ),
         ),
     )

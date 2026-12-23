@@ -152,6 +152,7 @@ class SettingsViewModelTest {
                     SettingRowId.LICENSE_PLANS,
                     SettingRowId.LICENSE_MAPLIBRE,
                     SettingRowId.LICENSE_NOTO,
+                    SettingRowId.LICENSE_LUCIDE,
                     SettingRowId.BARS,
                     SettingRowId.APP_LANGUAGE
                 ),

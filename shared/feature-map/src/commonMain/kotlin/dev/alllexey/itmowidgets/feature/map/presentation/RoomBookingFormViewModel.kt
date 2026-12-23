@@ -348,7 +348,7 @@ class RoomBookingFormViewModel(
 
     private fun present(state: Model): RoomBookingFormUiState {
         val texts = RoomBookingFormTexts
-        val header = RoomBookingFormUiState(texts.title(args.title), texts.place(args))
+        val header = RoomBookingFormUiState(texts.title(args), texts.place(args))
         val room = state.room
         val content = when {
             state.expired -> RoomBookingFormContent.Unavailable(UiText.Res(MapStrings.map_book_session_changed))
@@ -411,7 +411,7 @@ class RoomBookingFormViewModel(
     private fun result(state: Model): RoomBookingFormContent.Result {
         val write = state.write ?: RoomBookingWrite.Failed(AppError.Unknown())
         val sent = state.sent
-        return RoomBookingFormTexts.result(write, sent?.let { RoomBookingFormTexts.period(sent.start.date, sent.start.time, sent.end.time) }, args.title)
+        return RoomBookingFormTexts.result(write, sent?.let { RoomBookingFormTexts.period(sent.start.date, sent.start.time, sent.end.time) }, RoomBookingFormTexts.name(args))
             .copy(checking = state.checking)
     }
 

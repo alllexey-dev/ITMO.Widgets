@@ -214,7 +214,7 @@ class RoomAvailabilityRepositoryImplTest {
     }
 
     private fun room(id: Long, isu: Long?, kind: String = "education") =
-        MapRoom(id, 13, 0, "room", kind, null, "$id", isu, 30.0, 59.0)
+        MapRoom("$id", 13, 0, "room", kind, null, "$id", isu, 30.0, 59.0)
 
     private class Harness(private val dispatcher: CoroutineDispatcher) {
         val clock = FakeClock(Instant.parse("2026-12-15T09:10:00Z"))

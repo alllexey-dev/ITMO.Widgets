@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 
 private const val SCREEN_HEIGHT = 800
 
-private val placeholder: @Composable (MapScene, Modifier) -> Unit = { scene, modifier -> MapPlaceholder(scene, modifier) }
+private val placeholder: @Composable (MapScene, MapChrome, Modifier) -> Unit = { _, _, modifier -> MapPlaceholder(modifier) }
 
 internal class CampusMapRoomPreview {
     @Preview(name = "room", heightDp = SCREEN_HEIGHT)
@@ -76,49 +76,49 @@ internal class CampusMapErrorPreview {
 internal class CampusMapBookingTodayPreview {
     @Preview(name = "booking-today", heightDp = SCREEN_HEIGHT)
     @Composable
-    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingToday, CampusMapActions(), map = placeholder) }
+    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingToday, CampusMapActions(), panelExpanded = true, map = placeholder) }
 }
 
 internal class CampusMapBookingFreePreview {
     @Preview(name = "booking-free", heightDp = SCREEN_HEIGHT)
     @Composable
-    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingFree, CampusMapActions(), map = placeholder) }
+    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingFree, CampusMapActions(), panelExpanded = true, map = placeholder) }
 }
 
 internal class CampusMapBookingFullPreview {
     @Preview(name = "booking-full", heightDp = SCREEN_HEIGHT)
     @Composable
-    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingFull, CampusMapActions(), map = placeholder) }
+    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingFull, CampusMapActions(), panelExpanded = true, map = placeholder) }
 }
 
 internal class CampusMapBookingLoadingPreview {
     @Preview(name = "booking-loading", heightDp = SCREEN_HEIGHT)
     @Composable
-    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingLoading, CampusMapActions(), map = placeholder) }
+    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingLoading, CampusMapActions(), panelExpanded = true, map = placeholder) }
 }
 
 internal class CampusMapBookingErrorPreview {
     @Preview(name = "booking-error", heightDp = SCREEN_HEIGHT)
     @Composable
-    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingFailed, CampusMapActions(), map = placeholder) }
+    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingFailed, CampusMapActions(), panelExpanded = true, map = placeholder) }
 }
 
 internal class CampusMapBookingOwnPreview {
     @Preview(name = "booking-own", heightDp = SCREEN_HEIGHT)
     @Composable
-    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingOwn, CampusMapActions(), map = placeholder) }
+    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingOwn, CampusMapActions(), panelExpanded = true, map = placeholder) }
 }
 
 internal class CampusMapBookingClassroomPreview {
     @Preview(name = "booking-classroom", heightDp = SCREEN_HEIGHT)
     @Composable
-    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingClassroom, CampusMapActions(), map = placeholder) }
+    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingClassroom, CampusMapActions(), panelExpanded = true, map = placeholder) }
 }
 
 internal class CampusMapBookingHallPreview {
     @Preview(name = "booking-hall", heightDp = SCREEN_HEIGHT)
     @Composable
-    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingHall, CampusMapActions(), map = placeholder) }
+    fun CampusMap() = ItmoPreview { CampusMapScreen(CampusMapSamples.BookingHall, CampusMapActions(), panelExpanded = true, map = placeholder) }
 }
 
 internal class CampusMapBookablePlacePreview {

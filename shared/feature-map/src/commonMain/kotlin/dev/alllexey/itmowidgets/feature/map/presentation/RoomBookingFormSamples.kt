@@ -33,7 +33,7 @@ object RoomBookingFormSamples {
     private val room = BookableRoom(262, 1, minDays = 0, maxDays = 7, minCapacity = 1, maxCapacity = 6)
     private val args = RoomBookingFormArgs(262, "1419", "Кронверкский пр., 49", 3, date.toString())
     private val header get() = header(args)
-    private fun header(args: RoomBookingFormArgs) = RoomBookingFormUiState(RoomBookingFormTexts.title(args.title), RoomBookingFormTexts.place(args))
+    private fun header(args: RoomBookingFormArgs) = RoomBookingFormUiState(RoomBookingFormTexts.title(args), RoomBookingFormTexts.place(args))
     private val draft = BookingDraft(date, LocalTime(14, 0), LocalTime(16, 0), "Встреча проектной команды", 4, "+7 (900) 000-00-00")
 
     private fun edit(
@@ -126,21 +126,21 @@ object RoomBookingFormSamples {
 
     /** Agreed at once. */
     val Booked: RoomBookingFormUiState
-        get() = header.copy(content = RoomBookingFormTexts.result(RoomBookingWrite.Booked(9702, OwnRoomBooking.AGREED), period, args.title))
+        get() = header.copy(content = RoomBookingFormTexts.result(RoomBookingWrite.Booked(9702, OwnRoomBooking.AGREED), period, RoomBookingFormTexts.name(args)))
 
     /** Sent, waiting for approval. */
     val Sent: RoomBookingFormUiState
-        get() = header.copy(content = RoomBookingFormTexts.result(RoomBookingWrite.Booked(9702, OwnRoomBooking.SENT), period, args.title))
+        get() = header.copy(content = RoomBookingFormTexts.result(RoomBookingWrite.Booked(9702, OwnRoomBooking.SENT), period, RoomBookingFormTexts.name(args)))
 
     /** MyITMO said no, in its words. */
     val Refused: RoomBookingFormUiState
         get() = header.copy(
-            content = RoomBookingFormTexts.result(RoomBookingWrite.Refused(RoomBookingRefusal.Said("Аудитория закрыта на ремонт")), period, args.title),
+            content = RoomBookingFormTexts.result(RoomBookingWrite.Refused(RoomBookingRefusal.Said("Аудитория закрыта на ремонт")), period, RoomBookingFormTexts.name(args)),
         )
 
     /** The answer was lost and `bookings/my` does not show the booking. */
     val Unconfirmed: RoomBookingFormUiState
-        get() = header.copy(content = RoomBookingFormTexts.result(RoomBookingWrite.Unconfirmed, period, args.title))
+        get() = header.copy(content = RoomBookingFormTexts.result(RoomBookingWrite.Unconfirmed, period, RoomBookingFormTexts.name(args)))
 
     /**
      * A classroom of the classroom pool (bookable tomorrow and the day after, up to 40 people) for a study group's

@@ -793,6 +793,30 @@
         }
       }
     },
+    "map_book_participants_exact" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %1$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только %1$lld"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только %1$lld"
+          }
+        }
+      }
+    },
     "map_book_participants_min" : {
       "comment" : "Generated from strings_map.xml",
       "extractionState" : "manual",
@@ -2089,6 +2113,30 @@
         }
       }
     },
+    "map_kind_lift" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lift"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лифт"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лифт"
+          }
+        }
+      }
+    },
     "map_kind_lockerroom" : {
       "comment" : "Generated from strings_map.xml",
       "extractionState" : "manual",
@@ -2109,6 +2157,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Раздѣвалка"
+          }
+        }
+      }
+    },
+    "map_kind_lounge" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lounge"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зона отдыха"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зона отдыха"
           }
         }
       }
@@ -2185,6 +2257,30 @@
         }
       }
     },
+    "map_kind_printer" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Printer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Принтер"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Принтер"
+          }
+        }
+      }
+    },
     "map_kind_restroom" : {
       "comment" : "Generated from strings_map.xml",
       "extractionState" : "manual",
@@ -2205,6 +2301,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Уборная"
+          }
+        }
+      }
+    },
+    "map_kind_socket" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Power outlet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розетка"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розетка"
+          }
+        }
+      }
+    },
+    "map_kind_stairs" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stairs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лестница"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лестница"
           }
         }
       }
@@ -2301,6 +2445,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У корпуса нѣтъ плана"
+          }
+        }
+      }
+    },
+    "map_north" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straighten the plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выровнять план"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выровнять план"
           }
         }
       }
@@ -2881,6 +3049,30 @@
         }
       }
     },
+    "map_route_pick_on_plan" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose on the plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указать на плане"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указать на плане"
+          }
+        }
+      }
+    },
     "map_route_pick_to" : {
       "comment" : "Generated from strings_map.xml",
       "extractionState" : "manual",
@@ -3045,6 +3237,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Въ иныхъ корпусахъ"
+          }
+        }
+      }
+    },
+    "map_seat" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seat %1$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место %1$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место %1$@"
+          }
+        }
+      }
+    },
+    "map_seat_in_room" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, seat %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, место %2$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, место %2$@"
           }
         }
       }
@@ -3265,6 +3505,30 @@
         }
       }
     },
+    "map_step_floor_to_lift" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Along floor %1$lld to the lift"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По %1$lld этажу до лифта"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По %1$lld этажу до лифта"
+          }
+        }
+      }
+    },
     "map_step_floor_to_stairs" : {
       "comment" : "Generated from strings_map.xml",
       "extractionState" : "manual",
@@ -3309,6 +3573,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По %1$lld этажу до %2$@"
+          }
+        }
+      }
+    },
+    "map_step_lift" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the lift to floor %1$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На лифте на %1$lld этаж"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На лифте на %1$lld этаж"
+          }
+        }
+      }
+    },
+    "map_step_lift_title" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lift"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лифт"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лифт"
           }
         }
       }

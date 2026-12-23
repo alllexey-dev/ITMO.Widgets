@@ -3697,6 +3697,30 @@
         }
       }
     },
+    "settings_licenses_lucide_text" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The icons on the map. Copyright (c) 2026 Lucide Icons and Contributors. Some icons are based on Feather, Copyright (c) 2013-present Cole Bemis (MIT License).\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значки на карте. Copyright (c) 2026 Lucide Icons and Contributors. Часть значков основана на Feather, Copyright (c) 2013-present Cole Bemis (лицензия MIT).\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значки на карте. Copyright (c) 2026 Lucide Icons and Contributors. Часть значков основана на Feather, Copyright (c) 2013-present Cole Bemis (лицензия MIT).\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE."
+          }
+        }
+      }
+    },
     "settings_licenses_maplibre_text" : {
       "comment" : "Generated from strings_settings.xml",
       "extractionState" : "manual",
@@ -3752,19 +3776,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Floor plans, routes, styling and map icons come from the ITMO Campus app by ITMO University."
+            "value" : "Floor plans and routes come from the ITMO Campus app by ITMO University and are kept up to date in the ITMO.Widgets editor."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Планы этажей, маршруты, оформление и значки карты взяты из приложения ITMO Campus Университета ИТМО."
+            "value" : "Планы этажей и маршруты взяты из приложения ITMO Campus Университета ИТМО и дополняются в редакторе ITMO.Widgets."
           }
         },
         "ru-Cyrs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Планы этажей, маршруты, убранство и значки карты взяты изъ приложенія ITMO Campus Университета ИТМО."
+            "value" : "Планы этажей и маршруты взяты изъ приложенія ITMO Campus Университета ИТМО и дополняются въ редакторѣ ITMO.Widgets."
           }
         }
       }

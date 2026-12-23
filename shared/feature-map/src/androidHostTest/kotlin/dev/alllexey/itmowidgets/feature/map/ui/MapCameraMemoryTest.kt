@@ -5,7 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import dev.alllexey.itmowidgets.feature.map.domain.catalog.MapPoint
+import dev.alllexey.itmowidgets.feature.map.domain.plan.PlanBox
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.CameraMove
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.MapCamera
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -17,8 +19,8 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The plan's camera across a recreation (a fold or unfold): [MapCameraMemory] goes through the saved instance state
- * as [IndoorMapView] keeps it, the recreated view opens the plan where the camera rested, and the scene's camera
- * requests it has served do not move the camera again. MapLibre itself does not run on the JVM.
+ * as [IndoorMapView] keeps it, the recreated view opens the plan where the camera rested, and the scene's moves
+ * it has served are not made again. MapLibre itself does not run on the JVM.
  */
 @RunWith(RobolectricTestRunner::class)
 class MapCameraMemoryTest {
@@ -33,20 +35,16 @@ class MapCameraMemoryTest {
         restoration.setContent {
             memory = rememberSaveable(stateSaver = MapCameraMemory.Saver) { mutableStateOf(MapCameraMemory()) }
         }
-        val moved = MapCameraMemory()
-            .copy(focus = ROOM, frame = FRAME, fit = 2)
-            .rested(TILES, CAMERA)
+        val moved = MapCameraMemory().served(MOVE).rested(KRON, CAMERA)
         compose.runOnIdle { memory.value = moved }
 
         restoration.emulateSavedInstanceStateRestore()
 
         val restored = compose.runOnIdle { memory.value }
         assertEquals(moved, restored)
-        assertEquals(CAMERA, restored.cameraFor(TILES))
-        // The scene a recreated view gets still carries the same requests: none of them moves the camera.
-        assertFalse(restored.isNewFocus(ROOM))
-        assertFalse(restored.isNewFrame(FRAME))
-        assertFalse(restored.isNewFit(2))
+        assertEquals(CAMERA, restored.cameraFor(KRON))
+        // The scene a recreated view gets still carries the same move: it does not go there again.
+        assertFalse(restored.isNew(MOVE))
     }
 
     @Test
@@ -60,40 +58,34 @@ class MapCameraMemoryTest {
         restoration.emulateSavedInstanceStateRestore()
 
         assertEquals(MapCameraMemory(), compose.runOnIdle { memory.value })
-        assertNull(compose.runOnIdle { memory.value }.cameraFor(TILES))
+        assertNull(compose.runOnIdle { memory.value }.cameraFor(KRON))
     }
 
     @Test
-    fun `a kept camera opens only the plan it rested over`() {
-        val memory = MapCameraMemory().rested(TILES, CAMERA)
+    fun `a kept camera opens only the building it rested over`() {
+        val memory = MapCameraMemory().rested(KRON, CAMERA)
 
-        assertEquals(CAMERA, memory.cameraFor(TILES))
-        assertNull(memory.cameraFor("/tiles/273.mbtiles"))
+        assertEquals(CAMERA, memory.cameraFor(KRON))
+        assertNull(memory.cameraFor(LOMO))
     }
 
     @Test
-    fun `a new request still moves the camera, once`() {
+    fun `a move is made once`() {
         var memory = MapCameraMemory()
-        assertTrue(memory.isNewFocus(ROOM))
-        memory = memory.copy(focus = ROOM)
-        assertFalse(memory.isNewFocus(ROOM))
-        assertFalse(memory.isNewFocus(null))
+        assertFalse(memory.isNew(null))
+        assertTrue(memory.isNew(MOVE))
+        memory = memory.served(MOVE)
+        assertFalse(memory.isNew(MOVE))
+        assertTrue(memory.isNew(MOVE.copy(id = 5)))
 
-        // A floor switch drops the focus; the same room found again is a new request.
-        memory = memory.copy(focus = null)
-        assertTrue(memory.isNewFocus(ROOM))
-
-        assertFalse(memory.isNewFit(0))
-        assertTrue(memory.isNewFit(1))
-        // After process death the view model counts from 0 again, so its next fit differs from the served one.
-        memory = memory.copy(fit = 3)
-        assertTrue(memory.isNewFit(1))
+        // After process death the view model counts from the start again: a scene without a move starts the count over.
+        assertTrue(memory.served(null).isNew(MOVE.copy(id = 1)))
     }
 
     private companion object {
-        const val TILES = "/tiles/13.mbtiles"
-        val CAMERA = MapCamera(latitude = 59.9566, longitude = 30.3094, zoom = 20.5, bearing = 160.0, tilt = 0.0)
-        val ROOM = MapPoint(30.3093, 59.9563)
-        val FRAME = listOf(30.308, 59.956, 30.310, 59.957)
+        const val KRON = 13
+        const val LOMO = 273
+        val CAMERA = MapCamera(latitude = 59.9566, longitude = 30.3094, zoom = 20.5, bearing = 160.0, pitch = 30.0)
+        val MOVE = CameraMove(4, CameraMove.Kind.PLACE, PlanBox(1.0, 2.0, 3.0, 4.0))
     }
 }

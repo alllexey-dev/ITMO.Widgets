@@ -27,4 +27,4 @@ fun roomBookingFormParameters(route: AppRoutes.RoomBookingForm): List<Any> =
     listOf(SavedStateHandle(RoomBookingFormViewModel.argsOf(route.args)))
 
 private const val INFO_KEY = "CampusMapURL"
-private const val DEFAULT_URL = "https://map.alllexey.dev/app/v1/"
+private const val DEFAULT_URL = "https://widgets.alllexey.dev/map/app/v2/"

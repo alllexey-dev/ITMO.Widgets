@@ -2,52 +2,68 @@ package dev.alllexey.itmowidgets.feature.map
 
 import okio.ByteString.Companion.encodeUtf8
 
-/** A two-building mirror in the mirror's own formats: 13 with rooms 2403 and the entrance, 273 with 1124. */
+/** Two made-up published plans in the published format: `kron` (13) with 2403 and an entrance, `lomo` (273) with 1124. */
 internal object MapFixtures {
-    // Graph of 13: entrance 469 (node 1) - corridor 5 (node 2) - stairs - 2403 (node 4) on level 3.
-    val GRAPH_13 = """
-        {"type":"FeatureCollection","features":[
-          {"type":"Feature","geometry":{"type":"Point","coordinates":[30.3090,59.9560,0]},"properties":{"id":1,"area_id":469,"level":0,"transitions":[{"id":2,"distance":3,"type":"straight","weight":5}]}},
-          {"type":"Feature","geometry":{"type":"Point","coordinates":[30.3091,59.9561,0]},"properties":{"id":2,"area_id":5,"level":0,"transitions":[{"id":1,"distance":3,"type":"straight","weight":5},{"id":3,"distance":5,"type":"stairs","weight":20}]}},
-          {"type":"Feature","geometry":{"type":"Point","coordinates":[30.3091,59.9561,3]},"properties":{"id":3,"area_id":5,"level":3,"transitions":[{"id":2,"distance":5,"type":"stairs","weight":1},{"id":4,"distance":4,"type":"straight","weight":5}]}},
-          {"type":"Feature","geometry":{"type":"Point","coordinates":[30.3092,59.9562,3]},"properties":{"id":4,"area_id":71,"level":3,"transitions":[{"id":3,"distance":4,"type":"straight","weight":5}]}}
-        ]}
+    // Metres: x runs east, y south. The corridor is 40 m long, the rooms hang off it.
+    private val PLAN_13 = """
+        [{"id":"hall","kind":"corridor","level":0,"name":"1 этаж","x":20,"y":0,"polygon":[{"x":0,"y":-2},{"x":40,"y":-2},{"x":40,"y":2},{"x":0,"y":2}],"props":{"class":"corridor","subclass":"corridor"}},
+         {"id":"wc","kind":"room","level":0,"x":10,"y":5,"polygon":[{"x":6,"y":2},{"x":14,"y":2},{"x":14,"y":8},{"x":6,"y":8}],"props":{"class":"room","subclass":"restroom.male"}},
+         {"id":"door","kind":"room","level":0,"name":"Вход","x":2,"y":5,"polygon":[{"x":0,"y":2},{"x":4,"y":2},{"x":4,"y":8},{"x":0,"y":8}],"props":{"class":"room","subclass":"entrance"}},
+         {"id":"2403","kind":"room","level":3,"name":"2403","isu":"59","x":30,"y":6,"polygon":[{"x":25,"y":2},{"x":35,"y":2},{"x":35,"y":10},{"x":25,"y":10}],"props":{"class":"room","subclass":"education"}},
+         {"id":"hall3","kind":"corridor","level":3,"name":"4 этаж","x":20,"y":0,"polygon":[{"x":0,"y":-2},{"x":40,"y":-2},{"x":40,"y":2},{"x":0,"y":2}],"props":{"class":"corridor","subclass":"corridor"}}]
     """.trimIndent()
 
-    val ROOMS_13 = """
-        [{"id":"469","level":"0","class":"room","subclass":"entrance","name":"Вход","lngLat":[30.3090,59.9560]},
-         {"id":"71","level":"3","class":"room","subclass":"education","name":"2403","ref":"2403","isu:room_id":"59","lngLat":[30.3092,59.9562]},
-         {"id":"77","level":"0","class":"room","subclass":"restroom.male","lngLat":[30.3093,59.9563]},
-         {"id":"5","level":"0","class":"corridor","subclass":"corridor","name":"1 этаж","lngLat":[30.3091,59.9561]}]
+    private val OBJECTS_13 = """
+        [{"id":"wall","kind":"wall","level":3,"x":25,"y":2,"h":0.2,"polygon":[{"x":25,"y":2},{"x":35,"y":2}]},
+         {"id":"desk","kind":"desk","level":3,"x":30,"y":6,"w":1.4,"h":0.7,"room":"2403"},
+         {"id":"later","kind":"cooler","level":0,"x":1,"y":0,"props":{"visibleFrom":"2100-01-01T00:00:00Z"}},
+         {"id":"gone","kind":"cooler","level":0,"x":1,"y":0,"props":{"visibleUntil":"2020-01-01T00:00:00Z"}}]
     """.trimIndent()
 
-    val GRAPH_273 = """
-        {"type":"FeatureCollection","features":[
-          {"type":"Feature","geometry":{"type":"Point","coordinates":[30.3380,59.9266,0]},"properties":{"id":1,"area_id":900,"level":0,"transitions":[{"id":2,"distance":3,"type":"straight","weight":5}]}},
-          {"type":"Feature","geometry":{"type":"Point","coordinates":[30.3381,59.9267,0]},"properties":{"id":2,"area_id":1124,"level":0,"transitions":[{"id":1,"distance":3,"type":"straight","weight":5}]}}
-        ]}
+    // The entrance - the corridor - stairs - 2403 on the fourth floor.
+    private val GRAPH_13 = """
+        {"nodes":[{"id":"n1","level":0,"x":2,"y":5,"object":"door"},{"id":"n2","level":0,"x":5,"y":0,"object":"hall"},
+                  {"id":"n3","level":3,"x":5,"y":0,"object":"hall3"},{"id":"n4","level":3,"x":30,"y":6,"object":"2403"},{"id":"n5","level":0,"x":10,"y":5,"object":"wc"}],
+         "edges":[{"from":"n1","to":"n2","kind":"walk","distance":3,"weight":5},{"from":"n2","to":"n1","kind":"walk","distance":3,"weight":5},
+                  {"from":"n2","to":"n3","kind":"stairs","distance":5,"weight":20},{"from":"n3","to":"n2","kind":"stairs","distance":5,"weight":1},
+                  {"from":"n3","to":"n4","kind":"walk","distance":4,"weight":5},{"from":"n4","to":"n3","kind":"walk","distance":4,"weight":5},
+                  {"from":"n2","to":"n5","kind":"walk","distance":4,"weight":5},{"from":"n5","to":"n2","kind":"walk","distance":4,"weight":5}]}
     """.trimIndent()
 
-    val ROOMS_273 = """
-        [{"id":"900","level":"0","class":"room","subclass":"entrance","name":"Вход","lngLat":[30.3380,59.9266]},
-         {"id":"1124","level":"0","class":"room","subclass":"education","name":"1124","ref":"1124","lngLat":[30.3381,59.9267]}]
+    private val PLAN_273 = """
+        [{"id":"lomo-door","kind":"room","level":0,"name":"Вход","x":2,"y":2,"polygon":[{"x":0,"y":0},{"x":4,"y":0},{"x":4,"y":4},{"x":0,"y":4}],"props":{"class":"room","subclass":"entrance"}},
+         {"id":"1124","kind":"room","level":0,"name":"1124","x":7,"y":2,"polygon":[{"x":4,"y":0},{"x":10,"y":0},{"x":10,"y":4},{"x":4,"y":4}],"props":{"class":"room","subclass":"education"}}]
     """.trimIndent()
 
-    const val TILES = "not really sqlite"
+    private val GRAPH_273 = """
+        {"nodes":[{"id":"m1","level":0,"x":2,"y":2,"object":"lomo-door"},{"id":"m2","level":0,"x":7,"y":2,"object":"1124"}],
+         "edges":[{"from":"m1","to":"m2","kind":"walk","distance":3,"weight":5},{"from":"m2","to":"m1","kind":"walk","distance":3,"weight":5}]}
+    """.trimIndent()
+
+    private const val NOTHING = "[]"
+    private const val TYPES = """{"cooler":{"name":"Кулер","aliases":["вода"]}}"""
+
+    class Building(val id: String, val number: Int, val name: String, val lat: Double, val lon: Double, val bearing: Double, val plan: String, val objects: String, val graph: String) {
+        val types: String get() = TYPES
+    }
+
+    val KRON = Building("kron", 13, "Кронверкский пр., 49", 59.9567, 30.3095, 160.0, PLAN_13, OBJECTS_13, GRAPH_13)
+    val LOMO = Building("lomo", 273, "Ломоносова ул., 9", 59.9266, 30.338, 216.0, PLAN_273, NOTHING, GRAPH_273)
 
     fun sha(text: String) = text.encodeUtf8().sha256().hex()
 
-    /** Path on the mirror to body. */
-    val FILES: Map<String, String> = listOf(GRAPH_13, ROOMS_13, GRAPH_273, ROOMS_273, TILES).associateBy { "files/${sha(it)}.${if (it == TILES) "mbtiles" else "json"}" }
+    /** Path next to the manifest to body. */
+    val FILES: Map<String, String> = listOf(KRON, LOMO).flatMap { listOf(it.plan, it.objects, it.types, it.graph) }.associateBy { "files/${sha(it)}.json" }
 
-    private fun file(text: String, ext: String) = """{"file":"files/${sha(text)}.$ext","sha256":"${sha(text)}","bytes":${text.length}}"""
+    val MANIFEST = manifest(listOf(KRON, LOMO))
 
-    val MANIFEST = """
-        {"schema":1,"attribution":"План: Университет ИТМО","glyphs":"glyphs/{fontstack}/{range}.pbf","buildings":[
-          {"id":13,"name":"Кронверкский пр., 49","bounds":[30.307,59.955,30.311,59.957],"center":[30.3095,59.9567],"bearing":160,"levels":[0,1,2,3,4],
-           "tiles":${file(TILES, "mbtiles")},"graph":${file(GRAPH_13, "json")},"rooms":${file(ROOMS_13, "json")}},
-          {"id":273,"name":"Ломоносова ул., 9","bounds":[30.336,59.925,30.339,59.927],"center":[30.338,59.9266],"bearing":216,"levels":[0,1],
-           "tiles":${file(TILES, "mbtiles")},"graph":${file(GRAPH_273, "json")},"rooms":${file(ROOMS_273, "json")}}
-        ]}
+    fun manifest(buildings: List<Building>, withdrawn: List<String> = emptyList(), schema: Int = 2): String =
+        """{"schema":$schema,"generatedAt":"2026-12-01T00:00:00Z","withdrawn":[${withdrawn.joinToString { "\"$it\"" }}],"buildings":[${buildings.joinToString(transform = ::entry)}]}"""
+
+    private fun entry(b: Building) = """
+        {"id":"${b.id}","name":"${b.name}","revision":1,"lat":${b.lat},"lon":${b.lon},"bearing":${b.bearing},
+         "files":{"plan":${file(b.plan)},"objects":${file(b.objects)},"types":${file(b.types)},"graph":${file(b.graph)}}}
     """.trimIndent()
+
+    private fun file(text: String) = """{"file":"files/${sha(text)}.json","sha256":"${sha(text)}","bytes":${text.encodeToByteArray().size}}"""
 }

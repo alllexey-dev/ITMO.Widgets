@@ -1,6 +1,6 @@
-// The campus map: indoor plans, the router ported from itmo-map-web, room matching (docs/features/map.md).
-// Features read core, designsystem and compose-strings, never another feature. Compose UI and the map icons
-// (`assets/map_sprites`, which the iOS bundle references too) are Android-only (ADR 0035).
+// The campus map: the published plans, how they are drawn, room matching, the router (docs/features/map.md).
+// Features read core, designsystem and compose-strings, never another feature. Compose UI is Android-only, and so are
+// the marks and glyphs of the map (`assets/map_marks`, `assets/map_glyphs`), which the iOS bundle references too (ADR 0035).
 plugins {
     id("itmowidgets.cmp.android")
     id("itmowidgets.testing")

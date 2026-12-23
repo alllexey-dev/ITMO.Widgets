@@ -6,10 +6,12 @@ enum class RouteTrait { INDOOR, RECOMMENDED }
 /** One step between neighbouring nodes. */
 data class RouteEdge(val from: GraphNode, val to: GraphNode)
 
-/** A run of edges of one kind on one [level]: walking a floor, a stair up or down, the yard. */
-data class RoutePart(val type: RoutePartType, val level: Int, val edges: List<RouteEdge>)
+/** A run of edges of one kind on one [level]: walking a floor, a stair up or down, a lift, the yard. */
+data class RoutePart(val type: RoutePartType, val level: Int, val edges: List<RouteEdge>) {
+    val nodes: List<GraphNode> get() = listOf(edges.first().from) + edges.map { it.to }
+}
 
-enum class RoutePartType { FLOOR, STAIRS_UP, STAIRS_DOWN, OUTDOOR }
+enum class RoutePartType { FLOOR, STAIRS_UP, STAIRS_DOWN, LIFT, OUTDOOR }
 
 /** A route through one building's graph as a list of [edges]; [weight] orders candidates, nothing shows it. */
 data class IndoorRoute(val edges: List<RouteEdge>, val traits: Set<RouteTrait>) {
@@ -42,7 +44,7 @@ data class IndoorRoute(val edges: List<RouteEdge>, val traits: Set<RouteTrait>) 
      * Drops the walking inside the start room and inside the target room, keeping at least one edge: the intended
      * behaviour of the campus app's `shrinkPath`, whose index bug removes every other edge instead.
      */
-    internal fun shrunk(fromRoomId: Long, toRoomId: Long): IndoorRoute {
+    internal fun shrunk(fromRoomId: String, toRoomId: String): IndoorRoute {
         val path = edges.toMutableList()
         while (path.isNotEmpty() && path.first().from.areaId == fromRoomId) path.removeAt(0)
         while (path.size > 1 && path.last().from.areaId == toRoomId) path.removeAt(path.lastIndex)
@@ -51,11 +53,16 @@ data class IndoorRoute(val edges: List<RouteEdge>, val traits: Set<RouteTrait>) 
 
     private fun transition(edge: RouteEdge): Transition? = edge.from.transitions.firstOrNull { it.to == edge.to.id }
 
+    /** The floors say where a stair goes; between points of one floor ITMO's cost does. */
+    private fun RouteEdge.climbs(transition: Transition): Boolean =
+        if (from.level != to.level) to.level > from.level else transition.weight > 1
+
     private fun partType(edge: RouteEdge): RoutePartType {
         val t = transition(edge)
         return when {
-            t?.type == TransitionType.STAIRS -> if (t.weight > 1) RoutePartType.STAIRS_UP else RoutePartType.STAIRS_DOWN
-            edge.to.outdoor -> RoutePartType.OUTDOOR
+            t?.type == TransitionType.LIFT -> RoutePartType.LIFT
+            t?.type == TransitionType.STAIRS -> if (edge.climbs(t)) RoutePartType.STAIRS_UP else RoutePartType.STAIRS_DOWN
+            t?.type == TransitionType.YARD -> RoutePartType.OUTDOOR
             else -> RoutePartType.FLOOR
         }
     }

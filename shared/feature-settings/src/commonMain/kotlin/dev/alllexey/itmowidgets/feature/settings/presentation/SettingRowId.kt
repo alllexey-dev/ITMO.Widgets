@@ -37,6 +37,7 @@ enum class SettingRowId(val key: String) {
     // No "map" in the key: the settings forbid map-provider rows by that word.
     LICENSE_MAPLIBRE("license_renderer"),
     LICENSE_NOTO("license_noto"),
+    LICENSE_LUCIDE("license_lucide"),
 
     // Navigation rows: `page_` and the lowercase name of the page they open.
     PAGE_SERVICES("page_services"),

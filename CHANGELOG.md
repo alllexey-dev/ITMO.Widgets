@@ -6,6 +6,14 @@ publication or deployment.
 
 ## Unreleased
 
+- New [campus map](docs/features/map.md) on Android and iOS: the plans are the ones published in the ITMO.Widgets
+  editor, drawn by the app in its own light and dark look, with walls that rise as you zoom in. The plan fills the
+  screen under floating controls; pinch, one-finger zoom, turning and tilting work, and a compass puts the plan upright.
+  Another floor or a tap on a room leaves the camera where it was. The panel at the bottom follows the finger, the
+  floors can be slid through, a tap also picks lifts, printers, food and other marks, and a route names the lift. The
+  map opens at once from the stored plans and updates itself when a building changes. A seat on the plan is booked like
+  a room, its card and form naming the room it is in
+  ([#814](https://github.com/alllexey-dev/ITMO.Widgets/issues/814), [ADR 0053](docs/adr/0053-published-plans-native-map.md)).
 - iOS: the sign-in page of connecting an agent or an MCP server no longer freezes the app when the keyboard appears.
   The fix of 2.3.0 did not reach the place where the sheet under the page measured itself: its height still counted
   the keyboard and it re-laid out without end until iOS killed the app
@@ -1282,8 +1290,7 @@ on Android and native SwiftUI screens in a new iOS app. Android keeps the featur
   cleared with the session.
 - Needs Core and Backend `1.7.0-SNAPSHOT` with `summary`,
   `teacherSummaryLevels` and V10 (`V10__teacher_summaries.sql`); without V10 the
-  reviews come without a summary and teachers without dots. See decision
-  [0011](docs/adr/0011-ai-review-summaries.md).
+  reviews come without a summary and teachers without dots.
 
 ### 2026-09-28
 

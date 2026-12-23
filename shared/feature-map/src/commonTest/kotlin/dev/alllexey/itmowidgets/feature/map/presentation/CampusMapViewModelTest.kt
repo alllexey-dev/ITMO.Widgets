@@ -18,8 +18,7 @@ import dev.alllexey.itmowidgets.core.schedule.DayLessonsGateway
 import dev.alllexey.itmowidgets.core.testing.FakeRoomBookingGateway
 import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.map.MapFixtures
-import dev.alllexey.itmowidgets.feature.map.data.graph.TransitionJson
-import dev.alllexey.itmowidgets.feature.map.data.rooms.RoomsJson
+import dev.alllexey.itmowidgets.feature.map.data.plan.PlanReader
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.map.domain.CampusMapRepository
 import dev.alllexey.itmowidgets.feature.map.domain.booking.BookableRoom
@@ -30,8 +29,9 @@ import dev.alllexey.itmowidgets.feature.map.domain.catalog.LoadedPlan
 import dev.alllexey.itmowidgets.feature.map.domain.catalog.MapBuilding
 import dev.alllexey.itmowidgets.feature.map.domain.catalog.MapCatalog
 import dev.alllexey.itmowidgets.feature.map.domain.catalog.MapPoint
+import dev.alllexey.itmowidgets.feature.map.domain.plan.PlanFrame
+import dev.alllexey.itmowidgets.feature.map.presentation.drawing.CameraMove
 import dev.alllexey.itmowidgets.feature.map.domain.rooms.MapRoom
-import dev.alllexey.itmowidgets.feature.map.domain.trip.BuildingPlan
 import dev.alllexey.itmowidgets.shared.feature.map.MapStrings
 import dev.alllexey.itmowidgets.testkit.TestMainDispatcher
 import kotlin.test.AfterTest
@@ -43,9 +43,11 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -70,7 +72,7 @@ class CampusMapViewModelTest {
     fun aLessonRoomOpensOnItsFloorSelected() = runTest(main.dispatcher) {
         val state = plan(viewModel(lesson(room = "2403")))
 
-        assertEquals(3, state.map.level)
+        assertEquals(3, state.level)
         assertEquals(UiText.Dynamic("2403"), state.room?.title)
         assertNull(state.notice)
         assertTrue(state.levels.single { it.selected }.level == 3)
@@ -85,7 +87,7 @@ class CampusMapViewModelTest {
         assertEquals(UiText.Dynamic("2403"), trip.to)
         // The walk inside the entrance is trimmed, so the trip starts on the stairs.
         assertEquals(listOf(TripStepKind.STAIRS_UP, TripStepKind.FLOOR), trip.steps.map { it.kind })
-        assertEquals(3, state.map.level)
+        assertEquals(3, state.level)
         assertTrue("LineString" in state.map.route)
     }
 
@@ -117,7 +119,7 @@ class CampusMapViewModelTest {
         assertNull(picking.trip?.to)
         assertTrue(picking.search.active)
         // Before anything is typed, the building's entrances.
-        assertEquals(listOf(469L), picking.search.results.map { it.roomId })
+        assertEquals(listOf("door"), picking.search.results.map { it.roomId })
 
         vm.search("1124")
         vm.openResult(plan(vm).search.elsewhere.single())
@@ -153,7 +155,7 @@ class CampusMapViewModelTest {
         vm.selectBuilding(273)
         assertEquals(RouteEnd.TO, plan(vm).trip?.picking)
 
-        vm.selectRoom(1124)
+        vm.tapOn("1124")
 
         val trip = assertNotNull(plan(vm).trip)
         assertEquals(UiText.Dynamic("1124"), trip.to)
@@ -167,7 +169,7 @@ class CampusMapViewModelTest {
         vm.pick(RouteEnd.FROM)
         assertEquals(RouteEnd.FROM, plan(vm).search.picking)
 
-        vm.selectRoom(77)
+        vm.tapOn("wc")
 
         val trip = assertNotNull(plan(vm).trip)
         assertNull(trip.picking)
@@ -181,7 +183,7 @@ class CampusMapViewModelTest {
 
         assertNull(state.room)
         assertEquals(UiText.Res(MapStrings.map_room_missing, listOf("9999")), state.notice)
-        assertEquals(0, state.map.level)
+        assertEquals(0, state.level)
     }
 
     @Test
@@ -201,11 +203,11 @@ class CampusMapViewModelTest {
 
         val search = plan(vm).search
         assertTrue(search.results.isEmpty())
-        assertEquals(listOf(273 to 1124L), search.elsewhere.map { it.buildingId to it.roomId })
+        assertEquals(listOf(273 to "1124"), search.elsewhere.map { it.buildingId to it.roomId })
 
         vm.openResult(search.elsewhere.single())
         assertEquals(273, plan(vm).map.buildingId)
-        assertEquals(1124L, plan(vm).room?.roomId)
+        assertEquals("1124", plan(vm).room?.roomId)
     }
 
     @Test
@@ -215,7 +217,7 @@ class CampusMapViewModelTest {
 
         assertEquals(listOf(Place.RESTROOMS, Place.ENTRANCES), plan(vm).search.places.map { it.place })
         vm.selectPlace(Place.RESTROOMS)
-        assertEquals(listOf(77L), plan(vm).search.results.map { it.roomId })
+        assertEquals(listOf("wc"), plan(vm).search.results.map { it.roomId })
     }
 
     @Test
@@ -227,7 +229,7 @@ class CampusMapViewModelTest {
         vm.openResult(plan(vm).search.results.single())
 
         val room = plan(vm)
-        assertEquals(77L, room.room?.roomId)
+        assertEquals("wc", room.room?.roomId)
         assertFalse(room.search.active)
         assertEquals(Place.RESTROOMS, room.search.places.single { it.selected }.place)
 
@@ -235,7 +237,7 @@ class CampusMapViewModelTest {
         val list = plan(vm)
         assertNull(list.room)
         assertTrue(list.search.active)
-        assertEquals(listOf(77L), list.search.results.map { it.roomId })
+        assertEquals(listOf("wc"), list.search.results.map { it.roomId })
 
         vm.back()
         assertFalse(plan(vm).search.active)
@@ -249,7 +251,7 @@ class CampusMapViewModelTest {
         vm.selectPlace(Place.RESTROOMS)
         assertNull(plan(vm).room)
         vm.openResult(plan(vm).search.results.single())
-        assertEquals(77L, plan(vm).room?.roomId)
+        assertEquals("wc", plan(vm).room?.roomId)
 
         vm.closeRoom()
 
@@ -276,24 +278,91 @@ class CampusMapViewModelTest {
     fun aPlaceChipGoesToTheClosestFloorThatHasThePlace() = runTest(main.dispatcher) {
         val vm = viewModel(lesson(room = "2403"))
         collect(vm)
-        assertEquals(3, plan(vm).map.level)
+        assertEquals(3, plan(vm).level)
 
         vm.selectPlace(Place.RESTROOMS)
 
-        assertEquals(0, plan(vm).map.level)
-        assertEquals(MapPoint(30.3093, 59.9563), plan(vm).map.focus)
+        assertEquals(0, plan(vm).level)
+        // The camera takes in every one of them.
+        assertEquals(CameraMove.Kind.BUILDING, plan(vm).map.move?.kind)
     }
 
     @Test
-    fun fittingTheBuildingDropsTheFocus() = runTest(main.dispatcher) {
+    fun theLessonsRoomIsMovedToAndTheWholeBuildingIsAButtonAway() = runTest(main.dispatcher) {
         val vm = viewModel(lesson(room = "2403"))
         collect(vm)
-        assertNotNull(plan(vm).map.focus)
+        val room = assertNotNull(plan(vm).map.move)
+        assertEquals(CameraMove.Kind.PLACE, room.kind)
+        assertEquals(PLANS.getValue(13).box("2403"), room.box)
 
         vm.fitBuilding()
 
-        assertNull(plan(vm).map.focus)
-        assertEquals(1, plan(vm).map.fit)
+        val building = assertNotNull(plan(vm).map.move)
+        assertEquals(CameraMove.Kind.BUILDING, building.kind)
+        assertTrue(building.id > room.id)
+    }
+
+    @Test
+    fun anotherFloorIsDrawnWithoutMovingTheCamera() = runTest(main.dispatcher) {
+        val vm = viewModel(lesson(room = "2403"))
+        val before = plan(vm)
+
+        vm.selectLevel(0)
+
+        val after = plan(vm)
+        assertEquals(0, after.level)
+        assertTrue(after.map.drawing.key != before.map.drawing.key)
+        assertEquals(before.map.move, after.map.move)
+        assertEquals(before.map.cameras, after.map.cameras)
+    }
+
+    @Test
+    fun aTapSelectsAndAsksOnlyForRoomUnderThePanel() = runTest(main.dispatcher) {
+        val vm = viewModel(null)
+        collect(vm)
+        vm.tapOn("wc")
+        assertEquals("wc", plan(vm).room?.roomId)
+        assertEquals(CameraMove.Kind.TAPPED, plan(vm).map.move?.kind)
+
+        // Outside of the building: the card goes, the camera stays.
+        val move = plan(vm).map.move
+        vm.tap(MapPoint(30.0, 59.0), ZOOM)
+        assertNull(plan(vm).room)
+        assertEquals(move, plan(vm).map.move)
+    }
+
+    @Test
+    fun aTapOverARouteDoesNotLoseTheWay() = runTest(main.dispatcher) {
+        val vm = viewModel(lesson(room = "2403"), route = true)
+        collect(vm)
+
+        vm.tapOn("wc")
+
+        assertNotNull(plan(vm).trip)
+        assertNull(plan(vm).room)
+    }
+
+    @Test
+    fun newerPlansTakeTheirPlaceWhileTheMapIsOpen() = runTest(main.dispatcher) {
+        val repository = FakeRepository(newer = true)
+        val vm = viewModel(handle(lesson(room = "2403")), repository = repository)
+
+        val shown = plan(vm)
+
+        assertTrue(shown.map.drawing.key.startsWith("newer-13/"))
+        assertEquals(3, shown.level)
+        assertEquals("2403", shown.room?.roomId)
+    }
+
+    /** The network can answer before the stored plan is read and opened. */
+    @Test
+    fun newerPlansThatComeBeforeTheStoredOneOpensStillTakeItsPlace() = runTest(main.dispatcher) {
+        val vm = viewModel(handle(lesson(room = "2403")), repository = FakeRepository(newer = true, planDelay = 500))
+
+        val shown = plan(vm)
+
+        assertTrue(shown.map.drawing.key.startsWith("newer-13/"))
+        assertEquals("2403", shown.room?.roomId)
     }
 
     @Test
@@ -303,19 +372,18 @@ class CampusMapViewModelTest {
         collect(first)
         first.closeTrip()
         first.selectLevel(0)
-        first.selectRoom(77)
+        first.tapOn("wc")
         collect(first)
 
         // A new view model over the same saved state, as after process death.
         val again = plan(viewModel(handle))
 
         assertEquals(13, again.map.buildingId)
-        assertEquals(0, again.map.level)
-        assertEquals(77L, again.room?.roomId)
-        // Neither the lesson's route again nor a focus that would move the camera the map view restores.
+        assertEquals(0, again.level)
+        assertEquals("wc", again.room?.roomId)
+        // Neither the lesson's route again nor a move of the camera the map view restores.
         assertNull(again.trip)
-        assertNull(again.map.focus)
-        assertEquals(0, again.map.fit)
+        assertNull(again.map.move)
     }
 
     @Test
@@ -325,14 +393,14 @@ class CampusMapViewModelTest {
         collect(first)
         first.selectBuilding(273)
         collect(first)
-        first.selectRoom(1124)
+        first.tapOn("1124")
         collect(first)
 
         val again = plan(viewModel(handle))
 
         assertEquals(273, again.map.buildingId)
-        assertEquals(1124L, again.room?.roomId)
-        assertEquals(again.levels.single { it.selected }.level, again.map.level)
+        assertEquals("1124", again.room?.roomId)
+        assertEquals(0, again.level)
     }
 
     @Test
@@ -346,7 +414,7 @@ class CampusMapViewModelTest {
         val again = plan(viewModel(handle))
 
         assertNull(again.room)
-        assertEquals(3, again.map.level)
+        assertEquals(3, again.level)
     }
 
     @Test
@@ -385,8 +453,8 @@ class CampusMapViewModelTest {
         assertNull(plan(vm).room?.booking)
         assertTrue(Place.BOOKABLE !in plan(vm).search.places.map { it.place })
         // A room without an ISU id at all.
-        vm.selectRoom(77)
-        assertEquals(77L, plan(vm).room?.roomId)
+        vm.tapOn("wc")
+        assertEquals("wc", plan(vm).room?.roomId)
         assertNull(plan(vm).room?.booking)
     }
 
@@ -408,7 +476,7 @@ class CampusMapViewModelTest {
         // Closing and opening the room reads the day again: nothing of it is kept.
         vm.closeRoom()
         collect(vm)
-        vm.selectRoom(71)
+        vm.tapOn("2403")
         collect(vm)
         assertEquals(listOf(TODAY, later, later), availability.days)
     }
@@ -432,8 +500,8 @@ class CampusMapViewModelTest {
 
         assertEquals(listOf(Place.BOOKABLE, Place.RESTROOMS, Place.ENTRANCES), plan(vm).search.places.map { it.place })
         vm.selectPlace(Place.BOOKABLE)
-        assertEquals(listOf(71L), plan(vm).search.results.map { it.roomId })
-        assertEquals(3, plan(vm).map.level)
+        assertEquals(listOf("2403"), plan(vm).search.results.map { it.roomId })
+        assertEquals(3, plan(vm).level)
     }
 
     @Test
@@ -449,14 +517,14 @@ class CampusMapViewModelTest {
         val availability = FakeAvailability(rooms = mapOf(59L to ROOM_2403)).apply { failCatalog = true }
         val vm = viewModel(null, availability = availability)
         collect(vm)
-        vm.selectRoom(71)
+        vm.tapOn("2403")
         assertNull(plan(vm).room?.booking)
         assertEquals(2, availability.catalogCalls)
 
         availability.failCatalog = false
-        vm.selectRoom(77)
+        vm.tapOn("wc")
         collect(vm)
-        vm.selectRoom(71)
+        vm.tapOn("2403")
         assertNotNull(plan(vm).room?.booking)
         assertEquals(3, availability.catalogCalls)
     }
@@ -506,8 +574,8 @@ class CampusMapViewModelTest {
             ),
             own[0].text,
         )
-        vm.selectRoom(77)
-        vm.selectRoom(71)
+        vm.tapOn("wc")
+        vm.tapOn("2403")
         collect(vm)
         assertEquals(1, bookings.ownRefreshes)
     }
@@ -589,7 +657,8 @@ class CampusMapViewModelTest {
         handle: SavedStateHandle,
         availability: FakeAvailability = FakeAvailability(),
         bookings: FakeRoomBookingGateway = FakeRoomBookingGateway(),
-    ): CampusMapViewModel = CampusMapViewModel(handle, FakeRepository(), DIRECTORY, gateway(), availability, bookings, TIME, dispatchers())
+        repository: CampusMapRepository = FakeRepository(),
+    ): CampusMapViewModel = CampusMapViewModel(handle, repository, DIRECTORY, gateway(), availability, bookings, TIME, dispatchers())
 
     private fun handle(lesson: LessonDetailsArgs?, route: Boolean = false): SavedStateHandle =
         SavedStateHandle(if (lesson == null) emptyMap() else CampusMapViewModel.argsOf(CampusMapArgs(lesson, route)))
@@ -633,17 +702,45 @@ class CampusMapViewModelTest {
         }
     }
 
-    private class FakeRepository(private val offline: Boolean = false) : CampusMapRepository {
+    /** [newer]: a refresh brings other plans of the same buildings; a plan read from the device takes [planDelay] ms. */
+    private class FakeRepository(
+        private val offline: Boolean = false,
+        private val newer: Boolean = false,
+        private val planDelay: Long = 0,
+    ) : CampusMapRepository {
+        private var refreshed = false
+
         override suspend fun catalog(): AppResult<MapCatalog> =
             if (offline) AppResult.Failure(AppError.Network) else AppResult.Success(CATALOG)
 
+        override suspend fun refresh(): AppResult<Boolean> {
+            if (offline) return AppResult.Failure(AppError.Network)
+            // The stored plans show first.
+            delay(100)
+            refreshed = newer
+            return AppResult.Success(newer)
+        }
+
         override suspend fun plan(buildingId: Int): AppResult<LoadedPlan> {
-            val building = CATALOG.building(buildingId) ?: return AppResult.Failure(AppError.NotFound)
-            return AppResult.Success(LoadedPlan(building, "/tiles/$buildingId.mbtiles", PLANS.getValue(buildingId)))
+            val plan = PLANS[buildingId] ?: return AppResult.Failure(AppError.NotFound)
+            val found = if (refreshed) LoadedPlan(plan.building, "newer-$buildingId", plan.objects, plan.plan) else plan
+            delay(planDelay)
+            return AppResult.Success(found)
         }
 
         override suspend fun allRooms(): AppResult<Map<Int, List<MapRoom>>> = AppResult.Success(PLANS.mapValues { it.value.rooms })
     }
+
+    /** A finger on the middle of the place [id], on its floor. */
+    private fun CampusMapViewModel.tapOn(id: String) {
+        val room = PLANS.values.firstNotNullOf { it.plan.room(id) }
+        selectLevel(room.level)
+        tap(MapPoint(room.longitude, room.latitude), ZOOM)
+    }
+
+    /** The floor shown: the switcher's, and the drawn one once it is ready. */
+    private val CampusMapUiState.Plan.level: Int
+        get() = levels.single { it.selected }.level.also { assertTrue(map.drawing.key.endsWith("/$it"), map.drawing.key) }
 
     private companion object {
         val MOSCOW = TimeZone.of("Europe/Moscow")
@@ -664,18 +761,16 @@ class CampusMapViewModelTest {
         fun busy(date: LocalDate, from: LocalTime, to: LocalTime) =
             BusyInterval(LocalDateTime(date, from).toInstant(MOSCOW), LocalDateTime(date, to).toInstant(MOSCOW))
 
-        val CATALOG = MapCatalog(
-            listOf(
-                MapBuilding(13, "Кронверкский пр., 49", listOf(30.307, 59.955, 30.311, 59.957), MapPoint(30.3095, 59.9567), 160.0, listOf(0, 1, 2, 3, 4)),
-                MapBuilding(273, "Ломоносова ул., 9", listOf(30.336, 59.925, 30.339, 59.927), MapPoint(30.338, 59.9266), 216.0, listOf(0, 1)),
-            ),
-            attribution = "План: Университет ИТМО",
-            glyphsUrl = "https://map.example/glyphs/{fontstack}/{range}.pbf",
-        )
-        val PLANS = mapOf(
-            13 to BuildingPlan(13, RoomsJson.decode(13, MapFixtures.ROOMS_13), TransitionJson.decode(MapFixtures.GRAPH_13)),
-            273 to BuildingPlan(273, RoomsJson.decode(273, MapFixtures.ROOMS_273), TransitionJson.decode(MapFixtures.GRAPH_273)),
-        )
+        const val ZOOM = 19.0
+        val PLANS = listOf(MapFixtures.KRON, MapFixtures.LOMO).associate { it.number to load(it) }
+        val CATALOG = MapCatalog(PLANS.values.map { it.building })
+
+        private fun load(fixture: MapFixtures.Building): LoadedPlan {
+            val building = MapBuilding(fixture.number, fixture.name, PlanFrame(MapPoint(fixture.lon, fixture.lat), fixture.bearing))
+            val objects = runBlocking { PlanReader.objects(fixture.plan, fixture.objects, fixture.types, TIME.now()) }
+            return PlanReader.plan(building, "plan-${fixture.number}", objects, fixture.types, fixture.graph)
+        }
+
         val DIRECTORY = BuildingDirectory(
             listOf(
                 KnownBuilding("kronva", listOf(13), listOf("кронв"), "Кронверкский пр., 49", "Кронверкский проспект, 49", 59.9567, 30.3087, planBuildingId = 13),

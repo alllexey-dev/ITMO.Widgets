@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.feature.map.domain.trip
 
 import dev.alllexey.itmowidgets.feature.map.domain.graph.IndoorRoute
 import dev.alllexey.itmowidgets.feature.map.domain.rooms.MapRoom
+import kotlin.time.Instant
 
 /** A room on a plan: where a trip starts or ends. */
 data class PlanPlace(val buildingId: Int, val room: MapRoom)
@@ -40,23 +41,23 @@ sealed interface TripLeg {
  * start without a room on a plan leaves «По городу» and the last leg. Empty when the target has no plan.
  */
 object TripPlanner {
-    fun plan(from: TripStart?, to: PlanPlace, plans: (Int) -> BuildingPlan?): List<TripLeg> {
+    fun plan(from: TripStart?, to: PlanPlace, now: Instant, plans: (Int) -> BuildingPlan?): List<TripLeg> {
         val target = plans(to.buildingId) ?: return emptyList()
         if (from is TripStart.Room && from.buildingId == to.buildingId) {
-            return listOf(indoor(target, from.place.room, to.room))
+            return listOf(indoor(target, from.place.room, to.room, now))
         }
-        val arrival = target.entrance?.let { indoor(target, it, to.room) } ?: return emptyList()
+        val arrival = target.entrance?.let { indoor(target, it, to.room, now) } ?: return emptyList()
         if (from == null || from.buildingId == to.buildingId) return listOf(arrival)
         val departure = (from as? TripStart.Room)?.let { start ->
-            plans(start.buildingId)?.let { plan -> plan.entrance?.let { indoor(plan, start.place.room, it) } }
+            plans(start.buildingId)?.let { plan -> plan.entrance?.let { indoor(plan, start.place.room, it, now) } }
         }
         return listOfNotNull(departure, TripLeg.City(from.buildingId, to.buildingId), arrival)
     }
 
-    private fun indoor(plan: BuildingPlan, from: MapRoom, to: MapRoom): TripLeg.Indoor {
-        plan.router.findRoutes(from.id, to.id).firstOrNull()?.let { return TripLeg.Indoor(plan.buildingId, from, to, it) }
+    private fun indoor(plan: BuildingPlan, from: MapRoom, to: MapRoom, now: Instant): TripLeg.Indoor {
+        plan.router.findRoutes(from.id, to.id, now).firstOrNull()?.let { return TripLeg.Indoor(plan.buildingId, from, to, it) }
         if (from.id == to.id) return TripLeg.Indoor(plan.buildingId, from, to, null)
-        val near = plan.areasNear(to, NEAR_AREAS).firstNotNullOfOrNull { area -> plan.router.findRoutes(from.id, area).firstOrNull() }
+        val near = plan.areasNear(to, NEAR_AREAS).firstNotNullOfOrNull { area -> plan.router.findRoutes(from.id, area, now).firstOrNull() }
         return TripLeg.Indoor(plan.buildingId, from, to, near, nearTarget = near != null)
     }
 

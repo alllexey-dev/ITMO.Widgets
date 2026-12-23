@@ -38,7 +38,7 @@ and keep their numbers.
 - [0030 Release lines, version codes and data continuity](0030-release-lines-and-data-continuity.md) - accepted
 - [0031 iOS screens are native SwiftUI over shared Kotlin](0031-swiftui-ios-screens.md) - accepted, amended by 0035
 - [0032 The most current score source with a value wins](0032-score-source-priority.md) - accepted
-- [0033 Campus plans come from a static mirror, outside the Backend opt-in](0033-campus-map-mirror.md) - accepted
+- [0033 Campus plans come from a static mirror, outside the Backend opt-in](0033-campus-map-mirror.md) - amended by 0053
 - [0034 One client header and one activity table for client statistics](0034-client-stats.md) - accepted
 - [0035 The iOS framework links no Compose](0035-ios-without-compose.md) - accepted
 - [0036 Scope texts of connected clients come from Backend](0036-backend-scope-texts.md) - accepted; see [0051: renewing a paired agent](0051-agent-session-renewal.md)
@@ -53,3 +53,4 @@ and keep their numbers.
 - [0045 Adaptive layout: window size classes in the shell, the rail on an expanded window](0045-adaptive-layout.md) - accepted
 - [0048 New accounts start with the birthday visible to friends](0048-birthday-default.md) - accepted
 - [0052 Web services on one origin, access granted in the cabinet](0052-web-services-one-origin.md) - accepted
+- [0053 The campus map draws the published plans natively](0053-published-plans-native-map.md) - accepted

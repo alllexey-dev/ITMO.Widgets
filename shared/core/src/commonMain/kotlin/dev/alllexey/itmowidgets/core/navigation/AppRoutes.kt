@@ -340,6 +340,7 @@ object AppRoutes {
 
         /** The plan uses every dp of the window; its search and card are capped on their own (`contentColumn()`). */
         override val paneRole get() = PaneRole.FULL_WINDOW
+        override val underStatusBar get() = true
     }
 
     /**

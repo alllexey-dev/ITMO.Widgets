@@ -5,14 +5,14 @@ import dev.alllexey.itmowidgets.feature.map.presentation.RoomTexts.label
 
 /**
  * The map's search, as the campus app's (data.md "Поиск") but over what people type: the number or name starting
- * with the query first, then containing it; places by kind are the chips. Corridors and stairs are never results.
+ * with the query first, then containing it, other names people use included; places by kind are the chips. Corridors and stairs are never results.
  */
 internal object RoomSearch {
     fun search(query: String, rooms: List<MapRoom>): List<MapRoom> {
         val q = normalize(query)
         if (q.isEmpty()) return emptyList()
         val candidates = rooms.filter { it.category !in HIDDEN }
-        val keys = candidates.associateWith { room -> listOfNotNull(room.label(), room.name, room.number).map(::normalize) }
+        val keys = candidates.associateWith { room -> (listOfNotNull(room.label(), room.name, room.number, room.typeName) + room.aliases).map(::normalize) }
         val starts = candidates.filter { room -> keys.getValue(room).any { it.startsWith(q) } }
         val contains = candidates.filter { room -> room !in starts && keys.getValue(room).any { q in it } }
         return sorted(starts) + sorted(contains)

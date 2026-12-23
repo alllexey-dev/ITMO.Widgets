@@ -38,7 +38,7 @@ strings from `:shared:compose-strings` only, so its iOS klib has no Compose
 | `:shared:backend-client` | Typed Ktor client of the ITMO.Widgets Backend (`BackendClient`, one `*Api` per area) |
 | `:shared:testing` | Test kit: fake clocks, files and HTTP for every target; Robolectric, Compose UI test, semantics checks and the screenshot harness on Android |
 | `:shared:feature-account` | Sign-in, first-run flow, profile tab, web sign-in, My ITMO web page, update offer |
-| `:shared:feature-map` | Campus map: plan data, room mapping, the indoor router and trip planner |
+| `:shared:feature-map` | Campus map: the published plans, how they are drawn, room mapping, the indoor router and trip planner |
 | `:shared:feature-messages` | ISU messages over core's `IsuWebClient`: the inbox and archive, attachments; bodies through core's `SafeHtml` |
 | `:shared:feature-dormitory` | The dormitory from my.itmo: Этап общежития, assigned dormitory, settlement documents, the Договор найма and its Платежи (over `core/payments`), the stored answer, the Профиль row |
 | `:shared:feature-finances` | Finances from my.itmo: the Договоры об обучении and their Платежи (over `core/payments`), the scholarship's Выплаты and assigned scholarships, the stored answers, the Профиль rows |
@@ -141,7 +141,8 @@ Routes are shared: `@Serializable` keys in
 `shared/core/src/commonMain/kotlin/dev/alllexey/itmowidgets/core/navigation/AppRoutes.kt`.
 Each key has a kind (tab root, screen, sheet, dialog, gate); a sheet's `SheetPolicy` names one of the three sizes
 (content height, `SheetPolicy.TALL_FRACTION` of the window, the whole height below the status bar), which iOS maps
-to detents. `AppTab` is the tab model of both platforms: the five tabs in bar order (Зачётка, Расписание, Сегодня,
+to detents. A screen with `underStatusBar` (the campus map) draws under the status bar and insets its own controls.
+`AppTab` is the tab model of both platforms: the five tabs in bar order (Зачётка, Расписание, Сегодня,
 Спорт, Профиль; `HOME` is Сегодня and the start tab, `ME` Профиль) with each tab's label key and icons.
 `EntryRouteParser` turns widget, shortcut, notification and App Link intents
 into routes; `RouteQueue` holds one until the session and the first-run flow
