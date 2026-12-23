@@ -96,8 +96,8 @@ core's `RoomBookingGateway` to `:shared:feature-booking` ([Room booking](booking
   those rooms. It means "the service lists the room", not "free now".
 - The picked day (`CampusMapViewModel.pickBookingDate`, `RoomBookingView.date`) stays picked for the next bookable
   room that has it; the form opens on it.
-- Demo: the plan's coworkings, meeting rooms and conference halls that have an ISU id can be booked a week ahead, and
-  every third classroom (by ISU id) three days ahead, today included, with made-up busy hours per room and day; the
+- Demo: the plan's coworkings, their seats, meeting rooms and conference halls that have an ISU id can be booked a
+  week ahead, and every third classroom (by ISU id) three days ahead, today included, with made-up busy hours per room and day; the
   form opens with the demo phone for each of them, and `Забронировать` and `Отменить бронь` end in the demo's
   `DemoUnavailable` text: nothing is sent.
 
@@ -119,8 +119,8 @@ comes back as MyITMO's answer to the booking.
 
 `Забронировать` on the card opens `AppRoutes.RoomBookingForm` (`RoomBookingFormArgs`: the ISU room id, its title,
 building, floor and the picked day), a form sheet over the map (Android `ui/RoomBookingFormSheet.kt`, iOS
-`iosApp/Sources/Features/Map/RoomBookingFormSheet.swift`). Its title is `Бронь 1419`, under it the floor and the
-building.
+`iosApp/Sources/Features/Map/RoomBookingFormSheet.swift`). Its title is `Бронь 1419` (`Бронь 1302, место 7` for
+a seat), under it the floor and the building.
 
 With ITMO.Widgets connected and the organizer known, `Соорганизаторы` offers a multiple choice from the
 existing friend list. Only opening it without a loaded list or retrying requests the friends. Search by

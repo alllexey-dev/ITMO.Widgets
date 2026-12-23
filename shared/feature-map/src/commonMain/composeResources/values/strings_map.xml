@@ -7,6 +7,7 @@
     <string name="map_fit_building">Показать корпус целиком</string>
     <string name="map_room_fallback">Помещение</string>
     <string name="map_seat">Место %1$s</string>
+    <string name="map_seat_in_room">%1$s, место %2$s</string>
     <string name="map_north">Выровнять план</string>
     <string name="map_room_missing">Аудитории %1$s нет на плане</string>
     <string name="map_room_approximate">%1$s нет на плане, показана %2$s</string>
@@ -128,6 +129,7 @@
     <string name="map_book_participants">Участники</string>
     <string name="map_book_participants_range">От %1$d до %2$d</string>
     <string name="map_book_participants_min">Не меньше %1$d</string>
+    <string name="map_book_participants_exact">Только %1$d</string>
     <string name="map_book_co_bookers">Соорганизаторы</string>
     <string name="map_book_co_bookers_choose">Выбрать друзей</string>
     <string name="map_book_co_bookers_search">Имя, группа или ИСУ</string>

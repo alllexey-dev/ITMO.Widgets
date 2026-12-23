@@ -66,6 +66,17 @@ class PlanReaderTest {
     }
 
     @Test
+    fun aSeatKnowsTheRoomItIsIn() = runTest {
+        val places = rooms(
+            o("quiet", "room", ""","name":"1302""""),
+            o("a", "seat", ""","name":"7","room":"quiet""""),
+            o("b", "seat", ""","name":"1""""),
+        )
+
+        assertEquals(mapOf("quiet" to null, "a" to "1302", "b" to null), places.associate { it.id to it.inRoom })
+    }
+
+    @Test
     fun anObjectIsShownOnlyInItsTime() = runTest {
         val ids = rooms(
             o("later", "cooler", ""","props":{"visibleFrom":"2026-12-16T00:00:00Z"}"""),

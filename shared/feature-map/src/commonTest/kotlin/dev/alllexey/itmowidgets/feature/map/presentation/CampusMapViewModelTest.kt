@@ -354,6 +354,17 @@ class CampusMapViewModelTest {
         assertEquals("2403", shown.room?.roomId)
     }
 
+    /** The network can answer before the stored plan is read and opened. */
+    @Test
+    fun newerPlansThatComeBeforeTheStoredOneOpensStillTakeItsPlace() = runTest(main.dispatcher) {
+        val vm = viewModel(handle(lesson(room = "2403")), repository = FakeRepository(newer = true, planDelay = 500))
+
+        val shown = plan(vm)
+
+        assertTrue(shown.map.drawing.key.startsWith("newer-13/"))
+        assertEquals("2403", shown.room?.roomId)
+    }
+
     @Test
     fun theFloorAndTheRoomShownComeBackAfterProcessDeath() = runTest(main.dispatcher) {
         val handle = handle(lesson(room = "2403"), route = true)
@@ -691,8 +702,12 @@ class CampusMapViewModelTest {
         }
     }
 
-    /** [newer]: a refresh brings other plans of the same buildings. */
-    private class FakeRepository(private val offline: Boolean = false, private val newer: Boolean = false) : CampusMapRepository {
+    /** [newer]: a refresh brings other plans of the same buildings; a plan read from the device takes [planDelay] ms. */
+    private class FakeRepository(
+        private val offline: Boolean = false,
+        private val newer: Boolean = false,
+        private val planDelay: Long = 0,
+    ) : CampusMapRepository {
         private var refreshed = false
 
         override suspend fun catalog(): AppResult<MapCatalog> =
@@ -708,7 +723,9 @@ class CampusMapViewModelTest {
 
         override suspend fun plan(buildingId: Int): AppResult<LoadedPlan> {
             val plan = PLANS[buildingId] ?: return AppResult.Failure(AppError.NotFound)
-            return AppResult.Success(if (refreshed) LoadedPlan(plan.building, "newer-$buildingId", plan.objects, plan.plan) else plan)
+            val found = if (refreshed) LoadedPlan(plan.building, "newer-$buildingId", plan.objects, plan.plan) else plan
+            delay(planDelay)
+            return AppResult.Success(found)
         }
 
         override suspend fun allRooms(): AppResult<Map<Int, List<MapRoom>>> = AppResult.Success(PLANS.mapValues { it.value.rooms })

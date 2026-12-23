@@ -7,6 +7,7 @@
     <string name="map_fit_building">Show the whole building</string>
     <string name="map_room_fallback">Room</string>
     <string name="map_seat">Seat %1$s</string>
+    <string name="map_seat_in_room">%1$s, seat %2$s</string>
     <string name="map_north">Straighten the plan</string>
     <string name="map_room_missing">Room %1$s isn’t on the plan</string>
     <string name="map_room_approximate">%1$s isn’t on the plan, showing %2$s</string>
@@ -122,6 +123,7 @@
     <string name="map_book_participants">Participants</string>
     <string name="map_book_participants_range">%1$d to %2$d</string>
     <string name="map_book_participants_min">At least %1$d</string>
+    <string name="map_book_participants_exact">Only %1$d</string>
     <string name="map_book_co_bookers">Co-bookers</string>
     <string name="map_book_co_bookers_choose">Choose friends</string>
     <string name="map_book_co_bookers_search">Name, group or ISU number</string>

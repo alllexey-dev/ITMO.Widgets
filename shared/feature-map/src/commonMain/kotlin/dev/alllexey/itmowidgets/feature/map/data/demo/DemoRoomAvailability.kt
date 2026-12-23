@@ -10,16 +10,17 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 
 /**
- * The demo's booking service, made up on the device: the plan's coworkings, meeting rooms and conference halls that
- * have an ISU id, and every third classroom by ISU id, can be booked in the form, and each day has a few busy hours
- * that depend only on the room and the date, so a room looks the same every time. Nobody's booking is behind them.
- * Each kind has a made-up category and horizon: a week for coworkings, meeting rooms and halls, three days (today
- * included) for classrooms, as MyITMO's classroom categories have.
+ * The demo's booking service, made up on the device: the plan's coworkings, their seats, meeting rooms and conference
+ * halls that have an ISU id, and every third classroom by ISU id, can be booked in the form, and each day has a few
+ * busy hours that depend only on the room and the date, so a room looks the same every time. Nobody's booking is
+ * behind them. Each kind has a made-up category and horizon: a week for coworkings, seats, meeting rooms and halls,
+ * three days (today included) for classrooms, as MyITMO's classroom categories have.
  */
 internal object DemoRoomAvailability {
     /** The category, horizon and participants of each bookable kind; [Kind.every] picks every n-th room by ISU id. */
     private val KINDS = mapOf(
         "coworking" to Kind(category = 9_001L, maxDays = 7, capacity = 1..20),
+        "seat" to Kind(category = 9_004L, maxDays = 7, capacity = 1..1),
         "meetingroom" to Kind(category = 9_001L, maxDays = 7, capacity = 2..8),
         "conferenceroom" to Kind(category = 9_002L, maxDays = 7, capacity = 10..120),
         "education" to Kind(category = 9_003L, maxDays = 3, capacity = 5..60, every = 3),

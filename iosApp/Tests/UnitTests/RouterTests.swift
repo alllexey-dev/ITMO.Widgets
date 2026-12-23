@@ -724,7 +724,7 @@ final class RouterTests: XCTestCase {
             (AppRoutes.CampusMap(args: CampusMapArgs(lesson: lesson, route: true)), .fullScreen),
             (
                 AppRoutes.RoomBookingForm(
-                    args: RoomBookingFormArgs(isuRoomId: 262, title: "1419", building: "Building", level: 3, date: "2026-12-16")
+                    args: RoomBookingFormArgs(isuRoomId: 262, title: "1419", building: "Building", level: 3, date: "2026-12-16", seat: nil)
                 ),
                 .swiftUISheet
             ),

@@ -20,8 +20,12 @@ import kotlinx.datetime.format
 /** What the booking form of a room says (docs/features/map.md "Booking"). */
 internal object RoomBookingFormTexts {
 
-    /** `Бронь 1419` */
-    fun title(room: String): UiText = UiText.Res(MapStrings.map_book_title, listOf(room))
+    /** `Бронь 1419`, `Бронь 1302, место 7` */
+    fun title(args: RoomBookingFormArgs): UiText = UiText.Res(MapStrings.map_book_title, listOf(name(args)))
+
+    /** `1419`, `1302, место 7` */
+    fun name(args: RoomBookingFormArgs): UiText = args.seat?.let { UiText.Res(MapStrings.map_seat_in_room, listOf(args.title, it)) }
+        ?: UiText.Dynamic(args.title)
 
     /** `4 этаж · Кронверкский пр., 49` */
     fun place(args: RoomBookingFormArgs): UiText = UiText.Joined(listOf(RoomTexts.floor(args.level), UiText.Dynamic(args.building)), " · ")
@@ -34,13 +38,13 @@ internal object RoomBookingFormTexts {
     /** `Бронь пройдёт согласование: до решения она «Отправлена»`: every booking the form sends is decided by staff. */
     fun approval(): UiText = UiText.Res(MapStrings.map_book_approval)
 
-    /** `От 1 до 6 человек` or `Не меньше 2 человек`. */
+    /** `От 1 до 6`, `Не меньше 2`, or `Только 1` for a seat. */
     fun participants(room: BookableRoom): UiText {
         val max = room.maxCapacity
-        return if (max != null) {
-            UiText.Res(MapStrings.map_book_participants_range, listOf(room.fewestParticipants, max))
-        } else {
-            UiText.Res(MapStrings.map_book_participants_min, listOf(room.fewestParticipants))
+        return when (max) {
+            null -> UiText.Res(MapStrings.map_book_participants_min, listOf(room.fewestParticipants))
+            room.fewestParticipants -> UiText.Res(MapStrings.map_book_participants_exact, listOf(max))
+            else -> UiText.Res(MapStrings.map_book_participants_range, listOf(room.fewestParticipants, max))
         }
     }
 
@@ -95,7 +99,7 @@ internal object RoomBookingFormTexts {
         phone: String,
         coBookers: List<BookingCoBooker> = emptyList(),
     ): List<ConfirmRow> = listOfNotNull(
-        ConfirmRow(UiText.Res(MapStrings.map_book_room), UiText.Joined(listOf(UiText.Dynamic(args.title), place(args)), " · ")),
+        ConfirmRow(UiText.Res(MapStrings.map_book_room), UiText.Joined(listOf(name(args), place(args)), " · ")),
         ConfirmRow(UiText.Res(MapStrings.map_book_when_label), period(draft.date, draft.start, draft.end)),
         ConfirmRow(UiText.Res(MapStrings.map_book_name), UiText.Dynamic(draft.title)),
         ConfirmRow(UiText.Res(MapStrings.map_book_participants), UiText.Dynamic(draft.participants?.toString().orEmpty())),
@@ -113,8 +117,8 @@ internal object RoomBookingFormTexts {
     }
 
     /** The last step: `Аудитория забронирована`, `Бронь отправлена`, MyITMO's refusal, a failure or a lost answer. */
-    fun result(write: RoomBookingWrite, whenText: UiText?, roomTitle: String): RoomBookingFormContent.Result {
-        val what = UiText.Joined(listOfNotNull(UiText.Dynamic(roomTitle), whenText), ", ")
+    fun result(write: RoomBookingWrite, whenText: UiText?, room: UiText): RoomBookingFormContent.Result {
+        val what = UiText.Joined(listOfNotNull(room, whenText), ", ")
         return when (write) {
             is RoomBookingWrite.Booked -> if (write.statusId == OwnRoomBooking.AGREED) {
                 RoomBookingFormContent.Result(FormOutcome.BOOKED, UiText.Res(MapStrings.map_book_done), what)

@@ -793,6 +793,30 @@
         }
       }
     },
+    "map_book_participants_exact" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %1$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только %1$lld"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только %1$lld"
+          }
+        }
+      }
+    },
     "map_book_participants_min" : {
       "comment" : "Generated from strings_map.xml",
       "extractionState" : "manual",
@@ -3237,6 +3261,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Место %1$@"
+          }
+        }
+      }
+    },
+    "map_seat_in_room" : {
+      "comment" : "Generated from strings_map.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, seat %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, место %2$@"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, место %2$@"
           }
         }
       }

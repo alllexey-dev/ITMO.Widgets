@@ -40,7 +40,10 @@ internal object PlanReader {
     /** The places a student may look for, open or go to: named rooms, amenities, seats. */
     fun rooms(building: MapBuilding, objects: List<PlanObject>, types: String): List<MapRoom> {
         val kinds = kinds(types)
-        return objects.filter(::isPlace).map { it.toRoom(building, kinds[it.kind]?.name?.takeIf(String::isNotBlank)) }
+        val names = objects.filter { it.kind == PlanObject.ROOM }.associate { it.id to (it.name.takeIf(String::isNotBlank) ?: it.title) }
+        return objects.filter(::isPlace).map { o ->
+            o.toRoom(building, kinds[o.kind]?.name?.takeIf(String::isNotBlank), inRoom = o.room?.takeIf { o.kind == PlanObject.SEAT }?.let(names::get))
+        }
     }
 
     private fun isPlace(o: PlanObject): Boolean = when {
@@ -50,7 +53,7 @@ internal object PlanReader {
         else -> o.kind !in NAMED_ONLY
     }
 
-    private fun PlanObject.toRoom(building: MapBuilding, typeName: String?): MapRoom {
+    private fun PlanObject.toRoom(building: MapBuilding, typeName: String?, inRoom: String?): MapRoom {
         val at = building.frame.toMap(at)
         val numbered = title != null || NUMBER.matches(name.trim())
         return MapRoom(
@@ -66,6 +69,7 @@ internal object PlanReader {
             latitude = at.latitude,
             typeName = typeName,
             aliases = aliases,
+            inRoom = inRoom,
         )
     }
 

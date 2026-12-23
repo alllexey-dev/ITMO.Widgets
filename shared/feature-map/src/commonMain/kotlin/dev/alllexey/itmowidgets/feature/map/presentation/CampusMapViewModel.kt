@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -438,10 +439,11 @@ class CampusMapViewModel(
             .map { OwnBookingRow(it.id, ownRow(it), it.canCancel(now), it.id in state.cancelling) }
         val form = RoomBookingFormArgs(
             isuRoomId = target.room.isuRoomId,
-            title = target.mapRoom.label() ?: target.room.isuRoomId.toString(),
+            title = target.mapRoom.inRoom ?: target.mapRoom.label() ?: target.room.isuRoomId.toString(),
             building = label(target.mapRoom.buildingId),
             level = target.mapRoom.level,
             date = target.date.toString(),
+            seat = target.mapRoom.takeIf { it.inRoom != null }?.number,
         )
         return BookingTexts.view(target.room, target.window, target.date, time.today(), day, form).copy(own = own)
     }
@@ -501,12 +503,14 @@ class CampusMapViewModel(
 
     /**
      * The map opens from the plans on the device; newer ones take their place while it is open, the camera, the floor
-     * and the card staying (ids of places are permanent). A route keeps the plan it was found on.
+     * and the card staying (ids of places are permanent). A route keeps the plan it was found on. The refresh may end
+     * before [start] has opened the stored plan, so it waits for that one.
      */
     private fun refreshPlans() {
         viewModelScope.launch {
             if ((repository.refresh() as? AppResult.Success)?.value != true) return@launch
             val catalog = (repository.catalog() as? AppResult.Success)?.value ?: return@launch
+            model.first { it.plan != null || it.noPlan != null || it.failure != null }
             model.update { it.copy(catalog = catalog, allRooms = null) }
             val id = model.value.plan?.building?.id ?: return@launch
             val plan = (repository.plan(id) as? AppResult.Success)?.value ?: return@launch

@@ -11,7 +11,8 @@ publication or deployment.
   screen under floating controls; pinch, one-finger zoom, turning and tilting work, and a compass puts the plan upright.
   Another floor or a tap on a room leaves the camera where it was. The panel at the bottom follows the finger, the
   floors can be slid through, a tap also picks lifts, printers, food and other marks, and a route names the lift. The
-  map opens at once from the stored plans and updates itself when a building changes
+  map opens at once from the stored plans and updates itself when a building changes. A seat on the plan is booked like
+  a room, its card and form naming the room it is in
   ([#814](https://github.com/alllexey-dev/ITMO.Widgets/issues/814), [ADR 0053](docs/adr/0053-published-plans-native-map.md)).
 - iOS: the sign-in page of connecting an agent or an MCP server no longer freezes the app when the keyboard appears.
   The fix of 2.3.0 did not reach the place where the sheet under the page measured itself: its height still counted

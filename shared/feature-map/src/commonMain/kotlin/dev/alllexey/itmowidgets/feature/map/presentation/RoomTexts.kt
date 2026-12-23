@@ -22,13 +22,13 @@ internal object RoomTexts {
 
     /**
      * "Аудитория · 4 этаж", "Lemon Classroom · 4 этаж": under a number, the room's own name, else what
-     * it is; then the floor and the [building] when given.
+     * it is; then the floor and the [building] when given. A seat says its room: "1302 · 3 этаж".
      */
     fun subtitle(room: MapRoom, building: String? = null): UiText {
         val name = room.name?.trim()?.takeIf { it.isNotEmpty() && room.number != null && !sameText(it, room.number) }
         // A name of its own says what the room is («Столовая», «Lemon Classroom»): the kind only for a bare number.
         val kind = kind(room)?.takeIf { room.number != null && name == null }
-        val parts = listOfNotNull(kind, name?.let(UiText::Dynamic), floor(room.level), building?.let(UiText::Dynamic))
+        val parts = listOfNotNull(room.inRoom?.let(UiText::Dynamic), kind, name?.let(UiText::Dynamic), floor(room.level), building?.let(UiText::Dynamic))
         return UiText.Joined(parts, " · ")
     }
 

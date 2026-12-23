@@ -75,7 +75,7 @@ class RoomBookingFormViewModelTest {
 
         val form = edit(vm)
 
-        assertEquals(UiText.Res(MapStrings.map_book_title, listOf("1419")), vm.uiState.value.title)
+        assertEquals(UiText.Res(MapStrings.map_book_title, listOf(UiText.Dynamic("1419"))), vm.uiState.value.title)
         assertEquals(TOMORROW, form.days.single { it.selected }.date)
         assertEquals(LocalTime(9, 30), form.start)
         assertEquals(LocalTime(10, 30), form.end)
