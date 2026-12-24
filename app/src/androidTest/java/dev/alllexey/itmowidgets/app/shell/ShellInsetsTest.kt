@@ -89,10 +89,7 @@ class ShellInsetsTest {
 
     /** Starts `MainActivity` with [intent] in a fresh task, runs [body] and finishes the activity. */
     private fun launch(intent: Intent, body: () -> Unit) {
-        instrumentation.startActivitySync(
-            intent.setClass(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
-        )
+        ShellProbe.launch(intent)
         try {
             body()
         } finally {
