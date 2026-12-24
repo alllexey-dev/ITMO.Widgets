@@ -51,6 +51,8 @@ and keep their numbers.
 - [0043 Pre-reform Russian, an optional handwritten language](0043-pre-reform-russian.md) - accepted
 - [0044 The ITMO browser's own page scripts](0044-browser-page-scripts.md) - accepted
 - [0045 Adaptive layout: window size classes in the shell, the rail on an expanded window](0045-adaptive-layout.md) - accepted
+- [0046 Publish editable campus plans independently of ITMO updates](0046-editable-campus-plans.md) - accepted
+- [0047 Edit campus plans in local metric coordinates with stable identities](0047-campus-map-geometry.md) - accepted
 - [0048 New accounts start with the birthday visible to friends](0048-birthday-default.md) - accepted
 - [0052 Web services on one origin, access granted in the cabinet](0052-web-services-one-origin.md) - accepted
 - [0053 The campus map draws the published plans natively](0053-published-plans-native-map.md) - accepted
