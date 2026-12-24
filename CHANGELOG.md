@@ -4,7 +4,7 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
-## 2.4.0 — 2026-12-24
+## 2.4.0 — 2026-12-25
 
 - [`Год в ИТМО`](docs/features/recap.md) on Android and iOS: the student's year as a full-screen page of glowing lights,
   with a picture and a video to share. It opens from a card on Сегодня, where "2026" gathers from lights once, and from a
