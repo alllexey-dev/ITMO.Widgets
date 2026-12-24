@@ -9,6 +9,7 @@ import dev.alllexey.itmowidgets.core.navigation.AppTab
 import dev.alllexey.itmowidgets.core.navigation.EntryRoute
 import dev.alllexey.itmowidgets.core.navigation.EntryRouteParser
 import dev.alllexey.itmowidgets.core.navigation.appRouteSerializersModule
+import dev.alllexey.itmowidgets.feature.recap.navigation.RecapRoutes
 import kotlin.reflect.KClass
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -41,6 +42,7 @@ enum class RouteFeature {
     FINANCES,
     BOOKING,
     REQUESTS,
+    RECAP,
     DEBUG,
 }
 
@@ -50,8 +52,8 @@ enum class RouteFeature {
  */
 object IosRoutes {
 
-    /** Every key the shell can be handed: the core keys and each feature module's registration (none yet). */
-    val serializersModule: SerializersModule = appRouteSerializersModule()
+    /** Every key the shell can be handed: the core keys and each feature module's registration. */
+    val serializersModule: SerializersModule = appRouteSerializersModule(RecapRoutes.registration)
 
     /** Null for a key no feature claims; [unmappedRoutes] keeps that list empty. */
     fun feature(route: AppRoute): RouteFeature? =
@@ -139,6 +141,7 @@ object IosRoutes {
         AppRoutes.RequestDetails::class to RouteFeature.REQUESTS,
         AppRoutes.RequestCatalog::class to RouteFeature.REQUESTS,
         AppRoutes.RequestForm::class to RouteFeature.REQUESTS,
+        RecapRoutes.Recap::class to RouteFeature.RECAP,
         AppRoutes.UserSport::class to RouteFeature.SPORT,
         AppRoutes.SportPoints::class to RouteFeature.SPORT,
         AppRoutes.CancelBookingConfirm::class to RouteFeature.SPORT,

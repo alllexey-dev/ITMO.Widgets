@@ -40,6 +40,8 @@
 	<string>Face ID подтверждает, что устройство подключаете вы</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Чтобы записывать пары в календарь «ITMO.Widgets» и обновлять их, когда меняется расписание</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Чтобы сохранять картинки и видео из приложения в «Фото»</string>
 	<key>CFBundleDisplayName</key>
 	<string>ITMO.Widgets</string>
 	<key>LSRequiresIPhoneOS</key>

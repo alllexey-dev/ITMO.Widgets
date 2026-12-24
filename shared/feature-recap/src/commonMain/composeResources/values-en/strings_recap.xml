@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recap_title">Your year at ITMO</string>
+    <string name="recap_card_caption">with ITMO.Widgets</string>
+    <string name="recap_card_hide">Hide</string>
+    <string name="recap_slow">This is taking longer than usual</string>
+    <string name="recap_outdated">Update the “Android System WebView” app</string>
+</resources>

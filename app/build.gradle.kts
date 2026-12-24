@@ -194,6 +194,7 @@ dependencies {
     implementation(project(":shared:feature-finances"))
     implementation(project(":shared:feature-booking"))
     implementation(project(":shared:feature-requests"))
+    implementation(project(":shared:feature-recap"))
     implementation(project(":shared:feature-account"))
     // @Preview of the Compose screens that stay in :app (debug tools); DebugToolsScreenshotTest renders them.
     implementation(libs.compose.ui.tooling.preview)

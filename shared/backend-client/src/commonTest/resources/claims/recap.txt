@@ -1,0 +1,3 @@
+# The year recap: shown and hidden.
+http/recap/recap2026.json
+http/recap/recap2026Hidden.json

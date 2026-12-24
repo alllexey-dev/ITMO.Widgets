@@ -66,6 +66,8 @@ Non-obvious per-area rules:
   demo student has no debt, so Сегодня has no sport item. The states with no attempts left and with a debt exist only
   in the previews and snapshots (`SportSamples`): the demo has one signed-in student, and nobody else's attempts are
   shown anywhere. The demo debt is never written to the device, nor is a stored one read.
+- `Год в ИТМО` is offered with an invented year (`DemoRecap`): the card on Сегодня and the row in Профиль. Its page is
+  the only thing of the demo that needs the network ([Year recap](recap.md)).
 - `Оплата обучения` has no row: the demo student is on a budget place (`DemoTuition`), no request is sent.
 - `Стипендия` shows synthetic data relative to the day (`DemoScholarship`): a Выплата on the 25th of each of the last
   four months, one with a one-time support payment, and the academic scholarship assigned for the current semester.

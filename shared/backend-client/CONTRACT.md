@@ -43,6 +43,7 @@ push decoder needs no client instance.
 | `connections` | `connections`, `ConnectionsApi` | `POST /api/users/me/pair/{code}/open?protocol=2&watch=1`, `POST /api/users/me/pair/{challengeId}/approve?watch=1`, `GET /api/users/me/devices?watch=1`, `PUT /api/users/me/connections/{id}/scopes?watch=1`, `POST /api/users/me/connections/{id}/revoke`, `itmo-ended` and `itmo-closed`, `POST /api/users/me/installs/{instanceId}/sign-out` | `B/docs/contracts/connections.md` |
 | `sessionDelivery` | `connections`, `SessionDeliveryApi` | `GET` and `POST /api/users/me/connections/{id}/itmo-delivery`, `POST` under `/cancel` and `/closed` | `B/docs/contracts/session-delivery.md` |
 | `moderationNotices` | `moderation`, `ModerationNoticesApi` | `GET /api/users/me/moderation-notices` | `B/docs/contracts/notifications.md` |
+| `recap` | `recap`, `RecapApi` | `GET /api/recap/2026` (temporary) | `B/docs/contracts/recap.md` |
 | none | `push`, `FcmDecoder` | FCM data messages `FRIENDSHIP_EVENT_PAYLOAD`, `SPORT_FREE_SIGN_LESSONS_PAYLOAD`, `SPORT_AUTO_SIGN_LESSONS_PAYLOAD`, `DEVICE_CONNECTED_PAYLOAD`, `SPORT_AGENT_BOOKED_PAYLOAD`, `SPORT_AGENT_REJECTED_PAYLOAD`, `CHECK_REQUEST_PAYLOAD`, `MODERATION_NOTICE_PAYLOAD` | `B/docs/contracts/notifications.md`, `B/docs/contracts/connections.md` |
 
 Wire types that two areas share (`UserProfile`, `UserData`, the vote and report requests) live in `common`; the
@@ -252,6 +253,7 @@ These Backend operations have no client function, on purpose; `NotMirrored` hold
 | Every route under `/api/client` | The connected clients' own routes (agent, MCP, web); the app's bearer is refused there |
 | `GET /api/app/version` | The latest Android version as a bare string, kept for 2.0.x; the apps read `/api/app/version-info` |
 | `GET /api/users/me/roles` | Web only: the apps have no role-dependent screen |
+| `GET /api/nav` | The site's header; the apps have their own navigation |
 | `POST /api/sport/free-sign/entry/{id}/mark-satisfied` and its auto-sign twin | By entry ID, kept for released clients; the apps mark entries satisfied by lesson |
 
 ### Using the contract from other modules

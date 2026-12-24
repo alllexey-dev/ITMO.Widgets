@@ -6,6 +6,12 @@ publication or deployment.
 
 ## Unreleased
 
+- [`Год в ИТМО`](docs/features/recap.md) on Android and iOS: the student's year as a full-screen page of glowing lights,
+  with a picture and a video to share. It opens from a card on Сегодня, where "2026" gathers from lights once, and from a
+  row in Профиль; the card can be closed for good, the row stays. The year is
+  collected on the phone from the schedule, the record book, the sport points and ITMO's own recap, and Backend adds
+  friends and ITMO.Widgets; Backend also switches it on. The demo session shows an invented student. The source of its
+  city, OpenStreetMap, is named in `Лицензии`.
 - New [campus map](docs/features/map.md) on Android and iOS: the plans are the ones published in the ITMO.Widgets
   editor, drawn by the app in its own light and dark look, with walls that rise as you zoom in. The plan fills the
   screen under floating controls; pinch, one-finger zoom, turning and tilting work, and a compass puts the plan upright.

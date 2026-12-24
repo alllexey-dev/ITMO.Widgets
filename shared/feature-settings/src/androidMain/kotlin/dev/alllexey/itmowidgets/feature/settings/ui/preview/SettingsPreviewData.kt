@@ -37,6 +37,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_license
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_lucide_text
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_maplibre_text
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_noto_text
+import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_osm_text
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_plans_note
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_plans_title
 import dev.alllexey.itmowidgets.shared.compose.strings.settings_licenses_plans_value
@@ -249,6 +250,11 @@ object SettingsPreviewData {
                 )
             ),
             footer = res(Res.string.settings_licenses_plans_note)
+        ),
+        SettingSection(
+            title = UiText.Dynamic("OpenStreetMap"),
+            items = listOf(SettingItem.Info(SettingRowId.LICENSE_OSM, res(Res.string.settings_licenses_license), UiText.Dynamic("ODbL 1.0"))),
+            footer = res(Res.string.settings_licenses_osm_text)
         ),
         SettingSection(
             title = UiText.Dynamic("MapLibre Native"),

@@ -6,6 +6,7 @@ import dev.alllexey.itmowidgets.client.device.DeviceRouteCases
 import dev.alllexey.itmowidgets.client.friends.FriendsRouteCases
 import dev.alllexey.itmowidgets.client.links.SubjectLinksRouteCases
 import dev.alllexey.itmowidgets.client.moderation.ModerationNoticesRouteCases
+import dev.alllexey.itmowidgets.client.recap.RecapRouteCases
 import dev.alllexey.itmowidgets.client.reviews.TeacherReviewsRouteCases
 import dev.alllexey.itmowidgets.client.schedule.ScheduleRouteCases
 import dev.alllexey.itmowidgets.client.sheets.SheetConnectionsRouteCases
@@ -27,5 +28,6 @@ object AllRouteCases {
         DeviceRouteCases.all +
         AppRouteCases.all +
         ConnectionsRouteCases.all +
-        ModerationNoticesRouteCases.all
+        ModerationNoticesRouteCases.all +
+        RecapRouteCases.all
 }

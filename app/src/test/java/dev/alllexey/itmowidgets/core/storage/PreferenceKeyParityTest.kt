@@ -19,14 +19,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * `app_preferences.preferences_pb` is a stable identifier: released installs keep reading these 67 key names
+ * `app_preferences.preferences_pb` is a stable identifier: released installs keep reading these 68 key names
  * with these defaults. A rename, a duplicate or a moved default is a data loss for every upgrading user. The four
  * `push_registered_*` keys are written only by iOS, whose app process opens the same file name.
  */
 class PreferenceKeyParityTest {
 
     @Test
-    fun `the app preferences keep their 67 key names, each declared once`() {
+    fun `the app preferences keep their 68 key names, each declared once`() {
         // The stores live in :app and in the main source sets of the shared modules.
         val sharedMain = File("../shared").walk()
             .filter { "${File.separator}build${File.separator}" !in it.path && "Main${File.separator}kotlin" in it.path }
@@ -37,7 +37,7 @@ class PreferenceKeyParityTest {
             .toList()
 
         assertEquals(EXPECTED.sortedWith(compareBy({ it.file }, { it.name })), declared)
-        assertEquals(67, declared.map { it.name }.toSet().size)
+        assertEquals(68, declared.map { it.name }.toSet().size)
     }
 
     @Test
@@ -135,6 +135,8 @@ class PreferenceKeyParityTest {
             Key("MarkSourcePreferences.kt", "boolean", "sheet_marks_enabled"),
             Key("MarkSourcePreferences.kt", "string", "bars_marks_prompt"),
             Key("BellPreferences.kt", "stringSet", "bell_seen"),
+            // The closed card of the year recap; goes away with it (docs/features/recap.md).
+            Key("RecapPreferences.kt", "boolean", "recap_2026_card_hidden"),
             Key("DeviceHintPreferences.kt", "boolean", "background_work_hint_shown"),
             Key("DeviceHintPreferences.kt", "boolean", "qr_tile_added"),
             Key("DeviceHintPreferences.kt", "string", "widget_picker_previews"),

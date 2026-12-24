@@ -14,6 +14,7 @@ import dev.alllexey.itmowidgets.client.moderation.ModerationNoticesApi
 import dev.alllexey.itmowidgets.client.users.UsersApi
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.coroutines.systemAppDispatchers
+import dev.alllexey.itmowidgets.core.debug.DebugBuild
 import dev.alllexey.itmowidgets.core.diagnostics.AppDiagnostics
 import dev.alllexey.itmowidgets.core.diagnostics.AppLog
 import dev.alllexey.itmowidgets.core.diagnostics.IosAppDiagnostics
@@ -82,6 +83,8 @@ import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.core.time.DefaultAcademicTimeProvider
 import dev.alllexey.itmowidgets.core.time.LaunchAcademicDate
 import io.ktor.client.engine.HttpClientEngine
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -108,6 +111,7 @@ import org.koin.dsl.module
  * from the same bundle with [InstallIdPreferences]); [academicDate] the academic date a Debug build's launch argument
  * pins ([LaunchAcademicDate]), null for the real one.
  */
+@OptIn(ExperimentalNativeApi::class)
 fun iosCoreModule(
     host: IosCoreHost,
     backendOrigin: String = BackendOrigin.fromMainBundle(),
@@ -117,6 +121,7 @@ fun iosCoreModule(
 ): Module = module {
     single<WidgetReloader> { host }
     single { clientVersion }
+    single { DebugBuild(Platform.isDebugBinary) }
     single { ShareLinkFactory(backendOrigin) }
     single<PlatformActions> { IosPlatformActions(host) }
     single<PlatformCapabilities> { IosPlatformCapabilities }

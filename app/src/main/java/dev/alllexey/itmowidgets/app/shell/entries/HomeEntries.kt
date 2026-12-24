@@ -48,7 +48,8 @@ internal fun EntryRegistry.Builder.homeEntries() {
 /**
  * Сегодня's root: `TodayRoute` with its ViewModel from Koin, kept in the root's own store. A lesson opens the lesson
  * sheet (a sport lesson through [SportDetailsRedirect], which opens the sport tab's sheet when it finds the booking),
- * `Войти` the meeting link, a thing to do its route, a birthday the person, `Завтра` the schedule on tomorrow.
+ * `Войти` the meeting link, a thing to do its route, a birthday the person, `Завтра` the schedule on tomorrow. The year
+ * recap has its card above the day ([recapBanner]).
  */
 @Composable
 internal fun HomeTabRoot(navigator: Nav3AppNavigator) {
@@ -69,7 +70,7 @@ internal fun HomeTabRoot(navigator: Nav3AppNavigator) {
             onEntry = { route -> navigator.run(context, route) },
         )
     }
-    TodayRoute(actions, viewModel)
+    TodayRoute(actions, viewModel, banner = recapBanner(navigator))
 }
 
 /** An entry route from a screen: its tab and overlay, then its Activity above everything, as the shell runs intents. */

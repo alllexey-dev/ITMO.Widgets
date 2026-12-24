@@ -42,4 +42,5 @@ fun shellEntries(debugTools: Boolean = BuildConfig.DEBUG): EntryRegistry = entry
     financesEntries()
     bookingEntries()
     requestsEntries()
+    recapEntries()
 }

@@ -12,9 +12,14 @@ import org.koin.compose.viewmodel.koinViewModel
 /**
  * Сегодня with its Koin ViewModel: the first show refreshes once; the ViewModel itself refreshes stale data when the
  * app comes back to the foreground. [actions] carries the host's navigation; refreshing is wired here.
+ * [banner] is a card the host puts above the day.
  */
 @Composable
-fun TodayRoute(actions: TodayActions, viewModel: TodayViewModel = koinViewModel()) {
+fun TodayRoute(
+    actions: TodayActions,
+    viewModel: TodayViewModel = koinViewModel(),
+    banner: (@Composable () -> Unit)? = null,
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.ensureDataLoaded() }
     val wired = remember(actions, viewModel) {
@@ -23,5 +28,5 @@ fun TodayRoute(actions: TodayActions, viewModel: TodayViewModel = koinViewModel(
             onRetry = { viewModel.refresh(RefreshMode.Force) },
         )
     }
-    TodayScreen(state, wired)
+    TodayScreen(state, wired, banner = banner)
 }

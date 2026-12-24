@@ -13,6 +13,8 @@ enum RouteTarget {
     /// bar, the pass accessory and the demo banner go while it is on top (`ShellDestination.isFullScreen`; the
     /// campus map).
     case fullScreen(@MainActor () -> AnyView)
+    /// A SwiftUI screen over the whole shell without a bar or a swipe back (the year recap's page has the swipes).
+    case cover(@MainActor () -> AnyView)
     /// A sheet above the shell.
     case sheet(ShellSheet)
     /// A SwiftUI sheet above the shell (`ShellSheet.route`), usually an `ItmoSheet` with its own detents.
@@ -47,6 +49,7 @@ enum Routes {
         case .finances: return finances(route)
         case .booking: return booking(route)
         case .requests: return requests(route)
+        case .recap: return recap(route)
         case .debug: return debug(route)
         }
     }
@@ -57,7 +60,7 @@ enum Routes {
     static func view(for destination: ShellDestination) -> some View {
         switch target(for: destination.route) {
         case let .swiftUI(make), let .fullScreen(make): make()
-        case .tab, .gate, .sheet, .swiftUISheet, .notOnIOS: EmptyView()
+        case .tab, .gate, .cover, .sheet, .swiftUISheet, .notOnIOS: EmptyView()
         }
     }
 
@@ -67,7 +70,17 @@ enum Routes {
     static func sheetView(for destination: ShellDestination) -> some View {
         switch target(for: destination.route) {
         case let .swiftUISheet(make): make()
-        case .tab, .gate, .swiftUI, .fullScreen, .sheet, .notOnIOS: EmptyView()
+        case .tab, .gate, .swiftUI, .fullScreen, .cover, .sheet, .notOnIOS: EmptyView()
+        }
+    }
+
+    /// The content of `AppRouter.cover`; a key that is no cover renders nothing.
+    @MainActor
+    @ViewBuilder
+    static func coverView(for destination: ShellDestination) -> some View {
+        switch target(for: destination.route) {
+        case let .cover(make): make()
+        case .tab, .gate, .swiftUI, .fullScreen, .sheet, .swiftUISheet, .notOnIOS: EmptyView()
         }
     }
 

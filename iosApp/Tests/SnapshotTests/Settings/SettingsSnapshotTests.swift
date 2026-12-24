@@ -39,10 +39,10 @@ final class SettingsSnapshotTests: XCTestCase {
         assertPage(SettingsFixtures.longValues, named: "long", height: 1500, ax1Height: 3600)
     }
 
-    /// The plans' source and the licence texts of MapLibre Native, Noto Sans and Lucide.
+    /// The sources of the plans and of the recap's city, the licence texts of MapLibre Native, Noto Sans and Lucide.
     func testLicenses() {
         let state = SettingsFixtures.page(.licenses, SettingsFixtures.pageState(notificationsGranted: false))
-        assertPage(state, named: "licenses", height: 2100, ax1Height: 3800)
+        assertPage(state, named: "licenses", height: 2200, ax1Height: 4200)
     }
 
     func testLoading() {

@@ -54,3 +54,4 @@ and keep their numbers.
 - [0048 New accounts start with the birthday visible to friends](0048-birthday-default.md) - accepted
 - [0052 Web services on one origin, access granted in the cabinet](0052-web-services-one-origin.md) - accepted
 - [0053 The campus map draws the published plans natively](0053-published-plans-native-map.md) - accepted
+- [0054 The year recap reads ITMO's own recap directly, for one season](0054-official-recap-reader.md) - accepted

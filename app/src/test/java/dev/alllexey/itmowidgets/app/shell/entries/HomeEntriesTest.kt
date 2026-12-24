@@ -26,6 +26,7 @@ import dev.alllexey.itmowidgets.core.navigation.EntryRoute
 import dev.alllexey.itmowidgets.core.navigation.LessonDetailsArgs
 import dev.alllexey.itmowidgets.core.navigation.ShellSurface
 import dev.alllexey.itmowidgets.core.navigation.toDetailsArgs
+import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.core.schedule.DayLessonsGateway
 import dev.alllexey.itmowidgets.core.session.SessionState
@@ -55,6 +56,12 @@ import dev.alllexey.itmowidgets.feature.qr.domain.QrCodeRepository
 import dev.alllexey.itmowidgets.feature.qr.domain.QrCodeSnapshot
 import dev.alllexey.itmowidgets.feature.qr.presentation.QrPassViewModel
 import dev.alllexey.itmowidgets.feature.qr.ui.QrPassTestTags
+import dev.alllexey.itmowidgets.feature.recap.domain.RecapCardStore
+import dev.alllexey.itmowidgets.feature.recap.domain.RecapPage
+import dev.alllexey.itmowidgets.feature.recap.domain.RecapRepository
+import dev.alllexey.itmowidgets.feature.recap.navigation.RecapRoutes
+import dev.alllexey.itmowidgets.feature.recap.presentation.RecapCardViewModel
+import dev.alllexey.itmowidgets.feature.recap.ui.RecapCardTestTags
 import dev.alllexey.itmowidgets.testkit.FakeClock
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
@@ -101,6 +108,7 @@ class HomeEntriesTest {
 
     /** The sport rows go through the sport redirect, whose holder finds no booking here. */
     private val passVisible = kotlinx.coroutines.flow.MutableStateFlow(true)
+    private val recap = FakeRecap()
     private val sportScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     @Before
@@ -115,6 +123,7 @@ class HomeEntriesTest {
                     }
                     viewModel { TodayHeaderViewModel(time, FakeBell, FakeAppForeground(), HomePassVisibility { passVisible }) }
                     viewModel { BellViewModel(FakeBell, time) }
+                    viewModel { RecapCardViewModel(recap, recap) }
                     viewModel {
                         QrPassViewModel(FakeQrRepository, PlainQrAppearance, signedIn, FakeSocialRepository(), clock)
                     }
@@ -209,6 +218,32 @@ class HomeEntriesTest {
         assertEquals(listOf(AppRoutes.Friends), navigator.state.overlays)
     }
 
+    @Test
+    fun theRecapsCardIsOverTheDayUntilItIsClosed() {
+        compose.onNodeWithTag(RecapCardTestTags.CARD).assertDoesNotExist()
+
+        recap.offered.value = true
+        compose.waitForIdle()
+        compose.onNodeWithTag(RecapCardTestTags.CARD).assertIsDisplayed()
+        compose.onNodeWithTag(TodayTestTags.DAY).assertIsDisplayed()
+
+        compose.onNodeWithTag(RecapCardTestTags.HIDE).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(RecapCardTestTags.CARD).assertDoesNotExist()
+        assertTrue(navigator.state.overlays.isEmpty())
+    }
+
+    @Test
+    fun theRecapsCardOpensItOverTheWholeWindow() {
+        recap.offered.value = true
+        compose.waitForIdle()
+        // Without composing the web view's screen: only the route matters here.
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag(RecapCardTestTags.CARD).performClick()
+
+        assertEquals(listOf(RecapRoutes.Recap), navigator.state.overlays)
+    }
+
     private fun scrollTo(tag: String) {
         compose.onNodeWithTag(TodayTestTags.LIST).performScrollToNode(hasTestTag(tag))
         compose.waitForIdle()
@@ -238,6 +273,19 @@ class HomeEntriesTest {
         override suspend fun readAll() = Unit
         override suspend fun refresh(): AppResult<Unit> = AppResult.Success(Unit)
         override suspend fun answer(isu: Int, accept: Boolean): AppResult<Unit> = AppResult.Success(Unit)
+    }
+
+    /** The recap, not offered until a test says so. */
+    private class FakeRecap : RecapRepository, RecapCardStore {
+        val offered = MutableStateFlow(false)
+        private val hidden = MutableStateFlow(false)
+        override fun observeOffered(): Flow<Boolean> = offered
+        override suspend fun prepare() = Unit
+        override suspend fun page(): AppResult<RecapPage> = AppResult.Failure(AppError.NotFound)
+        override fun observeHidden(): Flow<Boolean> = hidden
+        override suspend fun hide() {
+            hidden.value = true
+        }
     }
 
     private object FakeQrRepository : QrCodeRepository {

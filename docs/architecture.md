@@ -44,6 +44,7 @@ strings from `:shared:compose-strings` only, so its iOS klib has no Compose
 | `:shared:feature-finances` | Finances from my.itmo: the Договоры об обучении and their Платежи (over `core/payments`), the scholarship's Выплаты and assigned scholarships, the stored answers, the Профиль rows |
 | `:shared:feature-booking` | Room booking from my.itmo: the own room bookings, upcoming and past, the stored answer, the Профиль row, booking and cancelling (`RoomBookingGateway`) |
 | `:shared:feature-requests` | The own Заявки from my.itmo, their stored answer, the [open count](features/requests.md#open-requests) shared by Профиль and the list, the [sheet](features/requests.md#sheet) with its spoken outcome, fields and print files |
+| `:shared:feature-recap` | The year recap: the screen of its page and the bridge to it, the card on Сегодня, the Профиль row; [temporary](features/recap.md#after-the-season) |
 | `:shared:feature-home` | Сегодня and the bell over every feature's `DayLessonsGateway`, `TodayTodoSource`s and `BellSource`s |
 | `:shared:feature-qr` | QR pass, its cache and widget state |
 | `:shared:feature-recordbook` | Record book, BARS overlay, subject page, marks tracking, sheet scores |
@@ -231,6 +232,7 @@ never enforces privacy on its behalf.
 | The own Заявки | A no-backup JSON file written with `AtomicTextFile`: requests/requests.json; cleared on sign-out |
 | The sport debt | A no-backup JSON file written with `AtomicTextFile` (`SportDebtStore`): sport_debt.json, the last debt answer for Сегодня; never written in the demo; cleared on sign-out |
 | Opened files (ISU message attachments, request print files) | core's `AttachmentFiles`, one folder per feature in the cache (Android `cacheDir/isu-files` and `cacheDir/request-files`, shared through the app's `FileProvider`; iOS `tmp/isu-files` and `tmp/request-files`), never backed up; only the last opened file per folder; cleared on sign-out |
+| The shared picture or video of the year recap | `RecapFileCache`: the only file in `cacheDir/recap` (iOS: the `recap` folder of the caches), shared through the `FileProvider`; deleted after sharing and on sign-out |
 | Widget snapshots | Android: `widgets/schedule_snapshot.json` and the QR state; iOS: JSON files in the App Group container that the widget extension reads |
 
 `SharedPreferences` is not used. Every store of user-scoped data implements

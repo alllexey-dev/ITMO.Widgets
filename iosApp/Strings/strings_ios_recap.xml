@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy only iOS shows for the year recap (ADR 0028): exported to Localizable.xcstrings. -->
+<resources>
+    <!-- NSPhotoLibraryAddUsageDescription (InfoPlist row): the share sheet of the recap's picture and video saves to Photos. -->
+    <string name="ios_recap_photos_usage">Чтобы сохранять картинки и видео из приложения в «Фото»</string>
+</resources>

@@ -3769,6 +3769,30 @@
         }
       }
     },
+    "settings_licenses_osm_text" : {
+      "comment" : "Generated from strings_settings.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The city map in the year recap. © OpenStreetMap contributors. The data is available under the Open Database License: openstreetmap.org/copyright."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карта города в итогах года. © участники OpenStreetMap. Данные распространяются по лицензии Open Database License: openstreetmap.org/copyright."
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карта города въ итогахъ года. © участники OpenStreetMap. Данныя распространяются по лицензіи Open Database License: openstreetmap.org/copyright."
+          }
+        }
+      }
+    },
     "settings_licenses_plans_note" : {
       "comment" : "Generated from strings_settings.xml",
       "extractionState" : "manual",
