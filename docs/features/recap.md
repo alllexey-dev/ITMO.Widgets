@@ -167,8 +167,9 @@ The page is served on the developer's computer; an emulator reaches it after `ad
 as it is. Without the server a debug build shows `OFFLINE`, unless the web view still has the page's files.
 
 - A debug build outside the demo talks to the dev Backend, so the recap has to be switched on there.
-- The published page lives in `web/recap` of `itmo-widgets-web` (its `docs/site.md`). Its files are cached for good under a
-  folder named by their hash, so the web view keeps them between the fetch ahead and the visit; fonts are its own, and it asks
+- The published page lives in `web/recap` of
+  [itmo-widgets-web](https://github.com/alllexey-dev/itmo-widgets-web/blob/main/docs/site.md). Its files are cached for good
+  under a folder named by their hash, so the web view keeps them between the fetch ahead and the visit; fonts are its own, and it asks
   nothing outside its origin. A change of the page goes out with the site, without a release of the app.
 - `profiles.js` holds the sample students of the prototype and must not be published (the build of the site fails with it);
   the app never asks for it.
