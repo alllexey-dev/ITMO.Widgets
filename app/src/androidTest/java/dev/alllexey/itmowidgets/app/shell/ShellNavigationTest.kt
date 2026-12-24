@@ -361,10 +361,7 @@ class ShellNavigationTest {
     }
 
     private fun onComposeShell(body: () -> Unit) {
-        instrumentation.startActivitySync(
-            Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
-        )
+        ShellProbe.launch(Intent())
         try {
             body()
         } finally {
