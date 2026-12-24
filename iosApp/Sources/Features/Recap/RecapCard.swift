@@ -59,8 +59,10 @@ struct RecapCard: View {
                         .padding(ItmoSpacing.cardPadding)
                 }
                 .background {
-                    TimelineView(.animation(paused: isStill)) { timeline in
-                        RecapLights(seconds: now(timeline.date))
+                    // The start is captured here, while the body is read: read only in the timeline's closure, it would
+                    // stay what it was before the task set it, and no frame of the animation would be drawn.
+                    TimelineView(.animation(paused: isStill)) { [start] timeline in
+                        RecapLights(seconds: now(timeline.date, since: start))
                     }
                 }
                 .contentShape(.rect)
@@ -92,7 +94,7 @@ struct RecapCard: View {
         }
     }
 
-    private func now(_ date: Date) -> Double {
+    private func now(_ date: Date, since start: Date) -> Double {
         if let seconds { return seconds }
         return isStill ? Self.length : max(0, date.timeIntervalSince(start))
     }
