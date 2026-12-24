@@ -2,6 +2,7 @@ package dev.alllexey.itmowidgets.feature.recap.presentation
 
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.text.AppLanguage
 import dev.alllexey.itmowidgets.feature.recap.FakeRecapRepository
 import dev.alllexey.itmowidgets.feature.recap.RecapHarness
 import dev.alllexey.itmowidgets.testkit.TestMainDispatcher
@@ -38,13 +39,31 @@ class RecapViewModelTest {
 
         viewModel.onBars(top = 48, bottom = 24)
         viewModel.hear("""{"type":"ready"}""")
-        assertEquals(sent("""{"type":"start","year":${FakeRecapRepository.YEAR},"top":48,"bottom":24}"""), events)
+        assertEquals(sent("""{"type":"start","year":${FakeRecapRepository.YEAR},"top":48,"bottom":24,"language":"ru"}"""), events)
         assertEquals(RecapPhase.OPENING, viewModel.uiState.value.phase)
 
         viewModel.hear("""{"type":"drawn"}""")
         assertEquals(RecapPhase.SHOWN, viewModel.uiState.value.phase)
         advanceTimeBy(1.minutes)
         assertEquals(RecapPhase.SHOWN, viewModel.uiState.value.phase)
+    }
+
+    @Test
+    fun thePageSpeaksTheLanguageOfTheApp() = runTest(main.dispatcher) {
+        val viewModel = open()
+        try {
+            for ((app, page) in listOf("en" to "en", "ru-Cyrs" to "ru")) {
+                AppLanguage.select(app)
+                events.clear()
+                viewModel.hear("""{"type":"ready"}""")
+                assertEquals(
+                    sent("""{"type":"start","year":${FakeRecapRepository.YEAR},"top":0,"bottom":0,"language":"$page"}"""),
+                    events,
+                )
+            }
+        } finally {
+            AppLanguage.select("ru")
+        }
     }
 
     @Test

@@ -20,6 +20,27 @@ picture or the video it makes.
   the card and the row go, and `<noBackup>/recap-shown` remembers it until sign-out.
 - The [demo session](demo.md) is always offered the year of an invented student (`data/demo/DemoRecap`) and asks nobody.
 
+### Switching it
+
+There is no button in the web admin. An admin opens the cabinet, `https://widgets.alllexey.dev/app/` (or
+`dev.widgets.alllexey.dev`), and runs this in the browser's console:
+
+```js
+recap = async (mode) => {
+  const r = await fetch('/api/admin/system/recap', {
+    method: mode ? 'PUT' : 'GET',
+    headers: { 'Content-Type': 'application/json', 'X-Web-Request': '1' },
+    body: mode && JSON.stringify({ mode }),
+  });
+  const { data, error } = await r.json();
+  console.log(data ? data.mode : error.code);
+};
+```
+
+`recap('ADMINS')`, `recap('ALL')` and `recap('OFF')` change who sees it, `recap()` says who does now. `reauth_required`
+means the phone has to approve this browser again. A running app asks Backend at most every 3 hours, a restarted one at
+once.
+
 ## Data of the page
 
 `RecapPageBuilder` (`data/page`) puts together one JSON object, which the app hands to the page; the page counts and
@@ -140,7 +161,7 @@ itself.
 
 | From the page | Meaning | The app answers |
 |---|---|---|
-| `ready` | the scripts run, the year can come | `start {year, top, bottom}` |
+| `ready` | the scripts run, the year can come | `start {year, top, bottom, language}` |
 | `drawn` | the first picture is on the screen | |
 | `ahead` | opened at `#ahead`: the files are in the cache | |
 | `failed {reason}` | `offline`, `broken` or `old` (no WebGL2) | |
@@ -150,6 +171,8 @@ itself.
 
 - `year` is `RecapPage.data`, the [data of the page](#data-of-the-page).
 - `top` and `bottom` are the heights of the system bars in CSS pixels. The page draws under them and keeps its words clear.
+- `language` is `ru` or `en`, the language of the app; pre-reform Russian is `ru`. The page is Russian without it. Names
+  of subjects, teachers and sports stay as ITMO has them.
 - `next` comes when the piece is on the disk, so a video never waits in memory twice.
 
 ## Files

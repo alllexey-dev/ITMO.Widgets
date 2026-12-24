@@ -6,6 +6,7 @@ import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.presentation.EventQueue
 import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.AppResult
+import dev.alllexey.itmowidgets.core.text.AppLanguage
 import dev.alllexey.itmowidgets.feature.recap.domain.RecapFiles
 import dev.alllexey.itmowidgets.feature.recap.domain.RecapPage
 import dev.alllexey.itmowidgets.feature.recap.domain.RecapRepository
@@ -135,7 +136,7 @@ class RecapViewModel(
                     state.update { it.copy(phase = RecapPhase.OPENING) }
                     beginPatience()
                 }
-                queue.send(RecapEvent.Send(RecapMessages.start(year, top, bottom)))
+                queue.send(RecapEvent.Send(RecapMessages.start(year, top, bottom, AppLanguage.current.backendTag)))
             }
             RecapMessage.Drawn -> {
                 patience?.cancel()

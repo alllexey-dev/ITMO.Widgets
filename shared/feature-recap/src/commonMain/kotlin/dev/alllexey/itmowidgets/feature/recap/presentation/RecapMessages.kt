@@ -46,9 +46,9 @@ object RecapMessages {
     const val NEXT = """{"type":"next"}"""
     const val REFUSED = """{"type":"refused"}"""
 
-    /** The year ([year] is JSON as it is) and the system bars over the page, in CSS pixels. */
-    fun start(year: String, top: Int, bottom: Int): String =
-        """{"type":"start","year":$year,"top":$top,"bottom":$bottom}"""
+    /** The year ([year] is JSON as it is), the system bars over the page, in CSS pixels, and the page's language. */
+    fun start(year: String, top: Int, bottom: Int, language: String): String =
+        """{"type":"start","year":$year,"top":$top,"bottom":$bottom,"language":"$language"}"""
 
     /** The share sheet is over; [done] is false also when the app cannot know, then the page keeps the file. */
     fun shared(done: Boolean): String = """{"type":"shared","done":$done}"""
