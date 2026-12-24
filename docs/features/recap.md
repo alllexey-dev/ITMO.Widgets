@@ -167,10 +167,11 @@ The page is served on the developer's computer; an emulator reaches it after `ad
 as it is. Without the server a debug build shows `OFFLINE`, unless the web view still has the page's files.
 
 - A debug build outside the demo talks to the dev Backend, so the recap has to be switched on there.
-- Until the page is published, a release build in the demo session has the card but ends in `FAILED`.
-- The published page needs cache headers that let the web view keep the files between the fetch ahead and the visit.
-- The page takes its fonts from Google Fonts, the only requests outside its origin.
-- `profiles.js` holds the sample students of the prototype and must not be published; the app never asks for it.
+- The published page lives in `web/recap` of `itmo-widgets-web` (its `docs/site.md`). Its files are cached for good under a
+  folder named by their hash, so the web view keeps them between the fetch ahead and the visit; fonts are its own, and it asks
+  nothing outside its origin. A change of the page goes out with the site, without a release of the app.
+- `profiles.js` holds the sample students of the prototype and must not be published (the build of the site fails with it);
+  the app never asks for it.
 - The recap is the one thing of the demo that needs the network: a release build loads the page from the site. The
   invented year stays on the device.
 - The card is on Сегодня in store screenshots taken during the season.
