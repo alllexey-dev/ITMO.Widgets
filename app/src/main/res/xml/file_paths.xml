@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Files other apps may read through the app's FileProvider: only the latest exported .ics, the opened ISU attachment, the
-     opened request file and the last file the browser downloaded. The attachment folders are core's AttachmentFolder
-     names; a path never changes, so an address handed out before an update stays valid. -->
+     opened request file, the last file the browser downloaded and the shared file of the year recap. The attachment
+     folders are core's AttachmentFolder names; a path never changes, so an address handed out before an update stays
+     valid. -->
 <paths>
     <cache-path
         name="ics"
@@ -15,4 +16,7 @@
     <cache-path
         name="web"
         path="web-files/" />
+    <cache-path
+        name="recap"
+        path="recap/" />
 </paths>

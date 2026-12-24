@@ -150,6 +150,7 @@ class SettingsViewModelTest {
                     SettingRowId.HOME_PASS_VISIBLE,
                     SettingRowId.WIDGETS_FOLLOW_THEME,
                     SettingRowId.LICENSE_PLANS,
+                    SettingRowId.LICENSE_OSM,
                     SettingRowId.LICENSE_MAPLIBRE,
                     SettingRowId.LICENSE_NOTO,
                     SettingRowId.LICENSE_LUCIDE,

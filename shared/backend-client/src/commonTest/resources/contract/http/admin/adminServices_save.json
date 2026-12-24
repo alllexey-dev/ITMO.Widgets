@@ -1,0 +1,20 @@
+{
+  "success": true,
+  "data": {
+    "service": {
+      "id": "synthetic-service",
+      "path": "/synthetic-service",
+      "name": "Закрытый сервис",
+      "icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'/%3E",
+      "visibility": "closed",
+      "roles": [
+        "member",
+        "admin"
+      ],
+      "clientId": "synthetic-service",
+      "people": 0
+    },
+    "secret": "iwsvc_CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+  },
+  "error": null
+}

@@ -1,5 +1,7 @@
 package dev.alllexey.itmowidgets.di
 
+import dev.alllexey.itmowidgets.BuildConfig
+import dev.alllexey.itmowidgets.core.debug.DebugBuild
 import dev.alllexey.itmowidgets.core.debug.DefaultSportLessonTemplateController
 import dev.alllexey.itmowidgets.core.debug.DefaultSportScoreOverrideProvider
 import dev.alllexey.itmowidgets.core.debug.FileSportLessonTemplateStore
@@ -19,6 +21,7 @@ import org.koin.dsl.module
 
 /** The debug tools' overrides and checks and their ViewModel; the files live in `noBackupFilesDir/debug`. */
 val debugModule = module {
+    single { DebugBuild(BuildConfig.DEBUG) }
     single<SportScoreOverrideStore> {
         FileSportScoreOverrideStore(File(androidContext().noBackupFilesDir, SPORT_SCORE_OVERRIDE_FILE))
     }

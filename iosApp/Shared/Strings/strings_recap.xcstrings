@@ -1,0 +1,126 @@
+{
+  "sourceLanguage" : "ru",
+  "strings" : {
+    "recap_card_caption" : {
+      "comment" : "Generated from strings_recap.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "with ITMO.Widgets"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вместе с ITMO.Widgets"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вмѣстѣ съ ITMO.Widgets"
+          }
+        }
+      }
+    },
+    "recap_card_hide" : {
+      "comment" : "Generated from strings_recap.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть"
+          }
+        }
+      }
+    },
+    "recap_outdated" : {
+      "comment" : "Generated from strings_recap.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update the “Android System WebView” app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновите приложение «Android System WebView»"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновите приложеніе «Android System WebView»"
+          }
+        }
+      }
+    },
+    "recap_slow" : {
+      "comment" : "Generated from strings_recap.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is taking longer than usual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка идёт дольше обычного"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка идетъ долѣе обыкновеннаго"
+          }
+        }
+      }
+    },
+    "recap_title" : {
+      "comment" : "Generated from strings_recap.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your year at ITMO"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Год в ИТМО"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Годъ въ ИТМО"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

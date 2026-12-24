@@ -50,6 +50,7 @@ include(
     ":shared:feature-finances",
     ":shared:feature-booking",
     ":shared:feature-requests",
+    ":shared:feature-recap",
     ":shared:ios",
 )
 include(":konsist")

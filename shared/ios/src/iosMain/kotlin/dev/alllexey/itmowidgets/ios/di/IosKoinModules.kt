@@ -28,6 +28,7 @@ import dev.alllexey.itmowidgets.feature.qr.di.qrModule
 import dev.alllexey.itmowidgets.feature.recordbook.di.recordbookIosModule
 import dev.alllexey.itmowidgets.feature.recordbook.di.recordbookModule
 import dev.alllexey.itmowidgets.feature.recordbook.di.sheetAutoSyncModule
+import dev.alllexey.itmowidgets.feature.recap.di.recapModule
 import dev.alllexey.itmowidgets.feature.requests.di.requestsModule
 import dev.alllexey.itmowidgets.feature.resources.di.resourcesIosModule
 import dev.alllexey.itmowidgets.feature.resources.di.resourcesModule
@@ -122,5 +123,7 @@ object IosKoinModules {
         paymentsCheckIosModule,
         // The own Заявки from my.itmo with their stored answer and the row in Профиль.
         requestsModule,
+        // The year recap with its card on Сегодня and its row in Профиль; temporary.
+        recapModule,
     )
 }

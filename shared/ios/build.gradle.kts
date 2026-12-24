@@ -52,6 +52,8 @@ kotlin {
             export(project(":shared:feature-booking"))
             // The requests ViewModel and its samples.
             export(project(":shared:feature-requests"))
+            // The year recap ViewModel.
+            export(project(":shared:feature-recap"))
         }
     }
 
@@ -69,6 +71,7 @@ kotlin {
             api(project(":shared:feature-finances"))
             api(project(":shared:feature-booking"))
             api(project(":shared:feature-requests"))
+            api(project(":shared:feature-recap"))
             api(project(":shared:feature-recordbook"))
             api(project(":shared:feature-social"))
             api(project(":shared:feature-settings"))

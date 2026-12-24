@@ -45,7 +45,7 @@ Four groups of rows without headings and without subtitles: what a row has to sa
   feature registers under its own qualifier; `MeViewModel` reads `getAll()` and shows a row while its source has
   one, ordered by id: `Брони аудиторий` ([Room booking](booking.md)) while the student has a room booking, with the
   nearest upcoming one at the end, `Общежитие` ([Dormitory](dormitory.md)) while the student has a Этап общежития or a Договор
-  найма, with the stage at the end, `Заявки и справки` ([Requests](requests.md)) always, with the number of
+  найма, with the stage at the end, `Год в ИТМО` ([Year recap](recap.md)) while it is offered, `Заявки и справки` ([Requests](requests.md)) always, with the number of
   requests in work at the end, `Стипендия` ([Finances](finances.md#scholarship)) while the student has a Выплата or an
   assigned scholarship, and `Оплата обучения` ([Finances](finances.md)) while the student has a Договор об обучении;
   these two have nothing at the end, so no amount shows on Профиль.

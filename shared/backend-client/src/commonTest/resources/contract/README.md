@@ -22,7 +22,7 @@ are.
   plus the routes of the shared client and the connected clients (`minCore` `1.8.0`): every Backend
   route except `/api/admin/**`. A test (`TestContractIndex`) fails when a route outside that prefix
   has no fixture.
-- The 41 admin routes carry the response shape Web reads: one fixture per route, no request
+- The 49 admin routes carry the response shape Web reads: one fixture per route, no request
   fixtures, and no rule to cover every enum value or nullable field. The same test fails when an
   admin route has no fixture.
 - `minCore` is the oldest Core release (`1.2.0` or `1.7.0`) that calls the route or sends the

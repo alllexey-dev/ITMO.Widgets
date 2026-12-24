@@ -43,6 +43,7 @@ limits. Start there; the documents below are the developer reference.
 - [Finances](features/finances.md) - the Договоры об обучении with their Платежи.
 - [Room booking](features/booking.md) - the own room bookings from my.itmo, cancelling, and the booking writes behind the campus map.
 - [Requests](features/requests.md) - the own Заявки with their statuses, the bell on a status change, and filing every catalog template natively.
+- [Year recap](features/recap.md) - the page of the year, its data, card and row; temporary, until the season ends.
 - [Sport](features/sport.md) - catalog, bookings, queues.
 - [Recordbook](features/recordbook.md) - the MyITMO record book and the BARS overlay.
 - [Subject page](features/subject-page.md) - one subject's result, links, teachers, lessons.

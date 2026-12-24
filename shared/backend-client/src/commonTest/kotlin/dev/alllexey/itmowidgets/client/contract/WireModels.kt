@@ -65,6 +65,11 @@ import dev.alllexey.itmowidgets.client.links.SubjectLinksResponse
 import dev.alllexey.itmowidgets.client.links.UserRestriction
 import dev.alllexey.itmowidgets.client.push.FriendshipEvent
 import dev.alllexey.itmowidgets.client.push.FriendshipEventSerializer
+import dev.alllexey.itmowidgets.client.recap.Recap
+import dev.alllexey.itmowidgets.client.recap.RecapFriend
+import dev.alllexey.itmowidgets.client.recap.RecapMe
+import dev.alllexey.itmowidgets.client.recap.RecapSection
+import dev.alllexey.itmowidgets.client.recap.RecapTotals
 import dev.alllexey.itmowidgets.client.reviews.OwnTeacherReview
 import dev.alllexey.itmowidgets.client.reviews.SaveTeacherReviewRequest
 import dev.alllexey.itmowidgets.client.reviews.SummaryConfidence
@@ -228,6 +233,11 @@ object WireModels {
         model<FriendsSportBookingsResponse>(),
         model<UserSportBookingsResponse>(),
         model<SportAttemptReportRequest>(),
+        model<Recap>(),
+        model<RecapMe>(),
+        model<RecapSection>(),
+        model<RecapFriend>(),
+        model<RecapTotals>(),
     )
 
     val enums: List<WireEnum> = listOf(

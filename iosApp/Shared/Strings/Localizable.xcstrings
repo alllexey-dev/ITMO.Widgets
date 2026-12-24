@@ -601,6 +601,30 @@
         }
       }
     },
+    "ios_recap_photos_usage" : {
+      "comment" : "Generated from strings_ios_recap.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To save pictures and videos from the app to Photos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы сохранять картинки и видео из приложения в «Фото»"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дабы сохранять картины и видео изъ приложенія въ «Фото»"
+          }
+        }
+      }
+    },
     "ios_shortcut_qr_phrase_open" : {
       "comment" : "Generated from strings_ios_shortcuts.xml",
       "extractionState" : "manual",

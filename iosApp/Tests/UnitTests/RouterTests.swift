@@ -355,6 +355,18 @@ final class RouterTests: XCTestCase {
         XCTAssertEqual(router.sheet?.id, firstID)
     }
 
+    func testTheRecapOpensOnceOverTheShellAndAnOutsideRouteTakesItsPlace() {
+        let router = readyRouter()
+        XCTAssertEqual(router.open(RecapRoutes.Recap.shared), .opened)
+        XCTAssertEqual(router.open(RecapRoutes.Recap.shared), .ignored)
+        XCTAssertNotNil(router.cover)
+
+        router.open(id: "qr_pass")
+
+        XCTAssertNil(router.cover)
+        XCTAssertEqual(router.sheet, .route(qrPass))
+    }
+
     func testLessonSheetIdentityIncludesTheDateAndDisplayArguments() {
         let first = ShellSheet.route(ShellDestination(lessonRoute(pairId: 1)))
         let equal = ShellSheet.route(ShellDestination(lessonRoute(pairId: 1)))
@@ -649,7 +661,7 @@ final class RouterTests: XCTestCase {
 
     /// `RouteTarget` without its view factories.
     private enum TargetKind: Equatable {
-        case tab(ShellTab), gate, swiftUI, fullScreen, sheet(ShellSheet), swiftUISheet, notOnIOS
+        case tab(ShellTab), gate, swiftUI, fullScreen, cover, sheet(ShellSheet), swiftUISheet, notOnIOS
 
         init(_ target: RouteTarget) {
             switch target {
@@ -657,6 +669,7 @@ final class RouterTests: XCTestCase {
             case .gate: self = .gate
             case .swiftUI: self = .swiftUI
             case .fullScreen: self = .fullScreen
+            case .cover: self = .cover
             case let .sheet(sheet): self = .sheet(sheet)
             case .swiftUISheet: self = .swiftUISheet
             case .notOnIOS: self = .notOnIOS
@@ -748,6 +761,7 @@ final class RouterTests: XCTestCase {
             (AppRoutes.MyContacts.shared, .swiftUI),
             (AppRoutes.MyContactEditor(id: nil), .swiftUISheet),
             (AppRoutes.MyContactEditor(id: "1001"), .swiftUISheet),
+            (RecapRoutes.Recap.shared, .cover),
         ]
     }
 }

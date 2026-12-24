@@ -90,6 +90,12 @@ object NotMirrored {
         ),
         NotMirroredRoute(
             method = HttpMethod.Get,
+            path = "/api/nav",
+            reason = "the site's header; the apps have their own navigation",
+            fixtures = listOf("http/services/"),
+        ),
+        NotMirroredRoute(
+            method = HttpMethod.Get,
             path = "/api/users/me/roles",
             reason = "Web only: the apps have no role-dependent screen",
             fixtures = listOf("http/users/myRoles.json"),

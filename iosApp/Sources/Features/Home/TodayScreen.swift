@@ -11,6 +11,7 @@ struct TodayScreen: View {
     let router: AppRouter
     @State private var header = ObservableViewModel(TodayHeaderViewModel.self, state: \.uiState)
     @State private var model = ObservableViewModel(TodayViewModel.self, state: \.uiState)
+    @State private var recap = RecapBanner.model()
     @State private var message: SettingsMessage?
 
     var body: some View {
@@ -22,7 +23,9 @@ struct TodayScreen: View {
                 route: { opened(router.open($0)) },
                 entry: { router.open(entry: $0) },
                 retry: { model.viewModel.refresh(mode: .force) }
-            )
+            ),
+            banner: recap.state.shown
+                ? AnyView(RecapBanner(model: recap) { opened(router.open(RecapRoutes.Recap.shared)) }) : nil
         )
         .refreshable {
             await model.pullRefresh({ $0.refresh(mode: .pull) }, while: {
@@ -44,8 +47,10 @@ struct TodayScreen: View {
             }
         }
         .animation(.default, value: message?.id)
+        .animation(.default, value: recap.state.shown)
         .observing(header)
         .observing(model)
+        .observing(recap)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("shell.root.home")
         .onAppear {
@@ -88,6 +93,8 @@ struct TodayContentActions {
 struct TodayContent: View {
     let state: TodayUiState
     var actions = TodayContentActions()
+    /// A card above the day: the year recap's.
+    var banner: AnyView?
 
     /// The birthdays shown before the rest fold into one row; a single one more is shown as itself.
     private static let visibleBirthdays = 2
@@ -108,6 +115,7 @@ struct TodayContent: View {
                 )
                 .accessibilityIdentifier("today.error")
             case let .content(content):
+                if let banner { banner }
                 body(of: content)
             }
         }

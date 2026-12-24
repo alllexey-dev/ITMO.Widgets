@@ -259,7 +259,7 @@ final class AccountTests: XCTestCase {
 
     /// `RouteTarget` without its view factories.
     private enum TargetKind: Equatable {
-        case tab(ShellTab), gate, swiftUI, fullScreen, sheet(ShellSheet), swiftUISheet, notOnIOS
+        case tab(ShellTab), gate, swiftUI, fullScreen, cover, sheet(ShellSheet), swiftUISheet, notOnIOS
 
         init(_ target: RouteTarget) {
             switch target {
@@ -267,6 +267,7 @@ final class AccountTests: XCTestCase {
             case .gate: self = .gate
             case .swiftUI: self = .swiftUI
             case .fullScreen: self = .fullScreen
+            case .cover: self = .cover
             case let .sheet(sheet): self = .sheet(sheet)
             case .swiftUISheet: self = .swiftUISheet
             case .notOnIOS: self = .notOnIOS

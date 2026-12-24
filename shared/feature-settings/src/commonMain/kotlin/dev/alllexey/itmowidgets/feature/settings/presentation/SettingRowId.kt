@@ -34,6 +34,7 @@ enum class SettingRowId(val key: String) {
     PRIVACY_POLICY("privacy_policy"),
     WIDGETS_FOLLOW_THEME("widgets_follow_theme"),
     LICENSE_PLANS("license_plans"),
+    LICENSE_OSM("license_osm"),
     // No "map" in the key: the settings forbid map-provider rows by that word.
     LICENSE_MAPLIBRE("license_renderer"),
     LICENSE_NOTO("license_noto"),

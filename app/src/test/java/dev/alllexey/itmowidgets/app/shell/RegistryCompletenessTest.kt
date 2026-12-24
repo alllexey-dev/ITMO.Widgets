@@ -6,6 +6,7 @@ import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.navigation.PaneRole
 import dev.alllexey.itmowidgets.core.navigation.RouteKind
 import dev.alllexey.itmowidgets.core.navigation.appRouteSerializersModule
+import dev.alllexey.itmowidgets.feature.recap.navigation.RecapRoutes
 import dev.alllexey.itmowidgets.feature.sport.navigation.SportRoutes
 import dev.alllexey.itmowidgets.feature.update.navigation.UpdateRoutes
 import kotlin.reflect.KClass
@@ -70,7 +71,7 @@ class RegistryCompletenessTest {
             if (key.paneRole != PaneRole.LIST) assertEquals(nameOf(key), null, key.panePlaceholder)
         }
         assertEquals(
-            listOf("AppUpdate", "CampusMap", "ItmoWeb"),
+            listOf("AppUpdate", "CampusMap", "ItmoWeb", "Recap"),
             keys.filter { it.kind == RouteKind.SCREEN && it.paneRole == PaneRole.FULL_WINDOW }.map(::nameOf).sorted(),
         )
     }
@@ -79,7 +80,7 @@ class RegistryCompletenessTest {
 
     private companion object {
         /** `MainActivity.FEATURE_ROUTES`: the feature modules' key registrations. */
-        val FEATURE_ROUTES = arrayOf(UpdateRoutes.registration, SportRoutes.registration)
+        val FEATURE_ROUTES = arrayOf(UpdateRoutes.registration, SportRoutes.registration, RecapRoutes.registration)
     }
 }
 

@@ -53,6 +53,7 @@ struct ShellView: View {
                     .id(sheet.id)
                     .environment(router)
             }
+            .fullScreenCover(item: $router.cover) { Routes.coverView(for: $0).environment(router) }
             .onChange(of: scenePhase, initial: true) {
                 let screen = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen
                 systemColorScheme = screen?.traitCollection.userInterfaceStyle == .dark ? .dark : .light

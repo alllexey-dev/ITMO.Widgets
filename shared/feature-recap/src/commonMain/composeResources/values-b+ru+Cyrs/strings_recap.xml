@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recap_title">Годъ въ ИТМО</string>
+    <string name="recap_card_caption">вмѣстѣ съ ITMO.Widgets</string>
+    <string name="recap_card_hide">Скрыть</string>
+    <string name="recap_slow">Загрузка идетъ долѣе обыкновеннаго</string>
+    <string name="recap_outdated">Обновите приложеніе «Android System WebView»</string>
+</resources>

@@ -26,12 +26,14 @@ struct RouteKey: Hashable {
 }
 
 /// A screen pushed onto a tab's `NavigationStack`: a shared key whose `RouteTarget` is a screen.
-struct ShellDestination: Hashable {
+struct ShellDestination: Hashable, Identifiable {
     let key: RouteKey
 
     init(_ route: any AppRoute) {
         key = RouteKey(route)
     }
+
+    var id: Self { self }
 
     var route: any AppRoute { key.route }
 
@@ -76,6 +78,8 @@ enum RouteOpening: Equatable {
 final class AppRouter {
     var selectedTab: ShellTab = .launch
     var sheet: ShellSheet?
+    /// The screen over the whole shell (`RouteTarget.cover`).
+    var cover: ShellDestination?
     /// Bumped by each `ScheduleToday` request; the schedule root scrolls to today when it changes.
     private(set) var todayRequest = 0
     /// Set by an entry route with the BARS sign-in activity (the BARS reminder); the recordbook root shows
@@ -200,6 +204,7 @@ final class AppRouter {
         if wasReady && !isReady {
             paths = [:]
             sheet = nil
+            cover = nil
             requests = [:]
             results = [:]
             barsLoginRequested = false
@@ -237,6 +242,7 @@ final class AppRouter {
             return
         }
         sheet = nil
+        cover = nil
         paths[selectedTab] = []
         if let overlay = route.overlay { present(overlay) }
         if let request = route.request { receive(request) }
@@ -260,6 +266,10 @@ final class AppRouter {
         case .swiftUI, .fullScreen:
             sheet = nil
             paths[selectedTab, default: []].append(ShellDestination(route))
+            return .opened
+        case .cover:
+            guard sheet == nil, cover == nil else { return .ignored }
+            cover = ShellDestination(route)
             return .opened
         case let .sheet(next):
             guard sheet == nil else { return .ignored }

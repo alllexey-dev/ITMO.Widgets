@@ -17,6 +17,8 @@ import dev.alllexey.itmowidgets.client.links.LinksMatchApi
 import dev.alllexey.itmowidgets.client.links.SubjectLinksApi
 import dev.alllexey.itmowidgets.client.moderation.KtorModerationNoticesApi
 import dev.alllexey.itmowidgets.client.moderation.ModerationNoticesApi
+import dev.alllexey.itmowidgets.client.recap.KtorRecapApi
+import dev.alllexey.itmowidgets.client.recap.RecapApi
 import dev.alllexey.itmowidgets.client.reviews.KtorTeacherReviewsApi
 import dev.alllexey.itmowidgets.client.reviews.TeacherReviewsApi
 import dev.alllexey.itmowidgets.client.schedule.KtorScheduleApi
@@ -68,4 +70,5 @@ class BackendClient(
     val connections: ConnectionsApi = KtorConnectionsApi(http)
     val sessionDelivery: SessionDeliveryApi = KtorSessionDeliveryApi(http)
     val moderationNotices: ModerationNoticesApi = KtorModerationNoticesApi(http)
+    val recap: RecapApi = KtorRecapApi(http)
 }

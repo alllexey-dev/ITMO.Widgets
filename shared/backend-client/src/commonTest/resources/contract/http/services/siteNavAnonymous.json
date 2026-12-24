@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "data": {
+    "user": null,
+    "services": [
+      {
+        "id": "map",
+        "name": "Карта",
+        "path": "/map/",
+        "icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'/%3E"
+      }
+    ]
+  },
+  "error": null
+}

@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -105,7 +106,8 @@ data class TodayActions(
  * Сегодня (docs/features/home.md): the day as one rail, the lessons that are over one line each, the rest with the
  * countdown and the buttons in its rows, tomorrow as its last line; once today is over or free, tomorrow's lessons;
  * then `Нужно сделать` and `Дни рождения`, each when there is something. Pull to refresh; the shell's `Пропуск`
- * button floats over the bottom end, so the list keeps clear of it. Stateless; [TodayRoute] feeds it.
+ * button floats over the bottom end, so the list keeps clear of it. A [banner] of the host goes above the day.
+ * Stateless; [TodayRoute] feeds it.
  */
 @Composable
 fun TodayScreen(
@@ -113,6 +115,7 @@ fun TodayScreen(
     actions: TodayActions,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
+    banner: (@Composable () -> Unit)? = null,
 ) {
     when (state) {
         TodayUiState.Loading -> Skeleton(SkeletonStyle.Cards, modifier.testTag(TodayTestTags.LOADING))
@@ -128,13 +131,24 @@ fun TodayScreen(
             }
         }
         is TodayUiState.Content -> AppRefreshBox(state.refreshing, actions.onRefresh, modifier.fillMaxSize()) {
-            Content(state, actions, listState)
+            Content(state, actions, listState, banner)
         }
     }
 }
 
 @Composable
-private fun Content(state: TodayUiState.Content, actions: TodayActions, listState: LazyListState) {
+private fun Content(
+    state: TodayUiState.Content,
+    actions: TodayActions,
+    listState: LazyListState,
+    banner: (@Composable () -> Unit)?,
+) {
+    // The list keeps its first row in place when one appears above it: at the top the new one is to be seen.
+    LaunchedEffect(banner != null) {
+        if (banner != null && listState.firstVisibleItemIndex <= 1 && listState.firstVisibleItemScrollOffset == 0) {
+            listState.scrollToItem(0)
+        }
+    }
     LazyColumn(
         Modifier.fillMaxSize().testTag(TodayTestTags.LIST),
         state = listState,
@@ -146,11 +160,13 @@ private fun Content(state: TodayUiState.Content, actions: TodayActions, listStat
         ),
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
+        if (banner != null) item(key = "banner") { banner() }
         val stale = state.stale
         // A free day says so first; after a day that is over it follows the day (`Завтра пар нет`).
         val free = state.free
         if (free != null && state.past == null) item(key = "free") {
-            if (state.tomorrowDay == null && state.todos.isEmpty() && state.birthdays.isEmpty() && stale == null) {
+            val alone = state.tomorrowDay == null && state.todos.isEmpty() && state.birthdays.isEmpty() && banner == null
+            if (alone && stale == null) {
                 ContentState(
                     title = free.title.asString(),
                     description = free.text?.asString(),

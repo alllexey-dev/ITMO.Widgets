@@ -1,0 +1,41 @@
+{
+  "success": true,
+  "data": {
+    "visible": true,
+    "me": {
+      "number": 42,
+      "facultyStudents": 137,
+      "sport": [
+        {
+          "sectionName": "Синтетическое плавание",
+          "autoSign": 21,
+          "freeSign": 3
+        },
+        {
+          "sectionName": "Синтетический теннис",
+          "autoSign": 0,
+          "freeSign": 5
+        }
+      ],
+      "friends": [
+        {
+          "name": "Синтетический Друг Первый",
+          "familyName": "Синтетический",
+          "givenName": "Друг",
+          "commonLessons": 118
+        },
+        {
+          "name": "Синтетический Друг Второй",
+          "familyName": null,
+          "givenName": null,
+          "commonLessons": 7
+        }
+      ]
+    },
+    "totals": {
+      "students": 905,
+      "sportSignUps": 1255
+    }
+  },
+  "error": null
+}
