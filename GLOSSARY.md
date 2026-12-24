@@ -58,6 +58,49 @@ A scholarship assigned to the student for one or more periods, with its amount; 
 pays.
 _Avoid_: активная стипендия, appointment
 
+### Campus map
+
+**Исходный план ИТМО**:
+The floor plan supplied by ITMO, before any local corrections or additions.
+_Avoid_: опубликованный план (for the upstream plan)
+
+**Опубликованный план**:
+The floor plan students see: ITMO's plan with the accepted updates, the Поправки and the added objects. A building can
+also be drawn without an Исходный план ИТМО.
+_Avoid_: исходный план ИТМО (for the student-facing plan)
+
+**Поправка**:
+A local change to what ITMO supplied, such as a corrected room number or a moved wall. An added desk is not a Поправка.
+_Avoid_: дополнение (for a correction)
+
+**Объект карты**:
+A place, item or area with its own identity on the campus map: a room, a wall, a desk, a chair, a socket. Moving it,
+renaming it or changing its look does not make it a different object.
+_Avoid_: метка (for the object itself)
+
+**Тип объекта**:
+What an Объект карты is, such as a printer or a socket. Two printers are of one type even if only one has a known price
+per page.
+_Avoid_: шаблон (for the kind of object)
+
+**Рабочее место**:
+A space for one person to work, `Место` in the editor: neither the desk nor the chair. One desk may have several, and
+each may be offered for a Бронь on its own.
+_Avoid_: стол, стул
+
+**Привязка на плане**:
+What an Объект карты follows when it moves: a wall, a corner or another object. A door follows its wall, a Рабочее место
+its desk.
+_Avoid_: вложенность, связь
+
+**Шаблон**:
+A saved arrangement of several map objects, such as a desk with its chairs or rows of desks, placed as a copy.
+_Avoid_: набор объектов, тип объекта
+
+**Черновик карты**:
+An editor's unpublished changes. A moderator publishes them, and only then they reach the Опубликованный план.
+_Avoid_: заявка (reserved for university requests)
+
 ### Room booking
 
 **Бронь**:
