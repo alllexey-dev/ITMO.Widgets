@@ -1,11 +1,10 @@
 # Releases and compatibility
 
-The current line is 2.3: Android moves onto Kotlin Multiplatform with the
-Material 3 Expressive look (a 2.2 install upgrades in place), and iOS 2.3 is
-the first iOS client, native SwiftUI screens over the shared Kotlin code
-(decisions 0023, 0031, 0035): minimum iOS 26.1, marketing version 2.3.9,
-bundle ID `dev.alllexey.itmowidgets`. Development happens on `master`; the
-latest release is `2.3.9` (version code 20309); released versions are the `v*`
+The current line is 2.4: the campus map drawn by the app with room booking, requests and certificates,
+the scholarship and wide windows on Android. It upgrades 2.3 and 2.2 in place. Android and iOS share one
+Kotlin Multiplatform codebase, iOS with native SwiftUI screens (decisions 0023, 0031, 0035): minimum iOS 26.1,
+marketing version 2.4.0, bundle ID `dev.alllexey.itmowidgets`. Development happens on `master`; the
+latest release is `2.4.0` (version code 20400); released versions are the `v*`
 tags and GitHub releases, the history is in [CHANGELOG](../../CHANGELOG.md),
 the steps of a release are in [release](../release.md). `2.3.1`-`2.3.3`
 (20301-20303), `2.3.5` (20305) and `2.3.7` (20307) were TestFlight builds only, with no tag and no Android release.
@@ -76,6 +75,7 @@ minimum Backend it needs.
 
 | Client | Backend client | Backend | MyItmoApi |
 |---|---|---|---|
+| 2.4.0, Android and iOS | Core 2.0, built in | 1.28.0 (the year recap `GET /api/recap/{year}`, link audience preview, private sheet settings, optional agent checks); an older Backend only hides them | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.3.9, Android and iOS | Core 2.0, built in | 1.22.0 (birthdays: `UserData.birthday`, the `birthdayVisibility` privacy setting) | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.3.6, Android and iOS | Core 2.0, built in | 1.21.0 (sport attempt reports: the `attempt` key in sport pushes and `POST /api/sport/attempts/report`; self-hosted agents open to every user) | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.3.4, Android and iOS | Core 2.0, built in | 1.20.0 (pairing protocol 2 and verified clients, moderation outcome notices, sheets from Google Drive, the flows of a link) | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
@@ -105,40 +105,25 @@ image stays image-only.
   (`https://dev.widgets.alllexey.dev`); the origin is chosen per build type in
   `app/build.gradle.kts` (`WIDGETS_BASE_URL`), never in a DI module.
 
-## Planned for 2.4
+## After 2.4
 
-The work of the release is the
-[2.4 milestone](https://github.com/alllexey-dev/ITMO.Widgets/milestone/1) of the
-tracker; what is already merged is in `CHANGELOG.md` under `Unreleased`.
+The feature set of 2.4 is closed; what it has is in `CHANGELOG.md`. The work moved out of it is the
+[After 2.4 milestone](https://github.com/alllexey-dev/ITMO.Widgets/milestone/3):
 
-- Room booking on the campus map (#597): book from a room's sheet, invite
-  friends as co-bookers (#706), and see bookings in the list and schedule.
-- Requests and certificates (#592): the list, the request sheet, a bell event,
-  native forms with files, repeatable blocks and searched dictionaries (#781),
-  cancelling. Enrollment changes (#871) and v2 forms open my.itmo.ru.
-- iOS: the QR widget works like the Android one (#715).
-- Foldables: adaptive layout on Android and a check on iOS (#721).
-- Subject links: matching a sheet against the flow's members, the audience and
-  the fit when choosing the scope (#695).
-- Self-hosted agent: publish the first stable release, 1.0.0, alongside the
-  2.4 app ([#851](https://github.com/alllexey-dev/ITMO.Widgets/issues/851)).
-  Optional background checks cover the schedule, grades, connected sheets
-  and the QR pass (#790, #791).
-- Coach reviews: test whether a past booking can be verified (#696).
-  The pilot does not change the review badge.
-- Session: the next exam and consultation in the record book and on the
-  subject page (#590).
-- Scholarship: payments in Профиль and a bell event (#591).
-- Birthdays: a new account shares its birthday with friends by default (#736).
-- iOS: keep the push switches off until Apple grants notification filtering
-  and it works on a signed app (#739).
-- Backend: the port to Go (#757 to #760).
-- For developers: fewer screenshot baselines (#744), the nightly and iOS test
-  flakes (#737, #588), fresh baseline and startup profiles (#738).
+- Teacher reviews and shared sheets checked by a model (#898, #899).
+- Coach reviews: whether a past booking can be verified (#696, #734, #735, #886). The debug screen is not
+  connected to a live calendar and the review badge is unchanged.
+- Agent sign-in renewed without a QR (#789): the pilot stays off.
+- iOS: quiet sport attempts after a check on a real iPhone (#792, #856), the push switches once Apple grants
+  notification filtering (#739), a look at a foldable iPhone (#729).
+- Subject links: whether the match thresholds should change (#853).
+
+Released next to the app: the self-hosted agent 1.0.0
+([#851](https://github.com/alllexey-dev/ITMO.Widgets/issues/851)).
 
 ## Separate projects
 
-Neither project blocks the 2.4 app.
+Neither project blocks a release of the app.
 
 - [Backend HA](https://github.com/alllexey-dev/ITMO.Widgets/milestone/2)
   tracks the multi-host deployment and failover (#761). The

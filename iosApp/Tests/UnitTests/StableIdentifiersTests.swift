@@ -49,9 +49,9 @@ final class StableIdentifiersTests: XCTestCase {
     }
 
     func testExtensionsShareTheAppVersion() throws {
-        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+        let appVersion = try XCTUnwrap(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
         // A sideloaded beta carries its suffix (`2.3.0-beta.3`); App Store builds have none (`2.3.3`).
-        XCTAssertTrue(appVersion?.hasPrefix("2.3.") == true, "\(appVersion ?? "nil")")
+        XCTAssertNotNil(appVersion.wholeMatch(of: /\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?/), appVersion)
         for name in ["ITMOWidgetsWidgets", "ITMOWidgetsNotificationService"] {
             XCTAssertEqual(try extensionInfo(name)["CFBundleShortVersionString"] as? String, appVersion, name)
         }

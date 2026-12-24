@@ -4,7 +4,7 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
-## Unreleased
+## 2.4.0 — 2026-12-25
 
 - [`Год в ИТМО`](docs/features/recap.md) on Android and iOS: the student's year as a full-screen page of glowing lights,
   with a picture and a video to share. It opens from a card on Сегодня, where "2026" gathers from lights once, and from a
@@ -36,17 +36,9 @@ publication or deployment.
 - On Android and iOS: a withdrawn request's pill is neutral, not green; the app's own statuses are lower-case (`оплачен`,
   `на проверке`, `бета`); one-sentence hints have no full stop; the site is `My ITMO` in the booking texts too. On iOS
   the icons of the `Сервер ITMO.Widgets` settings are on neutral tiles, as in the other settings.
-- Added an isolated [Android debug screen](docs/features/debug.md#one-day-coach-booking-check)
-  to test consent and outcomes for a single coach booking. It is not connected to a live calendar.
 - Профиль and Заявки и справки exclude rejected requests listed as `Обработана` from the count in work.
   The list keeps the original label and marks refusals in red, including comments with a comma or dash after
   `Заявка отклонена`. The sheet names a confirmed refusal in the heading, even without an office comment.
-- iOS snapshot tests wait for the alternative sign-in and bell sheets to appear before timing layout.
-  A slow first presentation could otherwise leave a control missing in the image.
-- On iOS, the QR widget integration test starts the pass model without presenting an extra window.
-  The separate UI tests still exercise the sheet. Snapshot windows no longer request keyboard focus.
-- The iOS CI job limits Xcode build concurrency, stops the embed phase's Gradle daemon before
-  booting the simulator and runs the built test plan without resolving Swift packages again.
 - On Android and iOS the [link editor](docs/features/resources.md#audience-preview)
   shows the share of each group found in a spreadsheet. The comparison runs in the
   background when you enter a sheet, even with only me selected. Changing who sees
@@ -68,20 +60,11 @@ publication or deployment.
   last server reply. A quick disconnect also withdraws the first upload once it is confirmed.
 - On Android and iOS, a slow list request no longer undoes a pairing, permission change or
   disconnection on the Devices screen. Signing out clears both device and login lists.
-
 - Pairing and Devices now understand optional agent checks. Existing connections keep their permissions.
   The shared client mirrors the private sheet settings, link audience preview, agent check and sport
   refusal messages, and the disabled session delivery pilot. No sign-in or credentials are sent by this change.
-- The [agent renewal pilot](docs/features/connections.md#delivery-recovery) now signs, seals and
-  publishes a test offer. A restarted phone can check for a lost reply and resume the same request.
-  Normal QR messages are unchanged and the apps still renew by QR.
 - Disconnecting a client ends the login that was current at revocation, not a stale one from the screen.
   A missing ITMO.ID listing alone no longer counts as confirmation of logout.
-
-- For developers: `scripts/sync-backend-contract.sh` reads Backend's contract from either layout of the commit it is
-  given: `contract/` at the root since Backend's Go port, with the version taken from the nearest release tag, and
-  `src/test/resources/contract/` with the `build.gradle.kts` version for a commit of the Kotlin Backend. The
-  vendored copy now tracks Backend 1.24.0; the JSON fixtures and OpenAPI snapshot are unchanged.
 - `Стипендия` in Профиль on Android and iOS: like `Оплата обучения`, the row shows no amount, and it opens the
   assigned scholarships with their periods and the payments by month with each month's total; a tap on a payment
   unfolds what it was made of. Earlier academic years fold into `Прошлые годы`. Kept on the phone for offline; the
@@ -99,9 +82,6 @@ publication or deployment.
   the device limit. Renewing a sign-in still requires a QR ([pilot](docs/adr/0051-agent-session-renewal.md)).
 - Pairing links no longer enter saved navigation or input state. If ITMO.ID gives the client
   tokens without a session id, the app requests logout instead of leaving an unusable login open.
-- For developers: route `AppRoutes.Scholarship`, entry action `ACTION_OPEN_SCHOLARSHIP`, `AppIcon.ACCOUNT_BALANCE`;
-  MyItmoApi 2.8.0 (`getScholarshipPayouts`, `getScholarshipAssignments`).
-
 - Sheet scores on Android and iOS: a late check no longer overwrites a newly saved total or reports a
   change for a replaced connection. The [local file](docs/features/sheet-scores.md#storage) now dates
   the user's choice separately from the last reading.
@@ -160,7 +140,7 @@ publication or deployment.
   ([docs](docs/features/schedule.md#room-booking-rows)).
 - `Брони аудиторий` in Профиль on Android and iOS: the own room bookings from my.itmo, upcoming first with the
   nearest on top, then the past and cancelled ones folded, each with its room, day and hours, event, organizer or
-  co-bookers and status; read-only, kept on the device for offline, a fixture in the demo
+  co-bookers and status; kept on the device for offline, a fixture in the demo
   ([docs](docs/features/booking.md)).
 - Android and iOS: a late [QR pass](docs/features/qr.md#data) reply can no longer bring back a
   previous account's pass after sign-out or replace a newer code from the same session.
@@ -174,7 +154,6 @@ publication or deployment.
   and updated, My ITMO's own status and the office's comment in full, kept on the phone for offline. The row and the
   screen title say how many requests are in work, counting every request whose status is not known to be final.
   The demo shows four fictional requests. Android and iOS.
-- For developers: new module `:shared:feature-requests` and route `AppRoutes.Requests`.
 - A tap on a request opens its sheet: the status, the office's comment, the fields as entered (dates as dates, an
   empty field as `Не заполнено`) and the request's files. A tap on `Заявление` or a ready document downloads it and
   opens it in the system viewer, with a spinner while it loads and the reason when it fails. Opened files are kept
@@ -185,9 +164,6 @@ publication or deployment.
   tap opens the request's sheet. The background check asks My ITMO every three hours while a request is in work,
   otherwise once a day; the first load only remembers the statuses. New channel and switch `Заявки и справки` in
   `Уведомления`. Nothing in the demo. Android and iOS ([docs](docs/features/requests.md#bell-and-notification)).
-- For developers: `AttachmentFiles` moved from `:shared:feature-messages` to core (`core.files`), one cache folder per
-  feature (`AttachmentFolder`); the FileProvider keeps `isu-files` and gains `request-files`. New route
-  `AppRoutes.RequestDetails`.
 - `Новая заявка` in `Заявки и справки`: six certificates are filed from a native form, in My ITMO's own names and
   order. The form shows and hides fields as My ITMO says, fills in what My ITMO prefills, picks dates and options
   natively, checks required fields and numbers, then shows the request once more before `Отправить`, which sends it
@@ -226,14 +202,8 @@ publication or deployment.
   (prefilled from my.itmo); the app checks my.itmo.ru's rules before sending, says that staff will decide the booking,
   names the room and time for a last check, sends once, and after a lost answer looks for the booking
   in `bookings/my` instead of sending again. The card lists the student's own bookings of the room with
-  `Отменить бронь`, which `Брони аудиторий` now has too; every other room says it is booked on my.itmo.ru. The
+  `Отменить бронь`, which `Брони аудиторий` has too. The
   demo refuses writes ([docs](docs/features/map.md#booking)).
-- Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
-  the app language the shared formatters read now follows the capture's locale, so birthdays on Today read
-  "Tomorrow, 8 September" instead of Russian month names.
-- Screenshot tests capture the shell and the five tab roots in three foldable windows (unfolded 840 x 700 dp, a flip
-  phone's cover 360 x 374 dp and its tall inner screen 360 x 880 dp), and a shell test recreates it at a wider window
-  and back with the tab and the back stack kept. The baselines show today's layouts, stretched on the unfolded screen.
 - Android, foldables: the ITMO.ID and BARS sign-in pages survive a fold or unfold (any activity recreation): the
   page the user was on loads again instead of a blank screen (ITMO.ID) or a fresh sign-in page (BARS). The campus map
   keeps its zoom and pan across recreation, and after process death also reopens the building, the floor and the
@@ -241,8 +211,7 @@ publication or deployment.
 - Android, foldables and tablets: on a window at least 840 dp wide and not phone-short (an unfolded book-style
   foldable, a tablet) the tabs move from the bottom bar to a navigation rail at the start side, centred along its
   height, with the demo banner under the content beside it; phones, in landscape too, and flip phones keep the
-  bar. The shell provides the window's size classes to every screen as a plain model (ADR 0045). The content
-  still stretches on a wide window.
+  bar. The shell provides the window's size classes to every screen as a plain model (ADR 0045).
 - Foldables and tablets: on a window wider than 640 dp the content of every tab and pushed screen is a centred column
   of 640 dp beside the rail instead of stretching to the edges; the headers and the background still span the window,
   the pagers (Расписание's weeks, Спорт, a Зачётка subject) still swipe from either edge, the campus map stays full
@@ -269,6 +238,39 @@ publication or deployment.
   (`maxResizeWidth` 640 dp, the QR pass 400 x 400 dp). The QR widget redraws from its cache when it is resized and
   keeps a 4 dp margin instead of 8 dp below 140 dp, so the code is as large as a small widget allows; its reveal and
   spoiler are unchanged.
+- `Обратная связь` opens the ideas board at its new address, `widgets.alllexey.dev/ideas/`. Released versions keep the
+  old one, which redirects there with the same prefilled form
+  ([#890](https://github.com/alllexey-dev/ITMO.Widgets/issues/890)).
+
+For developers:
+
+- Added an isolated [Android debug screen](docs/features/debug.md#one-day-coach-booking-check)
+  to test consent and outcomes for a single coach booking. It is not connected to a live calendar.
+- iOS snapshot tests wait for the alternative sign-in and bell sheets to appear before timing layout.
+  A slow first presentation could otherwise leave a control missing in the image.
+- On iOS, the QR widget integration test starts the pass model without presenting an extra window.
+  The separate UI tests still exercise the sheet. Snapshot windows no longer request keyboard focus.
+- The iOS CI job limits Xcode build concurrency, stops the embed phase's Gradle daemon before
+  booting the simulator and runs the built test plan without resolving Swift packages again.
+- The [agent renewal pilot](docs/features/connections.md#delivery-recovery) now signs, seals and
+  publishes a test offer. A restarted phone can check for a lost reply and resume the same request.
+  Normal QR messages are unchanged and the apps still renew by QR.
+- For developers: `scripts/sync-backend-contract.sh` reads Backend's contract from either layout of the commit it is
+  given: `contract/` at the root since Backend's Go port, with the version taken from the nearest release tag, and
+  `src/test/resources/contract/` with the `build.gradle.kts` version for a commit of the Kotlin Backend. The
+  vendored copy now tracks Backend 1.24.0; the JSON fixtures and OpenAPI snapshot are unchanged.
+- For developers: route `AppRoutes.Scholarship`, entry action `ACTION_OPEN_SCHOLARSHIP`, `AppIcon.ACCOUNT_BALANCE`;
+  MyItmoApi 2.8.0 (`getScholarshipPayouts`, `getScholarshipAssignments`).
+- For developers: new module `:shared:feature-requests` and route `AppRoutes.Requests`.
+- For developers: `AttachmentFiles` moved from `:shared:feature-messages` to core (`core.files`), one cache folder per
+  feature (`AttachmentFolder`); the FileProvider keeps `isu-files` and gains `request-files`. New route
+  `AppRoutes.RequestDetails`.
+- Screenshots rendered in English or pre-reform Russian (`-Pshots.locale`) format dates in that language as well:
+  the app language the shared formatters read now follows the capture's locale, so birthdays on Today read
+  "Tomorrow, 8 September" instead of Russian month names.
+- Screenshot tests capture the shell and the five tab roots in three foldable windows (unfolded 840 x 700 dp, a flip
+  phone's cover 360 x 374 dp and its tall inner screen 360 x 880 dp), and a shell test recreates it at a wider window
+  and back with the tab and the back stack kept.
 - For developers: CI resolves Maven Central through Google's mirror first (an init script the setup actions put
   into the Gradle home), so a job that misses the Gradle home cache no longer fails on Maven Central's 429.
 - For developers: the nightly `ui plain 0/6` shard no longer fails now and then in
@@ -296,9 +298,6 @@ publication or deployment.
   uploads its results too ([docs](docs/testing.md#ci)).
 - The iOS BARS cookie export test uses a private WebKit store in memory. It no longer clears the simulator's
   sign-in cookies or waits for WebKit to write them to disk (#737).
-- `Обратная связь` opens the ideas board at its new address, `widgets.alllexey.dev/ideas/`. Released versions keep the
-  old one, which redirects there with the same prefilled form
-  ([#890](https://github.com/alllexey-dev/ITMO.Widgets/issues/890)).
 
 ## 2.3.9 — 2026-12-13
 
