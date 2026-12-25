@@ -52,7 +52,7 @@
 
 | | Версия | Требования |
 |---|---|---|
-| **Android** | [Google Play](https://play.google.com/store/apps/details?id=dev.alllexey.itmowidgets) или APK [2.4.0](https://github.com/alllexey-dev/ITMO.Widgets/releases/tag/v2.4.0): `arm64` для большинства телефонов, `armv7` для старых | Android 8.0+ |
+| **Android** | [Google Play](https://play.google.com/store/apps/details?id=dev.alllexey.itmowidgets) или APK [2.4.1](https://github.com/alllexey-dev/ITMO.Widgets/releases/tag/v2.4.1): `arm64` для большинства телефонов, `armv7` для старых | Android 8.0+ |
 | **iPhone** | [App Store](https://apps.apple.com/app/id6838850366) или `.ipa` без подписи [2.4.0](https://github.com/alllexey-dev/ITMO.Widgets/releases/tag/v2.4.0) | iOS 26.1+ |
 
 - 2.4 ставится поверх 2.3 и 2.2 с сохранением данных; вернуться на 2.2 можно только переустановкой.

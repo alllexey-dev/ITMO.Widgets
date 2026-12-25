@@ -4,7 +4,8 @@ The current line is 2.4: the campus map drawn by the app with room booking, requ
 the scholarship and wide windows on Android. It upgrades 2.3 and 2.2 in place. Android and iOS share one
 Kotlin Multiplatform codebase, iOS with native SwiftUI screens (decisions 0023, 0031, 0035): minimum iOS 26.1,
 marketing version 2.4.0, bundle ID `dev.alllexey.itmowidgets`. Development happens on `master`; the
-latest release is `2.4.0` (version code 20400); released versions are the `v*`
+latest release is `2.4.1` (version code 20401), Android only: the iPhone app stays at 2.4.0,
+whose App Store build has the same number, so its next upload takes a higher one. Released versions are the `v*`
 tags and GitHub releases, the history is in [CHANGELOG](../../CHANGELOG.md),
 the steps of a release are in [release](../release.md). `2.3.1`-`2.3.3`
 (20301-20303), `2.3.5` (20305) and `2.3.7` (20307) were TestFlight builds only, with no tag and no Android release.
@@ -75,7 +76,7 @@ minimum Backend it needs.
 
 | Client | Backend client | Backend | MyItmoApi |
 |---|---|---|---|
-| 2.4.0, Android and iOS | Core 2.0, built in | 1.28.0 (the year recap `GET /api/recap/{year}`, link audience preview, private sheet settings, optional agent checks); an older Backend only hides them | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
+| 2.4.0, Android and iOS; 2.4.1, Android | Core 2.0, built in | 1.28.0 (the year recap `GET /api/recap/{year}`, link audience preview, private sheet settings, optional agent checks); an older Backend only hides them | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.3.9, Android and iOS | Core 2.0, built in | 1.22.0 (birthdays: `UserData.birthday`, the `birthdayVisibility` privacy setting) | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.3.6, Android and iOS | Core 2.0, built in | 1.21.0 (sport attempt reports: the `attempt` key in sport pushes and `POST /api/sport/attempts/report`; self-hosted agents open to every user) | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
 | 2.3.4, Android and iOS | Core 2.0, built in | 1.20.0 (pairing protocol 2 and verified clients, moderation outcome notices, sheets from Google Drive, the flows of a link) | `dev.alllexey:my-itmo-api` 2.x, the version in `gradle/libs.versions.toml` |
