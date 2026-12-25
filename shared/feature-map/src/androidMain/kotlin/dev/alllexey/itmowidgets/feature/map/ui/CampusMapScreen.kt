@@ -177,6 +177,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.ic_location_on
 import dev.alllexey.itmowidgets.shared.designsystem.ic_map
 import dev.alllexey.itmowidgets.shared.designsystem.ic_open_in_new
 import dev.alllexey.itmowidgets.shared.designsystem.ic_swap_vert
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -350,7 +351,9 @@ private fun PlanContent(
     }
     var peekContent by remember { mutableStateOf(0.dp) }
     val navigation = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val peek = SheetHandleHeight + peekContent + navigation
+    // Half a pixel off, so the peek never equals the sheet's whole height: Material drops the PartiallyExpanded anchor
+    // of such a sheet, and an animation on its way there ends without an offset and crashes the next layout.
+    val peek = with(density) { (floor((SheetHandleHeight + peekContent + navigation).toPx()) + 0.5f).toDp() }
     SideEffect {
         chrome.bottom = (if (panel != null) peek else navigation).value.toDouble()
         chrome.end = FloorsInset.value.toDouble()
