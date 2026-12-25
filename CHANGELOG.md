@@ -4,6 +4,14 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
+## 2.4.1 — 2026-12-25
+
+Android only; the iPhone app stays at 2.4.0.
+
+- The campus map no longer crashes when it opens or shows a panel no taller than its collapsed part: a room
+  that cannot be booked, a route, "the room is not on the plan". Material dropped the sheet's collapsed position while
+  the sheet was still on its way to it.
+
 ## 2.4.0 — 2026-12-25
 
 - [`Год в ИТМО`](docs/features/recap.md) on Android and iOS: the student's year as a full-screen page of glowing lights,
