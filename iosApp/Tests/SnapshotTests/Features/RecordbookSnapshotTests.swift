@@ -16,6 +16,11 @@ final class RecordbookSnapshotTests: XCTestCase {
         assertRecordbook(state, named: "semester", appearances: .themedLargeText)
     }
 
+    /// Two programmes for the half-year: the header names the open one.
+    func testTwoPrograms() {
+        assertRecordbook(samples.TwoPrograms, named: "two-programs", appearances: .themedLargeText)
+    }
+
     func testWithoutBars() {
         assertRecordbook(samples.list(moment: "mid", bars: "off", sources: nil), named: "bars-off", scrolled: true)
     }

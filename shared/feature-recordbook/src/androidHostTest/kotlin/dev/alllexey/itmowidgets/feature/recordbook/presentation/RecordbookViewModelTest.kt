@@ -15,6 +15,7 @@ import dev.alllexey.itmowidgets.core.text.UiText
 import dev.alllexey.itmowidgets.feature.recordbook.FakeBarsPreference
 import dev.alllexey.itmowidgets.feature.recordbook.FakeBarsRepository
 import dev.alllexey.itmowidgets.feature.recordbook.FakeMarkTrackingRepository
+import dev.alllexey.itmowidgets.feature.recordbook.FakeRecordbookProgramStore
 import dev.alllexey.itmowidgets.feature.recordbook.FakeRecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.FakeSheetScoresRepository
 import dev.alllexey.itmowidgets.feature.recordbook.MainDispatcherRule
@@ -22,6 +23,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.TEST_HALF
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSportResolver
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.StudyHalf
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookControl
+import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookPeriod
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookProgram
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookSubject
 import dev.alllexey.itmowidgets.feature.recordbook.markNews
@@ -50,6 +52,7 @@ class RecordbookViewModelTest {
     private val repository = FakeRecordbookRepository()
     private val sport = FakeSportScoreRepository()
     private val marks = FakeMarkTrackingRepository()
+    private val programStore = FakeRecordbookProgramStore()
 
     private val scheduleLessons = FakeSubjectLessonsGateway()
     private val scheduleRefresh = FakeScheduleRefreshGateway()
@@ -59,7 +62,7 @@ class RecordbookViewModelTest {
         sheets: FakeSheetScoresRepository = FakeSheetScoresRepository(),
         time: FixedAcademicTime = FixedAcademicTime(LocalDate.parse(date)),
     ) = RecordbookViewModel(repository, FakeBarsRepository(), FakeBarsPreference(), RecordbookSportResolver(sport),
-        time, marks, sheets, SessionLessonsLoader(scheduleLessons, scheduleRefresh, time))
+        time, marks, sheets, SessionLessonsLoader(scheduleLessons, scheduleRefresh, time), programStore)
 
     private fun loaded(vm: RecordbookViewModel = model()) = vm.apply { refresh(RefreshMode.Silent) }
 
@@ -132,9 +135,107 @@ class RecordbookViewModelTest {
         val state = vm.uiState.value
         assertEquals(UiText.Res(RecordbookStrings.recordbook_subtitle, listOf(2, "2026/2027")), state.subtitle)
         assertEquals(UiText.Res(RecordbookStrings.subject_semester, listOf(3)), state.periods!!.label)
-        val group = state.periods!!.groups.single()
-        assertEquals(listOf(3, 2, 1), group.options.map { it.semester })
-        assertNull(group.program)
+        assertEquals(listOf(3, 2, 1), state.periods!!.options.map { it.semester })
+        assertNull(state.programs)
+    }
+
+    /** The old programme first, as a server that keeps it for the half-year may list it. */
+    private fun transferred(oldActual: Boolean = false, newActual: Boolean = true): List<RecordbookProgram> {
+        fun program(id: Long, name: String, actual: Boolean) = RecordbookProgram(id, name, listOf(
+            RecordbookPeriod("2026/2027", 3, 2, actual), RecordbookPeriod("2025/2026", 2, 1, false),
+        ))
+        return listOf(program(1, "Старая программа", oldActual), program(2, "Новая программа", newActual))
+    }
+
+    private val RecordbookViewModel.selectedProgram: Long
+        get() = uiState.value.programs!!.options.single { it.selected }.id
+
+    @Test fun `after a transfer the programme My ITMO marks actual opens and the row offers both`() = runTest {
+        repository.programs = AppResult.Success(transferred())
+        val vm = loaded(); advanceUntilIdle()
+
+        assertEquals(2L, vm.selectedProgram)
+        val programs = vm.uiState.value.programs!!
+        assertEquals(UiText.Dynamic("Новая программа"), programs.name)
+        assertEquals(
+            listOf("Старая программа", "Новая программа").map { UiText.Dynamic(it) to "2025/2026 – 2026/2027" },
+            programs.options.map { it.name to it.years },
+        )
+        assertEquals(listOf(3, 2), vm.uiState.value.periods!!.options.map { it.semester })
+    }
+
+    @Test fun `the chosen programme opens again on a fresh screen`() = runTest {
+        repository.programs = AppResult.Success(transferred(oldActual = true, newActual = true))
+        val vm = loaded(); advanceUntilIdle()
+        assertEquals(1L, vm.selectedProgram)
+
+        vm.selectProgram(2); advanceUntilIdle()
+        assertEquals(2L, vm.selectedProgram)
+        assertEquals(2L, programStore.programId)
+        assertEquals(3, vm.uiState.value.selectedSemester)
+
+        val fresh = loaded(); advanceUntilIdle()
+        assertEquals(2L, fresh.selectedProgram)
+    }
+
+    @Test fun `a finished programme opens on its last semester and stays chosen`() = runTest {
+        val bachelor = RecordbookProgram(1, "Бакалавриат", listOf(
+            RecordbookPeriod("2024/2025", 7, 4, false), RecordbookPeriod("2024/2025", 8, 4, false),
+        ))
+        val master = RecordbookProgram(2, "Магистратура", listOf(
+            RecordbookPeriod("2026/2027", 1, 1, true), RecordbookPeriod("2026/2027", 2, 1, false),
+        ))
+        repository.programs = AppResult.Success(listOf(bachelor, master))
+        val vm = loaded(); advanceUntilIdle()
+        assertEquals(2L, vm.selectedProgram)
+        assertEquals(listOf(2L, 1L), vm.uiState.value.programs!!.options.map { it.id })
+
+        vm.selectProgram(1); advanceUntilIdle()
+        assertEquals(8, vm.uiState.value.selectedSemester)
+
+        val fresh = loaded(); advanceUntilIdle()
+        assertEquals(1L, fresh.selectedProgram)
+        assertEquals(8, fresh.uiState.value.selectedSemester)
+    }
+
+    @Test fun `another semester of the open programme is not remembered`() = runTest {
+        repository.programs = AppResult.Success(transferred())
+        val vm = loaded(); advanceUntilIdle()
+
+        vm.selectPeriod(2, 2); advanceUntilIdle()
+
+        assertEquals(2, vm.uiState.value.selectedSemester)
+        assertNull(programStore.programId)
+    }
+
+    @Test fun `an empty programme still offers the other one`() = runTest {
+        repository.programs = AppResult.Success(transferred())
+        repository.subjects = AppResult.Success(emptyList())
+        val vm = loaded(); advanceUntilIdle()
+        assertEquals(RecordbookBody.Empty, vm.uiState.value.body)
+        assertEquals(2, vm.uiState.value.programs!!.options.size)
+    }
+
+    @Test fun `a chosen programme that is gone falls back to the default`() = runTest {
+        programStore.programId = 9
+        repository.programs = AppResult.Success(transferred())
+        val vm = loaded(); advanceUntilIdle()
+        assertEquals(2L, vm.selectedProgram)
+    }
+
+    @Test fun `the cached list of several programmes opens on the chosen one`() = runTest {
+        programStore.programId = 1
+        repository.cachedPrograms = transferred()
+        repository.cachedSubjects = listOf(recordbookSubject(name = "Из кэша"))
+        val gate = CompletableDeferred<AppResult<List<RecordbookProgram>>>()
+        repository.programLoader = { gate.await() }
+
+        val vm = loaded(); runCurrent()
+
+        assertEquals("Из кэша", vm.uiState.value.rows.single().name)
+        assertEquals(1L, vm.selectedProgram)
+        gate.complete(AppResult.Success(transferred())); advanceUntilIdle()
+        assertEquals(1L, vm.selectedProgram)
     }
 
     @Test fun `a connected sheet's total stands in for My ITMO while the subject is in progress`() = runTest {
@@ -440,7 +541,7 @@ class RecordbookViewModelTest {
         repository.subjects = AppResult.Failure(AppError.Network)
         val failed = RecordbookViewModel(repository, FakeBarsRepository(), FakeBarsPreference(),
             RecordbookSportResolver(sport), FixedAcademicTime(LocalDate(2026, 9, 7)), failing, FakeSheetScoresRepository(),
-            SessionLessonsLoader(scheduleLessons, scheduleRefresh, FixedAcademicTime(LocalDate(2026, 9, 7))))
+            SessionLessonsLoader(scheduleLessons, scheduleRefresh, FixedAcademicTime(LocalDate(2026, 9, 7))), programStore)
         failed.refresh(RefreshMode.Silent); advanceUntilIdle()
         assertTrue(failed.uiState.value.body is RecordbookBody.Failed)
         assertTrue(failing.seenMyItmo.isEmpty())

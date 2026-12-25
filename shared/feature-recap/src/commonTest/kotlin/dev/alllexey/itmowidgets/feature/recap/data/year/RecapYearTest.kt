@@ -40,6 +40,7 @@ class RecapYearTest {
 
         assertEquals(13 to "1229", place("1229", "Кронверкский пр., д.49, лит.А"))
         assertEquals(273 to "2433/1", place("ауд. 2433/1", "ул.Ломоносова, д.9, лит. М"))
+        assertEquals(13 to "1122а", place("1122а", "Кронверкский пр., д.49, лит.А"))
         assertEquals(0 to "", place("Актовый зал", "Вяземский пер., д.5-7, лит.А"))
         assertEquals(-1 to "", place(null, null))
     }

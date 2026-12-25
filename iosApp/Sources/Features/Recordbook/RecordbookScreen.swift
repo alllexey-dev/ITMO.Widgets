@@ -18,7 +18,8 @@ struct RecordbookScreen: View {
                 barsSignIn: { showsBarsLogin = true },
                 retry: { model.viewModel.refresh(mode: .force) },
                 hideOffer: { model.viewModel.hideBarsOffer() },
-                openSources: { model.viewModel.openSources(key: $0) }
+                openSources: { model.viewModel.openSources(key: $0) },
+                selectProgram: { model.viewModel.selectProgram(programId: $0) }
             )
         )
         .refreshable {
@@ -82,16 +83,21 @@ struct RecordbookContentActions {
     var retry: () -> Void = {}
     var hideOffer: () -> Void = {}
     var openSources: (String) -> Void = { _ in }
+    var selectProgram: (Int64) -> Void = { _ in }
 }
 
-/// The list without the ViewModel: one list with the session's hero near the end of the semester, a BARS notice, the
-/// sections with each number over its quiet source, the quiet BARS offer; or loading, empty and the error with retry.
+/// The list without the ViewModel: the programme to pick when there are several, then one list with the session's hero
+/// near the end of the semester, a BARS notice, the sections with each number over its quiet source, the quiet BARS
+/// offer; or loading, empty and the error with retry.
 struct RecordbookContent: View {
     let state: RecordbookUiState
     var actions = RecordbookContentActions()
 
     var body: some View {
         ItmoScreenStack {
+            if let programs = state.programs {
+                RecordbookProgramRow(programs: programs, select: actions.selectProgram)
+            }
             switch onEnum(of: state.body) {
             case .loading:
                 ItmoLoadingView()
@@ -148,29 +154,16 @@ struct RecordbookContent: View {
     }
 }
 
-/// The period ("3rd semester") with a chevron and the menu of every period, the chosen one checked; a programme is named when there are several.
+/// The period ("3rd semester") with a chevron and the menu of the open programme's periods, the chosen one checked.
 struct RecordbookPeriodMenu: View {
     let periods: RecordbookPeriods
     let select: (Int64, Int32) -> Void
 
     var body: some View {
         Menu {
-            ForEach(periods.groups, id: \.program) { group in
-                Section {
-                    ForEach(group.options, id: \.semester) { option in
-                        Button {
-                            select(option.programId, option.semester)
-                        } label: {
-                            if option.selected {
-                                Label(option.title.resolved, systemImage: AppSymbol.check.systemName)
-                            } else {
-                                Text(verbatim: option.title.resolved)
-                            }
-                            Text(verbatim: option.detail.resolved)
-                        }
-                    }
-                } header: {
-                    if let program = group.program { Text(verbatim: program) }
+            ForEach(periods.options, id: \.semester) { option in
+                RecordbookMenuOption(title: option.title.resolved, detail: option.detail.resolved, selected: option.selected) {
+                    select(option.programId, option.semester)
                 }
             }
         } label: {
@@ -184,6 +177,58 @@ struct RecordbookPeriodMenu: View {
         .accessibilityLabel(Text(verbatim: AppStrings.string("recordbook_period_label")))
         .accessibilityValue(Text(verbatim: periods.label.resolved))
         .accessibilityIdentifier("recordbook.period")
+    }
+}
+
+/// The open programme of several, over the list, and the menu of them; the choice is remembered. A line of text, not a
+/// card: it stands there on every visit, and a long name needs the whole width.
+struct RecordbookProgramRow: View {
+    let programs: RecordbookPrograms
+    let select: (Int64) -> Void
+
+    var body: some View {
+        Menu {
+            ForEach(programs.options, id: \.id) { option in
+                RecordbookMenuOption(title: option.name.resolved, detail: option.years, selected: option.selected) {
+                    select(option.id)
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(verbatim: programs.name.resolved)
+                    .font(.itmo(.bodyMedium))
+                    .multilineTextAlignment(.leading)
+                AppSymbol.expandMore.image.font(.itmo(.labelSmall, emphasized: true))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(ItmoColor.primary)
+            .frame(minHeight: 32)
+            // The target reaches into the gaps around the line, so the line itself stays low.
+            .contentShape(Rectangle().inset(by: (32 - ItmoMetrics.touchTarget) / 2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: AppStrings.string("recordbook_program_label")))
+        .accessibilityValue(Text(verbatim: programs.name.resolved))
+        .accessibilityIdentifier("recordbook.program")
+    }
+}
+
+/// A choice of the period and programme menus: the title over its years, checked when selected.
+private struct RecordbookMenuOption: View {
+    let title: String
+    let detail: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            if selected {
+                Label(title, systemImage: AppSymbol.check.systemName)
+            } else {
+                Text(verbatim: title)
+            }
+            Text(verbatim: detail)
+        }
     }
 }
 

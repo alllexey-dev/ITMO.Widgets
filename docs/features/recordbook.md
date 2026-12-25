@@ -24,7 +24,12 @@ Rules the mapper relies on:
   and sources. Both UIs use the composite row key. Subject routes carry the discipline and control type too;
   old notifications without them retain the entry-id lookup.
 - The catalog contains future semesters; an empty result or unset grade is not an error. The initial
-  period follows `AcademicTimeProvider`; an explicit choice is restored separately.
+  period is the current half-year by `AcademicTimeProvider`. When several programmes list it (a transfer: the old one may
+  stay in the catalog), the one with the period marked `actual` opens, else the first.
+- With several programmes in the catalog the student picks one. The choice is stored at once (`RecordbookProgramStore`,
+  key `recordbook_program`, cleared on sign-out) and wins over the rule above from then on. A picked programme opens on
+  the current half-year, else its `actual` period, else its last one before today (a finished bachelor's degree).
+  Another semester is not remembered.
 - `current_score` and `rate` are independent (PE has a credit with `current_score = null`). Never
   render null as zero or derive a grade from sport.
 - `rate` may be a fractional code (`4/C`), a credit word or `null`; the UI renders `4C`, `2FX`.
@@ -57,9 +62,11 @@ Rules the mapper relies on:
 ## Recordbook list
 
 Зачётка is one shared view model, `RecordbookViewModel`, drawn by Compose on Android and SwiftUI on iOS;
-`RecordbookPresenter` (pure) builds `RecordbookUiState`: the header's subtitle and period menu (every period of every
-programme, newest first), and the body.
+`RecordbookPresenter` (pure) builds `RecordbookUiState`: the header's subtitle and period menu (the periods of the open
+programme, newest first), the programme row and the body.
 
+- The programme row stands over the list only when the catalog has several programmes: a line of text with the open one's
+  name in full and a menu of all with their study years. It scrolls with the list and stays there while the list loads, is empty or failed, so the other one can be picked.
 - One list: `Требуют внимания`, then `Дисциплины`. No `Семестр` / `Сессия` switch.
 - Session: while `RecordbookSessionWindow` (`domain/RecordbookSessionWindow.kt`) is open, the hero `Сдано N из M`
   with the average of the passed graded subjects stands over the list. My ITMO has no session dates, so it is open

@@ -209,7 +209,8 @@ otherwise; iOS always opens this sheet.
 
 - The room big (`Онлайн` for an online lesson) with the building's full address (`BuildingDirectory`, else MyITMO's
   text). Actions, only the relevant ones: `Маршрут` for an in-person lesson (the [campus map](map.md) with the route
-  from the day's previous lesson), `Видео` (the meeting link, opened, never shown), `Друзья`, `Ссылки` and `Предмет`
+  from the day's previous lesson), `Видео` (opens the meeting link; the row `Скопировать ссылку на встречу` below copies
+  it, the link itself is never shown), `Друзья`, `Ссылки` and `Предмет`
   from the first `LessonSubjectSource` that knows the subject (an open set in `core/lesson`).
 - The tiles never reflow once shown: their row keeps its height until the opt-in and the subject are known (the
   subject at most 1 s), and `Друзья` stays in place, disabled, while the friends load and when nobody is on the

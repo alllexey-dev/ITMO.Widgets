@@ -46,6 +46,8 @@
     <string name="schedule_sheet_subject">Subject</string>
     <string name="schedule_sheet_changes">Changes</string>
     <string name="schedule_sheet_note">Note</string>
+    <string name="schedule_sheet_copy_link">Copy meeting link</string>
+    <string name="schedule_sheet_link_copied">Link copied</string>
     <string name="schedule_sheet_password">Password: %1$s</string>
     <string name="schedule_sheet_teacher">Teacher</string>
     <string name="schedule_sheet_friends_title">Friends in this class</string>

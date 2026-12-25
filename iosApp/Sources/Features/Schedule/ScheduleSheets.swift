@@ -36,6 +36,10 @@ struct LessonSheet: View {
                             if !opened { messages.say("link_open_failed") }
                         }
                     },
+                    copyLink: { url in
+                        ItmoPasteboard.copy(url, secret: false)
+                        messages.say("schedule_sheet_link_copied")
+                    },
                     route: { route in
                         dismiss()
                         messages.opened(router.open(route))
@@ -60,13 +64,14 @@ struct LessonSheet: View {
 /// What the lesson sheet asks its host to do.
 struct LessonSheetViewActions {
     var video: (String) -> Void = { _ in }
+    var copyLink: (String) -> Void = { _ in }
     var route: (any AppRoute) -> Void = { _ in }
     var profile: (Int32) -> Void = { _ in }
     var sport: () -> Void = {}
 }
 
 /// The lesson sheet without the ViewModel: the status and the subject, the big room (or online) with the time and
-/// the address, the relevant actions, the change, the note, the teacher, the flow, the sport row and the friends.
+/// the address, the relevant actions, the change, the note, the meeting link to copy, the teacher, the flow, the sport row and the friends.
 /// While the actions may still change their row keeps its height, empty, so nothing below moves when they come.
 struct LessonSheetContent: View {
     let state: LessonSheetUiState
@@ -213,10 +218,18 @@ struct LessonSheetContent: View {
     }
 
     @ViewBuilder private var details: some View {
-        if state.note != nil || state.password != nil || state.teacher != nil || state.flow != nil || state.sport != nil {
+        if state.note != nil || state.meetingUrl != nil || state.password != nil || state.teacher != nil || state.flow != nil
+            || state.sport != nil {
             ItmoListGroup(inset: 68) {
                 if let note = state.note {
                     ItmoRow(title: note, subtitle: AppStrings.string("schedule_sheet_note"), symbol: .editNote)
+                }
+                if let url = state.meetingUrl {
+                    ItmoRow(
+                        title: AppStrings.string("schedule_sheet_copy_link"), symbol: .contentCopy,
+                        action: { actions.copyLink(url) }
+                    )
+                    .accessibilityIdentifier("lessonSheet.copyLink")
                 }
                 if let password = state.password {
                     ItmoRow(title: AppStrings.string("schedule_sheet_password", [password]), symbol: .videocam)

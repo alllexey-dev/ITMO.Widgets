@@ -32,4 +32,26 @@ class LocationTitlesTest {
         assertEquals(UiText.Res(CoreStrings.schedule_room_assembly_hall), roomShortTitle("Актовый зал"))
         assertEquals(UiText.Dynamic("Спортзал"), roomShortTitle("Спортзал"))
     }
+
+    @Test
+    fun aRoomKeepsTheLetterAndThePartThatTellItFromItsNeighbours() {
+        mapOf(
+            "1122а" to "1122а",
+            "Ауд. 1122а" to "1122а",
+            "1003А (усл)" to "1003А",
+            "1016a" to "1016a",
+            "1120б/3" to "1120б/3",
+            "1220/12" to "1220/12",
+            "1215-1" to "1215-1",
+            "Lemon Classroom (1419)" to "1419",
+        ).forEach { (raw, title) -> assertEquals(UiText.Dynamic(title), roomShortTitle(raw), raw) }
+    }
+
+    @Test
+    fun aWordOrAnotherRoomAfterTheNumberIsNotPartOfIt() {
+        listOf("1506ауд", "1506 а", "1506-1508", "1506/1508", "1506, 1508").forEach {
+            assertEquals(UiText.Dynamic("1506"), roomShortTitle(it), it)
+        }
+        assertEquals(null, roomNumber("Спортзал"))
+    }
 }

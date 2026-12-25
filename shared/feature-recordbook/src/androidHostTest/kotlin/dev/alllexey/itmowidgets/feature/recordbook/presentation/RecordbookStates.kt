@@ -17,7 +17,7 @@ val RecordbookUiState.attentionIds: List<Long>
         ?.rows?.map { it.id }.orEmpty()
 
 val RecordbookUiState.selectedSemester: Int?
-    get() = periods?.groups?.flatMap { it.options }?.singleOrNull { it.selected }?.semester
+    get() = periods?.options?.singleOrNull { it.selected }?.semester
 
 /** The points text of a row, or null for another value. */
 val RecordbookRow.points: String? get() = (value as? RecordbookValue.Points)?.text

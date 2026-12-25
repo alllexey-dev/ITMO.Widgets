@@ -52,6 +52,8 @@
     <string name="schedule_sheet_subject">Предмет</string>
     <string name="schedule_sheet_changes">Изменения</string>
     <string name="schedule_sheet_note">Примечание</string>
+    <string name="schedule_sheet_copy_link">Скопировать ссылку на встречу</string>
+    <string name="schedule_sheet_link_copied">Ссылка скопирована</string>
     <string name="schedule_sheet_password">Пароль: %1$s</string>
     <string name="schedule_sheet_teacher">Преподаватель</string>
     <string name="schedule_sheet_friends_title">Друзья на паре</string>

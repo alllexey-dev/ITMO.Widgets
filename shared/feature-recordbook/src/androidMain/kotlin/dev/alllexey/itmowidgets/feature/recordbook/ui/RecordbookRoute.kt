@@ -21,6 +21,7 @@ fun RecordbookRoute(title: String, actions: RecordbookActions, viewModel: Record
             onRefresh = { viewModel.refresh(RefreshMode.Pull) },
             onRetry = { viewModel.refresh(RefreshMode.Force) },
             onSelectPeriod = viewModel::selectPeriod,
+            onSelectProgram = viewModel::selectProgram,
             onHideOffer = viewModel::hideBarsOffer,
             onOpenSources = viewModel::openSources,
             onCloseSources = viewModel::closeSources,

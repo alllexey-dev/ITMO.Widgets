@@ -212,9 +212,16 @@ object RecordbookSamples {
     val Failed: RecordbookUiState = RecordbookUiState(body = RecordbookBody.Failed(AppError.Network, retrying = false))
     val Empty: RecordbookUiState = state(RecordbookBody.Empty)
 
+    /** After a transfer: My ITMO lists the old programme too, so a row over the list picks one. */
+    val TwoPrograms: RecordbookUiState get() {
+        val open = program.copy(name = "Системное и прикладное программное обеспечение")
+        val programs = listOf(RecordbookProgram(2, "Прикладная информатика", program.periods), open)
+        return state(list().body).copy(programs = RecordbookPresenter.programs(programs, RecordbookSelection(open, period)))
+    }
+
     private fun state(body: RecordbookBody) = RecordbookUiState(
         subtitle = RecordbookPresenter.subtitle(selection),
-        periods = RecordbookPresenter.periods(listOf(program), selection),
+        periods = RecordbookPresenter.periods(selection),
         body = body,
     )
 

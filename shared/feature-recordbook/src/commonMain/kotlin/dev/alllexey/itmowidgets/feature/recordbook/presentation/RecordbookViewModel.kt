@@ -11,6 +11,7 @@ import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsRecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookBarsMerge
+import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookProgramStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSessionWindow
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSportResolver
@@ -21,6 +22,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.StudyHalf
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.of
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.studyHalf
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookControl
+import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookPeriod
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookProgram
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.RecordbookSubject
 import dev.alllexey.itmowidgets.feature.recordbook.domain.sheets.SheetScore
@@ -47,12 +49,16 @@ class RecordbookViewModel(
     private val marks: MarkTrackingRepository,
     private val sheets: SheetScoresRepository,
     private val sessionLoader: SessionLessonsLoader,
+    private val programStore: RecordbookProgramStore,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RecordbookUiState())
     val uiState: StateFlow<RecordbookUiState> = _uiState.asStateFlow()
 
     private var programs: List<RecordbookProgram> = emptyList()
     private var selection: RecordbookSelection? = null
+
+    /** The programme chosen earlier for the current half-year; read with the preferences. */
+    private var chosenProgram: Long? = null
     private var body: Body = Body.Loading
     private var official: List<RecordbookSubject> = emptyList()
     private var barsData: RecordbookBarsData = RecordbookBarsData.Off
@@ -118,6 +124,18 @@ class RecordbookViewModel(
         load(silent = true)
     }
 
+    /** Opens the programme on its current half-year and remembers it: Зачётка opens with it from now on. */
+    fun selectProgram(programId: Long) {
+        val program = programs.firstOrNull { it.id == programId } ?: return
+        val period = openPeriod(program) ?: return
+        chosenProgram = program.id
+        viewModelScope.launch { programStore.put(program.id) }
+        if (selection?.program?.id == program.id) return
+        selection = RecordbookSelection(program, period)
+        sourcesKey = null
+        load(silent = true)
+    }
+
     /** The BARS sign-in finished: BARS is connected in the recordbook from now on and the list loads again. */
     fun barsSignedIn() {
         barsEnabled = true
@@ -157,7 +175,12 @@ class RecordbookViewModel(
             if (!preferencesLoaded) {
                 barsEnabled = barsPreference.isEnabled()
                 offerHidden = barsPreference.isOfferHidden()
+                if (chosenProgram == null) chosenProgram = programStore.get()
                 preferencesLoaded = true
+                if (body == Body.Loading) {
+                    seedFromCache()
+                    publish()
+                }
             }
             // Refresh the catalog as well: MyITMO's actual flag and available periods can change.
             when (val result = repository.getPrograms()) {
@@ -240,10 +263,14 @@ class RecordbookViewModel(
         publish()
     }
 
-    /** A fresh screen renders the last answers at once; the sport card waits for the refresh. */
+    /**
+     * A fresh screen renders the last answers at once; the sport card waits for the refresh. With several programmes
+     * it waits for the stored choice, or it would open the wrong one first.
+     */
     private fun seedFromCache() {
         val cachedPrograms = repository.cachedPrograms() ?: return
         programs = cachedPrograms
+        if (selection == null && !preferencesLoaded && programs.count { it.periods.isNotEmpty() } > 1) return
         val selected = selection?.let(::reselect) ?: defaultSelection() ?: return
         val subjects = repository.cachedSubjects(selected.program.id, selected.period.semester) ?: return
         selection = selected
@@ -261,7 +288,8 @@ class RecordbookViewModel(
         }
         _uiState.value = RecordbookUiState(
             subtitle = selected?.let(RecordbookPresenter::subtitle),
-            periods = selected?.let { RecordbookPresenter.periods(programs, it) },
+            periods = selected?.let(RecordbookPresenter::periods),
+            programs = selected?.let { RecordbookPresenter.programs(programs, it) },
             body = content,
         )
     }
@@ -319,11 +347,36 @@ class RecordbookViewModel(
             program.periods.firstOrNull { it.semester == old.period.semester }?.let { RecordbookSelection(program, it) }
         }
 
+    /**
+     * The programme the student chose, else the current half-year: of the programme My ITMO marks `actual`, else of the
+     * first. After a transfer the old programme may still list the half-year.
+     */
     private fun defaultSelection(): RecordbookSelection? {
-        val options = programs.flatMap { program -> program.periods.map { RecordbookSelection(program, it) } }
+        programs.firstOrNull { it.id == chosenProgram }?.let { chosen ->
+            openPeriod(chosen)?.let { return RecordbookSelection(chosen, it) }
+        }
+        val current = currentOptions()
+        return current.firstOrNull { it.period.actual }
+            ?: current.firstOrNull()
+            ?: options().firstOrNull { it.period.actual }
+            ?: options().minByOrNull { it.period.semester }
+    }
+
+    /** Where a programme opens: the current half-year, else the `actual` period, else the last one before today. */
+    private fun openPeriod(program: RecordbookProgram): RecordbookPeriod? {
+        val today = time.today()
+        val periods = program.periods.sortedBy { it.semester }
+        return periods.firstOrNull { it.studyHalf() == StudyHalf.of(today) }
+            ?: periods.firstOrNull { it.actual }
+            ?: periods.lastOrNull { period -> period.studyHalf()?.let { it.firstDay <= today } == true }
+            ?: periods.firstOrNull()
+    }
+
+    private fun options(): List<RecordbookSelection> =
+        programs.flatMap { program -> program.periods.map { RecordbookSelection(program, it) } }
+
+    private fun currentOptions(): List<RecordbookSelection> {
         val half = StudyHalf.of(time.today())
-        return options.firstOrNull { it.period.studyHalf() == half }
-            ?: options.firstOrNull { it.period.actual }
-            ?: options.minByOrNull { it.period.semester }
+        return options().filter { it.period.studyHalf() == half }
     }
 }

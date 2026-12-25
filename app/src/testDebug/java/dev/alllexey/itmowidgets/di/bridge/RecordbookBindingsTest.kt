@@ -6,6 +6,7 @@ import dev.alllexey.itmowidgets.app.ItmoWidgetsApplication
 import dev.alllexey.itmowidgets.core.session.SessionDataCleaner
 import dev.alllexey.itmowidgets.feature.auth.data.SessionDataCleaners
 import dev.alllexey.itmowidgets.feature.recordbook.data.BarsPreferenceRepositoryImpl
+import dev.alllexey.itmowidgets.feature.recordbook.data.DataStoreRecordbookProgramStore
 import dev.alllexey.itmowidgets.feature.recordbook.data.DataStoreSubjectBindingStore
 import dev.alllexey.itmowidgets.feature.recordbook.data.RecordbookRepositoryImpl
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsRecordbookRepositoryImpl
@@ -46,7 +47,7 @@ class RecordbookBindingsTest {
     }
 
     @Test
-    fun `sign-out reaches each of the six recordbook cleaners once`() {
+    fun `sign-out reaches each of the seven recordbook cleaners once`() {
         bootApplication()
         val koin = GlobalContext.get()
         val cleaners = koin.get<SessionDataCleaners>().current()
@@ -57,7 +58,8 @@ class RecordbookBindingsTest {
         assertEquals(1, cleaners.count { it === koin.get<DataStoreSubjectBindingStore>() })
         assertEquals(1, cleaners.count { it === koin.get<MarkTrackingRepositoryImpl>() })
         assertEquals(1, cleaners.count { it === koin.get<SheetScoresRepositoryImpl>() })
-        assertEquals(6, cleaners.count(::isRecordbookCleaner))
+        assertEquals(1, cleaners.count { it === koin.get<DataStoreRecordbookProgramStore>() })
+        assertEquals(7, cleaners.count(::isRecordbookCleaner))
     }
 
     private fun isRecordbookCleaner(cleaner: SessionDataCleaner): Boolean =

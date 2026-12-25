@@ -10,7 +10,7 @@ import dev.alllexey.itmowidgets.core.text.UiText
  * The lesson sheet (`Лист пары`, docs/features/schedule.md): [over] `Практика, ср, 9 сентября` with the [status] pill,
  * the [subject], the big [room] (or `Онлайн` when [online]) with the [time] `10:00–11:30, 90 мин` and the building's
  * full [address]; the relevant [actions] ([actionsPending] while they may still change, the row keeps its place);
- * then the [changes], the [note] and the meeting [password], the [teacher],
+ * then the [changes], the [note], the [meetingUrl] to copy and the meeting [password], the [teacher],
  * the [flow], the [sport] row and the [friends] on the lesson.
  */
 data class LessonSheetUiState(
@@ -25,6 +25,7 @@ data class LessonSheetUiState(
     val actionsPending: Boolean,
     val changes: LessonSheetChanges?,
     val note: String?,
+    val meetingUrl: String?,
     val password: String?,
     val teacher: LessonTeacher?,
     val flow: String?,

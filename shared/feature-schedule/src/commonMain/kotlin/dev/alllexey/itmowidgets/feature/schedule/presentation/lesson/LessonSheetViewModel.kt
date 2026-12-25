@@ -184,6 +184,7 @@ class LessonSheetViewModel(
                 )
             },
             note = sheet.note,
+            meetingUrl = lesson?.zoomUrl,
             password = lesson?.zoomPassword,
             teacher = teacher,
             flow = lesson?.flowName,

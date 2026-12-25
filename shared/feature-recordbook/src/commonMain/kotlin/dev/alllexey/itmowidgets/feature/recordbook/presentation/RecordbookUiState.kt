@@ -15,20 +15,25 @@ enum class RecordbookTone { NEUTRAL, PRIMARY, OK, WARN, BAD }
 enum class RecordbookSource { BARS, MY_ITMO, SHEET, SPORT }
 
 /**
- * Зачётка on both platforms (docs/features/recordbook.md). The root header shows [subtitle] (`2 курс, 2025/2026`) and
- * the [periods] action (`3 семестр`) once the catalog is known; [body] is the list.
+ * Зачётка on both platforms (docs/features/recordbook.md). The root header shows [subtitle] (`2 курс, 2025/2026`) and the
+ * [periods] action (`3 семестр`) once the catalog is known; [programs] is the row over the list that picks a programme,
+ * null while My ITMO lists only one; [body] is the list.
  */
 data class RecordbookUiState(
     val subtitle: UiText? = null,
     val periods: RecordbookPeriods? = null,
+    val programs: RecordbookPrograms? = null,
     val body: RecordbookBody = RecordbookBody.Loading,
 )
 
-/** The header's period action: [label] is the chosen one, [groups] the menu, one group per programme. */
-data class RecordbookPeriods(val label: UiText, val groups: List<RecordbookPeriodGroup>)
+/** The programmes to pick from: [name] is the open one's. */
+data class RecordbookPrograms(val name: UiText, val options: List<RecordbookProgramOption>)
 
-/** The periods of one programme; [program] is named only when there are several. */
-data class RecordbookPeriodGroup(val program: String?, val options: List<RecordbookPeriodOption>)
+/** A programme over its study [years] (`2024/2025 – 2026/2027`), which tell two of the same name apart. */
+data class RecordbookProgramOption(val id: Long, val name: UiText, val years: String, val selected: Boolean)
+
+/** The header's period action: [label] is the chosen one, [options] the periods of the open programme, newest first. */
+data class RecordbookPeriods(val label: UiText, val options: List<RecordbookPeriodOption>)
 
 /** `3 семестр` over `2 курс, 2025/2026`. */
 data class RecordbookPeriodOption(

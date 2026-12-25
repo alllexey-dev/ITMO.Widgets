@@ -60,11 +60,13 @@ import dev.alllexey.itmowidgets.shared.compose.strings.Res
 import dev.alllexey.itmowidgets.shared.compose.strings.common_close
 import dev.alllexey.itmowidgets.shared.compose.strings.schedule_lesson_details_flow
 import dev.alllexey.itmowidgets.shared.compose.strings.schedule_sheet_changes
+import dev.alllexey.itmowidgets.shared.compose.strings.schedule_sheet_copy_link
 import dev.alllexey.itmowidgets.shared.compose.strings.schedule_sheet_friends_title
 import dev.alllexey.itmowidgets.shared.compose.strings.schedule_sheet_note
 import dev.alllexey.itmowidgets.shared.compose.strings.schedule_sheet_online
 import dev.alllexey.itmowidgets.shared.compose.strings.schedule_sheet_password
 import dev.alllexey.itmowidgets.shared.designsystem.ic_arrow_forward
+import dev.alllexey.itmowidgets.shared.designsystem.ic_content_copy
 import dev.alllexey.itmowidgets.shared.designsystem.ic_edit_note
 import dev.alllexey.itmowidgets.shared.designsystem.ic_group
 import dev.alllexey.itmowidgets.shared.designsystem.ic_key
@@ -81,6 +83,7 @@ import dev.alllexey.itmowidgets.shared.designsystem.Res as KitRes
 /** Test tags of [LessonSheetContent]. */
 object LessonSheetTestTags {
     const val ROOM = "lesson_sheet:room"
+    const val COPY_LINK = "lesson_sheet:copy_link"
     const val TEACHER = "lesson_sheet:teacher"
     const val SPORT = "lesson_sheet:sport"
     const val FRIENDS = "lesson_sheet:friends"
@@ -93,6 +96,7 @@ object LessonSheetTestTags {
 /** Where the lesson sheet leads; the host closes the sheet before a screen opens in its place. */
 data class LessonSheetActions(
     val onVideo: (url: String) -> Unit = {},
+    val onCopyLink: (url: String) -> Unit = {},
     val onRoute: (AppRoute) -> Unit = {},
     val onProfile: (isu: Int) -> Unit = {},
     val onSport: () -> Unit = {},
@@ -109,7 +113,7 @@ fun LessonSheetRoute(viewModel: LessonSheetViewModel, actions: LessonSheetAction
 /**
  * `Лист пары` (docs/features/schedule.md): the lesson's type and day with its status, the subject, the room big with
  * the time and the building's address (`Онлайн` for an online lesson), the relevant actions (Видео, Друзья, Ссылки,
- * Предмет), then the change `было → стало`, the note, the teacher with the tone of the reviews in words, the flow, the
+ * Предмет), then the change `было → стало`, the note, the meeting link to copy, the teacher with the tone of the reviews in words, the flow, the
  * sport queue as a row to Спорт and the friends on the lesson. Stateless.
  *
  * The bottom margin belongs to the last section, so `Друзья` scrolls the friends into view together with it.
@@ -317,12 +321,23 @@ private fun Changes(changes: LessonSheetChanges) {
 
 @Composable
 private fun Details(state: LessonSheetUiState, actions: LessonSheetActions) {
-    val hasRows = state.note != null || state.password != null || state.teacher != null || state.flow != null || state.sport != null
+    val hasRows = state.note != null || state.meetingUrl != null || state.password != null || state.teacher != null ||
+        state.flow != null || state.sport != null
     if (!hasRows) return
     ListGroup {
         state.note?.let { note ->
             item {
                 ListRow(note, subtitle = stringResource(Res.string.schedule_sheet_note), icon = painterResource(KitRes.drawable.ic_edit_note))
+            }
+        }
+        state.meetingUrl?.let { url ->
+            item {
+                ListRow(
+                    stringResource(Res.string.schedule_sheet_copy_link),
+                    Modifier.testTag(LessonSheetTestTags.COPY_LINK),
+                    icon = painterResource(KitRes.drawable.ic_content_copy),
+                    onClick = { actions.onCopyLink(url) },
+                )
             }
         }
         state.password?.let { password ->
