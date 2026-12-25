@@ -30,6 +30,12 @@ internal class RecordbookScreenSemesterPreview {
     fun RecordbookScreen() = RecordbookPreview(RecordbookSamples.list("mid", "on"))
 }
 
+internal class RecordbookScreenTwoProgramsPreview {
+    @Preview(name = "two-programs")
+    @Composable
+    fun RecordbookScreen() = RecordbookPreview(RecordbookSamples.TwoPrograms)
+}
+
 internal class RecordbookScreenWithoutBarsPreview {
     @Preview(name = "bars-off")
     @Composable

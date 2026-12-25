@@ -152,6 +152,7 @@
     <string name="subject_link_lms">LMS</string>
     <string name="recordbook_subtitle">Year %1$d, %2$s</string>
     <string name="recordbook_period_label">Semester</string>
+    <string name="recordbook_program_label">Programme</string>
     <string name="recordbook_session_title">Exam session</string>
     <string name="recordbook_session_passed">Passed %1$d</string>
     <string name="recordbook_session_of">of %1$d</string>

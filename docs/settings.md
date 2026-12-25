@@ -443,7 +443,8 @@ The `Спорт` group of «Разделы»:
 
 BARS in the recordbook is not a settings category: `recordbook_bars`, off by
 default, cleared on sign-out, is switched by `Подключить` in Зачётка
-([recordbook](features/recordbook.md#bars)).
+([recordbook](features/recordbook.md#bars)). The programme chosen in Зачётка
+(`recordbook_program`) is not a setting either.
 
 ## Maps
 

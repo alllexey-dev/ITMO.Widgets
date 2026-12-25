@@ -27,9 +27,11 @@ import dev.alllexey.itmowidgets.core.demo.DemoStudy
 import dev.alllexey.itmowidgets.core.navigation.AppRoute
 import dev.alllexey.itmowidgets.core.navigation.AppRoutes
 import dev.alllexey.itmowidgets.core.navigation.AppTab
+import dev.alllexey.itmowidgets.core.navigation.EntryRoute
 import dev.alllexey.itmowidgets.core.navigation.RecordbookSubjectArgs
 import dev.alllexey.itmowidgets.core.navigation.ShellSurface
 import dev.alllexey.itmowidgets.core.navigation.SubjectLinksArgs
+import dev.alllexey.itmowidgets.core.navigation.TabRequest
 import dev.alllexey.itmowidgets.core.resources.ResourceScope
 import dev.alllexey.itmowidgets.core.session.SessionRepository
 import dev.alllexey.itmowidgets.core.session.SessionState
@@ -46,6 +48,7 @@ import dev.alllexey.itmowidgets.testing.ShellProbe
 import dev.alllexey.itmowidgets.testing.TestGraph
 import dev.alllexey.itmowidgets.testing.TestSession
 import dev.alllexey.itmowidgets.testing.TestUi
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.runBlocking
@@ -128,8 +131,11 @@ class DemoModeFlowTest {
             open(scenario) { it.select(AppTab.SCHEDULE) }
             awaitShown(AppTab.SCHEDULE)
             shot(activity, "schedule")
-            // The feed jumps to today after its first frame; the lesson rows are placed once it lands.
-            eventually { scenario.onActivity(::openFirstLesson) }
+            // The demo has no lessons at the weekend, and a room booking there opens the map instead of the sheet.
+            val lessonDay = generateSequence(today) { it.plusDays(1) }.first { it.dayOfWeek < DayOfWeek.SATURDAY }
+            open(scenario) { it.apply(EntryRoute(AppTab.SCHEDULE, request = TabRequest.ScheduleDay(lessonDay.toString()))) }
+            // The feed jumps to the day after a frame; its lesson rows are placed once it lands.
+            eventually { scenario.onActivity { openFirstLesson(it, lessonDay) } }
             settle()
             eventually { assertNotNull("the lesson sheet is not shown", ShellProbe.current().floating) }
             Screenshots.capture(DIRECTORY, "lesson") { settle() }
@@ -256,13 +262,13 @@ class DemoModeFlowTest {
         Screenshots.capture(DIRECTORY, name) { settle() }
     }
 
-    /** The first placed lesson row opens its sheet by its semantics click. */
-    private fun openFirstLesson(activity: MainActivity) {
+    /** The first lesson of [day] opens its sheet by its semantics click. */
+    private fun openFirstLesson(activity: MainActivity, day: LocalDate) {
+        val tag = ScheduleFeedTestTags.lesson(day.toKotlinLocalDate(), 0)
         val row = activity.window.decorView.descendants().filter { it.isShown }.filterIsInstance<ViewRootForTest>()
             .flatMap { it.semanticsOwner.unmergedRootSemanticsNode.descendants() }
             .first { node ->
-                node.layoutInfo.isPlaced &&
-                    node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(ScheduleFeedTestTags.LESSON_PREFIX) == true
+                node.layoutInfo.isPlaced && node.config.getOrNull(SemanticsProperties.TestTag) == tag
             }
         checkNotNull(row.config[SemanticsActions.OnClick].action) { "the lesson row has no click" }.invoke()
     }

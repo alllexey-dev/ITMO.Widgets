@@ -154,6 +154,13 @@ class LessonSheetViewModelTest {
         assertNull(state.address)
         assertEquals("1234", state.password)
         assertEquals(listOf(LessonActionKind.VIDEO), state.actions.map { it.kind })
+        assertEquals("https://example.org/meet", state.meetingUrl)
+    }
+
+    @Test
+    fun aLessonWithoutAMeetingHasNoLinkToCopy() = runTest(main.dispatcher) {
+        assertNull(viewModel(AppRoutes.LessonDetails(LESSON)).uiState.first().meetingUrl)
+        assertNull(viewModel(AppRoutes.PendingSportDetails(QUEUE)).uiState.first().meetingUrl)
     }
 
     @Test

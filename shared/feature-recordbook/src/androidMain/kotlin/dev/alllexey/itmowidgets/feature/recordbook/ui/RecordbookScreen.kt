@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -69,6 +70,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookBarsNo
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookBody
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookNextExam
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookPeriods
+import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookPrograms
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookRow
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookSummary
 import dev.alllexey.itmowidgets.feature.recordbook.presentation.RecordbookTarget
@@ -88,6 +90,7 @@ import dev.alllexey.itmowidgets.shared.compose.strings.recordbook_bars_sign_in
 import dev.alllexey.itmowidgets.shared.compose.strings.recordbook_empty_description
 import dev.alllexey.itmowidgets.shared.compose.strings.recordbook_empty_title
 import dev.alllexey.itmowidgets.shared.compose.strings.recordbook_period_label
+import dev.alllexey.itmowidgets.shared.compose.strings.recordbook_program_label
 import dev.alllexey.itmowidgets.shared.compose.strings.recordbook_refresh_error
 import dev.alllexey.itmowidgets.shared.compose.strings.recordbook_score_pending
 import dev.alllexey.itmowidgets.shared.compose.strings.recordbook_session_title
@@ -122,6 +125,7 @@ object RecordbookTestTags {
     const val ERROR = "recordbook:error"
     const val EMPTY = "recordbook:empty"
     const val PERIOD = "recordbook:period"
+    const val PROGRAM = "recordbook:program"
     const val SUMMARY = "recordbook:summary"
     const val NEXT_EXAM = "recordbook:next_exam"
     const val BARS_OFFER = "recordbook:bars_offer"
@@ -142,6 +146,7 @@ data class RecordbookActions(
     val onRefresh: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onSelectPeriod: (programId: Long, semester: Int) -> Unit = { _, _ -> },
+    val onSelectProgram: (programId: Long) -> Unit = {},
     val onHideOffer: () -> Unit = {},
     val onOpenSources: (key: String) -> Unit = {},
     val onCloseSources: () -> Unit = {},
@@ -149,8 +154,8 @@ data class RecordbookActions(
 
 /**
  * Зачётка (docs/features/recordbook.md): the root header with [title], the period's subtitle and the period action,
- * one list: the session's hero near the end of the semester, then what needs action first and the rest, each number
- * over its quiet source. A source opens `Откуда баллы`. Stateless; [RecordbookRoute] feeds it.
+ * one list: the programme to pick when there are several, the session's hero near the end of the semester, then what
+ * needs action first and the rest, each number over its quiet source. A source opens `Откуда баллы`. Stateless; [RecordbookRoute] feeds it.
  */
 @Composable
 fun RecordbookScreen(
@@ -166,13 +171,13 @@ fun RecordbookScreen(
         subtitle = state.subtitle?.asString(),
         actions = { state.periods?.let { PeriodAction(it, actions.onSelectPeriod) } },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) { Body(state.body, actions, listState) }
+        Box(Modifier.fillMaxSize().padding(padding)) { Body(state.body, state.programs, actions, listState) }
     }
     val sources = (state.body as? RecordbookBody.Content)?.sources
     if (sources != null) RecordbookSourcesSheet(sources, actions)
 }
 
-/** `3 семестр ▾` and its menu: the periods of each programme, newest first, the chosen one checked. */
+/** `3 семестр ▾` and its menu: the periods of the open programme, newest first, the chosen one checked. */
 @Composable
 private fun PeriodAction(periods: RecordbookPeriods, onSelect: (Long, Int) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
@@ -184,9 +189,9 @@ private fun PeriodAction(periods: RecordbookPeriods, onSelect: (Long, Int) -> Un
         ItmoMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            groups = periods.groups.map { group ->
+            groups = listOf(
                 ItmoMenuGroup(
-                    group.options.map { option ->
+                    periods.options.map { option ->
                         ItmoMenuItem(
                             option.title.asString(),
                             { onSelect(option.programId, option.semester) },
@@ -194,15 +199,79 @@ private fun PeriodAction(periods: RecordbookPeriods, onSelect: (Long, Int) -> Un
                             selected = option.selected,
                         )
                     },
-                    label = group.program,
-                )
-            },
+                ),
+            ),
         )
     }
 }
 
+/**
+ * `Программная инженерия ▾`, the open programme of several, and the menu of them; the choice is remembered. A line of
+ * text, not a card: it stands over the list on every visit, and a long name needs the whole width.
+ */
 @Composable
-private fun Body(body: RecordbookBody, actions: RecordbookActions, listState: LazyListState) {
+private fun ProgramRow(programs: RecordbookPrograms, onSelect: (Long) -> Unit, modifier: Modifier = Modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                // No rounded clip: the text is flush with the cards' edge, so a clip would cut the corner glyphs.
+                .clickable(onClickLabel = stringResource(Res.string.recordbook_program_label), role = Role.DropdownList) {
+                    expanded = true
+                }
+                // The target takes 4 dp more above and below, from the gaps around the line.
+                .heightIn(min = 40.dp)
+                .testTag(RecordbookTestTags.PROGRAM),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                programs.name.asString(),
+                Modifier.weight(1f, fill = false),
+                color = ItmoTheme.colorScheme.primary,
+                style = ItmoTheme.typography.labelLarge,
+            )
+            Icon(
+                painterResource(KitRes.drawable.ic_arrow_drop_down),
+                contentDescription = null,
+                tint = ItmoTheme.colorScheme.primary,
+            )
+        }
+        ItmoMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            groups = listOf(
+                ItmoMenuGroup(
+                    programs.options.map { option ->
+                        ItmoMenuItem(option.name.asString(), { onSelect(option.id) }, supportingText = option.years, selected = option.selected)
+                    },
+                ),
+            ),
+        )
+    }
+}
+
+/** The programme row scrolls with the list; over a list that is empty, failed or loading it stands on its own. */
+@Composable
+private fun Body(body: RecordbookBody, programs: RecordbookPrograms?, actions: RecordbookActions, listState: LazyListState) {
+    if (body is RecordbookBody.Content) {
+        AppRefreshBox(body.refreshing, actions.onRefresh, Modifier.fillMaxSize()) { Content(body, programs, actions, listState) }
+        return
+    }
+    Column(Modifier.fillMaxSize()) {
+        if (programs != null) {
+            ProgramRow(
+                programs,
+                actions.onSelectProgram,
+                Modifier.padding(horizontal = ItmoTheme.spacing.screenMargin, vertical = ItmoTheme.spacing.related),
+            )
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) { ListState(body, actions) }
+    }
+}
+
+@Composable
+private fun ListState(body: RecordbookBody, actions: RecordbookActions) {
     when (body) {
         RecordbookBody.Loading -> Skeleton(SkeletonStyle.Cards, Modifier.testTag(RecordbookTestTags.LOADING))
         is RecordbookBody.Failed -> AppRefreshBox(body.retrying, actions.onRetry, Modifier.fillMaxSize()) {
@@ -222,14 +291,17 @@ private fun Body(body: RecordbookBody, actions: RecordbookActions, listState: La
             icon = painterResource(KitRes.drawable.ic_book_2),
             description = stringResource(Res.string.recordbook_empty_description),
         )
-        is RecordbookBody.Content -> AppRefreshBox(body.refreshing, actions.onRefresh, Modifier.fillMaxSize()) {
-            Content(body, actions, listState)
-        }
+        is RecordbookBody.Content -> Unit
     }
 }
 
 @Composable
-private fun Content(body: RecordbookBody.Content, actions: RecordbookActions, listState: LazyListState) {
+private fun Content(
+    body: RecordbookBody.Content,
+    programs: RecordbookPrograms?,
+    actions: RecordbookActions,
+    listState: LazyListState,
+) {
     LazyColumn(
         Modifier.fillMaxSize().testTag(RecordbookTestTags.LIST),
         state = listState,
@@ -241,6 +313,7 @@ private fun Content(body: RecordbookBody.Content, actions: RecordbookActions, li
         ),
         verticalArrangement = Arrangement.spacedBy(ItmoTheme.spacing.content),
     ) {
+        if (programs != null) item(key = "program") { ProgramRow(programs, actions.onSelectProgram) }
         body.refreshError?.let { error ->
             item(key = "refresh-error") {
                 ListGroupNote(stringResource(Res.string.recordbook_refresh_error, error.toUiText().asString()))

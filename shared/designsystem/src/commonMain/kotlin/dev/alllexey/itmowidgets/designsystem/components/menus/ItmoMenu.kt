@@ -41,7 +41,7 @@ data class ItmoMenuItem(
     val selected: Boolean = false,
 )
 
-/** The items of an [ItmoMenu] between two separators, under an optional [label] (a programme of the record book). */
+/** The items of an [ItmoMenu] between two separators, under an optional [label]. */
 @Immutable
 data class ItmoMenuGroup(val items: List<ItmoMenuItem>, val label: String? = null)
 

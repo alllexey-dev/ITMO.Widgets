@@ -46,6 +46,7 @@ import dev.alllexey.itmowidgets.core.today.TodayTodoSource
 import dev.alllexey.itmowidgets.feature.recordbook.FakeMarksScheduler
 import dev.alllexey.itmowidgets.feature.recordbook.RecordingMarksNotifier
 import dev.alllexey.itmowidgets.feature.recordbook.data.BarsPreferenceRepositoryImpl
+import dev.alllexey.itmowidgets.feature.recordbook.data.DataStoreRecordbookProgramStore
 import dev.alllexey.itmowidgets.feature.recordbook.data.DataStoreSubjectBindingStore
 import dev.alllexey.itmowidgets.feature.recordbook.data.RecordbookRepositoryImpl
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsClient
@@ -63,6 +64,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.data.sheets.PublicSheetClient
 import dev.alllexey.itmowidgets.feature.recordbook.data.sheets.SheetScoresRepositoryImpl
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsRecordbookRepository
+import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookProgramStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.SubjectBindingStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarkTrackingRepository
@@ -150,6 +152,7 @@ class RecordbookModuleTest {
         assertSame(koin.get<BarsMarkReader>(), koin.get<BarsMarkSource>())
         assertSame(koin.get<MarkTrackingRepositoryImpl>(), koin.get<MarkTrackingRepository>())
         assertSame(koin.get<SheetScoresRepositoryImpl>(), koin.get<SheetScoresRepository>())
+        assertSame(koin.get<DataStoreRecordbookProgramStore>(), koin.get<RecordbookProgramStore>())
         assertSame(koin.get<DataStoreSubjectBindingStore>(), koin.get<SubjectBindingStore>())
         assertSame(koin.get<DefaultMarkTracking>(), koin.get<MarkTracking>())
         assertSame(koin.get<BarsMarksActivation>(), koin.get<BarsSessionListener>())
@@ -157,10 +160,11 @@ class RecordbookModuleTest {
     }
 
     @Test
-    fun theSixRecordbookStoresAreTheCleaners() {
+    fun theSevenRecordbookStoresAreTheCleaners() {
         val cleaners = koin.getAll<SessionDataCleaner>()
 
-        assertEquals(6, cleaners.size)
+        assertEquals(7, cleaners.size)
+        assertEquals(1, cleaners.count { it === koin.get<DataStoreRecordbookProgramStore>() })
         assertEquals(1, cleaners.count { it === koin.get<RecordbookRepositoryImpl>() })
         assertEquals(1, cleaners.count { it === koin.get<BarsRecordbookRepositoryImpl>() })
         assertEquals(1, cleaners.count { it === koin.get<BarsPreferenceRepositoryImpl>() })

@@ -4,6 +4,18 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
+## 2.4.2 — 2026-12-26
+
+- A room keeps its letter and its whole part everywhere: `1122а`, `1120б/3`, `1220/12`, `1215-1`. The widgets, Сегодня,
+  the lesson sheet, exams and schedule change notifications cut them to `1122`, `1120`, `1220/1` and `1215`, and
+  another room may have that number. `Год в ИТМО` counts such rooms apart
+  ([#906](https://github.com/alllexey-dev/ITMO.Widgets/issues/906)).
+- The sheet of a lesson with a meeting has `Скопировать ссылку на встречу`; `Видео` still opens it
+  ([#907](https://github.com/alllexey-dev/ITMO.Widgets/issues/907)).
+- Зачётка of a student with several programmes (a transfer, a master's degree after a bachelor's) has a row over the
+  list that picks one, and remembers it until sign-out. Before a choice it opens the one My ITMO marks as current
+  ([#908](https://github.com/alllexey-dev/ITMO.Widgets/issues/908)).
+
 ## 2.4.1 — 2026-12-25
 
 Android only; the iPhone app stays at 2.4.0.

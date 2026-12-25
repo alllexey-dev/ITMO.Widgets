@@ -5,6 +5,7 @@ import dev.alllexey.itmowidgets.core.result.AppResult
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsRecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsSubjectDetails
+import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookProgramStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.SubjectBindingStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.model.BarsJournalReference
@@ -78,6 +79,11 @@ class FakeBarsPreference(var enabled: Boolean = false, var offerHidden: Boolean 
         offerHidden = true
         return AppResult.Success(Unit)
     }
+}
+
+class FakeRecordbookProgramStore(var programId: Long? = null) : RecordbookProgramStore {
+    override suspend fun get() = programId
+    override suspend fun put(programId: Long) { this.programId = programId }
 }
 
 fun barsJournal(id: Long = 8L) = BarsJournalReference(id, "flow", "7", 2025, 2)

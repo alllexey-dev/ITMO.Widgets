@@ -961,6 +961,30 @@
         }
       }
     },
+    "schedule_sheet_copy_link" : {
+      "comment" : "Generated from strings_schedule.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy meeting link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать ссылку на встречу"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переписать ссылку на встрѣчу"
+          }
+        }
+      }
+    },
     "schedule_sheet_friends" : {
       "comment" : "Generated from strings_schedule.xml",
       "extractionState" : "manual",
@@ -1029,6 +1053,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сотоварищи на парѣ"
+          }
+        }
+      }
+    },
+    "schedule_sheet_link_copied" : {
+      "comment" : "Generated from strings_schedule.xml",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link copied"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка скопирована"
+          }
+        },
+        "ru-Cyrs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка переписана"
           }
         }
       }

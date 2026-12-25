@@ -10,6 +10,7 @@ import dev.alllexey.itmowidgets.core.storage.AppDirectories
 import dev.alllexey.itmowidgets.core.today.TodayTodoSource
 import dev.alllexey.itmowidgets.feature.recordbook.data.BarsPreferenceRepositoryImpl
 import dev.alllexey.itmowidgets.feature.recordbook.data.BarsSessionRepositoryImpl
+import dev.alllexey.itmowidgets.feature.recordbook.data.DataStoreRecordbookProgramStore
 import dev.alllexey.itmowidgets.feature.recordbook.data.DataStoreSubjectBindingStore
 import dev.alllexey.itmowidgets.feature.recordbook.data.RecordbookRepositoryImpl
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsBackgroundLogin
@@ -37,6 +38,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.data.today.BarsTodoSource
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsRecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsSessionRepository
+import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookProgramStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSportResolver
 import dev.alllexey.itmowidgets.feature.recordbook.domain.SubjectBindingStore
@@ -104,6 +106,9 @@ val recordbookModule = module {
     // (an open set that sign-out reads).
     singleOf(::RecordbookRepositoryImpl) { bind<RecordbookRepository>() }
     single<SessionDataCleaner>(named("recordbook")) { get<RecordbookRepositoryImpl>() }
+    // The chosen programme in `app_preferences` (`recordbook_program`).
+    singleOf(::DataStoreRecordbookProgramStore) { bind<RecordbookProgramStore>() }
+    single<SessionDataCleaner>(named("recordbook-program")) { get<DataStoreRecordbookProgramStore>() }
 
     // BARS: exactly one session store and one client (which builds the one library client) per process. Two of
     // either would mean two session locks and two writers of `bars_tokens.enc`.

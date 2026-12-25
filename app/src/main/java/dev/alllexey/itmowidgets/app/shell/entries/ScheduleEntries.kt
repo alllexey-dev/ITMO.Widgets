@@ -32,6 +32,7 @@ import dev.alllexey.itmowidgets.feature.schedule.presentation.feed.ScheduleFeedV
 import dev.alllexey.itmowidgets.feature.schedule.presentation.feed.SelectedUser
 import dev.alllexey.itmowidgets.feature.schedule.presentation.lesson.LessonSheetArgs
 import dev.alllexey.itmowidgets.feature.schedule.presentation.month.ScheduleMonthViewModel
+import dev.alllexey.itmowidgets.feature.schedule.ui.copyMeetingLink
 import dev.alllexey.itmowidgets.feature.schedule.ui.feed.ScheduleFeedHost
 import dev.alllexey.itmowidgets.feature.schedule.ui.feed.ScheduleFeedRequest
 import dev.alllexey.itmowidgets.feature.schedule.ui.feed.ScheduleFeedRoute
@@ -148,8 +149,8 @@ private fun SportDetailsRedirect.open(navigator: Nav3AppNavigator, target: Lesso
 }
 
 /**
- * The lesson sheet: the meeting link stays on this activity (a snackbar when nothing takes it); the subject, its links,
- * a person and Спорт open in the sheet's place.
+ * The lesson sheet: the meeting link stays on this activity (a snackbar when nothing takes it) or goes to the clipboard;
+ * the subject, its links, a person and Спорт open in the sheet's place.
  */
 @Composable
 private fun LessonSheetEntry(onClose: () -> Unit, navigator: Nav3AppNavigator) {
@@ -158,6 +159,9 @@ private fun LessonSheetEntry(onClose: () -> Unit, navigator: Nav3AppNavigator) {
     val actions = remember(view, platform, onClose, navigator) {
         LessonSheetActions(
             onVideo = { url -> if (!platform.openLink(url)) view.say(R.string.link_open_failed) },
+            onCopyLink = { url ->
+                view.context.copyMeetingLink(url) { Snackbar.make(view, it, Snackbar.LENGTH_SHORT).show() }
+            },
             onRoute = { route ->
                 onClose()
                 navigator.open(route)

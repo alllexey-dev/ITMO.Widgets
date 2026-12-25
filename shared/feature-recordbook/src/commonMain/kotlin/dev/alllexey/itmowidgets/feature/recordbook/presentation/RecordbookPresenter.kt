@@ -71,25 +71,42 @@ internal object RecordbookPresenter {
     fun subtitle(selection: RecordbookSelection): UiText =
         UiText.Res(RecordbookStrings.recordbook_subtitle, listOf(selection.period.course, selection.period.studyYear))
 
-    /** The header's action and its menu; a programme is named only when there are several. */
-    fun periods(programs: List<RecordbookProgram>, selection: RecordbookSelection): RecordbookPeriods =
+    /** The header's action and its menu. */
+    fun periods(selection: RecordbookSelection): RecordbookPeriods =
         RecordbookPeriods(
             label = semester(selection.period.semester),
-            groups = programs.filter { it.periods.isNotEmpty() }.map { program ->
-                RecordbookPeriodGroup(
-                    program = program.name.takeIf { programs.size > 1 },
-                    options = program.periods.sortedByDescending { it.semester }.map { period ->
-                        RecordbookPeriodOption(
-                            programId = program.id,
-                            semester = period.semester,
-                            title = semester(period.semester),
-                            detail = UiText.Res(RecordbookStrings.recordbook_subtitle, listOf(period.course, period.studyYear)),
-                            selected = program.id == selection.program.id && period.semester == selection.period.semester,
-                        )
-                    },
+            options = selection.program.periods.sortedByDescending { it.semester }.map { period ->
+                RecordbookPeriodOption(
+                    programId = selection.program.id,
+                    semester = period.semester,
+                    title = semester(period.semester),
+                    detail = UiText.Res(RecordbookStrings.recordbook_subtitle, listOf(period.course, period.studyYear)),
+                    selected = period.semester == selection.period.semester,
                 )
             },
         )
+
+    /** The programmes with periods, the newest first; null when there is nothing to pick. */
+    fun programs(programs: List<RecordbookProgram>, selection: RecordbookSelection): RecordbookPrograms? {
+        val listed = programs.filter { it.periods.isNotEmpty() }
+        if (listed.size < 2) return null
+        return RecordbookPrograms(
+            name = programName(selection.program),
+            options = listed.sortedByDescending { program -> program.periods.maxOf { it.studyYear } }.map { program ->
+                val first = program.periods.minOf { it.studyYear }
+                val last = program.periods.maxOf { it.studyYear }
+                RecordbookProgramOption(
+                    id = program.id,
+                    name = programName(program),
+                    years = if (first == last) first else "$first – $last",
+                    selected = program.id == selection.program.id,
+                )
+            },
+        )
+    }
+
+    private fun programName(program: RecordbookProgram): UiText =
+        if (program.name.isBlank()) UiText.Res(RecordbookStrings.recordbook_program_label) else UiText.Dynamic(program.name)
 
     /** One list: what needs action first, then the rest; the session's hero only while [RecordbookSessionWindow] is open. */
     fun content(input: RecordbookInput): RecordbookBody.Content {

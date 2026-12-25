@@ -17,6 +17,7 @@ import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsRecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsSubjectDetails
+import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookProgramStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookSportResolver
 import dev.alllexey.itmowidgets.feature.recordbook.domain.SubjectBindingStore
@@ -100,6 +101,7 @@ internal class RecordbookTestGraph(var barsEnabled: Boolean = false) {
             RecordbookViewModel(
                 repository, barsRepository, barsPreference, sportResolver, time, NoMarks, NoSheets,
                 SessionLessonsLoader(FakeSubjectLessonsGateway(), FakeScheduleRefreshGateway(), time),
+                NoProgramChoice,
             )
         }
         viewModel { params ->
@@ -116,6 +118,11 @@ internal class RecordbookTestGraph(var barsEnabled: Boolean = false) {
             )
         }
         viewModel { SheetScoresViewModel(get<SavedStateHandle>(), NoSheets, NoRules, FakeSubjectLinksRepository()) }
+    }
+
+    private object NoProgramChoice : RecordbookProgramStore {
+        override suspend fun get(): Long? = null
+        override suspend fun put(programId: Long) = Unit
     }
 
     private object NoMarks : MarkTrackingRepository {

@@ -160,6 +160,7 @@
     <!-- Зачётка (ux overhaul) -->
     <string name="recordbook_subtitle">%1$d курс, %2$s</string>
     <string name="recordbook_period_label">Семестр</string>
+    <string name="recordbook_program_label">Программа</string>
     <string name="recordbook_session_title">Сессия</string>
     <string name="recordbook_session_passed">Сдано %1$d</string>
     <string name="recordbook_session_of">из %1$d</string>

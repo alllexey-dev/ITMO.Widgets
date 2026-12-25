@@ -376,6 +376,7 @@ object ScheduleSamples {
         actions: List<LessonAction> = emptyList(),
         changes: LessonSheetChanges? = null,
         note: String? = null,
+        meetingUrl: String? = null,
         password: String? = null,
         teacher: LessonTeacher? = null,
         flow: String? = null,
@@ -383,7 +384,7 @@ object ScheduleSamples {
         friends: List<UserSummary> = emptyList(),
     ) = LessonSheetUiState(
         UiText.Dynamic(over), status, subject, room?.let(UiText::Dynamic), online, UiText.Dynamic(time), address, actions,
-        actionsPending = false, changes, note, password, teacher, flow, sport, friends,
+        actionsPending = false, changes, note, meetingUrl, password, teacher, flow, sport, friends,
     )
 
     private val subjectRoute = AppRoutes.TabRoot(AppTab.RECORDBOOK)
@@ -417,6 +418,7 @@ object ScheduleSamples {
         null,
         online = true,
         actions = listOf(LessonAction(LessonActionKind.VIDEO, UiText.Dynamic("Видео"), url = "https://example.org/meet")),
+        meetingUrl = "https://example.org/meet",
         password = "1234",
         teacher = LessonTeacher(Petrova, 100002, UiText.Dynamic("Преподаватель")),
     )

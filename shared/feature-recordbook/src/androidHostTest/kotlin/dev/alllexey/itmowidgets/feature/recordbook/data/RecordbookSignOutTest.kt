@@ -43,6 +43,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.di.recordbookModule
 import dev.alllexey.itmowidgets.feature.recordbook.directoriesAt
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsPreferenceRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.BarsRecordbookRepository
+import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookProgramStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.RecordbookRepository
 import dev.alllexey.itmowidgets.feature.recordbook.domain.SubjectBindingStore
 import dev.alllexey.itmowidgets.feature.recordbook.domain.marks.MarksNotifier
@@ -69,8 +70,8 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 
 /**
- * Sign-out runs every `SessionDataCleaner`: the module's six cleaners leave no MyITMO cache, no BARS controls, no BARS
- * session, no BARS switch, no subject binding and no marks or sheet files of the previous account.
+ * Sign-out runs every `SessionDataCleaner`: the module's seven cleaners leave no MyITMO cache, no BARS controls, no BARS
+ * session, no BARS switch, no chosen programme, no subject binding and no marks or sheet files of the previous account.
  */
 class RecordbookSignOutTest {
 
@@ -99,6 +100,9 @@ class RecordbookSignOutTest {
         assertNotNull(bars.cachedControls(journal))
         val bindings = koin.get<SubjectBindingStore>()
         bindings.put(DISCIPLINE, SUBJECT)
+        val program = koin.get<RecordbookProgramStore>()
+        program.put(PROGRAM)
+        assertEquals(PROGRAM, program.get())
         koin.get<MarksFileStore>().write(StoredMarks(owner = OWNER))
         koin.get<SheetScoresFileStore>().write(StoredSheetScores(owner = OWNER))
         val files = File(temporary.root, "files")
@@ -107,7 +111,8 @@ class RecordbookSignOutTest {
         val cleaners = koin.getAll<SessionDataCleaner>()
         cleaners.forEach { it.clearSessionData() }
 
-        assertEquals(6, cleaners.size)
+        assertEquals(7, cleaners.size)
+        assertNull(program.get())
         assertNull(bindings.get(DISCIPLINE))
         assertFalse(File(files, "marks").exists())
         assertFalse(File(files, "sheet_scores").exists())
@@ -189,6 +194,7 @@ class RecordbookSignOutTest {
         const val OWNER = 123
         const val DISCIPLINE = 1001L
         const val SUBJECT = 2001L
+        const val PROGRAM = 3001L
         val PERIOD = RecordbookPeriod(studyYear = "2026/2027", semester = 1, course = 1, actual = true)
     }
 }

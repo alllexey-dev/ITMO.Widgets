@@ -5,6 +5,7 @@ import dev.alllexey.itmoapi.myitmo.recordbook.RecordBookEntry
 import dev.alllexey.itmoapi.myitmo.schedule.Lesson
 import dev.alllexey.itmoapi.myitmo.schedule.Schedule
 import dev.alllexey.itmoapi.myitmo.sport.SportAttendance
+import dev.alllexey.itmowidgets.core.text.roomNumber
 import kotlin.math.round
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
@@ -43,7 +44,7 @@ private fun Lesson.toYearLesson(day: Int): YearLesson? {
     return YearLesson(
         day = day,
         building = if (room.isEmpty()) NO_BUILDING else buildingOf(building.orEmpty()),
-        room = ROOM.find(room)?.value.orEmpty(),
+        room = roomNumber(room).orEmpty(),
         subject = subject,
         teacher = teacherName?.trim()?.takeIf(String::isNotEmpty),
         kind = kind,
@@ -82,6 +83,5 @@ private const val NO_BUILDING = -1
 
 /** My ITMO's `work_type_id`: lecture, lab, practice, as the page numbers them. */
 private val KINDS = mapOf(1 to 0, 3 to 1, 2 to 2)
-private val ROOM = Regex("""\d{4}(?:/\d)?""")
 private const val PASSING_POINTS = 60.0
 private const val VISIT = "Посещение"

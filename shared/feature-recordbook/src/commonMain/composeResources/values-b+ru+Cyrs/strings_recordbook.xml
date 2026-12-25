@@ -125,6 +125,7 @@
     <string name="subject_lessons_all">Всѣ пары, %1$d</string>
     <string name="recordbook_subtitle">%1$d курсъ, %2$s</string>
     <string name="recordbook_period_label">Семестръ</string>
+    <string name="recordbook_program_label">Программа</string>
     <string name="recordbook_session_title">Сессія</string>
     <string name="recordbook_session_of">изъ %1$d</string>
     <string name="recordbook_session_average">Средній баллъ %1$s</string>

@@ -42,6 +42,8 @@
     <string name="schedule_sheet_subject">Предметъ</string>
     <string name="schedule_sheet_changes">Измѣненія</string>
     <string name="schedule_sheet_note">Примѣчаніе</string>
+    <string name="schedule_sheet_copy_link">Переписать ссылку на встрѣчу</string>
+    <string name="schedule_sheet_link_copied">Ссылка переписана</string>
     <string name="schedule_sheet_teacher">Наставникъ</string>
     <string name="schedule_sheet_friends_title">Сотоварищи на парѣ</string>
     <string name="schedule_sheet_queue_waiting">Запишемъ сами, когда освободится мѣсто</string>
