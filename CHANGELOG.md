@@ -4,6 +4,11 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
+## Unreleased
+
+- The bell preserves the original capitalization of BARS checkpoint names on Android and iOS. For example,
+  `ДОМАШНЕЕ ЗАДАНИЕ` no longer appears as `дОМАШНЕЕ ЗАДАНИЕ`.
+
 ## 2.4.2 — 2026-12-26
 
 - A room keeps its letter and its whole part everywhere: `1122а`, `1120б/3`, `1220/12`, `1215-1`. The widgets, Сегодня,
