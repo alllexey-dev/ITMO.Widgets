@@ -35,7 +35,8 @@ internal interface RecapBrowserListener {
 
 /**
  * The web view of the recap's page at [url]. It opens nothing but the page's own origin, hears messages only from it
- * and keeps no cookies; its cache is a profile apart from the app's other web views.
+ * and lives in a profile without cookies, apart from the app's other web views. A web view older than the profiles shows
+ * the page in the common one: the page keeps nothing there, and the cookies stay on for the sign-in pages.
  */
 @SuppressLint("SetJavaScriptEnabled")
 internal class RecapBrowser(context: Context, url: String, private val listener: RecapBrowserListener) {
@@ -44,8 +45,10 @@ internal class RecapBrowser(context: Context, url: String, private val listener:
     private var page: JavaScriptReplyProxy? = null
 
     val view: WebView = WebView(context).apply {
-        WebViewCompat.setProfile(this, PROFILE)
-        ProfileStore.getInstance().getProfile(PROFILE)?.cookieManager?.setAcceptCookie(false)
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+            WebViewCompat.setProfile(this, PROFILE)
+            ProfileStore.getInstance().getProfile(PROFILE)?.cookieManager?.setAcceptCookie(false)
+        }
         // Without a size of its own to match, the page's `vh` is zero.
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         setBackgroundColor(rgb(RecapParticles.NIGHT).toArgb())
@@ -126,9 +129,8 @@ internal class RecapBrowser(context: Context, url: String, private val listener:
             WebViewClient.ERROR_IO,
         )
 
-        /** The page needs a newer web view than the one that lacks these. */
+        /** Without messages the page cannot get the year; whether it can draw itself it says on its own. */
         fun isSupported(context: Context): Boolean = WebViewCompat.getCurrentWebViewPackage(context) != null &&
-            WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
-            WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
+            WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
     }
 }
