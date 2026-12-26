@@ -4,6 +4,13 @@ Reference documents in `docs/` describe the current state; this file records
 what changed and when. Unreleased entries describe local development, not a
 publication or deployment.
 
+## Unreleased
+
+- Android: `Год в ИТМО` opens on web views without profiles, such as the one of Huawei phones (Chromium 114), instead
+  of asking to update `Android System WebView`.
+- An engine too old for `Год в ИТМО` gets `Обновите приложение «Android System WebView»` and no longer
+  `Не удалось загрузить`.
+
 ## 2.4.2 — 2026-12-26
 
 - A room keeps its letter and its whole part everywhere: `1122а`, `1120б/3`, `1220/12`, `1215-1`. The widgets, Сегодня,

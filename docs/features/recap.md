@@ -131,7 +131,7 @@ cover over the shell, so the system's back swipe does not take the page's swipes
 | `SHOWN` | the page said `drawn` | the page |
 | `OFFLINE` | no connection | `Нет связи. Проверьте интернет.`, `Повторить` |
 | `FAILED` | the server, the year or the page failed | `Не удалось загрузить`, `Повторить` |
-| `OUTDATED` | the web view cannot draw the page or keep it apart | `Обновите приложение «Android System WebView»`, `Повторить` |
+| `OUTDATED` | the web view cannot draw the page or talk to it | `Обновите приложение «Android System WebView»`, `Повторить` |
 
 - `Повторить` makes a new web view. When the system kills the page's process the screen makes one itself, on the page
   where the student was, up to three times; then it is `FAILED`.
@@ -145,6 +145,10 @@ Android `ui/RecapBrowser.kt`, iOS `RecapBrowser.swift`; not the browser of the [
 
 - Its storage is its own: the profile `itmo-recap` on Android, a `WKWebsiteDataStore(forIdentifier:)` on iOS. Cookies
   are off, so it neither sees the sessions of the other web views nor keeps any.
+- An Android web view without profiles (Huawei stays at Chromium 114) shows the page in the common storage. The page
+  keeps nothing there. The cookies stay on, since the sign-in pages live on them.
+- How old an engine may be the page decides itself: without WebGL2 or `DecompressionStream("deflate-raw")` (Chromium
+  103) it says `old`. It says `broken` after that, so only the first `failed` of a load counts.
 - It opens nothing except the page's own origin, and the bridge answers only to the main frame of that origin
   (`WebViewCompat.addWebMessageListener` with the origin; on iOS `WKScriptMessage.frameInfo`).
 - The year goes to the page through the bridge, never in the address, a log or a file.

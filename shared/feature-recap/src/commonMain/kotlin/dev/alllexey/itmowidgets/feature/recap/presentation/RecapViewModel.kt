@@ -144,7 +144,8 @@ class RecapViewModel(
                 state.update { if (it.load == null) it else it.copy(phase = RecapPhase.SHOWN) }
             }
             RecapMessage.Ahead -> Unit
-            is RecapMessage.Failed -> fail(message.error)
+            // Only the first one names the reason; what follows comes from a page that has already stopped.
+            is RecapMessage.Failed -> if (state.value.load != null) fail(message.error)
             is RecapMessage.File -> {
                 mime = message.mime
                 answer(files.begin(message.name, message.size))

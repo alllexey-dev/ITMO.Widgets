@@ -102,6 +102,17 @@ class RecapViewModelTest {
         assertEquals(RecapUiState(RecapPhase.OFFLINE), viewModel.uiState.value)
     }
 
+    /** An old engine stops the page in the middle: it says why, then that it did not work out. */
+    @Test
+    fun theFirstReasonOfAFailedPageStays() = runTest(main.dispatcher) {
+        val viewModel = open()
+
+        viewModel.hear("""{"type":"failed","reason":"old"}""")
+        viewModel.hear("""{"type":"failed","reason":"broken"}""")
+
+        assertEquals(RecapUiState(RecapPhase.OUTDATED), viewModel.uiState.value)
+    }
+
     @Test
     fun aYearThatCannotBeCollectedSaysWhyAndIsAskedAgainOnRetry() = runTest(main.dispatcher) {
         harness.repository.answer = AppResult.Failure(AppError.Network)
