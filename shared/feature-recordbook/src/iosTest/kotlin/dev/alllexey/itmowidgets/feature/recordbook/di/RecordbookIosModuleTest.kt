@@ -349,6 +349,11 @@ class RecordbookIosModuleTest {
             completion(cookies)
         }
 
+        override fun setWebKitCookie(cookie: WebKitCookie, completion: () -> Unit) {
+            cookies += cookie
+            completion()
+        }
+
         override fun loadHiddenBarsPage(
             url: String,
             navigation: BarsWebNavigation,

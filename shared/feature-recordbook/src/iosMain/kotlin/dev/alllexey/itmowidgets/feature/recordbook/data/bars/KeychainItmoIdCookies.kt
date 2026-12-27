@@ -63,6 +63,20 @@ class KeychainItmoIdCookies(
         locked { write(copied, now) }
     }
 
+    /** The stored ITMO.ID sign-in ([IDENTITY]) as WebKit held it; null without one or when it expired. */
+    suspend fun identity(): WebKitCookie? {
+        val now = clock.now().toEpochMilliseconds()
+        val stored = locked { read() }.firstOrNull { it.name == IDENTITY && !it.isExpired(now) } ?: return null
+        return WebKitCookie(
+            name = stored.name,
+            value = stored.value,
+            domain = if (stored.hostOnly) stored.domain else ".${stored.domain}",
+            path = stored.path,
+            secure = stored.secure,
+            expiresAtEpochMillis = stored.expiresAt,
+        )
+    }
+
     private suspend fun <T> locked(block: () -> T): T = lock.withLock { withContext(dispatchers.io) { block() } }
 
     private fun read(): List<StoredCookie> {
@@ -122,8 +136,13 @@ class KeychainItmoIdCookies(
         /** The Keychain item (`SecureStore` name); never renamed, or every BARS user signs in to ITMO.ID again. */
         const val ITEM = "itmo_id_cookies"
 
+        /** The cookie that signs in at ITMO.ID; a session cookie unless `Запомнить меня` was ticked. */
+        const val IDENTITY = "KEYCLOAK_IDENTITY"
+
+        /** The one host whose cookies are kept. */
+        internal const val ITMO_ID_HOST = "id.itmo.ru"
+
         private const val VERSION = 1
-        private const val ITMO_ID_HOST = "id.itmo.ru"
 
         private val json = Json { ignoreUnknownKeys = true }
 

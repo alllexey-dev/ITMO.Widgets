@@ -67,7 +67,9 @@ cookie expires on its own.
 `ItmoServicesViewModel` reads the cookies of `https://id.itmo.ru/auth/realms/itmo/` through `ItmoIdCookies` and sets
 `signInNeeded` when there is no `KEYCLOAK_IDENTITY` (a failed read counts as none). It reads again each time the hub
 shows and after a sign-in. The demo is never asked. iOS reads the Keychain copy of the cookies that the sign-in
-leaves ([Wi-Fi](wifi.md)).
+leaves ([Wi-Fi](wifi.md)), and the browser puts the sign-in of that copy back into WebKit before its first page, since
+WebKit may have forgotten it with the last launch
+([ADR 0012](../adr/0012-bars-background-renewal.md#ios-restores-the-itmoid-session-after-a-restart)).
 
 ## Hub
 

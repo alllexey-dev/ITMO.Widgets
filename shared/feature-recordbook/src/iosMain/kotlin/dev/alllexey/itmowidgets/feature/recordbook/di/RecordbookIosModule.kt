@@ -16,6 +16,7 @@ import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsSilentLogin
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsWebHost
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.ItmoIdCookieExport
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.ItmoIdCookieExportOnSignIn
+import dev.alllexey.itmowidgets.feature.recordbook.data.bars.ItmoIdCookieRestore
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.KeychainItmoIdCookies
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.WebViewBarsSilentLogin
 import dev.alllexey.itmowidgets.feature.recordbook.data.marks.IosMarksNotifier
@@ -59,7 +60,8 @@ fun recordbookIosModule(host: BarsWebHost): Module = module {
     // recordbook binding.
     single { IsuWebClient(get(), get()) }
     single { ItmoIdCookieExport(host, get(), get(), get()) }
-    single<BarsSilentLogin> { WebViewBarsSilentLogin(host, get(), get(), get()) }
+    single { ItmoIdCookieRestore(host, host, get(), get(), get()) }
+    single<BarsSilentLogin> { WebViewBarsSilentLogin(host, get(), get(), get(), get()) }
     single(createdAtStart = true) {
         ItmoIdCookieExportOnSignIn(get(), get()).also { export ->
             export.launchIn(CoroutineScope(SupervisorJob() + get<AppDispatchers>().main))

@@ -205,6 +205,9 @@ the toolbar.
 
 - `Подключить`, `Войти` and the BARS reminder's tap open `BarsLoginSheet`; a completed sign-in calls
   `barsSignedIn()`.
+- WebKit forgets an ITMO.ID sign-in made without `Запомнить меня` when the app's process ends, so
+  `ItmoIdCookieRestore` puts it back from the Keychain before the hidden renewal and the sheet's first page (decision
+  [0012](../adr/0012-bars-background-renewal.md#ios-restores-the-itmoid-session-after-a-restart)).
 - `Откуда баллы` is `RecordbookSourcesSheet`, a content-height `ItmoSheet`.
 - The hero's next exam is a plain button under a divider; it opens the subject's page.
 - A subject opens [its page](subject-page.md#ios) only with valid arguments; Физкультура selects the sport tab.

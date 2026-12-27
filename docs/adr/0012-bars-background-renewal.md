@@ -80,3 +80,23 @@ exchange and accepts only a code for its own client); the system browser
 (a Custom Tab or `ASWebAuthenticationSession`) for both sign-ins (the app
 reads the My ITMO tokens from its own WebView, and the background renewal needs
 the cookies in the app's store).
+
+## iOS restores the ITMO.ID session after a restart
+
+**Amendment (2026-12-27).** Before a page that signs in with the ITMO.ID session loads in WebKit's default store
+(the hidden BARS renewal, the first page of `BarsLoginSheet`, the app's browser), `ItmoIdCookieRestore` puts
+`KEYCLOAK_IDENTITY` of the Keychain copy back if the store has none.
+
+- ITMO.ID sends `KEYCLOAK_IDENTITY` with a lifetime only when `Запомнить меня` was ticked; the box is off by default,
+  and VK ID and Yandex have none. Otherwise it is a session cookie, although the session itself lives on the server.
+- WebKit keeps session cookies only while the app's process lives. Android's `CookieManager` writes them to disk, so
+  Android was not affected.
+- So after a restart the first renewal on screen, at most 30 minutes after the last BARS answer, got the sign-in form
+  and reported an ended session. The copy that followed it then removed the sign-in from the Keychain as well, and
+  the background check, ISU and Wi-Fi lost it too.
+- Only `KEYCLOAK_IDENTITY` is restored: it alone signs in, and the long-lived cookies are still in WebKit.
+- After a restore WebKit's store is the truth again: an ended session, whose cookie ITMO.ID expires, leaves the
+  Keychain too, and a page that did not load leaves the copy as it was. Without a restore nothing is copied back.
+
+Rejected: ticking `Запомнить меня` for the user (a script on the official form, and no help for VK ID and Yandex);
+renewing on screen through the cookie replay only (the sign-in sheet and the app's browser would still ask to sign in).

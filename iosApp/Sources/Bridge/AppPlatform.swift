@@ -51,6 +51,10 @@ final class AppPlatform: NSObject, IosPlatform {
         WebKitCookies.all(completion: completion)
     }
 
+    func setWebKitCookie(cookie: WebKitCookie, completion: @escaping () -> Void) {
+        WebKitCookies.set(cookie, completion: completion)
+    }
+
     func loadHiddenBarsPage(
         url: String,
         navigation: BarsWebNavigation,
