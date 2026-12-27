@@ -6,11 +6,12 @@ import WebKit
 /// The BARS sign-in, Android's `BarsLoginActivity` as a sheet over the shared `BarsLoginViewModel`: the
 /// official BARS authorization page in a `WKWebView` on `WKWebsiteDataStore.default()`, where ITMO.ID's SSO session
 /// usually signs in at once. Only the exact HTTPS callback is consumed; its `state` is checked in Kotlin.
-/// A failed page or sign-in shows an error with a retry, which also clears WebKit's cookies so another ITMO.ID account
-/// can sign in, as on Android. The first page loads after the Keychain's ITMO.ID sign-in is back in WebKit
-/// (`ItmoIdCookieRestore`); leaving the sheet copies the ITMO.ID cookies to the Keychain (`ItmoIdCookieExport`).
-/// `onSignedIn` runs once the session is stored and the cookies are copied; the caller dismisses the sheet. ISU's
-/// screens open the same sign-in with `title` `auth_web_title` for the ITMO.ID cookies it leaves.
+/// A failed page or sign-in shows an error with a retry. After a refused sign-in it also clears WebKit's cookies, so
+/// another ITMO.ID account can sign in; after a network failure the ITMO.ID session stays, as on Android. The first
+/// page loads after the Keychain's ITMO.ID sign-in is back in WebKit (`ItmoIdCookieRestore`); leaving the sheet copies
+/// the ITMO.ID cookies to the Keychain (`ItmoIdCookieExport`). `onSignedIn` runs once the session is stored and the
+/// cookies are copied; the caller dismisses the sheet. ISU's screens open the same sign-in with `title`
+/// `auth_web_title` for the ITMO.ID cookies it leaves.
 struct BarsLoginSheet: View {
     @State private var model = ObservableViewModel<BarsLoginViewModel, BarsLoginUiState>(state: \.uiState) { store in
         guard let model = store.resolve(
@@ -90,13 +91,7 @@ struct BarsLoginSheet: View {
     }
 
     private func retry() {
-        model.viewModel.retry()
-        WKWebsiteDataStore.default().removeData(
-            ofTypes: [WKWebsiteDataTypeCookies],
-            modifiedSince: .distantPast
-        ) { [page] in
-            page.reload()
-        }
+        page.retry(model.viewModel)
     }
 
     private static func copyCookies() async {
@@ -127,6 +122,22 @@ final class BarsLoginPage {
     func reload() {
         failed = false
         generation += 1
+    }
+
+    /// Starts the sign-in over, on an empty cookie store only if the last account was refused.
+    func retry(_ viewModel: BarsLoginViewModel) {
+        let clearsCookies = viewModel.uiState.value.retryClearsCookies
+        viewModel.retry()
+        guard clearsCookies else {
+            reload()
+            return
+        }
+        WebKitCookies.dataStore().removeData(
+            ofTypes: [WKWebsiteDataTypeCookies],
+            modifiedSince: .distantPast
+        ) {
+            self.reload()
+        }
     }
 }
 
@@ -180,7 +191,7 @@ private final class BarsLoginBrowser: NSObject, WKNavigationDelegate {
     }
 
     /// Loads the sign-in page once per `BarsLoginPage.generation`, with the ViewModel's current `state`. The first one
-    /// waits for the ITMO.ID sign-in to be restored; a retry has just cleared the cookies on purpose.
+    /// waits for the ITMO.ID sign-in to be restored; a retry finds it still in WebKit or cleared on purpose.
     func loadIfNeeded() {
         guard loadedGeneration != page.generation, !viewModel.uiState.value.completing else { return }
         loadedGeneration = page.generation

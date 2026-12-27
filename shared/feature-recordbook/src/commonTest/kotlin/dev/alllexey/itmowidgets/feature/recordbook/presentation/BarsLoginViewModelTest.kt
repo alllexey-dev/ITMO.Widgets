@@ -73,6 +73,16 @@ class BarsLoginViewModelTest {
         assertNotEquals(initial, vm.loginUrl)
         assertNull(vm.uiState.value.error)
     }
+    @Test fun aRetryClearsTheCookiesOnlyAfterARefusedSignIn() = runTest(main.dispatcher) {
+        val clears = listOf(AppError.Network, AppError.Forbidden, AppError.Unauthorized).associateWith { error ->
+            val vm = BarsLoginViewModel(FakeBarsSessionRepository { AppResult.Failure(error) }, SavedStateHandle())
+            // A page that did not open never reaches the ViewModel.
+            assertFalse(vm.uiState.value.retryClearsCookies)
+            vm.complete("synthetic-callback"); advanceUntilIdle()
+            vm.uiState.value.retryClearsCookies
+        }
+        assertEquals(mapOf(AppError.Network to false, AppError.Forbidden to true, AppError.Unauthorized to true), clears)
+    }
 
     private class FakeBarsSessionRepository(
         private val completion: suspend (expectedState: String) -> AppResult<Unit>

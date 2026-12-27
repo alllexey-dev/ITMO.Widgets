@@ -172,6 +172,12 @@ Session:
 - Screens renew via `BarsWebSilentLogin`: the official OIDC URL in a hidden WebView, intercepting
   only the exact callback with a checked `state`; the library retries once on 401 through
   `BarsRenewal`. No JavaScript bridge, no localStorage reads.
+- A rendered ITMO.ID form ends the session (`null` of `BarsSilentLogin`, `Unauthorized`). A failed load, a
+  rejected certificate or 20 seconds without an answer is `Network`, an HTTP error `Unknown` (`BarsFailure`); neither
+  ends the session and the saved header stays.
+- `Повторить` of the interactive sign-in clears the web store's cookies, so that another account can sign in, only
+  after a refused sign-in (`BarsLoginUiState.retryClearsCookies`), not after a network failure or a page that did not
+  open.
 - The app's `BarsClient` binds the session to the current ISU, verifies `login`, serialises period
   selection and maps `MyItmoException`: `Auth` 401 -> `Unauthorized`, `Http` 403 and 423 ->
   `Forbidden`, `Http` 404 -> `NotFound`, `Network` -> `Network`, else retriable `Unknown`.

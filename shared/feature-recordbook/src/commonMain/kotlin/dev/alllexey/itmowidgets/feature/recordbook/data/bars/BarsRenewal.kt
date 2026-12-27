@@ -40,5 +40,8 @@ class BarsRenewal(
 /** Ends a cookie renewal without touching the saved header; [BarsClient.backgroundAccount] reports the end. */
 internal class BarsSessionEnded : RuntimeException()
 
-/** An [AppError] carried through the library; it never holds a URL, a code or a response body. */
-internal class BarsFailure(val error: AppError) : RuntimeException()
+/**
+ * An [AppError] carried through the library; it never holds a URL, a code or a response body. A [BarsSilentLogin]
+ * throws it for a renewal that failed while the ITMO.ID session may still be alive.
+ */
+class BarsFailure(val error: AppError) : RuntimeException()

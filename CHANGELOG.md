@@ -14,6 +14,9 @@ publication or deployment.
   of asking to update `Android System WebView`.
 - An engine too old for `Год в ИТМО` gets `Обновите приложение «Android System WebView»` and no longer
   `Не удалось загрузить`.
+- A slow or missing network during the BARS renewal shows `БАРС: не удалось загрузить` with `Повторить` in
+  Зачётка, no longer `БАРС: сессия истекла`. `Повторить` in the BARS sign-in keeps the ITMO.ID sign-in after a network
+  error and clears it only after a refused one, such as another account.
 
 ## 2.4.2 — 2026-12-26
 

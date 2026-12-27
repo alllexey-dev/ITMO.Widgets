@@ -49,6 +49,7 @@ import dev.alllexey.itmowidgets.core.work.RefreshStepLog
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsClient
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsSilentLogin
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsTokenStore
+import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsWebAnswer
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsWebHost
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsWebLoad
 import dev.alllexey.itmowidgets.feature.recordbook.data.bars.BarsWebNavigation
@@ -357,9 +358,9 @@ class RecordbookIosModuleTest {
         override fun loadHiddenBarsPage(
             url: String,
             navigation: BarsWebNavigation,
-            completion: (String?) -> Unit,
+            completion: (BarsWebAnswer) -> Unit,
         ): BarsWebLoad {
-            completion(null)
+            completion(BarsWebAnswer.SignInRequired)
             return object : BarsWebLoad {
                 override fun cancel() = Unit
             }

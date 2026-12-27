@@ -2,12 +2,14 @@ package dev.alllexey.itmowidgets.feature.recordbook.data.bars
 
 import dev.alllexey.itmoapi.bars.auth.BarsLogin
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
+import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.testing.InMemorySecureStore
 import dev.alllexey.itmowidgets.core.testing.RecordingAppLog
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -29,7 +31,7 @@ class WebViewBarsSilentLoginTest {
 
     @Test
     fun theExactCallbackWithTheSameStateYieldsTheCode() = runScenario { silentLogin ->
-        web.answer = { url -> "${login.configuration.redirectUri}?state=${state(url)}&code=synthetic-code" }
+        web.answer = { url -> callback(state(url)) }
 
         assertEquals("synthetic-code", silentLogin.authorizationCode("synthetic-state"))
         assertEquals(listOf(login.loginUrl("synthetic-state")), web.loads)
@@ -37,29 +39,38 @@ class WebViewBarsSilentLoginTest {
 
     @Test
     fun aCallbackWithAnotherStateIsRejected() = runScenario { silentLogin ->
-        web.answer = { "${login.configuration.redirectUri}?state=another-state&code=synthetic-code" }
+        web.answer = { callback("another-state") }
 
         assertNull(silentLogin.authorizationCode("synthetic-state"))
     }
 
     @Test
     fun aSignInFormOrAStoppedFlowYieldsNoCode() = runScenario { silentLogin ->
-        web.answer = { null }
+        web.answer = { BarsWebAnswer.SignInRequired }
 
         assertNull(silentLogin.authorizationCode("synthetic-state"))
     }
 
     @Test
-    fun aFlowThatDoesNotFinishInTimeIsCancelled() = runScenario { silentLogin ->
+    fun aPageThatFailedIsARetriableFailureNotAnEndedSession() = runScenario { silentLogin ->
+        for (error in listOf(AppError.Network, AppError.Unknown())) {
+            web.answer = { BarsWebAnswer.Failed(error) }
+
+            assertEquals(error, failure(silentLogin))
+        }
+    }
+
+    @Test
+    fun aFlowThatDoesNotFinishInTimeIsCancelledAsANetworkFailure() = runScenario { silentLogin ->
         web.answer = ScriptedWebView.NEVER
 
-        assertNull(silentLogin.authorizationCode("synthetic-state"))
+        assertEquals(AppError.Network, failure(silentLogin))
         assertEquals(1, web.cancels)
     }
 
     @Test
     fun everyRunCopiesTheCookiesItmoIdMayHaveReissued() = runScenario { silentLogin ->
-        web.answer = { null }
+        web.answer = { BarsWebAnswer.SignInRequired }
         web.cookies = listOf(WebKitCookie("KEYCLOAK_IDENTITY", "identity", "id.itmo.ru", "/", true, null))
 
         silentLogin.authorizationCode("synthetic-state")
@@ -84,9 +95,9 @@ class WebViewBarsSilentLoginTest {
     fun aRestoredSignInSurvivesAPageThatDidNotLoad() = runScenario { silentLogin ->
         signInWithoutRememberMe()
         web.restartApp()
-        web.answer = { null }
+        web.answer = { BarsWebAnswer.Failed(AppError.Network) }
 
-        assertNull(silentLogin.authorizationCode("synthetic-state"))
+        assertEquals(AppError.Network, failure(silentLogin))
         assertEquals(setOf("KEYCLOAK_IDENTITY=identity", "KEYCLOAK_SESSION=session"), keychainCookies())
     }
 
@@ -97,7 +108,7 @@ class WebViewBarsSilentLoginTest {
         web.answer = {
             // Keycloak expires the cookie of an ended session and shows the form.
             web.cookies = web.cookies.filter { it.name != KeychainItmoIdCookies.IDENTITY }
-            null
+            BarsWebAnswer.SignInRequired
         }
 
         assertNull(silentLogin.authorizationCode("synthetic-state"))
@@ -119,7 +130,7 @@ class WebViewBarsSilentLoginTest {
         signInWithoutRememberMe()
         web.restartApp()
         web.failReads = true
-        web.answer = { null }
+        web.answer = { BarsWebAnswer.SignInRequired }
 
         assertNull(silentLogin.authorizationCode("synthetic-state"))
         web.failReads = false
@@ -160,18 +171,24 @@ class WebViewBarsSilentLoginTest {
         WebKitCookie(KeychainItmoIdCookies.IDENTITY, value, "id.itmo.ru", ScriptedWebView.REALM, true, null)
 
     /** ITMO.ID: a code for a signed-in browser, the form for any other. */
-    private fun itmoId(url: String): String? =
-        "${login.configuration.redirectUri}?state=${state(url)}&code=synthetic-code"
-            .takeIf { web.cookies.any { it.name == KeychainItmoIdCookies.IDENTITY } }
+    private fun itmoId(url: String): BarsWebAnswer =
+        callback(state(url)).takeIf { web.cookies.any { it.name == KeychainItmoIdCookies.IDENTITY } }
+            ?: BarsWebAnswer.SignInRequired
+
+    private fun callback(state: String): BarsWebAnswer =
+        BarsWebAnswer.Callback("${login.configuration.redirectUri}?state=$state&code=synthetic-code")
+
+    private suspend fun failure(silentLogin: WebViewBarsSilentLogin): AppError =
+        assertFailsWith<BarsFailure> { silentLogin.authorizationCode("synthetic-state") }.error
 
     private suspend fun keychainCookies(): Set<String> =
         cookies.cookieHeader(login.loginUrl("next")).orEmpty().split("; ").toSet()
 
     private fun state(url: String): String = url.substringAfter("state=").substringBefore('&')
 
-    /** Answers each load at once with [answer]'s callback URL, or never for [NEVER]. */
+    /** Answers each load at once with [answer], or never for [NEVER]. */
     private class ScriptedWebView : HiddenBarsWebView, WebKitCookieSource, WebKitCookieTarget {
-        var answer: ((String) -> String?)? = null
+        var answer: ((String) -> BarsWebAnswer)? = null
         var cookies: List<WebKitCookie> = emptyList()
         val loads = mutableListOf<String>()
         var cancels = 0
@@ -185,7 +202,7 @@ class WebViewBarsSilentLoginTest {
         override fun loadHiddenBarsPage(
             url: String,
             navigation: BarsWebNavigation,
-            completion: (String?) -> Unit,
+            completion: (BarsWebAnswer) -> Unit,
         ): BarsWebLoad {
             loads += url
             answer.takeIf { it !== NEVER }?.let { completion(it(url)) }
@@ -208,7 +225,7 @@ class WebViewBarsSilentLoginTest {
 
         companion object {
             const val REALM = "/auth/realms/itmo/"
-            val NEVER: (String) -> String? = { null }
+            val NEVER: (String) -> BarsWebAnswer = { error("never answers") }
         }
     }
 }
