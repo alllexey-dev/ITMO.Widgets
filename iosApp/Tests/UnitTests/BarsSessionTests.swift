@@ -51,6 +51,33 @@ final class BarsSessionTests: XCTestCase {
         XCTAssertNil(elsewhere, "the copy goes to ITMO.ID only")
     }
 
+    /// WebKit forgets the session cookie of a sign-in without `Запомнить меня` with the app's process; a new store
+    /// stands for the next launch.
+    func testTheSignInWebKitForgotIsRestoredFromTheKeychain() async throws {
+        let relaunched = WKWebsiteDataStore.nonPersistent()
+        let previous = WebKitCookies.dataStore
+        defer { WebKitCookies.dataStore = previous }
+        WebKitCookies.dataStore = { relaunched }
+        try await graph(KeychainItmoIdCookies.self).replaceFromWebKit(cookies: [
+            WebKitCookie(name: "KEYCLOAK_IDENTITY", value: "synthetic-identity", domain: "id.itmo.ru",
+                         path: "/auth/realms/itmo/", secure: true, expiresAtEpochMillis: nil),
+        ])
+
+        let restored = await WebKitCookies.restoreItmoIdSession()
+
+        XCTAssertTrue(restored)
+        let cookies = await relaunched.httpCookieStore.allCookies()
+        let cookie = try XCTUnwrap(cookies.first)
+        XCTAssertEqual(cookies.count, 1)
+        XCTAssertEqual(cookie.name, "KEYCLOAK_IDENTITY")
+        XCTAssertEqual(cookie.value, "synthetic-identity")
+        XCTAssertEqual(cookie.domain, "id.itmo.ru")
+        XCTAssertEqual(cookie.path, "/auth/realms/itmo/")
+        XCTAssertTrue(cookie.isSecure)
+        XCTAssertTrue(cookie.isHTTPOnly)
+        XCTAssertTrue(cookie.isSessionOnly)
+    }
+
     func testACallbackWithAnotherStateIsRejected() async throws {
         let callback = "https://bars.itmo.ru/rest/login?state=another-state&code=synthetic-code"
 

@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- iOS: BARS no longer asks to sign in again after the app was restarted. ITMO.ID's sign-in without `Запомнить меня`, or
+  through VK ID or Yandex, was forgotten with the app's process, and the next BARS renewal, 30 minutes later, lost the
+  session. The app now restores it from the Keychain, for the sites of `Сервисы ИТМО` too. Whoever already lost the
+  session signs in once more.
 - Android: `Год в ИТМО` opens on web views without profiles, such as the one of Huawei phones (Chromium 114), instead
   of asking to update `Android System WebView`.
 - An engine too old for `Год в ИТМО` gets `Обновите приложение «Android System WebView»` and no longer

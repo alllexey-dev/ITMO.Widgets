@@ -212,8 +212,8 @@ scripts/ios/test.sh --cleanup                                  # delete this che
   `AppPlatform.removeWebsiteData`. UI tests launch a Debug build with
   `-itmoUITests` (`XCUIApplication.itmo`, `itmoSignedOut`), which makes that
   removal complete at once; Release builds ignore it.
-- Only the BARS cookie export test needs a WebKit store. It supplies its own
-  `WKWebsiteDataStore.nonPersistent()` to the app's export code, keeping the
+- Only the BARS cookie export and restore tests need a WebKit store. They supply their own
+  `WKWebsiteDataStore.nonPersistent()` to the app's code, keeping the
   real WebKit and Keychain round trip without reading a simulator login or
   waiting for WebKit to flush cookies to disk on a busy runner.
 - The first WebKit page on a cold CI simulator can take more than a minute.

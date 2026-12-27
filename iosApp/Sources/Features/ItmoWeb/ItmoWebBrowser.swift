@@ -205,11 +205,14 @@ final class ItmoWebBrowser: NSObject, WKNavigationDelegate, WKUIDelegate, WKDown
         ItmoWebTitle.of(pageTitle: pageTitle, host: pageURL?.host())
     }
 
-    /// Loads the start page the first time the screen shows.
+    /// Loads the start page the first time the screen shows, once the ITMO.ID sign-in is back in WebKit's store.
     func start() {
         guard !started else { return }
         started = true
-        reload()
+        Task {
+            _ = await WebKitCookies.restoreItmoIdSession()
+            reload()
+        }
     }
 
     /// `itmo_web_reload` and `common_retry`: the last trusted page again.

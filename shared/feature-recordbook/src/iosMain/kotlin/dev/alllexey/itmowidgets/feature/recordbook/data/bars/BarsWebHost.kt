@@ -7,13 +7,23 @@ import dev.alllexey.itmoapi.bars.auth.BarsLogin
  * and a hidden `WKWebView` on that store. The app's `IosPlatform` implements it once; Kotlin calls it on the main
  * thread.
  */
-interface BarsWebHost : WebKitCookieSource, HiddenBarsWebView
+interface BarsWebHost : WebKitCookieSource, WebKitCookieTarget, HiddenBarsWebView
 
 /** The cookies the app's WebViews hold. */
 fun interface WebKitCookieSource {
 
     /** Hands [completion] every cookie of `WKWebsiteDataStore.default()`; calls it once, on the main thread. */
     fun webKitCookies(completion: (List<WebKitCookie>) -> Unit)
+}
+
+/** Puts a cookie into the store of the app's WebViews. */
+fun interface WebKitCookieTarget {
+
+    /**
+     * Sets [cookie] in `WKWebsiteDataStore.default()` as an `HttpOnly`, `SameSite=None` cookie, which is how ITMO.ID
+     * sets [KeychainItmoIdCookies.IDENTITY]; calls [completion] once, on the main thread, when the store has it.
+     */
+    fun setWebKitCookie(cookie: WebKitCookie, completion: () -> Unit)
 }
 
 /** A `WKWebView` that is never shown, on `WKWebsiteDataStore.default()`: it signs in with the ITMO.ID session. */
