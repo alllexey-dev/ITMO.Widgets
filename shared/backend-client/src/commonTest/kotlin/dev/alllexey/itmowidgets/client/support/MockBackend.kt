@@ -21,7 +21,7 @@ const val TEST_BASE_URL = "https://backend.test"
 
 /** A [BackendHttp] and a [BackendClient] over one [MockEngine]; [requests] records what reached the engine. */
 class MockBackend(
-    tokens: AccessTokenSource = AccessTokenSource { null },
+    tokens: AccessTokenSource = AccessTokenSource { "test.token" },
     baseUrl: String = TEST_BASE_URL,
     version: ClientVersion? = null,
     client: ClientHeader? = null,
@@ -53,7 +53,8 @@ fun MockRequestHandleScope.html(status: HttpStatusCode, body: String): HttpRespo
 fun errorEnvelope(code: String): String =
     """{"success":false,"data":null,"error":{"message":"synthetic message","code":"$code"}}"""
 
-internal fun probeRoute(): BackendRoute = BackendRoute(HttpMethod.Get, listOf("api", "probe"))
+internal fun probeRoute(anonymous: Boolean = false): BackendRoute =
+    BackendRoute(HttpMethod.Get, listOf("api", "probe"), anonymous = anonymous)
 
 /** A synthetic DTO with an `init` invariant, standing in for the area models. */
 @Serializable

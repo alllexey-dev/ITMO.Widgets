@@ -14,7 +14,6 @@ import java.io.IOException
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,13 +45,14 @@ class BackendTokenSourceTest {
     }
 
     @Test
-    fun `no session or an expired one sends no Authorization header`() = runTest {
+    fun `no session or an expired one sends nothing`() = runTest {
         for (stored in listOf(null, session(accessExpiresIn = 0.minutes, refreshExpiresIn = 0.minutes))) {
-            val harness = Core2Harness(stored) { respondJson(contractFixture("http/users/myUserData.json")) }
+            val harness = Core2Harness(stored) { throw AssertionError("Backend called without a session") }
 
-            harness.client.users.myUserData()
+            val error = failure { harness.client.users.myUserData() }
 
-            assertNull(harness.requests.single().headers[HttpHeaders.Authorization])
+            assertEquals(AppError.Unauthorized, error.asAppError())
+            assertTrue(harness.requests.isEmpty())
         }
     }
 

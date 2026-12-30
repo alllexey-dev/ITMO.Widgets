@@ -69,7 +69,7 @@ interface UsersApi {
      * sign-in made right before it instead of the session's token; the caller signs out after it. An older sign-in or
      * a token without `auth_time` is 403 `recent_sign_in_required`, an account that does not exist (or never turned
      * the services on) 403 `not_enrolled`, a missing or invalid token [BackendException.Unauthorized]. A blank
-     * [accessToken] goes without a token and is that 401; the session's token is never sent instead.
+     * [accessToken] is that 401 without a request; the session's token is never sent instead.
      */
     @Throws(BackendException::class, CancellationException::class)
     suspend fun deleteMe(accessToken: String)

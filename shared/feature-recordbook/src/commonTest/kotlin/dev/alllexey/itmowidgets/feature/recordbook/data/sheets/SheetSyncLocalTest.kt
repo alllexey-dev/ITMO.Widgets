@@ -297,7 +297,7 @@ class SheetSyncLocalTest {
     }
 
     private fun exchangeOver(server: MockEngine): SheetSyncExchange = BackendSheetSyncExchange(
-        BackendClient("https://backend.invalid", AccessTokenSource { null }, server).sheetConnections,
+        BackendClient("https://backend.invalid", AccessTokenSource { "test.token" }, server).sheetConnections,
         demo, gate, AppDispatchers(dispatcher, dispatcher, dispatcher),
     )
 

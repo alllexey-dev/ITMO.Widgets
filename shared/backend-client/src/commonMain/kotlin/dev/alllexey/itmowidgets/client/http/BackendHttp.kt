@@ -62,6 +62,8 @@ internal class BackendHttp(
     /** The 2xx body text; any other status is thrown as its [BackendException]. */
     private suspend fun send(route: BackendRoute): String {
         val token = (if (route.bearer != null) route.bearer else transport { tokens.accessToken() })?.trim()?.takeIf(String::isNotEmpty)
+        // Backend can only answer 401. Hourly background work of a phone whose session ended would ask for ever.
+        if (token == null && !route.anonymous) throw BackendException.Unauthorized()
         val clientValue = clientHeader?.value()
         val languageValue = language?.invoke()?.trim()?.takeIf(String::isNotEmpty)
         val response = transport { execute(route, token, clientValue, languageValue) }

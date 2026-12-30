@@ -163,6 +163,10 @@ ITMO.Widgets (`ConnectionViewModel`):
   подключение`. Devices and pairing live in Профиль → `Устройства`
   ([connected clients](features/connections.md)). Turning the switch on sends
   `PUT /api/users/me/consent` first, which enrolls the account on Backend.
+  `BackendIdentitySync` sends it and repeats it on every launch until Backend
+  confirms it for the signed-in ISU. When Backend answers `not_enrolled` for an
+  ISU it confirmed before, the account was deleted elsewhere and the opt-in goes
+  off instead of creating it again.
 - `Что хранит сервер` opens a sheet (`ServicesStoredData`) that mirrors the
   Backend tables, with a link to the server code. Sheet settings appear here
   with their condition: only while an agent is connected, never the scores.

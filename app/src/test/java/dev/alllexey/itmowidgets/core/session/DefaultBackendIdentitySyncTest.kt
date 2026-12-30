@@ -4,8 +4,10 @@ import dev.alllexey.itmowidgets.core.network.Core2Harness
 import dev.alllexey.itmowidgets.core.network.Core2Harness.Companion.contractFixture
 import dev.alllexey.itmowidgets.core.network.Core2Harness.Companion.errorEnvelope
 import dev.alllexey.itmowidgets.core.network.Core2Harness.Companion.session
+import dev.alllexey.itmowidgets.core.storage.ServicesOptInPreferences
 import dev.alllexey.itmowidgets.core.testing.FakeBackendGate
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
+import dev.alllexey.itmowidgets.core.testing.InMemoryPreferencesDataStore
 import dev.alllexey.itmowidgets.core.testing.MainDispatcherRule
 import dev.alllexey.itmowidgets.core.testing.RecordingDiagnostics
 import dev.alllexey.itmowidgets.testkit.bodyText
@@ -29,6 +31,10 @@ class DefaultBackendIdentitySyncTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val diagnostics = RecordingDiagnostics()
+    private val optIn = ServicesOptInPreferences(InMemoryPreferencesDataStore())
+
+    /** The account of the session; without one (an unreadable id token) no consent can be told apart. */
+    private var isu: Int? = null
 
     @Test
     fun `publishes the stored id token through the users API`() = runTest {
@@ -110,6 +116,87 @@ class DefaultBackendIdentitySyncTest {
         assertEquals(1, retries)
     }
 
+    @Test
+    fun `the consent goes before the identity and only until Backend confirms it`() = runTest {
+        isu = 100001
+        optIn.setCustomServicesEnabled(true)
+        val harness = Core2Harness(session()) { respondJson(contractFixture("http/users/updateIdTokenData.json")) }
+
+        assertTrue(sync(harness))
+        assertTrue(sync(harness))
+
+        assertEquals(
+            listOf("/api/users/me/consent", "/api/users/me/id-token", "/api/users/me/id-token"),
+            harness.requests.map { it.url.encodedPath }
+        )
+        assertEquals(Json.parseToJsonElement("""{"version":1}"""), Json.parseToJsonElement(harness.requests.first().bodyText()))
+        assertTrue(optIn.isConsentConfirmed(100001))
+    }
+
+    @Test
+    fun `a lost consent is sent again by the next sync`() = runTest {
+        isu = 100001
+        optIn.setCustomServicesEnabled(true)
+        var down = true
+        val harness = Core2Harness(session()) {
+            if (down) respondJson(errorEnvelope("unavailable"), HttpStatusCode.ServiceUnavailable)
+            else respondJson(contractFixture("http/users/updateIdTokenData.json"))
+        }
+        var retries = 0
+
+        assertFalse(sync(harness, scheduleRetry = true, retry = { retries++ }))
+        down = false
+        assertTrue(sync(harness))
+
+        assertEquals(1, retries)
+        assertEquals(
+            listOf("/api/users/me/consent", "/api/users/me/consent", "/api/users/me/id-token"),
+            harness.requests.map { it.url.encodedPath }
+        )
+    }
+
+    @Test
+    fun `another account on the phone and a new choice consent anew`() = runTest {
+        isu = 100001
+        optIn.setCustomServicesEnabled(true)
+        optIn.confirmConsent(100001)
+        assertFalse(optIn.isConsentConfirmed(100002))
+
+        optIn.setCustomServicesEnabled(true)
+        assertFalse(optIn.isConsentConfirmed(100001))
+
+        optIn.setCustomServicesEnabled(false)
+        optIn.confirmConsent(100001)
+        assertFalse(optIn.isConsentConfirmed(100001))
+    }
+
+    @Test
+    fun `an account deleted elsewhere switches the services off and is not created again`() = runTest {
+        isu = 100001
+        optIn.setCustomServicesEnabled(true)
+        optIn.confirmConsent(100001)
+        var retries = 0
+        val harness = Core2Harness(session()) { respondJson(errorEnvelope("not_enrolled"), HttpStatusCode.Forbidden) }
+
+        assertTrue(sync(harness, scheduleRetry = true, retry = { retries++ }))
+
+        assertFalse(optIn.getCustomServicesEnabled())
+        assertEquals(listOf("/api/users/me/id-token"), harness.requests.map { it.url.encodedPath })
+        assertEquals(0, retries)
+    }
+
+    @Test
+    fun `another refusal keeps the services on`() = runTest {
+        isu = 100001
+        optIn.setCustomServicesEnabled(true)
+        optIn.confirmConsent(100001)
+        val harness = Core2Harness(session()) { respondJson(errorEnvelope("client_session"), HttpStatusCode.Forbidden) }
+
+        assertFalse(sync(harness))
+
+        assertTrue(optIn.getCustomServicesEnabled())
+    }
+
     /** `scheduleRetry = false` as the worker calls it: the retry itself is WorkManager's. */
     private suspend fun sync(
         harness: Core2Harness,
@@ -121,6 +208,10 @@ class DefaultBackendIdentitySyncTest {
         gate = gate,
         tokens = harness.myItmo.tokens,
         storage = harness.storage,
+        currentUser = object : CurrentUserProvider {
+            override suspend fun getCurrentUser() = isu?.let { CurrentUser(it, null, null) }
+        },
+        servicesOptIn = optIn,
         users = harness.client.users,
         diagnostics = diagnostics,
         demo = demo,

@@ -6,6 +6,9 @@ publication or deployment.
 
 ## Unreleased
 
+- A lost consent to the services no longer leaves the app connected on the phone and refused by the server: it is sent
+  again until the server confirms it. If the account was deleted elsewhere, the connection turns itself off.
+- After the ITMO.ID sign-in has expired, background work no longer calls the server without a sign-in every hour.
 - iOS: BARS no longer asks to sign in again after the app was restarted. ITMO.ID's sign-in without `Запомнить меня`, or
   through VK ID or Yandex, was forgotten with the app's process, and the next BARS renewal, 30 minutes later, lost the
   session. The app now restores it from the Keychain, for the sites of `Сервисы ИТМО` too. Whoever already lost the
