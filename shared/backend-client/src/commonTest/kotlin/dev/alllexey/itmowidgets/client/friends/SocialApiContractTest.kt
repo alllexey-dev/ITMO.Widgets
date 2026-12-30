@@ -32,7 +32,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 
 /**
  * Friendships, public profiles and lookup. A duplicate key keeps its last value; the routes are checked over the
@@ -49,7 +48,7 @@ class SocialApiContractTest {
         assertEquals(path, request.url.encodedPath)
         assertIs<OutgoingContent.NoContent>(request.body, path)
         assertEquals(emptyList(), request.url.parameters.names().toList(), path)
-        assertNull(request.headers[HttpHeaders.Authorization], path)
+        assertEquals("Bearer test.token", request.headers[HttpHeaders.Authorization], path)
     }
 
     @Test
@@ -151,7 +150,7 @@ class SocialApiContractTest {
         assertEquals("/api/users/lookup", request.url.encodedPath)
         assertJsonEquals("""{"isus":[123456,999999,123456]}""", assertIs<TextContent>(request.body).text)
         assertEquals(emptyList(), request.url.parameters.names().toList())
-        assertNull(request.headers[HttpHeaders.Authorization])
+        assertEquals("Bearer test.token", request.headers[HttpHeaders.Authorization])
     }
 
     @Test

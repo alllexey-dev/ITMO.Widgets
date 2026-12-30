@@ -10,7 +10,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -37,7 +36,7 @@ class LessonContextApiTest {
         assertEquals("/api/schedule/lessons/2147483648/friends", request.url.encodedPath)
         assertEquals("date=2026-09-08", request.url.encodedQuery)
         assertEquals(0L, request.body.contentLength ?: 0L)
-        assertNull(request.headers[HttpHeaders.Authorization])
+        assertEquals("Bearer test.token", request.headers[HttpHeaders.Authorization])
     }
 
     @Test

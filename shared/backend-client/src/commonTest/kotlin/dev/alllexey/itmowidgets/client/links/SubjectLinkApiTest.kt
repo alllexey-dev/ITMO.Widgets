@@ -19,7 +19,6 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.fail
 
 /**
@@ -112,7 +111,7 @@ class SubjectLinkApiTest {
         assertEquals(call.query, request.url.parameters.flattenEntries(), call.path)
         val expectedBody = call.body?.let { encodeBody(it) }
         assertEquals(expectedBody, request.bodyText()?.let(BackendJson::parseToJsonElement), call.path)
-        assertNull(request.headers[HttpHeaders.Authorization], call.path)
+        assertEquals("Bearer test.token", request.headers[HttpHeaders.Authorization], call.path)
     }
 
     private fun encodeBody(body: Any) = when (body) {

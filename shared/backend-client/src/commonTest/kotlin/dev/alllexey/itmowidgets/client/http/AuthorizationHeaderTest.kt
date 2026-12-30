@@ -11,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 /** The bearer token header, with the blank-token and per-request rules. */
@@ -27,21 +26,25 @@ class AuthorizationHeaderTest {
     }
 
     @Test
-    fun leavesRequestUnauthenticatedWhenNoTokenIsAvailable() = runSuspend {
-        val backend = MockBackend(tokens = { null })
+    fun anAnonymousRouteGoesWithoutATokenWhenThereIsNone() = runSuspend {
+        for (token in listOf(null, " \t ")) {
+            val backend = MockBackend(tokens = { token })
 
-        backend.http.callUnit(probeRoute())
+            backend.http.callUnit(probeRoute(anonymous = true))
 
-        assertNull(backend.lastRequest.headers[HttpHeaders.Authorization])
+            assertFalse(HttpHeaders.Authorization in backend.lastRequest.headers)
+        }
     }
 
     @Test
-    fun treatsBlankTokenAsNoToken() = runSuspend {
-        val backend = MockBackend(tokens = { " \t " })
+    fun nothingElseIsSentWithoutAToken() = runSuspend {
+        for (token in listOf(null, " \t ")) {
+            val backend = MockBackend(tokens = { token })
 
-        backend.http.callUnit(probeRoute())
+            assertFailsWith<BackendException.Unauthorized> { backend.http.callUnit(probeRoute()) }
 
-        assertFalse(HttpHeaders.Authorization in backend.lastRequest.headers)
+            assertEquals(0, backend.requests.size)
+        }
     }
 
     @Test

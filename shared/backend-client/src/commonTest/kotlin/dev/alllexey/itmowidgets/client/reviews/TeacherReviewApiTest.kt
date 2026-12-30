@@ -170,7 +170,7 @@ class TeacherReviewApiTest {
             body == null -> fail("${call.path} sent no body")
             else -> assertJsonEquals(call.body, body)
         }
-        assertNull(request.headers[HttpHeaders.Authorization], call.path)
+        assertEquals("Bearer test.token", request.headers[HttpHeaders.Authorization], call.path)
     }
 
     private fun HttpRequestData.bodyText(): String? = when (val content = body) {

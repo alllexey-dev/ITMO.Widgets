@@ -130,7 +130,7 @@ send them.
 
 | Header | Value | Source |
 |---|---|---|
-| `Authorization` | `Bearer <access token>`, absent without a token | `AccessTokenSource`, asked per request |
+| `Authorization` | `Bearer <access token>`; without a token only the public routes are sent, the others fail as 401 on the phone | `AccessTokenSource`, asked per request |
 | `X-App-Version` | `<versionName> (<build>); <platform>; <distribution>`, absent when `version` is `null` | `ClientVersion` |
 | `X-Client` | `kind=...; version=...; build=...; channel=...; source=...; commit=...; base=...; os=...; install=...`, absent when `client` is `null` | `ClientHeader` |
 | `Accept-Language` | the app's UI language (`ru`), so Backend's texts (scope titles) follow it; absent when `language` is `null` or blank | `language`, asked per request |

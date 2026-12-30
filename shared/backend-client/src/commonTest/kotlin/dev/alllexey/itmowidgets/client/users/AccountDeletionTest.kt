@@ -12,7 +12,6 @@ import io.ktor.http.HttpStatusCode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 
 /** `DELETE /api/users/me` ([UsersApi.deleteMe]) against Backend's answers. */
 class AccountDeletionTest {
@@ -37,14 +36,12 @@ class AccountDeletionTest {
     }
 
     @Test
-    fun aBlankTokenGoesWithoutOneAndIsUnauthorized() = runSuspend {
-        val backend = MockBackend(tokens = AccessTokenSource { "session.token" }) {
-            json(HttpStatusCode.Unauthorized, errorEnvelope("unauthorized"))
-        }
+    fun aBlankTokenIsUnauthorizedAndSendsNothing() = runSuspend {
+        val backend = MockBackend(tokens = AccessTokenSource { "session.token" })
 
         assertFailsWith<BackendException.Unauthorized> { backend.client.users.deleteMe(" ") }
 
-        assertNull(backend.lastRequest.headers[HttpHeaders.Authorization])
+        assertEquals(0, backend.requests.size)
     }
 
     @Test

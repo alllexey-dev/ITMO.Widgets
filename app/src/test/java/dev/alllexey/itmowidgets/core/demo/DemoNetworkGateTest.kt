@@ -19,6 +19,7 @@ import dev.alllexey.itmowidgets.core.session.CurrentUser
 import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.session.DefaultBackendDeviceSession
 import dev.alllexey.itmowidgets.core.session.DefaultBackendIdentitySync
+import dev.alllexey.itmowidgets.core.storage.ServicesOptInPreferences
 import dev.alllexey.itmowidgets.core.storage.UtilityStorage
 import dev.alllexey.itmowidgets.core.testing.FakeDemoMode
 import dev.alllexey.itmowidgets.core.testing.InMemoryPreferencesDataStore
@@ -157,7 +158,8 @@ class DemoNetworkGateTest {
             ClientVersion("2.3.0", "20300", "android", "github")
         )
         val identity = DefaultBackendIdentitySync(
-            gate, unreachableSession.tokens, unreachableTokens, backendClient.users, RecordingDiagnostics(), demo,
+            gate, unreachableSession.tokens, unreachableTokens, user,
+            ServicesOptInPreferences(InMemoryPreferencesDataStore()), backendClient.users, RecordingDiagnostics(), demo,
             dispatchers
         )
 

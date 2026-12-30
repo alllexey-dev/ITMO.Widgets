@@ -13,6 +13,7 @@ internal class KtorAppApi(private val http: BackendHttp) : AppApi {
                 HttpMethod.Get,
                 listOf("api", "app", "version-info"),
                 query = listOf("platform" to platform?.name),
+                anonymous = true,
             ),
             AppVersionInfo.serializer(),
         )
