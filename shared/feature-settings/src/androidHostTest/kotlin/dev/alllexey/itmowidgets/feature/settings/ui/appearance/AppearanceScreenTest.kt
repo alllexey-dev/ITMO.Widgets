@@ -1,8 +1,13 @@
 package dev.alllexey.itmowidgets.feature.settings.ui.appearance
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
@@ -20,6 +25,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import dev.alllexey.itmowidgets.core.settings.AccentColor
 import dev.alllexey.itmowidgets.core.settings.ThemeContrast
 import dev.alllexey.itmowidgets.core.settings.ThemeMode
@@ -79,6 +85,28 @@ class AppearanceScreenTest {
         assertTouchTargets()
 
         assertEquals(listOf(ThemeMode.DARK, AccentColor.TEAL, ThemeStyle.VIBRANT, ThemeContrast.HIGH, true), calls)
+    }
+
+    /** Rounded up, three cells and their gaps were a pixel wider than the card on such phones, and the third one wrapped. */
+    @Test
+    fun aPhoneShowsThreeColoursInARowAtEveryDensity() = runComposeUiTest {
+        var phone by mutableStateOf(PHONES.first())
+        val state = AppearanceSamples.state()
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(phone.second)) {
+                Box(Modifier.requiredWidth(with(LocalDensity.current) { phone.first.toDp() })) {
+                    ItmoTheme(dark = false, colorSource = ColorSource.Theme(state.theme)) { AppearanceScreen(state, actions) }
+                }
+            }
+        }
+
+        PHONES.forEach { next ->
+            phone = next
+            waitForIdle()
+            val rows = state.accents.map { onNodeWithTag(AppearanceTags.accent(it.accent)).fetchSemanticsNode().positionInRoot.y }
+                .groupingBy { it }.eachCount().values.toList()
+            assertEquals("${next.first} px at ${next.second}", listOf(3, 3, 3), rows)
+        }
     }
 
     @Test
@@ -144,6 +172,9 @@ class AppearanceScreenTest {
     }
 
     private companion object {
+        /** Width in pixels and density: 320 to 411 dp. */
+        val PHONES = listOf(1080 to 2.625f, 1080 to 2.75f, 1080 to 3f, 1440 to 3.5f, 1440 to 4f, 720 to 2f, 640 to 2f)
+
         const val HEX_ERROR = "Шесть знаков 0–9 и A–F, например #4984E2"
         val LABELS = mapOf(
             ColorPickerTags.HUE to "Оттенок",
