@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -194,7 +195,8 @@ private fun Swatches(state: AppearanceUiState, actions: AppearanceActions) {
     BoxWithConstraints(Modifier.fillMaxWidth().padding(ItmoTheme.spacing.cardPadding)) {
         val gap = ItmoTheme.spacing.related
         val columns = ((maxWidth + gap) / (MinSwatchCell + gap)).toInt().coerceAtLeast(MIN_SWATCH_COLUMNS)
-        val cell = (maxWidth - gap * (columns - 1)) / columns
+        // In whole pixels, rounded down: cells rounded up would not fit by a pixel, and the last one of a row would wrap.
+        val cell = with(LocalDensity.current) { ((constraints.maxWidth - gap.roundToPx() * (columns - 1)) / columns).toDp() }
         FlowRow(
             Modifier
                 .fillMaxWidth()

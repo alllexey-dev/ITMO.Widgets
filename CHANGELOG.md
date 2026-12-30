@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- Android: `Цвет` in `Оформление` shows three colours in a row on every phone. On screens such as 1080 px at 420 dpi the
+  third one did not fit by a pixel and the colours stood in two columns with an empty third.
+- README: the app as it is in 2.4, with whole phones in their real proportions, a home screen with widgets, the route to a
+  room as an animation, and the features in the order people use them. No year recap: it is temporary.
 - A lost consent to the services no longer leaves the app connected on the phone and refused by the server: it is sent
   again until the server confirms it. If the account was deleted elsewhere, the connection turns itself off.
 - After the ITMO.ID sign-in has expired, background work no longer calls the server without a sign-in every hour.
