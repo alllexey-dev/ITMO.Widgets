@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- Android: `Цвет` in `Оформление` shows three colours in a row on every phone. On screens such as 1080 px at 420 dpi the
+  third one did not fit by a pixel and the colours stood in two columns with an empty third.
+- README: the app as it is in 2.4, with whole phones in their real proportions, a home screen with widgets, the route to a
+  room as an animation, and the features in the order people use them. No year recap: it is temporary.
 - iOS: BARS no longer asks to sign in again after the app was restarted. ITMO.ID's sign-in without `Запомнить меня`, or
   through VK ID or Yandex, was forgotten with the app's process, and the next BARS renewal, 30 minutes later, lost the
   session. The app now restores it from the Keychain, for the sites of `Сервисы ИТМО` too. Whoever already lost the
