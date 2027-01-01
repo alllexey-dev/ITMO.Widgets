@@ -117,6 +117,7 @@ import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignEntry
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignQueue
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignRequest
+import dev.alllexey.itmowidgets.client.sport.model.SportForecastLesson
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignEntry
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignQueue
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignRequest
@@ -224,6 +225,7 @@ object WireModels {
         model<SportFreeSignRequest>(),
         model<SportAutoSignRequest>(),
         model<SportAutoSignLimits>(),
+        model<SportForecastLesson>(),
         model<FriendSportBooking>(),
         model<MySportSection>(),
         model<SportSectionDate>(),

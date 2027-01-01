@@ -6,6 +6,28 @@ publication or deployment.
 
 ## Unreleased
 
+- Sport: `Запись` shows the lessons after the published two weeks only when the server expects them, and none after the
+  end of the sport term. The app used to copy every lesson two weeks ahead, so in late December it offered lessons that
+  never came. Lessons for passing the standards are predicted too. Without the services only published lessons are
+  shown ([docs](docs/features/sport.md#offer-policy)).
+- Android: `Цвет` in `Оформление` shows three colours in a row on every phone. On screens such as 1080 px at 420 dpi the
+  third one did not fit by a pixel and the colours stood in two columns with an empty third.
+- README: the app as it is in 2.4, with whole phones in their real proportions, a home screen with widgets, the route to a
+  room as an animation, and the features in the order people use them. No year recap: it is temporary.
+- A lost consent to the services no longer leaves the app connected on the phone and refused by the server: it is sent
+  again until the server confirms it. If the account was deleted elsewhere, the connection turns itself off.
+- After the ITMO.ID sign-in has expired, background work no longer calls the server without a sign-in every hour.
+- iOS: BARS no longer asks to sign in again after the app was restarted. ITMO.ID's sign-in without `Запомнить меня`, or
+  through VK ID or Yandex, was forgotten with the app's process, and the next BARS renewal, 30 minutes later, lost the
+  session. The app now restores it from the Keychain, for the sites of `Сервисы ИТМО` too. Whoever already lost the
+  session signs in once more.
+- Android: `Год в ИТМО` opens on web views without profiles, such as the one of Huawei phones (Chromium 114), instead
+  of asking to update `Android System WebView`.
+- An engine too old for `Год в ИТМО` gets `Обновите приложение «Android System WebView»` and no longer
+  `Не удалось загрузить`.
+- A slow or missing network during the BARS renewal shows `БАРС: не удалось загрузить` with `Повторить` in
+  Зачётка, no longer `БАРС: сессия истекла`. `Повторить` in the BARS sign-in keeps the ITMO.ID sign-in after a network
+  error and clears it only after a refused one, such as another account.
 - The bell preserves the original capitalization of BARS checkpoint names on Android and iOS. For example,
   `ДОМАШНЕЕ ЗАДАНИЕ` no longer appears as `дОМАШНЕЕ ЗАДАНИЕ`.
 

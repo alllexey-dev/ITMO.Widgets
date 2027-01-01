@@ -9,6 +9,7 @@ http/sport-auto-sign/currentSportAutoSignQueues.json
 http/sport-auto-sign/markSportAutoSignEntrySatisfiedByLesson.json
 http/sport-auto-sign/mySportAutoSignEntries.json
 http/sport-auto-sign/sportAutoSignLimits.json
+http/sport-auto-sign/sportForecast.json
 http/sport-free-sign/cancelSportFreeSignEntry.json
 http/sport-free-sign/cancelSportFreeSignEntryByLesson.json
 http/sport-free-sign/createSportFreeSignEntry.json

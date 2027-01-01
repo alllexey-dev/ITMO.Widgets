@@ -37,9 +37,14 @@ class BarsClientTest {
         override suspend fun getCurrentUser() = isu?.let { CurrentUser(it, null, null) }
     }
     private val silentCodes = mutableListOf<String?>()
+    private var silentFailure: AppError? = null
     private val silentLogin = object : BarsSilentLogin {
         var requests = 0
-        override suspend fun authorizationCode(state: String): String? { requests++; return silentCodes.removeFirstOrNull() }
+        override suspend fun authorizationCode(state: String): String? {
+            requests++
+            silentFailure?.let { throw BarsFailure(it) }
+            return silentCodes.removeFirstOrNull()
+        }
     }
     private val backgroundRenewals = mutableListOf<BarsCookieRenewal>()
     private val backgroundLogin = object : BarsBackgroundLogin {
@@ -110,6 +115,19 @@ class BarsClientTest {
         server.rejected = FRESH_HEADER
         assertEquals(AppResult.Failure(AppError.Unauthorized), client.account { execute { getDisciplines(true) } })
         assertEquals(2, silentLogin.requests)
+    }
+    @Test fun `a failed renewal on screen keeps its error and the saved header, and a retry signs in`() = runTest {
+        store.install(123, old)
+        server.rejected = old
+        for (error in listOf(AppError.Network, AppError.Unknown())) {
+            silentFailure = error
+            assertEquals(AppResult.Failure(error), client.account { execute { getDisciplines(true) } })
+            assertEquals(old, store.load(123))
+        }
+        silentFailure = null
+        silentCodes += "synthetic-code"
+        assertTrue(client.account { execute { getDisciplines(true) } } is AppResult.Success)
+        assertEquals(FRESH_HEADER, store.load(123))
     }
     @Test fun `concurrent calls share a single renewal`() = runTest {
         store.install(123, old)

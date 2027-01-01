@@ -51,12 +51,16 @@ final class AppPlatform: NSObject, IosPlatform {
         WebKitCookies.all(completion: completion)
     }
 
+    func setWebKitCookie(cookie: WebKitCookie, completion: @escaping () -> Void) {
+        WebKitCookies.set(cookie, completion: completion)
+    }
+
     func loadHiddenBarsPage(
         url: String,
         navigation: BarsWebNavigation,
-        completion: @escaping (String?) -> Void
+        completion: @escaping (any BarsWebAnswer) -> Void
     ) -> any BarsWebLoad {
-        HiddenBarsBrowser.load(url: url, navigation: navigation, completion: completion)
+        HiddenBarsBrowser.load(url: url, step: navigation.step(url:), completion: completion)
     }
 
     func hpkeSeal(recipientPublicKey: Data, info: Data, plaintext: Data) -> Data? {

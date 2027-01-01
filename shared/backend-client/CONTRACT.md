@@ -31,7 +31,7 @@ push decoder needs no client instance.
 |---|---|---|---|
 | `users` | `users`, `UsersApi` | `GET /api/users/{isu}`, `GET /api/users/{isu}/friends`, `POST /api/users/lookup`, `GET` and `PUT /api/users/me/privacy`, `PUT /api/users/me/id-token`, `GET /api/users/me/data`, `PUT /api/users/me/consent`, `DELETE /api/users/me` | `B/docs/contracts/privacy.md`, `B/docs/contracts/friendships.md`, `B/docs/contracts/connections.md` |
 | `friends` | `friends`, `FriendsApi` | `GET /api/friends`, `GET /api/friends/requests/incoming` and `outgoing`, `POST /api/friends/{isu}/request`, `accept`, `reject` and `cancel`, `DELETE /api/friends/{isu}` | `B/docs/contracts/friendships.md` |
-| `sport` | `sport`, `SportApi` | `POST /api/sport/sign/sync`, `POST /api/sport/attempts/report`, `GET /api/sport/friends/sport-bookings`, `GET /api/sport/users/{isu}/bookings`, `GET /api/sport/auto-sign/limits`; under `/api/sport/free-sign` and `/api/sport/auto-sign` each: `GET entry/my`, `POST entry/create`, `entry/{id}/cancel`, `lesson/{lessonId}/cancel` and `lesson/{lessonId}/mark-satisfied`, `queue/current` (`GET` for free-sign, `POST` for auto-sign); under `/api/sport/sections`: `GET my`, `GET slots`, `POST create`, `{id}/occurrence` and `{id}/stop` | `B/docs/contracts/sport-automation.md`, `B/docs/contracts/privacy.md` |
+| `sport` | `sport`, `SportApi` | `POST /api/sport/sign/sync`, `POST /api/sport/attempts/report`, `GET /api/sport/friends/sport-bookings`, `GET /api/sport/users/{isu}/bookings`, `GET /api/sport/auto-sign/limits`, `GET /api/sport/auto-sign/forecast`; under `/api/sport/free-sign` and `/api/sport/auto-sign` each: `GET entry/my`, `POST entry/create`, `entry/{id}/cancel`, `lesson/{lessonId}/cancel` and `lesson/{lessonId}/mark-satisfied`, `queue/current` (`GET` for free-sign, `POST` for auto-sign); under `/api/sport/sections`: `GET my`, `GET slots`, `POST create`, `{id}/occurrence` and `{id}/stop` | `B/docs/contracts/sport-automation.md`, `B/docs/contracts/privacy.md` |
 | `links` | `links`, `SubjectLinksApi` | `GET /api/subjects/{subjectId}/links`, `PUT /api/subjects/{subjectId}/links/pin`, `PUT` and `DELETE /api/links/{id}`, `PUT /api/links/{id}/vote`, `POST /api/links/{id}/report`, `GET /api/users/me/restrictions` | `B/docs/contracts/subject-links.md` |
 | `linksMatch` | `links`, `LinksMatchApi` | `POST /api/links/match` (shared links only) | `B/docs/contracts/subject-links.md` |
 | `sheetConnections` | `sheets`, `SheetConnectionsApi` | `GET /api/sheets/connections`, `PUT` and `DELETE` under `/{subjectId}/{periodKey}` | `B/docs/contracts/sheet-connections.md` |
@@ -130,7 +130,7 @@ send them.
 
 | Header | Value | Source |
 |---|---|---|
-| `Authorization` | `Bearer <access token>`, absent without a token | `AccessTokenSource`, asked per request |
+| `Authorization` | `Bearer <access token>`; without a token only the public routes are sent, the others fail as 401 on the phone | `AccessTokenSource`, asked per request |
 | `X-App-Version` | `<versionName> (<build>); <platform>; <distribution>`, absent when `version` is `null` | `ClientVersion` |
 | `X-Client` | `kind=...; version=...; build=...; channel=...; source=...; commit=...; base=...; os=...; install=...`, absent when `client` is `null` | `ClientHeader` |
 | `Accept-Language` | the app's UI language (`ru`), so Backend's texts (scope titles) follow it; absent when `language` is `null` or blank | `language`, asked per request |
@@ -252,6 +252,7 @@ These Backend operations have no client function, on purpose; `NotMirrored` hold
 | Every route under `/api/pair` | The client's side of pairing (create, claim); the apps open and approve under `/api/users/me/pair` |
 | Every route under `/api/client` | The connected clients' own routes (agent, MCP, web); the app's bearer is refused there |
 | `GET /api/app/version` | The latest Android version as a bare string, kept for 2.0.x; the apps read `/api/app/version-info` |
+| `GET /api/app/stats` | The number of accounts for the site |
 | `GET /api/users/me/roles` | Web only: the apps have no role-dependent screen |
 | `GET /api/nav` | The site's header; the apps have their own navigation |
 | `POST /api/sport/free-sign/entry/{id}/mark-satisfied` and its auto-sign twin | By entry ID, kept for released clients; the apps mark entries satisfied by lesson |

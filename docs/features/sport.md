@@ -124,10 +124,13 @@ free slot. Semantics are in Backend's sport automation contract (Sections).
 - For real lessons the free queue closes 1 hour before start (`SportLessonActions.FREE_QUEUE_CLOSES_BEFORE`);
   force-sign relaxes only that deadline. Unknown capacity and predictions never render as zero-capacity lessons.
 - The sheet renders the snapshot it was opened with; its action is rechecked by the screen that opened it.
-- Auto-sign predicts the occurrence exactly two weeks after the prototype; the matching rules (frozen prototype
-  fields, building `0`, online rooms) are in Backend's sport automation contract.
-- Only a timetable lesson (My ITMO lesson type 2, `forecastsRepeat`) predicts a repeat. The extra lessons of a
-  term's first weeks and one-off lessons do not come back two weeks later, and Backend refuses them as a prototype.
+- Unpublished lessons come only from Backend's forecast (`GET /api/sport/auto-sign/forecast`,
+  `SportDataRepository.observeSportForecast`), refreshed with the queues. Each names its prototype, the published lesson
+  two weeks earlier, whose section, teacher, room and levels it takes. The app predicts nothing itself: without the
+  services, or with a Backend that has no sport queues (404), only published lessons are shown. A failed refresh keeps
+  the last forecast. The student's own auto entry stays visible also when the forecast no longer has its lesson.
+- The matching rules of auto-sign are Backend's
+  ([contract](https://github.com/alllexey-dev/itmo-widgets-backend/blob/dev/docs/contracts/sport-automation.md#forecast)).
 
 ## Queue timing and limits
 

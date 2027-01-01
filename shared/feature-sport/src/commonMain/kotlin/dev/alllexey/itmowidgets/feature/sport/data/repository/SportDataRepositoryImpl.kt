@@ -4,6 +4,7 @@ import dev.alllexey.itmoapi.myitmo.MyItmoClient
 import dev.alllexey.itmowidgets.client.sport.SportApi
 import dev.alllexey.itmowidgets.core.coroutines.AppDispatchers
 import dev.alllexey.itmowidgets.core.demo.DemoMode
+import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.LoadState
 import dev.alllexey.itmowidgets.core.result.valueOrNull
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
@@ -17,6 +18,7 @@ import dev.alllexey.itmowidgets.feature.sport.domain.model.FriendSportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportForecast
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueue
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueueEntry
@@ -24,6 +26,7 @@ import dev.alllexey.itmowidgets.feature.sport.domain.model.SportScore
 import dev.alllexey.itmowidgets.feature.sport.domain.repository.SportDataRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +35,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
@@ -70,6 +74,8 @@ class SportDataRepositoryImpl(
     private val queuesFlow =
         MutableSharedFlow<LoadState<List<SportQueue>>>(replay = 1)
 
+    private val forecastFlow = MutableStateFlow<List<SportForecast>>(emptyList())
+
     private val friendsBookingsFlow =
         MutableSharedFlow<LoadState<List<FriendSportBooking>>>(replay = 1)
 
@@ -86,6 +92,7 @@ class SportDataRepositoryImpl(
     override fun observeSportAutoSignLimits() = autoSignLimitsFlow
     override fun observeSportQueueEntries() = queueEntriesFlow
     override fun observeSportQueues() = queuesFlow
+    override fun observeSportForecast(): Flow<List<SportForecast>> = forecastFlow
     override fun observeFriendsBookings() = friendsBookingsFlow
 
     override suspend fun refreshSportScore() {
@@ -242,6 +249,7 @@ class SportDataRepositoryImpl(
         queueEntriesFlow.emit(LoadState.Disabled)
         autoSignLimitsFlow.emit(LoadState.Disabled)
         queuesFlow.emit(LoadState.Disabled)
+        forecastFlow.value = emptyList()
         friendsBookingsFlow.emit(LoadState.Disabled)
         attemptsFlow.emit(LoadState.Loading)
         scoreFlow.emit(LoadState.Loading)
@@ -261,6 +269,35 @@ class SportDataRepositoryImpl(
     private class StoredDebt(val debt: SportDebt?)
 
     override suspend fun refreshSportQueues() {
+        coroutineScope {
+            launch { refreshSportForecast() }
+            refreshQueueSizes()
+        }
+    }
+
+    /**
+     * A failure keeps the last forecast. A Backend without the sport queues does not know the route (404): nothing is
+     * predicted there.
+     */
+    private suspend fun refreshSportForecast() {
+        val generation = currentGeneration()
+        val forecast = when {
+            demo.isActive() -> DemoSport.forecast(time)
+            !backend.mayCallBackend() -> emptyList()
+            else -> try {
+                withContext(dispatchers.io) { sportApi.sportForecast().map { it.toModel() } }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                if (error.toSportAppError() == AppError.NotFound) emptyList() else return
+            }
+        }
+        sessionMutex.withLock {
+            if (generation == sessionGeneration) forecastFlow.value = forecast
+        }
+    }
+
+    private suspend fun refreshQueueSizes() {
         val generation = currentGeneration()
         if (demo.isActive()) {
             emitInSession(generation, queuesFlow, LoadState.Content(DemoSport.queues(time)))

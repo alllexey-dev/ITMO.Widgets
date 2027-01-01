@@ -7,7 +7,10 @@ package dev.alllexey.itmowidgets.client.error
  */
 sealed class BackendException(message: String, cause: Throwable? = null) : Exception(message, cause) {
 
-    /** HTTP 401: missing or rejected credentials. Never retried with a refreshed token by the client. */
+    /**
+     * HTTP 401: rejected credentials, or no session to call with, in which case nothing was sent. Never retried with a
+     * refreshed token by the client.
+     */
     class Unauthorized : BackendException("HTTP 401")
 
     /** HTTP 403, distinct from 401; [code] tells a moderation restriction from a hidden or denied resource. */

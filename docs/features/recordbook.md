@@ -172,6 +172,12 @@ Session:
 - Screens renew via `BarsWebSilentLogin`: the official OIDC URL in a hidden WebView, intercepting
   only the exact callback with a checked `state`; the library retries once on 401 through
   `BarsRenewal`. No JavaScript bridge, no localStorage reads.
+- A rendered ITMO.ID form ends the session (`null` of `BarsSilentLogin`, `Unauthorized`). A failed load, a
+  rejected certificate or 20 seconds without an answer is `Network`, an HTTP error `Unknown` (`BarsFailure`); neither
+  ends the session and the saved header stays.
+- `Повторить` of the interactive sign-in clears the web store's cookies, so that another account can sign in, only
+  after a refused sign-in (`BarsLoginUiState.retryClearsCookies`), not after a network failure or a page that did not
+  open.
 - The app's `BarsClient` binds the session to the current ISU, verifies `login`, serialises period
   selection and maps `MyItmoException`: `Auth` 401 -> `Unauthorized`, `Http` 403 and 423 ->
   `Forbidden`, `Http` 404 -> `NotFound`, `Network` -> `Network`, else retriable `Unknown`.
@@ -205,6 +211,9 @@ the toolbar.
 
 - `Подключить`, `Войти` and the BARS reminder's tap open `BarsLoginSheet`; a completed sign-in calls
   `barsSignedIn()`.
+- WebKit forgets an ITMO.ID sign-in made without `Запомнить меня` when the app's process ends, so
+  `ItmoIdCookieRestore` puts it back from the Keychain before the hidden renewal and the sheet's first page (decision
+  [0012](../adr/0012-bars-background-renewal.md#ios-restores-the-itmoid-session-after-a-restart)).
 - `Откуда баллы` is `RecordbookSourcesSheet`, a content-height `ItmoSheet`.
 - The hero's next exam is a plain button under a divider; it opens the subject's page.
 - A subject opens [its page](subject-page.md#ios) only with valid arguments; Физкультура selects the sport tab.

@@ -88,7 +88,7 @@ class AppVersionApiContractTest {
     @Test
     fun typedVersionInfoAndLegacyVersionUseSeparateUnauthenticatedGetRoutesAndResponseShapes() = runSuspend {
         // 2.0 mirrors only the typed route; the legacy string route stays for 2.0.x clients and no route case calls it.
-        val backend = MockBackend { ok("""{"success":true,"data":$VALID_INFO,"error":null}""") }
+        val backend = MockBackend(tokens = { null }) { ok("""{"success":true,"data":$VALID_INFO,"error":null}""") }
 
         val info = backend.client.app.versionInfo(null)
 
@@ -107,7 +107,7 @@ class AppVersionApiContractTest {
 
         assertFailsWith<BackendException.Contract> { MockBackend { ok(failure) }.client.app.versionInfo(null) }
 
-        val backend = MockBackend { json(HttpStatusCode.ServiceUnavailable, errorEnvelope("unavailable")) }
+        val backend = MockBackend(tokens = { null }) { json(HttpStatusCode.ServiceUnavailable, errorEnvelope("unavailable")) }
         val error = assertFailsWith<BackendException.Http> { backend.client.app.versionInfo(null) }
         assertEquals(503, error.status)
         assertEquals("unavailable", error.code)

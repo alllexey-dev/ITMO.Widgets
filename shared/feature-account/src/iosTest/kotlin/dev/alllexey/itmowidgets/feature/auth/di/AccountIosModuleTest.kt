@@ -18,6 +18,7 @@ import dev.alllexey.itmowidgets.core.session.BackendIdentitySync
 import dev.alllexey.itmowidgets.core.session.DefaultBackendIdentitySync
 import dev.alllexey.itmowidgets.core.session.BackendDeviceSession
 import dev.alllexey.itmowidgets.core.session.CurrentUser
+import dev.alllexey.itmowidgets.core.session.CurrentUserProvider
 import dev.alllexey.itmowidgets.core.session.ItmoIdCookies
 import dev.alllexey.itmowidgets.core.session.SessionRepository
 import dev.alllexey.itmowidgets.core.session.SessionSnapshot
@@ -155,13 +156,22 @@ class AccountIosModuleTest {
                 }
             }
             single<HttpClientEngine> { engine }
+            single<CurrentUserProvider> {
+                object : CurrentUserProvider {
+                    override suspend fun getCurrentUser() = CurrentUser(isu = ISU, name = null, pictureUrl = null)
+                }
+            }
             single<BackendGate> { FakeBackendGate(optedIn = true) }
             single<DemoMode> { FakeDemoMode() }
         })
         try {
             assertTrue(koin.get<BackendIdentitySync>().sync())
-            val request = engine.requestHistory.single()
-            assertEquals("/api/users/me/id-token", request.url.encodedPath)
+            // The consent Backend has not confirmed goes first.
+            assertEquals(
+                listOf("/api/users/me/consent", "/api/users/me/id-token"),
+                engine.requestHistory.map { it.url.encodedPath }
+            )
+            val request = engine.requestHistory.last()
             assertEquals("Bearer access", request.headers["Authorization"])
             assertEquals("""{"idToken":"synthetic.id.token"}""", request.bodyText())
         } finally {

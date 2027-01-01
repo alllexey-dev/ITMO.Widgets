@@ -5,6 +5,11 @@ package dev.alllexey.itmowidgets.feature.recordbook.data.bars
  * it (Android: the headless `BarsWebSilentLogin`).
  */
 interface BarsSilentLogin {
-    /** Null when ITMO.ID wants the user (session ended) or the flow did not finish in time. */
+    /**
+     * Null when ITMO.ID wants the user: its session ended.
+     *
+     * @throws BarsFailure when the network or ITMO.ID failed, or the flow did not finish in time: the session may still
+     * be alive, so a retry can succeed.
+     */
     suspend fun authorizationCode(state: String): String?
 }

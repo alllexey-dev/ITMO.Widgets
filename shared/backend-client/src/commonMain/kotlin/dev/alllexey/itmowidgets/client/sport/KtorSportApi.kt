@@ -10,6 +10,7 @@ import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignEntry
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignQueue
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignRequest
+import dev.alllexey.itmowidgets.client.sport.model.SportForecastLesson
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignEntry
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignQueue
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignRequest
@@ -62,6 +63,9 @@ internal class KtorSportApi(private val http: BackendHttp) : SportApi {
 
     override suspend fun sportAutoSignLimits(): SportAutoSignLimits =
         http.call(BackendRoute(HttpMethod.Get, auto("limits")), SportAutoSignLimits.serializer())
+
+    override suspend fun sportForecast(): List<SportForecastLesson> =
+        http.call(BackendRoute(HttpMethod.Get, auto("forecast")), ListSerializer(SportForecastLesson.serializer()))
 
     override suspend fun mySportAutoSignEntries(): List<SportAutoSignEntry> =
         http.call(BackendRoute(HttpMethod.Get, auto("entry", "my")), ListSerializer(autoEntry))

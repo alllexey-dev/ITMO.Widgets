@@ -20,7 +20,6 @@ import dev.alllexey.itmowidgets.feature.sport.domain.model.SportLesson
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueueEntryStatus.Companion.notifiableStatuses
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportTimeSlot
 import dev.alllexey.itmowidgets.feature.sport.domain.model.UnavailableReason
-import dev.alllexey.itmowidgets.feature.sport.domain.model.forecastsRepeat
 import dev.alllexey.itmowidgets.feature.sport.domain.model.predictedEnd
 import dev.alllexey.itmowidgets.feature.sport.domain.model.predictedStart
 import dev.alllexey.itmowidgets.feature.sport.domain.model.repeats
@@ -55,8 +54,9 @@ class SportScheduleRepositoryImpl(
         scheduleFlow,
         sportDataRepository.observeSportQueueEntries(),
         sportDataRepository.observeSportQueues(),
-        sportDataRepository.observeFriendsBookings()
-    ) { schedulesState, queueEntries, queues, friendsBookings ->
+        sportDataRepository.observeFriendsBookings(),
+        sportDataRepository.observeSportForecast()
+    ) { schedulesState, queueEntries, queues, friendsBookings, forecast ->
 
         // schedules are required
         schedulesState.errorOrNull()?.let {
@@ -116,9 +116,10 @@ class SportScheduleRepositoryImpl(
 
         val realLessonsById = realLessons.associateBy { it.lessonId }.toMutableMap()
         val realLessonsByStart = realLessons.groupBy { it.start }
+        val forecastByPrototype = forecast.associateBy { it.prototypeLessonId }
         val futureLessons = realLessons
-            // only timetable lessons repeat; any other type would predict a lesson that never comes
-            .filter { it.isFreeAttendance() && it.forecastsRepeat() }
+            // the forecast names the lessons that come; the student's own queue stays visible without it
+            .filter { it.isFreeAttendance() && (it.lessonId in forecastByPrototype || it.lessonId in autoSignEntries) }
             // map prototypes to already present lessons by key parameters
             .map { prototype ->
                 prototype to realLessonsByStart[prototype.predictedStart()]?.firstOrNull { it.repeats(prototype) }
@@ -139,6 +140,7 @@ class SportScheduleRepositoryImpl(
                     null
                 } else {
                     // there is no real lesson, create prototype copy
+                    val expected = forecastByPrototype[prototype.lessonId]
                     val reasons = prototype.unavailableReasons
                         .filterNot { it in listOf(UnavailableReason.Full, UnavailableReason.AlreadyEnrolled,
                             UnavailableReason.DailyLimitReached, UnavailableReason.WeeklyLimitReached,
@@ -147,8 +149,8 @@ class SportScheduleRepositoryImpl(
                         isLessonReal = false,
                         // the user's booking of the prototype is not a booking of its repeat
                         signed = false,
-                        start = prototype.predictedStart(),
-                        end = prototype.predictedEnd(),
+                        start = expected?.start ?: prototype.predictedStart(),
+                        end = expected?.end ?: prototype.predictedEnd(),
                         signEntry = autoSignEntry,
                         signQueue = autoSignQueues[prototype.lessonId],
                         friendsBookings = friendsAutoSignBookings[prototype.lessonId].orEmpty(),

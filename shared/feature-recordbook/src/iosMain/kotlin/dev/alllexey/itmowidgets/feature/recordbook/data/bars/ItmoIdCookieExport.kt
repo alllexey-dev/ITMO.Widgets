@@ -30,12 +30,7 @@ class ItmoIdCookieExport(
 
     suspend fun run() {
         try {
-            val all = withContext(dispatchers.main) {
-                suspendCancellableCoroutine { continuation ->
-                    source.webKitCookies { cookies -> if (continuation.isActive) continuation.resume(cookies) }
-                }
-            }
-            cookies.replaceFromWebKit(all)
+            cookies.replaceFromWebKit(withContext(dispatchers.main) { source.readAll() })
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (failure: Exception) {
@@ -46,6 +41,11 @@ class ItmoIdCookieExport(
     private companion object {
         const val TAG = "ItmoIdCookies"
     }
+}
+
+/** Every cookie of WebKit's store; call it on the main thread. */
+internal suspend fun WebKitCookieSource.readAll(): List<WebKitCookie> = suspendCancellableCoroutine { continuation ->
+    webKitCookies { cookies -> if (continuation.isActive) continuation.resume(cookies) }
 }
 
 /**

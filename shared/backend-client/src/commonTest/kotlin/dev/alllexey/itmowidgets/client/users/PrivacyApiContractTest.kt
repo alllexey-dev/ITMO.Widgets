@@ -28,7 +28,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 
 /**
  * The privacy routes and models. Duplicate keys and quoted booleans are accepted, so those cases assert the accepted
@@ -152,7 +151,7 @@ class PrivacyApiContractTest {
         assertEquals(HttpMethod.Get, request.method)
         assertEquals("/api/users/me/privacy", request.url.encodedPath)
         assertEquals(0L, request.body.contentLength ?: 0L)
-        assertNull(request.headers[HttpHeaders.Authorization])
+        assertEquals("Bearer test.token", request.headers[HttpHeaders.Authorization])
     }
 
     @Test
@@ -167,7 +166,7 @@ class PrivacyApiContractTest {
         assertEquals(HttpMethod.Put, request.method)
         assertEquals("/api/users/me/privacy", request.url.encodedPath)
         assertJsonEquals(encode(value), assertIs<TextContent>(request.body).text)
-        assertNull(request.headers[HttpHeaders.Authorization])
+        assertEquals("Bearer test.token", request.headers[HttpHeaders.Authorization])
     }
 
     @Test
@@ -298,7 +297,7 @@ class PrivacyApiContractTest {
         val request = backend.lastRequest
         assertEquals(HttpMethod.Get, request.method)
         assertEquals("/api/users/me/data", request.url.encodedPath)
-        assertNull(request.headers[HttpHeaders.Authorization])
+        assertEquals("Bearer test.token", request.headers[HttpHeaders.Authorization])
     }
 
     @Test

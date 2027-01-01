@@ -55,10 +55,15 @@ class BarsLoginActivity : LocalizedActivity() {
         binding.loginSwipeRefresh.isEnabled = false
         configureBrowser()
         binding.loginRetryButton.setOnClickListener {
+            val clearsCookies = viewModel.uiState.value.retryClearsCookies
             viewModel.retry()
-            // Retry also permits replacing a stale SSO account, without changing application tokens.
-            CookieManager.getInstance().removeAllCookies {
-                runOnUiThread { if (!isFinishing && !isDestroyed) loadLogin() }
+            if (clearsCookies) {
+                // Permits replacing the refused SSO account, without changing application tokens.
+                CookieManager.getInstance().removeAllCookies {
+                    runOnUiThread { if (!isFinishing && !isDestroyed) loadLogin() }
+                }
+            } else {
+                loadLogin()
             }
         }
         viewModel.uiState.flowWithLifecycle(lifecycle).onEach { state ->

@@ -30,6 +30,7 @@ UserSportBookings(confirmedLessonIds=[9001, 9103], pending=[SportBooking(type=bo
 # requests
 backend GET /api/sport/auto-sign/entry/my
 backend GET /api/sport/free-sign/entry/my
+backend GET /api/sport/auto-sign/forecast
 backend GET /api/sport/free-sign/queue/current
 backend POST /api/sport/auto-sign/queue/current
 backend GET /api/sport/auto-sign/limits

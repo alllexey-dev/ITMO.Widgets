@@ -51,6 +51,33 @@ final class BarsSessionTests: XCTestCase {
         XCTAssertNil(elsewhere, "the copy goes to ITMO.ID only")
     }
 
+    /// WebKit forgets the session cookie of a sign-in without `Запомнить меня` with the app's process; a new store
+    /// stands for the next launch.
+    func testTheSignInWebKitForgotIsRestoredFromTheKeychain() async throws {
+        let relaunched = WKWebsiteDataStore.nonPersistent()
+        let previous = WebKitCookies.dataStore
+        defer { WebKitCookies.dataStore = previous }
+        WebKitCookies.dataStore = { relaunched }
+        try await graph(KeychainItmoIdCookies.self).replaceFromWebKit(cookies: [
+            WebKitCookie(name: "KEYCLOAK_IDENTITY", value: "synthetic-identity", domain: "id.itmo.ru",
+                         path: "/auth/realms/itmo/", secure: true, expiresAtEpochMillis: nil),
+        ])
+
+        let restored = await WebKitCookies.restoreItmoIdSession()
+
+        XCTAssertTrue(restored)
+        let cookies = await relaunched.httpCookieStore.allCookies()
+        let cookie = try XCTUnwrap(cookies.first)
+        XCTAssertEqual(cookies.count, 1)
+        XCTAssertEqual(cookie.name, "KEYCLOAK_IDENTITY")
+        XCTAssertEqual(cookie.value, "synthetic-identity")
+        XCTAssertEqual(cookie.domain, "id.itmo.ru")
+        XCTAssertEqual(cookie.path, "/auth/realms/itmo/")
+        XCTAssertTrue(cookie.isSecure)
+        XCTAssertTrue(cookie.isHTTPOnly)
+        XCTAssertTrue(cookie.isSessionOnly)
+    }
+
     func testACallbackWithAnotherStateIsRejected() async throws {
         let callback = "https://bars.itmo.ru/rest/login?state=another-state&code=synthetic-code"
 
@@ -74,6 +101,73 @@ final class BarsSessionTests: XCTestCase {
         await waitUntil { model.viewModel.uiState.value.error != nil }
         XCTAssertTrue(model.viewModel.uiState.value.error is AppErrorUnauthorized)
         XCTAssertFalse(model.viewModel.uiState.value.completing)
+    }
+
+    func testARetryAfterAPageThatDidNotOpenKeepsTheItmoIdSession() async throws {
+        let store = try await signedInStore()
+        let page = BarsLoginPage()
+        page.mainFrameFailed()
+
+        page.retry(loginModel().viewModel)
+        await waitUntil { page.generation == 1 }
+
+        XCTAssertFalse(page.failed)
+        let cookies = await store.httpCookieStore.allCookies()
+        XCTAssertEqual(cookies.map(\.name), ["KEYCLOAK_IDENTITY"])
+    }
+
+    func testARetryAfterARefusedSignInForgetsTheItmoIdSession() async throws {
+        let store = try await signedInStore()
+        let page = BarsLoginPage()
+        let model = loginModel()
+        model.viewModel.complete(url: "https://bars.itmo.ru/rest/login?state=another-state&code=synthetic-code")
+        await waitUntil { model.viewModel.uiState.value.error != nil }
+
+        page.retry(model.viewModel)
+        await waitUntil { page.generation == 1 }
+
+        XCTAssertNil(model.viewModel.uiState.value.error)
+        let cookies = await store.httpCookieStore.allCookies()
+        XCTAssertTrue(cookies.isEmpty)
+    }
+
+    func testAFormEndsTheHiddenRenewalAsASignIn() {
+        let answer = hiddenAnswer { browser, web in browser.webView(web, didFinish: nil) }
+
+        XCTAssertTrue(answer is BarsWebAnswerSignInRequired)
+    }
+
+    func testAFailedLoadOfTheHiddenRenewalIsANetworkFailure() {
+        for code in [NSURLErrorNotConnectedToInternet, NSURLErrorTimedOut, NSURLErrorServerCertificateUntrusted] {
+            let answer = hiddenAnswer { browser, web in
+                browser.webView(web, didFailProvisionalNavigation: nil, withError: NSError(domain: NSURLErrorDomain, code: code))
+            }
+
+            XCTAssertTrue((answer as? BarsWebAnswerFailed)?.error is AppErrorNetwork, "\(code)")
+        }
+    }
+
+    func testAnHttpErrorOfTheHiddenRenewalIsNotTheForm() throws {
+        let unavailable = try response(status: 503)
+        var policy: WKNavigationResponsePolicy?
+        let answer = hiddenAnswer { browser, web in
+            policy = browser.policy(for: unavailable, isMainFrame: true)
+            browser.webView(web, didFinish: nil)
+        }
+
+        XCTAssertEqual(policy, .cancel)
+        XCTAssertTrue((answer as? BarsWebAnswerFailed)?.error is AppErrorUnknown)
+    }
+
+    func testAPageOfTheHiddenRenewalLoadsWithABrokenFrame() throws {
+        let page = try response(status: 200)
+        let missing = try response(status: 404)
+        let answer = hiddenAnswer { browser, _ in
+            XCTAssertEqual(browser.policy(for: page, isMainFrame: true), .allow)
+            XCTAssertEqual(browser.policy(for: missing, isMainFrame: false), .allow)
+        }
+
+        XCTAssertNil(answer)
     }
 
     func testTheGraphHoldsOneBarsClientAndTheIosPorts() throws {
@@ -111,6 +205,38 @@ final class BarsSessionTests: XCTestCase {
     }
 
     // MARK: Helpers
+
+    /// What a hidden load answers to `events`; the load itself is an empty page, cancelled before it opens.
+    private func hiddenAnswer(_ events: (HiddenBarsBrowser, WKWebView) -> Void) -> (any BarsWebAnswer)? {
+        var answer: (any BarsWebAnswer)?
+        let browser = HiddenBarsBrowser.load(url: "about:blank", step: { _ in .allow }, completion: { answer = $0 })
+        events(browser, WKWebView())
+        browser.cancel()
+        return answer
+    }
+
+    private func response(status: Int) throws -> HTTPURLResponse {
+        let url = try XCTUnwrap(URL(string: "https://id.itmo.ru/"))
+        return try XCTUnwrap(HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil))
+    }
+
+    private func loginModel() -> ObservableViewModel<BarsLoginViewModel, BarsLoginUiState> {
+        ObservableViewModel(state: \.uiState) { store in
+            store.resolve(type: BarsLoginViewModel.self, parameters: BarsLoginParameters.shared.fresh())
+                as! BarsLoginViewModel
+        }
+    }
+
+    /// An in-memory WebKit store with a synthetic ITMO.ID sign-in, in place of the default one until the test ends.
+    private func signedInStore() async throws -> WKWebsiteDataStore {
+        let store = WKWebsiteDataStore.nonPersistent()
+        let previous = WebKitCookies.dataStore
+        addTeardownBlock { @MainActor in WebKitCookies.dataStore = previous }
+        WebKitCookies.dataStore = { store }
+        await store.httpCookieStore.setCookie(try cookie("KEYCLOAK_IDENTITY", "synthetic-identity",
+                                                         domain: "id.itmo.ru", path: "/auth/realms/itmo/"))
+        return store
+    }
 
     private func graph<T: AnyObject>(_ type: T.Type) throws -> T {
         try XCTUnwrap(IosKoin.shared.get(type: type) as? T, "Koin resolved no \(T.self)")

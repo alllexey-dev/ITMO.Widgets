@@ -1,13 +1,14 @@
 package dev.alllexey.itmowidgets.feature.recordbook.data.bars
 
 import dev.alllexey.itmoapi.bars.auth.BarsLogin
+import dev.alllexey.itmowidgets.core.result.AppError
 
 /**
  * What the iOS BARS session needs from WebKit, which only Swift reaches: the cookies of `WKWebsiteDataStore.default()`
  * and a hidden `WKWebView` on that store. The app's `IosPlatform` implements it once; Kotlin calls it on the main
  * thread.
  */
-interface BarsWebHost : WebKitCookieSource, HiddenBarsWebView
+interface BarsWebHost : WebKitCookieSource, WebKitCookieTarget, HiddenBarsWebView
 
 /** The cookies the app's WebViews hold. */
 fun interface WebKitCookieSource {
@@ -16,17 +17,40 @@ fun interface WebKitCookieSource {
     fun webKitCookies(completion: (List<WebKitCookie>) -> Unit)
 }
 
+/** Puts a cookie into the store of the app's WebViews. */
+fun interface WebKitCookieTarget {
+
+    /**
+     * Sets [cookie] in `WKWebsiteDataStore.default()` as an `HttpOnly`, `SameSite=None` cookie, which is how ITMO.ID
+     * sets [KeychainItmoIdCookies.IDENTITY]; calls [completion] once, on the main thread, when the store has it.
+     */
+    fun setWebKitCookie(cookie: WebKitCookie, completion: () -> Unit)
+}
+
 /** A `WKWebView` that is never shown, on `WKWebsiteDataStore.default()`: it signs in with the ITMO.ID session. */
 fun interface HiddenBarsWebView {
 
     /**
      * Loads [url] and asks [navigation] about every main-frame URL, server redirects included; other frames load only
-     * over https. Calls [completion] once, on the main thread: with the callback URL when [navigation] answers
-     * [BarsWebStep.CALLBACK] (that navigation is cancelled, so the callback never loads), or with null when a page
-     * finished loading (ITMO.ID wants the user), a load failed or [navigation] answered [BarsWebStep.STOP]. The
-     * returned load stops the view; after [BarsWebLoad.cancel] [completion] is not called.
+     * over https. Calls [completion] once, on the main thread, with the [BarsWebAnswer]. The returned load stops the
+     * view; after [BarsWebLoad.cancel] [completion] is not called.
      */
-    fun loadHiddenBarsPage(url: String, navigation: BarsWebNavigation, completion: (String?) -> Unit): BarsWebLoad
+    fun loadHiddenBarsPage(url: String, navigation: BarsWebNavigation, completion: (BarsWebAnswer) -> Unit): BarsWebLoad
+}
+
+/** How one [HiddenBarsWebView.loadHiddenBarsPage] ended. */
+sealed interface BarsWebAnswer {
+
+    /** The navigation answered [BarsWebStep.CALLBACK]; it is cancelled, so the callback never loads. */
+    class Callback(val url: String) : BarsWebAnswer {
+        override fun toString(): String = "Callback"
+    }
+
+    /** A page finished loading or the navigation answered [BarsWebStep.STOP]: ITMO.ID wants the user. */
+    data object SignInRequired : BarsWebAnswer
+
+    /** The page did not load; the ITMO.ID session may still be alive. */
+    data class Failed(val error: AppError) : BarsWebAnswer
 }
 
 /** One [HiddenBarsWebView.loadHiddenBarsPage]. */

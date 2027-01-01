@@ -11,6 +11,7 @@ import dev.alllexey.itmowidgets.core.result.AppError
 import dev.alllexey.itmowidgets.core.result.valueOrNull
 import dev.alllexey.itmowidgets.feature.sport.domain.model.FriendSportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.MySportSection
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportForecast
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueueLesson
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportSectionDateState
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportSectionSlot
@@ -94,6 +95,7 @@ internal class FakeSportDataRepository : SportDataRepository {
     }
     override fun observeSportQueues(): Flow<LoadState<List<SportQueue>>> = flowOf(LoadState.Content(emptyList()))
     override suspend fun refreshSportQueues() = Unit
+    override fun observeSportForecast(): Flow<List<SportForecast>> = flowOf(emptyList())
     override fun observeFriendsBookings(): Flow<LoadState<List<FriendSportBooking>>> = flowOf(LoadState.Content(emptyList()))
     override suspend fun refreshFriendsBookings() = Unit
 }
