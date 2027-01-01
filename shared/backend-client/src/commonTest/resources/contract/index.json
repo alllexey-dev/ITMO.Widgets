@@ -720,6 +720,14 @@
     "minCore": "1.8.0"
   },
   {
+    "id": "appStats",
+    "kind": "http",
+    "method": "GET",
+    "path": "/api/app/stats",
+    "file": "http/app/appStats.json",
+    "minCore": "1.8.0"
+  },
+  {
     "id": "appVersionInfo",
     "kind": "http",
     "method": "GET",
@@ -1454,6 +1462,14 @@
     "path": "/api/sport/auto-sign/limits",
     "file": "http/sport-auto-sign/sportAutoSignLimits.json",
     "minCore": "1.2.0"
+  },
+  {
+    "id": "sportForecast",
+    "kind": "http",
+    "method": "GET",
+    "path": "/api/sport/auto-sign/forecast",
+    "file": "http/sport-auto-sign/sportForecast.json",
+    "minCore": "1.8.0"
   },
   {
     "id": "sportSectionSlots",
