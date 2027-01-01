@@ -152,6 +152,7 @@ the cycle `BarsClient -> repository -> BARS read -> BarsClient`:
   `recordBarsSeen` for the current half-year only, never after an error. What it finds gets a dot,
   never a notification. A source without a snapshot of that half-year is left alone.
 - The bell: `MarksBellSource` shows every record with its value and leads to the subject page ([the bell](home.md#the-bell)).
+  `MarkNewsTexts.title` keeps the original capitalization of BARS checkpoint names, matching the subject page.
 - Сегодня: `BarsTodoSource` asks to sign in to BARS again while the prompt is not `NONE`
   ([Сегодня](home.md#сегодня)).
 

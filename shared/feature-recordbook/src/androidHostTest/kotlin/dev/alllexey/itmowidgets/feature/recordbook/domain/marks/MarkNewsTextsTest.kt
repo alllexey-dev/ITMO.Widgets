@@ -16,7 +16,7 @@ class MarkNewsTextsTest {
     @Test
     fun `a BARS checkpoint names itself and its mark out of the maximum with the total`() {
         assertEquals(
-            UiText.Res(RecordbookStrings.recordbook_news_title, listOf("Матанализ", UiText.LowercaseFirst(UiText.Dynamic("Контрольная работа 2")))),
+            UiText.Res(RecordbookStrings.recordbook_news_title, listOf("Матанализ", "Контрольная работа 2")),
             MarkNewsTexts.title(checkpoint),
         )
         assertEquals(
@@ -37,6 +37,17 @@ class MarkNewsTextsTest {
             ),
             MarkNewsTexts.notificationTitle(checkpoint),
         )
+    }
+
+    @Test
+    fun `the bell preserves the original case of BARS checkpoint names`() {
+        for (name in listOf("ДОМАШНЕЕ ЗАДАНИЕ", "ЛР №1", "задача/Домашнее задание")) {
+            val news = markNews("Физика").copy(value = MarkValue(checkpoint = name))
+            assertEquals(
+                UiText.Res(RecordbookStrings.recordbook_news_title, listOf("Физика", name)),
+                MarkNewsTexts.title(news),
+            )
+        }
     }
 
     @Test

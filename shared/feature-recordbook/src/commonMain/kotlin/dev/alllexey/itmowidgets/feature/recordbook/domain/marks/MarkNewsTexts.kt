@@ -7,10 +7,10 @@ import dev.alllexey.itmowidgets.shared.feature.recordbook.RecordbookStrings
 /** What the bell and the notification say about one subject's news, with the numbers when the source gave them. */
 object MarkNewsTexts {
 
-    /** `Матанализ: контрольная работа 2` for a BARS checkpoint, the subject alone otherwise. */
+    /** Keep the BARS checkpoint name as written, including acronyms. Show the subject alone otherwise. */
     fun title(news: MarkNews): UiText {
         val checkpoint = news.value?.checkpoint ?: return UiText.Dynamic(news.name)
-        return UiText.Res(RecordbookStrings.recordbook_news_title, listOf(news.name, UiText.LowercaseFirst(UiText.Dynamic(checkpoint))))
+        return UiText.Res(RecordbookStrings.recordbook_news_title, listOf(news.name, checkpoint))
     }
 
     /** `9 из 10, итого 74`, `Неявка`, `Оценка 5, итого 91`, `Итого 74`; `Новые баллы` without numbers. */

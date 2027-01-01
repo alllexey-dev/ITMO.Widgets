@@ -47,7 +47,7 @@ strings from `:shared:compose-strings` only, so its iOS klib has no Compose
 | `:shared:feature-recap` | The year recap: the screen of its page and the bridge to it, the card on Сегодня, the Профиль row; [temporary](features/recap.md#after-the-season) |
 | `:shared:feature-home` | Сегодня and the bell over every feature's `DayLessonsGateway`, `TodayTodoSource`s and `BellSource`s |
 | `:shared:feature-qr` | QR pass, its cache and widget state |
-| `:shared:feature-recordbook` | Record book, BARS overlay, subject page, marks tracking, sheet scores |
+| `:shared:feature-recordbook` | Record book, BARS overlay, subject page, [marks tracking](features/marks-tracking.md) and shared bell titles for marks, sheet scores |
 | `:shared:feature-resources` | Subject links |
 | `:shared:feature-reviews` | Teacher reviews and AI summary tones |
 | `:shared:feature-schedule` | Schedule, schedule changes, calendar sync, widget timeline |

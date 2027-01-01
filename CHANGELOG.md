@@ -28,6 +28,8 @@ publication or deployment.
 - A slow or missing network during the BARS renewal shows `БАРС: не удалось загрузить` with `Повторить` in
   Зачётка, no longer `БАРС: сессия истекла`. `Повторить` in the BARS sign-in keeps the ITMO.ID sign-in after a network
   error and clears it only after a refused one, such as another account.
+- The bell preserves the original capitalization of BARS checkpoint names on Android and iOS. For example,
+  `ДОМАШНЕЕ ЗАДАНИЕ` no longer appears as `дОМАШНЕЕ ЗАДАНИЕ`.
 
 ## 2.4.2 — 2026-12-26
 
