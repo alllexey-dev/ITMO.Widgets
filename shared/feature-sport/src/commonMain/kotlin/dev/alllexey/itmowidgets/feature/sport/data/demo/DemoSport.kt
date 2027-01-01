@@ -17,6 +17,7 @@ import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignQueue
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportForecast
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportFilterCatalog
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportFilterOption
@@ -33,6 +34,8 @@ import dev.alllexey.itmowidgets.feature.sport.domain.model.SportSectionDateState
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportSectionSlot
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportTimeSlot
 import dev.alllexey.itmowidgets.feature.sport.domain.model.UnavailableReason
+import dev.alllexey.itmowidgets.feature.sport.domain.model.predictedEnd
+import dev.alllexey.itmowidgets.feature.sport.domain.model.predictedStart
 import dev.alllexey.itmowidgets.feature.sport.domain.repository.UserSportBookings
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -81,6 +84,10 @@ object DemoSport {
         SportFreeSignQueue(lessonId = queuedSwimming(time).lessonId, total = FREE_QUEUE_TOTAL),
         SportAutoSignQueue(lessonId = autoPrototype(time).lessonId, total = AUTO_QUEUE_TOTAL, realLessonId = null)
     )
+
+    /** Every lesson of the demo catalog comes again two weeks later. */
+    fun forecast(time: AcademicTimeProvider): List<SportForecast> = schedule(time).values.flatten()
+        .map { SportForecast(it.lessonId, it.predictedStart(), it.predictedEnd()) }
 
     fun friendsBookings(time: AcademicTimeProvider): List<FriendSportBooking> {
         val today = time.today()

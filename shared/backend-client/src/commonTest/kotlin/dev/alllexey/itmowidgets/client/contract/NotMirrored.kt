@@ -78,6 +78,12 @@ object NotMirrored {
         ),
         NotMirroredRoute(
             method = HttpMethod.Get,
+            path = "/api/app/stats",
+            reason = "the number of accounts, for the site",
+            fixtures = listOf("http/app/appStats.json"),
+        ),
+        NotMirroredRoute(
+            method = HttpMethod.Get,
             path = "/api/app/version",
             reason = "the latest Android version as a bare string, kept for 2.0.x; the apps read /api/app/version-info",
             fixtures = listOf("http/app/latestAppVersion.json"),

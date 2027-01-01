@@ -5,6 +5,7 @@ import dev.alllexey.itmowidgets.feature.sport.domain.model.FriendSportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportForecast
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueue
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportQueueEntry
@@ -50,7 +51,11 @@ interface SportDataRepository {
 
     fun observeSportQueues(): Flow<LoadState<List<SportQueue>>>
 
+    /** Refreshes the queues and the forecast ([observeSportForecast]), each on its own. */
     suspend fun refreshSportQueues()
+
+    /** The lessons expected after the published ones; empty before the first answer and whenever Backend has none. */
+    fun observeSportForecast(): Flow<List<SportForecast>>
 
     fun observeFriendsBookings(): Flow<LoadState<List<FriendSportBooking>>>
 

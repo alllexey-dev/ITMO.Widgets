@@ -75,6 +75,7 @@ object SportRouteCases {
     val cancelSportAutoSignEntryByLesson = RouteCase("cancelSportAutoSignEntryByLesson") {
         sport.cancelSportAutoSignEntryByLesson(LESSON_ID)
     }
+    val sportForecast = RouteCase("sportForecast") { sport.sportForecast() }
     val currentSportAutoSignQueues = RouteCase("currentSportAutoSignQueues") { sport.currentSportAutoSignQueues() }
     val markSportAutoSignEntrySatisfiedByLesson = RouteCase("markSportAutoSignEntrySatisfiedByLesson") {
         sport.markSportAutoSignEntrySatisfiedByLesson(LESSON_ID)
@@ -104,6 +105,7 @@ object SportRouteCases {
         createSportAutoSignEntry,
         cancelSportAutoSignEntry,
         cancelSportAutoSignEntryByLesson,
+        sportForecast,
         currentSportAutoSignQueues,
         markSportAutoSignEntrySatisfiedByLesson,
         mySportSections,

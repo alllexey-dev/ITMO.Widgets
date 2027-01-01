@@ -8,6 +8,7 @@ import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignEntry
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignQueue
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignRequest
+import dev.alllexey.itmowidgets.client.sport.model.SportForecastLesson
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignEntry
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignQueue
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignRequest
@@ -95,6 +96,10 @@ interface SportApi {
     /** `GET /api/sport/auto-sign/limits`: the auto-sign quota; `nextAvailableAt` is an estimate. */
     @Throws(BackendException::class, CancellationException::class)
     suspend fun sportAutoSignLimits(): SportAutoSignLimits
+
+    /** `GET /api/sport/auto-sign/forecast`: the lessons expected after the published ones; an estimate. */
+    @Throws(BackendException::class, CancellationException::class)
+    suspend fun sportForecast(): List<SportForecastLesson>
 
     /** `GET /api/sport/auto-sign/entry/my`: the viewer's auto-sign entries. */
     @Throws(BackendException::class, CancellationException::class)

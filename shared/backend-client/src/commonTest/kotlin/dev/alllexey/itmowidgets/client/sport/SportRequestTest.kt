@@ -20,7 +20,7 @@ class SportRequestTest {
 
     @Test
     fun everyPublicFunctionHasOneCase() {
-        assertEquals(22, SportRouteCases.all.size)
+        assertEquals(23, SportRouteCases.all.size)
         assertEquals(SportRouteCases.all.size, SportRouteCases.all.map { it.name }.toSet().size)
     }
 
@@ -132,6 +132,11 @@ class SportRequestTest {
             HttpMethod.Post,
             "/api/sport/auto-sign/lesson/2147483648/cancel",
         )
+    }
+
+    @Test
+    fun sportForecast() = runSuspend {
+        SportRouteCases.sportForecast.assertRequest(HttpMethod.Get, "/api/sport/auto-sign/forecast")
     }
 
     @Test
