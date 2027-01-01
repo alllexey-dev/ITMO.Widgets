@@ -3,7 +3,7 @@ package dev.alllexey.itmowidgets.core.navigation
 import dev.alllexey.itmowidgets.core.sport.PendingSportBooking
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.offsetAt
+import kotlinx.datetime.offsetIn
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
@@ -41,7 +41,7 @@ fun PendingSportBooking.toDetailsArgs(zone: TimeZone) = PendingSportDetailsArgs(
  */
 private fun Instant.offsetDateTimeText(zone: TimeZone): String {
     val local = toLocalDateTime(zone)
-    return "${local.date}T${local.time.isoText()}${zone.offsetAt(this)}"
+    return "${local.date}T${local.time.isoText()}${offsetIn(zone)}"
 }
 
 /** `java.time.LocalTime.toString()`: seconds and the fraction only when not zero. */
