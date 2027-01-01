@@ -1784,6 +1784,26 @@
         ]
       }
     },
+    "/api/app/stats": {
+      "get": {
+        "operationId": "app_appStats",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAppStats"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "app"
+        ]
+      }
+    },
     "/api/app/version": {
       "get": {
         "operationId": "app_appVersion",
@@ -3590,6 +3610,26 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseString"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "sport"
+        ]
+      }
+    },
+    "/api/sport/auto-sign/forecast": {
+      "get": {
+        "operationId": "sportAutoSign_sportForecast",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListSportForecastLesson"
                 }
               }
             },
@@ -9257,6 +9297,39 @@
           "error"
         ]
       },
+      "ApiResponseAppStats": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppStats"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "error",
+          "success"
+        ]
+      },
       "ApiResponseAppVersionInfo": {
         "type": "object",
         "properties": {
@@ -9853,6 +9926,38 @@
             ],
             "items": {
               "$ref": "#/components/schemas/SportAutoSignQueue"
+            }
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "error",
+          "success"
+        ]
+      },
+      "ApiResponseListSportForecastLesson": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SportForecastLesson"
             }
           },
           "error": {
@@ -10875,6 +10980,18 @@
           "data",
           "error",
           "success"
+        ]
+      },
+      "AppStats": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "users"
         ]
       },
       "AppVersionInfo": {
@@ -14140,6 +14257,28 @@
           "realLessonId",
           "total",
           "type"
+        ]
+      },
+      "SportForecastLesson": {
+        "type": "object",
+        "properties": {
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "prototypeLessonId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "end",
+          "prototypeLessonId",
+          "start"
         ]
       },
       "SportAutoSignRequest": {

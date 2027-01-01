@@ -14,6 +14,7 @@ import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.sport.domain.model.FriendSportBooking
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportForecast
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportBooking
@@ -148,6 +149,7 @@ internal class SportTestGraph(scope: CoroutineScope) {
         override suspend fun refreshSportQueueEntries() = Unit
         override fun observeSportQueues(): Flow<LoadState<List<SportQueue>>> = flowOf(LoadState.Content(emptyList()))
         override suspend fun refreshSportQueues() = Unit
+        override fun observeSportForecast(): Flow<List<SportForecast>> = flowOf(emptyList())
         override fun observeFriendsBookings(): Flow<LoadState<List<FriendSportBooking>>> = flowOf(LoadState.Content(emptyList()))
         override suspend fun refreshFriendsBookings() = Unit
     }

@@ -7,13 +7,10 @@ import kotlin.time.Instant
 const val PREDICTION_OFFSET_DAYS = 14L
 
 /**
- * My ITMO's type of a timetable lesson, the only one that repeats: Backend takes no other type as an auto-sign
- * prototype. The extra lessons of a term's first weeks and one-off lessons have no repeat two weeks later.
+ * A lesson Backend expects and My ITMO has not published yet: it repeats the catalog lesson [prototypeLessonId]. The app
+ * predicts nothing itself, so without Backend's forecast only published lessons are shown.
  */
-const val REPEATING_TYPE_ID = 2
-
-/** Whether the catalog is expected to repeat this lesson, so its repeat can be predicted and queued for. */
-fun SportLesson.forecastsRepeat(): Boolean = typeId == REPEATING_TYPE_ID
+data class SportForecast(val prototypeLessonId: Long, val start: Instant, val end: Instant)
 
 fun SportLesson.predictedStart(): Instant = start + PREDICTION_OFFSET_DAYS.days
 

@@ -7,6 +7,7 @@ import dev.alllexey.itmowidgets.client.sport.model.QueueEntryStatus as QueueEntr
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignEntry as SportAutoSignEntryDto
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignLimits as SportAutoSignLimitsDto
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignQueue as SportAutoSignQueueDto
+import dev.alllexey.itmowidgets.client.sport.model.SportForecastLesson
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignEntry as SportFreeSignEntryDto
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignQueue as SportFreeSignQueueDto
 import dev.alllexey.itmowidgets.client.sport.model.SportLessonDto
@@ -18,6 +19,7 @@ import dev.alllexey.itmowidgets.feature.sport.domain.model.MySportSection
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SectionName
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttempts
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportDebt
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportForecast
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportHealthGroup
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAttendance
 import dev.alllexey.itmowidgets.feature.sport.domain.model.SportAutoSignEntry
@@ -194,6 +196,8 @@ fun dev.alllexey.itmoapi.myitmo.sport.TimeSlot.toModel(): SportTimeSlot {
         end = timeEnd.trim()
     )
 }
+
+fun SportForecastLesson.toModel() = SportForecast(prototypeLessonId, start, end)
 
 fun SportAutoSignLimitsDto.toModel(): SportAutoSignLimits {
     return SportAutoSignLimits(

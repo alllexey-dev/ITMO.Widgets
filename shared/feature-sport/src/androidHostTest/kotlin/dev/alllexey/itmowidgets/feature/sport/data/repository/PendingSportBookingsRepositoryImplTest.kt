@@ -10,6 +10,7 @@ import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
 import dev.alllexey.itmowidgets.core.time.AcademicTimeProvider
 import dev.alllexey.itmowidgets.feature.sport.cards.SportCardFixtures
 import dev.alllexey.itmowidgets.feature.sport.domain.model.*
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportForecast
 import dev.alllexey.itmowidgets.feature.sport.domain.repository.SportBookingRepository
 import dev.alllexey.itmowidgets.feature.sport.domain.repository.SportDataRepository
 import kotlinx.datetime.LocalDateTime
@@ -337,6 +338,7 @@ class PendingSportBookingsRepositoryImplTest {
         override fun observeSportAutoSignLimits(): Flow<LoadState<SportAutoSignLimits>> = error("Not needed")
         override suspend fun refreshSportAutoSignLimits() = error("Not needed")
         override fun observeSportQueues(): Flow<LoadState<List<SportQueue>>> = error("Not needed")
+        override fun observeSportForecast(): Flow<List<SportForecast>> = error("Not needed")
         override suspend fun refreshSportQueues() = error("Not needed")
         override fun observeFriendsBookings(): Flow<LoadState<List<FriendSportBooking>>> = error("Not needed")
         override suspend fun refreshFriendsBookings() = error("Not needed")

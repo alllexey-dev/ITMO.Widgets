@@ -6,6 +6,10 @@ publication or deployment.
 
 ## Unreleased
 
+- Sport: `Запись` shows the lessons after the published two weeks only when the server expects them, and none after the
+  end of the sport term. The app used to copy every lesson two weeks ahead, so in late December it offered lessons that
+  never came. Lessons for passing the standards are predicted too. Without the services only published lessons are
+  shown ([docs](docs/features/sport.md#offer-policy)).
 - Android: `Цвет` in `Оформление` shows three colours in a row on every phone. On screens such as 1080 px at 420 dpi the
   third one did not fit by a pixel and the colours stood in two columns with an empty third.
 - README: the app as it is in 2.4, with whole phones in their real proportions, a home screen with widgets, the route to a

@@ -9,6 +9,7 @@ import dev.alllexey.itmowidgets.core.testing.FixedAcademicTime
 import dev.alllexey.itmowidgets.feature.sport.data.MainDispatcherRule
 import dev.alllexey.itmowidgets.feature.sport.data.golden.SportGolden.assertGolden
 import dev.alllexey.itmowidgets.feature.sport.data.golden.SportGoldenHarness.Companion.NETWORK
+import dev.alllexey.itmowidgets.feature.sport.domain.model.SportLesson
 import dev.alllexey.itmowidgets.feature.sport.presentation.common.SportBookingAction
 import dev.alllexey.itmowidgets.feature.sport.presentation.common.bookingConditions
 import java.io.File
@@ -20,6 +21,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -102,25 +104,31 @@ class SportGoldenTest {
 
         val lessons = harness.schedule.observeSportSchedule().first().valueOrNull().orEmpty()
         assertEquals(22L, lessons.single { it.isLessonReal && it.lessonId == 9001L }.signEntry?.id)
-        assertEquals(null, lessons.single { !it.isLessonReal }.signEntry)
+        assertTrue(lessons.none { !it.isLessonReal })
     }
 
     @Test
-    fun `only a timetable lesson predicts its repeat two weeks later`() = runTest {
+    fun `only the lessons of the forecast are predicted`() = runTest {
         val harness = harness().apply { myItmo["GET /api/sport/sign/schedule"] = myItmoFixture("schedule.json") }
-
+        suspend fun lessons(): List<SportLesson> {
+            // The merged schedule waits for the queues and the friends; without Backend fixtures each one fails and is empty.
+            harness.data.refreshSportQueueEntries()
+            harness.data.refreshSportQueues()
+            harness.data.refreshFriendsBookings()
+            return harness.schedule.observeSportSchedule().first().valueOrNull().orEmpty()
+        }
         harness.schedule.refreshSportSchedule()
-        // The merged schedule waits for the queues and the friends; without Backend fixtures each one fails and is empty.
-        harness.data.refreshSportQueueEntries()
-        harness.data.refreshSportQueues()
-        harness.data.refreshFriendsBookings()
-        val lessons = harness.schedule.observeSportSchedule().first().valueOrNull().orEmpty()
 
-        // The fixture has a timetable lesson (type 2) and a standards one (type 6), both free attendance.
-        assertEquals(setOf(TIMETABLE_LESSON, STANDARDS_LESSON), lessons.filter { it.isLessonReal }.map { it.lessonId }.toSet())
-        val predicted = lessons.filter { !it.isLessonReal }
-        assertEquals(listOf(TIMETABLE_LESSON), predicted.map { it.lessonId })
-        assertEquals(Instant.parse("2026-10-19T07:00:00Z"), predicted.single().start)
+        // A Backend without a forecast: the published lessons only.
+        assertEquals(setOf(TIMETABLE_LESSON, STANDARDS_LESSON), lessons().map { it.lessonId }.toSet())
+        assertTrue(lessons().all { it.isLessonReal })
+
+        harness.backend["GET /api/sport/auto-sign/forecast"] = """{"success":true,"data":[{"prototypeLessonId":$STANDARDS_LESSON,
+            "start":"2026-10-19T15:00:00Z","end":"2026-10-19T16:30:00Z"}],"error":null}"""
+        val predicted = lessons().filter { !it.isLessonReal }
+        assertEquals(listOf(STANDARDS_LESSON), predicted.map { it.lessonId })
+        assertEquals(Instant.parse("2026-10-19T15:00:00Z"), predicted.single().start)
+        assertEquals(Instant.parse("2026-10-19T16:30:00Z"), predicted.single().end)
     }
 
     @Test

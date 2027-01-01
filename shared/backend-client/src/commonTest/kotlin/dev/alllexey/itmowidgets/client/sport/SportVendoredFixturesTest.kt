@@ -8,6 +8,7 @@ import dev.alllexey.itmowidgets.client.sport.model.MySportSection
 import dev.alllexey.itmowidgets.client.sport.model.SportAttemptReportRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignLimits
 import dev.alllexey.itmowidgets.client.sport.model.SportAutoSignRequest
+import dev.alllexey.itmowidgets.client.sport.model.SportForecastLesson
 import dev.alllexey.itmowidgets.client.sport.model.SportFreeSignRequest
 import dev.alllexey.itmowidgets.client.sport.model.SportQueue
 import dev.alllexey.itmowidgets.client.sport.model.SportQueueEntry
@@ -63,6 +64,9 @@ class SportVendoredFixturesTest {
         },
         ResponseClaim("http/sport-auto-sign/sportAutoSignLimits.json", SportAutoSignLimits.serializer()) {
             sport.sportAutoSignLimits()
+        },
+        ResponseClaim("http/sport-auto-sign/sportForecast.json", ListSerializer(SportForecastLesson.serializer())) {
+            sport.sportForecast()
         },
         ResponseClaim("http/sport-auto-sign/mySportAutoSignEntries.json", entries) { sport.mySportAutoSignEntries() },
         ResponseClaim("http/sport-auto-sign/createSportAutoSignEntry.json", entry) {

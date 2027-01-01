@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "data": [
+    {
+      "prototypeLessonId": 9101,
+      "start": "2026-10-14T07:00:00Z",
+      "end": "2026-10-14T08:30:00Z"
+    },
+    {
+      "prototypeLessonId": 9102,
+      "start": "2026-10-15T09:00:00Z",
+      "end": "2026-10-15T10:30:00Z"
+    }
+  ],
+  "error": null
+}
